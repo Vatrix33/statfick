@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Screens.Battle;
 
@@ -9,8 +10,9 @@ sealed record TestEnemy(string Name, ActorSheet Sheet, FighterTraits Traits);
 
 /// <summary>
 /// <b>Stand-in until GM9</b>, whose bestiary makes this list from the enemy files: six of the old game's enemies
-/// (<c>old-game/enemies/</c>) with their attributes and gear, without their classes (GP-1), spells (GM7) and drops, for Dev Mode's
-/// combat test alone. Two bandits and a goblin with weapons, a wolf with claws, and two for a hero of Level 10 and 15.
+/// (<c>old-game/enemies/</c>) with their attributes and gear, without their classes (GP-1), spells (GM7) and drop tables, for Dev Mode's
+/// combat test alone. Two bandits and a goblin with weapons, a wolf with claws, and two for a hero of Level 10 and 15. Their gear is
+/// placeholders, as in the old files, forged for each of them as the battle begins (GM5-186).
 /// </summary>
 static class TestEnemies
 {
@@ -40,7 +42,10 @@ static class TestEnemies
             },
         }, new FighterTraits { NaturalWeapon = claws });
 
-    /// <summary><paramref name="count"/> of <paramref name="enemy"/> as fighters, all of one name: the battle numbers them (GM5-133).</summary>
-    public static IEnumerable<Fighter> Fighters(TestEnemy enemy, int count) => Enumerable.Range(1, count).Select(number =>
-        new Fighter($"enemy-{number}", enemy.Name, BattleSide.Enemies, enemy.Sheet) { Traits = enemy.Traits });
+    /// <summary>
+    /// <paramref name="count"/> of <paramref name="enemy"/> as fighters, all of one name: the battle numbers them (GM5-133). Each has gear of its
+    /// own, forged about its level from <paramref name="random"/>: the same draws, the same gear.
+    /// </summary>
+    public static IReadOnlyList<Fighter> Fighters(TestEnemy enemy, int count, ItemRules items, Func<double> random) => [.. Enumerable.Range(1, count).Select(number =>
+        new Fighter($"enemy-{number}", enemy.Name, BattleSide.Enemies, items.Armed(enemy.Sheet, random)) { Traits = enemy.Traits })];
 }

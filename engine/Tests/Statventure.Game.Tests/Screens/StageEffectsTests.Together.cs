@@ -17,7 +17,7 @@ public partial class StageEffectsTests
     [Fact]
     public void GearThatIsNotForgedYetStrikesAsTheKindItIsHeldAs()
     {
-        // (The test enemies carry such: "forge-weapon-1-longsword+rapier" may become either.)
+        // (The old files' enemies carry such until they come into a battle: "forge-weapon-1-longsword+rapier" may become either.)
         Weapon Unforged(string id)
         {
             var item = ItemRulesTests.Rules.Get(id)!;
@@ -30,11 +30,11 @@ public partial class StageEffectsTests
         Assert.Equal(["miss-longsword", "miss-blade", "miss"], StageEffects.Moments.Blow("miss", Unforged("forge-weapon-1-longsword+rapier")));
         Assert.Equal([SoundNames.BluntHits, SoundNames.PointHits, SoundNames.BladeHits], new[] { "forge-weapon-1-club", "forge-weapon-2-shortbow", "forge-weapon-1-longsword+rapier" }.Select(id => BattleSounds.HitOf(Unforged(id))));
 
-        // The archer of Dev Mode's combat test shoots an arrow.
+        // An archer whose bow isn't forged shoots an arrow.
         using var data = Data(Plain("flies-shot", "hit-shot", "hit"));
         using var b = Fought(data);
         b.S.Session.LeaveBattle();
-        b.S.Fight(TestEnemies.Fighters(TestEnemies.All.Single(enemy => enemy.Name == "Bandit Archer"), 1));
+        b.S.Fight([new Fighter("enemy-1", "Bandit Archer", BattleSide.Enemies, TestEnemies.All.Single(enemy => enemy.Name == "Bandit Archer").Sheet)]);
         Rest(b);
         Assert.Equal(["player: flies-shot", "player: hit-shot"], SeenOf(b, StruckWith(b.S.Battle.LoadoutOf(b.S.Battle.Find("enemy-1")!).Primary, "enemy-1", "player")));
     }

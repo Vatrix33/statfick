@@ -1421,6 +1421,12 @@ def experience(words):
     return int(found.group(1)) if found else None
 
 
+def pieces_in_the_pack(log):
+    """How many items the inventory had when it was last opened in a run; None if it never was."""
+    opened = [m for m in messages(log, "Inventory") if m.startswith("the inventory opened: ")]
+    return int(opened[-1].split(": ")[1].split()[0]) if opened else None
+
+
 def battle_runs(flow, p):
     """GM5's battles (Docs/Game/Combat.md, "How it works", steps C2 to C5), on a per-user folder of its own. A battle's course is
     drawn, so the hero's Strength, Dexterity and Speed are set so high in Dev Mode that chance has no say (at 900 a blow
@@ -1444,12 +1450,16 @@ def battle_runs(flow, p):
     log = h.run(name, ["--run", "continue"] + do(*steps))
     given(flow, name, log, steps)
     sheet, fight = messages(log, "Sheet"), [m for m in messages(log, "Battle") if " on the stage: " not in m]
-    earned, found = experience(fight[-1]) if fight else None, silver(fight[-1].split("earned.")[-1]) if fight else 0
+    end, pack = fight[1] if len(fight) > 1 else "", pieces_in_the_pack(log)
+    earned, found = experience(end), silver(end.split("earned.")[-1])
     flow.check(f"{name}: Strength, Dexterity and Speed set to 99999 (the log)", bool(sheet) and "; STR 99999 " in sheet[-1] and " DEX 99999 " in sheet[-1] and " SPD 99999 " in sheet[-1],
                sheet[-1][:160] if sheet else "")
     won = flow.check(f"{name}: a goblin met and felled with one blow, EXP and money for it (the log)",
-                     len(fight) == 2 and fight[0] == "Battle Hero against 1 × Goblin" and fight[1].startswith("Victory — all enemies defeated. ")
-                     and earned is not None and found > 0, " | ".join(fight))
+                     fight[:1] == ["Battle Hero against 1 × Goblin"] and end.startswith("Victory — all enemies defeated. ")
+                     and earned is not None and bool(found), " | ".join(fight))
+    # (Its club and garb are left behind or not, each by chance.)
+    flow.check(f"{name}: what the goblin left behind is in the pack, and nothing else (the log)",
+               pack is not None and pack <= 2 and fight[2:] == ([f"{pack} items kept"] if pack else []), f"{pack} in the pack: " + " | ".join(fight[2:]))
     flow.check(f"{name}: both fighters' figures on the stage (the log)", len([m for m in messages(log, "Battle") if " on the stage: " in m]) == 2,
                " | ".join(messages(log, "Battle")))
     in_order(flow, name, log, "each step before what it set off, the sheet's tools usable again after the rewards", [
@@ -1471,6 +1481,7 @@ def battle_runs(flow, p):
     flow.check(f"{name}: the hero as the won battle left it, with its {earned} EXP (the log)", bool(shown) and f"; level 1, EXP {earned}, " in shown[0], shown[0][:160] if shown else "")
     flow.check(f"{name}: four goblins met, the hero away (the log)",
                fight == ["Battle Hero against 4 × Goblin", "Escaped — you fled the battle (100% chance)."], " | ".join(fight))
+    flow.check(f"{name}: the pack as the won battle left it (the log)", pieces_in_the_pack(log) == pack, f"{pack}, then {pieces_in_the_pack(log)}")
     no_warnings(flow, name, log)
 
     name = "the battles' hero continued"
@@ -1514,12 +1525,12 @@ def iron_before_the_hero(path):
 def battle_shown(flow, h):
     """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
     the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
-    made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (the test's enemies with
-    weapons do no damage before GM9 forges those). First a trap laid, and the picture of it. Then all of a battle: the
-    hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the trap, the tonic
-    raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here, since nothing
-    in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a companion who
-    falls and is raised (GM11)."""
+    made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (their claws are the same
+    each time; an enemy with a weapon comes with another one). First a trap laid, and the picture of it. Then all of a
+    battle: the hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the
+    trap, the tonic raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here,
+    since nothing in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a
+    companion who falls and is raised (GM11)."""
     name = "a battle shown, its trap laid"
     h.settings(devMode=True, zoomLevel=-5, battleSpeed="normal", battlePace="fast")
     bow, trap, flask, tonic = "shortbow", "consumable-spring-trap", "consumable-toxic-vial", "consumable-phoenix-tonic"
