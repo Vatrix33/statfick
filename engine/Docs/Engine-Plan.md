@@ -5974,6 +5974,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **The approved work of GM5 and GM6 joined (2026-12-25, the same cloud session).** GM5: what else a battle shows (D2) with numbers over the body, claws, the fallen where they fell and the weather's place, the clips of the raised and of the
   thrust (keyed, off until the PC has packed them), the combat test's enemies armed, a battle shown end to end. GM6: 139 models of all goods, the cauldron and the anvil (C3 to C6), the painted rooms behind the windows without their pictures
   (C1, C2). In the engine JPEG images, large pictures decoded beside the frame, glass that casts no shadow, two Blender references of a masked layer. `Docs/Game/Combat.md`, "Step D2" and after it; `Docs/Game/Towns.md`, "Steps C3 to C6" and after it.
+- **Both whole suites again (2026-12-25, the same cloud session, on lavapipe, at `da13302a`):** the engine's 11,965 tests, four failed, this machine's known ones; the game's 4,153, five failed: two known ones, and three that clicked the same place
+  twice within half a second. Those three wait as long as a player does since `e310a514`, where the 593 tests they and their helpers belong to pass. The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of
+  `e310a514`: 114 of 114. Not run on a GPU or on Windows, nor the packaged program.
 - **The game's whole suite (2026-12-25, the same cloud session, on lavapipe, at `104c396e`):** 4,134 tests ran, five failed: two of this machine's known ones, and three that clicked the same place twice within 0.4 s, which the new
   rule of the double click took for one (the rule made more exact at `765920e7`; they pass). After the later mends 903 of the battles, sessions and screens and 2,528 of the engine's interface and editor, one failed, a known one.
   Not run on a GPU or on Windows.
