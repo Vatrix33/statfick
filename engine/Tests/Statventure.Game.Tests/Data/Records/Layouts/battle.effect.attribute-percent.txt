@@ -1,0 +1,3 @@
+battle.effect.attribute-percent 1
+  1 attribute: string? (required)
+  2 amount: float64 (required)

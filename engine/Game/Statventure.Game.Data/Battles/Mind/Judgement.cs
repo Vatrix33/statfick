@@ -334,8 +334,13 @@ sealed class Judgement
             return 0;
         var warded = _battle.Copy();
         warded.Find(was.Id)!.Effects = [.. was.Effects, ward];
-        double Leaves(Battle on, Fighter foe) => on.InTurnOf(foe, _battle.LoadoutOf(foe).Cost).WaysOf(trying => trying.Attack(trying.Find(was.Id)!))
-            .Sum(way => way.After.Find(was.Id) is { Alive: true } struck ? way.Chance * Later * Lost(was, struck) : 0);
+        double Leaves(Battle on, Fighter foe)
+        {
+            var turn = on.InTurnOf(foe, _battle.LoadoutOf(foe).Cost);
+            // One who can't strike at it now, in a duel with somebody else or forbidden to, leaves nothing on it.
+            return turn.WhyNotAttack(turn.Find(was.Id)!) is not null ? 0 : turn.WaysOf(trying => trying.Attack(trying.Find(was.Id)!))
+                .Sum(way => way.After.Find(was.Id) is { Alive: true } struck ? way.Chance * Later * Lost(was, struck) : 0);
+        }
         var allies = _battle.Fighters.Count(ally => ally.Alive && ally.Side == was.Side);
         return _battle.FoesOf(was).Where(foe => !foe.Traits.Inert).Sum(foe => Leaves(_battle, foe) - Leaves(warded, foe)) / allies * Left(now, ward);
     }

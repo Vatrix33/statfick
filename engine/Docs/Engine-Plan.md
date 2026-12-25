@@ -5940,6 +5940,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **GM5 steps A7 and A11, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** The weather in battle as rules (`WeatherInBattle`, `BattleWeather`); a battle as a save holds it (`battle.state`),
+  opened again in the middle, weather and all. Looked over by a second helper, who mended three more things. What GM4's B3 and B10 have to do is in `Docs/Game/Combat.md`, "Step A7" and "Step A11". Merged with GM6's step
+  below: 818 tests of the battles, saves and records on lavapipe, all passed. GM5-145 to GM5-160 are asked for the morning.
 - **GM6 steps A7 and A8, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** Rest and camp as rules (`RestRules`), the map's town buttons and the arrival's words as functions
   (`TownButtons`), what a save keeps of the towns (`town.state`). Looked over by a second helper, who found one fault and mended it. What GM4's side has to do is in `Docs/Game/Towns.md`, "What is left of A7, A8
   and B5 once GM4 has the save, the clock and the map". GM6-95 to GM6-99 are asked for the morning.

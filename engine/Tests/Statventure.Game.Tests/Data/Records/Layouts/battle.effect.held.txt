@@ -1,0 +1,3 @@
+battle.effect.held 1
+  1 effect: effect (required)
+  2 hits: int32? = null

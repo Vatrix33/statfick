@@ -1,0 +1,7 @@
+battle.memory.deed 1
+  1 key: string (required)
+  2 kind: enum int32 {meditate = 0, stance = 1, attack = 2, spell = 3, item = 4, skill = 5} (required)
+  3 turn: int32 (required)
+  4 phase: int32 (required)
+  5 target: string? (required)
+  6 damage: float64 (required)

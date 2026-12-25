@@ -1,0 +1,14 @@
+battle.traits 1
+  1 baseArmor: float64? = null
+  2 naturalWeapon: string? = null
+  3 attackElement: string? = null
+  4 resistances: map<string, float64> = {}
+  5 maxHpPercent: float64 = 0
+  6 maxManaPercent: float64 = 0
+  7 sparkling: bool = false
+  8 empowered: bool = false
+  9 boss: bool = false
+  10 bounty: battle.bounty = {"experienceFactor":1,"silverFactor":1,"drops":[],"keeps":[],"ingredients":[],"sureIngredients":[]}
+  11 turnStartManaPercent: float64 = 0
+  12 inert: bool = false
+  13 staysTurns: int32? = null

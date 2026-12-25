@@ -71,9 +71,12 @@ public sealed partial class Battle
             BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss or BattleEffect.Status { ActsEachTurn: true } => 0,
             // Given after a turn's start has ended what is over: a turn that has started gave its own already.
             BattleEffect.TurnActionPoints => starting ? 0 : 1,
-            _ => starting || _current == bearer.Id ? 0 : 1,
+            _ => WholeTurns(bearer),
         };
     }
+
+    // Whether the next turn's start is still that of the first whole turn: not in the bearer's own turn, which is the first itself.
+    int WholeTurns(Fighter bearer) => _starting == bearer.Id || _current == bearer.Id ? 0 : 1;
 
     /// <summary>
     /// What a battle's start does by the artifacts worn (<c>triggerArtifactBattleStart</c>, 657–684), before anybody's first

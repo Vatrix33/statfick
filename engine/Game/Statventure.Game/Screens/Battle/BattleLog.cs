@@ -16,7 +16,7 @@ using Battle = Data.Battles.Battle;
 sealed class BattleLog
 {
     /// <summary>The most lines the history holds, and the most toasts at a time, as the old log.</summary>
-    internal const int MostLines = 200, MostToasts = 4;
+    internal const int MostLines = BattlePage.MostLines, MostToasts = 4;
 
     /// <summary>When a toast goes that didn't fade (no animations), milliseconds.</summary>
     internal const double ToastTime = 9000;
@@ -39,6 +39,8 @@ sealed class BattleLog
     readonly UiElement _log, _pin, _toasts, _history, _announcer;
     // What the rules reported and nobody has been shown yet, with its line if it has one.
     readonly Queue<(BattleEvent Event, StoryLine? Line)> _waiting = [];
+    // The history's lines.
+    readonly List<LogLine> _lines = [];
     bool _historyShows;
 
     /// <param name="stage">The battle's stage, whose log it is.</param>
@@ -85,6 +87,16 @@ sealed class BattleLog
         // The end with the lines that just came.
         _document.UpdateLayout();
         _document.ScrollTo(_history, _document.MaxScroll(_history), ScrollMode.Instant);
+    }
+
+    /// <summary>All that was told of the battle, what still waits to be shown too: the last lines, for a save.</summary>
+    public IReadOnlyList<LogLine> Lines => [.. _lines.Concat(_waiting.Select(waiting => waiting.Line).OfType<StoryLine>().Select(line => new LogLine(line.Kind, line.Text))).TakeLast(MostLines)];
+
+    /// <summary>What was told before the battle was opened again: in the history, without a toast.</summary>
+    public void Fill(IReadOnlyList<LogLine> lines)
+    {
+        foreach (var line in lines)
+            Append(line);
     }
 
     /// <summary>What the rules reported of <paramref name="battle"/>: its lines wait until their events are shown.</summary>
@@ -134,6 +146,7 @@ sealed class BattleLog
     public void Clear()
     {
         _waiting.Clear();
+        _lines.Clear();
         foreach (var line in _history.ElementChildren.ToList())
             line.Remove();
         ClearToasts();
@@ -146,19 +159,27 @@ sealed class BattleLog
             toast.Remove();
     }
 
-    void Add(List<StoryLine> lines)
+    void Append(LogLine line)
     {
-        if (lines.Count == 0)
+        _lines.Add(line);
+        _history.Append(Line("li", line));
+    }
+
+    void Add(List<StoryLine> told)
+    {
+        if (told.Count == 0)
             return;
         var atEnd = AtEnd;
+        List<LogLine> lines = [.. told.Select(line => new LogLine(line.Kind, line.Text))];
         foreach (var line in lines)
-            _history.Append(Line("li", line));
+            Append(line);
         // The oldest go; whoever reads further up keeps their place.
         if (_history.ElementChildren.Count() - MostLines is > 0 and var over)
         {
             var (newest, top) = (_history.ElementChildren.Last(), _history.ScrollTop);
             float Place() => newest.GetBoundingClientRect().Y + _history.ScrollTop;
             var before = atEnd ? 0 : Place();
+            _lines.RemoveRange(0, over);
             foreach (var old in _history.ElementChildren.Take(over).ToList())
                 old.Remove();
             if (!atEnd)
@@ -179,7 +200,7 @@ sealed class BattleLog
     // Closed, it opens at its end anyway.
     bool AtEnd => !_historyShows || _document.MaxScroll(_history).Y - _history.ScrollTop < NearEnd;
 
-    void Toast(StoryLine line)
+    void Toast(LogLine line)
     {
         var toast = Line("li", line);
         toast.AddClass("battle-toast");
@@ -189,7 +210,7 @@ sealed class BattleLog
         _toasts.Append(toast);
     }
 
-    static UiElement Line(string tag, StoryLine line)
+    static UiElement Line(string tag, LogLine line)
     {
         var element = new UiElement(tag) { TextContent = line.Text };
         element.AddClass("log-" + line.Kind.ToString().ToLowerInvariant());

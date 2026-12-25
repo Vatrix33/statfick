@@ -160,7 +160,7 @@ public sealed partial class Battle
     /// <summary>One fighter's part of the sheet's rules in this battle (the old <c>window.Combat</c>'s, combat.js 94–140).</summary>
     sealed class BattleSheet(Battle battle, Fighter fighter) : IBattleSheet
     {
-        TimedTotals Timed => fighter.Timed;
+        TimedTotals Timed { get; } = battle.TimedOf(fighter);
 
         public Stance Stance { get; init; } = fighter.Stance;
 

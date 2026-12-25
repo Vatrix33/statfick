@@ -1,0 +1,4 @@
+battle.weather 1
+  1 spellDamage: map<string, float64> = {}
+  2 everySpellDamage: float64 = 0
+  3 effects: list<effect> = []

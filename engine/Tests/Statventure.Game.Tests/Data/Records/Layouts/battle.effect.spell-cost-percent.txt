@@ -1,0 +1,3 @@
+battle.effect.spell-cost-percent 1
+  1 amount: float64 (required)
+  2 element: string? = null

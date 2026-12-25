@@ -1,0 +1,5 @@
+battle.effect.poison 1
+  1 amount: float64 (required)
+  2 percentMaxHp: float64 = 0
+  3 resisted: bool = false
+  4 healingPenalty: float64 = 0

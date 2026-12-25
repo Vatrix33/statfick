@@ -14,7 +14,7 @@ public sealed class BattleElements
     /// <summary>No statuses and no reactions: a battle without them.</summary>
     public static BattleElements None { get; } = new(new Dictionary<string, BattleStatus>(), new Dictionary<string, BattleReaction>());
 
-    BattleElements(IReadOnlyDictionary<string, BattleStatus> statuses, IReadOnlyDictionary<string, BattleReaction> reactions) => (Statuses, Reactions) = (statuses, reactions);
+    internal BattleElements(IReadOnlyDictionary<string, BattleStatus> statuses, IReadOnlyDictionary<string, BattleReaction> reactions) => (Statuses, Reactions) = (statuses, reactions);
 
     /// <summary>The statuses by id, in their order.</summary>
     public IReadOnlyDictionary<string, BattleStatus> Statuses { get; }

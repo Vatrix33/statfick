@@ -1,0 +1,8 @@
+battle.effect.trap 1
+  1 kind: enum int32 {spring = 0, spellRune = 1, sentry = 2, tripwire = 3, smoke = 4, frostGlyph = 5, weightedNet = 6, gravityWell = 7} (required)
+  2 amount: float64 = 0
+  3 cap: float64 = 0
+  4 turns: float64 = 0
+  5 left: int32 = 1
+  6 moreDamage: float64 = 0
+  7 pierce: float64 = 0

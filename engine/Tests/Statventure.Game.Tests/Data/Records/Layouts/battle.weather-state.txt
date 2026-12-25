@@ -1,0 +1,3 @@
+battle.weather-state 1
+  1 place: string? = null
+  2 set: battle.weather-state.set? = null

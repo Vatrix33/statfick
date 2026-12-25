@@ -1,0 +1,3 @@
+battle.effect.race-damage-taken-percent 1
+  1 races: list<string> (required)
+  2 amount: float64 (required)
