@@ -68,7 +68,7 @@ follow the order of lamps, things and materials, so whatever is new comes only a
 
 | Room | Day | Dusk | Night |
 | --- | --- | --- | --- |
-| `smithy` | the smith sets a glowing iron ring on a farmer's cart wheel, the dog begs from the apprentice at the door | kept: smith and apprentice at the anvil | the smith grinds a sword alone, the apprentice sleeps on the wood pile, the dog on the floor |
+| `smithy` | the smith sets a glowing iron ring on a farmer's cart wheel, the dog begs from the apprentice at the door | kept: the smith at the anvil, the apprentice at the bellows, a farmer's wife waits | the smith grinds a sword alone, the apprentice sleeps on the wood pile, the dog on the floor |
 | `store` | kept: the keeper shows a traveller a lantern, a girl and the cat | a wayfarer warms his hands at the stove, the keeper lights the lanterns on the counter | the keeper counts coins by one lantern, the cat sleeps on the blankets |
 | `apothecary` | kept: she stirs, the patient holds his flask | a child brings a basket of herbs, she hangs bundles on a cord before the window | she brews alone behind the cauldron, the patient sleeps in a wing chair |
 
@@ -79,7 +79,7 @@ beside the room's: a face lamp for everybody who has a window or a fire behind t
 fingers, elbow)` closes a hand round a stick there, `stand.open(point, fingers, palm, elbow)` lays an open one there; `p.held(bones, side)` says
 where a closed hand really came to be (the scripts print how far it misses: 0 mm). Sleepers have a face with `closed=True`; `low` and `down` lower a
 lid and a look. Only one thing gives light where a scene is lit by it: at night the hanging lanterns of store and apothecary are out
-(`things.unlit`), so that the coins' lantern and the brew tell the hour.
+(`things.unlit`), so that the coins' lantern and the brew tell the hour. A scene at `--size 1.5 --samples 32` takes 4 to 8 minutes and 3.2 GB.
 
 ## For the next room
 
