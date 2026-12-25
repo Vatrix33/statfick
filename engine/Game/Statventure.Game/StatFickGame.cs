@@ -171,7 +171,7 @@ public sealed class StatFickGame : Application
             shop.Towns.Busy = () => session.InBattle;
         if (ui.Host is { } host)
         {
-            _pictures = new Figures.ScreenPictures(Gpu, host.Views, ui.Document, () => ui.Document.Files, _screens);
+            _pictures = new Figures.ScreenPictures(Gpu, host.Views, ui.Document, () => ui.Document.Files, _screens, () => settings.ShopAnimations);
             foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
                 shop.Towns.Rooms.Pictures = new Screens.Shops.WindowRoomPictures(host.Pictures);
         }

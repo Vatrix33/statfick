@@ -21,11 +21,12 @@ sealed class ScreenPictures : IDisposable
     readonly LiveFixtureViews _fixtures;
 
     /// <param name="data">The game's data with its mods, the models among it.</param>
-    public ScreenPictures(GpuDevice device, SurfaceViews surfaces, UiDocument document, Func<VirtualFileSystem?> data, IEnumerable<IGameScreen> screens)
+    /// <param name="fixturesMove">Whether the settings let the cauldron and the anvil move (none: they do).</param>
+    public ScreenPictures(GpuDevice device, SurfaceViews surfaces, UiDocument document, Func<VirtualFileSystem?> data, IEnumerable<IGameScreen> screens, Func<bool>? fixturesMove = null)
     {
         _pictures = new ItemPictures(device, data);
         _views = new ItemPictureViews(_pictures, surfaces, document, data);
-        _fixtures = new LiveFixtureViews(_pictures, surfaces, document, data);
+        _fixtures = new LiveFixtureViews(_pictures, surfaces, document, data, fixturesMove);
         var items = new LiveItemViews(_views, data);
         foreach (var screen in screens)
             switch (screen)

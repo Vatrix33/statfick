@@ -57,8 +57,9 @@ sealed class FixtureParts(ItemPictures pictures, VirtualFileSystem data) : IDisp
 
 /// <summary>
 /// The picture of a fixture of the town (GM6 step C3): one figure put together of models as it is at a moment, seen from the front and
-/// above, in the item pictures' light, lens and ink. It is drawn again only when something in it changes, so at rest it costs nothing; a
-/// movement is on the document's frames while it lasts. Whoever has movements switched off sees none: only what they lead to.
+/// above, in the item pictures' light, lens and ink. It is drawn again only when something in it changes, so at rest it costs nothing; what
+/// moves is on the document's frames while it does: a movement while it lasts, what simmers as long as it is shown (GM6-122). Whoever has
+/// movements switched off, in the system or the shops' in the game's settings (GM6-165), sees none: only what they lead to.
 /// </summary>
 abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
 {
@@ -71,7 +72,11 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
     /// <summary>The lines of a higher one: between the small pictures' and the details', which hold one thing each.</summary>
     const float Outline = 1.7f, Inner = 0.95f;
 
+    /// <summary>How often what simmers is drawn, a second: it moves slowly.</summary>
+    const int SimmersAt = 30;
+
     readonly UiDocument _document;
+    readonly Func<bool>? _moves;
     readonly CelStyle _style;
     readonly View3D _view;
     readonly Matrix4x4 _seen;
@@ -79,21 +84,23 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
     readonly List<Vector3> _frame;
     readonly float _margin;
     double? _at;
-    bool _over, _changed = true;
+    double _simmered;
+    bool _running, _changed = true;
     (int Width, int Height, bool Thin, bool Still) _drawnFor;
 
     /// <param name="stands">The thing whose look says how all of it stands.</param>
     /// <param name="frame">What the picture must hold, whatever happens in it: nothing jumps.</param>
     /// <param name="margin">The share of each side kept clear of that.</param>
-    protected FixtureView(ItemPictures pictures, VirtualFileSystem data, UiDocument document, string stands, IEnumerable<Vector3> frame, float margin)
+    /// <param name="moves">Whether the game's settings let the shops' fixtures move (none: they do).</param>
+    protected FixtureView(ItemPictures pictures, VirtualFileSystem data, UiDocument document, string stands, IEnumerable<Vector3> frame, float margin, Func<bool>? moves)
     {
-        (_document, _margin, Pictures, Files) = (document, margin, pictures, data);
+        (_document, _margin, _moves, Pictures, Files) = (document, margin, moves, pictures, data);
         Parts = new FixtureParts(pictures, data);
         _style = pictures.StyleOf(data).Cel;
         _view = new View3D(pictures.Device) { Background = null, Sun = ItemPictureRules.Light };
         var look = Parts.LookOf(stands);
         _seen = Matrix4x4.CreateRotationY(Radians(look?.Turn ?? 0)) * Matrix4x4.CreateRotationX(Radians(look?.FromAbove ?? 0));
-        FromAbove = (float)(look?.FromAbove ?? 0);
+        (FromAbove, Turned) = ((float)(look?.FromAbove ?? 0), Radians(look?.Turn ?? 0));
         _frame = [.. frame.Select(point => Vector3.Transform(point * Unit, _seen))];
     }
 
@@ -106,14 +113,23 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
     /// <summary>From how far above it is seen, in degrees.</summary>
     protected float FromAbove { get; }
 
+    /// <summary>How far all of it is turned about its upright, in radians.</summary>
+    protected float Turned { get; }
+
     /// <summary>How long its movement takes, in seconds.</summary>
     protected abstract double Lasts { get; }
+
+    /// <summary>Whether it moves a little by itself, as long as it is shown.</summary>
+    protected virtual bool Simmers => false;
 
     /// <summary>How far its movement is, in seconds; null: it rests.</summary>
     public double? At => _at;
 
-    /// <summary>Whether nothing may move (the system's setting).</summary>
-    public bool Unmoved => _document.Styles.Environment.ReducedMotion;
+    /// <summary>How long it has simmered, in seconds: 0 where nothing may move.</summary>
+    public double Simmered => Unmoved ? 0 : _simmered;
+
+    /// <summary>Whether nothing may move (the system's setting, or the game's for the shops).</summary>
+    public bool Unmoved => _document.Styles.Environment.ReducedMotion || _moves?.Invoke() == false;
 
     /// <summary>The tests' look at its pictures.</summary>
     internal View3D View => _view;
@@ -121,9 +137,21 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
     /// <summary>Its movement begins, from the start if it was under way.</summary>
     protected void Play()
     {
-        if (_at is null && !_over)
+        (_at, _changed) = (0, true);
+        Follow();
+    }
+
+    // On the document's frames only while something moves. (Never called while a frame goes through its clients.)
+    void Follow()
+    {
+        var runs = _at is not null || Simmers && !Unmoved;
+        if (runs == _running)
+            return;
+        _running = runs;
+        if (runs)
             _document.AddFrameClient(this);
-        (_at, _over, _changed) = (0, false, true);
+        else
+            _document.RemoveFrameClient(this);
     }
 
     /// <summary>It looks otherwise now.</summary>
@@ -165,11 +193,13 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
 
     void ISurfacePicture.Update(Frame frame, int width, int height, float scale, bool inView)
     {
+        // Movements may have been switched on or off since.
+        Follow();
         if (!inView || width <= 0 || height <= 0)
             return;
         var thin = height < ThinUnder * scale;
-        // Movements switched off in the middle of one: what stands still in its place is shown at once.
-        var drawnFor = (width, height, thin, _at is not null && Unmoved);
+        // Switched off in the middle of one: what stands still in its place is shown at once.
+        var drawnFor = (width, height, thin, (_at is not null || Simmers) && Unmoved);
         if (_changed || drawnFor != _drawnFor)
         {
             var style = ItemPictureRules.StyleOf(_style, ItemPictureSize.Small);
@@ -185,24 +215,24 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
 
     void IUiFrameClient.AdvanceFrame(double seconds)
     {
-        if (seconds == 0 || _at is not { } at)
+        if (seconds == 0)
             return;
-        _over = at + seconds >= Lasts;
-        _at = _over ? null : at + seconds;
-        _changed |= _over || !Unmoved;
+        if (_at is { } at)
+        {
+            _at = at + seconds < Lasts ? at + seconds : null;
+            _changed |= _at is null || !Unmoved;
+            return;
+        }
+        var before = Math.Floor(_simmered * SimmersAt);
+        _simmered += seconds;
+        _changed |= Simmers && !Unmoved && Math.Floor(_simmered * SimmersAt) != before;
     }
 
-    void IUiFrameClient.DispatchFrameEvents(UiEventLoop loop)
-    {
-        // Not while the frame goes through its clients.
-        if (_over)
-            _document.RemoveFrameClient(this);
-        _over = false;
-    }
+    void IUiFrameClient.DispatchFrameEvents(UiEventLoop loop) => Follow();
 
     public virtual void Dispose()
     {
-        if (_at is not null || _over)
+        if (_running)
             _document.RemoveFrameClient(this);
         _view.Dispose();
         Parts.Dispose();

@@ -1,5 +1,6 @@
 using Statventure.Core;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Figures;
 using Statventure.Game.Screens.Inventory;
@@ -233,6 +234,30 @@ public class ThingGoldenTests(GpuFixture gpu) : IDisposable
             () => Match("things-anvil", Fixtures(pieces.Length + moments.Length, 3, 420, 150, (pictures, document) => new AnvilView(pictures, _data.Data, document, table: false), Ready), (420, 150)),
             () => Match("things-anvil-low", Fixtures(pieces.Length, 5, 260, 88, (pictures, document) => new AnvilView(pictures, _data.Data, document, table: false), Ready), (260, 88)),
             () => Match("things-table", Fixtures(1, 1, 420, 150, (pictures, document) => new AnvilView(pictures, _data.Data, document, table: true), (_, _) => null), (420, 150)));
+    }
+
+    /// <summary>Armour beside the anvil (GM6-125): the three kinds on men and women, a tall helmet whole, and the hammer's blow; the small one of a low window.</summary>
+    [Fact]
+    public void ArmourBesideTheAnvil()
+    {
+        var rules = ItemRulesTests.Rules;
+        (string Type, int Seed, string Sex, string Build)[] worn =
+        [
+            ("full-plate", 11, "male", "average"), ("full-plate", 3, "female", "average"), ("chainmail", 2, "male", "strong"), ("splint-mail", 5, "female", "slender"), ("full-plate", 7, "male", "strong"), ("splint-mail", 8, "male", "average"),
+        ];
+        double? Ready(AnvilView anvil, int i)
+        {
+            var (type, seed, sex, build) = worn[i];
+            anvil.Show(rules.GetOrUnavailable(ShopWindow.Forged(type, seed)), rules.Forge.Tables, new LookHero { Race = "human", Sex = sex, Body = $"human-{sex}-{build}" });
+            Assert.NotEmpty(anvil.Laid);
+            if (i < worn.Length - 1)
+                return null;
+            anvil.Strike();
+            return 0.23;
+        }
+        Assert.Multiple(
+            () => Match("things-stand", Fixtures(worn.Length, 3, 420, 150, (pictures, document) => new AnvilView(pictures, _data.Data, document, table: false), Ready), (420, 150)),
+            () => Match("things-stand-low", Fixtures(worn.Length - 1, 5, 260, 88, (pictures, document) => new AnvilView(pictures, _data.Data, document, table: false), Ready), (260, 88)));
     }
 
     // ---------- The windows ----------

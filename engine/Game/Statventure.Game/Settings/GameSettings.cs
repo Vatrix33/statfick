@@ -45,6 +45,7 @@ public enum SettingKey
     BattlePace,
     CombatAnimations,
     BattleSpeed,
+    ShopAnimations,
 }
 
 /// <summary>The window as the player left it (Q19): its size in logical units (the size it is restored to when maximized) and whether it is maximized.</summary>
@@ -96,7 +97,7 @@ public sealed class GameSettings
     public const string MasterVolumeKey = "masterVolume", MusicVolumeKey = "musicVolume", EffectsVolumeKey = "effectsVolume",
         ThemeKey = "theme", ZoomLevelKey = "zoomLevel", FullscreenKey = "fullscreen", WindowKey = "window", DevModeKey = "devMode",
         LastCharacterKey = "lastCharacter", ModsKey = "mods", RecentPlacesKey = "recentPlaces",
-        BattlePaceKey = "battlePace", CombatAnimationsKey = "combatAnimations", BattleSpeedKey = "battleSpeed";
+        BattlePaceKey = "battlePace", CombatAnimationsKey = "combatAnimations", BattleSpeedKey = "battleSpeed", ShopAnimationsKey = "shopAnimations";
 
     /// <summary>The first start's volumes (Q22): the effects lower.</summary>
     public const double FirstMasterVolume = 1, FirstMusicVolume = 1, FirstEffectsVolume = 0.6;
@@ -120,7 +121,7 @@ public sealed class GameSettings
     readonly Statventure.Storage.Settings _file;
     double _master, _music, _effects, _zoom;
     GameTheme _theme;
-    bool _fullscreen, _devMode, _combatAnimations;
+    bool _fullscreen, _devMode, _combatAnimations, _shopAnimations;
     BattlePace _battlePace;
     BattleSpeed _battleSpeed;
     WindowState? _window;
@@ -148,6 +149,7 @@ public sealed class GameSettings
         _battlePace = values.Get(BattlePaceKey, BattlePace.Fast);
         _combatAnimations = values.Get(CombatAnimationsKey, true);
         _battleSpeed = values.Get(BattleSpeedKey, BattleSpeed.Normal);
+        _shopAnimations = values.Get(ShopAnimationsKey, true);
         _modsOff = ReadModsOff(values);
         _recentPlaces = new RecentPlaces(values.Get<List<string>?>(RecentPlacesKey, null)).Folders.ToList();
     }
@@ -250,6 +252,9 @@ public sealed class GameSettings
 
     /// <summary>Whether a battle is animated (on by default).</summary>
     public bool CombatAnimations { get => _combatAnimations; set => Store(ref _combatAnimations, value, CombatAnimationsKey, SettingKey.CombatAnimations); }
+
+    /// <summary>Whether the cauldron and the hammer move (on by default; GM6-165). Whoever has "reduce motion" on in their system sees neither move either way.</summary>
+    public bool ShopAnimations { get => _shopAnimations; set => Store(ref _shopAnimations, value, ShopAnimationsKey, SettingKey.ShopAnimations); }
 
     /// <summary>The stage's "Speed up", which stays as the player left it (normal by default); <c>"normal"</c> or <c>"instant"</c> in the file.</summary>
     public BattleSpeed BattleSpeed

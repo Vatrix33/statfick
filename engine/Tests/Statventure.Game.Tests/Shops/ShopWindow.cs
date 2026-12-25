@@ -48,7 +48,7 @@ sealed class ShopWindow : IDisposable
 
         public void ShowPot(UiElement surface, PotContents contents) => Tell(surface, "pot: " + Words(contents));
         public void Brew(UiElement surface, PotContents contents) => Tell(surface, "brewed: " + Words(contents));
-        public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables) => Tell(surface, "anvil: " + piece?.Name);
+        public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables, LookHero? hero) => Tell(surface, "anvil: " + piece?.Name);
         public void ShowTable(UiElement surface) => Tell(surface, "table");
         public void Strike(UiElement surface) => Tell(surface, "struck");
         public void Hide(UiElement surface) => Shown.Remove(surface);
@@ -255,8 +255,18 @@ sealed class ShopWindow : IDisposable
         H.Ui.Commands.Run(ShopScreen.OpenCommand, shop);
         H.Frame();
         if (tab != "buy")
-            Click($"#shop-{tab}-mode");
+            Choose($"#shop-{tab}-mode");
         return this;
+    }
+
+    // The first window's tab at once; a later one's when it can't be a double click's second press any more (GM5-189).
+    bool _chosen;
+    void Choose(string tab)
+    {
+        if (_chosen)
+            H.Wait(0.6);
+        _chosen = true;
+        Click(tab);
     }
 
     /// <summary>Puts goods and recipes on the Apothecary's shelf here, as made in the window of now.</summary>
@@ -270,7 +280,7 @@ sealed class ShopWindow : IDisposable
         H.Ui.Commands.Run(ApothecaryScreen.OpenCommand);
         H.Frame();
         if (tab != "potions")
-            Click($"#apothecary-{tab}-mode");
+            Choose($"#apothecary-{tab}-mode");
         return this;
     }
 

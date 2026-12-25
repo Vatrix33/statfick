@@ -20,7 +20,7 @@ namespace Statventure.Game.Screens.Shops;
 /// </para>
 /// <para>
 /// The anvil is a picture that lives (GM6 step C3, <see cref="IFixtureViews"/>), for the eye alone: the hero's own weapon or shield lies
-/// on it as it is, and with its new part once it is reforged (GM6-88). Its surface is one for the tab's life, put into every stage that
+/// on it, armour stands beside it, as it is, and with its new part once it is reforged (GM6-88). Its surface is one for the tab's life, put into every stage that
 /// is written, so that the hammer's blows go on over that; nothing waits for them (GM6-90).
 /// </para>
 /// </summary>
@@ -208,7 +208,7 @@ sealed class AnvilTab
         if (Kind == ForgeAnvil.Tailor)
             _frame.Fixtures.ShowTable(_art);
         else
-            _frame.Fixtures.ShowAnvil(_art, _piece is { } piece ? state.Items.GetOrUnavailable(piece.Id) : null, state.Items.Forge.Tables);
+            _frame.Fixtures.ShowAnvil(_art, _piece is { } piece ? state.Items.GetOrUnavailable(piece.Id) : null, state.Items.Forge.Tables, state.Look);
     }
 
     string On => AnvilMarkup.PlaceOf(Kind);

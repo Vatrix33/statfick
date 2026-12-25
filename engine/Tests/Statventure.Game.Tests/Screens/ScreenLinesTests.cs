@@ -77,7 +77,7 @@ public class ScreenLinesTests
         static string OnOff(bool on) => on ? "on" : "off";
         return $"master {Text("#master-volume-value")}, music {Text("#music-volume-value")}, effects {Text("#effects-volume-value")}, " +
             $"battle pace {s.Q("#battle-pace").SelectedOption!.TextContent}, combat animations {OnOff(s.Q("#combat-animations").Checked)}, " +
-            $"theme {s.Q("#game-theme").SelectedOption!.TextContent}, zoom {Text("#zoom-value")}, full screen {OnOff(s.Q("#game-fullscreen").Checked)}, " +
+            $"shop animations {OnOff(s.Q("#shop-animations").Checked)}, theme {s.Q("#game-theme").SelectedOption!.TextContent}, zoom {Text("#zoom-value")}, full screen {OnOff(s.Q("#game-fullscreen").Checked)}, " +
             $"Dev Mode {OnOff(s.Q("#dev-mode").Checked)}";
     }
 
@@ -89,7 +89,7 @@ public class ScreenLinesTests
         s.Start(off: []);
         var log = GameTesting.CaptureLog(() => s.Run(SettingsScreen.OpenCommand));
         var lines = After(log, "Settings", "the settings screen opened");
-        Assert.Equal(["the settings screen opened", "master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, theme Dark, zoom 100%, full screen off, Dev Mode off", "the mod list: none"], lines);
+        Assert.Equal(["the settings screen opened", "master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, shop animations on, theme Dark, zoom 100%, full screen off, Dev Mode off", "the mod list: none"], lines);
         Assert.Equal(ValuesShown(s), lines[1]);
         Assert.Equal(SettingsScreen.NoMods, s.Q(".settings-mods-empty").TextContent);
         Assert.Empty(h.Document.QuerySelectorAll(".settings-mod"));
@@ -97,13 +97,13 @@ public class ScreenLinesTests
         // Other values: as the window shows them when it opens again.
         foreach (var (master, effects, theme, zoom, fullscreen, devMode, pace, animations, line) in new[]
         {
-            (0.25, 0.333, GameTheme.Light, 1.0, false, true, BattlePace.Slow, true, "master 25%, music 100%, effects 33%, battle pace Slower · time to read, combat animations on, theme Light, zoom 120%, full screen off, Dev Mode on"),
-            (1.0, 0.0, GameTheme.Dark, -0.5, true, false, BattlePace.Fast, false, "master 100%, music 100%, effects 0%, battle pace Fast-paced, combat animations off, theme Dark, zoom 91%, full screen on, Dev Mode off"),
+            (0.25, 0.333, GameTheme.Light, 1.0, false, true, BattlePace.Slow, true, "master 25%, music 100%, effects 33%, battle pace Slower · time to read, combat animations on, shop animations off, theme Light, zoom 120%, full screen off, Dev Mode on"),
+            (1.0, 0.0, GameTheme.Dark, -0.5, true, false, BattlePace.Fast, false, "master 100%, music 100%, effects 0%, battle pace Fast-paced, combat animations off, shop animations on, theme Dark, zoom 91%, full screen on, Dev Mode off"),
         })
         {
             h.Ui.Windows.Close(s.Settings.Layer);
-            (h.Settings.MasterVolume, h.Settings.EffectsVolume, h.Settings.Theme, h.Settings.ZoomLevel, h.Settings.Fullscreen, h.Settings.DevMode, h.Settings.BattlePace, h.Settings.CombatAnimations) =
-                (master, effects, theme, zoom, fullscreen, devMode, pace, animations);
+            (h.Settings.MasterVolume, h.Settings.EffectsVolume, h.Settings.Theme, h.Settings.ZoomLevel, h.Settings.Fullscreen, h.Settings.DevMode, h.Settings.BattlePace, h.Settings.CombatAnimations, h.Settings.ShopAnimations) =
+                (master, effects, theme, zoom, fullscreen, devMode, pace, animations, !animations);
             log = GameTesting.CaptureLog(() => s.Run(SettingsScreen.OpenCommand));
             lines = After(log, "Settings", "the settings screen opened");
             Assert.Equal(line, lines[1]);

@@ -21,7 +21,7 @@ public class ThingLookTests
     static readonly string[] Fixtures =
     [
         ThingLooks.Cauldron, ThingLooks.Brew, ThingLooks.Ladle, ThingLooks.Fire, ThingLooks.Bubble, ThingLooks.Ripple, ThingLooks.Steam, ThingLooks.Spark,
-        ThingLooks.Anvil, ThingLooks.Hammer, ThingLooks.Table,
+        ThingLooks.Anvil, ThingLooks.Hammer, ThingLooks.Stand, ThingLooks.Table,
     ];
 
     /// <summary>What the pack has, by name.</summary>

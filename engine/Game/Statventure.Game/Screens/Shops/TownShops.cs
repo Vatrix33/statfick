@@ -1,6 +1,7 @@
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
@@ -50,6 +51,9 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
     public ItemRules Items => Pack.Items;
     public ActorSheet Hero => Pack.Hero;
     public TradeBonuses Bonuses => Pack.Bonuses;
+
+    /// <summary>The hero's look; none before it is chosen.</summary>
+    public LookHero? Look { get; init; }
 
     /// <summary>The Apothecary's own rules: recipes and brewing.</summary>
     public AlchemyRules Alchemy { get; } = new(Pack.Items);
@@ -200,7 +204,7 @@ public sealed class TownShops
         {
             SettlementName = (_, id) => id == place.Settlement.Id ? place.Name : null,
         };
-        return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade);
+        return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade) { Look = _parts.Session.Current.Look };
     }
 
     /// <summary>The hero's coins as the log names them when a shop opens: "the purse 98 Platinum · 39 Gold" (the end-to-end run reckons with them).</summary>

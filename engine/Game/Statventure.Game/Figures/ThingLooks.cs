@@ -17,9 +17,9 @@ public static class ThingLooks
     /// <summary>The things' folder in the game's data.</summary>
     public const string Folder = "models/things/";
 
-    /// <summary>What is no item, by name: the carriage; the cauldron and what moves in it; the anvil, its hammer, and the Tailor's table; a spark.</summary>
+    /// <summary>What is no item, by name: the carriage; the cauldron and what moves in it; the anvil, its hammer, what armour stands on beside it, and the Tailor's table; a spark.</summary>
     public const string Carriage = "horse-carriage", Cauldron = "cauldron", Brew = "cauldron-brew", Ladle = "cauldron-ladle", Fire = "cauldron-fire", Bubble = "cauldron-bubble",
-        Ripple = "cauldron-ripple", Steam = "cauldron-steam", Spark = "spark", Anvil = "anvil", Hammer = "anvil-hammer", Table = "tailor-table";
+        Ripple = "cauldron-ripple", Steam = "cauldron-steam", Spark = "spark", Anvil = "anvil", Hammer = "anvil-hammer", Stand = "armour-stand", Table = "tailor-table";
 
     public static string PathOf(string name) => $"{Folder}{name}/look";
 

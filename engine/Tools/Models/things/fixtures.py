@@ -273,6 +273,23 @@ def anvil_hammer():
     return t
 
 
+def armour_stand():
+    """The low round of oak that armour stands on beside the anvil, bound with iron as the anvil's block is, about the middle of its top."""
+    t = Thing("armour-stand", SCALE)
+    tone, flat = t.tones.tone, t.tones.flat
+    tone("iron", "#666b7e", "#383a51")
+    tone("bark", "#8a5a40", "#553642")
+    tone("wood", "#dcae78", "#a0705a")
+    flat("ring", "#b98058")
+    base, hoop, marks = t.piece(sharp=50), t.piece(), t.marks()
+    K.lathe(base, [(0.0, -0.34), (0.80, -0.34), (0.82, -0.30), (0.80, -0.14), (0.70, -0.12), (0.69, -0.04), (0.67, 0.0)], seg=40, mat="bark")
+    K.lathe(base, [(0.67, 0.0), (0.64, 0.004), (0.0, 0.004)], seg=40, mat="wood")
+    K.lathe(hoop, [(0.80, -0.28), (0.835, -0.275), (0.835, -0.185), (0.80, -0.18)], seg=48, mat="iron")
+    for r in (0.56, 0.40):
+        flat_marks(marks, [W.disc(0, 0, r, 40), W.disc(0, 0, r - 0.018, 40)], "ring", lambda x, y: Vector((x, y, 0.009)), fine=0.5)
+    return t
+
+
 def tailor_table():
     """A tailor's table for the anvil's place at the Tailor's: a length of cloth laid out over its edge, a bolt, shears, thread and pins."""
     t = Thing("tailor-table", SCALE)
@@ -353,6 +370,6 @@ def tailor_table():
 
 
 MAKERS = {"cauldron": cauldron, "cauldron-brew": cauldron_brew, "cauldron-ladle": cauldron_ladle, "cauldron-fire": cauldron_fire, "cauldron-bubble": cauldron_bubble,
-          "cauldron-ripple": cauldron_ripple, "cauldron-steam": cauldron_steam, "spark": spark, "anvil": anvil, "anvil-hammer": anvil_hammer, "tailor-table": tailor_table}
+          "cauldron-ripple": cauldron_ripple, "cauldron-steam": cauldron_steam, "spark": spark, "anvil": anvil, "anvil-hammer": anvil_hammer, "armour-stand": armour_stand, "tailor-table": tailor_table}
 # How the cauldron, the anvil and the table stand in their windows; what moves in them is put there by the game.
 POSES = {"cauldron": {"yaw": 0, "pitch": 27}, "anvil": {"yaw": -18, "pitch": 34}, "tailor-table": {"yaw": -14, "pitch": 34}}

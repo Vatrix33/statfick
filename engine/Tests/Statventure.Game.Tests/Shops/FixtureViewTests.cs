@@ -45,23 +45,28 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
 
     // ---------- The cauldron ----------
 
-    /// <summary>The picture has the pot with its brew and ladle, what lies in the boxes, and a fire as soon as that is something.</summary>
+    /// <summary>The picture has the pot with its brew and ladle over a fire, and what lies in the boxes; the fire is lower under mere water.</summary>
     [Fact]
     public void ThePotHoldsWhatLiesInTheBoxes()
     {
         using var shop = Brewing();
         string[] all = [ThingLooks.Cauldron, ThingLooks.Brew, ThingLooks.Ladle, ThingLooks.Fire, .. Three.Select(Herb), Mint];
         IReadOnlyList<string> In() => shop.In(shop.Pot, all);
-        string[] empty = [ThingLooks.Cauldron, ThingLooks.Brew, ThingLooks.Ladle], cooking = [.. empty, ThingLooks.Fire];
-        Assert.Equal(empty, In());
+        string[] water = [ThingLooks.Cauldron, ThingLooks.Brew, ThingLooks.Ladle, ThingLooks.Fire];
+        (float Fire, int Bubbles) Cooks() => (MathF.Round(shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0].GetDeterminant(), 3), shop.In(shop.Pot, ThingLooks.Bubble).Count);
+        shop.Unmoved = true;
+        Assert.Equal(water, In());
+        Assert.Equal((0.4f, 2), Cooks());
         shop.Put(Three[0]);
-        Assert.Equal([.. cooking, Herb(Three[0])], In());
+        Assert.Equal([.. water, Herb(Three[0])], In());
+        Assert.Equal((0.62f, 3), Cooks());
         shop.Put(Three[0], "meadowmint");
-        Assert.Equal([.. cooking, Herb(Three[0]), Herb(Three[0]), Mint], In());
+        Assert.Equal([.. water, Herb(Three[0]), Herb(Three[0]), Mint], In());
         shop.W.Press("[data-cauldron-slot=\"0\"]");
-        Assert.Equal([.. cooking, Herb(Three[0]), Mint], In());
+        Assert.Equal([.. water, Herb(Three[0]), Mint], In());
         shop.W.Press("[data-cauldron-clear]");
-        Assert.Equal(empty, In());
+        Assert.Equal(water, In());
+        Assert.Equal((0.4f, 2), Cooks());
     }
 
     /// <summary>Three that a known recipe asks for have the colour of what they make; the same three unknown stay the murk they mix to (GM6-86).</summary>
@@ -93,8 +98,8 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         using var shop = Brewing(Health);
         string[] all = [.. Three.Select(Herb), Health, Mint];
         shop.Put(Three);
-        // A few bubbles at rest, many more while it is stirred.
-        Assert.Equal(3, shop.In(shop.Pot, ThingLooks.Bubble).Count);
+        // A few bubbles as it simmers, many more while it is stirred.
+        Assert.InRange(shop.In(shop.Pot, ThingLooks.Bubble).Count, 1, 3);
         shop.W.Press("[data-cauldron-brew]");
         Assert.Contains("Greater Health", shop.W.Said);
         Assert.Equal(3, shop.In(shop.Pot, all).Count(name => name != Health));
@@ -129,11 +134,84 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         Assert.Null(shop.Pot.At);
     }
 
-    /// <summary>At rest the pot is drawn once for each change, however long the window stands open; while it brews every frame is a new picture.</summary>
+    /// <summary>
+    /// It simmers all the time (GM6-122): thirty new pictures a second, in which the fire, the bubbles, the steam, the brew and what lies in it move a
+    /// little, without a jump. Over water too.
+    /// </summary>
+    [Fact]
+    public void ThePotSimmersAsLongAsItIsShown()
+    {
+        using var shop = Brewing(Health);
+        foreach (var herbs in new string[][] { [], Three })
+        {
+            shop.Put(herbs);
+            shop.Play(0.1);
+            string[] all = [ThingLooks.Fire, ThingLooks.Brew, ThingLooks.Steam, .. herbs.Select(Herb)];
+            var meshes = all.ToDictionary(name => name, shop.MeshOf);
+            var (drawn, from, most) = (shop.Pot.View.RenderCount, new Dictionary<string, Matrix4x4>(), all.ToDictionary(name => name, _ => 0f));
+            for (var frame = 0; frame < 120; frame++)
+            {
+                shop.Play(1 / 60.0);
+                foreach (var name in all)
+                {
+                    var now = shop.Pot.View.Items.First(item => item.Mesh == meshes[name]).Model;
+                    // Steam begins anew below when it is gone above, and is nothing at both.
+                    if (from.TryGetValue(name, out var before) && new Vector3(now.M11, now.M12, now.M13).Length() > 0.1f)
+                        most[name] = Math.Max(most[name], Vector3.Distance(Vector3.Transform(Vector3.UnitY * 0.05f, now), Vector3.Transform(Vector3.UnitY * 0.05f, before)));
+                    from[name] = now;
+                }
+            }
+            Assert.InRange(shop.Pot.View.RenderCount - drawn, 58, 62);
+            // From one picture to the next: something, and no more than a quarter of one of its units (0.05 m).
+            Assert.All(most, one => Assert.InRange(one.Value, 1e-6f, 0.0125f));
+            Assert.InRange(shop.In(shop.Pot, ThingLooks.Bubble, ThingLooks.Ripple).Count, herbs.Length + 2, 6);
+        }
+        Assert.Null(shop.Pot.At);
+    }
+
+    /// <summary>The settings' "Shop animations" stills the cauldron and the hammer as the system's setting does, at once and until it is on again (GM6-165).</summary>
+    [Fact]
+    public void TheShopsAnimationsCanBeSwitchedOff()
+    {
+        using (var shop = Brewing(Health))
+        {
+            shop.Put(Three);
+            shop.Play(0.7);
+            shop.W.H.Settings.ShopAnimations = false;
+            shop.Draw();
+            var (still, drawn) = (shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0], shop.Pot.View.RenderCount);
+            shop.Play(0.5);
+            Assert.Equal((still, drawn), (shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0], shop.Pot.View.RenderCount));
+            shop.W.Press("[data-cauldron-brew]");
+            Assert.Equal([Health], shop.In(shop.Pot, [.. Three.Select(Herb), Health]));
+            shop.Play(1.3);
+            shop.W.H.Settings.ShopAnimations = true;
+            // The system's setting holds whatever the game's says.
+            shop.Unmoved = true;
+            shop.Draw();
+            drawn = shop.Pot.View.RenderCount;
+            shop.Play(0.5);
+            Assert.Equal(drawn, shop.Pot.View.RenderCount);
+            shop.Unmoved = false;
+            shop.Play(0.5);
+            Assert.InRange(shop.Pot.View.RenderCount - drawn, 13, 17);
+        }
+        using (var shop = Reforging())
+        {
+            shop.W.H.Settings.ShopAnimations = false;
+            shop.W.Lay(ShopWindow.Dagger);
+            Reforge(shop);
+            Assert.Null(shop.Anvil.At);
+            Assert.Empty(shop.In(shop.Anvil, ThingLooks.Hammer, ThingLooks.Spark));
+        }
+    }
+
+    /// <summary>Where nothing may move the pot is drawn once for each change, however long the window stands open; while it brews every frame is a new picture.</summary>
     [Fact]
     public void AtRestNothingIsDrawnAgain()
     {
         using var shop = Brewing(Health);
+        shop.Unmoved = true;
         shop.Play(0.2);
         var view = shop.Pot.View;
         Assert.Equal(1, view.RenderCount);
@@ -155,13 +233,11 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         shop.Play(0.1);
         Assert.Equal(4, view.RenderCount);
         Assert.Equal(seen, From());
+        shop.Unmoved = false;
         shop.W.Press("[data-cauldron-brew]");
-        shop.Play(1);
-        Assert.InRange(view.RenderCount, 62, 66);
-        shop.Play(0.5);
         var over = view.RenderCount;
-        shop.Play(0.5);
-        Assert.Equal(over, view.RenderCount);
+        shop.Play(1);
+        Assert.InRange(view.RenderCount - over, 58, 62);
     }
 
     /// <summary>Where nothing may move, a brew shows what it made at once and as long, in one picture that stands still.</summary>
@@ -442,25 +518,19 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         Assert.Equal((thin, thin), (style.OutlineWidth <= small.OutlineWidth, style.InnerWidth <= small.InnerWidth));
     }
 
-    /// <summary>Every kind of weapon and shield lies on the anvil's face, about as large as a smith's, within the picture; armour has no model of its own to lie there.</summary>
+    /// <summary>Every kind of weapon and shield lies on the anvil's face, about as large as a smith's, within the picture.</summary>
     [Fact]
     public void EveryWeaponAndShieldLiesOnTheAnvil()
     {
         using var shop = Reforging();
         var (tables, seen) = (ItemRulesTests.Rules.Forge.Tables, 0);
         var wrong = new List<string>();
-        foreach (var type in tables.Weapons.Where(one => string.IsNullOrEmpty(one.Value.OnlyMaker)).Select(one => one.Key).Concat(tables.Armors.Keys))
+        foreach (var type in tables.Weapons.Where(one => string.IsNullOrEmpty(one.Value.OnlyMaker)).Select(one => one.Key).Concat(tables.Armors.Where(one => one.Value.Category == "shield").Select(one => one.Key)))
             foreach (var seed in new[] { 1, 2, 3 })
             {
                 shop.Anvil.Show(null, tables);
                 shop.Anvil.Show(ItemRulesTests.Rules.GetOrUnavailable(ShopWindow.Forged(type, seed)), tables);
                 var lies = shop.Anvil.Laid;
-                if (tables.Armors.TryGetValue(type, out var armour) && armour.Category != "shield")
-                {
-                    if (lies.Count > 0)
-                        wrong.Add($"{type}: shown");
-                    continue;
-                }
                 seen++;
                 Vector3 low = new(float.MaxValue), high = new(float.MinValue);
                 foreach (var one in lies)
@@ -476,5 +546,39 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
             }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
         Assert.True(seen > 30, $"only {seen}");
+    }
+
+    /// <summary>
+    /// Armour stands beside the anvil (GM6-125) on its stand, worn by the mannequin of the hero's sex and build, and the anvil stays free for the
+    /// hammer. A weapon after it lies on the anvil, and the stand is gone.
+    /// </summary>
+    [Fact]
+    public void ArmourStandsBesideTheAnvil()
+    {
+        var plate = ShopWindow.Forged("full-plate", 11);
+        using var shop = Reforging(pack: [plate, ShopWindow.Dagger]);
+        var shelf = shop.Pictures.Items.Pictures.Shelf;
+        foreach (var (sex, build) in new[] { ("female", "strong"), ("male", "slender") })
+        {
+            shop.W.S.Session.Change(save => save with { Look = new() { Race = "human", Sex = sex, Body = $"human-{sex}-{build}" } });
+            shop.W.Lay(plate);
+            string[] all = [ThingLooks.Anvil, ThingLooks.Stand];
+            Assert.Equal(all, shop.In(shop.Anvil, all));
+            Assert.Equal(plate, shop.Anvil.Piece?.Id);
+            var body = shelf.Rent(_data.Data, $"{ItemPictures.MannequinFolder}/human-{sex}-{build}");
+            var drawn = new List<DrawItem>();
+            body.Draw(drawn, Matrix4x4.Identity, null);
+            Assert.Contains(shop.Anvil.Laid, one => one.Mesh == drawn[0].Mesh);
+            shelf.Return(body);
+            shop.W.Press("[data-reforge-clear]");
+            Assert.Equal([ThingLooks.Anvil], shop.In(shop.Anvil, all));
+            shop.W.Lay(ShopWindow.Dagger);
+            Assert.Equal([ThingLooks.Anvil], shop.In(shop.Anvil, all));
+            Assert.NotEmpty(shop.Anvil.Laid);
+            shop.W.Press("[data-reforge-clear]");
+        }
+        shop.W.H.Key("Escape", "Escape");
+        shop.Play(0.1);
+        Assert.Equal(0, shelf.Rented);
     }
 }

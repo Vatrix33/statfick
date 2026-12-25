@@ -26,7 +26,7 @@ sealed class LiveShop : IDisposable
         (_device, _data) = (device, data);
         W = new ShopWindow(width, height, scale, theme ?? GameTheme.Dark, hero);
         Surfaces = new SurfaceViews(W.Document);
-        Pictures = new ScreenPictures(device, Surfaces, W.Document, () => data, [W.Screen, W.Apothecary]);
+        Pictures = new ScreenPictures(device, Surfaces, W.Document, () => data, [W.Screen, W.Apothecary], () => W.H.Settings.ShopAnimations);
         (Width, Height) = ((int)(width * scale), (int)(height * scale));
     }
 
@@ -92,6 +92,17 @@ sealed class LiveShop : IDisposable
     {
         Draw();
         return [.. names.SelectMany(name => Enumerable.Repeat(name, view.View.Items.Count(item => item.Mesh == Drawn(name)[0].Mesh)))];
+    }
+
+    /// <summary>What a thing is known by among a picture's items.</summary>
+    public Mesh MeshOf(string name) => Drawn(name)[0].Mesh;
+
+    /// <summary>Where each of a thing's pieces stands in a picture now.</summary>
+    public IReadOnlyList<Matrix4x4> PlacesIn(FixtureView view, string name)
+    {
+        Draw();
+        var mesh = MeshOf(name);
+        return [.. view.View.Items.Where(item => item.Mesh == mesh).Select(item => item.Model)];
     }
 
     /// <summary>The colour a slot of a thing has in a picture now.</summary>

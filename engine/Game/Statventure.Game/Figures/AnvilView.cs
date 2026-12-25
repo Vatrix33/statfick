@@ -2,6 +2,7 @@ using System.Numerics;
 using Statventure.Core;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.Packs;
 using Statventure.Render3D;
 using Statventure.UI.Dom;
@@ -10,17 +11,21 @@ namespace Statventure.Game.Figures;
 
 /// <summary>
 /// The anvil (GM6 step C3; GM6-88 to GM6-91) with the weapon or the shield on it that is being reforged, as the pack shows it: put
-/// together of its own parts. Armour has models only as it is worn, so it isn't shown. Reforged, the hammer strikes twice, and sparks
-/// fly. At the Tailor's her table stands there instead, with nothing of the hero's on it.
+/// together of its own parts. Armour stands beside it, worn by the plain mannequin the pack's details have, on a low stand (GM6-125).
+/// Reforged, the hammer strikes twice, and sparks fly. At the Tailor's her table stands there instead, with nothing of the hero's on it.
 /// </summary>
-sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument document, bool table)
-    : FixtureView(pictures, data, document, table ? ThingLooks.Table : ThingLooks.Anvil, Frame, margin: 0.02f)
+sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument document, bool table, Func<bool>? moves = null)
+    : FixtureView(pictures, data, document, table ? ThingLooks.Table : ThingLooks.Anvil, Frame, margin: 0.02f, moves)
 {
     /// <summary>What the picture holds; the block the anvil stands on goes down out of it.</summary>
     static readonly Vector3[] Frame = [new(-2.2f, 1.5f, 0), new(2.6f, 1.5f, 0), new(0, 2.75f, 0), new(0, 0.45f, 1.0f)];
 
     /// <summary>The height of the anvil's face, and where on it the hammer strikes.</summary>
     const float Face = 1.62f, Struck = 0.33f;
+
+    /// <summary>Where the armour's stand is, its top's middle; and how large the armour is on it: whole in the picture, however tall its helmet.</summary>
+    static readonly Vector3 Stands = new(3.05f, 0.78f, 0.35f);
+    const float WornAt = 1.36f;
 
     /// <summary>When the hammer strikes, and how long each blow's sparks fly, in seconds.</summary>
     static readonly double[] Blows = [0.22, 0.54];
@@ -29,18 +34,20 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
     GameItem? _piece;
     IReadOnlyList<DrawItem> _laid = [];
     ItemScene? _scene;
+    bool _stands;
 
     /// <summary>Whether it is the Tailor's table.</summary>
     public bool Table => table;
 
-    /// <summary>What was laid on it, and what of it can be shown.</summary>
+    /// <summary>What was laid on it (armour: put beside it), and what of it can be shown.</summary>
     internal GameItem? Piece => _piece;
     internal IReadOnlyList<DrawItem> Laid => _laid;
 
     protected override double Lasts => 0.9;
 
-    /// <summary>What lies on it.</summary>
-    public void Show(GameItem? piece, ForgeTables tables)
+    /// <summary>What lies on it, or stands beside it.</summary>
+    /// <param name="hero">The hero's look: armour is worn by the mannequin of that sex and build (none: the average man's).</param>
+    public void Show(GameItem? piece, ForgeTables tables, LookHero? hero = null)
     {
         if (piece?.Id == _piece?.Id)
             return;
@@ -48,12 +55,13 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
         _scene?.Dispose();
         (_scene, _laid) = (null, []);
         Changed();
-        if (piece is null || PictureOf(piece, tables) is not { } picture)
+        if (piece is null || PictureOf(piece, tables, hero) is not { } picture)
             return;
         try
         {
+            _stands = picture.Kind == ItemPictureKind.Armour;
             _scene = Pictures.LiveScene(Files, picture, ItemPictureSize.Large);
-            _laid = Lying(_scene.ItemsAt(0), shield: picture.Kind == ItemPictureKind.Shield);
+            _laid = _stands ? Standing(_scene.ItemsAt(0)) : Lying(_scene.ItemsAt(0), shield: picture.Kind == ItemPictureKind.Shield);
         }
         catch (Exception problem) when (ItemPictures.CantBeMade(problem))
         {
@@ -61,7 +69,7 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
         }
     }
 
-    ItemPicture? PictureOf(GameItem piece, ForgeTables tables)
+    ItemPicture? PictureOf(GameItem piece, ForgeTables tables, LookHero? hero)
     {
         const string hand = "socket.hand.R", arm = "socket.shield.L"; // Neither is used: it is in nobody's hand.
         try
@@ -70,14 +78,33 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
             {
                 ForgeWeaponItem weapon => new(ItemPictureKind.Weapon) { Item = ItemFigures.Weapon(tables, weapon, hand, ItemModels.Of(Files)) },
                 ForgeArmorItem shield when piece.Type == "shield" => new(ItemPictureKind.Shield) { Item = ItemFigures.Shield(tables, shield, arm, ItemModels.Of(Files)) },
+                ForgeArmorItem armour => Worn(armour),
                 _ => null,
             };
+
+            ItemPicture Worn(ForgeArmorItem armour)
+            {
+                var mannequin = ItemPictures.MannequinOf(Files, hero);
+                return new(ItemPictureKind.Armour)
+                {
+                    Mannequin = mannequin,
+                    Garments = [.. ItemFigures.Armour(tables, armour, mannequin[(mannequin.LastIndexOf('/') + 1)..], ItemModels.Of(Files)).Select(one => (one.Model, (Palette?)one.Palette))],
+                };
+            }
         }
         catch (ArgumentException problem)
         {
             Log.Warning("Items", $"{piece.Name} can't be shown on the anvil ({problem.Message})");
             return null;
         }
+    }
+
+    /// <summary>Armour on its stand, facing the viewer, turned a little toward the anvil.</summary>
+    List<DrawItem> Standing(List<DrawItem> worn)
+    {
+        const float turned = -14;
+        var place = Matrix4x4.CreateScale(WornAt * Unit) * Matrix4x4.CreateRotationY(Radians(turned) - Turned) * Matrix4x4.CreateTranslation(Stands * Unit);
+        return [.. worn.Select(one => one with { Model = one.Model * place })];
     }
 
     /// <summary>
@@ -118,6 +145,8 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
     protected override void Fill(Scene scene)
     {
         scene.Add(table ? ThingLooks.Table : ThingLooks.Anvil, Matrix4x4.Identity);
+        if (_stands && _laid.Count > 0)
+            scene.Add(ThingLooks.Stand, Matrix4x4.CreateTranslation(Stands * Unit));
         scene.Add(_laid);
         if (At is not { } t || Unmoved)
             return;

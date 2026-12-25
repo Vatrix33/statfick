@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Screens.Shops;
@@ -25,8 +26,11 @@ public interface IFixtureViews
     /// <summary><paramref name="contents"/> are brewed: stirred until <see cref="PotContents.Makes"/> comes out of them.</summary>
     void Brew(UiElement surface, PotContents contents);
 
-    /// <summary>The anvil with <paramref name="piece"/> on it (GM6-88; none: empty), a forged one of <paramref name="tables"/>.</summary>
-    void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables);
+    /// <summary>
+    /// The anvil with <paramref name="piece"/> on it (GM6-88; none: empty), a forged one of <paramref name="tables"/>; armour stands beside it
+    /// (GM6-125), worn by a mannequin of the sex and build of <paramref name="hero"/>.
+    /// </summary>
+    void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables, LookHero? hero);
 
     /// <summary>The Tailor's table (GM6-91): no piece is shown on it.</summary>
     void ShowTable(UiElement surface);
@@ -51,7 +55,7 @@ public sealed class NoFixtureViews : IFixtureViews
     {
     }
 
-    public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables)
+    public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables, LookHero? hero)
     {
     }
 

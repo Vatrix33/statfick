@@ -50,7 +50,7 @@ public class SettingsScreenTests
         Assert.Equal(("60", "60%"), (s.Q("#effects-volume").Value, s.Q("#effects-volume-value").TextContent));
         Assert.Equal("60%", s.Q("#effects-volume").GetAttribute("aria-valuetext"));
         Assert.Equal("Current theme: none playing", s.Q("#settings-current-track").TextContent);
-        Assert.Equal(("fast", true), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked));
+        Assert.Equal(("fast", true, true), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked, s.Q("#shop-animations").Checked));
         Assert.Equal("dark", s.Q("#game-theme").Value);
         Assert.Equal("100%", s.Q("#zoom-value").TextContent);
         Assert.Equal((false, true, false), (s.Q("#zoom-out").IsDisabled, s.Q("#zoom-reset").IsDisabled, s.Q("#zoom-in").IsDisabled));
@@ -131,7 +131,9 @@ public class SettingsScreenTests
         h.Settings.BattlePace = BattlePace.Slow;
         h.Settings.CombatAnimations = false;
         h.Frame();
-        Assert.Equal(("slow", false), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked));
+        Assert.Equal(("slow", false, true), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked, s.Q("#shop-animations").Checked));
+        h.Settings.ShopAnimations = false;
+        Assert.False(s.Q("#shop-animations").Checked);
         Assert.Equal(("25", "25%"), (s.Q("#master-volume").Value, s.Q("#master-volume-value").TextContent));
         Assert.Equal("light", s.Q("#game-theme").Value);
         Assert.True(s.Q("#game-fullscreen").Checked);
@@ -164,14 +166,31 @@ public class SettingsScreenTests
         Assert.Equal((BattlePace.Slow, false), (h.Settings.BattlePace, h.Settings.CombatAnimations));
         var file = File(h);
         Assert.Equal(("slow", false), (file["battlePace"]!.GetValue<string>(), file["combatAnimations"]!.GetValue<bool>()));
-        // Closed and opened again.
+        // Closed and opened again, after longer than a double click takes.
         h.Ui.Windows.Close(s.Settings.Layer);
         s.Run(SettingsScreen.OpenCommand);
-        h.Frame();
+        h.Wait(1);
         Assert.Equal(("slow", false), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked));
         Choose("fast");
         ClickInView(h, s.Q("#combat-animations"));
         Assert.Equal((BattlePace.Fast, true), (h.Settings.BattlePace, h.Settings.CombatAnimations));
+    }
+
+    [Fact]
+    public void TheShopsAnimationsApplyAtOnceAndAreKept()
+    {
+        using var h = Harness();
+        var s = ScreenParts.Attach(h);
+        s.Run(SettingsScreen.OpenCommand);
+        h.Frame();
+        ClickInView(h, s.Q("#shop-animations"));
+        Assert.Equal((false, true, false), (h.Settings.ShopAnimations, h.Settings.CombatAnimations, File(h)["shopAnimations"]!.GetValue<bool>()));
+        h.Ui.Windows.Close(s.Settings.Layer);
+        s.Run(SettingsScreen.OpenCommand);
+        h.Wait(1);
+        Assert.False(s.Q("#shop-animations").Checked);
+        ClickInView(h, s.Q("#shop-animations"));
+        Assert.True(h.Settings.ShopAnimations);
     }
 
     [Fact]
