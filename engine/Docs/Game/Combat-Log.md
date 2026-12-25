@@ -24,7 +24,7 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `ActionPointsLost` | You struggles against the binding roots and loses 1 AP. | You struggle against the binding roots and lose 1 AP. |
 | `ActionPointsLost` | Enemy 1 reels and loses 2 AP. | Bandit Captain reels and loses 2 AP. |
 | `ActionPointsLost` | You is caught in the traps and loses 1 AP. | You are caught in the traps and lose 1 AP. |
-| `ActionPointsLost` | — | Bandit Captain is shocked and loses 1 AP. |
+| `ActionPointsLost` | — | Bandit Captain is shocked and loses 2 AP. |
 | `ActionPointsGained` | You gains 1 AP from the Hourglass of Haste. | You gain 1 AP from the Hourglass of Haste. |
 | `ActionPointsGained` | Enemy 1 recovers 1 AP with Rally the Line. | Bandit Captain recovers 1 AP with Rally the Line. |
 | `FootingKept` | You keeps their footing: no AP lost. | You keep your footing: no AP lost. |
@@ -203,6 +203,8 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | --- | --- | --- |
 | `ElementsReacted` + `EffectCured` + `HpLost` | — | You set off Melt on Bandit Captain (Chilled): +40% damage.<br>Scorch deals 14 Fire damage to Bandit Captain. |
 | `ElementsReacted` | — | Bandit Captain sets off Resonance on you (Soaked and Rooted). |
+| `ElementsReacted` + `LossAwaits` | — | You set off Topple on Bandit Captain (Off-Balance): +30% damage.<br>Topple staggers Bandit Captain: 2 AP lost on their next turn. |
+| `ElementsReacted` + `HpLost` | — | You set off Steam on Bandit Captain (Burning).<br>Steam deals 30 Fire damage to Bandit Captain. (what the Burning still had to do, GM5-157) |
 
 **What is used**
 
@@ -261,4 +263,5 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | --- | --- | --- |
 | `WeatherSet` | You changes the weather to Heavy Rain with Control Weather. | You change the weather to Heavy Rain with Control Weather. |
 | `WeatherSet` | Enemy 1 changes the weather to Blizzard with Control Weather. | Bandit Captain changes the weather to Blizzard with Control Weather. |
-| `WeatherOver` | none | none (GM5-155) |
+| `WeatherOver` | none | The Heavy Rain passes. (GM5-155; not told where the place's own weather is the same and goes on) |
+| `WeatherOver` | none | The Clear Weather passes. (the one name of the 23 that isn't a thing) |
