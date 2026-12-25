@@ -15,6 +15,7 @@ import blooms  # noqa: E402
 import fixtures  # noqa: E402
 import flasks  # noqa: E402
 import ingredients  # noqa: E402
+import minerals  # noqa: E402
 import plants  # noqa: E402
 import supplies  # noqa: E402
 import vehicles  # noqa: E402
@@ -33,7 +34,7 @@ class Several:
         return self.makers[name]()
 
 
-FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants, blooms, beasts), "supplies": Several(supplies), "vehicles": vehicles, "fixtures": fixtures}
+FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants, blooms, beasts, minerals), "supplies": Several(supplies), "vehicles": vehicles, "fixtures": fixtures}
 
 
 def main(out, wanted):
