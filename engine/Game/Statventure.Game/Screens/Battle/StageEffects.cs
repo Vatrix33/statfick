@@ -381,8 +381,9 @@ sealed class StageEffects : IDisposable
     // Of those a trap doesn't go with its bearer either who dashes to a foe, steps aside or flees.
     static bool Laid(string name) => name.StartsWith("trap-", StringComparison.Ordinal) && !name.EndsWith("-holds", StringComparison.Ordinal) && !name.EndsWith("-catches", StringComparison.Ordinal);
 
-    // What is seen once and goes with the figure all the same: what a trap or a masterwork does to whoever struck, who is on the way home.
-    static bool Along(string name) => name.EndsWith("-catches", StringComparison.Ordinal) || name.StartsWith(Moments.Masterwork, StringComparison.Ordinal) && name.EndsWith("-acts", StringComparison.Ordinal);
+    // What is seen once and goes with the figure all the same: what a trap or a masterwork does to whoever struck, who is on the way home,
+    // and the dust of a fall, which rises where the body comes to lie.
+    static bool Along(string name) => name == Moments.Fall || name.EndsWith("-catches", StringComparison.Ordinal) || name.StartsWith(Moments.Masterwork, StringComparison.Ordinal) && name.EndsWith("-acts", StringComparison.Ordinal);
 
     /// <summary>The way of what flies from one figure to another, as both stand when it leaves; the stage's metres.</summary>
     sealed class Way

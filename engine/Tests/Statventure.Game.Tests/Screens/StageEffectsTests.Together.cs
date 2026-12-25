@@ -95,6 +95,23 @@ public partial class StageEffectsTests
         Assert.Empty(Nodes(b));
     }
 
+    /// <summary>Whoever falls beside its foe, by what answered its blow, goes home as it falls: the dust rises there.</summary>
+    [Fact]
+    public void TheDustOfAFallIsWhereTheBodyComesToLie()
+    {
+        using var data = Data(Plain("fall"));
+        using var b = Fought(data);
+        var home = PlaceOf(b, "enemy-1");
+        Hp(b, "enemy-1", 0);
+        Report(b, [.. Struck("enemy-1", "player"), new Fell("enemy-1", "player")]);
+        Until(b, () => On(b, "enemy-1") is ["fall"]);
+        Assert.True(Vector3.Distance(PlaceOf(b, "enemy-1"), home) > 1);
+        var frames = 0;
+        for (; On(b, "enemy-1") is ["fall"]; b.H.Frame(), frames++)
+            Assert.Equal(PlaceOf(b, "enemy-1"), Nodes(b).Single().World.Translation);
+        Assert.True(frames > 3);
+    }
+
     [Fact]
     public void AFlaskThatDoesNothingBreaksAllTheSame()
     {
