@@ -1,6 +1,6 @@
-# The ingredients (GM6 step C5), the samples: a herb, a berry, a mineral, a piece of a monster, and a liquid. Each is the thing
-# its name and text say, whole, as it was found: never in a flask, so that none is taken for a potion (a liquid lies in an open
-# clay bowl). What is rare has its own light; there is no finish as the flasks have it, since nobody made these.
+# The ingredients (GM6 step C5), the first five: a herb, a berry, a mineral, a piece of a monster, and a liquid. Each ingredient is
+# the thing its name and text say, whole, as it was found: never in a flask, so that none is taken for a potion (a liquid lies in an
+# open vessel). What is rare has its own light; there is no finish as the flasks have it, since nobody made these.
 import math
 
 from mathutils import Matrix, Vector

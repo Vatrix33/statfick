@@ -1,8 +1,8 @@
 # The things a town sells and works with, as models (GM6 steps C3 to C6)
 
-Samples until the user has chosen: nothing here goes into a pack, and the game shows none of it. All 62 flasks are made (they
-come out of one system), five ingredients, two traps, Camping Supplies, the horse carriage, the cauldron, the anvil and the
-Tailor's table.
+Samples until the user has chosen: nothing here goes into a pack, and the game shows none of it. All the wares are made: the 62
+flasks, the 56 ingredients, the eight traps, Camping Supplies and the horse carriage; and the cauldron, the anvil and the Tailor's
+table.
 
 - `Tools/Scripts/make-things.sh <folder> [name | flasks | ingredients | supplies | vehicles | fixtures | variants ...]`
   builds them in Blender 5.2, headless: a `.glb` each, and `things.json` with each one's tones by slot, pose, rarity and
@@ -22,7 +22,10 @@ Tailor's table.
 | `kit.py` | a thing of pieces and tones; bodies a mark can be laid on (`Revolved`, `Blown`, `Puffed`); marks; glass |
 | `emblems.py` | the signs on the labels, as paths in a box of 24 |
 | `flasks.py` | the table of the 62 flasks (`FLASKS`: shape, rarity, colour, sign), their shapes and finish |
-| `ingredients.py`, `supplies.py` | the other samples of wares |
+| `growths.py` | pieces that several ingredients want: leaves and petals, feathers, rocks, shards, heaps, drops, marks on balls and on flesh, signs in the air |
+| `ingredients.py` | the five ingredients made first; what holds for all of them stands at its top |
+| `plants.py`, `blooms.py`, `beasts.py`, `minerals.py` | the other 51: what grows; flowers, mushrooms, mosses and fruits; what comes from beasts, giants and the dead; stone, salt, glass, fire and light |
+| `supplies.py`, `traps.py` | the two traps made first and Camping Supplies; the other six traps |
 | `vehicles.py`, `flesh.py` | the horse carriage; bodies grown round bones (the horse) |
 | `fixtures.py` | the cauldron and what moves in it, the anvil and its hammer, a spark, the Tailor's table |
 | `build.py` | writes the models and `things.json` |
@@ -37,6 +40,15 @@ Each thing a flask says is said without its colour, and the colour says it once 
 - **Finish: its rarity.** Cork and twine; wax and copper (iron on a poison); silver and a glass ball; gold, scrolls and a cut
   stone; a crown of rays on top of that. From rare on it glows.
 
+## The ingredients and the traps
+
+- **An ingredient is the thing its name and text say, whole, as it was found:** never in a flask. A liquid stands in an open
+  vessel, each in another (a bowl, a hollowed branch, a dish, a cup, a leaf). What is a heap of something fine shows what it
+  comes from. No two have the same outline or stand at the same slant with the same colours, so they can be told apart in grey.
+- **A trap lies on the ground, open, seen from above, what sets it off in the middle.** A common one is wood, rope and iron; a
+  rarer one carries more magic on the same round ground.
+- What is rare has a light of its own; there is no finish as the flasks have it, since nobody made these.
+
 ## Glass
 
 The engine's cel materials are opaque. So the glass is a shell of which only the far side is drawn: its faces are turned inward
@@ -45,10 +57,11 @@ a rim round it, and the glints on the near side are marks of their own (an objec
 
 Such a shell must cast no shadow, or it keeps the sun from what is inside: the tones of the slots ending in `.far` say
 `castsNoShadow`, which the palette takes over (`PaletteTone.CastsNoShadow`; Docs/Renderer-3D.md, "Glass"). So do steam and
-sparks (`airy`).
+sparks and every sign in the air (`airy`).
 
 ## How finely a thing is made
 
 `kit.EVEN` is how far a flat face may lie off the round it stands for: half a pixel in the details' picture. The faces round a
-body (`around`), the points along its curves (`thinned`) and small balls (`bead`) come from it. A flask is about 6,000 triangles.
+body (`around`), the points along its curves (`thinned`) and small balls (`bead`) come from it. A flask is about 6,000 triangles,
+an ingredient about 2,000 (the amber, 9,800, the most), a trap 1,000 to 8,000, the carriage 26,500.
 Round rods keep eight sides: with fewer their edges are sharp enough for the ink to draw them.

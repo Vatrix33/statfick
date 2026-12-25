@@ -92,35 +92,37 @@ def stormfeather():
 def wolf_fang():
     t = Thing("wolf-fang", SCALE)
     tone, flat = t.tones.tone, t.tones.flat
-    tone("fang", "#f7eeda", "#bfa9a4")
-    tone("root", "#e6cb9e", "#a47e70")
-    tone("root.end", "#8a5c4e", "#5c3c44")
-    flat("line", "#b79a8c")
+    tone("fang", "#fbf3e2", "#bfa9a8")
+    tone("root", "#d9b287", "#93695f")
+    tone("gum", "#b5525a", "#77344a")
+    flat("line", "#cdb3a4", airy=True)
+    flat("light", "#ffffff", airy=True)
     im, marks = t.piece(sharp=60), t.marks()
+    # One tooth, long and bent back, with the root it was drawn by.
+    n, seg = 22, 24
+    line = bent([(-0.98, 0.0, 1.72), (-0.52, 0, 1.66), (0.26, 0, 1.22), (0.74, 0, 0.46), (0.80, 0, -0.34)], n + 1)
 
-    def fang(points, r, seg=20):
-        line = bent(points, 18)
-        rings = []
-        for i, p in enumerate(line):
-            u = i / 17
-            d = (line[min(i + 1, 17)] - line[max(i - 1, 0)]).normalized()
-            o = Vector((d.z, 0, -d.x))
-            w = r * (0.30 + 0.70 * math.sin(math.pi / 2 * u / 0.38) if u < 0.38 else (1 - (u - 0.38) / 0.62) ** 0.75)
-            rings.append([p + o * math.cos(a) * w + Vector((0, 1, 0)) * math.sin(a) * w * 0.80 for a in (2 * math.pi * k / seg for k in range(seg))])
-        made = [im.add(q) for q in rings[:-1]]
-        im.cap(list(reversed(made[0])), "root.end")
-        for i, (a, b) in enumerate(zip(made, made[1:])):
-            im.bridge(a, b, "root" if i < 5 else "fang")
-        im.fan(made[-1], line[-1], "fang")
-        return line, r
-    line, r = fang([(-0.96, 0.0, 1.86), (-0.30, 0, 1.50), (0.40, 0, 0.86), (0.66, 0, -0.16)], 0.50)
-    for q, i0, i1 in ((-0.30, 7, 13), (0.05, 8, 12)):
-        row = []
-        for i in range(i0, i1 + 1):
-            d = (line[i + 1] - line[i - 1]).normalized()
-            row.append((line[i] + Vector((d.z, 0, -d.x)) * (q * r * (1 - (i - 6) / 16)) + Vector((0, -0.6, 0))))
-        G.facing(marks, [stroke([(p.x, p.z) for p in row[::2]], 0.045)], "line", y=-0.44)
-    fang([(-0.60, 0.42, 0.98), (-0.40, 0.40, 0.72), (-0.16, 0.36, 0.40), (-0.12, 0.34, -0.10)], 0.25, 14)
+    def wide(u):
+        return 0.52 * (math.sin(math.pi / 2 * (0.22 + 0.78 * u / 0.42)) if u < 0.42 else max(1 - (u - 0.42) / 0.58, 0.0) ** 0.72)
+    across = []
+    for i in range(n + 1):
+        d = (line[min(i + 1, n)] - line[max(i - 1, 0)]).normalized()
+        across.append(Vector((d.z, 0, -d.x)))
+
+    def at(i, a):
+        """The skin at a step of the line; the steps bow, so that the gum's edge does: it stands higher in front."""
+        i = min(max(i + 1.6 * math.sin(math.pi * i / n) * (0.4 + math.sin(a)), 0), n)
+        k = min(int(i), n - 1)
+        p, o, r = line[k].lerp(line[k + 1], i - k), across[k].lerp(across[k + 1], i - k), wide(i / n)
+        return p + o * math.cos(a) * r + Vector((0, 1, 0)) * math.sin(a) * r * 0.80
+    made = [im.add([at(i, 2 * math.pi * k / seg) for k in range(seg)]) for i in range(n)]
+    im.cap(list(reversed(made[0])), "root")
+    for i, (a, b) in enumerate(zip(made, made[1:])):
+        im.bridge(a, b, "root" if i < 8 else "gum" if i < 10 else "fang")
+    im.fan(made[-1], line[-1], "fang")
+    for q, i0, i1, wide_, mat in ((0.36, 12, 18, 0.055, "line"), (0.08, 13, 17, 0.045, "line"), (-0.62, 11, 16, 0.050, "light")):
+        row = [line[i] + across[i] * q * wide(i / n) for i in range(i0, i1 + 1, 2)]
+        G.facing(marks, [stroke([(p.x, p.z) for p in row], wide_)], mat, y=-0.46)
     return t
 
 
@@ -233,30 +235,40 @@ def wyrm_scale():
     t = Thing("wyrm-scale", SCALE)
     tone, flat = t.tones.tone, t.tones.flat
     tone("rim", "#ff9a3a", "#e2602a", glow=("#ff7a1a", 0.45))
-    tone("plate", "#8f3340", "#54243c", shine=("#ffb09a", 0.34, 0.6))
+    tone("plate", "#a33a42", "#5c263e")
     tone("plate.dark", "#642536", "#432036")
-    tone("keel", "#d9874a", "#94503e")
+    tone("keel", "#e08a4c", "#94503e")
     flat("heat", "#ffcf9a", glow=("#ff9a50", 0.3), airy=True)
-    scale, marks = t.piece(sharp=24), t.marks()
-    # Thick as a shield, with a keel down its middle, ending in a point; warm at its edge.
-    half = [(0.0, -0.20), (0.34, 0.14), (0.68, 0.62), (0.86, 1.12), (0.80, 1.52), (0.56, 1.86), (0.24, 2.02), (0.0, 2.06)]
+    flat("ring", "#6e2a3c", airy=True)
+    scale, marks = t.piece(sharp=20), t.marks()
+    # Thick as a shield and roofed like one, a keel down its middle, ending in a point; warm at its edge.
+    half = [(0.0, -0.36), (0.36, 0.06), (0.72, 0.58), (0.94, 1.12), (0.98, 1.60), (0.62, 1.78), (0.30, 2.02), (0.0, 1.88)]
     outline = half + [(-x, z) for x, z in half[-2:0:-1]]
-    m = Matrix.Rotation(math.radians(20), 4, "Z") @ Matrix.Rotation(math.radians(-9), 4, "Y")
-    cz = 1.02
+    m = Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Rotation(math.radians(-11), 4, "Y")
+    middle = 1.02
 
     def ring(q, y):
-        return [m @ Vector((x * q, y - 0.24 * (1 - abs(x) / 1.0) * (q > 0.2), cz + (z - cz) * q)) for x, z in outline]
-    back = ring(0.98, 0.34)
-    rings = [ring(1.0, 0.20), ring(1.0, 0.06), ring(0.86, -0.04), ring(0.82, 0.0), ring(0.60, -0.14), ring(0.56, -0.10), ring(0.34, -0.20)]
-    made = [scale.add(r) for r in [back] + rings]
-    scale.cap(list(reversed(made[0])), "plate.dark")
-    for a, b, mat in zip(made, made[1:], ("plate.dark", "rim", "rim", "plate.dark", "plate", "plate.dark", "plate")):
-        scale.bridge(a, b, mat)
-    scale.cap(made[-1], "plate")
-    # The keel stands up like a blade.
-    K.loft(scale, [[m @ Vector((x * w, y, z)) for x, y in ((-1, 0.0), (0, -h), (1, 0.0))] for w, h, z in ((0.02, 0.18, -0.04), (0.10, 0.50, 0.46), (0.12, 0.56, 1.06),
-            (0.09, 0.48, 1.54), (0.02, 0.28, 1.86))], mat="keel", cap_start="keel", cap_end="keel")
-    for x, z in ((-1.22, 1.10), (1.24, 1.30), (0.98, 2.0)):
+        return [m @ Vector((x * q, y, middle + (z - middle) * q)) for x, z in outline]
+    G.stack(scale, [ring(0.96, 0.24), ring(1.0, 0.12), ring(1.0, 0.0), ring(0.88, -0.08), ring(0.84, -0.04)], ["plate.dark", "rim", "rim", "plate.dark"], "plate.dark")
+    # Its two sides rise from the edge to the keel.
+    foot = scale.add(ring(0.84, -0.04))
+    top, low = scale.add([m @ Vector((0.0, -0.46, 1.50))])[0], scale.add([m @ Vector((0.0, -0.34, 0.30))])[0]
+    count = len(outline)
+    for k in range(count):
+        a, b = foot[k], foot[(k + 1) % count]
+        z = (outline[k][1] + outline[(k + 1) % count][1]) / 2
+        scale.face((a, b, top if z > 0.9 else low), "plate")
+    for k in (3, count - 3):
+        scale.face((foot[k], top, low), "plate")
+    keel = [(0.05, -0.36, -0.10), (0.10, -0.56, 0.44), (0.12, -0.68, 1.10), (0.10, -0.64, 1.52), (0.04, -0.30, 1.74)]
+    K.loft(scale, [[m @ Vector((-w, y + 0.24, z)), m @ Vector((0, y, z)), m @ Vector((w, y + 0.24, z))] for w, y, z in keel], mat="keel", cap_start="keel", cap_end="keel")
+    # The rings of its years, along the lower edge on both sides.
+    for s in (-1, 1):
+        for q in (0.62, 0.40):
+            row = [m @ Vector((s * x, y, z)) for x, y, z in ((0.18, -0.38 + 0.10 * q, 1.02 - 1.06 * q), (0.60 * q + 0.06, -0.30 + 0.14 * q, 1.02 - 0.55 * q),
+                    (0.86 * q + 0.04, -0.34 + 0.26 * q, 1.02 + 0.06 * q), (0.90 * q + 0.02, -0.40 + 0.30 * q, 1.02 + 0.44 * q))]
+            G.facing(marks, [stroke([(p.x, p.z) for p in row], 0.045)], "ring", y=min(p.y for p in row) - 0.08)
+    for x, z in ((-1.24, 1.10), (1.26, 1.36), (0.98, 2.06)):
         G.wisp(marks, [(x, z), (x + 0.10, z + 0.14), (x - 0.02, z + 0.28), (x + 0.08, z + 0.44)], 0.05, "heat", y=-0.3)
     return t
 
