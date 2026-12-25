@@ -72,6 +72,9 @@ public sealed record BattleStatus
         foreach (var (percent, field) in new[] { (status.MaxHpLossPercent, "maxHpLossPercent"), (status.CasterHealPercent, "casterHealPercent"), (status.ActionPoints, "actionPoints") })
             if (!(double.IsFinite(percent) && percent >= 0))
                 At(field, $"the {field} is 0 or more, not {JsValues.ToJsString(percent)}");
+        // A lost turn doesn't pay the Action Points, and only that would end it.
+        if (status is { Stuns: true, ActionPoints: > 0 })
+            At("stuns", "whoever it stuns has no turn that starts without its Action Points, so it would never end: one or the other");
         for (var i = 0; i < status.Effects.Count; i++)
         {
             var at = RecordPath.Root.Field("effects").Index(i);

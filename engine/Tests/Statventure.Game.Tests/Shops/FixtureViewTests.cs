@@ -175,11 +175,18 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
     {
         using (var shop = Brewing(Health))
         {
+            shop.Unmoved = true;
             shop.Put(Three);
+            shop.Draw();
+            var rest = shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0];
+            shop.Unmoved = false;
             shop.Play(0.7);
+            Assert.NotEqual(rest, shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0]);
             shop.W.H.Settings.ShopAnimations = false;
             shop.Draw();
+            // Not held where it was just then: the picture of one that never moved.
             var (still, drawn) = (shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0], shop.Pot.View.RenderCount);
+            Assert.Equal(rest, still);
             shop.Play(0.5);
             Assert.Equal((still, drawn), (shop.PlacesIn(shop.Pot, ThingLooks.Fire)[0], shop.Pot.View.RenderCount));
             shop.W.Press("[data-cauldron-brew]");

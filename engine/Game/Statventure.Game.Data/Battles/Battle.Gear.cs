@@ -192,14 +192,23 @@ public sealed partial class Battle
     /// </summary>
     void TurnSeason(Fighter fighter)
     {
+        void Leave() => fighter.Effects = [.. fighter.Effects.Where(timed => !timed.Key.StartsWith(SeasonKey, StringComparison.Ordinal))];
         if (DefenseEffects<TurningSeasons>(fighter).FirstOrDefault() is not { Effect: { Seasons.Count: > 0 } cycle } worn)
+        {
+            // Opened again without the mod that brought the armour (GM5-150): its season, which nothing else ends, goes with it.
+            if (fighter.Tally.Season is not null)
+            {
+                fighter.Tally = fighter.Tally with { Season = null };
+                Leave();
+            }
             return;
+        }
         var index = (int)(Math.Floor(Math.Max(0, fighter.Turns - 1) / Math.Max(1, cycle.Turns == 0 ? 2 : cycle.Turns)) % cycle.Seasons.Count);
         var season = cycle.Seasons[index];
         if (fighter.Tally.Season != index)
         {
             fighter.Tally = fighter.Tally with { Season = index };
-            fighter.Effects = [.. fighter.Effects.Where(timed => !timed.Key.StartsWith(SeasonKey, StringComparison.Ordinal))];
+            Leave();
             Tell(new SeasonTurned(fighter.Id, season.Name, Of(worn.Item)));
             // One that only heals shows all the same.
             foreach (var effect in season.Effects.Select(EffectOf).OfType<BattleEffect>().DefaultIfEmpty(new BattleEffect.Season(season.Id)))

@@ -101,6 +101,7 @@ public sealed partial record BattleState
     /// <summary>One turn a saved battle names, held to what can be.</summary>
     internal static int Turn(int turn, int now) => Math.Min(turn, now + Longest);
 
+    /// <summary>A count of turns, hits or falls, held to what can be.</summary>
     internal static int Turns(int turns) => Math.Clamp(turns, 0, MostTurns);
 
     internal static Bounty Corrected(Bounty bounty) =>

@@ -102,6 +102,9 @@ public class BattleElementsRecordTests
             Assert.Single(Problems(good with { CasterHealPercent = bad }), problem => problem.EndsWith("(at $.casterHealPercent)", StringComparison.Ordinal));
             Assert.Single(Problems(good with { ActionPoints = bad }), problem => problem.EndsWith("(at $.actionPoints)", StringComparison.Ordinal));
         }
+        // A stun that waits for a turn never ends.
+        Assert.Single(Problems(good with { Stuns = true, ActionPoints = 1 }), problem => problem.EndsWith("(at $.stuns)", StringComparison.Ordinal));
+        Assert.Empty(Problems(good with { Stuns = true }));
         // A stack only changes numbers: neither a race's effect, nor a poison, a barrier, an immunity or what acts at once.
         foreach (var effect in new Effect[] { new PoisonDot { Amount = 5 }, new RootAp { Amount = 1 } })
             Assert.Equal([$"{effect.Type} does more than change a number: a stack can't hold it (at $.effects[0])"], Problems(good with { Effects = [effect] }));

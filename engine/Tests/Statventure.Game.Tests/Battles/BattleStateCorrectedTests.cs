@@ -110,6 +110,12 @@ public class BattleStateCorrectedTests
         Assert.Equal((0, 0, 0), (low.Classes.Ki, low.Classes.BloodSupplies, low.Classes.Skills["x"].Uses));
         Assert.Equal((0, 0, 0, 0, 0), (low.Tally.HitsWithoutCrit, low.Tally.CritsInARow, low.Tally.CountedAttacks, low.Tally.EvadedPercent, low.Tally.Kills));
         Assert.Equal([KeyValuePair.Create("b", 2)], low.Tally.Charges);
+        // Nor so many that one more would turn them round.
+        var high = Right(1, one => one with
+        {
+            Tally = one.Tally with { HitsWithoutCrit = int.MaxValue, CritsInARow = int.MaxValue, CountedAttacks = int.MaxValue, Kills = int.MaxValue, Charges = new Dictionary<string, int> { ["a"] = int.MaxValue } },
+        }).Tally;
+        Assert.Equal((1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000), (high.HitsWithoutCrit, high.CritsInARow, high.CountedAttacks, high.Kills, high.Charges["a"]));
         Assert.Equal((0, 0), (Right(Good with { ArmorBreaks = -3 }).ArmorBreaks, Right(Good with { Summoned = -3 }).Summoned));
     }
 
@@ -166,6 +172,19 @@ public class BattleStateCorrectedTests
         Assert.Same(handed, Good.Corrected(ElementScenes.Rules, new Dictionary<string, ActorSheet> { ["hero"] = handed })!.Fighters[0].Sheet);
     }
 
+    /// <summary>The season an armour brought ends with it (GM5-150): nothing else would end it. Another effect stays.</summary>
+    [Fact]
+    public void ASeasonGoesWithTheArmourThatBroughtIt()
+    {
+        TimedEffect[] both = [new("wearer-season:autumn", "Bark: Autumn", new BattleEffect.MeleeRetaliation(10, "nature")) { Unpreventable = true, Incurable = true }, Lasting(new BattleEffect.Undying(5), 99)];
+        var state = With(1, one => one with { Effects = both, Tally = one.Tally with { Season = 2 } });
+        var battle = Battle.Open(ElementScenes.Rules, state with { Fighters = [state.Fighters[0], state.Fighters[1] with { Meter = 1000 }, state.Fighters[2] with { Meter = 0 }] })!;
+        var friend = battle.Fighters[1];
+        battle.EndTurn();
+        Assert.Equal((friend, null), (battle.Current, friend.Tally.Season));
+        Assert.Equal(["key"], friend.Effects.Select(timed => timed.Key));
+    }
+
     [Fact]
     public void AMaximumThatCantBeIsWorkedOutAnew()
     {
@@ -203,6 +222,8 @@ public class BattleStateCorrectedTests
         var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 99, -1, -1))] }).Effects[0].Effect;
         Assert.Equal(new BattleEffect.SavedStatus("chilled", ElementScenes.Rules.Elements.Statuses["chilled"].MostStacks, 0, 0), odd);
         Assert.Equal(1, ((BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("burning", -1, 1, 1))] }).Effects[0].Effect).Stacks);
+        // Without an end only what waits for the turn that pays for it (Shocked); a kind that did once and doesn't now has none (GM5-146).
+        Assert.Equal(["shocked"], Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("shocked", 1, 1, 0), null), Lasting(status, null)] }).Effects.Select(timed => ((BattleEffect.SavedStatus)timed.Effect).Id));
         // What comes after one: not a status (none has any), and not for longer than anything lasts.
         var after = Right(2, one => one with { Effects = [Lasting(new BattleEffect.Undying(5)) with { Aftermath = [new(status, 1), new(new BattleEffect.Poison(1, 0, true), 5000)] }] }).Effects[0].Aftermath;
         Assert.Equal([1000], after.Select(one => one.Turns));
