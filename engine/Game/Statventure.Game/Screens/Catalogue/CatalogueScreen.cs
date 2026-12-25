@@ -35,6 +35,7 @@ public sealed class CatalogueScreen : IGameScreen
     string _filter = "all";
     bool _locked;
     EquipmentSlot? _slot;
+    List<UiElement> _stills = [];   // The rows' surfaces that show a picture.
 
     /// <summary>The item pictures (GM3-P36): none until the live views (step 20); a test's own.</summary>
     internal IItemViews Views { get; set; } = NoItemViews.Instance;
@@ -83,6 +84,14 @@ public sealed class CatalogueScreen : IGameScreen
                 Render();
         };
         parts.Session.Closed += () => ui.Windows.Close(layer);
+        // However it was closed, no picture is kept behind it.
+        ui.Windows.Closed += closed =>
+        {
+            if (closed != layer)
+                return;
+            LetGo(_stills);
+            _stills = [];
+        };
     }
 
     UiElement Find(string id) => Layer.Descendants().First(e => e.Id == id);
@@ -158,13 +167,21 @@ public sealed class CatalogueScreen : IGameScreen
         if (_parts is null || _list is null || State() is not { } state)
             return;
         var (html, rows) = CatalogueMarkup.List(state, Rules()!.Value.Samples, _filter, _slot, _search!.Value);
-        foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
-            Views.Hide(surface);
+        var before = _stills;
+        _stills = [];
         _locked = state.InBattle;
         Markup.SetInnerHtml(_list, html);
         var articles = _list.ElementChildren.Where(e => e.HasClass("available-item")).ToList();
         for (var i = 0; i < articles.Count; i++)
             Wire(articles[i], rows[i]);
+        // After the new ones show: with the last still of all, those that were drawn would go too, and every row be drawn anew.
+        LetGo(before);
+    }
+
+    void LetGo(List<UiElement> surfaces)
+    {
+        foreach (var surface in surfaces)
+            Views.Hide(surface);
     }
 
     void Wire(UiElement article, CatalogueRow row)
@@ -172,7 +189,10 @@ public sealed class CatalogueScreen : IGameScreen
         foreach (var element in article.Descendants())
         {
             if (element.Tag == "surface" && row.Picture is { } picture)
+            {
                 Views.ShowStill(element, picture);
+                _stills.Add(element);
+            }
             else if (element.HasClass("available-spell-add"))
                 element.AddEventListener("click", _ => Take(row));
         }

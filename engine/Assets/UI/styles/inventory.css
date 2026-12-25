@@ -20,6 +20,9 @@
 .item-art-view.is-upright { height: 150px; }
 .item-art-view.is-armour { height: 156px; }
 .item-art-view.is-goods { max-width: 220px; height: 128px; margin: 0 auto; }
+/* The pictures the port adds to a consumable, an ingredient and the carriage come after the badges, which would touch their frame:
+   the same 12 px above them as .forged-art has below. */
+.spell-badges + .goods-art { margin-top: 12px; }
 
 /* The empty list's words as wide as the old game's (game.css's 32ch: 32 of Lato's "0", 0.58 em each; the user's Q92,
    2026-12-12, when the engine's ch was still half an em). */
