@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Statventure.Game.Tests" />
+    <InternalsVisibleTo Include="BattleStudy" />
   </ItemGroup>
 </Project>
