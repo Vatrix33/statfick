@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, HERE)
 
+import blooms  # noqa: E402
 import fixtures  # noqa: E402
 import flasks  # noqa: E402
 import ingredients  # noqa: E402
@@ -31,7 +32,7 @@ class Several:
         return self.makers[name]()
 
 
-FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants), "supplies": Several(supplies), "vehicles": vehicles, "fixtures": fixtures}
+FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants, blooms), "supplies": Several(supplies), "vehicles": vehicles, "fixtures": fixtures}
 
 
 def main(out, wanted):
