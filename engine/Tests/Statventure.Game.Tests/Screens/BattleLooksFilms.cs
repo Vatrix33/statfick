@@ -32,8 +32,9 @@ public partial class BattleLooksFilms(GpuFixture gpu)
     /// <summary>What is cut out of the stage, px of the page at scale 1.</summary>
     readonly record struct Cut(int Left, int Top, int Width, int Height);
 
-    /// <summary>The game's data as it ships, the development folder's over it.</summary>
-    static VirtualFileSystem Data() => new([Mount.Pack(Path.Combine(TestPaths.Packs, "data.pak")), .. TestPaths.ModelsPacks.Select(Mount.Pack), Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+    /// <summary>The game's data as it ships, the development folder's over it, and <paramref name="over"/>'s over that.</summary>
+    static VirtualFileSystem Data(string? over = null) => new([Mount.Pack(Path.Combine(TestPaths.Packs, "data.pak")), .. TestPaths.ModelsPacks.Select(Mount.Pack), Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")),
+        .. over is null ? [] : new[] { Mount.Folder(over) }]);
 
     /// <summary>The page drawn again and again.</summary>
     sealed class Camera(StagedBattle b, int width, int height) : IDisposable
@@ -89,13 +90,15 @@ public partial class BattleLooksFilms(GpuFixture gpu)
     }
 
     /// <summary>Where the samples go and which are wanted; the data they are made of.</summary>
-    sealed class Studio(GpuDevice device, string folder) : IDisposable
+    sealed class Studio(GpuDevice device, string folder, string? over = null) : IDisposable
     {
         readonly LiveViewData _data = new(shipped: true);
-        readonly VirtualFileSystem _files = Data();
+        readonly VirtualFileSystem _files = Data(over);
         readonly string _only = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_ONLY") ?? ".";
 
         public string Folder => folder;
+
+        public VirtualFileSystem Files => _files;
 
         /// <summary>Films and stills; else stills alone.</summary>
         public bool Films { get; set; } = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_STILLS") is null;

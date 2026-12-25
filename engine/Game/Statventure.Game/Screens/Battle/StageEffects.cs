@@ -29,8 +29,8 @@ sealed class StageEffects : IDisposable
     /// </summary>
     public static class Moments
     {
-        /// <summary>A blow, a critical one, a miss, what a blow does to others beside its foe; a fall, whoever fades away, a hero who lies there.</summary>
-        public const string Hit = "hit", Critical = "critical", Miss = "miss", Cleaved = "cleaved", Fall = "fall", Fades = "fades", Lies = "lies";
+        /// <summary>A blow, a critical one, a miss, what a blow does to others beside its foe; a fall, whoever fades away, a hero who lies there and one who is raised.</summary>
+        public const string Hit = "hit", Critical = "critical", Miss = "miss", Cleaved = "cleaved", Fall = "fall", Fades = "fades", Lies = "lies", Rises = "rises";
 
         /// <summary>A guard raised and a blow it took, a leap back and a miss it made; meditation; a flight and one that fails; a Sparkling enemy, as long as it stands.</summary>
         public const string Guard = "guard", Guarded = "guarded", Evade = "evade", Evaded = "evaded", Meditates = "meditates", Flees = "flees", Stumbles = "stumbles", Sparkling = "sparkling";
@@ -252,6 +252,7 @@ sealed class StageEffects : IDisposable
                     break;
                 case RoseAgain rose:
                     End(rose.Fighter, Moments.Lies);
+                    Once(rose.Fighter, null, Moments.Rises);
                     break;
             }
         }

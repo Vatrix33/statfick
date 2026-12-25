@@ -30,8 +30,14 @@ public sealed record WeaponMoves(WeaponHold Hold, string Attack)
     /// <summary>The blow of a weapon in the left hand, whatever it is.</summary>
     public const string OffHand = "swing-off-hand";
 
-    /// <summary>The moves of <paramref name="weapon"/>; with <paramref name="offHandEmpty"/> a weapon made for it (the spear) is wielded in both hands.</summary>
-    public static WeaponMoves Of(Weapon weapon, bool offHandEmpty)
+    /// <summary>The thrust of a spear or a lance in both hands, a clip not every library has: without it they are swung.</summary>
+    public const string BothHandsThrust = "thrust-two-handed";
+
+    /// <summary>
+    /// The moves of <paramref name="weapon"/>; with <paramref name="offHandEmpty"/> a weapon made for it (the spear) is wielded in
+    /// both hands, and with <paramref name="thrusts"/> a spear or a lance in them thrusts (<see cref="BothHandsThrust"/>).
+    /// </summary>
+    public static WeaponMoves Of(Weapon weapon, bool offHandEmpty, bool thrusts = false)
     {
         var item = weapon.Item?.Forge as ForgeWeaponItem;
         var unforged = weapon.Item?.Forge as ForgePlaceholderItem;
@@ -49,7 +55,7 @@ public sealed record WeaponMoves(WeaponHold Hold, string Attack)
         if (type is "staff" or "wand" or "quarterstaff")
             return new(WeaponHold.Staff, "strike");
         if (weapon.Handed == 2 || offHandEmpty && item?.TwoHandedPrimaryBonus > 0)
-            return new(WeaponHold.TwoHanded, "swing-two-handed");
+            return new(WeaponHold.TwoHanded, thrusts && type is "spear" or "lance" ? BothHandsThrust : "swing-two-handed");
         return new(WeaponHold.OneHanded, type switch { "dagger" => "stab", "rapier" or "spear" => "thrust", _ => "swing" });
     }
 }

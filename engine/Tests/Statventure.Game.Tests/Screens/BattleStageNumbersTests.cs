@@ -111,7 +111,7 @@ public class BattleStageNumbersTests
     [Fact]
     public void TheMarkersTheBeatsWaitForAreTheGamesClips()
     {
-        var clips = AnimationClip.AllOf(Path.Combine(Family, "clips.glb"));
+        var clips = AnimationClip.AllOf(NewerClips.Library);
         var times = new BeatTimes();
         foreach (var (clip, marker) in BeatTimes.Waited)
             Assert.Equal((clip, marker, clips.Single(c => c.Name == clip).Events.First(e => e.Name == marker).Time), (clip, marker, times.At(clip, marker)));
@@ -242,6 +242,36 @@ public class BattleStageNumbersTests
             Assert.Equal((seen, .16), (seen, Takes(seen)));
         foreach (var unseen in new BattleEvent[] { new BattleBegan(), new HpLost("a", 0, 3, null, item, null), new Charged("a", 1, 3, item), new ActionPointsLost("a", 1, ActionPointLoss.Roots), new LossAwaits("a", 1, ActionPointLoss.Traps, item) })
             Assert.Equal((unseen, 0.0), (unseen, Takes(unseen)));
+    }
+
+    [Fact]
+    public void WhatComesNextWaitsForWhoeverGetsUp()
+    {
+        var item = new Cause(CauseKind.Item, "x", "X");
+        // How long the beat of these events takes, with somebody who takes so long to stand.
+        double Takes(double rising, params BattleEvent[] events)
+        {
+            var asked = new List<string>();
+            var show = new BattleShow(new StagePace()) { Rising = fighter => { asked.Add(fighter); return rising; } };
+            var beat = new BattleBeat(BeatKind.Loose);
+            beat.Parts[0].Events.AddRange(events);
+            show.Add([beat]);
+            show.Add([new BattleBeat(BeatKind.Loose) { Opening = new TurnBegan("b", 5) }]);
+            show.Advance(.001);
+            Assert.Equal(events.OfType<RoseAgain>().Select(e => e.Fighter), asked);
+            for (var i = 1; i < 600; i++)
+            {
+                if (show.Beat != beat)
+                    return i * .01;
+                show.Advance(.01);
+            }
+            return double.NaN;
+        }
+        var rose = new RoseAgain("a", 3, item);
+        Assert.Equal(.16, Takes(0, rose), .02);
+        Assert.Equal(1.07, Takes(1.07, rose), .02);
+        Assert.Equal(.16, Takes(.1, rose), .02);
+        Assert.Equal(.16, Takes(1.07, new HpRestored("a", 3, item, null)), .02);
     }
 
     // ---------- What floats ----------
@@ -381,6 +411,8 @@ public class BattleStageNumbersTests
         const string spear = "weapon-forged-spear-30-hflum-rtiro-rtpin-s2", bow = "weapon-forged-longbow-30-rtrei-bboak-elelv-s0";
         Holds(spear);
         Assert.Equal(WeaponHold.TwoHanded, Moves().Hold);
+        Assert.Equal("swing-two-handed", Moves().Attack);
+        Assert.Equal(new WeaponMoves(WeaponHold.TwoHanded, WeaponMoves.BothHandsThrust), BattleBeat.Of(battle, [new AttackBegan("enemy-1", "player", 3)], thrusts: true).Single().Moves);
         Holds(spear, Sword);
         Assert.Equal(WeaponHold.OneHanded, Moves().Hold);
         Holds(bow);

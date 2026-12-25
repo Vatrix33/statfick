@@ -34,6 +34,9 @@ public sealed class BattleFigure
     /// <summary>How far <c>evade</c> leaps back, in metres of the figure's place, evenly between its markers <c>leap</c> and <c>land</c> (approved with the clip).</summary>
     public const double Leap = 0.85;
 
+    /// <summary>The clip whoever is raised gets up by (<see cref="Rise"/>), which not every library has.</summary>
+    public const string GetsUp = "rise";
+
     const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeReturn = "evade-return";
 
     readonly StateMachine _machine;
@@ -183,6 +186,27 @@ public sealed class BattleFigure
         var done = Begin(new Playing(Action, "death", "down", marker));
         _machine.SetBool("dead", true);
         return done;
+    }
+
+    /// <summary>How long it still falls, seconds: 0 once it lies there, and while it stands.</summary>
+    public double Falls => _machine.StateOf(Action) == "death" && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
+        ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : 0;
+
+    /// <summary>
+    /// It gets up again (<see cref="GetsUp"/>), as soon as it lies there; the task completes when it is on
+    /// its feet (<c>stands</c>), while its arms still ease into its weapon's hold. Nothing it was before the fall is left, but the
+    /// place an evade had taken it to: from there it comes forward when it is told its stance.
+    /// </summary>
+    public Task Rise(Action<string>? marker = null)
+    {
+        if (!Fallen)
+            return Task.CompletedTask;
+        _machine.SetBool("dead", false);
+        (Stunned, Fleeing) = (false, false);
+        // (The guard goes under the clip, where nobody sees it.)
+        if (Back <= 0)
+            Take(Stance.None);
+        return Begin(new Playing(Action, GetsUp, "stands", marker));
     }
 
     Task Once(string layer, string state, Action<string>? marker)

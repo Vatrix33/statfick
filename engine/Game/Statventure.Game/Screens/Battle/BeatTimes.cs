@@ -57,9 +57,9 @@ sealed class BeatTimes
     static readonly Dictionary<(string Clip, string Marker), int> Frames = new()
     {
         [("advance", "step2")] = 18, [("return", "land")] = 19,
-        [("swing", "hit")] = 17, [("swing-two-handed", "hit")] = 17, [("swing-off-hand", "hit")] = 13, [("thrust", "hit")] = 14, [("stab", "hit")] = 9, [("punch", "hit")] = 9, [("strike", "hit")] = 18,
+        [("swing", "hit")] = 17, [("swing-two-handed", "hit")] = 17, [("thrust-two-handed", "hit")] = 16, [("swing-off-hand", "hit")] = 13, [("thrust", "hit")] = 14, [("stab", "hit")] = 9, [("punch", "hit")] = 9, [("strike", "hit")] = 18,
         [("bow", "shoot")] = 36, [("crossbow", "shoot")] = 26, [("skill", "skill")] = 17, [("item", "use")] = 23, [("drink", "drink")] = 32, [("meditate", "restore")] = 42,
-        [("guard", "guard")] = 9, [("evade", "evade")] = 19, [("death", "fall")] = 26, [("death", "down")] = 34, [("stumble", "step")] = 8,
+        [("guard", "guard")] = 9, [("evade", "evade")] = 19, [("death", "fall")] = 26, [("death", "down")] = 34, [("rise", "stands")] = 64, [("stumble", "step")] = 8,
     };
 
     readonly Dictionary<(string Clip, string Marker), double> _markers;

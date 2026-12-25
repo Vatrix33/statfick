@@ -1,6 +1,7 @@
 using System.Numerics;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Figures;
 using Statventure.Game.Screens.Sheet;
 using Statventure.UI.Dom;
 
@@ -95,7 +96,7 @@ sealed class BattleStage : IUiFrameClient
         _field = Q("#battle-field");
         _fx = Q("#battle-fx");
         _banner = Q("#battle-banner");
-        Show = new(Pace) { Distance = beat => DistanceOf(beat) };
+        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.RisesIn(fighter) ?? 0 };
         Show.Cued += Cued;
         Show.Rested += () =>
         {
@@ -145,7 +146,7 @@ sealed class BattleStage : IUiFrameClient
     public void Report(Battle battle, IReadOnlyList<BattleEvent> events)
     {
         if (_shown)
-            Show.Add(BattleBeat.Of(battle, events));
+            Show.Add(BattleBeat.Of(battle, events, Figures?.Plays(WeaponMoves.BothHandsThrust) == true));
     }
 
     /// <summary>The page's own style for a battle at once (<c>is-instant</c>) follows <see cref="Pace"/>.</summary>

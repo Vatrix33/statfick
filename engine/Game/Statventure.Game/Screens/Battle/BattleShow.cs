@@ -22,6 +22,9 @@ sealed class BattleShow(StagePace pace)
     /// <summary>How far from its foe a beat's fighter stands, px (a shot's flight).</summary>
     public Func<BattleBeat, double>? Distance { get; set; }
 
+    /// <summary>How long a fighter that is raised takes to stand, seconds from when it is seen to be raised, were it raised now; none: it stands at once.</summary>
+    public Func<string, double>? Rising { get; set; }
+
     /// <summary>
     /// A moment of a beat has come; the last: whether it is skipped, so that only what stays is shown (the numbers, who fell)
     /// and nothing moves. The place for the effects (D1–D4) and the sounds (D5).
@@ -93,6 +96,10 @@ sealed class BattleShow(StagePace pace)
             return false;
         (_at, _next) = (0, 0);
         _over = Times.Of(_beat, Distance?.Invoke(_beat) ?? 0, _cues);
+        // What comes next waits for whoever gets up in this one.
+        foreach (var cue in _cues.Where(cue => cue.Kind == CueKind.Shows))
+            foreach (var rose in _beat.Parts[cue.Part].Events.OfType<RoseAgain>())
+                _over = Math.Max(_over, cue.At + (Rising?.Invoke(rose.Fighter) ?? 0));
         return true;
     }
 
@@ -100,7 +107,10 @@ sealed class BattleShow(StagePace pace)
     void Step(bool skipped)
     {
         if (_next < _cues.Count)
-            Cued?.Invoke(_beat!, _cues[_next++], skipped);
+        {
+            var cue = _cues[_next++];
+            Cued?.Invoke(_beat!, cue, skipped);
+        }
         else
             _beat = null;
     }

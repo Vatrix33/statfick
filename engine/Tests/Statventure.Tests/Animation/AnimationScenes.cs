@@ -21,7 +21,8 @@ public sealed record StripScene(string Clip, double Start, double ClipStart = 0,
 /// stack instead (layers bottom first, each a list of strips), and <see cref="Clip"/> is unused; the
 /// layers <see cref="Transitions"/> lists have a transition strip in each gap between their strips
 /// in Blender, a fade layer in the engine (each strip fading in over the gap before it, strips held
-/// outside their ranges). <see cref="Items"/> are item models on socket bones of the wearer (the
+/// outside their ranges); <see cref="Masks"/> has the bones each layer plays on alone, with all under them (null: the whole
+/// body), which in Blender are the only ones its actions have F-curves for. <see cref="Items"/> are item models on socket bones of the wearer (the
 /// target, else the model) and <see cref="Clothing"/> garments made on the figure, skinned to the
 /// wearer by bone names (Docs/Animation.md, "Gear in detail"). <see cref="Composites"/> are composite items (GM3 step 11:
 /// parts joined at points, at a size, a bone following a socket by state, a part aimed; Docs/Animation.md, "Composite
@@ -30,7 +31,7 @@ public sealed record StripScene(string Clip, double Start, double ClipStart = 0,
 /// </summary>
 public sealed record AnimationScene(string Name, string Model, string Clip, double[] Times, string? Target = null, StripScene[][]? Layers = null,
     int[]? Transitions = null, (string Model, string Socket)[]? Items = null, string[]? Clothing = null, CompositeScene[]? Composites = null,
-    double ItemSize = 1)
+    double ItemSize = 1, string[]?[]? Masks = null)
 {
     /// <summary>
     /// A time that falls on one of the clip's 60 fps frames, where Blender's evaluation and the
@@ -181,6 +182,21 @@ public static class AnimationScenes
             [new("swing", 0, Extrapolation: Extrapolation.Hold)],
             [new("idle", 0, ClipEnd: 0.8, Mode: BlendMode.Combine, Extrapolation: Extrapolation.Hold), new("pulse", 1.2, Mode: BlendMode.Combine)],
         ], Transitions: [1]),
+        // Bone masks: over the idle the swing on the right arm alone (it turns the hips and the chest too, which go on idling),
+        // blending in and out, and the pulse added at half influence to the chest and all above it (its hips' location left
+        // out).
+        new("nla-mask", "figure", "", Frames(2), Layers:
+        [
+            [new("idle", 0, Repeat: 2, Extrapolation: Extrapolation.Hold)],
+            [new("swing", 0.5, BlendIn: 0.15, BlendOut: 0.1, Extrapolation: Extrapolation.Nothing)],
+            [new("pulse", 0.3, Influence: 0.5, Mode: BlendMode.Combine, Extrapolation: Extrapolation.Nothing)],
+        ], Masks: [null, ["upper_arm.R"], ["chest"]]),
+        // The machines' case: a transition on the masked layer, the swing held midway, then the pulse, which has nothing for the arm.
+        new("nla-mask-transition", "figure", "", Frames(2), Layers:
+        [
+            [new("idle", 0, Repeat: 2, Extrapolation: Extrapolation.Hold)],
+            [new("swing", 0.2, ClipEnd: 0.3, Extrapolation: Extrapolation.Hold), new("pulse", 0.8)],
+        ], Transitions: [1], Masks: [null, ["upper_arm.R"]]),
         // Gear: a sword in the hand socket, a pennant (an item with bones) on the back socket and the
         // tabard, on the figure (the body the tabard is made on) and on the stocky figure (where
         // Blender's Armature modifier deforms it by the stocky bones relative to their rest).

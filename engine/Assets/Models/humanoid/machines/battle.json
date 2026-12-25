@@ -105,6 +105,11 @@
       "default": 0
     },
     {
+      "name": "thrust-two-handed",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
       "name": "bow",
       "kind": "trigger",
       "default": 0
@@ -1187,6 +1192,12 @@
           "loop": false
         },
         {
+          "name": "rise",
+          "clip": "rise",
+          "speed": 1,
+          "loop": false
+        },
+        {
           "name": "swing",
           "clip": "swing",
           "speed": 1,
@@ -1225,6 +1236,12 @@
         {
           "name": "swing-two-handed",
           "clip": "swing-two-handed",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "thrust-two-handed",
+          "clip": "thrust-two-handed",
           "speed": 1,
           "loop": false
         },
@@ -1437,6 +1454,24 @@
         },
         {
           "from": null,
+          "to": "thrust-two-handed",
+          "conditions": [
+            {
+              "parameter": "thrust-two-handed",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
           "to": "bow",
           "conditions": [
             {
@@ -1580,6 +1615,28 @@
           "mayRestart": true
         },
         {
+          "from": "death",
+          "to": "rise",
+          "conditions": [
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "rise",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 0.83,
+          "duration": 0.25,
+          "mayRestart": false
+        },
+        {
           "from": "swing",
           "to": "none",
           "conditions": [],
@@ -1629,6 +1686,14 @@
         },
         {
           "from": "swing-two-handed",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "thrust-two-handed",
           "to": "none",
           "conditions": [],
           "exitTime": 1,

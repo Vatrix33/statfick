@@ -13,8 +13,8 @@ namespace Statventure.Game.Tests;
 /// A fighter's figure in battle (GM5 step B1; <see cref="BattleFigure"/>): what it is told it plays, telling each marker of
 /// the clip at its frame and the end when it comes; what it stands in comes back after it; <c>evade</c>'s leap carries it
 /// 0.85 m back between <c>leap</c> and <c>land</c>, exactly, whatever the frames, and it comes forward again. And how each
-/// weapon is held and struck with (<see cref="WeaponMoves"/>; Docs/Game/Hero.md's clip table). The clips and the machine
-/// are the game's own files, played on the man's body without a picture. The machine's own rules: the engine's
+/// weapon is held and struck with (<see cref="WeaponMoves"/>; Docs/Game/Hero.md's clip table). The clips (<see cref="NewerClips"/>) and the
+/// machine are the game's own files, played on the man's body without a picture. The machine's own rules: the engine's
 /// BattleMachineTests.
 /// </summary>
 public class BattleFigureTests
@@ -22,7 +22,7 @@ public class BattleFigureTests
     static string Family => Path.Combine(RaceOracle.Engine, "Assets", "Models", "humanoid");
 
     static readonly Lazy<(ModelData Body, AnimationClip[] Clips, StateMachineDefinition Machine)> Data = new(() => (
-        ModelData.Load(Path.Combine(Family, "bodies", "human-male-average.glb")), AnimationClip.AllOf(Path.Combine(Family, "clips.glb")),
+        ModelData.Load(Path.Combine(Family, "bodies", "human-male-average.glb")), AnimationClip.AllOf(NewerClips.Library, path => ModelData.Load(Path.Combine(Family, "..", path["models/".Length..] + ".glb"))),
         RecordSerializer.FromJson<StateMachineDefinition>(File.ReadAllText(Path.Combine(Family, "machines", "battle.json")))));
 
     static readonly WeaponMoves Sword = new(WeaponHold.OneHanded, "swing"), Staff = new(WeaponHold.Staff, "strike");
@@ -426,6 +426,73 @@ public class BattleFigureTests
         Assert.Equal(("idle", "death", Stance.None), (stand.Machine.StateOf("base"), stand.Machine.StateOf("action"), stand.Figure.Stance));
     }
 
+    /// <summary>
+    /// Raised, it gets up from where it lies and is on its feet at the marker, whatever it stood in before; told while it still
+    /// falls, it lies there first. Then it is as before the fall: it strikes, and falls again.
+    /// </summary>
+    [Fact]
+    public void WhoeverIsRaisedGetsUp()
+    {
+        var stand = new Stand(Staff);
+        Assert.Equal((true, 0.0), (stand.Figure.Rise(stand.Say).IsCompleted, stand.Figure.Falls));
+        stand.Play(5);
+        Assert.Equal(("none", "idle"), (stand.Machine.StateOf("action"), stand.Machine.StateOf("base")));
+        stand.Until(stand.Figure.Take(Stance.Guard));
+        stand.Figure.Stunned = true;
+        stand.Play(3);
+        stand.Figure.Fleeing = true;
+        stand.Play(3);
+        // (Its clip begins with the next frame.)
+        stand.Figure.Fall();
+        stand.Play(1);
+        Assert.Equal(1, stand.Figure.Falls, 6);
+        stand.Play(20);
+        Assert.Equal(40 / 60.0, stand.Figure.Falls, 6);
+        stand.Play(60);
+        Assert.Equal(0, stand.Figure.Falls);
+        var told = Math.Round(stand.Now);
+        var up = stand.Figure.Rise(stand.Say);
+        Assert.False(stand.Figure.Fallen || up.IsCompleted || !stand.Figure.Busy);
+        stand.Play(1);
+        Assert.Equal(("rise", "idle", "hold-staff"), (stand.Machine.StateOf("action"), stand.Machine.StateOf("base"), stand.Machine.StateOf("stance")));
+        Assert.Equal((false, false, Stance.None), (stand.Figure.Stunned, stand.Figure.Fleeing, stand.Figure.Stance));
+        Assert.Equal(told + 1 + 64, stand.Until(up));
+        Assert.Equal([$"stands@{told + 1 + 64}"], stand.Said);
+        Assert.False(stand.Figure.Busy);
+        stand.Play(30);
+        Assert.Equal(("none", "idle"), (stand.Machine.StateOf("action"), stand.Machine.StateOf("base")));
+        stand.Until(stand.Figure.Play(BattleMove.Attack));
+
+        // Raised before it lies there.
+        stand.Said.Clear();
+        told = Math.Round(stand.Now);
+        var fall = stand.Figure.Fall(stand.Say);
+        stand.Play(10);
+        up = stand.Figure.Rise(stand.Say);
+        Assert.True(fall.IsCompleted);
+        stand.Play(50);
+        Assert.Equal("death", stand.Machine.StateOf("action"));
+        stand.Play(1);
+        Assert.Equal("rise", stand.Machine.StateOf("action"));
+        Assert.Equal(told + 1 + 60 + 64, stand.Until(up));
+        Assert.Equal([$"stands@{told + 1 + 60 + 64}"], stand.Said);
+    }
+
+    /// <summary>Whoever evaded is raised where they fell, and comes forward once told that they evade no more.</summary>
+    [Fact]
+    public void WhoeverFellWhereAnEvadeHadTakenThemGetsUpThere()
+    {
+        var stand = new Stand();
+        stand.Until(stand.Figure.Take(Stance.Evade));
+        stand.Figure.Fall();
+        stand.Play(61);
+        Assert.Equal(.85, stand.Figure.Back, 6);
+        stand.Until(stand.Figure.Rise());
+        Assert.Equal((.85, Stance.Evade), (Math.Round(stand.Figure.Back, 6), stand.Figure.Stance));
+        stand.Until(stand.Figure.Take(Stance.None));
+        Assert.Equal(0, stand.Figure.Back, 6);
+    }
+
     static Weapon Forged(string type) => Forged(ItemRulesTests.Rules.Forge.Generate(new ForgeWeaponOptions { Type = type, Level = 30, Source = "loot" }, () => 0.5), type);
 
     static Weapon Forged(ForgeSpec spec, string type)
@@ -460,6 +527,9 @@ public class BattleFigureTests
         {
             Assert.Equal((type, new WeaponMoves(hold, attack)), (type, WeaponMoves.Of(Forged(type), offHandEmpty: false)));
             Assert.Equal((type, type == "spear" ? new WeaponMoves(WeaponHold.TwoHanded, "swing-two-handed") : new WeaponMoves(hold, attack)), (type, WeaponMoves.Of(Forged(type), offHandEmpty: true)));
+            // GM5-144: the thrust in both hands, once there is one.
+            Assert.Equal((type, new WeaponMoves(hold, type == "lance" ? WeaponMoves.BothHandsThrust : attack)), (type, WeaponMoves.Of(Forged(type), offHandEmpty: false, thrusts: true)));
+            Assert.Equal((type, type is "spear" or "lance" ? new WeaponMoves(WeaponHold.TwoHanded, WeaponMoves.BothHandsThrust) : new WeaponMoves(hold, attack)), (type, WeaponMoves.Of(Forged(type), offHandEmpty: true, thrusts: true)));
         }
         var punch = new WeaponMoves(WeaponHold.Unarmed, "punch");
         Assert.Equal(punch, WeaponMoves.Of(new Weapon("Unarmed", "melee", 1, null), true));
@@ -480,6 +550,6 @@ public class BattleFigureTests
         Assert.Equal(new WeaponMoves(WeaponHold.Staff, "strike"), WeaponMoves.Of(Unforged("forge-weapon-2-staff"), true));
         // Each hold and blow is the machine's own.
         var states = Data.Value.Machine.Layers.Single(l => l.Name == "action").States.Select(s => s.Name).ToHashSet();
-        Assert.All(expected.Values.Select(v => v.Item2).Append("punch").Append(WeaponMoves.OffHand), attack => Assert.Contains(attack, states));
+        Assert.All(expected.Values.Select(v => v.Item2).Append("punch").Append(WeaponMoves.OffHand).Append(WeaponMoves.BothHandsThrust), attack => Assert.Contains(attack, states));
     }
 }

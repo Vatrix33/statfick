@@ -65,6 +65,7 @@ public class AnimationReferenceTests(ITestOutputHelper output)
                     extrapolation = strip.Extrapolation switch { Extrapolation.Hold => "HOLD", Extrapolation.HoldForward => "HOLD_FORWARD", _ => "NOTHING" },
                     reversed = strip.Reversed,
                 })),
+                masks = s.Masks,
             }),
         }, new JsonSerializerOptions { WriteIndented = true, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }) + "\n";
         if (!File.Exists(path) || File.ReadAllText(path) != text)
@@ -198,7 +199,7 @@ public class AnimationReferenceTests(ITestOutputHelper output)
             compared++;
             var posed = model.WorldMatrices(stack.Pose(time));
             var combined = Acting(stack, time).Where(a => a.Strip.Mode == BlendMode.Combine)
-                .SelectMany(a => a.Strip.Clip.NodesDriving(ChannelSet.Rotation)).ToHashSet();
+                .SelectMany(a => a.Strip.Clip.NodesDriving(ChannelSet.Rotation).Where(node => a.Mask?.Covers(node) != false)).ToHashSet();
             foreach (var (bone, ends) in reference.Bones)
             {
                 var node = skeleton.Find(bone);
@@ -226,16 +227,16 @@ public class AnimationReferenceTests(ITestOutputHelper output)
         return new Comparison(onFrame, 0, worstError, worst + $" ({compared} of {scene.Times.Length} times compared)");
     }
 
-    /// <summary>The strips that act at <paramref name="time"/> and the time each is evaluated at.</summary>
-    static IEnumerable<(AnimationStrip Strip, double At)> Acting(AnimationStack stack, double time)
+    /// <summary>The strips that act at <paramref name="time"/>, the time each is evaluated at and its layer's mask.</summary>
+    static IEnumerable<(AnimationStrip Strip, double At, BoneMask? Mask)> Acting(AnimationStack stack, double time)
     {
         foreach (var layer in stack.Layers)
             if (layer is AnimationLayer track && track.StripAt(time) is var (strip, at) && strip.InfluenceAt(at) > 0)
-                yield return (strip, at);
+                yield return (strip, at, layer.Mask);
             else if (layer is FadeLayer fades)
                 for (var e = 0; e < fades.Entries.Count; e++)
                     if (fades.Entries[e].Strip is { } faded && fades.ShareAt(e, time) > 0)
-                        yield return (faded, Math.Clamp(time, faded.Start, faded.End));
+                        yield return (faded, Math.Clamp(time, faded.Start, faded.End), layer.Mask);
     }
 
     /// <summary>The scene's layers as the engine's stack.</summary>
@@ -268,6 +269,8 @@ public class AnimationReferenceTests(ITestOutputHelper output)
                 layer.Strips.AddRange(strips);
                 stack.Layers.Add(layer);
             }
+            if (scene.Masks?[l] is { } bones)
+                stack.Layers[l].Mask = new BoneMask(skeleton, bones);
         }
         return stack;
     }
