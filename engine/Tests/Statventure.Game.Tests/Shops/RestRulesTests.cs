@@ -91,35 +91,24 @@ public class RestRulesTests
             Assert.Empty(Rules.Camp(camped.Hero, [], 0, () => 0).Hero.GearOrEmpty.Favourites);
     }
 
-    /// <summary>
-    /// Whom nothing heals gets the Mana alone, hero and companion alike (GM6-16), and the words name whoever stays hurt (T 16):
-    /// nobody who is whole, nobody who can be healed.
-    /// </summary>
+    /// <summary>Whom nothing heals gets the Mana alone, hero and companion alike (GM6-16); the words are the same for every party (GM6-95).</summary>
     [Theory]
-    [InlineData("human", 1, "", "HP and Mana fully restored.")]
-    [InlineData("undead", 1, "", "Mana fully restored, but nothing heals you.")]
-    [InlineData("undead", 999, "", "Mana fully restored.")]
-    [InlineData("undead", 1, "Alda", "HP and Mana fully restored, but nothing heals you.")]
-    [InlineData("human", 1, "Bram+", "HP and Mana fully restored, but nothing heals Bram.")]
-    [InlineData("human", 1, "Bram+!", "HP and Mana fully restored.")]
-    [InlineData("undead", 1, "Bram+", "Mana fully restored, but nothing heals you and Bram.")]
-    [InlineData("undead", 1, "Bram+ Alda Cole+ Dora+!", "HP and Mana fully restored, but nothing heals you, Bram and Cole.")]
-    [InlineData("undead", 999, "Bram+!", "Mana fully restored.")]
-    public void WhomNothingHealsIsNamed(string race, int hp, string companions, string words)
+    [InlineData("human", "")]
+    [InlineData("undead", "")]
+    [InlineData("undead", "Alda")]
+    [InlineData("human", "Bram+ Cole")]
+    [InlineData("undead", "Bram+")]
+    public void WhomNothingHealsGetsTheMana(string race, string companions)
     {
-        // A "+" is an undead companion, a "!" one at full strength.
-        static ActorSheet At(ActorSheet sheet, bool full) => full ? sheet with { Hp = Full(sheet).Hp } : sheet;
-        var hero = At(Hero(race), hp == 999);
-        IReadOnlyList<Drinker> party = [.. companions.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(one => Companion(one.TrimEnd('+', '!'), one.Contains('+') ? "undead" : "human"))
-            .Zip(companions.Split(' ', StringSplitOptions.RemoveEmptyEntries), (one, given) => one with { Sheet = At(one.Sheet, given.EndsWith('!')) })];
+        // A "+" is an undead companion.
+        var hero = Hero(race);
+        IReadOnlyList<Drinker> party = [.. companions.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(one => Companion(one.TrimEnd('+'), one.EndsWith('+') ? "undead" : "human"))];
         foreach (var rested in new[] { Rules.Rest(Town, hero, party), Rules.Camp(hero, party, 0, () => 0.5) })
         {
-            Assert.EndsWith(words, rested.Message.Replace("; ", ". ", StringComparison.Ordinal));
-            Assert.Equal(". " + words, rested.Message.Replace("; ", ". ", StringComparison.Ordinal)[^(words.Length + 2)..]);
+            Assert.EndsWith(" HP and Mana fully restored.", rested.Message, StringComparison.Ordinal);
             Assert.Equal(party.Select(one => (one.Id, one.Name)), rested.Companions.Select(one => (one.Id, one.Name)));
             foreach (var (before, after) in party.Select(one => one.Sheet).Prepend(hero).Zip(rested.Companions.Select(one => one.Sheet).Prepend(rested.Hero)))
                 Assert.Equal((before.Race == "undead" ? before.Hp : Full(before).Hp, Full(before).Mana), (after.Hp, after.Mana));
         }
-        Assert.Equal(words.StartsWith("HP", StringComparison.Ordinal) ? "HP and Mana" : "Mana", Rules.GivesBack(hero, party));
     }
 }

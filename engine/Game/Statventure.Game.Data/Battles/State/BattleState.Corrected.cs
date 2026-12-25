@@ -23,8 +23,9 @@ public sealed partial record BattleState
     /// <para>No battle: without a hero or without an enemy, with somebody who has no name, no sheet or an id another has, called by
     /// nobody who is there; when it is nobody's turn, or that of one who can't have it; with a number that is none.</para>
     /// <para>Put right: numbers out of their range (the sheets' by <see cref="SheetCorrection"/>); gone are statuses the data no
-    /// longer has, weathers too, what never ends and would hold the battle up, answers nobody can give any more and lines without words. An item, a creature or a
-    /// skill the data doesn't know stays and does nothing, loot too: its mod may come back.</para>
+    /// longer has, weathers too, what never ends and would hold the battle up, answers nobody can give any more, lines without words, and the items
+    /// the data doesn't know, among the loot and on those whose sheets the battle keeps (GM5-150). A creature or a skill it doesn't know stays and does
+    /// nothing: its mod may come back; so do the items on the sheets the save has elsewhere, the hero's (Q11 of Docs/Game/Arms.md).</para>
     /// </summary>
     /// <param name="sheets">The sheets of those the save has elsewhere, by their ids: taken as they are, in place of the state's own.</param>
     public BattleState? Corrected(BattleRules rules, IReadOnlyDictionary<string, ActorSheet>? sheets = null)
@@ -72,14 +73,14 @@ public sealed partial record BattleState
             {
                 Experience = Math.Max(0, Spoils.Experience), Silver = Math.Max(0, Spoils.Silver),
                 Learned = new Dictionary<string, double>(Spoils.Learned.Where(one => ids.Contains(one.Key) && one.Value >= 0)),
-                Loot = Outcome is null or BattleOutcome.Victory ? [.. Spoils.Loot.Where(loot => loot.Item.Length > 0)] : [],
+                Loot = Outcome is null or BattleOutcome.Victory ? [.. Spoils.Loot.Where(loot => rules.Items.Get(loot.Item) is not null)] : [],
             },
             Weather = Weather is { } weather ? Known(weather) : null,
             Page = new()
             {
                 Target = Page.Target is { } target && ids.Contains(target) ? target : null,
                 EscapeChance = Page.EscapeChance is { } chance ? Math.Clamp(chance, 0, 100) : null,
-                Log = [.. Page.Log.Where(line => line.Text.Length > 0).TakeLast(BattlePage.MostLines)],
+                Log = [.. Page.Log.Where(line => line.Text.Length > 0).TakeLast(BattlePage.MostSavedLines)],
                 EndedIn = Outcome is not null && Page.EndedIn is { } last && ids.Contains(last) ? last : null,
             },
         };

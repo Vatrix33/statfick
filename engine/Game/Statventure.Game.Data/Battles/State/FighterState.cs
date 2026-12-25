@@ -144,10 +144,12 @@ public sealed record FighterState
         };
     }
 
-    // A slot is empty that holds what isn't in the pack (as often), the last such first, and the off hand with a two-handed weapon the
-    // other hasn't: a save's checks refuse both (ActorGear).
+    // Without the items the data doesn't know (GM5-150). A slot is empty that holds what isn't in the pack (as often), the last such first, and the
+    // off hand with a two-handed weapon the other hasn't: a save's checks refuse both (ActorGear).
     static ActorGear Carried(ActorGear gear, ItemRules items)
     {
+        foreach (var gone in gear.Items.Where(id => items.Get(id) is null).ToList())
+            gear = gear.Without(gone);
         void Empty(EquipmentSlot slot) => gear = gear with { Equipment = gear.Equipment.With(slot, null) };
         if (gear.Equipment.OffHand is { Length: > 0 } second && second != gear.Equipment.PrimaryHand && items.Get(second) is { TwoHanded: true })
             Empty(EquipmentSlot.OffHand);

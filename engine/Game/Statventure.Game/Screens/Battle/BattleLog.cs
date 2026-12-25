@@ -90,7 +90,7 @@ sealed class BattleLog
     }
 
     /// <summary>All that was told of the battle, what still waits to be shown too: the last lines, for a save.</summary>
-    public IReadOnlyList<LogLine> Lines => [.. _lines.Concat(_waiting.Select(waiting => waiting.Line).OfType<StoryLine>().Select(line => new LogLine(line.Kind, line.Text))).TakeLast(MostLines)];
+    public IReadOnlyList<LogLine> Lines => [.. _lines.Concat(_waiting.Select(waiting => waiting.Line).OfType<StoryLine>().Select(line => new LogLine(line.Kind, line.Text))).TakeLast(BattlePage.MostSavedLines)];
 
     /// <summary>What was told before the battle was opened again: in the history, without a toast.</summary>
     public void Fill(IReadOnlyList<LogLine> lines)

@@ -25,12 +25,12 @@ static class TownButtons
     /// (<paramref name="busy"/>: a battle, a waiting encounter, a journey). Rest stays when the hero is too poor: it is off, with
     /// the reason (GM6-9).
     /// </summary>
-    public static IReadOnlyList<TownButton> Shown(ShopPlace? place, ActorSheet hero, IReadOnlyList<Drinker> companions, SheetContext sheets, bool busy)
+    public static IReadOnlyList<TownButton> Shown(ShopPlace? place, ActorSheet hero, bool busy)
     {
         if (busy)
             return [];
         var buttons = new List<TownButton>();
-        var restores = $"fully restore {new RestRules(sheets).GivesBack(hero, companions)}";
+        const string restores = "fully restore HP and Mana";
         if (hero.GearOrEmpty.Count(RestRules.CampingSupplies) is > 0 and var supplies)
             buttons.Add(new("map-camp", CampCommand, null, "C", $"Camp · 8 hours · ×{supplies}", $"Consume Camping Supplies and {restores}"));
         if (place is null)
@@ -52,6 +52,6 @@ static class TownButtons
         $"<button class=\"backup-button\" id=\"{button.Id}\" type=\"button\" data-map-hotkey=\"{button.Key}\" aria-keyshortcuts=\"{button.Key}\"" +
         $" title=\"{E(button.Reason?.TrimEnd('.') ?? button.Title)} · Shortcut: {button.Key}\"{(button.Reason is null ? "" : " aria-disabled=\"true\"")}>{E(button.Text)}</button>";
 
-    /// <summary>What the map says when a journey ends in a settlement (GM4-P2): that the hero can rest there, or what they lack for it.</summary>
-    public static string Arrived(ShopPlace place, ActorSheet hero) => $"Arrived in {place.Name}. {RestRules.WhyNoRest(place.Inn, hero, busy: false)?.Message ?? "You can rest here."}";
+    /// <summary>What the map says when a journey ends in a settlement (GM4-P2): that the hero can rest there; to one too poor for it only the place (GM6-97), the Rest button has the reason.</summary>
+    public static string Arrived(ShopPlace place, ActorSheet hero) => $"Arrived in {place.Name}.{(RestRules.WhyNoRest(place.Inn, hero, busy: false) is null ? " You can rest here." : "")}";
 }

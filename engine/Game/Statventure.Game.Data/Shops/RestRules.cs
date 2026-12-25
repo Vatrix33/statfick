@@ -85,25 +85,13 @@ public sealed class RestRules(SheetContext sheets)
     }
 
     /// <summary>
-    /// What a rest or a camp gives this party back, for the buttons' tooltips: "HP and Mana", or "Mana" when nothing can heal
-    /// any of them (fault T 16).
-    /// </summary>
-    public string GivesBack(ActorSheet hero, IReadOnlyList<Drinker> companions) => Everybody(hero, companions).Any(CanBeHealed) ? "HP and Mana" : "Mana";
-
-    static IEnumerable<ActorSheet> Everybody(ActorSheet hero, IReadOnlyList<Drinker> companions) => companions.Select(one => one.Sheet).Prepend(hero);
-
-    bool CanBeHealed(ActorSheet sheet) => !ActorRules.RaceTotalsOf(sheet, sheets).HealingDisabled;
-
-    /// <summary>
     /// Everybody with all their HP and Mana, but no HP for those whom nothing heals, hero and companion alike (GM6-16). The words
-    /// name the ones who stay hurt.
+    /// are the old ones for every party (GM6-95).
     /// </summary>
     Rested Restored(ActorSheet hero, IReadOnlyList<Drinker> companions, string before, double minutes)
     {
         var after = ActorRules.RestoreBoth(hero, sheets);
         IReadOnlyList<Drinker> others = [.. companions.Select(one => one with { Sheet = ActorRules.RestoreBoth(one.Sheet, sheets) })];
-        string[] hurt = [.. others.Prepend(new("", "you", after)).Where(one => one.Sheet.Hp < ActorRules.MaxHp(one.Sheet, sheets)).Select(one => one.Name)];
-        var but = hurt.Length == 0 ? "" : $", but nothing heals {(hurt.Length == 1 ? "" : string.Join(", ", hurt[..^1]) + " and ")}{hurt[^1]}";
-        return new(after, others, $"{before}{GivesBack(hero, companions)} fully restored{but}.", minutes);
+        return new(after, others, $"{before}HP and Mana fully restored.", minutes);
     }
 }

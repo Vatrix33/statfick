@@ -153,8 +153,17 @@ public class BattleStateCorrectedTests
         Assert.Equal(new() { PrimaryHand = Dagger, OffHand = Dagger }, Worn(new() { PrimaryHand = Dagger, OffHand = Dagger }, Dagger, Dagger));
         Assert.Equal(new() { PrimaryHand = Greatsword, OffHand = Greatsword }, Worn(new() { PrimaryHand = Greatsword, OffHand = Greatsword }, Greatsword));
         Assert.Equal(new() { PrimaryHand = Dagger }, Worn(new() { PrimaryHand = Dagger, OffHand = Greatsword }, Dagger, Greatsword));
-        // What no mod brings any more stays worn as it stays in the pack.
-        Assert.Equal(new() { Armor = "a-mod-armour" }, Worn(new() { Armor = "a-mod-armour" }, "a-mod-armour"));
+    }
+
+    /// <summary>What no mod brings any more is gone from the loot and from whoever has it, its star and its slot too (GM5-150); the hero's sheet, the save's own, keeps it.</summary>
+    [Fact]
+    public void ItemsThatNoModBringsAnyMoreAreGone()
+    {
+        var gear = new ActorGear { Items = ["a-mod-armour", Dagger, "a-mod-stone", "a-mod-stone"], Favourites = ["a-mod-stone", Dagger], Equipment = new() { PrimaryHand = Dagger, Armor = "a-mod-armour" } };
+        Assert.Equal(new ActorGear { Items = [Dagger], Favourites = [Dagger], Equipment = new() { PrimaryHand = Dagger } }, Right(2, one => one with { Sheet = one.Sheet! with { Gear = gear } }).Sheet!.Gear);
+        Assert.Equal([Dagger, Plate], Right(Good with { Spoils = new() { Loot = [new(Dagger, "Foe"), new("a-mod-item", "Foe"), new("", "Foe"), new(Plate, "Foe")] } }).Spoils.Loot.Select(loot => loot.Item));
+        var handed = Good.Fighters[0].Sheet! with { Gear = gear };
+        Assert.Same(handed, Good.Corrected(ElementScenes.Rules, new Dictionary<string, ActorSheet> { ["hero"] = handed })!.Fighters[0].Sheet);
     }
 
     [Fact]
@@ -275,15 +284,13 @@ public class BattleStateCorrectedTests
         {
             Plumes = new Dictionary<string, Plume> { ["friend"] = new("hero", 50, cause, true), ["gone"] = new("hero", 50, cause, true), ["hero"] = new("gone", 50, cause, true) },
             Page = new() { Target = "gone", EscapeChance = 400, EndedIn = "foe", Log = [.. Enumerable.Range(0, 250).Select(i => new LogLine(LineKind.Hit, $"{i}")), new(LineKind.Hit, "")] },
-            Spoils = new() { Experience = -1, Silver = -1, Learned = new Dictionary<string, double> { ["hero"] = 5, ["gone"] = 5, ["friend"] = -5 }, Loot = [new("", "Foe"), new("a-mod-item", "Foe")] },
+            Spoils = new() { Experience = -1, Silver = -1, Learned = new Dictionary<string, double> { ["hero"] = 5, ["gone"] = 5, ["friend"] = -5 } },
         });
         Assert.Equal(["friend"], state.Plumes.Keys);
         Assert.Equal((null, 100.0, null), (state.Page.Target, state.Page.EscapeChance, state.Page.EndedIn));
-        Assert.Equal(Enumerable.Range(50, 200).Select(i => $"{i}"), state.Page.Log.Select(line => line.Text));
+        Assert.Equal(Enumerable.Range(230, 20).Select(i => $"{i}"), state.Page.Log.Select(line => line.Text));
         Assert.Equal((0, 0), (state.Spoils.Experience, state.Spoils.Silver));
         Assert.Equal(["hero"], state.Spoils.Learned.Keys);
-        // An item no mod brings any more is still theirs (fault 21; the bag shows such ones as unavailable).
-        Assert.Equal(["a-mod-item"], state.Spoils.Loot.Select(loot => loot.Item));
         Assert.Equal((-0.0, "foe"), (Right(Good with { Page = new() { EscapeChance = -4 } }).Page.EscapeChance, Right(Good with { Page = new() { Target = "foe" } }).Page.Target));
     }
 
@@ -304,7 +311,7 @@ public class BattleStateCorrectedTests
     [Fact]
     public void ABattleThatIsOverHasNobodysTurnAndLootOnlyIfItWasWon()
     {
-        var spoils = new BattleSpoils { Loot = [new("a", "Foe")] };
+        var spoils = new BattleSpoils { Loot = [new(Dagger, "Foe")] };
         foreach (var outcome in Enum.GetValues<BattleOutcome>())
         {
             var over = Right(Good with { Outcome = outcome, Spoils = spoils, Answers = [Of("hero", "foe")], Page = new() { EndedIn = "foe" } });
