@@ -60,6 +60,11 @@ public class LiveViewsProgramTests
         var items = Assert.IsType<LiveItemViews>(inventory.Views);
         Assert.All(new[] { screens.OfType<CatalogueScreen>().Single().Views, screens.OfType<SheetScreen>().Single().ItemViews, shop.Views, apothecary.Views }, v => Assert.Same(items, v));
         Assert.Same(Assert.IsType<LiveFixtureViews>(shop.Fixtures), apothecary.Fixtures);
+        // Those two move as the settings say (GM6-165).
+        var fixtures = (LiveFixtureViews)shop.Fixtures;
+        Assert.True(fixtures.Move);
+        game.Parts!.Settings.ShopAnimations = false;
+        Assert.False(fixtures.Move);
         // No view is left alive when the run has ended.
         Assert.All(views, v => Assert.Empty(((LiveHeroViews)v).Live));
 

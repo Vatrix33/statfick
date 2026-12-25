@@ -202,6 +202,8 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
             shop.Unmoved = false;
             shop.Play(0.5);
             Assert.InRange(shop.Pot.View.RenderCount - drawn, 13, 17);
+            // It goes on where it was: while nothing moved it was off the document's frames.
+            Assert.InRange(shop.Pot.Simmered, 1.1, 1.3);
         }
         using (var shop = Reforging())
         {

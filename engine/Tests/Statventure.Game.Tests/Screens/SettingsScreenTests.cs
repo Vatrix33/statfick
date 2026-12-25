@@ -193,6 +193,17 @@ public class SettingsScreenTests
         Assert.True(h.Settings.ShopAnimations);
     }
 
+    /// <summary>What was switched off before the game began is off in the window.</summary>
+    [Fact]
+    public void WhatWasSwitchedOffIsShownSo()
+    {
+        using var h = Harness();
+        (h.Settings.CombatAnimations, h.Settings.ShopAnimations) = (false, false);
+        var s = ScreenParts.Attach(h);
+        s.Run(SettingsScreen.OpenCommand);
+        Assert.Equal((false, false), (s.Q("#combat-animations").Checked, s.Q("#shop-animations").Checked));
+    }
+
     [Fact]
     public void TheThemeFullScreenAndDevModeApplyAtOnceAndAreKept()
     {

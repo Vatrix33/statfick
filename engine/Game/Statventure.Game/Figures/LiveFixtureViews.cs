@@ -15,6 +15,9 @@ public sealed class LiveFixtureViews(ItemPictures pictures, SurfaceViews surface
 {
     readonly Dictionary<UiElement, FixtureView> _views = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Whether the game's settings let them move at this moment (the tests' look at it).</summary>
+    internal bool Move => moves?.Invoke() != false;
+
     /// <summary>What <paramref name="surface"/> shows (the tests' look at it).</summary>
     internal FixtureView? In(UiElement surface) => _views.GetValueOrDefault(surface);
 
