@@ -1,0 +1,10 @@
+battle.class-state 1
+  1 skills: map<string, battle.class-state.skill> = {}
+  2 ki: float64 = 0
+  3 bloodSupplies: int32 = 0
+  4 resting: list<string> = []
+  5 struckLastTurn: list<string> = []
+  6 struckThisTurn: list<string> = []
+  7 echoTurn: int32? = null
+  8 riposteTurn: int32? = null
+  9 refundTurn: int32? = null

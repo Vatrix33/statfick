@@ -1,3 +1,5 @@
+using Statventure.Records;
+
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>What kind of thing made something happen in a battle.</summary>
@@ -23,7 +25,9 @@ public enum CauseKind
 }
 
 /// <summary>What made something happen: its kind, its id and the name a player knows it by.</summary>
-public sealed record Cause(CauseKind Kind, string Id, string Name);
+[NotAPackKind]
+[Record("battle.cause", 1)]
+public sealed record Cause([property: Field(1)] CauseKind Kind, [property: Field(2)] string Id, [property: Field(3)] string Name);
 
 /// <summary>What takes Action Points off a turn's start.</summary>
 public enum ActionPointLoss
@@ -272,6 +276,12 @@ public sealed record ForetellingTold(string Foreteller, string Fighter, string A
 /// spell or skill, and at whom; all of them none: it would end its turn, or loses it.
 /// </summary>
 public sealed record IntentRead(string Reader, string Fighter, ChoiceKind? Kind, string? Name, string? Target, Cause Cause) : BattleEvent;
+
+/// <summary>Somebody changes the weather for everybody (<see cref="BattleWeather.Ends"/>: for how long).</summary>
+public sealed record WeatherSet(string Fighter, BattleWeather Weather, Cause Cause) : BattleEvent;
+
+/// <summary>The weather somebody set is over; <paramref name="Now"/>: the place's own, which is back, or none.</summary>
+public sealed record WeatherOver(BattleWeather Weather, BattleWeather? Now) : BattleEvent;
 
 /// <summary>Action Points lost at once.</summary>
 public sealed record TurnForfeited(string Fighter, double ActionPoints, Cause Cause) : BattleEvent;

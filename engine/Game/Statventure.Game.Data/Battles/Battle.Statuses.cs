@@ -64,8 +64,7 @@ public sealed partial class Battle
     static BattleEffect.Status StatusOf(string id, BattleStatus kind, int stacks, double strength, double amount, Fighter bearer)
     {
         var source = new Source($"status:{id}", new(CauseKind.Effect, $"status:{id}", kind.Name)) { Times = stacks * strength };
-        IEnumerable<BattleEffect> parts = kind.Effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).SelectMany(effect => LastingIn(effect, bearer, source));
-        return new(id, kind, stacks, strength, amount, [.. parts, .. kind.Stuns ? [new BattleEffect.Stun()] : Array.Empty<BattleEffect>()]);
+        return new(id, kind, stacks, strength, amount, [.. ChangesIn(kind.Effects, bearer, source), .. kind.Stuns ? [new BattleEffect.Stun()] : Array.Empty<BattleEffect>()]);
     }
 
     /// <summary>

@@ -1,0 +1,1 @@
+battle.effect.stun 1

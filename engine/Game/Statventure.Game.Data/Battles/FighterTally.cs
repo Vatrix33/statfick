@@ -1,40 +1,42 @@
-using System.Collections.Immutable;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>What a fighter keeps count of from one blow to the next (GM5 steps A4 and A9), for one battle.</summary>
+[NotAPackKind]
+[Record("battle.tally", 1)]
 public sealed record FighterTally
 {
     public static FighterTally None { get; } = new();
 
     /// <summary>Hits in a row that could have been critical and weren't: each makes the next likelier (<see cref="CombatRules.CritChanceAfterMisses"/>).</summary>
-    public int HitsWithoutCrit { get; init; }
+    [Field(1)] public int HitsWithoutCrit { get; init; }
 
     /// <summary>Critical hits in a row with a weapon that gathers light from them (Quasar Jet).</summary>
-    public int CritsInARow { get; init; }
+    [Field(2)] public int CritsInARow { get; init; }
 
     /// <summary>Attacks made with a weapon whose every so many is stronger (Moneyshot), missed ones too.</summary>
-    public int CountedAttacks { get; init; }
+    [Field(3)] public int CountedAttacks { get; init; }
 
     /// <summary>The percentage its next attack gets for a blow it evaded (Phantom Step Pin).</summary>
-    public double EvadedPercent { get; init; }
+    [Field(4)] public double EvadedPercent { get; init; }
 
     /// <summary>Its chance now to defy death (an Undead's falls each time); not set: as its race has it.</summary>
-    public double? DefyChance { get; init; }
+    [Field(5)] public double? DefyChance { get; init; }
 
     /// <summary>The season its armour is in (Rootbark): its place in the armour's list; not set: none yet.</summary>
-    public int? Season { get; init; }
+    [Field(6)] public int? Season { get; init; }
 
     /// <summary>The enemies whose fall was its doing, its summons' too.</summary>
-    public int Kills { get; init; }
+    [Field(7)] public int Kills { get; init; }
 
-    /// <summary>What happens once in a battle and has happened to it: <see cref="FirstHitSoftened"/> and its kin.</summary>
-    public ImmutableHashSet<string> Once { get; init; } = [];
+    /// <summary>What happens once in a battle and has happened to it, in that order: <see cref="FirstHitSoftened"/> and its kin.</summary>
+    [Field(8)] public IReadOnlyList<string> Once { get; init; } = [];
 
     /// <summary>The charges its armour has gathered from damage, by <see cref="ChargeKey"/>.</summary>
-    public ImmutableDictionary<string, int> Charges { get; init; } = ImmutableDictionary<string, int>.Empty;
+    [Field(9)] public IReadOnlyDictionary<string, int> Charges { get; init; } = new Dictionary<string, int>();
 
     internal const string FirstHitSoftened = "first-hit";
     internal const string DeathSaved = "death-save";
@@ -55,8 +57,13 @@ public sealed record FighterTally
     /// <summary>The charges an armour's effect has now.</summary>
     public int ChargesOf(GameItem item, Effect effect) => Charges.GetValueOrDefault(ChargeKey(item, effect));
 
-    internal FighterTally WithCharges(GameItem item, Effect effect, int charges) =>
-        this with { Charges = charges == 0 ? Charges.Remove(ChargeKey(item, effect)) : Charges.SetItem(ChargeKey(item, effect), charges) };
+    internal FighterTally WithCharges(GameItem item, Effect effect, int charges)
+    {
+        var all = new Dictionary<string, int>(Charges) { [ChargeKey(item, effect)] = charges };
+        if (charges == 0)
+            all.Remove(ChargeKey(item, effect));
+        return this with { Charges = all };
+    }
 
-    internal FighterTally Mark(string once) => this with { Once = Once.Add(once) };
+    internal FighterTally Mark(string once) => Once.Contains(once) ? this : this with { Once = [.. Once, once] };
 }

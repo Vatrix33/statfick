@@ -316,6 +316,21 @@ public class JudgementTests
         Assert.Equal(worth, Good(battle, new BattleEffect.DebuffImmune()), 6);
     }
 
+    /// <summary>Whoever can't strike at it now is nothing to be warded against, and nothing the program could stumble over.</summary>
+    [Fact]
+    public void AWardIsWorthNothingAgainstOneWhoCantStrike()
+    {
+        var ward = new BattleEffect.Steadfast();
+        Battle Moment() => Turn(Hero(worn: new() { PrimaryHand = Sword, Artifact1 = "artifact-thunderhead-crown-artifact" }), Swordsman("foe"), Foe(id: "other"));
+        var battle = Moment();
+        Assert.True(Good(battle, ward) > 0);
+        // In a duel with somebody else.
+        battle.Find("hero")!.Effects = [For(99, new BattleEffect.Duel("other"))];
+        battle.Find("other")!.Effects = [For(99, new BattleEffect.Duel("hero"))];
+        Assert.Equal(0, Good(battle, ward));
+        Assert.NotEmpty(Mind.Choices(Moment()));
+    }
+
     [Fact]
     public void NoChanceComesTrueLookingAhead()
     {

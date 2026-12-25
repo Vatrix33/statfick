@@ -163,20 +163,17 @@ public sealed partial class BattleScreen
         var battle = Now!;
         Text("#combat-result-eyebrow", battle.Outcome == BattleOutcome.Defeat ? "Defeat" : "Escaped");
         Text("#combat-result-text", BattleTexts.Result(battle, _escapeChance));
-        _parts!.Ui.Windows.Open(_result!, Q("#combat-result-continue"), escape: _parts.Session.LeaveBattle);
+        _parts!.Ui.Windows.Open(_result!, Q("#combat-result-continue"), escape: () => _parts.Session.LeaveBattle());
     }
 
     void Resolve(bool keep)
     {
-        var session = _parts!.Session;
         if (Now is not { Outcome: BattleOutcome.Victory } battle)
             return;
         var loot = battle.Spoils.Loot.Count;
-        if (keep && loot > 0)
-            session.Change(save => save with { Hero = battle.Spoils.Take(save.Hero) });
         if (loot > 0)
             Log.Info("Battle", $"{loot} items {(keep ? "kept" : "left behind")}");
-        session.LeaveBattle();
+        _parts!.Session.LeaveBattle(keep && loot > 0 ? battle.Spoils.Take : null);
     }
 
     // ---------- Dev Mode's combat test ----------

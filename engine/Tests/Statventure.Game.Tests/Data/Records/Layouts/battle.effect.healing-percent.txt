@@ -1,0 +1,2 @@
+battle.effect.healing-percent 1
+  1 amount: float64 (required)

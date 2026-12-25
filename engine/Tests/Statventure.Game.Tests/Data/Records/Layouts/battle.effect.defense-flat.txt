@@ -1,0 +1,3 @@
+battle.effect.defense-flat 1
+  1 defense: string (required)
+  2 amount: float64 (required)

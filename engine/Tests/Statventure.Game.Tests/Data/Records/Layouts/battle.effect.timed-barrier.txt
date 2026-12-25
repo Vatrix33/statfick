@@ -1,0 +1,2 @@
+battle.effect.timed-barrier 1
+  1 amount: float64 (required)

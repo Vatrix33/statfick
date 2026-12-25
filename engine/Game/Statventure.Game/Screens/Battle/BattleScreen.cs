@@ -168,7 +168,34 @@ public sealed partial class BattleScreen : IGameScreen
 
     // ---------- The page ----------
 
-    // A battle was entered: shown, and begun if it isn't yet. Or left: the sheet again.
+    /// <summary>What the page shows beside the fighters, for a save.</summary>
+    BattlePage Page => new() { Target = _target, EscapeChance = _escapeChance, Log = _log!.Lines, EndedIn = Now?.Outcome is null ? null : _acting };
+
+    /// <summary>The open character's battle as a save holds it (step A11); none: they are in none. The hero's sheet is the save's own.</summary>
+    internal BattleState? State() => Now?.ToState([GameSession.HeroInBattle], Page);
+
+    /// <summary>
+    /// The open character's battle again where a save left it; false: there is no going on with it, or none of its rules without
+    /// the data. The player isn't told (as in the old game), the program's log is.
+    /// </summary>
+    internal bool Reopen(BattleState state)
+    {
+        var session = _parts!.Session;
+        if (session.Current is not { } save || session.Battle is not null || Rules() is not { } rules)
+            return false;
+        var sheets = new Dictionary<string, ActorSheet> { [GameSession.HeroInBattle] = save.Hero };
+        if (state.Corrected(rules, sheets) is not { } good || Battle.Open(rules, good, sheets, _parts.Random.Next) is not { } battle
+            || battle.Find(GameSession.HeroInBattle) is not { IsHero: true })
+        {
+            Log.Info("Battle", $"{save.Name}'s battle can't go on: it is dropped");
+            return false;
+        }
+        Log.Info("Battle", $"{save.Name} is back in the battle");
+        session.EnterBattle(battle, good.Page);
+        return true;
+    }
+
+    // A battle was entered: shown, and begun if it isn't yet; one opened again with what its page showed. Or left: the sheet again.
     void Changed()
     {
         if (Now is not { } battle)
@@ -176,7 +203,9 @@ public sealed partial class BattleScreen : IGameScreen
             Hide();
             return;
         }
-        (_target, _acting, _escapeChance) = (null, battle.Current?.Id, null);
+        var page = _parts!.Session.BattlePage;
+        (_target, _acting, _escapeChance) = (page.Target, battle.Current?.Id ?? page.EndedIn, page.EscapeChance);
+        _log!.Fill(page.Log);
         Show();
         if (battle is { Current: null, Waiting: null, Outcome: null })
             Went(battle.Start());
@@ -253,10 +282,10 @@ public sealed partial class BattleScreen : IGameScreen
         if (events.OfType<TurnBegan>().LastOrDefault() is { } began)
             _acting = began.Fighter;
         _begins = events.Any(e => e is TurnBegan);
-        _parts!.Session.SaveBattle();
-        Happened?.Invoke(battle, events);
         // The lines wait for the stage. (Every action has a beat; a line of what has nothing to be seen comes with the next part shown.)
         _log!.Take(battle, events);
+        _parts!.Session.SaveBattle(Page);
+        Happened?.Invoke(battle, events);
         _stage!.Report(battle, events);
         if (battle.Outcome is not null)
             Log.Info("Battle", BattleTexts.Result(battle, _escapeChance));
