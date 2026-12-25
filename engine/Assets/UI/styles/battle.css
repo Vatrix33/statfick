@@ -43,3 +43,7 @@ body.in-combat-view { padding-left: 0; }
 
 /* Open, the log is at least as high as closed: with a line or two in it, it got lower, away from the pointer that had opened it, and shut and opened again with every frame. */
 .battle-log.is-open { min-height: 78px; }
+
+/* A word that is longer than its line (a mod's names and descriptions) goes on in the next, here and in every window; no other text changes. */
+#combat-view, .modal-layer { overflow-wrap: break-word; }
+.shop-row-main small { overflow-wrap: anywhere; }

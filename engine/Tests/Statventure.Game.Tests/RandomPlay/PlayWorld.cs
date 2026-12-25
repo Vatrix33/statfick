@@ -462,11 +462,11 @@ sealed class PlayWorld : IDisposable
                 Key(step.On, repeats: 12);
                 break;
             case "right":
-                if (Reach(step.On) is not { } there)
+                if (Reach(step.On) is not { } other)
                     return false;
-                H.Input.PointerMove(there);
-                H.Input.PointerDown(there, MouseButton.Right);
-                H.Input.PointerUp(there, MouseButton.Right);
+                H.Input.PointerMove(other);
+                H.Input.PointerDown(other, MouseButton.Right);
+                H.Input.PointerUp(other, MouseButton.Right);
                 break;
             case "keys":
                 // Two keys in one frame.

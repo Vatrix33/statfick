@@ -578,6 +578,25 @@ public class ShopScreenTests
         Assert.Equal(before, Places());
     }
 
+    /// <summary>The smallest window with a larger UI scale: the goods keep a height in which one can be seen, and the window scrolls to what is below.</summary>
+    [Theory]
+    [InlineData("blacksmith", 0, false)]
+    [InlineData("blacksmith", 1, true)]
+    [InlineData("apothecary", 1, true)]
+    [InlineData("apothecary", 2, true)]
+    public void TheGoodsKeepTheirRoomInTheSmallestWindow(string shop, double zoom, bool scrolls)
+    {
+        using var w = new ShopWindow(820, 600);
+        w.H.Settings.ZoomLevel = zoom;
+        w.H.Frame();
+        _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
+        var list = w.Q($"#{w.Prefix}-stock-list");
+        Assert.True(list.ClientHeight >= 60, $"{list.ClientHeight}");
+        Assert.True(list.GetBoundingClientRect().Bottom <= w.Q($"#{w.Prefix}-status").GetBoundingClientRect().Y);
+        var hall = list.Ancestors().First(one => one.HasClass("shop-hall"));
+        Assert.Equal(scrolls, hall.ScrollHeight > hall.ClientHeight);
+    }
+
     /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
     [Theory]
     [InlineData("blacksmith", 821)]
