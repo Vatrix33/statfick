@@ -91,6 +91,11 @@ public class TownRoomsTests
         Assert.Equal("+ smithy-granite-day, + tailor-oak-day, + store-oak-day, + apothecary-oak-day", w.Rooms.Since());
         w.Towns.Minutes = 21 * 60;
         Assert.StartsWith("+ smithy-oak-night, ", w.Rooms.Since());
+        // The same place with another family (its region's record was changed).
+        w.Towns.Minutes = 24 * 60 + 10 * 60;
+        w.Rooms.Since();
+        w.Towns.Place = ShopWindow.Millhaven;
+        Assert.Equal("+ smithy-oak-day, - smithy-granite-day", w.Rooms.Since());
     }
 
     /// <summary>A mod's region may name any family: one that can't be a file's name keeps nobody from the town.</summary>
