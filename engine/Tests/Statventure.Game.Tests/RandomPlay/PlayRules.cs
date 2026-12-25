@@ -39,7 +39,7 @@ sealed class PlayRules(PlayWorld world)
     Before _before = null!;
 
     sealed record Before(SaveGame? Save, TownState Town, Battle? Battle, UiElement? Top, int Windows, UiElement? On, bool Off, bool Disabled, string? Popup, bool Showing, int Sounds, BattleOutcome? Outcome, bool Loot, bool Dialog,
-        bool Drawer, string Said, UiElement? Focused, int Openings);
+        bool Drawer, string Said, UiElement? Focused, int Openings, bool Card);
 
     ItemRules Items => _w.Rules;
     UiDocument Document => _w.Document;
@@ -50,6 +50,8 @@ sealed class PlayRules(PlayWorld world)
     static UiElement? In(UiElement element, string name) => element.Descendants().FirstOrDefault(one => one.HasClass(name));
 
     static bool Off(UiElement? element) => element is not null && (element.IsDisabled || element.Ancestors().Prepend(element).Any(one => one.GetAttribute("aria-disabled") == "true"));
+
+    bool Card => Document.QuerySelectorAll(".reforge-part-card").Any(PlayWorld.Laid);
 
     string Said() => string.Join("|", new[] { "#shop-status", "#apothecary-status", "#inventory-status", "#backup-status" }.Select(id => Q(id)?.TextContent));
 
@@ -62,7 +64,7 @@ sealed class PlayRules(PlayWorld world)
         var on = step.Act is "click" or "twice" ? _w.Find(step.On.Split("&&")[0]) : step is { Act: "key", On: "Enter" or " " } ? Document.FocusedElement : null;
         var battle = _w.Session.Battle;
         _before = new(_w.Session.Current, _w.Towns.State, battle, windows.Top, windows.Layers.Count, on, Off(on), on?.IsDisabled == true, Document.Input.OpenSelectElement?.Id, _w.Battles.Showing, _w.H.Sounds.Count,
-            battle?.Outcome, battle?.Spoils.Loot.Count > 0, windows.Top is { Id: null or "" }, _w.S.Sheet.Tools is { IsOpen: true, Compact: true }, Said(), Document.FocusedElement, _w.Openings);
+            battle?.Outcome, battle?.Spoils.Loot.Count > 0, windows.Top is { Id: null or "" }, _w.S.Sheet.Tools is { IsOpen: true, Compact: true }, Said(), Document.FocusedElement, _w.Openings, Card);
     }
 
     /// <summary>What doesn't hold after it.</summary>
@@ -192,8 +194,8 @@ sealed class PlayRules(PlayWorld world)
             yield return new("focus", $"on {name}, which is off");
         else if (_w.H.Ui.Windows.Top is { } top && focused != Document.Body && focused != top && !focused.IsDescendantOf(top))
             yield return new("focus", $"on {name} behind {top.Id}");
-        // Reached by the keyboard, it is to be seen.
-        else if (step is { Act: "key", On: "Tab" or "Shift+Tab" } && !Seen(focused) && !SlidesIn(focused))
+        // Reached by the keyboard, it is to be seen. (An open popup takes the key and only closes.)
+        else if (step is { Act: "key", On: "Tab" or "Shift+Tab" } && _before.Popup is null && !Seen(focused) && !SlidesIn(focused))
             yield return new("focus", $"on {name}, out of sight");
     }
 
@@ -238,7 +240,8 @@ sealed class PlayRules(PlayWorld world)
             yield break;
         }
         var stays = top.Id == "combat-loot-modal" && _before.Loot;
-        var card = top.Descendants().Any(one => one.HasClass("reforge-part-card"));
+        // (The card of a part on the anvil closes before the window.)
+        var card = _before.Card;
         if (stays && !windows.IsOpen(top))
             yield return new("escape", "the rewards with loot closed");
         // (Another question of the same window may come at once.)
@@ -262,7 +265,7 @@ sealed class PlayRules(PlayWorld world)
         if (_before.Disabled || step.Act != "key" && _w.Pressed is { } pressed && pressed != on && !pressed.IsDescendantOf(on))
             yield break;
         // One that can be pressed to hear why says it. (The anvil's main part has it on its card.)
-        if (!Document.QuerySelectorAll(".reforge-part-card").Any(PlayWorld.Laid) && _before.Said == Said() && Said().Trim('|').Length == 0 && on.Ancestors().Prepend(on).All(up => up.GetAttribute("title") is not { Length: > 0 }))
+        if (!Card && _before.Said == Said() && Said().Trim('|').Length == 0 && on.Ancestors().Prepend(on).All(up => up.GetAttribute("title") is not { Length: > 0 }))
             yield return new("off", $"{name} is off and doesn't say why");
     }
 

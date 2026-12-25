@@ -115,13 +115,17 @@ public class ApothecaryScreenTests
         using var w = new ShopWindow(width, height);
         w.OpenApothecary();
         w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([Mint, Mint, Mint, Berry, Reed]) });
+        // The game's longest name isn't cut off in the pot.
+        var recipes = w.Towns.Look()!.Items.Catalogue.Recipes.Keys;
+        var longest = recipes.MaxBy(recipe => w.Towns.Look()!.Items.GetOrUnavailable(recipe).Name.Length)!;
+        w.Towns.Learned = [longest];
         w.Click("#apothecary-brewing-mode");
+        w.Click(Use(longest));
+        Assert.All(w.Q(Field).Descendants().Where(one => one.Tag is "strong" or "small"), text => Assert.True(text.ScrollWidth <= text.ClientWidth, $"{text.TextContent}: {text.ScrollWidth} in {text.ClientWidth}"));
         w.Click(Use(Health));
         var (row, box, herb, field) = (w.Rows[0], w.Q(Box(1)), w.Q(Herb(Mint)), w.Q(Field));
-        // (The game's own words need no scrolling.)
-        Assert.True(field.ScrollHeight <= field.ClientHeight, $"{field.ScrollHeight} in {field.ClientHeight}");
         var before = new[] { row, box }.Select(one => one.GetBoundingClientRect().Width).ToList();
-        foreach (var text in row.Descendants().Where(one => one.Tag is "strong" or "small").Append(box).Append(herb).Append(field.Descendants().First(one => one.Tag == "strong")))
+        foreach (var text in row.Descendants().Where(one => one.Tag is "strong" or "small").Append(box).Append(herb).Concat(field.Descendants().Where(one => one.Tag is "strong" or "small")))
             text.TextContent = new string('W', 90);
         w.H.Frame();
         Assert.Equal(before, new[] { row, box }.Select(one => one.GetBoundingClientRect().Width));
