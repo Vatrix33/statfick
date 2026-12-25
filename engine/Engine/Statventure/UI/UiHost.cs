@@ -17,7 +17,7 @@ namespace Statventure.UI;
 /// becomes the window's (system shapes, cursor images), the system's clipboard, caret blink time
 /// and reduced-motion setting become the document's, and every frame updates and paints it at the
 /// window's pixel density. Images and text resources (SVG) come from <see cref="LoadImage"/> and
-/// <see cref="LoadText"/>, else from the document's data (<see cref="UiDocument.Files"/>: PNG images
+/// <see cref="LoadText"/>, else from the document's data (<see cref="UiDocument.Files"/>: PNG and JPEG images
 /// decoded, SVG read as text; S7-1, S7-4, Q25). A minimized window's document is hidden (visibilitychange; no frames,
 /// its timers throttled as Chromium's, with the sound's audibility from <see cref="Audio"/>), and
 /// the document unloads when the host goes (pagehide, unload).
@@ -271,9 +271,10 @@ public sealed class UiHost : IDisposable
 /// <summary>
 /// The images and SVG text a document's urls name (Docs/Assets.md, "UI"; S7-1, S7-4, Q25): what the game's
 /// callbacks give, else the file at that data path in the document's data (<see cref="UiDocument.Files"/>),
-/// a PNG decoded to RGBA, an SVG's UTF-8 text. An image or SVG that isn't there (or isn't a data path, or is
-/// a record), isn't a PNG, doesn't decode or isn't UTF-8 shows nothing and is reported once per url, as
-/// Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
+/// a PNG or JPEG decoded to RGBA (whichever its first bytes say it is, as Chromium goes by them and not by the
+/// name), an SVG's UTF-8 text. An image or SVG that isn't there (or isn't a data path, or is a record), isn't a PNG
+/// or JPEG, is a JPEG the engine would show otherwise than Chromium (<see cref="JpegFile"/>), doesn't decode or isn't
+/// UTF-8 shows nothing and is reported once per url, as Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
 /// <c>data:image/svg+xml</c> urls, which the painter reads itself) aren't images here.
 /// </summary>
 internal sealed class UiResources(UiDocument document, Action<string> report)
@@ -300,9 +301,15 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
         }
         if (Read(files, url) is not { } bytes)
             return null;
-        if (!bytes.AsSpan().StartsWith(PngSignature))
+        var jpeg = JpegFile.Is(bytes);
+        if (!jpeg && !bytes.AsSpan().StartsWith(PngSignature))
         {
-            Report(url, "isn't a PNG image");
+            Report(url, "isn't a PNG or JPEG image");
+            return null;
+        }
+        if (jpeg && JpegFile.Problem(bytes) is { } problem)
+        {
+            Report(url, problem);
             return null;
         }
         try
@@ -311,7 +318,7 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
         }
         catch (InvalidDataException)
         {
-            Report(url, "doesn't decode as a PNG image");
+            Report(url, $"doesn't decode as a {(jpeg ? "JPEG" : "PNG")} image");
             return null;
         }
     }
