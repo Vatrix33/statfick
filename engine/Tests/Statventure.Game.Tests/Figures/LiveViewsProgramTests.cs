@@ -19,9 +19,14 @@ namespace Statventure.Game.Tests;
 [Collection("Game log")]
 public class LiveViewsProgramTests
 {
-    sealed class Quit : IGameScreen
+    /// <summary>Looks once at what the program put together while it runs, and ends it.</summary>
+    sealed class Quit(Action<GameParts> look) : IGameScreen
     {
-        public void Attach(GameParts parts) => parts.Ui.Document.SetTimeout(parts.Game.Quit);
+        public void Attach(GameParts parts) => parts.Ui.Document.SetTimeout(() =>
+        {
+            look(parts);
+            parts.Game.Quit();
+        });
     }
 
     [Fact]
@@ -29,7 +34,16 @@ public class LiveViewsProgramTests
     {
         using var scratch = new ScratchFolder();
         var screens = StatFickGame.NewScreens();
-        var game = GameTesting.Game(scratch["p"], new GameOptions(), [.. screens, new Quit()]);
+        List<bool> move = [];
+        var game = GameTesting.Game(scratch["p"], new GameOptions(), [.. screens, new Quit(parts =>
+        {
+            // The cauldron and the anvil move as the settings say (GM6-165).
+            foreach (var on in new[] { true, false })
+            {
+                parts.Settings.ShopAnimations = on;
+                move.Add(Assert.IsType<LiveFixtureViews>(screens.OfType<ShopScreen>().Single().Fixtures).Move);
+            }
+        })]);
         Exception? failed = null;
         var run = new Thread(() =>
         {
@@ -60,11 +74,7 @@ public class LiveViewsProgramTests
         var items = Assert.IsType<LiveItemViews>(inventory.Views);
         Assert.All(new[] { screens.OfType<CatalogueScreen>().Single().Views, screens.OfType<SheetScreen>().Single().ItemViews, shop.Views, apothecary.Views }, v => Assert.Same(items, v));
         Assert.Same(Assert.IsType<LiveFixtureViews>(shop.Fixtures), apothecary.Fixtures);
-        // Those two move as the settings say (GM6-165).
-        var fixtures = (LiveFixtureViews)shop.Fixtures;
-        Assert.True(fixtures.Move);
-        game.Parts!.Settings.ShopAnimations = false;
-        Assert.False(fixtures.Move);
+        Assert.Equal([true, false], move);
         // No view is left alive when the run has ended.
         Assert.All(views, v => Assert.Empty(((LiveHeroViews)v).Live));
 
