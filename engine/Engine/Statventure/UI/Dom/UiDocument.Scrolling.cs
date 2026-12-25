@@ -35,6 +35,10 @@ public enum ScrollAlign
     End,
     /// <summary>Only as far as needed to show it (not at all when it is visible).</summary>
     Nearest,
+    /// <summary>In the middle when nothing of it shows, else as <see cref="Nearest"/> (Element.scrollIntoViewIfNeeded).</summary>
+    CenterIfNeeded,
+    /// <summary>In the middle when nothing of it shows, else not at all.</summary>
+    CenterIfHidden,
 }
 
 public sealed partial class UiDocument
@@ -382,6 +386,16 @@ public sealed partial class UiDocument
         ScrollRectIntoView(box, rect, margin, block, inline, mode);
     }
 
+    /// <summary>
+    /// Shows what the keyboard moved the focus to (Element::UpdateSelectionOnFocus): in the middle when it was out of sight, only as far as
+    /// needed when a part of it showed, and then never sideways. A text field shows its caret instead (<see cref="RevealSelection"/>).
+    /// </summary>
+    internal void RevealFocused(UiElement element)
+    {
+        if (element == FocusedElement && !element.IsTextField)
+            ScrollIntoView(element, ScrollAlign.CenterIfNeeded, ScrollAlign.CenterIfHidden);
+    }
+
     /// <summary>Scrolls every scroller around a box, from the nearest out to the document, to show a rectangle (viewport units) inside the box.</summary>
     internal void ScrollRectIntoView(LayoutBox box, RectF rect, Edges margin, ScrollAlign block, ScrollAlign inline, ScrollMode mode)
     {
@@ -429,17 +443,28 @@ public sealed partial class UiDocument
             snapport = snapport with { Height = 1 / 64f };
         var expose = RectF.FromEdges(target.Left - margin.Left, target.Top - margin.Top, target.Right + margin.Right, target.Bottom + margin.Bottom);
 
-        // Blink's ScrollAlignment: start, center and end always scroll; nearest doesn't when the
-        // target (with its margin) shows fully, else goes to the closest edge.
-        static float Axis(ScrollAlign align, float portStart, float portEnd, float start, float end, float offset)
+        // Blink's ScrollAlignment: start, center and end always scroll; the others don't when the
+        // target (with its margin) shows fully; else nearest goes to the closest edge, and those that
+        // center do it when nothing of the target (without its margin) shows.
+        static float Axis(ScrollAlign align, float portStart, float portEnd, float start, float end, float marginStart, float marginEnd, float offset)
         {
             var portLength = portEnd - portStart;
             var length = end - start;
-            var intersection = MathF.Min(portEnd, end) - MathF.Max(portStart, start);
-            if (align == ScrollAlign.Nearest)
+            if (align is ScrollAlign.Nearest or ScrollAlign.CenterIfNeeded or ScrollAlign.CenterIfHidden)
             {
+                var intersection = MathF.Min(portEnd, end) - MathF.Max(portStart, start);
                 if (intersection >= 0 && (MathF.Abs(intersection - portLength) < 1e-3f || MathF.Abs(intersection - length) < 1e-3f))
                     return offset;
+                if (align != ScrollAlign.Nearest)
+                {
+                    var hidden = MathF.Min(portEnd, end - marginEnd) - MathF.Max(portStart, start + marginStart) <= 0;
+                    if (!hidden && align == ScrollAlign.CenterIfHidden)
+                        return offset;
+                    align = hidden ? ScrollAlign.Center : ScrollAlign.Nearest;
+                }
+            }
+            if (align == ScrollAlign.Nearest)
+            {
                 var toEnd = (end > portEnd && length < portLength) || (end < portEnd && length > portLength);
                 align = toEnd ? ScrollAlign.End : ScrollAlign.Start;
             }
@@ -451,8 +476,8 @@ public sealed partial class UiDocument
             };
         }
 
-        var x = Axis(inline, snapport.Left, snapport.Right, expose.Left, expose.Right, current.X);
-        var y = Axis(block, snapport.Top, snapport.Bottom, expose.Top, expose.Bottom, current.Y);
+        var x = Axis(inline, snapport.Left, snapport.Right, expose.Left, expose.Right, margin.Left, margin.Right, current.X);
+        var y = Axis(block, snapport.Top, snapport.Bottom, expose.Top, expose.Bottom, margin.Top, margin.Bottom, current.Y);
         // An element rounds the offset first (PaintLayerScrollableArea::ScrollIntoView); the
         // document takes it unrounded (RootFrameViewport::ScrollIntoView).
         var unrounded = new Vector2(x, y);

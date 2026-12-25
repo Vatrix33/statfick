@@ -213,7 +213,10 @@ public class UiInputTests
         Assert.Equal("three", document.FocusedElement!.Id);
     }
 
-    /// <summary>What Tab reaches is scrolled to, only as far as needed (Element::UpdateSelectionOnFocus); a script's focus leaves the page where it is.</summary>
+    /// <summary>
+    /// What Tab reaches is shown (Element::UpdateSelectionOnFocus; the numbers are Chromium's): in the middle when it was out of sight, only
+    /// as far as needed when a part of it showed, and then not sideways. A script's focus leaves the page where it is.
+    /// </summary>
     [Fact]
     public void TabBringsWhatItReachesIntoView()
     {
@@ -226,11 +229,38 @@ public class UiInputTests
         document.Input.KeyDown("Tab", "Tab");
         document.Update();
         Assert.Same(below, document.FocusedElement);
-        Assert.Equal(document.ViewportSize.Y, below.GetBoundingClientRect().Bottom, 0.5f);
+        var shown = below.GetBoundingClientRect();
+        Assert.Equal(document.ViewportSize.Y / 2, (shown.Top + shown.Bottom) / 2, 1f);
         document.Input.KeyDown("Tab", "Tab", KeyModifiers.Shift);
         document.Update();
         Assert.Same(top, document.FocusedElement);
-        Assert.Equal(0, top.GetBoundingClientRect().Y, 0.5f);
+        Assert.Equal(0, document.ScrollOffsetOf(document.Root).Y);
+    }
+
+    /// <summary>In a box of 100 × 100 that scrolls: where Tab leads to, and how far the box went for it.</summary>
+    [Theory]
+    [InlineData("left: 0; top: 60px", 0, 0)] // in sight
+    [InlineData("left: 0; top: 80px", 0, 20)] // cut off below: to the edge
+    [InlineData("left: 80px; top: 0", 0, 0)] // cut off at the side: stays
+    [InlineData("left: 80px; top: 80px", 0, 20)]
+    [InlineData("left: 0; top: 300px", 0, 270)] // out of sight: in the middle
+    [InlineData("left: 300px; top: 0", 270, 0)]
+    [InlineData("left: 0; top: 80px; scroll-margin-bottom: 30px", 0, 50)]
+    [InlineData("left: 0; top: 110px; scroll-margin-top: 30px", 0, 65)] // only its margin showed: that is out of sight
+    [InlineData("left: 0; top: 80px; height: 200px", 0, 80)] // taller than the box: its beginning
+    public void TabShowsWhatItReachesInItsBox(string place, float left, float top)
+    {
+        var document = Make($"""
+            <button id="before">1</button>
+            <div id="box" style="position: relative; width: 100px; height: 100px; overflow: hidden">
+            <div style="width: 900px; height: 900px"></div>
+            <button id="there" style="position: absolute; margin: 0; padding: 0; border: 0; width: 40px; height: 40px; {place}">2</button></div>
+            """);
+        document.GetElementById("before")!.Focus();
+        document.Input.KeyDown("Tab", "Tab");
+        document.Update();
+        Assert.Equal("there", document.FocusedElement!.Id);
+        Assert.Equal((left, top), (document.ScrollOffsetOf(document.GetElementById("box")!).X, document.ScrollOffsetOf(document.GetElementById("box")!).Y));
     }
 
     [Fact]
