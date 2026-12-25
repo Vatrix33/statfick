@@ -36,19 +36,18 @@
   :root .shop-hall .apothecary-workspace[data-mode="brewing"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 
-/* Half of a narrower window has no room for a name, a long price and a button in one line, and the name gave way until nothing of it was
-   left: price and buttons have a line of their own, and one each where even that is too long (the row of the old narrow windows). */
-@media (max-width: 1200px) {
-  :root .shop-row, :root .shop-workspace[data-mode="sell"] .shop-row, :root .shop-row.has-two-actions { grid-template-columns: 48px minmax(0, 1fr) auto; }
-  .shop-row-art { width: 48px; }
-  .shop-row-main { grid-column: 2 / -1; }
-  .shop-row-price { grid-column: 2; justify-self: start; }
-  :root .shop-row .shop-row-actions { grid-column: 3; }
+/* In a window hardly wide enough for two lists beside each other a price of three coins left a name no room. There the name has the
+   row's whole width, and price and buttons stand under it, on two lines where one is too short. A row without a price stays one line. */
+@media (max-width: 1240px) {
+  .shop-row-art { flex: none; width: 48px; }
+  :root .shop-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .shop-row-actions { grid-column: auto; }
+  :root .shop-row:has(> .shop-row-price):not(.reforge-option) { display: flex; flex-wrap: wrap; }
+  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-main { flex: 1 0 calc(100% - 58px); max-width: calc(100% - 58px); }
+  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-price { margin-left: 58px; }
+  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
   :root .shop-row.reforge-option { grid-template-columns: minmax(0, 1fr) auto; }
   .reforge-option .shop-row-main { grid-column: 1 / -1; }
   .reforge-option .shop-row-price { grid-column: 1; }
   :root .reforge-option .shop-row-actions { grid-column: 2; }
-}
-@media (max-width: 960px) {
-  :root .shop-row:not(.reforge-option) .shop-row-actions { grid-column: 2 / -1; flex-wrap: wrap; justify-self: start; }
 }

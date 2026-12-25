@@ -352,7 +352,7 @@ public class AnvilTabTests
         {
             var (words, price, button) = (Rect(".shop-row-main"), Rect(".shop-row-price"), Rect(".shop-row-actions"));
             var inside = row.GetBoundingClientRect();
-            if (width > 1200)
+            if (width > 1240)
             {
                 Assert.Equal(inside.Width - 5 - 20 - 20 - price.Width - button.Width, words.Width, 0.1);
                 Assert.True(words.Right < price.Left);
