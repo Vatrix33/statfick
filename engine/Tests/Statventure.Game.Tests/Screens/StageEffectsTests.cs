@@ -487,7 +487,7 @@ public partial class StageEffectsTests(GpuFixture gpu)
     public void WhoeverIsRaisedIsSeenToOnce()
     {
         using var data = Data(("lies", Again(1, Seen())), ("rises", Once(Seen())));
-        using var b = Fought(data);
+        using var b = Fought(data, companions: 1);
         foreach (var id in new[] { "player", "ally-1" })
         {
             Hp(b, id, 0);
