@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "4522854b3b23012dab2c55e743cfee6314bf4474bf4c45813b4154ac08e4557a",
+  "data": "118dc83a5541e766e878bd2a5d72c3e02c1ec6810b78eaae9520afa71769fa7b",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -435,6 +435,7 @@
     "data/battle/stage-effects/reaction-steam": "battle.stage-effect",
     "data/battle/stage-effects/reaction-topple": "battle.stage-effect",
     "data/battle/stage-effects/reaction-wildfire": "battle.stage-effect",
+    "data/battle/stage-effects/rises": "battle.stage-effect",
     "data/battle/stage-effects/sparkling": "battle.stage-effect",
     "data/battle/stage-effects/status-bleeding": "battle.stage-effect",
     "data/battle/stage-effects/status-bleeding-acts": "battle.stage-effect",
@@ -9712,6 +9713,8 @@
     "models/things/anvil-hammer/model": "model",
     "models/things/anvil/look": "thing.look",
     "models/things/anvil/model": "model",
+    "models/things/armour-stand/look": "thing.look",
+    "models/things/armour-stand/model": "model",
     "models/things/cauldron-brew/look": "thing.look",
     "models/things/cauldron-brew/model": "model",
     "models/things/cauldron-bubble/look": "thing.look",
@@ -77432,6 +77435,18 @@
       "reads": {
         "paths": [
           "models/things/anvil/model"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "models/things/armour-stand/look",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/things/armour-stand/model"
         ],
         "folders": [],
         "everything": false
