@@ -32,12 +32,12 @@ public sealed partial class Battle
     // Neither turns nor attacks end it, only the damage it waits for (World Saver): what its end brings is that damage's.
     static bool Waits(ClassSkill skill) => skill is { Turns: 0, Attacks: 0 } && skill.Effects.Any(standing => standing.Effect is NextDamageUnreducible or NextDamageOverload);
 
-    // Who fell or went home takes along what some of its skills have put on others (ClassSkill.EndsWithUser), and the weather it set.
+    // Who fell or went home takes along what some of its skills have put on others (ClassSkill.EndsWithUser); the weather it set stays.
     void TakeAlong(Fighter gone)
     {
         foreach (var skill in gone.Classes.Kit.Skills.Where(skill => skill.EndsWithUser))
             foreach (var other in _fighters)
                 End(other, timed => timed.By == gone.Id && IsOf(timed, skill));
-        EndWeatherOf(gone, gone: true);
+        HandOnWeather(gone);
     }
 }

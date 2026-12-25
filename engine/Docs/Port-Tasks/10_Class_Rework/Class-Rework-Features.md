@@ -3758,7 +3758,7 @@ Identity: Lightning in the blade: fast strikes that jolt enemies out of their tu
 |---|---|
 | 1 | Your weapon hits deal 10% extra as Lightning damage |
 | 2 | Dexterity and Intelligence +5% |
-| 3 | **Static Charge** (passive): each weapon hit gives you a charge; at 3 charges your next hit uses them to Shock its target (it loses 1 AP at its next turn) and arc to another enemy for 50% as Lightning damage (new) |
+| 3 | **Static Charge** (passive): each weapon hit gives you a charge; at 3 charges your next hit uses them to Shock its target (it loses 2 AP at its next turn, GM5-156) and arc to another enemy for 50% as Lightning damage (new) |
 | 4 | Speed +5%; your turn bar fills 5% faster |
 | 5 | **Lightning Rush** (skill, capstone; once per battle, 2 AP): three quick strikes on random enemies at 60% damage each, each Shocking its target |
 

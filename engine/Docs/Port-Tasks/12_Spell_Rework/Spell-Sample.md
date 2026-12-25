@@ -40,7 +40,7 @@ chance (the 20%), Mana cost.
 | AP, Mana | 3 AP, 75 Mana | 3 AP, 75 Mana |
 | Power | 42 + Int ×0.7 + Speed ×0.3 | 21 + Int ×1.22 + Speed ×0.35 (Tier 5's reference) |
 | Targets | all enemies, the same damage | the chosen enemy for [X], then it arcs to every other enemy for 70% of [X] (new): about 75% on average with three or four enemies (SP18) |
-| Effect | Speed −10% for 3 turns | each enemy struck: a 25% chance to be **Shocked** (loses 1 AP at its next turn) |
+| Effect | Speed −10% for 3 turns | each enemy struck: a 25% chance to be **Shocked** (loses 2 AP at its next turn, GM5-156) |
 | Price | 8,700 | 8,700 |
 
 **Description:** "Strike one enemy with lightning for [X] Lightning damage; it arcs on to every other enemy for 70% of

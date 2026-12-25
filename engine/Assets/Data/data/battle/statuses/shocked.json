@@ -10,7 +10,7 @@
   "eachTurn": "nothing",
   "maxHpLossPercent": 0,
   "casterHealPercent": 0,
-  "actionPoints": 1,
+  "actionPoints": 2,
   "stuns": false,
   "holdsFast": false,
   "order": 60

@@ -74,8 +74,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
 - **GM4** (`Docs/Game/World.md`): the weather's rules (step A3) and the three new regions' designs (A6) are there. Open:
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
-  screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). Every question is answered (GM5-1 to
-  GM5-191, the last on 2026-12-25). **Being built since 2026-12-25:** the answers on the weather and the numbers. **Next:** what stands under 10 to 13 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). GM5-1 to
+  GM5-191 are answered (the last on 2026-12-25). Open: GM5-192 and GM5-193. **Next:** what stands under 11 to 13 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
 - **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
   (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. Every question is answered (GM6-1 to GM6-165, the last on 2026-12-25). **Being built or painted since 2026-12-25:** 14 new room scenes, one for each
@@ -5983,8 +5983,10 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: 114 of 114. The packaged program not.
 - **GM5's weather rules looked at again, and slow choices mended (2026-12-25, the same cloud session, at night).** The rules held, their tests had holes (13 of 16 broken rules unnoticed, now none). With an elixir that takes everything
   away in the pack a choice took 0.3 to 1.2 s; now 20 ms on average, the same choices in 31,345 moments (`Docs/Game/Combat.md`, "Time for a choice"). GM5-161: no limit until GM9.
+- **GM5: the user's answers about the weather and the numbers built (2026-12-25, the same cloud session).** Shocked and Topple take 2 AP, Steam deals the Burning's rest, a Mana Storm gives spells +30 % and lets 5 % fail, a Blizzard takes 5 % of Speed and Dexterity;
+  a weather somebody called up lasts its turns after their fall, the log says "The Heavy Rain passes.", the words beside the header say how many turns are left (GM5-153 to GM5-159, GM5-170 to GM5-172, GM5-177). Played again: `Docs/Game/Combat.md`, "After the answers". GM5-192 and GM5-193 are asked.
 - **GM5 step E1, first half (2026-12-25, the same cloud session, at night).** What weathers, statuses and reactions are worth, measured in fights the game plays against itself, and `battle-study.sh` to measure it again in GM7, GM8 and
-  GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing (GM5-156 to GM5-159, GM5-170 to GM5-172, answered on 2026-12-25).
+  GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing; the numbers were changed by the user's answers, above (GM5-156 to GM5-159, GM5-170 to GM5-172).
 - **GM5 steps A7 and A11, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** The weather in battle as rules (`WeatherInBattle`, `BattleWeather`); a battle as a save holds it (`battle.state`),
   opened again in the middle, weather and all. Looked over by a second helper, who mended three more things. What GM4's B3 and B10 have to do is in `Docs/Game/Combat.md`, "Step A7" and "Step A11". Merged with GM6's step
   below: 818 tests of the battles, saves and records on lavapipe, all passed. GM5-145 to GM5-160 answered on 2026-12-25.

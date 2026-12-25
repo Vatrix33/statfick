@@ -285,8 +285,10 @@ GM5-150 b" (and those of GM6). No look of step D2 was named, so all are approved
 | GM5-170 | Torrential Rain and Blizzard are common somewhere, yet as strong as the rare ones | the Blizzard's Speed and Dexterity −5 %; the rain waits for GM7's real spells | that, and Torrential Rain ±15 · both as they are until GM7 | the same | as recommended |
 | GM5-171 | With Shocked at 2 AP, Electrocute is the strongest reaction (+5.8; the next, Topple, +3.8) | as it is, looked at again with the real spells | leaps with 25 % instead of 50 (+5.5) · shocks nobody (+0.5) | `reactions/electrocute` | as recommended: nothing changes until GM7 |
 | GM5-172 | Devour, Exsanguinate, Blood Harvest and Flash Freeze are hardly worth setting off (−0.1 to +0.4) | as they are until the real spells are in, then played again | a little stronger now · they may stay so for good | `reactions/*` | as recommended: nothing changes until GM7 |
-| GM5-153 | A weather somebody called up, as they fall | ends with them | lasts for the turns it has left · stays to the battle's end | `Battle.Weather.cs` | **changed:** lasts for the turns it has left |
-| GM5-155 | Does the log tell its end? | no, as with everything that runs out (GM5-103) | "The Heavy Rain passes." | `BattleStory` | **changed:** "The Heavy Rain passes." |
+| GM5-153 | A weather somebody called up, as they fall | ends with them | lasts for the turns it has left · stays to the battle's end | `Battle.HandOnWeather` | **changed:** lasts for the turns it has left (whose turns count then: GM5-192) |
+| GM5-155 | Does the log tell its end? | no, as with everything that runs out (GM5-103) | "The Heavy Rain passes." | `BattleStory` | **changed:** "The Heavy Rain passes." ("The Clear Weather passes." for "Clear", which is no thing) |
+
+All of these are built: "After the answers" in step E1 has what they are worth now, "Step A7" how the weather works.
 
 *A battle in the save* (step A11; it counts once the save holds the battle, GM4 B3):
 
@@ -324,7 +326,7 @@ GM5-150 b" (and those of GM6). No look of step D2 was named, so all are approved
 7. **On the PC:** the clip of somebody raised (GM5-92): 11 has it.
 8. **Done (2026-12-24). Of the fifteen:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133): "Everybody's name and face".
 9. **Done (2026-12-25). The save:** the log's last 20 lines (GM5-147), what a mod that is gone had given is taken away (GM5-150): "Step A11".
-10. **Being built (2026-12-25): the weather and the numbers** (GM5-153, GM5-155 to GM5-158, GM5-170, GM5-177).
+10. **Done (2026-12-25). The weather and the numbers** (GM5-153, GM5-155 to GM5-158, GM5-170, GM5-177): "Step A7", and "After the answers" in step E1. Open from it: GM5-192, GM5-193.
 11. **On the PC:** the clips `rise` (GM5-180) and `thrust-two-handed` (GM5-182) go into the clips' file: "The moves that waited for Blender" says how. The first is switched on then, the second once the stage's hands hold the
     real weapons. The lighter bodies there too (GM5-191, step B3).
 12. **Done (2026-12-25). The golden light on whoever is raised** (GM5-181): "The moves that waited for Blender".
@@ -410,7 +412,12 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-None: GM5-1 to GM5-191 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above.
+GM5-1 to GM5-191 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above. **Asked now, built for now as said:**
+
+| # | Question | Answers (first: recommended) |
+|---|---|---|
+| GM5-192 | Whose turns count a called-up weather once who called it has fallen | the first of their side who still stands (built) / the fallen one's own, as if they still had turns / the one whose turn it is: a round of everybody is one turn |
+| GM5-193 | Tripwire and Paralytic Toxin take 1 AP, which takes nothing from an enemy with weapons (as Shocked's one did, GM5-156) | 2 AP both, as Shocked and Topple / as they are until GM7 (built) |
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -429,7 +436,7 @@ the approved list.
 | Fog | Dark +10 | | ranged −20 |
 | Gale | Wind +15 | | ranged −20 |
 | Snowfall | Ice +10 | Fire −5 | |
-| Blizzard | Ice +25 | Fire −15 | Speed and Dexterity −10 % |
+| Blizzard | Ice +25 | Fire −15 | Speed and Dexterity −5 % |
 | Drought | Fire +15, Earth +10 | Ice −15, Water −15 | |
 | Sandstorm | Earth +15, Wind +10 | | all weapons −15 |
 | Hail | Ice +10, Earth +10 | | ranged −10 |
@@ -439,7 +446,7 @@ the approved list.
 | Abyssal Gloom | Dark, Death, Blood +10 | Holy −10 | |
 | Spore Bloom | Nature +15 | | healing +15 % |
 | Marsh Miasma | Death +15, Nature +10 | | healing −15 % |
-| Mana Storm | every spell +20 | | spells cost 20 % less, 10 % of them miss |
+| Mana Storm | every spell +30 | | spells cost 20 % less, 5 % of them miss |
 | Aurora | Holy +15, Ice +10 | | spells cost 10 % less |
 | Blood Moon | Blood +20, Dark +15 | Holy −15 | |
 | Starfall | every spell +10 | | |
@@ -448,7 +455,8 @@ Against the old Control Weather these are far milder. Its Torrential Rain took 8
 ranged hits, which was fair for a spell someone paid for but not for the sky over a whole region. How strong the cast
 version is stays GM7's question.
 
-Played in simulated fights on 2026-12-25 ("Step E1, first half"). The user's answers change two rows: Mana Storm (GM5-158) and Blizzard (GM5-170).
+Played in simulated fights on 2026-12-25 ("Step E1, first half"). By the user's answers a Blizzard takes 5 % (it was 10), a Mana Storm gives +30 and lets 5 % fail (+20 and 10 %); the two healing weathers and the Torrential Rain stay
+(GM5-158, GM5-159, GM5-170).
 
 ## What exists (checked against the code, 2026-12-23)
 
@@ -954,7 +962,7 @@ rule. No spell brings them yet (GM7): the tests call what a cast will call.
      just spread), each told (`ElementsReacted`);
   2. the hit, its power larger by their percentages, against the target as it still is; a spell without power hits nobody and sets off
      no trap;
-  3. what each reaction does, in the reactions' order (`Follow`): the rest is dealt (it heals nobody by half, GM5-41; a Bloodmoon
+  3. what each reaction does, in the reactions' order (`Follow`): the rest is dealt (Exsanguinate the Bleeding's, Steam the Burning's, GM5-157; it heals nobody by half, GM5-41; a Bloodmoon
      Chalice drinks of it, GM5-18), the statuses spread, then end; Action Points, what
      it leaves, the certain status, the others struck, the caster healed;
   4. the spell's own statuses in the order it names them. Flash Freeze comes here, with the Chill that takes hold.
@@ -997,8 +1005,14 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 - **A spell's damage** gets a factor of its own, after every other bonus and what the target takes (GM5-P10): 1 + percent / 100; with two elements the better one counts. It is in it once: a status's damage, a share that
   spreads (Electrocute) and a spell the Hexbane Coat sends back are not raised again. Rounded as all else (GM5-P8): 100 with +15 % is 114, since the product is 114.99999999999999. Damage nothing can lower is raised, never lowered.
 - **What counts as a spell:** whatever strikes as one today: a class skill's spell damage, the Starfall Orb's star, Rootbark's autumn. Not a weapon with an element, nor what answers a blow (Greater Hellish Rebuke).
-- **Set by somebody** (`Battle.SetWeather`, for GM7's Control Weather): for so many of the setter's own whole turns (GM5-16), over the place's own; then, or as the setter falls or goes home, the place's own is back.
-- **The log:** "You change the weather to Heavy Rain with Control Weather." Its end and the place's own at the start aren't told (the design has no words for them; a question below).
+- **Set by somebody** (`Battle.SetWeather`, for GM7's Control Weather): for so many of the setter's own whole turns (GM5-16), over the place's own; then the place's own is back.
+- **It outlives its setter** (GM5-153, `Battle.HandOnWeather`): as they fall or go home, the first of their side who stands (one who can act before a thing that can't) counts on, for as many whole turns as were left; so what is shown doesn't jump. If that one
+  falls too, the next does. `By` is therefore whoever's turns count, not who made it. One raised later doesn't take it back; one whose last turn is just over ends at once; with nobody left on that side the battle is over. No rule covered it (a lasting effect is counted by its
+  *bearer*, whom the caster's fall doesn't touch; a weather has none); the nearest is a poison that goes on to another "for the turns it had left" (`Spread`). GM5-192 asks.
+- **How long it lasts** is `Battle.WeatherTurnsLeft`, whole turns; `null` for the place's own.
+- **The log:** "You change the weather to Heavy Rain with Control Weather."; as its turns are over "The Heavy Rain passes." (GM5-155). The form suits 22 of the 23 names, all things that can pass; "Clear" isn't one: `BattleWeather.Called` says "the Clear Weather", so "The Clear Weather passes." A name
+  with its own article or somebody's name keeps it ("The Long Night passes."). Not told: the end where the place's own weather is the same and goes on; one that another takes the place of ("You change the weather to Hail …" says it); the place's own at the start.
+- **The words beside the header** say for how long, as their last line, if somebody made it (GM5-177): "2 turns left", "1 turn left", "Less than 1 turn left" (it is over as the next one begins); not who, and not whose turns.
 - **How the others choose** (A10) counts it by itself, as it tries the real rules: in a Gale a shot is worth less, in an all-weapons Sandstorm every blow is.
 
 **The 23 kinds' numbers** (GM5-13's table) are in `Tests/Statventure.Game.Tests/Battles/TestWeatherInBattle.cs`, by the kinds' ids; nothing of them ships yet.
@@ -1007,16 +1021,19 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 
 | For | What |
 | --- | --- |
-| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test B10 hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind is in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
+| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test B10 hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind is in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
 | A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
-| GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what |
+| GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what. A lost blow is judged already: 2 AP gone is one attack of two (`NextTurn` plays the real turn's start) |
 
 **Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
 enemies' choice. `WeatherInBattleRecordTests` (3), the record's layout and fixtures. 77 broken rules tried: one fell away with code that did nothing, 75 noticed; one changes no answer (a barrier's percent
 where nobody bears it: a weather can't have one).
 
+**The user's answers built (2026-12-25).** `BattleWeatherTests` with who counts on, to the turn (four ways to go, two falls in a row, an inert thing beside, the setter's last turn just over); `BattleStoryTests.EveryWeatherPassesInAWord` with all 23 sentences; `BattleWeatherScreenTests` with the last
+line, in every size of window. 25 rules broken in the library: 21 noticed, the other 4 by tests made stricter; 12 more by hand in the page's texts, the log and the three records: all noticed.
+
 **Looked at a second time (2026-12-25).** The rules hold (the 23 kinds one by one against GM5-13's table, GM5-P8 to P10, GM5-16, fault 14, WX17); no library code changed. The tests had holes: of 16 more rules broken 13 went
-unnoticed; nine tests more notice all 16. A Mana Storm's +20 % already acts; that a tenth of the spells fails, and any weather's change of a spell's cost, is read by nothing until GM7 casts spells.
+unnoticed; nine tests more notice all 16. A Mana Storm's +30 % already acts; that one in twenty of the spells fails, and any weather's change of a spell's cost, is read by nothing until GM7 casts spells.
 
 ### Step A8: what classes are made of (2026-12-24)
 
@@ -1319,7 +1336,7 @@ starts a second time, and it pays. None if there is no going on.
   fell (unless a hero is being asked about it), of a stranger or of what never acts, a number that is none or beyond 10^15.
 - *Put right*: Action Points 0 to 100, meters 0 to 1,001, turns 0 to a million, what lasts at most 1,000 turns more; counters at least 0; the others' sheets by `SheetCorrection` (cap 200, as old), HP and Mana no
   more than the battle's maxima, a race the data hasn't none, what is worn but not carried off; a maximum that can't be worked out anew, and HP and Mana then no more than it; the last 30 damages, 16 deeds, 20 lines, 32 answers.
-- *Gone*: statuses and weathers the data hasn't, a weather set by somebody who isn't standing (nobody would count its turns: the place's own is back), a class's effect or a Standard's passive with a word a save's
+- *Gone*: statuses and weathers the data hasn't, a weather whose counter isn't in the battle, or has fallen while another of their side stands (then that one would be counting, GM5-153: the place's own is back; one whose counter fell as the last of its side stays, the battle is over), a class's effect or a Standard's passive with a word a save's
   checks refuse (they would refuse the whole character), a stun without an end, what was used up, plumes and answers of nobody, answers at the front no hero can give, a target that isn't there, loot of a battle not won, items the data hasn't (GM5-150): among the loot, and worn or carried by those whose sheets the battle keeps.
 - *Kept though unknown*: creatures, skills: they do nothing, and their mod may come back. The hero's sheet is the save's: an item of a mod that is gone stays in the pack as "Unavailable" (Q11 of `Arms.md`).
 
@@ -1344,7 +1361,7 @@ program when somebody couldn't strike at it (a duel, a hidden Summoner, a forbid
 4. On `Opened` the battle's screen calls `Reopen(save.Battle)`; false: the field is set to none, unless the rules couldn't be read (point 3; `Reopen` gives false for both, so ask `Rules()` first). `Leave` and closing the program call `SaveBattle` once more, for a target chosen since the last action.
 5. When it is written: after everything the rules did (as `SaveBattle` is called now), as the rewards are taken or left, on leaving and closing. Not at a choice of target alone (the old game did).
 6. The weather (A7) is in, but nobody knows a kind yet: GM4's B10 sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
-   giving the battle its weather as it starts. Forgotten, every saved battle would lose its weather without a word. Were a set weather to outlast its setter (GM5-153), `Known` in `BattleState.Corrected` changes with the rule. As no save holds a battle before B3, `battle.state` and its parts are still version 1: a change until then is recorded anew
+   giving the battle its weather as it starts. Forgotten, every saved battle would lose its weather without a word. A set weather outlasts its setter (GM5-153): the record holds who counts now, its layout is as it was; "Clear" has its `Called` (GM5-155). As no save holds a battle before B3, `battle.state` and its parts are still version 1: a change until then is recorded anew
    (delete the layout in `Layouts/` and `Fixtures/battle.state/`, run once with `STATVENTURE_RECORD_FIXTURES=1`); afterwards it is version 2.
 7. GM11's companions: their sheets are in the battle's record until the save has them; then their ids go into `elsewhere` and `sheets`. GM8's classes: `BattleRules.Classes` is asked for the sheet that was opened, so it must go by the sheet's content, not the object. It is asked for
    the sheet as it is now: were a class or its level to change within a battle, the kit would be another after opening than before.
@@ -2298,7 +2315,7 @@ above, before and after), `StageFiguresTests.TheFacesOfBothSidesLookAtEachOther`
 
 ### Step E1, first half: the weather's and the statuses' numbers played (2026-12-25)
 
-More than 300,000 whole fights by the real rules, both sides led by A10's judgement. No number was changed: what follows are measurements and proposals. The study is in the repo ("The balance study", below).
+More than 300,000 whole fights by the real rules, both sides led by A10's judgement. The tables are of the numbers as they were then; five have changed since by the user's answers ("After the answers", below). The study is in the repo ("The balance study", below).
 
 **How it was played.** Parties as the rules make them: 10 in each attribute, +1 to each and 5 free points a level, forged gear of their level, two healing potions each, no classes (GM8), Levels 3 to 88 (eleven of
 them): a hero with sword and shield, one with a two-handed weapon, an archer, two archers, three together, and one or two casters beside them. Against the old game's own encounter groups with their
@@ -2436,6 +2453,29 @@ Weather as a deed. Classes (GM8) add healing and statuses of their own. Then the
 
 **What of the recommendations holds:** Shocked and Topple at 2 AP: yes, as strong as Burning on both sides. Steam: yes. Healing weathers as they are: yes. **Mana Storm at +30 %: no, too little;** with 5 % failing as well it is worth what Blood Moon and Heavy Ash are. **Blizzard at Ice +20: no, that was the
 wrong number;** what makes it strong is Dexterity and Speed −10 %. New: Electrocute if Shocked takes 2 AP (GM5-171), the four reactions that are worth nothing (GM5-172).
+
+**After the answers** (2026-12-25; GM5-156 to GM5-158, GM5-170). Shocked and Topple take 2 AP, Steam deals the Burning's rest, a Mana Storm gives every spell +30 % and lets 5 % fail, a Blizzard takes 5 % of Speed and Dexterity. Played again as the game now is, by `battle-study.sh`
+with its own fights ("Before" is the first study's, so a difference is good to about a point); HP, odds in brackets:
+
+| What | Before | Now | Fights |
+| --- | --- | --- | --- |
+| Shocked on enemies, one caster, certain | 0.0 | **+8.2 ±0.9 (+8.8 ±1.2)** | 900 |
+| the same at 20 % | 0.0 | +2.0 ±0.4 | 900 |
+| the same, two casters | 0.0 | +8.8 ±1.3 (+7.8 ±1.7) | 500 |
+| Shocked on heroes, an enemy caster, certain | −9.4 ±1.0 | **−14.9 ±0.6 (−13.5 ±0.8)** | 2,220 |
+| Topple | +2.3 ±0.7 | **+3.7 ±0.6 (+3.3 ±0.8)**, 0.39 a fight | 1,000 |
+| Electrocute (its record unchanged) | +0.5 ±0.4 | **+5.6 ±0.6 (+3.5 ±0.7)**, 0.58 a fight | 1,000 |
+| Steam | −3.6 ±0.6 | **+0.2 ±0.3 (−0.1 ±0.4)**, 0.35 a fight | 1,000 |
+| Mana Storm, one caster | +0.4 ±0.7 | **+4.4 ±0.9**; without spells nothing | 900 |
+| Blizzard, one Ice caster | +9.0 ±1.3 | **+4.6 ±1.0** | 900 |
+| Blizzard, one Fire caster | −1.9 ±1.4 | −3.9 ±1.0 | 900 |
+| Blizzard, fighters without spells | −1.2 ±0.7 | +0.8 ±0.5 (+0.3 ±0.6), fights 0.9 % longer | 2,660 |
+
+So Steam costs nobody anything any more, and is worth nothing either: it is the way to put a fire out. Shocked is about as strong as Bleeding on an enemy and, with Burning, the hardest to bear for a hero. Mana Storm is where Blood Moon (+4.2)
+and Heavy Ash (+4.4) are; so is Blizzard still for an Ice caster, at half of what it was, and it no longer costs a party of fighters anything. Electrocute leads the reactions by 2 points.
+
+*For GM7:* whatever else takes **1 AP** has the fault Shocked and Topple had: nothing taken from an enemy with weapons (5 AP, two attacks of 2). Items: Tripwire, Paralytic Toxin (GM5-193 asks). Designs: Undertow Spear, Avalanche, Seismic Cathedral, Drowning Depths, Mudslide,
+Earthquake, Spore Cloud, Stampede, the classes' Chokehold. A Static Cage Shocks twice, so it now takes 2 AP of each of two turns.
 
 ### The balance study
 
@@ -2655,3 +2695,4 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25, D2's second part, the clips of the raised and of the thrust, the combat test's armed enemies, a battle shown end to end** (the same cloud session; not run on a graphics card, Windows or the user's PC).
 - **2026-12-25, everything open answered** (GM5-139 to GM5-191, on one page with the towns'): GM5-147, 150, 153, 155 and 177 not the recommendation. D2 is approved. What is left of GM5: "What the answers change", 10 to 13; B2's times and B3 on the
   user's PC; what waits for GM4 (the save's field, B3; the weather's kinds, B10); E1 again with GM7's spells, E2, E4.
+- **2026-12-25, the answers to it and to the weather's questions built** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-153 to GM5-159, GM5-170 to GM5-172, GM5-177. GM5-192 and GM5-193 asked.

@@ -44,14 +44,16 @@ public sealed partial record BattleState
             else
                 return null;
 
-        // One that was set needs somebody standing who counts its turns; without, the place's own is back, as in the battle.
+        // One that was set needs somebody who counts its turns: one of the battle who stands, or who fell as the last of its side (GM5-153: else
+        // another would have gone on counting). Without, the place's own is back.
         WeatherState? Known(WeatherState weather)
         {
             var place = weather.Place is { } own && rules.Weather(own) is not null ? own : null;
-            var set = weather.Set is { } over && rules.Weather(over.Kind) is not null && Stands(over.By) ? over with { Ends = Turn(over.Ends, fighters[over.By].Turns) } : null;
+            var set = weather.Set is { } over && rules.Weather(over.Kind) is not null && Counts(over.By) ? over with { Ends = Turn(over.Ends, fighters[over.By].Turns) } : null;
             return place is null && set is null ? null : new() { Place = place, Set = set };
         }
 
+        bool Counts(string id) => Stands(id) || fighters.GetValueOrDefault(id) is { } fallen && !fighters.Values.Any(other => other.Side == fallen.Side && Stands(other.Id));
         bool Stands(string id) => fighters.GetValueOrDefault(id) is { Sheet.Hp: > 0 };
         // The one that is asked about is a hero's, and can be given.
         List<Reaction> answers = Outcome is not null || Current is null ? [] : [.. Answers.Where(answer => ids.Contains(answer.Fighter) && ids.Contains(answer.Attacker) && answer.ManaCost >= 0).Take(Battle.MostReactions)
