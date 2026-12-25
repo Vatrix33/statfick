@@ -97,6 +97,9 @@ sealed class StageFigures : IDisposable
 
     static Palette Ring(string colour) => new(new Dictionary<string, string> { [StageGround.RingSlot] = colour });
 
+    /// <summary>Where the feet of a fighter's body are seen now, px of the stage (<see cref="StageFigure.Feet"/>); null without a figure.</summary>
+    public Vector2? FeetOf(string fighter, bool settled) => Of(fighter)?.Feet(_size.Height, settled);
+
     /// <summary>How large a fighter is beside the average man (1 without a figure).</summary>
     public float SizeOf(string fighter) => Of(fighter)?.Size ?? 1;
 

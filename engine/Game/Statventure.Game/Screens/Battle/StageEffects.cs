@@ -211,7 +211,7 @@ sealed class StageEffects : IDisposable
                 case ElementsReacted reacted:
                     Once(reacted.Target, reacted.Fighter, Moments.Reaction(reacted.Reaction.Id));
                     // (As the numbers: also when nothing else is seen.)
-                    stage.Float(new(reacted.Target, reacted.Reaction.Name, "reaction"));
+                    stage.Float(new(reacted.Target, reacted.Reaction.Name, "reaction"), skipped);
                     break;
                 case HpLost { Amount: > 0, Cause.Kind: CauseKind.Effect } lost when StatusOf(lost.Cause.Id) is { } id:
                     Once(lost.Fighter, null, Moments.Acts(id));
@@ -375,9 +375,6 @@ sealed class StageEffects : IDisposable
             }
     }
 
-    // Where the feet of a figure's body are: behind its place once it has evaded.
-    static Vector3 BodyOf(StageFigure figure) => figure.Ground.World.Translation - new Vector3(figure.Side * (float)figure.Moves.Back * figure.Ground.World.M11, 0, 0);
-
     // What belongs to a fighter's place and not to its body: a trap that waits there or goes off, and where it was as it leapt back.
     static bool Stays(string name) => Laid(name) || name is Moments.Evade or Moments.Evaded || name.StartsWith(Moments.Miss, StringComparison.Ordinal);
 
@@ -400,7 +397,7 @@ sealed class StageEffects : IDisposable
             Takes = takes;
             // As large as whoever shot it, and smaller or larger as the place it comes to.
             (_fromSize, _toSize) = (from.Size * from.Ground.World.M11, from.Size * to.Ground.World.M11);
-            Vector3 High(StageFigure figure, float aside) => BodyOf(figure) + new Vector3(side * aside, Aim, 0) * figure.Size * figure.Ground.World.M11;
+            Vector3 High(StageFigure figure, float aside) => figure.Body + new Vector3(side * aside, Aim, 0) * figure.Size * figure.Ground.World.M11;
             (_from, _to) = (High(from, -Leaves), High(to, Arrives));
             var way = BattleView.SeenAt(_to, 1, 1) - BattleView.SeenAt(_from, 1, 1);
             Slope = thrown ? 0 : MathF.Atan2(way.Y, MathF.Abs(way.X)) * 180 / MathF.PI;
@@ -579,7 +576,7 @@ sealed class StageEffects : IDisposable
             _node = (Hangs ? place : scene.Root).Add("effect");
             _goes = Hangs && !Stays(name) ? on : null;
             if (!Hangs)
-                _node.Translation = Stays(name) ? place.World.Translation : BodyOf(on);
+                _node.Translation = Stays(name) ? place.World.Translation : on.Body;
             _size = on.Size * (Hangs ? 1 : place.World.M11);
             _node.Scale = new(_size * side, _size, _size);
             foreach (var part in effect.Parts.OfType<StagePart.Drawn>())

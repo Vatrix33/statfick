@@ -462,7 +462,7 @@ sealed class BattleStage : IUiFrameClient
             Bars(changed);
         }
         if (StageSign.Of(e, critical, _actors.GetValueOrDefault(WhoseIs(e))?.Ally ?? true) is { } sign)
-            Float(sign);
+            Float(sign, skipped);
         switch (e)
         {
             case Summoned came when _actors.TryGetValue(came.Fighter, out var actor):
@@ -495,15 +495,19 @@ sealed class BattleStage : IUiFrameClient
         _ => "",
     };
 
-    /// <summary>A number or a word floats up over a fighter.</summary>
-    internal void Float(StageSign sign)
+    /// <summary>
+    /// A number or a word floats up over a fighter, wherever its body is now (GM5-173): over whoever struck and is hurt beside its
+    /// foe, or stands behind its place after a leap. (On the old stage it was over its place.) It stays where it began.
+    /// <paramref name="skipped"/>: nobody is on the way any more.
+    /// </summary>
+    internal void Float(StageSign sign, bool skipped)
     {
         if (_actors.GetValueOrDefault(sign.Fighter) is not { Place: { } place } actor)
             return;
         var element = _document.CreateElement("span");
         element.ClassName = "battle-float float-" + sign.Look;
         element.TextContent = sign.Text;
-        var at = HeadOf(actor, place) + new Vector2((_random.NextSingle() - .5f) * Spread, -Above);
+        var at = HeadOf(actor, place) + (Figures?.FeetOf(sign.Fighter, skipped) - place.Ground ?? Vector2.Zero) + new Vector2((_random.NextSingle() - .5f) * Spread, -Above);
         element.SetStyle("left", SheetTexts.Number(Math.Round(at.X, 3)) + "px");
         element.SetStyle("top", SheetTexts.Number(Math.Round(at.Y, 3)) + "px");
         _fx.Append(element);
