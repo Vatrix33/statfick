@@ -1,0 +1,401 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-34 27.1 L-29.5 41.6 L-34 70.7 L-38.5 41.6 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-34 35 L-31.4 43.5 L-34 60.5 L-36.6 43.5 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-12.8 -3.1 L-9.2 8.5 L-12.8 31.7 L-16.4 8.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-12.8 3.2 L-10.7 10 L-12.8 23.6 L-14.9 10 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M29.9 11.6 L34.7 27.3 L29.9 58.6 L25 27.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M29.9 20.1 L32.7 29.2 L29.9 47.6 L27 29.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M13 -20.3 L16.4 -9.3 L13 12.7 L9.5 -9.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M13 -14.4 L15 -7.9 L13 5 L11 -7.9 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M40.4 -13.6 L43.6 -3.1 L40.4 17.7 L37.2 -3.1 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M40.4 -8 L42.3 -1.8 L40.4 10.4 L38.5 -1.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-45.8 -26.3 L-42.4 -15.3 L-45.8 6.7 L-49.2 -15.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-45.8 -20.4 L-43.8 -13.9 L-45.8 -1 L-47.8 -13.9 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-30.9 14.1 L-26.4 28.6 L-30.9 57.6 L-35.4 28.6 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-30.9 21.9 L-28.2 30.4 L-30.9 47.5 L-33.5 30.4 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-15.3 -16.1 L-11.7 -4.5 L-15.3 18.7 L-18.8 -4.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-15.3 -9.8 L-13.1 -3 L-15.3 10.6 L-17.4 -3 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M26.8 -1.4 L31.6 14.3 L26.8 45.6 L21.9 14.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M26.8 7.1 L29.6 16.2 L26.8 34.6 L23.9 16.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M10.4 -33.3 L13.8 -22.3 L10.4 -0.3 L6.9 -22.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M10.4 -27.4 L12.4 -20.9 L10.4 -8 L8.4 -20.9 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M39 -26.6 L42.3 -16.1 L39 4.7 L35.8 -16.1 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M39 -21 L40.9 -14.8 L39 -2.6 L37.1 -14.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-43.9 -39.3 L-40.5 -28.3 L-43.9 -6.3 L-47.3 -28.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-43.9 -33.4 L-41.9 -26.9 L-43.9 -14 L-45.9 -26.9 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-30.1 1.1 L-25.6 15.7 L-30.1 44.6 L-34.6 15.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-30.1 8.9 L-27.5 17.4 L-30.1 34.5 L-32.7 17.4 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-17.5 -29.1 L-13.9 -17.5 L-17.5 5.7 L-21.1 -17.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-17.5 -22.8 L-15.4 -16 L-17.5 -2.4 L-19.6 -16 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M26.1 -14.4 L31 1.3 L26.1 32.6 L21.3 1.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M26.1 -5.9 L29 3.2 L26.1 21.6 L23.3 3.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M9 -46.3 L12.4 -35.3 L9 -13.3 L5.6 -35.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M9 -40.4 L11 -33.9 L9 -21 L7 -33.9 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M39.9 -39.6 L43.1 -29.1 L39.9 -8.3 L36.6 -29.1 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M39.9 -34 L41.8 -27.8 L39.9 -15.6 L38 -27.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-41.3 -52.3 L-37.9 -41.3 L-41.3 -19.3 L-44.7 -41.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-41.3 -46.4 L-39.3 -39.9 L-41.3 -27 L-43.3 -39.9 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-32.3 -11.9 L-27.8 2.7 L-32.3 31.6 L-36.8 2.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-32.3 -4.1 L-29.7 4.5 L-32.3 21.4 L-34.9 4.5 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-17.9 -42.1 L-14.3 -30.5 L-17.9 -7.3 L-21.4 -30.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-17.9 -35.8 L-15.7 -29 L-17.9 -15.4 L-20 -29 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M28.4 -27.4 L33.3 -11.7 L28.4 19.6 L23.6 -11.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M28.4 -18.9 L31.3 -9.8 L28.4 8.6 L25.6 -9.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M42.4 -52.6 L45.6 -42.1 L42.4 -21.3 L39.1 -42.1 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M42.4 -47 L44.2 -40.8 L42.4 -28.6 L40.5 -40.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-40 30.7 L-36.6 41.7 L-40 63.7 L-43.4 41.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-40 36.6 L-38 43.1 L-40 56 L-42 43.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-35.8 -24.9 L-31.3 -10.3 L-35.8 18.6 L-40.3 -10.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-35.8 -17.1 L-33.1 -8.6 L-35.8 8.4 L-38.4 -8.6 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-16 -55.1 L-12.5 -43.5 L-16 -20.3 L-19.6 -43.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-16 -48.8 L-13.9 -42 L-16 -28.4 L-18.2 -42 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M31.9 -40.4 L36.7 -24.7 L31.9 6.6 L27 -24.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M31.9 -31.9 L34.7 -22.8 L31.9 -4.4 L29 -22.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M12.4 23.7 L15.8 34.7 L12.4 56.7 L9 34.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M12.4 29.6 L14.4 36.1 L12.4 49 L10.4 36.1 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M44.6 30.4 L47.8 40.9 L44.6 61.7 L41.3 40.9 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M44.6 36 L46.4 42.2 L44.6 54.4 L42.7 42.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-41 17.7 L-37.5 28.7 L-41 50.7 L-44.4 28.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-41 23.6 L-39 30.1 L-41 43 L-43 30.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-37.9 -37.9 L-33.4 -23.4 L-37.9 5.6 L-42.4 -23.4 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-37.9 -30.1 L-35.3 -21.6 L-37.9 -4.6 L-40.5 -21.6 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-13.5 27.9 L-9.9 39.5 L-13.5 62.7 L-17 39.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-13.5 34.2 L-11.3 41 L-13.5 54.6 L-15.6 41 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M33.9 -53.4 L38.8 -37.7 L33.9 -6.4 L29.1 -37.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M33.9 -44.9 L36.8 -35.8 L33.9 -17.4 L31.1 -35.8 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M14.6 10.7 L18 21.7 L14.6 43.7 L11.2 21.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M14.6 16.6 L16.6 23.1 L14.6 36 L12.6 23.1 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M44.8 17.4 L48.1 27.9 L44.8 48.7 L41.6 27.9 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M44.8 23 L46.7 29.2 L44.8 41.4 L42.9 29.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-43.5 4.7 L-40 15.7 L-43.5 37.7 L-46.9 15.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-43.5 10.6 L-41.4 17.1 L-43.5 30 L-45.5 17.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-37.1 -50.9 L-32.6 -36.4 L-37.1 -7.4 L-41.6 -36.4 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-37.1 -43 L-34.5 -34.5 L-37.1 -17.6 L-39.7 -34.5 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-12 14.9 L-8.4 26.5 L-12 49.7 L-15.6 26.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-12 21.2 L-9.9 28 L-12 41.6 L-14.1 28 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M14.8 -2.3 L18.2 8.7 L14.8 30.7 L11.4 8.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M14.8 3.6 L16.8 10.1 L14.8 23 L12.8 10.1 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M43 4.4 L46.2 14.9 L43 35.7 L39.7 14.9 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M43 10 L44.9 16.2 L43 28.4 L41.1 16.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-45.6 -8.3 L-42.2 2.7 L-45.6 24.7 L-49 2.7 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-45.6 -2.4 L-43.6 4.1 L-45.6 17 L-47.6 4.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "deep",
+          "outline": "M-12.8 1.9 L-9.3 13.5 L-12.8 36.7 L-16.4 13.5 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-12.8 8.2 L-10.7 15 L-12.8 28.6 L-15 15 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M29.8 16.6 L34.7 32.3 L29.8 63.6 L24.9 32.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M29.8 25.1 L32.6 34.2 L29.8 52.6 L27 34.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M12.9 -15.3 L16.3 -4.3 L12.9 17.7 L9.5 -4.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M12.9 -9.4 L14.9 -2.9 L12.9 10 L10.9 -2.9 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M40.4 -8.6 L43.6 1.9 L40.4 22.7 L37.1 1.9 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M40.4 -3 L42.3 3.2 L40.4 15.4 L38.5 3.2 Z"
+        },
+        {
+          "colour": "deep",
+          "outline": "M-45.8 -21.3 L-42.4 -10.3 L-45.8 11.7 L-49.2 -10.3 Z"
+        },
+        {
+          "colour": "light",
+          "outline": "M-45.8 -15.4 L-43.8 -8.9 L-45.8 4 L-47.8 -8.9 Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "paper",
+          "outline": "M20 -30 L29 -32.5 L50 -30 L29 -27.5 Z M10 -4 L22 -7 L50 -4 L22 -1 Z M16 24 L26.2 21.5 L50 24 L26.2 26.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "paper",
+          "outline": "M-34 -30 L-11.8 -33 L40 -30 L-11.8 -27 Z M-44 -4 L-17.6 -7.8 L44 -4 L-17.6 -0.2 Z M-30 24 L-10.2 21 L36 24 L-10.2 27 Z M-20 40 L-8 38 L20 40 L-8 42 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "paper",
+          "outline": "M-46 -30 L-29.8 -32.5 L8 -30 L-29.8 -27.5 Z M-50 -4 L-32 -7 L10 -4 L-32 -1 Z M-44 24 L-29.6 21.5 L4 24 L-29.6 26.5 Z M-40 40 L-30.4 38.5 L-8 40 L-30.4 41.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "paper",
+          "outline": "M-50 -30 L-42.8 -31.5 L-26 -30 L-42.8 -28.5 Z M-50 -4 L-41 -6 L-20 -4 L-41 -2 Z M-50 24 L-43.4 22.5 L-28 24 L-43.4 25.5 Z"
+        }
+      ]
+    }
+  ]
+}

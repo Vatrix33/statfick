@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.05,
+      "drawing": "ripple",
+      "every": 0.08,
+      "size": 1.8,
+      "place": [
+        0,
+        0.02,
+        0
+      ],
+      "lies": true,
+      "colours": {
+        "deep": "#2f8f8a",
+        "light": "#c9f2ec"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.05,
+      "drawing": "trident",
+      "every": 0.09,
+      "size": 1.7,
+      "place": [
+        0,
+        1.1,
+        -0.6
+      ],
+      "colours": {
+        "gold": "#e8b93c"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "wisps",
+      "every": 0.06,
+      "size": 1.7,
+      "place": [
+        0,
+        0.8,
+        0.6
+      ],
+      "colours": {
+        "deep": "#2f8f8a",
+        "light": "#c9f2ec"
+      },
+      "ink": false
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

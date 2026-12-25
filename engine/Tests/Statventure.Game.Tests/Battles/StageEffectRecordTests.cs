@@ -33,7 +33,7 @@ public partial class StageEffectRecordTests
             Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
             var moment = Moment.Match(name);
             var (status, stack, acts, reaction) = (moment.Groups["status"].Value, moment.Groups["stack"].Value, moment.Groups["acts"].Success, moment.Groups["reaction"].Value);
-            Assert.Equal(name == "lies" || status != "" && !acts, effect.Repeats > 0);
+            Assert.Equal(name == "lies" || ActsThatLast.Contains(name) || status != "" && !acts, effect.Repeats > 0);
             Assert.Equal(status != "" && !acts && stack == "", effect.Icon is not null);
             if (status != "")
                 Assert.True(elements.Statuses.TryGetValue(status, out var kind) && (stack == "" || int.Parse(stack, CultureInfo.InvariantCulture) <= kind.MostStacks), name);
@@ -45,7 +45,7 @@ public partial class StageEffectRecordTests
         string[] of = [.. elements.Statuses.SelectMany(status => new[] { $"status-{status.Key}" }.Concat(Enumerable.Range(2, status.Value.MostStacks - 1).Select(stack => $"status-{status.Key}-{stack}"))
             .Concat(status.Value is { EachTurn: not BattleStatus.Nothing } or { MaxHpLossPercent: > 0 } or { ActionPoints: > 0 } or { Stuns: true } ? [$"status-{status.Key}-acts"] : [])),
             .. elements.Reactions.Keys.Select(id => $"reaction-{id}")];
-        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss"]).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss"]).Concat(Acts).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
         Assert.Equal((13, 12), (elements.Statuses.Count, elements.Reactions.Count));
         // No drawing lies there that nothing shows.
         Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));

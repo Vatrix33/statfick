@@ -1,0 +1,88 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.12,
+      "drawing": "dust",
+      "every": 0.07,
+      "size": 1.0,
+      "place": [
+        -0.15,
+        0.42,
+        0.3
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.3,
+      "drawing": "dust",
+      "every": 0.07,
+      "size": 1.1,
+      "place": [
+        -0.5,
+        0.462,
+        0.3
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.45,
+      "drawing": "dust",
+      "every": 0.07,
+      "size": 1.1,
+      "place": [
+        -1.2,
+        0.462,
+        0.3
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.58,
+      "drawing": "dust",
+      "every": 0.07,
+      "size": 1.1,
+      "place": [
+        -2.3,
+        0.462,
+        0.3
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.12,
+      "drawing": "dash",
+      "every": 0.06,
+      "size": 1.5,
+      "place": [
+        0.2,
+        0.95,
+        -0.3
+      ],
+      "angle": 180,
+      "colours": {
+        "paper": "#fbf3df"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.2,
+  "stillFor": 0.6
+}

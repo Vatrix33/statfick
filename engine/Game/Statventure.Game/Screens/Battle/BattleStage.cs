@@ -135,6 +135,9 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>Whether what happens is played at all: the page shows, and animated.</summary>
     public bool Plays => _shown && !Instant;
 
+    /// <summary>The battle that is shown.</summary>
+    internal Battle? Fought => _battle;
+
     /// <summary>The fighters on the stage.</summary>
     public IReadOnlyDictionary<string, StageActor> Actors => _actors;
 
@@ -244,6 +247,7 @@ sealed class BattleStage : IUiFrameClient
         if (Figures?.Of(fighter.Id) is { } figure)
         {
             figure.Hidden = actor.Awaited;
+            Figures.Effects.Come(fighter, Unmoved);
             Show.Times = Figures.Times!;
             _stage.AddClass("has-figures");
         }
@@ -360,7 +364,7 @@ sealed class BattleStage : IUiFrameClient
     /// </summary>
     public (Vector2 Between, Vector2 Goes, Vector2 Seen) WayOf(BattleBeat beat)
     {
-        if (beat is not { Fighter: { } fighter, Target: { } foe } || fighter == foe
+        if (beat is not { Fighter: { } fighter, Aim: { } foe } || fighter == foe
             || _actors.GetValueOrDefault(fighter)?.Place is not { } from || _actors.GetValueOrDefault(foe)?.Place is not { } to)
             return default;
         var way = to.Ground - from.Ground;

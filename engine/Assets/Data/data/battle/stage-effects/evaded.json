@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "ghost",
+      "every": 0.08,
+      "size": 1.75,
+      "place": [
+        0,
+        0.85,
+        0.4
+      ],
+      "colours": {
+        "paper": "#fbf3df"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.05,
+  "stillFor": 0.6
+}

@@ -11,7 +11,7 @@ namespace Statventure.Game.Tests;
 
 /// <summary>What is seen of blows, statuses, reactions and falls on the stage (GM5 step D1), with entries of the test's own.</summary>
 [Collection("GPU")]
-public class StageEffectsTests(GpuFixture gpu)
+public partial class StageEffectsTests(GpuFixture gpu)
 {
     static readonly Cause Something = new(CauseKind.Item, "x", "X");
     static readonly Weapon Blade = new("Sword", "melee", 1, null);
@@ -104,9 +104,9 @@ public class StageEffectsTests(GpuFixture gpu)
         b.S.Battle.Find("enemy-1")!.Effects = [Status("burning"), Status("chilled")];
         Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new EffectBegan("enemy-1", Status("chilled")),
             new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "no-such-reaction", "Of a mod's"), ["burning"], 0)]);
-        Until(b, () => On(b, "enemy-1").Contains("hit"));
-        // (A reaction without one is named all the same.)
-        Assert.Equal(["hit", "status-burning", "status-chilled"], On(b, "enemy-1").Order());
+        Until(b, () => On(b, "enemy-1").Contains("hit-fist"));
+        // (A weapon that is no item is a bare hand; a reaction without an entry is named all the same.)
+        Assert.Equal(["hit-fist", "status-burning", "status-chilled"], On(b, "enemy-1").Order());
         Assert.Equal(2, Qa(b, ".battle-status.is-drawn svg").Count);
         Assert.Equal("Of a mod's", Assert.Single(Qa(b, ".float-reaction")).TextContent);
         Rest(b);
@@ -184,7 +184,7 @@ public class StageEffectsTests(GpuFixture gpu)
     [Fact]
     public void EachKindOfBlowHasItsOwnAndOneForItsWeaponGoesBefore()
     {
-        using var data = Data(("hit", Once(Seen())), ("critical", Once(Seen())), ("miss", Once(Seen())), ("hit-swing", Once(Seen())));
+        using var data = Data(("hit", Once(Seen())), ("critical", Once(Seen())), ("miss", Once(Seen())), ("hit-fist", Once(Seen())));
         using var b = Fought(data);
         string[] After(params BattleEvent[] events)
         {
@@ -195,8 +195,8 @@ public class StageEffectsTests(GpuFixture gpu)
             Until(b, () => b.Figures.Effects.Count == 0);
             return seen;
         }
-        // The hero swings a sword; the critical blow has no entry for that, so it is the plain one.
-        Assert.Equal(["hit-swing"], After(Struck("player", "enemy-1")));
+        // (A weapon that is no item is a bare hand.) The critical blow has no entry for that, so it is the plain one.
+        Assert.Equal(["hit-fist"], After(Struck("player", "enemy-1")));
         Assert.Equal(["critical"], After(Struck("player", "enemy-1", critical: true)));
         Assert.Equal(["miss"], After(new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)));
         // A fall has no entry here: nothing is seen, nothing fails.

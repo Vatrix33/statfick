@@ -345,6 +345,28 @@ public class BattleStageNumbersTests
     }
 
     [Fact]
+    public void APoisonIsThrownAtWhomeverItStrikes()
+    {
+        var battle = Fight();
+        BattleBeat Uses(string id, string? target, params BattleEvent[] then) => BattleBeat.Of(battle, [new ItemUsed("player", target, new Cause(CauseKind.Item, id, id), 4), .. then]).Single();
+        var (item, poison) = (new Cause(CauseKind.Item, "x", "X"), new TimedEffect("item:x", "Poison", new BattleEffect.Poison(3, 4)));
+        Assert.Equal([true, true, false, false, false], new[] { Uses(Viper, "enemy-1"), Uses("consumable-plague-bomb", null), Uses(Health, "enemy-1"), Uses(Trap, null), Uses("consumable-of-a-mod-that-is-gone", "enemy-1") }.Select(beat => beat.Thrown));
+        // One for everybody goes to the middle one of those it does some harm, or would have; whoever threw it isn't one.
+        var all = Uses("consumable-plague-bomb", null, new HpLost("player", 1, 0, null, item, null), new EffectBegan("enemy-1", poison), new HpLost("enemy-1", 3, 0, null, item, "player"), new EffectRefused("enemy-2", poison, item), new ManaLost("a", 1, item, null),
+            new LossAwaits("b", 1, ActionPointLoss.Roots, item), new LossRefused("c", ActionPointLoss.Roots, item), new HpRestored("d", 1, item, null));
+        Assert.Equal(["enemy-1", "enemy-2", "a", "b", "c"], all.StruckBy(0));
+        Assert.Equal(("a", "enemy-1", null), (all.Aim, Uses(Viper, "enemy-1", new EffectBegan("enemy-2", poison)).Aim, Uses("consumable-plague-bomb", null).Aim));
+
+        // It leaves the hand as an item is used, flies as a shot does and is seen as it breaks.
+        List<Cue> cues = [];
+        var over = new BeatTimes().Of(all, 200, cues);
+        Assert.Equal([(CueKind.Begins, 0, 0), (CueKind.Flies, 23, 13.2), (CueKind.Shows, 36.2, 0)], cues.Select(cue => (cue.Kind, Math.Round(cue.At * 60, 3), Math.Round(cue.Lasts * 60, 3))));
+        List<Cue> used = [];
+        Assert.Equal(over - .22, new BeatTimes().Of(Uses(Health, "enemy-1"), 200, used), 6);
+        Assert.Equal([(CueKind.Begins, 0), (CueKind.Shows, 23)], used.Select(cue => (cue.Kind, (int)Math.Round(cue.At * 60))));
+    }
+
+    [Fact]
     public void AFighterStrikesAsItsWeaponIsHeld()
     {
         var battle = Fight();

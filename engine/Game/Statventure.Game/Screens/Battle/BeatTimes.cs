@@ -10,7 +10,7 @@ enum CueKind
     Begins,
     /// <summary>A blow is struck with the part's hand.</summary>
     Strikes,
-    /// <summary>What was shot leaves the weapon and flies for as long as the cue lasts.</summary>
+    /// <summary>What was shot or thrown leaves the weapon or the hand and flies for as long as the cue lasts.</summary>
     Flies,
     /// <summary>The part's events are seen: the numbers, who is hurt, who falls.</summary>
     Shows,
@@ -50,7 +50,7 @@ sealed class BeatTimes
     /// <summary>A banner shows, "Victory" and "Defeat" too (GM5-91); a number floats (their animations' own length, after which they are taken away).</summary>
     public const double Banner = 1.4, Number = 1.25;
 
-    /// <summary>What a shot takes to its foe: at least, more for each px, at most (<c>battle-effects.js</c>, <c>projectile</c>).</summary>
+    /// <summary>What a shot or a flask takes to its foe: at least, more for each px, at most (<c>battle-effects.js</c>, <c>projectile</c>).</summary>
     public static double FlightOf(double distance) => Math.Min(.38, .16 + distance * .0003);
 
     /// <summary>The clips' markers the beats wait for, as the game's own clips have them (at 60 frames a second); another library's are read from it.</summary>
@@ -90,6 +90,7 @@ sealed class BeatTimes
         return beat.Kind switch
         {
             BeatKind.Attack => Attack(beat, distance, cues),
+            BeatKind.Item when beat.Thrown => Throw(distance, cues),
             BeatKind.Item => Then(At("item", "use"), AfterItem),
             BeatKind.Drink => Then(At("drink", "drink"), AfterItem),
             BeatKind.Skill => Then(At("skill", "skill"), AfterSkill),
@@ -109,6 +110,13 @@ sealed class BeatTimes
             cues.Add(new(seen, CueKind.Shows));
             return seen + after;
         }
+    }
+
+    double Throw(double distance, List<Cue> cues)
+    {
+        var (leaves, flies) = (At("item", "use"), FlightOf(distance));
+        cues.AddRange([new(0, CueKind.Begins), new(leaves, CueKind.Flies, 0, flies), new(leaves + flies, CueKind.Shows)]);
+        return leaves + flies + AfterItem;
     }
 
     double Attack(BattleBeat beat, double distance, List<Cue> cues)

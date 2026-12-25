@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "quarrel",
+      "every": 0.04,
+      "size": 0.75,
+      "place": [
+        0,
+        1.2,
+        0.8
+      ],
+      "rounds": 8,
+      "colours": {
+        "wood": "#a8713f",
+        "steel": "#cfdbe3",
+        "feather": "#d8432f",
+        "paper": "#fbf3df"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.05,
+  "stillFor": 0.1
+}

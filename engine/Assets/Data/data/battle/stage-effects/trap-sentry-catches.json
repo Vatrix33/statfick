@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.15,
+      "drawing": "quarrel-lands",
+      "every": 0.05,
+      "size": 0.55,
+      "place": [
+        0.1,
+        0.98,
+        0.85
+      ],
+      "colours": {
+        "wood": "#a8713f",
+        "feather": "#d8432f"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.14,
+      "drawing": "impact",
+      "every": 0.05,
+      "size": 0.6,
+      "place": [
+        0.05,
+        0.98,
+        0.85
+      ],
+      "colours": {
+        "paper": "#fbf3df",
+        "core": "#ffd45a"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.16,
+      "lasts": 0.08,
+      "colour": "#fbf3df",
+      "share": 0.8,
+      "eases": 0
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.18,
+  "stillFor": 0.6
+}
