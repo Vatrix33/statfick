@@ -59,8 +59,10 @@ def keeper(room):
     ring = Vector((0.17, 7.30, 1.845))
     pose = Pose(hips=(0, 0, -0.01), hip=(2, 0, 0), trunk=(6, 6, 2), chest=(3, 5, 2), head=(-1, 14, -4),
                 **{"collar.L": (12, 12), "collar.R": (2, 6),
-                   "hand.L": (to @ (ring + Vector((-0.055, 0.045, 0.030))), flat @ Vector((0.2, 0.2, -1.0)), flat @ Vector((0.72, -0.62, 0.18)), flat @ Vector((0.10, -0.10, -1.0))),
-                   "hand.R": (to @ Vector((-0.74, 7.30, store.HIGH + 0.045)), flat @ Vector((-0.75, 0.45, 0.25)), flat @ Vector((0.10, -0.98, -0.10)), flat @ Vector((0.0, -0.08, -1.0)))})
+                   "hand.L": (to @ (ring + Vector((-0.055, 0.045, 0.030))), flat @ Vector((0.2, 0.2, -1.0)), flat @ Vector((0.72, -0.62, 0.18)),
+                       flat @ Vector((0.10, -0.10, -1.0))),
+                   "hand.R": (to @ Vector((-0.74, 7.30, store.HIGH + 0.045)), flat @ Vector((-0.75, 0.45, 0.25)),
+                       flat @ Vector((0.10, -0.98, -0.10)), flat @ Vector((0.0, -0.08, -1.0)))})
     bones = p.put(room, pose, room_matrix, "keeper")
     grip = (room_matrix @ p.held(bones, "L")).translation - Z * 0.006
     iron, glass = things.lantern(1.0, 11)
@@ -102,7 +104,8 @@ def mantle(p, mat, tones, collar, off=0.020, count=96, low=1.0):
     for k in range(25):
         a = math.radians(24 + 312 * k / 24)
         back = max(0.0, -math.cos(a))
-        pts.append(Vector((0.078 * math.sin(a) * (1 + 0.28 * back), 0.010 - 0.070 * math.cos(a) * (1 + 0.45 * back), 1.362 + 0.004 - 0.030 * max(0, math.cos(a)) - 0.004 * back)))
+        pts.append(Vector((0.078 * math.sin(a) * (1 + 0.28 * back), 0.010 - 0.070 * math.cos(a) * (1 + 0.45 * back),
+            1.362 + 0.004 - 0.030 * max(0, math.cos(a)) - 0.004 * back)))
     size = Curve1([(0, 0.008), (0.15, 0.020), (0.5, 0.036), (0.85, 0.020), (1, 0.008)])
     path, share = spline_path(pts, 44)
     sweep(roll, path, [Z] * 44, lambda i: oval(size(share[i]) * 0.9, size(share[i]), 16))
@@ -148,13 +151,15 @@ def traveller(room):
     p.add(hat, [felt, band], "head")
     feather = kit2.MB("feather")
     root = Vector((0.095, 0.02, crown - 0.030))
-    path, share = spline_path([root, root + Vector((0.035, 0.05, 0.070)), root + Vector((0.030, 0.120, 0.110)), root + Vector((0.005, 0.190, 0.105))], 18)
+    path, share = spline_path([root, root + Vector((0.035, 0.05, 0.070)), root + Vector((0.030, 0.120, 0.110)),
+        root + Vector((0.005, 0.190, 0.105))], 18)
     sweep(feather, path, X, lambda i: oval(0.002, 0.004 + 0.018 * math.sin(math.pi * share[i] ** 0.8) ** 0.8, 10))
     p.add(feather, add("feather", "#e25a45", "#8c3142", figure=1.0), "head")
     # The pack's straps over the shoulders, before the cloak.
     for side in (1, -1):
         strap = kit2.MB("strap")
-        line = [Vector((side * 0.095, 0.100, 1.300)), Vector((side * 0.100, 0.020, 1.385)), Vector((side * 0.098, -0.085, 1.330)), Vector((side * 0.105, -0.128, 1.235)),
+        line = [Vector((side * 0.095, 0.100, 1.300)), Vector((side * 0.100, 0.020, 1.385)), Vector((side * 0.098, -0.085, 1.330)),
+            Vector((side * 0.105, -0.128, 1.235)),
             Vector((side * 0.125, -0.080, 1.120)), Vector((side * 0.120, 0.060, 1.060))]
         path, _ = spline_path(line, 30)
         sweep(strap, path, [(q - Vector((q.x * 0.5, 0.0, 1.22))).normalized() for q in path], lambda i: oval(0.005, 0.017, 10))
@@ -165,8 +170,10 @@ def traveller(room):
     flat = to.to_3x3()
     pose = Pose(hips=(0.0, 0.0, -0.012), hip=(0, 6, 1), trunk=(3, -5, 0), chest=(1, -4, 1), head=(-5, 3, 2),
                 **{"collar.R": (10, 16), "collar.L": (0, 6),
-                   "hand.R": (to @ Vector((0.560, 6.90, 1.560)), flat @ Vector((0.1, 0.2, -1.0)), flat @ Vector((-0.86, 0.22, 0.46)), flat @ Vector((-0.40, 0.15, -0.90))),
-                   "hand.L": (to @ Vector((0.885, 6.55, 1.215)), flat @ Vector((0.55, -0.45, -0.8)), flat @ Vector((-0.25, 0.25, 0.94)), flat @ Vector((0.45, 0.80, -0.10))),
+                   "hand.R": (to @ Vector((0.560, 6.90, 1.560)), flat @ Vector((0.1, 0.2, -1.0)), flat @ Vector((-0.86, 0.22, 0.46)),
+                       flat @ Vector((-0.40, 0.15, -0.90))),
+                   "hand.L": (to @ Vector((0.885, 6.55, 1.215)), flat @ Vector((0.55, -0.45, -0.8)), flat @ Vector((-0.25, 0.25, 0.94)),
+                       flat @ Vector((0.45, 0.80, -0.10))),
                    "foot.L": ((0.12, -0.12, 0.100), (0.25, -1, 0), 12), "foot.R": ((-0.10, 0.10, 0.100), (-0.3, -1, 0), -20)})
     bones = p.put(room, pose, room_matrix, "traveller")
     # The pack itself: the store's Camping Supplies.
@@ -175,7 +182,8 @@ def traveller(room):
     middle = (thing.high + thing.low) / 2
     k = 0.52 / (thing.high.x - thing.low.x)
     spot = turn @ (people.lifted(Vector((0.0, 0.235, 1.215))) - start) + now
-    lay = room_matrix @ Matrix.Translation(spot * p.size) @ turn.to_4x4() @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(k, 4) @ Matrix.Translation(-middle)
+    lay = room_matrix @ Matrix.Translation(spot * p.size) @ turn.to_4x4() @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(k,
+        4) @ Matrix.Translation(-middle)
     room.put(thing.shape(lay))
 
 
@@ -228,7 +236,8 @@ def girl(room):
         cloth.bridge(a, b)
     cloth.fan(lines[-1], H(0, 0.228, 0.028)[0] * 0.5 + H(180, 0.228, 0.028)[0] * 0.5)
     p.add(cloth, red, "head")
-    p.creases(cloth, count, [([(0.02, v), (0.35, v + dv), (0.70, v + 2 * dv)], 0.012, 0.15) for v, dv in ((0.32, 0.02), (0.40, 0.012), (0.60, -0.012), (0.68, -0.02), (0.24, 0.03), (0.76,
+    p.creases(cloth, count, [([(0.02, v), (0.35, v + dv), (0.70, v + 2 * dv)], 0.012, 0.15) for v,
+        dv in ((0.32, 0.02), (0.40, 0.012), (0.60, -0.012), (0.68, -0.02), (0.24, 0.03), (0.76,
         -0.03))], red_)
     knot = kit2.MB("knot")
     root = H(180, 0.070, 0.026)[0]
@@ -243,9 +252,12 @@ def girl(room):
     flat = to.to_3x3()
     pose = Pose(hips=(0.0, 0.0, 0.028), hip=(4, 0, 0), trunk=(7, 2, 0), chest=(2, 0, 0), head=(-10, 2, -4),
                 **{"collar.L": (14, 10), "collar.R": (0, 0),
-                   "hand.L": (to @ Vector((-1.330, 7.00, 1.175)), flat @ Vector((-0.1, -0.35, -1.0)), flat @ Vector((0.90, 0.30, 0.22)), flat @ Vector((0.22, 0.10, -0.95))),
-                   "hand.R": (to @ Vector((-1.75, 6.66, 0.800)), flat @ Vector((-0.75, -0.35, -0.4)), flat @ Vector((0.72, -0.35, 0.05)), flat @ Vector((0.0, 0.35, 0.93))),
-                   "foot.L": ((0.075, -0.05, 0.100), (0.15, -1, 0), 6), "foot.R": ((-0.075, 0.03, 0.098), (-0.15, -1, 0), -8), "heel.L": 14, "heel.R": 14})
+                   "hand.L": (to @ Vector((-1.330, 7.00, 1.175)), flat @ Vector((-0.1, -0.35, -1.0)), flat @ Vector((0.90, 0.30, 0.22)),
+                       flat @ Vector((0.22, 0.10, -0.95))),
+                   "hand.R": (to @ Vector((-1.75, 6.66, 0.800)), flat @ Vector((-0.75, -0.35, -0.4)), flat @ Vector((0.72, -0.35, 0.05)),
+                       flat @ Vector((0.0, 0.35, 0.93))),
+                   "foot.L": ((0.075, -0.05, 0.100), (0.15, -1, 0), 6), "foot.R": ((-0.075, 0.03, 0.098), (-0.15, -1, 0),
+                       -8), "heel.L": 14, "heel.R": 14})
     p.put(room, pose, room_matrix, "girl")
     room.put(things.basket(0.105, 0.095), Matrix.Translation(Vector((-1.685, 6.60, 0.560))) @ Matrix.Rotation(math.radians(30), 4, "Z"))
 

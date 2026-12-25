@@ -70,7 +70,8 @@ def apothecary_(room):
     sprig = Shape("sprig", 1)
     root = people.woman_head.H(66, 0.135, 0.030)[0]
     for k in range(5):
-        wares.leaf(sprig, root + Vector((0.004 * k, -0.012 + 0.006 * k, 0.006 * k)), Vector((0.55 + 0.1 * k, -0.6 + 0.35 * k, 0.55 + 0.1 * (k % 2))), 0.052 - 0.004 * k, 0, 0.6)
+        wares.leaf(sprig, root + Vector((0.004 * k, -0.012 + 0.006 * k, 0.006 * k)), Vector((0.55 + 0.1 * k, -0.6 + 0.35 * k, 0.55 + 0.1 * (k % 2))),
+            0.052 - 0.004 * k, 0, 0.6)
     made = kit2.MB("sprig")
     made.v, made.f, made.m = list(sprig.v), list(sprig.f), [0] * len(sprig.f)
     p.add(made, add("sprig", "#8fbf52", "#4d7f4c", figure=1.0), "head")
@@ -83,7 +84,7 @@ def apothecary_(room):
     way = Vector((0.53, 0.15, 0.83)).normalized()                         # the ladle's stick, both her fists on it
     low, high = foot + way * 0.350, foot + way * 0.525
     along, palm = flat @ Vector((-0.80, 0.0, 0.51)), flat @ Vector((0.08, -0.93, 0.12))
-    wrist = lambda grip: to @ (grip + Vector((0.062, 0.0, -0.040)))                                                                        # noqa: E731
+    wrist = lambda grip: to @ (grip + Vector((0.062, 0.0, -0.040)))                                    # noqa: E731
     pose = Pose(hips=(0.0, 0.0, -0.010), hip=(3, 0, 0), trunk=(12, -12, 0), chest=(4, -7, 0), head=(3, 28, 3),
                 **{"collar.R": (6, 14), "collar.L": (4, 20),
                    "hand.R": (wrist(high), flat @ Vector((0.35, 0.60, -0.70)), along, palm),
@@ -125,7 +126,8 @@ def bandage(p, mat, tones, study):
     root = H(-96, 0.150, 0.030)[0]
     ellipsoid(knot, root, X * 0.012, Y * 0.016, Z * 0.013, 0, 12, 8)
     for lean in (-0.5, 0.35):
-        path, share = spline_path([root, root + Vector((-0.012, 0.010 + 0.03 * lean, -0.030)), root + Vector((-0.010, 0.016 + 0.06 * lean, -0.072))], 10)
+        path, share = spline_path([root, root + Vector((-0.012, 0.010 + 0.03 * lean, -0.030)), root + Vector((-0.010, 0.016 + 0.06 * lean, -0.072))],
+            10)
         sweep(knot, path, Y, lambda i: oval(0.003, 0.007 + 0.006 * share[i], 8))
     p.add(knot, mat, "head")
 
@@ -168,7 +170,8 @@ def patient(room):
     flask = Vector((1.185, 5.38, 1.365))
     pose = Pose(hips=(0.0, 0.02, -down), hip=(-4, 0, 0), trunk=(7, -3, 0), chest=(2, -4, 1), head=(-3, -14, -5),
                 **{"collar.R": (8, 10), "collar.L": (2, 8),
-                   "hand.R": (to @ (flask + Vector((0.075, 0.045, -0.055))), flat @ Vector((-0.35, 0.1, -1.0)), flat @ Vector((-0.55, -0.35, 0.75)), flat @ Vector((-0.70, 0.10, -0.55))),
+                   "hand.R": (to @ (flask + Vector((0.075, 0.045, -0.055))), flat @ Vector((-0.35, 0.1, -1.0)), flat @ Vector((-0.55, -0.35, 0.75)),
+                       flat @ Vector((-0.70, 0.10, -0.55))),
                    "hand.L": ((0.005, -0.200, 1.105 - down), (0.9, 0.2, -0.6), (-1.0, -0.12, 0.10), (0.05, 1.0, 0.0)),
                    "foot.L": ((0.150, -0.340, 0.098), (0.25, -1, 0.1), 16), "foot.R": ((-0.115, -0.170, 0.265), (-0.45, -1, 0.1), -14), "heel.R": 8})
     bones = p.put(room, pose, room_matrix, "patient")
@@ -180,14 +183,17 @@ def patient(room):
     fore, wrist = on("forearm.L", body.ARM[3]), on("forearm.L", body.ARM[5])
     away = on("chest", (0.0, -0.30, 1.20)) - on("chest", (0.0, 0.0, 1.20))
     away.normalize()
-    line = [fore.lerp(wrist, 0.80) + away * 0.030 - Z * 0.030, fore.lerp(wrist, 0.74) + away * 0.034 + Z * 0.045, on("chest", (-0.055, -0.128, 1.190)), on("chest", (-0.078, -0.082, 1.300)),
-            on("chest", (-0.060, 0.000, 1.366)), on("chest", (0.0, 0.056, 1.366)), on("chest", (0.062, 0.000, 1.366)), on("chest", (0.104, -0.078, 1.300)),
+    line = [fore.lerp(wrist, 0.80) + away * 0.030 - Z * 0.030, fore.lerp(wrist, 0.74) + away * 0.034 + Z * 0.045,
+        on("chest", (-0.055, -0.128, 1.190)), on("chest", (-0.078, -0.082, 1.300)),
+            on("chest", (-0.060, 0.000, 1.366)), on("chest", (0.0, 0.056, 1.366)), on("chest", (0.062, 0.000, 1.366)), on("chest",
+                (0.104, -0.078, 1.300)),
             on("chest", (0.142, -0.110, 1.190)), fore.lerp(wrist, 0.10) + away * 0.036 + Z * 0.030, fore.lerp(wrist, 0.14) + away * 0.036 - Z * 0.040]
     s = Shape("sling-band", 1)
     path, share = spline_path(line, 80)
     middle = on("chest", (0.0, 0.0, 1.22))
     s.part(0.0, smooth=True)
-    sweep(s, path, [(q - middle - Z * (q - middle).z * 0.4).normalized() for q in path], lambda i: oval(0.006, 0.020 + 0.022 * abs(2 * share[i] - 1) ** 2.5, 12), mat=sling)
+    sweep(s, path, [(q - middle - Z * (q - middle).z * 0.4).normalized() for q in path], lambda i: oval(0.006,
+        0.020 + 0.022 * abs(2 * share[i] - 1) ** 2.5, 12), mat=sling)
     for i in range(len(s.v)):
         s.v[i] = tuple(Vector(s.v[i]) * p.size)
     room.put(s, room_matrix)
@@ -197,10 +203,12 @@ def patient(room):
 
 def high_stool(room, matrix, high):
     s = Shape("high-stool", 1)
-    kit.lathe(s, [(0.0, high - 0.045), (0.150, high - 0.045), (0.168, high - 0.030), (0.168, high - 0.010), (0.155, high), (0.0, high)], None, 30, M.wood, tint=0.0)
+    kit.lathe(s, [(0.0, high - 0.045), (0.150, high - 0.045), (0.168, high - 0.030), (0.168, high - 0.010), (0.155, high), (0.0, high)], None, 30,
+        M.wood, tint=0.0)
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        kit.timber(s, (0.195 * math.cos(a), 0.195 * math.sin(a), 0), (0.115 * math.cos(a), 0.115 * math.sin(a), high - 0.03), 0.038, 0.038, up=Y, mat=M.wood, bevel=0.010)
+        kit.timber(s, (0.195 * math.cos(a), 0.195 * math.sin(a), 0), (0.115 * math.cos(a), 0.115 * math.sin(a), high - 0.03), 0.038, 0.038, up=Y,
+            mat=M.wood, bevel=0.010)
     for z, r in ((0.22, 0.166), (0.36, 0.148)):
         for k in range(4):
             a, b = (math.radians(45 + 90 * q) for q in (k, k + 1))

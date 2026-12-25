@@ -9,8 +9,10 @@ import kit
 from kit import Curve1, Shape, X, Y, Z, block, ellipsoid, lathe, oval, place, plate, spline_path, sweep, timber, tube
 from tones import M, add
 
-BLANKETS = [("#c0463c", "#772936"), ("#3f6ea6", "#274273"), ("#e0b257", "#99703c"), ("#5d8c5a", "#35564c"), ("#8b5a8f", "#533763"), ("#f0e2c4", "#b7a0a0")]
-SPINES = [("#8c3b39", "#542333"), ("#3e5f8c", "#263960"), ("#5b7a4a", "#364c40"), ("#b58a45", "#74502f"), ("#6d4a78", "#412d54"), ("#a8623c", "#653530"),
+BLANKETS = [("#c0463c", "#772936"), ("#3f6ea6", "#274273"), ("#e0b257", "#99703c"), ("#5d8c5a", "#35564c"), ("#8b5a8f", "#533763"),
+    ("#f0e2c4", "#b7a0a0")]
+SPINES = [("#8c3b39", "#542333"), ("#3e5f8c", "#263960"), ("#5b7a4a", "#364c40"), ("#b58a45", "#74502f"), ("#6d4a78", "#412d54"),
+    ("#a8623c", "#653530"),
           ("#ddc89c", "#9a8073")]
 
 
@@ -51,7 +53,8 @@ def jar(high=0.24, wide=0.075, full=("#c8463a", "#7f2733"), level=0.78, lid="cor
     s = Shape("jar", seed)
     clear, light = glass()
     fill = add(f"fill-{full[0]}", *full)
-    body = [(wide * 0.86, 0.0), (wide, high * 0.05), (wide, high * 0.70), (wide * 0.92, high * 0.80), (wide * 0.70, high * 0.87), (wide * 0.70, high * 0.93)]
+    body = [(wide * 0.86, 0.0), (wide, high * 0.05), (wide, high * 0.70), (wide * 0.92, high * 0.80), (wide * 0.70, high * 0.87),
+        (wide * 0.70, high * 0.93)]
     back_half(s, body, clear)
     inner = [(wide * 0.80, 0.004), (wide * 0.93, high * 0.05), (wide * 0.93, high * min(level, 0.72))]
     lathe(s, inner, None, 24, fill, tint=0.0)
@@ -59,11 +62,13 @@ def jar(high=0.24, wide=0.075, full=("#c8463a", "#7f2733"), level=0.78, lid="cor
         for i in range(lumps):
             a, r = 2.399 * i, wide * 0.86 * math.sqrt((i + 0.4) / lumps)
             s.part(vary=0.14, smooth=True)
-            ellipsoid(s, Vector((r * math.cos(a), r * math.sin(a), inner[-1][1] + s.r(0.004))), X * wide * 0.24, Y * wide * 0.24, Z * wide * 0.20, fill, 10, 6)
+            ellipsoid(s, Vector((r * math.cos(a), r * math.sin(a), inner[-1][1] + s.r(0.004))), X * wide * 0.24, Y * wide * 0.24, Z * wide * 0.20,
+                fill, 10, 6)
         for i in range(lumps * 2):                                        # and pressed against the glass
             a = math.radians(200 + 140 * ((i * 0.7549) % 1))              # two shares that never fall in step: no string of beads
             s.part(vary=0.12, smooth=True)
-            ellipsoid(s, Vector((wide * 0.88 * math.cos(a), wide * 0.88 * math.sin(a), high * 0.08 + (inner[-1][1] - high * 0.10) * ((i * 0.5698) % 1))),
+            ellipsoid(s, Vector((wide * 0.88 * math.cos(a), wide * 0.88 * math.sin(a),
+                high * 0.08 + (inner[-1][1] - high * 0.10) * ((i * 0.5698) % 1))),
                 X * wide * 0.22, Y * wide * 0.10, Z * wide * 0.19, fill, 10, 6)
     s.part(0.0, smooth=True)
     ring = [(wide * 0.70, high * 0.90), (wide * 0.78, high * 0.905), (wide * 0.78, high * 0.935), (wide * 0.70, high * 0.94)]
@@ -72,14 +77,17 @@ def jar(high=0.24, wide=0.075, full=("#c8463a", "#7f2733"), level=0.78, lid="cor
         lathe(s, [(wide * 0.66, high * 0.90), (wide * 0.70, high * 1.02), (wide * 0.62, high * 1.04), (0.0, high * 1.04)], None, 18,
             add("cork", "#cda072", "#94644a"), tint=0.0)
     elif lid == "tin":
-        lathe(s, [(wide * 0.84, high * 0.90), (wide * 0.86, high * 0.99), (wide * 0.72, high * 1.03), (0.0, high * 1.035)], None, 22, M.steel, tint=0.0)
+        lathe(s, [(wide * 0.84, high * 0.90), (wide * 0.86, high * 0.99), (wide * 0.72, high * 1.03), (0.0, high * 1.035)], None, 22, M.steel,
+            tint=0.0)
     else:
         cloth = blanket(seed)
-        rim = [(wide * (0.98 + 0.10 * math.sin(7 * 2 * math.pi * k / 42)), high * (0.86 - 0.02 * math.cos(7 * 2 * math.pi * k / 42))) for k in range(42)]
+        rim = [(wide * (0.98 + 0.10 * math.sin(7 * 2 * math.pi * k / 42)),
+            high * (0.86 - 0.02 * math.cos(7 * 2 * math.pi * k / 42))) for k in range(42)]
         s.part(0.0, smooth=True)
         rings = [s.add([Vector((r * math.cos(2 * math.pi * k / 42), r * math.sin(2 * math.pi * k / 42), z)) for k, (r, z) in enumerate(rim)])]
         for r, z in ((0.74, 0.92), (0.76, 1.00), (0.50, 1.03)):
-            rings.append(s.add([Vector((wide * r * math.cos(2 * math.pi * k / 42), wide * r * math.sin(2 * math.pi * k / 42), high * z)) for k in range(42)]))
+            rings.append(s.add([Vector((wide * r * math.cos(2 * math.pi * k / 42), wide * r * math.sin(2 * math.pi * k / 42),
+                high * z)) for k in range(42)]))
         for a, b in zip(rings, rings[1:]):
             s.bridge(a, b, cloth)
         s.fan(rings[-1], Vector((0, 0, high * 1.04)), cloth)
@@ -92,12 +100,15 @@ def crock(high=0.22, wide=0.09, mat=None, band=None, lid=True, seed=0):
     """A stoneware crock with a band of glaze and a lid with a knob."""
     s = Shape("crock", seed)
     mat = M.clay if mat is None else mat
-    body = [(wide * 0.78, 0.0), (wide * 0.98, high * 0.12), (wide * 1.02, high * 0.45), (wide * 0.92, high * 0.76), (wide * 0.80, high * 0.84), (wide * 0.86, high * 0.88)]
+    body = [(wide * 0.78, 0.0), (wide * 0.98, high * 0.12), (wide * 1.02, high * 0.45), (wide * 0.92, high * 0.76), (wide * 0.80, high * 0.84),
+        (wide * 0.86, high * 0.88)]
     lathe(s, body, None, 28, mat, tint=0.0)
     if band is not None:
-        lathe(s, [(wide * 1.012, high * 0.34), (wide * 1.030, high * 0.36), (wide * 1.030, high * 0.52), (wide * 1.004, high * 0.54)], None, 28, band, tint=0.0)
+        lathe(s, [(wide * 1.012, high * 0.34), (wide * 1.030, high * 0.36), (wide * 1.030, high * 0.52), (wide * 1.004, high * 0.54)], None, 28,
+            band, tint=0.0)
     if lid:
-        lathe(s, [(wide * 0.90, high * 0.875), (wide * 0.92, high * 0.90), (wide * 0.60, high * 0.955), (wide * 0.15, high * 0.965), (wide * 0.22, high * 0.99),
+        lathe(s, [(wide * 0.90, high * 0.875), (wide * 0.92, high * 0.90), (wide * 0.60, high * 0.955), (wide * 0.15, high * 0.965),
+            (wide * 0.22, high * 0.99),
             (wide * 0.20, high * 1.03), (0.0, high * 1.04)], None, 24, mat, tint=0.05)
     return s
 
@@ -132,7 +143,8 @@ def folded(count=4, wide=0.40, deep=0.26, thick=0.052, seed=0, colours=None):
             h = t / layers
             zz = z + h * k
             s.part(0.05 * k, smooth=True)
-            outline = [(d, 0.0), (-d + h * 0.5, 0.0)] + [(-d + h * 0.5 - h * 0.5 * math.sin(math.pi * q / 6), h * 0.5 - h * 0.5 * math.cos(math.pi * q / 6))
+            outline = [(d, 0.0), (-d + h * 0.5, 0.0)] + [(-d + h * 0.5 - h * 0.5 * math.sin(math.pi * q / 6),
+                h * 0.5 - h * 0.5 * math.cos(math.pi * q / 6))
                 for q in range(1, 6)] + [(-d + h * 0.5, h * 0.97), (d, h * 0.97)]
             n = 14
             rings = []
@@ -162,7 +174,8 @@ def coil(radius=0.13, rope=0.013, turns=4, mat=None, seed=0):
     """A coil of rope lying flat."""
     s = Shape("coil", seed)
     n = 26 * turns
-    line = [Vector(((radius + 0.004 * math.sin(5 * a)) * math.cos(a), (radius + 0.004 * math.sin(4 * a)) * math.sin(a), rope + (a / (2 * math.pi)) * rope * 1.75))
+    line = [Vector(((radius + 0.004 * math.sin(5 * a)) * math.cos(a), (radius + 0.004 * math.sin(4 * a)) * math.sin(a),
+        rope + (a / (2 * math.pi)) * rope * 1.75))
         for a in (2 * math.pi * turns * k / n for k in range(n + 1))]
     s.part(0.0, smooth=True)
     sweep(s, line, Z, lambda i: oval(rope, rope, 8), mat=M.rope if mat is None else mat)
@@ -188,7 +201,8 @@ def book(high=0.20, thick=0.035, deep=0.14, cover=0, seed=0):
     s = Shape("book", seed)
     mat = spine(cover)
     w = thick / 2
-    outline = [(w, deep / 2), (w, -deep / 2 + 0.012), (w * 0.72, -deep / 2 + 0.003), (0, -deep / 2), (-w * 0.72, -deep / 2 + 0.003), (-w, -deep / 2 + 0.012), (-w, deep / 2)]
+    outline = [(w, deep / 2), (w, -deep / 2 + 0.012), (w * 0.72, -deep / 2 + 0.003), (0, -deep / 2), (-w * 0.72, -deep / 2 + 0.003),
+        (-w, -deep / 2 + 0.012), (-w, deep / 2)]
     s.part(0.0)
     a, b = s.add([Vector((x, y, 0)) for x, y in outline]), s.add([Vector((x, y, high)) for x, y in outline])
     s.bridge(a, b, mat)
@@ -254,7 +268,8 @@ def scroll(length=0.34, radius=0.024, seed=0, ribbon=0):
     s = Shape("scroll", seed)
     paper = add("scroll", "#f0deb4", "#b39278")
     turn = place(roll=90)
-    lathe(s, [(radius * 0.4, -length / 2 + 0.004), (radius, -length / 2), (radius, length / 2), (radius * 0.4, length / 2 - 0.004)], turn, 16, paper, tint=0.0)
+    lathe(s, [(radius * 0.4, -length / 2 + 0.004), (radius, -length / 2), (radius, length / 2), (radius * 0.4, length / 2 - 0.004)], turn, 16, paper,
+        tint=0.0)
     lathe(s, [(radius * 1.10, -0.012), (radius * 1.10, 0.012)], turn, 16, blanket(ribbon), tint=0.0)
     return s
 
@@ -282,7 +297,8 @@ def trunk(wide=0.52, deep=0.30, high=0.30, colour=None, seed=0):
     block(s, (0, 0, low / 2), (wide, deep, low), mat=mat, bevel=0.010, tint=0.0)
     s.part(0.05, smooth=False)
     n = 10
-    outline = [(-deep / 2, low + 0.004)] + [(-deep / 2 * math.cos(math.pi * k / n), low + 0.004 + (high - low) * math.sin(math.pi * k / n) ** 0.7) for k in range(1,
+    outline = [(-deep / 2, low + 0.004)] + [(-deep / 2 * math.cos(math.pi * k / n),
+        low + 0.004 + (high - low) * math.sin(math.pi * k / n) ** 0.7) for k in range(1,
         n)] + [(deep / 2, low + 0.004)]
     a, b = (s.add([Vector((x, y, z)) for y, z in outline]) for x in (-wide / 2, wide / 2))
     s.bridge(a, b, mat, closed=False)
@@ -304,11 +320,14 @@ def kettle(high=0.20, wide=0.11, mat=None, seed=0):
     """A round kettle with a spout to the left and a bail over it."""
     s = Shape("kettle", seed)
     mat = M.copper if mat is None else mat
-    lathe(s, [(wide * 0.78, 0.0), (wide * 0.98, high * 0.10), (wide, high * 0.30), (wide * 0.82, high * 0.56), (wide * 0.44, high * 0.68)], None, 28, mat, tint=0.0)
-    lathe(s, [(wide * 0.46, high * 0.67), (wide * 0.44, high * 0.72), (wide * 0.12, high * 0.78), (wide * 0.13, high * 0.84), (0, high * 0.86)], None, 20, mat, tint=0.08)
+    lathe(s, [(wide * 0.78, 0.0), (wide * 0.98, high * 0.10), (wide, high * 0.30), (wide * 0.82, high * 0.56), (wide * 0.44, high * 0.68)], None, 28,
+        mat, tint=0.0)
+    lathe(s, [(wide * 0.46, high * 0.67), (wide * 0.44, high * 0.72), (wide * 0.12, high * 0.78), (wide * 0.13, high * 0.84), (0, high * 0.86)],
+        None, 20, mat, tint=0.08)
     tube(s, [(-wide * 0.86, 0, high * 0.26), (-wide * 1.35, 0, high * 0.38), (-wide * 1.50, 0, high * 0.60), (-wide * 1.78, 0, high * 0.70)],
         lambda t: wide * (0.24 - 0.13 * t), 12, mat, 16, tint=0.0)
-    tube(s, [(-wide * 0.62, 0, high * 0.60), (-wide * 0.55, 0, high * 0.98), (0, 0, high * 1.10), (wide * 0.55, 0, high * 0.98), (wide * 0.62, 0, high * 0.60)],
+    tube(s, [(-wide * 0.62, 0, high * 0.60), (-wide * 0.55, 0, high * 0.98), (0, 0, high * 1.10), (wide * 0.55, 0, high * 0.98),
+        (wide * 0.62, 0, high * 0.60)],
         0.0065, 8, M.iron, 26)
     return s
 
@@ -318,7 +337,8 @@ def pan(radius=0.11, handle=0.22, seed=0, mat=None):
     s = Shape("pan", seed)
     mat = M["iron-dark"] if mat is None else mat
     turn = place(0, 0, -handle - radius, tip=90)
-    lathe(s, [(0.0, -0.004), (radius * 0.82, -0.004), (radius * 0.98, 0.028), (radius * 1.02, 0.030), (radius * 0.86, -0.012), (0.0, -0.012)], turn, 30, mat, tint=0.0)
+    lathe(s, [(0.0, -0.004), (radius * 0.82, -0.004), (radius * 0.98, 0.028), (radius * 1.02, 0.030), (radius * 0.86, -0.012), (0.0, -0.012)], turn,
+        30, mat, tint=0.0)
     timber(s, (0, -0.012, -handle - 0.006), (0, -0.004, -0.020), 0.024, 0.009, up=Y, mat=mat, bevel=0.003, tint=0.05)
     lathe(s, [(0.014, -0.004), (0.020, -0.004), (0.020, 0.004), (0.014, 0.004)], place(0, -0.004, -0.004, tip=90), 14, mat, tint=0.05, closed=True)
     return s
@@ -339,12 +359,14 @@ def sack(high=0.42, wide=0.24, full=("#e6cf9c", "#a98663"), lumps=0.0, seed=0, c
             out.append(Vector((r * f * math.cos(a), r * f * math.sin(a) * 0.88, z)))
         return s.add(out)
     s.part(0.0, smooth=True)
-    rows = [ring(wide * r, high * z, c) for r, z, c in ((0.60, 0.0, 0.06), (0.92, 0.035, 0.05), (1.04, 0.20, 0.030), (1.06, 0.42, 0.028), (0.98, 0.66, 0.035),
+    rows = [ring(wide * r, high * z, c) for r, z, c in ((0.60, 0.0, 0.06), (0.92, 0.035, 0.05), (1.04, 0.20, 0.030), (1.06, 0.42, 0.028),
+        (0.98, 0.66, 0.035),
         (0.90, 0.84, 0.040))]
     for a, b in zip(rows, rows[1:]):
         s.bridge(a, b, cloth)
     s.part(0.10, smooth=True)
-    rows = [ring(wide * r, high * z, 0.032) for r, z in ((0.93, 0.79), (1.03, 0.80), (1.06, 0.86), (1.02, 0.94), (0.94, 0.965), (0.86, 0.93), (0.84, 0.86))]
+    rows = [ring(wide * r, high * z, 0.032) for r, z in ((0.93, 0.79), (1.03, 0.80), (1.06, 0.86), (1.02, 0.94), (0.94, 0.965), (0.86, 0.93),
+        (0.84, 0.86))]
     for a, b in zip(rows, rows[1:]):
         s.bridge(a, b, cloth)
     s.part(0.0, smooth=True)
@@ -366,9 +388,11 @@ def sack(high=0.42, wide=0.24, full=("#e6cf9c", "#a98663"), lumps=0.0, seed=0, c
 def ham(length=0.40, seed=0):
     """A smoked ham in its string, hanging from the origin."""
     s = Shape("ham", seed)
-    skin, bone = add("ham", "#b5603f", "#6c3334", kind="stone", mark="#a45236", mark_shade="#5f2c30", strength=0.6, gloss=0.25), add("bone", "#f2e4c6", "#b9a095")
+    skin, bone = add("ham", "#b5603f", "#6c3334", kind="stone", mark="#a45236", mark_shade="#5f2c30", strength=0.6, gloss=0.25), add("bone",
+        "#f2e4c6", "#b9a095")
     size = Curve1([(0, 0.020), (0.16, 0.030), (0.34, 0.056), (0.60, 0.096), (0.82, 0.092), (0.95, 0.055), (1, 0.010)])
-    tube(s, [(0, 0, -0.10), (0.012, 0, -0.10 - length * 0.4), (0.020, 0, -0.10 - length * 0.75), (0.005, 0, -0.10 - length)], lambda t: size(t), 22, skin, 30, tint=0.0)
+    tube(s, [(0, 0, -0.10), (0.012, 0, -0.10 - length * 0.4), (0.020, 0, -0.10 - length * 0.75), (0.005, 0, -0.10 - length)], lambda t: size(t), 22,
+        skin, 30, tint=0.0)
     tube(s, [(0, 0, -0.03), (0, 0, -0.12)], 0.017, 10, bone, 4, tint=0.0)
     tube(s, [(0, 0, 0.0), (0, 0, -0.05)], 0.004, 6, M.rope, 3)
     for z in (0.42, 0.62, 0.80):
@@ -400,24 +424,28 @@ def braid(length=0.42, seed=0):
         z = -0.07 - (length - 0.09) * i / 11
         a = math.radians(270 + (62 if i % 2 else -62) * (0.4 + 0.6 * ((i * 0.37) % 1)))
         c = Vector((0.036 * math.cos(a), 0.030 * math.sin(a), z))
-        lathe(s, [(0.004, 0.034), (0.010, 0.020), (0.027, 0.006), (0.030, -0.006), (0.020, -0.020), (0.0, -0.023)][::-1], Matrix.Translation(c), 14, skin, vary=0.10)
+        lathe(s, [(0.004, 0.034), (0.010, 0.020), (0.027, 0.006), (0.030, -0.006), (0.020, -0.020), (0.0, -0.023)][::-1], Matrix.Translation(c), 14,
+            skin, vary=0.10)
     return s
 
 
 def scales(high=0.36, seed=0):
     """A shopkeeper's balance: a pillar, a beam, two pans on their chains, one a little lower."""
     s = Shape("scales", seed)
-    lathe(s, [(0.075, 0.0), (0.078, 0.012), (0.050, 0.026), (0.016, 0.040), (0.011, 0.06), (0.011, high * 0.90), (0.018, high * 0.93), (0.014, high * 0.97), (0.0, high)], None,
+    lathe(s, [(0.075, 0.0), (0.078, 0.012), (0.050, 0.026), (0.016, 0.040), (0.011, 0.06), (0.011, high * 0.90), (0.018, high * 0.93),
+        (0.014, high * 0.97), (0.0, high)], None,
         24, M.brass, tint=0.0)
     tip = math.radians(5)
-    a, b = Vector((-0.17 * math.cos(tip), -0.004, high * 0.91 - 0.17 * math.sin(tip))), Vector((0.17 * math.cos(tip), -0.004, high * 0.91 + 0.17 * math.sin(tip)))
+    a, b = Vector((-0.17 * math.cos(tip), -0.004, high * 0.91 - 0.17 * math.sin(tip))), Vector((0.17 * math.cos(tip), -0.004,
+        high * 0.91 + 0.17 * math.sin(tip)))
     tube(s, [a, a.lerp(b, 0.5) + Z * 0.014, b], lambda t: 0.0055 + 0.004 * math.sin(math.pi * t), 8, M.brass, 14, tint=0.0)
     for end in (a, b):
         down = high * 0.52
         for k in range(3):
             t = 2 * math.pi * k / 3 + 0.5
             tube(s, [end, end + Vector((0.066 * math.cos(t), 0.066 * math.sin(t), -down))], 0.0018, 5, M.brass, 2)
-        lathe(s, [(0.0, -0.022), (0.046, -0.014), (0.070, 0.0), (0.073, 0.002), (0.050, -0.010), (0.0, -0.016)], Matrix.Translation(end - Z * down), 22, M.brass, tint=0.04)
+        lathe(s, [(0.0, -0.022), (0.046, -0.014), (0.070, 0.0), (0.073, 0.002), (0.050, -0.010), (0.0, -0.016)], Matrix.Translation(end - Z * down),
+            22, M.brass, tint=0.04)
     return s
 
 
@@ -426,7 +454,8 @@ def stove(room, at, turn=0.0):
     base = place(at[0], at[1], 0, turn=turn)
     s = Shape("stove", 1)
     iron, dark = M["iron-dark"], M.iron
-    lathe(s, [(0.24, 0.20), (0.27, 0.22), (0.27, 0.27), (0.23, 0.30), (0.20, 0.36), (0.255, 0.48), (0.285, 0.62), (0.270, 0.76), (0.215, 0.88), (0.205, 0.93), (0.275, 0.95), (0.285, 0.97),
+    lathe(s, [(0.24, 0.20), (0.27, 0.22), (0.27, 0.27), (0.23, 0.30), (0.20, 0.36), (0.255, 0.48), (0.285, 0.62), (0.270, 0.76), (0.215, 0.88),
+        (0.205, 0.93), (0.275, 0.95), (0.285, 0.97),
         (0.285, 1.00), (0.0, 1.005)], base, 40, iron, tint=0.0)
     for z in (0.315, 0.905):
         lathe(s, [(0.222, z - 0.018), (0.240, z - 0.012), (0.240, z + 0.012), (0.222, z + 0.018)], base, 36, dark, tint=0.0)
@@ -464,10 +493,12 @@ def stove(room, at, turn=0.0):
 def stool(high=0.46, wide=0.17, seed=0):
     """A three-legged stool."""
     s = Shape("stool", seed)
-    lathe(s, [(0.0, high - 0.035), (wide * 0.95, high - 0.035), (wide, high - 0.026), (wide, high - 0.008), (wide * 0.94, high), (0.0, high - 0.004)], None, 28, M.wood, tint=0.04)
+    lathe(s, [(0.0, high - 0.035), (wide * 0.95, high - 0.035), (wide, high - 0.026), (wide, high - 0.008), (wide * 0.94, high),
+        (0.0, high - 0.004)], None, 28, M.wood, tint=0.04)
     for k in range(3):
         a = math.radians(30 + 120 * k)
-        timber(s, (wide * 0.60 * math.cos(a), wide * 0.60 * math.sin(a), high - 0.03), (wide * 1.05 * math.cos(a), wide * 1.05 * math.sin(a), 0), 0.036, 0.036, mat=M.wood)
+        timber(s, (wide * 0.60 * math.cos(a), wide * 0.60 * math.sin(a), high - 0.03), (wide * 1.05 * math.cos(a), wide * 1.05 * math.sin(a), 0),
+            0.036, 0.036, mat=M.wood)
     return s
 
 
@@ -479,9 +510,11 @@ def broom(high=1.25, seed=0):
         a, r = 2.399 * i, math.sqrt((i + 0.5) / 26)
         foot = Vector((0.085 * r * math.cos(a), 0.055 * r * math.sin(a), 0.0 + 0.02 * s.rng.random()))
         top = Vector((0.026 * r * math.cos(a), 0.024 * r * math.sin(a), high * 0.31))
-        tube(s, [foot, foot.lerp(top, 0.55) + Vector((0.016 * r * math.cos(a), 0, 0)), top], 0.0058, 5, M["straw-old"] if i % 3 else M.bark, 6, vary=0.16)
+        tube(s, [foot, foot.lerp(top, 0.55) + Vector((0.016 * r * math.cos(a), 0, 0)), top], 0.0058, 5, M["straw-old"] if i % 3 else M.bark, 6,
+            vary=0.16)
     for z in (0.23, 0.275):
-        lathe(s, [(0.038 if z > 0.25 else 0.050, high * z - 0.008), (0.042 if z > 0.25 else 0.054, high * z), (0.038 if z > 0.25 else 0.050, high * z + 0.008)], None, 14, M.rope,
+        lathe(s, [(0.038 if z > 0.25 else 0.050, high * z - 0.008), (0.042 if z > 0.25 else 0.054, high * z),
+            (0.038 if z > 0.25 else 0.050, high * z + 0.008)], None, 14, M.rope,
             tint=0.0)
     return s
 
@@ -523,7 +556,8 @@ def boot(size=1.0, mat=None, seed=0):
     tube(s, [(0, 0, 0.045), (0, 0, 0.13), (0.004, 0, 0.22), (0.006, 0, 0.30)], lambda t: leg(t) * size, 18, mat, 14, tint=0.0)
     foot = Curve1([(0, 0.034), (0.3, 0.046), (0.62, 0.044), (0.86, 0.042), (1, 0.014)])
     tube(s, [(0.035, 0, 0.045), (-0.03, 0, 0.050), (-0.10, 0, 0.040), (-0.165, 0, 0.034)], lambda t: foot(t) * size, 18, mat, 16, tint=0.0, flat=0.86)
-    plate(s, [(x, y) for x, y in ((0.052, -0.026), (0.052, 0.026), (-0.02, 0.036), (-0.10, 0.044), (-0.17, 0.028), (-0.182, 0.0), (-0.17, -0.028), (-0.10, -0.044),
+    plate(s, [(x, y) for x, y in ((0.052, -0.026), (0.052, 0.026), (-0.02, 0.036), (-0.10, 0.044), (-0.17, 0.028), (-0.182, 0.0), (-0.17, -0.028),
+        (-0.10, -0.044),
         (-0.02, -0.036))], 0.020, place(0, 0, 0.008, tip=-90), M["leather-dark"], tint=0.0)
     lathe(s, [(0.060 * size, 0.27), (0.068 * size, 0.275), (0.069 * size, 0.305), (0.060 * size, 0.31)], None, 18, M["leather-dark"], tint=0.0)
     return s
@@ -542,7 +576,8 @@ def rug(wide=1.9, deep=1.2, seed=0):
         rows = []
         for j in range(9):
             y = -d + 2 * d * j / 8
-            rows.append(s.add([Vector((-w + 2 * w * q / n, y + 0.008 * math.sin(4 * (-w + 2 * w * q / n)), up + 0.004 * math.sin(7 * (-w + 2 * w * q / n) + 2 * y))) for q in range(n + 1)]))
+            rows.append(s.add([Vector((-w + 2 * w * q / n, y + 0.008 * math.sin(4 * (-w + 2 * w * q / n)),
+                up + 0.004 * math.sin(7 * (-w + 2 * w * q / n) + 2 * y))) for q in range(n + 1)]))
         for a, b in zip(rows, rows[1:]):
             s.bridge(a, b, mat, closed=False)
     for x in range(-3, 4):                                               # a row of lozenges down the middle
@@ -553,7 +588,8 @@ def rug(wide=1.9, deep=1.2, seed=0):
     for side in (-1, 1):
         for i in range(34):
             y = deep / 2 * (i / 33 * 2 - 1) * 0.98
-            timber(s, (side * wide / 2, y, 0.007), (side * (wide / 2 + 0.05 + s.r(0.012)), y + s.r(0.010), 0.004), 0.010, 0.006, mat=cream, bevel=0.001, rings=2)
+            timber(s, (side * wide / 2, y, 0.007), (side * (wide / 2 + 0.05 + s.r(0.012)), y + s.r(0.010), 0.004), 0.010, 0.006, mat=cream,
+                bevel=0.001, rings=2)
     return s
 
 
@@ -573,10 +609,12 @@ def shelves(room, x0, x1, z0, tops, wall, deep=0.30, uprights=4, back=None, corn
     for x in xs:
         timber(s, (x, (front + wall) / 2, z0), (x, (front + wall) / 2, top), 0.045, deep, up=Y, mat=M.beam, bevel=0.007, vary=0.05)
     for z in tops:
-        timber(s, (x0 - 0.02, (front + wall) / 2, z - 0.016), (x1 + 0.02, (front + wall) / 2, z - 0.016), deep + 0.02, 0.032, mat=M.beam, bevel=0.006, vary=0.05, wobble=0.002)
+        timber(s, (x0 - 0.02, (front + wall) / 2, z - 0.016), (x1 + 0.02, (front + wall) / 2, z - 0.016), deep + 0.02, 0.032, mat=M.beam,
+            bevel=0.006, vary=0.05, wobble=0.002)
     if cornice:
         for i, (dy, dz, h) in enumerate(((0.03, 0.010, 0.05), (0.055, 0.048, 0.036))):
-            timber(s, (x0 - 0.05 - dy, front - dy / 2 + 0.03, top + dz), (x1 + 0.05 + dy, front - dy / 2 + 0.03, top + dz), 0.10 + dy, h, mat=M.beam, bevel=0.010, vary=0.04)
+            timber(s, (x0 - 0.05 - dy, front - dy / 2 + 0.03, top + dz), (x1 + 0.05 + dy, front - dy / 2 + 0.03, top + dz), 0.10 + dy, h, mat=M.beam,
+                bevel=0.010, vary=0.04)
     room.put(s)
     return [(a + 0.030, b - 0.030) for a, b in zip(xs, xs[1:])]
 
@@ -585,7 +623,8 @@ def counter(room, x0, x1, y0, y1, high=0.95, panels=5, name="counter", mat=None,
     """A shop's counter: a thick worn top, panelled front between posts, a foot board."""
     mat = M.wood if mat is None else mat
     s = Shape(name, 1)
-    timber(s, (x0 - 0.05, (y0 + y1) / 2 - 0.02, high - 0.032), (x1 + 0.05, (y0 + y1) / 2 - 0.02, high - 0.032), y1 - y0 + 0.12, 0.064, mat=mat, bevel=0.014, wobble=0.003, vary=0.0)
+    timber(s, (x0 - 0.05, (y0 + y1) / 2 - 0.02, high - 0.032), (x1 + 0.05, (y0 + y1) / 2 - 0.02, high - 0.032), y1 - y0 + 0.12, 0.064, mat=mat,
+        bevel=0.014, wobble=0.003, vary=0.0)
     room.put(s)
     s = Shape(name + "-front", 1)
     block(s, ((x0 + x1) / 2, (y0 + y1) / 2 + 0.03, (high - 0.07) / 2), (x1 - x0, y1 - y0 - 0.06, high - 0.07), mat=M.beam, bevel=0.004, tint=-0.05)
@@ -598,7 +637,8 @@ def counter(room, x0, x1, y0, y1, high=0.95, panels=5, name="counter", mat=None,
         k = max(2, round((b - a) / 0.14))
         for i in range(k):
             x = a + 0.04 + (b - a - 0.08) * (i + 0.5) / k
-            timber(s, (x, y0 + 0.030, 0.10), (x, y0 + 0.030, high - 0.13), (b - a - 0.08) / k - 0.004, 0.020, up=Y, mat=mat if front is None else front, bevel=0.004, vary=0.10)
+            timber(s, (x, y0 + 0.030, 0.10), (x, y0 + 0.030, high - 0.13), (b - a - 0.08) / k - 0.004, 0.020, up=Y,
+                mat=mat if front is None else front, bevel=0.004, vary=0.10)
     room.put(s)
 
 
@@ -621,8 +661,10 @@ def drawers(room, x0, x1, z0, z1, wall, deep, cols, rows, seed=1, name="drawers"
             s.part(0.0)
             s.face(s.add([Vector((x + u * w * 0.24, y, z + h * (0.20 + v * 0.13))) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), paper)
             s.part(0.0, line=False)
-            s.face(s.add([Vector((x + u * w * 0.15 * s.rng.uniform(0.7, 1.1), y - 0.001, z + h * (0.20 + v * 0.028))) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), line)
-            lathe(s, [(0.0, 0.0), (0.006, 0.0), (0.006, 0.012), (0.013, 0.018), (0.013, 0.026), (0.0, 0.031)], place(x, y, z - h * 0.16, tip=90), 12, M.brass, tint=0.0)
+            s.face(s.add([Vector((x + u * w * 0.15 * s.rng.uniform(0.7, 1.1), y - 0.001, z + h * (0.20 + v * 0.028))) for u,
+                v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), line)
+            lathe(s, [(0.0, 0.0), (0.006, 0.0), (0.006, 0.012), (0.013, 0.018), (0.013, 0.026), (0.0, 0.031)], place(x, y, z - h * 0.16, tip=90), 12,
+                M.brass, tint=0.0)
     room.put(s)
 
 
@@ -630,9 +672,11 @@ def mortar(size=0.10, mat=None, seed=0):
     """A mortar with its pestle leaning in it."""
     s = Shape("mortar", seed)
     mat = add("marble", "#eae6e0", "#a59fb2", kind="stone", mark="#d8d3d0", mark_shade="#968fa6", strength=0.6) if mat is None else mat
-    lathe(s, [(size * 0.52, 0.0), (size * 0.56, size * 0.12), (size * 0.44, size * 0.26), (size * 0.62, size * 0.55), (size * 0.86, size * 1.10), (size * 0.92, size * 1.24),
+    lathe(s, [(size * 0.52, 0.0), (size * 0.56, size * 0.12), (size * 0.44, size * 0.26), (size * 0.62, size * 0.55), (size * 0.86, size * 1.10),
+        (size * 0.92, size * 1.24),
         (size * 0.78, size * 1.24), (size * 0.60, size * 0.80), (0.0, size * 0.62)], None, 30, mat, tint=0.0)
-    tube(s, [(size * 0.10, 0, size * 0.75), (size * 0.75, -size * 0.1, size * 1.55), (size * 1.15, -size * 0.15, size * 2.05)], lambda t: size * (0.20 - 0.09 * min(1, t * 1.6) + 0.05 * max(0,
+    tube(s, [(size * 0.10, 0, size * 0.75), (size * 0.75, -size * 0.1, size * 1.55), (size * 1.15, -size * 0.15, size * 2.05)],
+        lambda t: size * (0.20 - 0.09 * min(1, t * 1.6) + 0.05 * max(0,
         t - 0.8) * 5), 12, mat, 16, tint=0.06)
     return s
 
@@ -644,11 +688,14 @@ def hourglass(high=0.24, seed=0):
     sand = add("sand", "#ecc274", "#a9753f")
     r = high * 0.23
     for z in (0.0, high * 0.93):
-        lathe(s, [(0.0, z), (r * 1.35, z), (r * 1.40, z + high * 0.02), (r * 1.35, z + high * 0.07), (0.0, z + high * 0.07)], None, 22, M.wood, tint=0.0)
+        lathe(s, [(0.0, z), (r * 1.35, z), (r * 1.40, z + high * 0.02), (r * 1.35, z + high * 0.07), (0.0, z + high * 0.07)], None, 22, M.wood,
+            tint=0.0)
     for k in range(3):
         a = math.radians(30 + 120 * k)
-        tube(s, [(r * 1.18 * math.cos(a), r * 1.18 * math.sin(a), high * 0.05), (r * 1.18 * math.cos(a), r * 1.18 * math.sin(a), high * 0.95)], 0.007, 8, M.brass, 4)
-    body = [(r * 0.9, high * 0.08), (r, high * 0.16), (r * 0.8, high * 0.34), (r * 0.12, high * 0.50), (r * 0.8, high * 0.66), (r, high * 0.84), (r * 0.9, high * 0.92)]
+        tube(s, [(r * 1.18 * math.cos(a), r * 1.18 * math.sin(a), high * 0.05), (r * 1.18 * math.cos(a), r * 1.18 * math.sin(a), high * 0.95)],
+            0.007, 8, M.brass, 4)
+    body = [(r * 0.9, high * 0.08), (r, high * 0.16), (r * 0.8, high * 0.34), (r * 0.12, high * 0.50), (r * 0.8, high * 0.66), (r, high * 0.84),
+        (r * 0.9, high * 0.92)]
     back_half(s, body, clear)
     lathe(s, [(r * 0.86, high * 0.085), (r * 0.93, high * 0.16), (r * 0.5, high * 0.27), (0.0, high * 0.33)], None, 22, sand, tint=0.0)
     lathe(s, [(0.004, high * 0.50), (r * 0.60, high * 0.62), (r * 0.72, high * 0.68), (0.0, high * 0.68)], None, 22, sand, tint=0.0)
@@ -661,10 +708,12 @@ def still(room, at, turn=0.0, brew=("#7fd06a", "#3f7f5a"), size=1.0):
     s = Shape("still", 1)
     for k in range(3):                                                    # its trivet
         a = math.radians(90 + 120 * k)
-        tube(s, [base @ Vector((0.10 * math.cos(a), 0.10 * math.sin(a), 0.115)), base @ Vector((0.125 * math.cos(a), 0.125 * math.sin(a), 0.0))], 0.007, 8, M["iron-dark"], 3)
+        tube(s, [base @ Vector((0.10 * math.cos(a), 0.10 * math.sin(a), 0.115)), base @ Vector((0.125 * math.cos(a), 0.125 * math.sin(a), 0.0))],
+            0.007, 8, M["iron-dark"], 3)
     lathe(s, [(0.105, 0.110), (0.115, 0.112), (0.115, 0.122), (0.105, 0.124)], base, 28, M["iron-dark"], tint=0.0)
     lathe(s, [(0.05, 0.118), (0.105, 0.135), (0.135, 0.185), (0.128, 0.240), (0.085, 0.290), (0.052, 0.305)], base, 34, M.copper, tint=0.0)
-    lathe(s, [(0.058, 0.298), (0.062, 0.306), (0.058, 0.318), (0.048, 0.330), (0.055, 0.375), (0.040, 0.420), (0.022, 0.440)], base, 28, M.copper, tint=0.06)
+    lathe(s, [(0.058, 0.298), (0.062, 0.306), (0.058, 0.318), (0.048, 0.330), (0.055, 0.375), (0.040, 0.420), (0.022, 0.440)], base, 28, M.copper,
+        tint=0.06)
     neck = [(0, 0, 0.425), (0.012, 0, 0.480), (0.085, 0, 0.505), (0.200, 0, 0.430), (0.300, 0, 0.330)]
     tube(s, [base @ Vector(p) for p in neck], lambda t: (0.021 - 0.009 * t) * size, 12, M.copper, 30, tint=0.03)
     room.put(s)
@@ -692,7 +741,8 @@ def still(room, at, turn=0.0, brew=("#7fd06a", "#3f7f5a"), size=1.0):
 def plant(high=0.32, wide=0.20, seed=0, kind="leafy", pot=0.085, colours=("herb", "herb"), flower=None):
     """A plant in a clay pot: `kind` leafy (broad leaves), fern (long bent fronds), stem (upright with leaves in pairs)."""
     s = Shape("plant", seed)
-    lathe(s, [(pot * 0.66, 0.0), (pot * 0.90, pot * 1.30), (pot * 1.04, pot * 1.32), (pot * 1.06, pot * 1.62), (pot * 0.92, pot * 1.63), (pot * 0.88, pot * 1.45), (0.0, pot * 1.42)], None, 26, M.clay,
+    lathe(s, [(pot * 0.66, 0.0), (pot * 0.90, pot * 1.30), (pot * 1.04, pot * 1.32), (pot * 1.06, pot * 1.62), (pot * 0.92, pot * 1.63),
+        (pot * 0.88, pot * 1.45), (0.0, pot * 1.42)], None, 26, M.clay,
         tint=0.0)
     foot = pot * 1.45
     mats = [M[c] if isinstance(c, str) else c for c in colours]
@@ -714,12 +764,14 @@ def plant(high=0.32, wide=0.20, seed=0, kind="leafy", pot=0.085, colours=("herb"
             a = 2.399 * i
             up = 0.35 + 0.65 * ((i * 0.618) % 1)
             tip = Vector((wide * math.cos(a) * (1.15 - 0.4 * up), wide * 0.7 * math.sin(a), foot + (high - foot) * up * 0.8))
-            blade(s, Vector((0, 0, foot)), Vector((tip.x * 0.5, tip.y * 0.5, foot + (high - foot) * (0.4 + 0.6 * up))), tip, wide * 0.13, mats[i % len(mats)])
+            blade(s, Vector((0, 0, foot)), Vector((tip.x * 0.5, tip.y * 0.5, foot + (high - foot) * (0.4 + 0.6 * up))), tip, wide * 0.13,
+                mats[i % len(mats)])
     else:
         for i in range(19):
             a = 2.399 * i
             up = ((i * 0.618) % 1)
-            at = Vector((wide * 0.55 * math.cos(a) * (1 - 0.5 * up), wide * 0.40 * math.sin(a) * (1 - 0.5 * up), foot + (high - foot) * (0.10 + 0.72 * up)))
+            at = Vector((wide * 0.55 * math.cos(a) * (1 - 0.5 * up), wide * 0.40 * math.sin(a) * (1 - 0.5 * up),
+                foot + (high - foot) * (0.10 + 0.72 * up)))
             tube(s, [Vector((0, 0, foot)), at], 0.003, 5, mats[0], 3)
             leaf(s, at, Vector((math.cos(a), 0.8 * math.sin(a), 0.35 + 0.5 * up)), wide * 0.42, mats[i % len(mats)], broad=0.62)
         if flower is not None:
@@ -751,7 +803,8 @@ def blade(s, a, b, c, wide, mat):
     side = (c - a).cross(Z)
     side = X if side.length < 0.02 else side.normalized()
     s.part(vary=0.14, smooth=True)
-    rows = [s.add([p + side * wide * w, p - Z * wide * 0.2 * w, p - side * wide * w]) for p, w in ((p, 0.5 * math.sin(math.pi * min(1, t * 0.92 + 0.08)) ** 0.7) for p, t in zip(path,
+    rows = [s.add([p + side * wide * w, p - Z * wide * 0.2 * w, p - side * wide * w]) for p,
+        w in ((p, 0.5 * math.sin(math.pi * min(1, t * 0.92 + 0.08)) ** 0.7) for p, t in zip(path,
         share))]
     for r0, r1 in zip(rows, rows[1:]):
         s.bridge(r0, r1, mat, closed=False)
@@ -762,6 +815,7 @@ def bloom(s, at, size, mat):
     for k in range(5):
         a = math.radians(90 + 72 * k)
         s.part(vary=0.08, smooth=True)
-        ellipsoid(s, at + Vector((size * 0.52 * math.cos(a), -0.004, size * 0.52 * math.sin(a))), X * size * 0.36, Y * size * 0.12, Z * size * 0.36, mat, 10, 6)
+        ellipsoid(s, at + Vector((size * 0.52 * math.cos(a), -0.004, size * 0.52 * math.sin(a))), X * size * 0.36, Y * size * 0.12, Z * size * 0.36,
+            mat, 10, 6)
     s.part(0.0, smooth=True)
     ellipsoid(s, at + Vector((0, -size * 0.14, 0)), X * size * 0.24, Y * size * 0.14, Z * size * 0.24, M.trim, 10, 6)

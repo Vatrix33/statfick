@@ -68,7 +68,8 @@ def shell(room):
     room.floor(-6, 0.5, 6, WALL + 0.05, M.floor)
     room.flags((-4.7, 7.2, 1.1, 9.6), lambda x, y: y > 7.55 + 0.35 * math.sin(3.1 * x) - 0.10 * (x + 2) and not (x > 0.55 and y > 9.2))
     # Flags lie about the rest of the floor where feet go, the earth between them.
-    room.flags((-4.4, 2.3, 4.3, 7.2), lambda x, y: math.sin(1.9 * x + 0.9 * y + 0.4) + math.sin(1.3 * y - 1.1 * x + 2.0) + 0.35 * math.sin(5 * x + 3 * y) > 0.72, seed=4)
+    room.flags((-4.4, 2.3, 4.3, 7.2), lambda x, y: math.sin(1.9 * x + 0.9 * y + 0.4) + math.sin(1.3 * y - 1.1 * x + 2.0)
+        + 0.35 * math.sin(5 * x + 3 * y) > 0.72, seed=4)
     room.dark(LEFT - 0.05, RIGHT + 0.05, -1.0, WALL, 3.0)
 
 
@@ -454,7 +455,8 @@ def outside(room):
     # The apple tree, bushes along the fence, a farmhouse over the fields; by night its windows are lit (`country.panes`).
     country.tree(room, (8.35, 27.0, level(8.35, 27.0)), 5.3, 2.05, 3, 1900)
     bloom = country.tones()["bloom"]
-    for i, (x, y, r, flowers) in enumerate(((2.5, 19.0, 0.50, bloom), (1.7, 19.2, 0.62, None), (9.8, 24.0, 0.85, bloom), (8.4, 58.0, 0.9, None), (10.6, 60.0, 1.2, None),
+    for i, (x, y, r, flowers) in enumerate(((2.5, 19.0, 0.50, bloom), (1.7, 19.2, 0.62, None), (9.8, 24.0, 0.85, bloom), (8.4, 58.0, 0.9, None),
+        (10.6, 60.0, 1.2, None),
             (-8.0, 60.0, 1.0, None), (13.4, 61.0, 1.0, None), (19.0, 60.0, 1.4, None))):
         country.bush(room, (x, y, level(x, min(y, 60))), (r * 1.25, r * 0.8, r * 0.80), i, 380, flowers)
     country.house(room, (25.6, 88.0, 0.8), 52, 5.2, 7.5, 2.3, 1, 2.8, 1, flank=True)

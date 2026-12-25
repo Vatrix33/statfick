@@ -486,7 +486,8 @@ def stump(radius=0.24, high=0.40, seed=0):
 
     def ring(z, k, spread=0.0):
         return [((radius * k + spread * (1 + 0.5 * math.sin(5 * 2 * math.pi * i / seg))) * (1 + lumps[i]) * math.cos(2 * math.pi * i / seg),
-                 (radius * k + spread * (1 + 0.5 * math.sin(5 * 2 * math.pi * i / seg))) * (1 + lumps[i]) * math.sin(2 * math.pi * i / seg), z) for i in range(seg)]
+                 (radius * k + spread * (1 + 0.5 * math.sin(5 * 2 * math.pi * i / seg))) * (1 + lumps[i]) * math.sin(2 * math.pi * i / seg), z)
+                for i in range(seg)]
     s.part(0.0, smooth=True)
     rows = [s.add(ring(z, k, sp)) for z, k, sp in ((0, 1.0, 0.045), (0.05, 1.0, 0.022), (0.13, 1.0, 0.004), (high * 0.6, 0.99, 0),
         (high - 0.012, 1.0, 0), (high, 0.965, 0))]
@@ -566,7 +567,8 @@ def basket(wide=0.19, high=0.17, seed=0):
             a = 2 * math.pi * i / seg
             wave = 1 + (0.030 if (i + r) % 2 else -0.030)
             c = Vector((math.cos(a), math.sin(a), 0))
-            ring.append(s.add([c * wide * k * wave + c * 0.010 * math.cos(b) + Z * (z + high / rows * 0.55 * math.sin(b)) for b in (2 * math.pi * j / 6 for j in range(6))]))
+            ring.append(s.add([c * wide * k * wave + c * 0.010 * math.cos(b) + Z * (z + high / rows * 0.55 * math.sin(b))
+                for b in (2 * math.pi * j / 6 for j in range(6))]))
         for i in range(seg):
             s.bridge(ring[i], ring[(i + 1) % seg], M.straw)
     tube(s, [((wide + 0.004) * math.cos(a), (wide + 0.004) * math.sin(a), high) for a in (2 * math.pi * k / 24 for k in range(25))], 0.013, 8,

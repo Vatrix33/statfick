@@ -190,7 +190,8 @@ class Person:
             for i, a in zip(ids, w):
                 for bone, share in mb.w[i].items():
                     row[bone] = row.get(bone, 0.0) + share * a
-            middle = sum((Vector(mb.v[r0 * count + j]) for j in range(0, count, max(1, count // 8))), Vector((0, 0, 0))) / len(range(0, count, max(1, count // 8)))
+            middle = sum((Vector(mb.v[r0 * count + j]) for j in range(0, count, max(1, count // 8))),
+                Vector((0, 0, 0))) / len(range(0, count, max(1, count // 8)))
             normal = (q[1] - q[0]).cross(q[2] - q[0])
             normal = normal.normalized() if normal.length > 1e-12 else (point - middle).normalized()
             return point, normal if normal.dot(point - middle) > 0 else -normal, row
@@ -392,14 +393,16 @@ def bib(p, mat, edge, low=1.030, high=1.262, out=0.020, spread=(66, 40)):
         p.add(strap, edge, skeleton.trunk_weights)
 
 
-SLEEVE = [([(0.60, 0.10), (0.66, 0.24), (0.70, 0.36)], 0.012, 0.3), ([(0.72, 0.60), (0.66, 0.74), (0.60, 0.86)], 0.010, 0.3), ([(0.82, 0.05), (0.90, 0.16), (0.96, 0.22)], 0.010, 0.4),
+SLEEVE = [([(0.60, 0.10), (0.66, 0.24), (0.70, 0.36)], 0.012, 0.3), ([(0.72, 0.60), (0.66, 0.74), (0.60, 0.86)], 0.010, 0.3),
+    ([(0.82, 0.05), (0.90, 0.16), (0.96, 0.22)], 0.010, 0.4),
           ([(0.30, 0.55), (0.42, 0.62), (0.52, 0.72)], 0.010, 0.5), ([(0.10, 0.80), (0.24, 0.90), (0.36, 0.96)], 0.011, 0.3)]
 
 
 def body_folds(low, high, depth=0.010):
     """Folds of a shirt or a tunic over its belt: they rise from it, some lean; two from the armpits."""
     out = []
-    for v, lean, long_ in ((0.045, 0.02, 0.30), (0.115, 0.035, 0.42), (0.19, 0.01, 0.34), (0.27, -0.02, 0.30), (0.955, -0.02, 0.30), (0.885, -0.035, 0.42), (0.81, -0.01, 0.34),
+    for v, lean, long_ in ((0.045, 0.02, 0.30), (0.115, 0.035, 0.42), (0.19, 0.01, 0.34), (0.27, -0.02, 0.30), (0.955, -0.02, 0.30),
+        (0.885, -0.035, 0.42), (0.81, -0.01, 0.34),
             (0.73, 0.02, 0.30), (0.42, 0.01, 0.4), (0.58, -0.01, 0.4)):
         out.append(([(low, v), (low + (high - low) * long_ * 0.5, v + lean * 0.4), (low + (high - low) * long_, v + lean)], depth, 0.15))
     for v, w in ((0.22, 0.13), (0.78, 0.87)):
@@ -562,7 +565,8 @@ def straw_hat(brim=0.215, crown=0.085, droop=0.030, band=None):
 def felt_hat(brim=0.185, crown=0.115, seg=56):
     """A traveller's felt hat for a head's crown at the origin: a dented crown, a band, a wide brim turned up at one side."""
     s = kit2.MB("felt-hat")
-    profile = [(0.0, crown - 0.022, 0), (0.030, crown - 0.012, 0), (0.058, crown, 0), (0.074, crown - 0.006, 0), (0.086, crown - 0.050, 0), (0.095, 0.030, 1), (0.098, 0.026, 1),
+    profile = [(0.0, crown - 0.022, 0), (0.030, crown - 0.012, 0), (0.058, crown, 0), (0.074, crown - 0.006, 0), (0.086, crown - 0.050, 0),
+        (0.095, 0.030, 1), (0.098, 0.026, 1),
                (0.100, 0.002, 1), (0.099, 0.0, 0)]
     steps = 8
     profile += [(0.099 + (brim - 0.099) * i / steps, 0.0, 0) for i in range(1, steps + 1)]
@@ -592,10 +596,13 @@ def spectacles(head, radius=0.0165, apart=0.0345, high=None):
     y = -0.113 * k
     for side in (1, -1):
         c = Vector((side * apart * k, y + 0.010, up - 0.002))
-        pts = [c + Vector((radius * k * math.cos(a), 0.10 * radius * abs(math.cos(a)), radius * k * math.sin(a))) for a in (2 * math.pi * i / 22 for i in range(23))]
+        pts = [c + Vector((radius * k * math.cos(a), 0.10 * radius * abs(math.cos(a)),
+            radius * k * math.sin(a))) for a in (2 * math.pi * i / 22 for i in range(23))]
         sweep(s, pts, Vector((0, -1, 0)), lambda i: oval(0.0014, 0.0014, 6), cap_start=False, cap_end=False)
-        path, _ = spline_path([c + Vector((side * radius * k, 0, 0.003)), Vector((side * 0.070 * k, y * 0.55, up + 0.004)), Vector((side * 0.079 * k, 0.005, up + 0.002))], 12)
+        path, _ = spline_path([c + Vector((side * radius * k, 0, 0.003)), Vector((side * 0.070 * k, y * 0.55, up + 0.004)),
+            Vector((side * 0.079 * k, 0.005, up + 0.002))], 12)
         sweep(s, path, Z, lambda i: oval(0.0013, 0.0013, 6))
-    path, _ = spline_path([Vector((-(apart - radius) * k, y + 0.009, up)), Vector((0, y - 0.004, up + 0.004)), Vector(((apart - radius) * k, y + 0.009, up))], 9)
+    path, _ = spline_path([Vector((-(apart - radius) * k, y + 0.009, up)), Vector((0, y - 0.004, up + 0.004)),
+        Vector(((apart - radius) * k, y + 0.009, up))], 9)
     sweep(s, path, Z, lambda i: oval(0.0014, 0.0014, 6))
     return s

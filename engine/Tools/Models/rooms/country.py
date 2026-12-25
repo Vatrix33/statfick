@@ -78,7 +78,8 @@ def tree(room, base, high=4.6, wide=1.7, seed=0, leaves=1500, mats=None):
     s = Shape("tree-trunk", seed)
     top = base + Vector((0.05, 0, high * 0.62))
     s.part(0.0, smooth=True)
-    tube(s, [base, base + Vector((0.10, 0, high * 0.22)), base + Vector((-0.04, 0, high * 0.42)), top], lambda t: high * (0.062 - 0.036 * t), 12, M.trunk, 16)
+    tube(s, [base, base + Vector((0.10, 0, high * 0.22)), base + Vector((-0.04, 0, high * 0.42)), top], lambda t: high * (0.062 - 0.036 * t), 12,
+        M.trunk, 16)
     for dx, dy, at, up in ((-0.62, -0.1, 0.34, 0.62), (0.58, -0.15, 0.40, 0.66), (-0.25, -0.35, 0.46, 0.74), (0.30, 0.2, 0.44, 0.78)):
         a = base + Vector((0, 0, high * at))
         b = base + Vector((dx * wide, dy * wide, high * up))
@@ -132,7 +133,8 @@ def window(s, at, right, wide, high, t, shutters=True, flowers=True, up=Z):
         for i in range(17):
             u = i / 16 * 2 - 1
             s.part(vary=0.12, smooth=True, line=False)
-            ellipsoid(s, c + right * (u * wide * 0.50) + up * (0.10 + 0.05 * math.sin(5 * i)) + out * (0.05 + 0.04 * (i % 2)), right * 0.075, out * 0.05, up * 0.07,
+            ellipsoid(s, c + right * (u * wide * 0.50) + up * (0.10 + 0.05 * math.sin(5 * i)) + out * (0.05 + 0.04 * (i % 2)), right * 0.075,
+                out * 0.05, up * 0.07,
                 t["bloom"] if i % 3 != 1 else t["leaf"], 9, 6)
 
 
@@ -165,7 +167,8 @@ def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6
         for x in posts:
             timber(s, at(x, y, z0), at(x, y, z1), 0.17, 0.12, up=back, mat=t["beam"], bevel=0.015, wobble=0.010)
         if not (f == 0 and door is not None):
-            timber(s, at(-half * 0.98, y, z0 + high * 0.40), at(half * 0.98, y, z0 + high * 0.40), 0.10, 0.12, mat=t["beam"], bevel=0.012, wobble=0.01)
+            timber(s, at(-half * 0.98, y, z0 + high * 0.40), at(half * 0.98, y, z0 + high * 0.40), 0.10, 0.12, mat=t["beam"], bevel=0.012,
+                wobble=0.01)
         for x0, x1 in ((-half + 0.1, -half * 0.40), (half - 0.1, half * 0.40)):
             timber(s, at(x0, y, z0 + 0.15), at(x1, y, z0 + high * 0.40), 0.12, 0.10, up=back, mat=t["beam"], bevel=0.012, wobble=0.01)
         xs = (-half * 0.68, 0.0, half * 0.68)
@@ -203,12 +206,14 @@ def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6
             a = Vector((side * (half + 0.30) * (1 - u0), 0, z0 - 0.22 + (roof + 0.30) * u0))
             b = Vector((side * (half + 0.30) * (1 - min(u1, 1)), 0, z0 - 0.22 + (roof + 0.30) * min(u1, 1)))
             s.part(vary=0.07)
-            ids = s.add([at(p.x + side * 0.02, y_, p.z + lift) for p, y_, lift in ((a, -out - 0.42, 0.09), (a, deep, 0.09), (b, deep, 0.05), (b, -out - 0.42, 0.05))])
+            ids = s.add([at(p.x + side * 0.02, y_, p.z + lift) for p, y_, lift in ((a, -out - 0.42, 0.09), (a, deep, 0.09), (b, deep, 0.05),
+                (b, -out - 0.42, 0.05))])
             s.face(ids, t[tile])
             under = s.add([at(p.x, -out - 0.42, p.z - 0.02) for p in (a, b)])
             s.part(-0.05)
             s.face((ids[0], ids[3], under[1], under[0]), t["tile-old"])
-        timber(s, at(side * (half + 0.30), -out - 0.40, z0 - 0.26), at(0, -out - 0.40, z0 + roof + 0.02), 0.09, 0.20, up=back, mat=t["beam"], bevel=0.015, wobble=0.012)
+        timber(s, at(side * (half + 0.30), -out - 0.40, z0 - 0.26), at(0, -out - 0.40, z0 + roof + 0.02), 0.09, 0.20, up=back, mat=t["beam"],
+            bevel=0.015, wobble=0.012)
     block(s, at(half * 0.45, deep * 0.45, z0 + roof * 0.85), (0.75, 0.6, 1.7), flat, t["stone"], bevel=0.03)
     block(s, at(half * 0.45, deep * 0.45, z0 + roof * 0.85 + 0.9), (0.90, 0.75, 0.16), flat, t["stone"], bevel=0.03)
     if sign is not None:                                                  # a sign on its iron, out over the street
@@ -306,7 +311,8 @@ def lamp_post(room, at, high=3.0):
     t = tones()
     s = Shape("lamp-post", 1)
     m = place(*at)
-    lathe(s, [(0.13, 0), (0.13, 0.12), (0.06, 0.20), (0.045, 0.5), (0.035, high - 0.5), (0.06, high - 0.46), (0.06, high - 0.42)], m, 14, t["beam"], tint=-0.2)
+    lathe(s, [(0.13, 0), (0.13, 0.12), (0.06, 0.20), (0.045, 0.5), (0.035, high - 0.5), (0.06, high - 0.46), (0.06, high - 0.42)], m, 14, t["beam"],
+        tint=-0.2)
     lathe(s, [(0.10, high - 0.42), (0.16, high)], m, 4, t["pane"], smooth=False, tint=0.3)
     lathe(s, [(0.22, high), (0.05, high + 0.18), (0.02, high + 0.26), (0, high + 0.27)], m, 4, t["beam"], smooth=False, tint=-0.2)
     panes.append((at[0], at[1] - 0.05, at[2] + high - 0.2, 0.17, 0.24))

@@ -34,7 +34,8 @@ TOP = 0.96                                                        # the chest's 
 CANDLES = (Vector((1.13, 7.24, TOP)), Vector((1.50, 4.50, 0.80)))
 GREEN = "#7fd45a"
 
-LIME = {"oak": ("#dfe2c0", "#8f9c90", "#cfd3ad", "#828f86"), "sandstone": ("#f3e4bd", "#b39a82", "#e8d4a5", "#a58c76"), "granite": ("#d3dcd8", "#85909f", "#c0cac8", "#778292")}
+LIME = {"oak": ("#dfe2c0", "#8f9c90", "#cfd3ad", "#828f86"), "sandstone": ("#f3e4bd", "#b39a82", "#e8d4a5", "#a58c76"),
+    "granite": ("#d3dcd8", "#85909f", "#c0cac8", "#778292")}
 TILES = {"oak": (("#c67c55", "#7d4540"), ("#ecdcb8", "#a08c86")), "sandstone": (("#4f9a94", "#345f6c"), ("#f5e6c0", "#b39a86")),
          "granite": (("#6f7f99", "#434c69"), ("#d9d9d2", "#8f8d9c"))}
 
@@ -87,7 +88,8 @@ def surround(room, name, at, hole, mat, wide=0.125, depth=0.026, seed=0):
             a, b = z0 + (spring - z0) * i / n, z0 + (spring - z0) * (i + 1) / n
             w = wide * (1.35 if i % 2 else 0.95)
             u, v = sorted((edge, edge + side * w))
-            stone(s, rounded([(u + 0.004, a + 0.004), (v - 0.004, a + 0.004), (v - 0.004, b - 0.004), (u + 0.004, b - 0.004)], 0.0, 0.016, 2), at, depth, mat, vary=0.10, tilt=0.004)
+            stone(s, rounded([(u + 0.004, a + 0.004), (v - 0.004, a + 0.004), (v - 0.004, b - 0.004), (u + 0.004, b - 0.004)], 0.0, 0.016, 2), at,
+                depth, mat, vary=0.10, tilt=0.004)
     c, r = (x0 + x1) / 2, (x1 - x0) / 2
     count = 11
     for i in range(count):
@@ -183,16 +185,19 @@ def window(room):
                 if len(kept) > 3:
                     tube(s, [(kept[0][0], y, kept[0][1]), (kept[-1][0], y, kept[-1][1])], 0.0046, 5, lead, 2, tint=0.0)
     for radius in (0.36, 0.215):
-        tube(s, [(c - radius * math.cos(math.pi * k / 24), y, spring + radius * math.sin(math.pi * k / 24)) for k in range(25)], 0.0065, 6, lead, 30, tint=0.0)
+        tube(s, [(c - radius * math.cos(math.pi * k / 24), y, spring + radius * math.sin(math.pi * k / 24)) for k in range(25)], 0.0065, 6, lead, 30,
+            tint=0.0)
     count = 7
     for k in range(count + 1):
         a = math.pi * k / count
-        tube(s, [(c - 0.215 * math.cos(a), y, spring + 0.215 * math.sin(a)), (c - 0.36 * math.cos(a), y, spring + 0.36 * math.sin(a))], 0.0055, 6, lead, 2, tint=0.0)
+        tube(s, [(c - 0.215 * math.cos(a), y, spring + 0.215 * math.sin(a)), (c - 0.36 * math.cos(a), y, spring + 0.36 * math.sin(a))], 0.0055, 6,
+            lead, 2, tint=0.0)
     room.put(s, ink=False)
     # The coloured glass: out of doors as the painter sees it, so that it shines with the sky of its hour.
     s = Shape("stained", 1)
     toward = Vector((-0.62, -0.42, 0.66)).normalized()
-    colours = [add("pane-honey", "#ffd45e", "#e0a23c", figure=0.5), add("pane-green", "#7fce6c", "#4c9a5c", figure=0.5), add("pane-rose", "#f0836a", "#c4505c", figure=0.5)]
+    colours = [add("pane-honey", "#ffd45e", "#e0a23c", figure=0.5), add("pane-green", "#7fce6c", "#4c9a5c", figure=0.5),
+        add("pane-rose", "#f0836a", "#c4505c", figure=0.5)]
     pale = add("pane-pale", "#e9f6cf", "#bfdcae", figure=0.5)
 
     def pane(points, mat):
@@ -239,20 +244,27 @@ def niche(room):
     s = Shape("niche-boards", 1)
     for z in (z0 + 0.016,) + BOARDS:
         half = r if z < spring else math.sqrt(r * r - (z - spring) ** 2)
-        timber(s, (c - half - 0.01, FORWARD + 0.135, z - 0.016), (c + half + 0.01, FORWARD + 0.135, z - 0.016), 0.31, 0.032, mat=M.wood, bevel=0.006, vary=0.05, wobble=0.002)
+        timber(s, (c - half - 0.01, FORWARD + 0.135, z - 0.016), (c + half + 0.01, FORWARD + 0.135, z - 0.016), 0.31, 0.032, mat=M.wood, bevel=0.006,
+            vary=0.05, wobble=0.002)
     room.put(s)
     rows = {BOARDS[3]: (["deathcap-essence", "hexing-vial", "phoenix-tonic", "viper-flask", "mindrot-toxin"], 0.235, 0.80),
-            BOARDS[2]: (["arcane-draught", "tidal-ward", "potion-of-greater-health", "elixir-of-ascendance", "potion-of-greater-mana", "prismatic-ward"], 0.245, 1.02),
-            BOARDS[1]: (["storm-ward", "potion-of-health", "manaflow-tonic", "emberward-tonic", "draught-of-haste", "potion-of-mana", "archmages-elixir"], 0.235, 1.02),
-            BOARDS[0]: (["potion-of-lesser-health", "potion-of-lesser-mana", "antidote", "potion-of-lesser-health", "potion-of-lesser-mana", "draught-of-vigor"], 0.225, 1.0)}
+            BOARDS[2]: (["arcane-draught", "tidal-ward", "potion-of-greater-health", "elixir-of-ascendance", "potion-of-greater-mana",
+                "prismatic-ward"], 0.245, 1.02),
+            BOARDS[1]: (["storm-ward", "potion-of-health", "manaflow-tonic", "emberward-tonic", "draught-of-haste", "potion-of-mana",
+                "archmages-elixir"], 0.235, 1.02),
+            BOARDS[0]: (["potion-of-lesser-health", "potion-of-lesser-mana", "antidote", "potion-of-lesser-health", "potion-of-lesser-mana",
+                "draught-of-vigor"], 0.225, 1.0)}
     for z, (names, high, spread) in rows.items():
         for i, name in enumerate(names):
             x = c + (i - (len(names) - 1) / 2) * spread * (x1 - x0) / len(names)
             near_ = FORWARD + (0.10 if i % 2 else 0.16)
-            goods.put(room, goods.good("flasks", name, 1.25), x, near_, z, high * (1.10 if i == len(names) // 2 and z == BOARDS[3] else 0.94 + 0.06 * (i % 2)), 10 - 4 * i)
+            goods.put(room, goods.good("flasks", name, 1.25), x, near_, z,
+                high * (1.10 if i == len(names) // 2 and z == BOARDS[3] else 0.94 + 0.06 * (i % 2)), 10 - 4 * i)
     # Below: big jars of what the brews are made from.
-    for i, (colour, lumps) in enumerate(((("#7f9a4e", "#46603f"), 0), (("#b3402f", "#6d2632"), 16), (("#c9a24a", "#80583c"), 0), (("#6b5a8c", "#3b3259"), 14))):
-        room.put(wares.jar(0.27, 0.105, colour, 0.74, "cork" if i % 2 else "cloth", lumps, i), place(x0 + 0.17 + 0.26 * i, FORWARD + 0.13, z0 + 0.034))
+    for i, (colour, lumps) in enumerate(((("#7f9a4e", "#46603f"), 0), (("#b3402f", "#6d2632"), 16), (("#c9a24a", "#80583c"), 0),
+            (("#6b5a8c", "#3b3259"), 14))):
+        room.put(wares.jar(0.27, 0.105, colour, 0.74, "cork" if i % 2 else "cloth", lumps, i),
+            place(x0 + 0.17 + 0.26 * i, FORWARD + 0.13, z0 + 0.034))
 
 
 def hearth(room):
@@ -273,11 +285,13 @@ def hearth(room):
             u = 2 * math.pi * r * (i + 0.5 * (row % 2)) / n
             long_ = 2 * math.pi * r / n
             q = 0.005
-            points = [(u + q, z + q), (u + long_ * 0.5, z + q), (u + long_ - q, z + q), (u + long_ - q, z + 0.0715 - q), (u + long_ * 0.5, z + 0.0715 - q), (u + q, z + 0.0715 - q)]
+            points = [(u + q, z + q), (u + long_ * 0.5, z + q), (u + long_ - q, z + q), (u + long_ - q, z + 0.0715 - q),
+                (u + long_ * 0.5, z + 0.0715 - q), (u + q, z + 0.0715 - q)]
             stone(s, rounded(points, 0.0, 0.006, 1), on, 0.018 * s.rng.uniform(0.8, 1.2), M.brick, vary=0.20, bulge=0.0, tilt=0.002)
     room.put(s)
     s = Shape("hearth-slab", 1)
-    lathe(s, [(r + 0.045, POT.z - 0.058), (r + 0.060, POT.z - 0.050), (r + 0.060, POT.z - 0.014), (r + 0.044, POT.z), (0.0, POT.z + 0.001)], place(POT.x, POT.y, 0), 56, M.stone, tint=0.05)
+    lathe(s, [(r + 0.045, POT.z - 0.058), (r + 0.060, POT.z - 0.050), (r + 0.060, POT.z - 0.014), (r + 0.044, POT.z), (0.0, POT.z + 0.001)],
+        place(POT.x, POT.y, 0), 56, M.stone, tint=0.05)
     room.put(s)
     here = Matrix.Translation(POT) @ Matrix.Scale(UNIT / 0.05, 4)
 
@@ -296,12 +310,14 @@ def hearth(room):
     part("cauldron-fire", make=lambda module: module.cauldron_fire(), glow=1.2, shadow=False)
     part("cauldron-brew/green", make=green("cauldron_brew"), shadow=False)
     for x, y, size in ((-0.42, -0.30, 0.95), (-0.12, -0.52, 0.62), (0.22, -0.36, 0.80), (-0.60, 0.05, 0.55), (0.02, 0.10, 0.70), (0.50, -0.10, 0.50)):
-        part("cauldron-bubble/green", Matrix.Translation((x * 0.05, y * 0.05, 1.56 * 0.05)) @ Matrix.Scale(size * 0.62, 4), make=green("cauldron_bubble"), shadow=False)
+        part("cauldron-bubble/green", Matrix.Translation((x * 0.05, y * 0.05, 1.56 * 0.05)) @ Matrix.Scale(size * 0.62, 4),
+            make=green("cauldron_bubble"), shadow=False)
     # Wood for it beside the hearth.
     s = Shape("hearth-wood", 2)
     at = POT + Vector((-0.80, -0.16, -POT.z))
     for i in range(6):
-        s.take(things.log(0.42, 0.050, i), place(at.x + 0.015 * i, at.y + 0.10 * ((i % 3) - 1) + 0.05 * (i // 3), 0.050 + 0.088 * (i // 3), turn=8 - 6 * (i % 3), roll=i * 40))
+        s.take(things.log(0.42, 0.050, i), place(at.x + 0.015 * i, at.y + 0.10 * ((i % 3) - 1) + 0.05 * (i // 3), 0.050 + 0.088 * (i // 3),
+            turn=8 - 6 * (i % 3), roll=i * 40))
     room.put(s)
 
 
@@ -359,8 +375,10 @@ def hung(room):
     for x in (-1.30, 0.10, 2.36):
         tube(s, [(x, y + 0.02, 2.50), (x, y, z + 0.016), (x, y - 0.018, z), (x, y, z - 0.016), (x, y + 0.016, z)], 0.0045, 6, M["iron-dark"], 12)
     room.put(s)
-    kinds = [(-1.18, "herb", 0.30, 1, 0.090), (-0.97, "herb-dry", 0.26, 4, 0.080), (0.14, "herb", 0.35, 2, 0.095), (0.36, "herb-flower", 0.30, 6, 0.080), (0.58, "fresh", 0.36, 3, 0.100),
-             (0.82, "herb-dry", 0.33, 8, 0.090), (1.52, "herb", 0.34, 5, 0.095), (1.75, "herb-flower", 0.28, 10, 0.075), (2.17, "fresh", 0.33, 12, 0.095)]
+    kinds = [(-1.18, "herb", 0.30, 1, 0.090), (-0.97, "herb-dry", 0.26, 4, 0.080), (0.14, "herb", 0.35, 2, 0.095),
+        (0.36, "herb-flower", 0.30, 6, 0.080), (0.58, "fresh", 0.36, 3, 0.100),
+             (0.82, "herb-dry", 0.33, 8, 0.090), (1.52, "herb", 0.34, 5, 0.095), (1.75, "herb-flower", 0.28, 10, 0.075), (2.17, "fresh", 0.33, 12,
+                 0.095)]
     for x, kind, long_, seed, wide in kinds:
         room.put(things.bundle(kind, long_, seed, wide), place(x, y - 0.004, z - 0.015, turn=20 * seed))
     room.put(wares.braid(0.40, 3), place(1.96, y, z - 0.01))
@@ -374,7 +392,8 @@ def hung(room):
 
 def candle(room, at):
     s = Shape("candlestick", 1)
-    lathe(s, [(0.0, 0.0), (0.060, 0.0), (0.064, 0.008), (0.050, 0.014), (0.016, 0.020), (0.012, 0.060), (0.022, 0.068), (0.022, 0.078), (0.0, 0.078)], place(*at), 24, M.brass, tint=0.0)
+    lathe(s, [(0.0, 0.0), (0.060, 0.0), (0.064, 0.008), (0.050, 0.014), (0.016, 0.020), (0.012, 0.060), (0.022, 0.068), (0.022, 0.078),
+        (0.0, 0.078)], place(*at), 24, M.brass, tint=0.0)
     lathe(s, [(0.0145, 0.076), (0.0145, 0.165), (0.010, 0.170), (0.0, 0.168)], place(*at), 16, M.linen, tint=0.0)
     ellipsoid(s, at + Vector((0.013, -0.006, 0.140)), X * 0.005, Y * 0.005, Z * 0.022, M.linen, 8, 6)
     room.put(s)
@@ -418,13 +437,15 @@ def floor_things(room):
         first = len(s.v)
         body = [(0.13, 0.02), (0.205, 0.10), (0.215, 0.24), (0.165, 0.38), (0.060, 0.46), (0.046, 0.55), (0.056, 0.565)]
         wares.back_half(s, body, clear)
-        lathe(s, [(0.13, 0.025), (0.198, 0.10), (0.208, 0.24), (0.190, 0.31), (0.0, 0.31)], None, 34, add("carboy-" + colour[0], *colour, glow=0.35), tint=0.0)
+        lathe(s, [(0.13, 0.025), (0.198, 0.10), (0.208, 0.24), (0.190, 0.31), (0.0, 0.31)], None, 34, add("carboy-" + colour[0], *colour, glow=0.35),
+            tint=0.0)
         wares.glint(s, body[1:5], light)
         lathe(s, [(0.040, 0.545), (0.047, 0.61), (0.0, 0.612)], None, 16, M.cut, tint=0.0)
         for row in range(5):                                              # the withies about its belly
             zr = 0.03 + 0.036 * row
             rr = 0.150 + 0.066 * min(1.0, (row + 0.6) / 3.0)
-            tube(s, [((rr + 0.010 + 0.008 * (-1) ** (k + row)) * math.cos(2 * math.pi * k / 26), (rr + 0.010 + 0.008 * (-1) ** (k + row)) * math.sin(2 * math.pi * k / 26), zr) for k in range(27)],
+            tube(s, [((rr + 0.010 + 0.008 * (-1) ** (k + row)) * math.cos(2 * math.pi * k / 26),
+                (rr + 0.010 + 0.008 * (-1) ** (k + row)) * math.sin(2 * math.pi * k / 26), zr) for k in range(27)],
                 0.0165, 7, M.straw if row % 2 else M["straw-old"], 78)
         for side in (-1, 1):
             tube(s, [(side * 0.215, -0.03, 0.17), (side * 0.262, 0, 0.25), (side * 0.215, 0.03, 0.17)], 0.011, 7, M["straw-old"], 14)
@@ -434,13 +455,15 @@ def floor_things(room):
     s = Shape("herb-basket", 4)
     for r in range(6):
         k = 0.80 + 0.20 * (r / 5) ** 0.8
-        tube(s, [((0.215 * k + 0.007 * (-1) ** (i + r)) * math.cos(2 * math.pi * i / 28), (0.215 * k + 0.007 * (-1) ** (i + r)) * math.sin(2 * math.pi * i / 28), 0.020 + 0.036 * r) for i in range(29)],
+        tube(s, [((0.215 * k + 0.007 * (-1) ** (i + r)) * math.cos(2 * math.pi * i / 28),
+            (0.215 * k + 0.007 * (-1) ** (i + r)) * math.sin(2 * math.pi * i / 28), 0.020 + 0.036 * r) for i in range(29)],
             0.019, 7, M.straw if r % 2 else M["straw-old"], 84)
     lathe(s, [(0.0, 0.17), (0.20, 0.18)], None, 24, M["herb"], tint=-0.3)
     for i in range(46):
         a, q = 2.399 * i, 0.17 * math.sqrt((i + 0.5) / 46)
         root = Vector((q * math.cos(a), q * math.sin(a), 0.19))
-        wares.leaf(s, root, Vector((math.cos(a) * (0.4 + 3 * q), math.sin(a) * (0.4 + 3 * q), 1.1 - 2.5 * q)), 0.10 + 0.05 * ((i * 0.618) % 1), M["fresh"] if i % 3 else M["herb"], 0.62)
+        wares.leaf(s, root, Vector((math.cos(a) * (0.4 + 3 * q), math.sin(a) * (0.4 + 3 * q), 1.1 - 2.5 * q)), 0.10 + 0.05 * ((i * 0.618) % 1),
+            M["fresh"] if i % 3 else M["herb"], 0.62)
         if i % 7 == 0:
             wares.bloom(s, root + Vector((0, -0.02, 0.085)), 0.026, M["lavender"])
     room.put(s, place(at.x, at.y, 0))
@@ -451,9 +474,11 @@ def floor_things(room):
     for i in range(30):
         a, q = 2.399 * i, math.sqrt((i + 0.5) / 30)
         s.part(vary=0.10, smooth=True)
-        ellipsoid(s, (-0.09 + 0.085 * q * math.cos(a), 0.085 * q * math.sin(a), 0.125 + 0.030 * (1 - q)), X * 0.019, Y * 0.019, Z * 0.018, M.red, 12, 8)
+        ellipsoid(s, (-0.09 + 0.085 * q * math.cos(a), 0.085 * q * math.sin(a), 0.125 + 0.030 * (1 - q)), X * 0.019, Y * 0.019, Z * 0.018, M.red, 12,
+            8)
     for i in range(5):
-        tube(s, [(0.04 + 0.035 * i, -0.075, 0.130), (0.055 + 0.035 * i, 0.0, 0.142), (0.05 + 0.035 * i, 0.085, 0.132)], lambda t: 0.017 * (1 - 0.65 * t), 10, M["cut"], 12, vary=0.1)
+        tube(s, [(0.04 + 0.035 * i, -0.075, 0.130), (0.055 + 0.035 * i, 0.0, 0.142), (0.05 + 0.035 * i, 0.085, 0.132)],
+            lambda t: 0.017 * (1 - 0.65 * t), 10, M["cut"], 12, vary=0.1)
     room.put(s, place(at.x, at.y, 0, turn=16))
     # At the right wall: the patient's cloak on its peg, his shield and sword under it; he had luck.
     s = Shape("pegs", 1)
@@ -470,13 +495,15 @@ def floor_things(room):
         for k in range(29):
             u = k / 28 * 2 - 1
             wide = 0.05 + 0.21 * min(1.0, t * 2.2) ** 0.6 + 0.05 * t
-            row.append(Vector((RIGHT - 0.050 - 0.11 * (1 - u * u) - 0.045 * t ** 0.5 * math.cos(u * 10 + 0.5), 6.95 + u * wide, 1.93 - 0.90 * t - 0.09 * abs(u) * (1 - t) - 0.03 * math.cos(u * 10) * t)))
+            row.append(Vector((RIGHT - 0.050 - 0.11 * (1 - u * u) - 0.045 * t ** 0.5 * math.cos(u * 10 + 0.5), 6.95 + u * wide,
+                1.93 - 0.90 * t - 0.09 * abs(u) * (1 - t) - 0.03 * math.cos(u * 10) * t)))
         rows.append(s.add(row))
     s.part(0.0, smooth=True)
     for a, b in zip(rows, rows[1:]):
         s.bridge(a, b, mat, closed=False)
     room.put(s)
-    room.put(things.round_shield(0.50, 2), Matrix.Translation((RIGHT - 0.12, 6.62, 0.26)) @ Matrix.Rotation(math.radians(78), 4, "Z") @ Matrix.Rotation(math.radians(-12), 4, "X"))
+    room.put(things.round_shield(0.50, 2), Matrix.Translation((RIGHT - 0.12, 6.62, 0.26)) @ Matrix.Rotation(math.radians(78), 4,
+        "Z") @ Matrix.Rotation(math.radians(-12), 4, "X"))
 
 
 def level(x, y):
@@ -489,14 +516,18 @@ def outside(room):
     t = country.tones()
     country.ground(room, (-16, 7.95, 10, 60), M.meadow, level, 44, 60)
     s = Shape("garden-path", 1)
-    rows = [s.add([(x + w, y, level(0, y) + 0.012) for w in (-0.42, 0.42)]) for x, y in ((-1.62 - 0.045 * (y - 14) + 0.10 * math.sin(y), y) for y in (12 + 0.5 * i for i in range(24)))]
+    rows = [s.add([(x + w, y, level(0, y) + 0.012) for w in (-0.42, 0.42)]) for x,
+        y in ((-1.62 - 0.045 * (y - 14) + 0.10 * math.sin(y), y) for y in (12 + 0.5 * i for i in range(24)))]
     s.part(0.0, smooth=True)
     for a, b in zip(rows, rows[1:]):
         s.face([a[0], a[1], b[1], b[0]], M.path)
     room.put(s, ink=False)
-    lavender, poppy, daisy = (add("bed-" + n, a, b, figure=0.5) for n, a, b in (("lavender", "#b79be4", "#7b63b4"), ("poppy", "#ee6b4e", "#b03f50"), ("daisy", "#fff3cf", "#c9bfd2")))
-    beds = [(-4.6, -2.20, 14.9, 16.2, ("light", "deep"), lavender), (-1.25, 0.6, 14.9, 16.2, ("deep", "light"), daisy), (-4.9, -2.30, 17.2, 18.6, ("deep", "light"), daisy),
-            (-1.35, 0.6, 17.2, 18.6, ("light", "deep"), poppy), (-5.2, -2.40, 19.7, 21.2, ("light", "deep"), poppy), (-1.45, 0.6, 19.7, 21.2, ("deep", "light"), lavender)]
+    lavender, poppy, daisy = (add("bed-" + n, a, b, figure=0.5) for n, a, b in (("lavender", "#b79be4", "#7b63b4"), ("poppy", "#ee6b4e", "#b03f50"),
+        ("daisy", "#fff3cf", "#c9bfd2")))
+    beds = [(-4.6, -2.20, 14.9, 16.2, ("light", "deep"), lavender), (-1.25, 0.6, 14.9, 16.2, ("deep", "light"), daisy),
+        (-4.9, -2.30, 17.2, 18.6, ("deep", "light"), daisy),
+            (-1.35, 0.6, 17.2, 18.6, ("light", "deep"), poppy), (-5.2, -2.40, 19.7, 21.2, ("light", "deep"), poppy), (-1.45, 0.6, 19.7, 21.2,
+                ("deep", "light"), lavender)]
     for i, (x0, x1, y0, y1, kinds, bloom) in enumerate(beds):
         z = level(0, (y0 + y1) / 2)
         country.garden_bed(room, x0, x1, y0, y1, i, kinds, 0.30, z, bloom)
@@ -525,7 +556,8 @@ SUNS = {"day": way(-23, 27), "dusk": way(-34, 13), "night": way(-14, 31)}
 def lights():
     x0, z0, x1, spring = WINDOW
     c = (x0 + x1) / 2
-    stage.lamp("sky", "AREA", (c, WALL + 0.36, (z0 + spring) / 2 + 0.25), 190, (c + 0.5, 4.0, 0.7), shape="RECTANGLE", size=x1 - x0 - 0.1, size_y=1.25)
+    stage.lamp("sky", "AREA", (c, WALL + 0.36, (z0 + spring) / 2 + 0.25), 190, (c + 0.5, 4.0, 0.7), shape="RECTANGLE", size=x1 - x0 - 0.1,
+        size_y=1.25)
     stage.sun("day", SUNS["day"], 3.2, 0.6)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
@@ -536,7 +568,8 @@ def lights():
     for at in CANDLES:
         stage.lamp("lamp", "POINT", at + Vector((0, -0.03, 0.24)), 12, shadow_soft_size=0.03)
     stage.lamp("lamp", "POINT", (-0.42, 4.90, 1.75), 9, shadow_soft_size=0.25)          # what the lime throws back into her face
-    stage.lamp("flasks", "AREA", ((NICHE[0] + NICHE[2]) / 2, FORWARD - 0.55, 1.45), 22, ((NICHE[0] + NICHE[2]) / 2, FORWARD + 0.3, 1.45), shape="RECTANGLE", size=0.9, size_y=1.2)
+    stage.lamp("flasks", "AREA", ((NICHE[0] + NICHE[2]) / 2, FORWARD - 0.55, 1.45), 22, ((NICHE[0] + NICHE[2]) / 2, FORWARD + 0.3, 1.45),
+        shape="RECTANGLE", size=0.9, size_y=1.2)
     stage.lamp("fill", "AREA", (-1.2, 0.4, 2.4), 250, (-0.2, 7.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
@@ -575,13 +608,19 @@ def facts():
     return {"wall": WALL + 0.10, "sides": [LEFT, RIGHT],
         "openings": [{"rect": [x0, z0, x1, spring + 0.52], "sky": 1.15, "air": 1.0, "bars": {"x": [0.5], "z": [0.60], "wide": 0.06}}],
         "suns": {k: list(v) for k, v in SUNS.items()},
-        "lights": {"fire": {"at": [[POT.x, POT.y - 0.42, POT.z + 0.16, 1.0]], "size": 0.6, "power": 1.3}, "lamp": {"at": lamps_, "size": 0.60, "power": 1.6},
-            "brew": {"at": [[*(BREW + Vector((0, 0, 0.24))), 1.0]], "size": 0.75, "power": 1.5}, "flasks": {"at": [[c, FORWARD - 0.2, 1.45, 1.0]], "size": 0.9, "power": 1.0}},
-        "halos": [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"], [*lamps_[1][:3], 0.55, 0.7, "#ffb85c"], [*lamps_[2][:3], 0.7, 0.7, "#ffb85c"], [*(BREW + Vector((0, -0.2, 0.05))), 1.5, 0.75, "#8ff070"],
+        "lights": {"fire": {"at": [[POT.x, POT.y - 0.42, POT.z + 0.16, 1.0]], "size": 0.6, "power": 1.3},
+            "lamp": {"at": lamps_, "size": 0.60, "power": 1.6},
+            "brew": {"at": [[*(BREW + Vector((0, 0, 0.24))), 1.0]], "size": 0.75, "power": 1.5}, "flasks": {"at": [[c, FORWARD - 0.2, 1.45, 1.0]],
+                "size": 0.9, "power": 1.0}},
+        "halos": [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"], [*lamps_[1][:3], 0.55, 0.7, "#ffb85c"], [*lamps_[2][:3], 0.7, 0.7, "#ffb85c"],
+            [*(BREW + Vector((0, -0.2, 0.05))), 1.5, 0.75, "#8ff070"],
             [POT.x, POT.y - 0.42, POT.z + 0.14, 1.0, 0.8, "#ff9a45"]],
-        "steam": [{"at": [BREW.x - 0.03, BREW.y, BREW.z + 0.06], "high": 165, "wide": 17, "turn": 0.6, "much": 0.50, "tint": "#f3f8df", "night": "#a6ee92", "glow": 1.25}],
+        "steam": [{"at": [BREW.x - 0.03, BREW.y, BREW.z + 0.06], "high": 165, "wide": 17, "turn": 0.6, "much": 0.50, "tint": "#f3f8df",
+            "night": "#a6ee92", "glow": 1.25}],
         "motes": [[POT.x, POT.y - 0.40, POT.z + 0.12, 34, 60, 16, None], [BREW.x, BREW.y - 0.1, BREW.z + 0.05, 30, 150, 22, "#a8ff86"]],
-        "hours": {"day": {"light": {"brew": green(0.16), "flasks": ["#fff0d0", 0.30]}}, "dusk": {"light": {"brew": green(0.34), "flasks": ["#ffd0a0", 0.26]}, "out": {"from": [-0.62, -0.42, 0.50]}},
-            "night": {"light": {"brew": green(0.80), "flasks": ["#b9d8ff", 0.34]}, "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]}, "air": ["#a9c0ff", 0.22]}},
+        "hours": {"day": {"light": {"brew": green(0.16), "flasks": ["#fff0d0", 0.30]}},
+            "dusk": {"light": {"brew": green(0.34), "flasks": ["#ffd0a0", 0.26]}, "out": {"from": [-0.62, -0.42, 0.50]}},
+            "night": {"light": {"brew": green(0.80), "flasks": ["#b9d8ff", 0.34]}, "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
+                "air": ["#a9c0ff", 0.22]}},
         "dust": [420, 120, 1000, 760], "moon_from": 99, "moon": [508, 84, 12.0], "stars": [430, 20, 684, 200],
         "clouds": [[470, 150, 46, 1], [640, 120, 40, 2], [545, 186, 34, 3]], "panes": [list(p) for p in country.panes]}

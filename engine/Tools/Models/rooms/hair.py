@@ -38,7 +38,8 @@ def bob(length=0.030, parting=1):
                 continue
             low_ = low + (0.014 if i % 2 else 0.0) + 0.010 * math.cos(math.radians(turn))
             side = 6 if turn < 180 else -6
-            anchors = [H(turn, 0.2262, 0.009), H(turn, 0.190, off + 0.004), H(turn, 0.140, off + 0.010), H(turn + side * 0.3, 0.090, off + 0.013), H(turn + side, max(low_ + 0.022,
+            anchors = [H(turn, 0.2262, 0.009), H(turn, 0.190, off + 0.004), H(turn, 0.140, off + 0.010), H(turn + side * 0.3, 0.090, off + 0.013),
+                H(turn + side, max(low_ + 0.022,
                 0.012), off + 0.010), (H(turn + side * 1.6, 0.012, off - 0.002)[0] + Vector((0, 0, low_ - 0.022)), H(turn, 0.03, 0)[1])]
             lock(mb, anchors, wide, 0.0125, rings=30, taper=0.30)
     return mb
@@ -52,7 +53,8 @@ def tied(side=1):
     knot = H(180, 0.085, 0.030)[0]
     for i, turn in enumerate((58, 74, 90, 108, 128, 150, 172, 194, 214, 234, 254, 270, 286, 302)):
         back = 180 + (turn - 180) * 0.35
-        anchors = [H(turn, 0.2262, 0.009), H(turn + (180 - turn) * 0.10, 0.190, 0.013), H(turn + (180 - turn) * 0.34, 0.145, 0.016), H(back, 0.105, 0.018),
+        anchors = [H(turn, 0.2262, 0.009), H(turn + (180 - turn) * 0.10, 0.190, 0.013), H(turn + (180 - turn) * 0.34, 0.145, 0.016),
+            H(back, 0.105, 0.018),
             (knot + Vector((0.010 * math.sin(math.radians(turn)), -0.004, 0.004)), H(180, 0.09, 0)[1])]
         lock(mb, anchors, 0.046, 0.0115, rings=28, taper=0.22)
     for s_ in (1, -1):                                                     # a loose lock before each ear
@@ -63,7 +65,8 @@ def tied(side=1):
         out = Vector((0.020 * math.cos(a), 0.016 * math.sin(a), 0))
         long_ = 0.24 + 0.05 * ((i * 0.618) % 1)
         n = Vector((math.cos(a) * 0.5, 1, 0.2)).normalized()
-        pts = [knot + out * 0.3, knot + out + Vector((0, 0.030, -0.030)), knot + out * 1.5 + Vector((0, 0.046, -0.11)), knot + out * 1.4 + Vector((0.006, 0.040, -long_ * 0.75)),
+        pts = [knot + out * 0.3, knot + out + Vector((0, 0.030, -0.030)), knot + out * 1.5 + Vector((0, 0.046, -0.11)),
+            knot + out * 1.4 + Vector((0.006, 0.040, -long_ * 0.75)),
             knot + out * 0.6 + Vector((0.012, 0.026, -long_))]
         lock(mb, [(p, n) for p in pts], 0.034, 0.013, rings=26, taper=0.40, root=0.2)
     ribbon = kit2.MB("ribbon")
@@ -75,15 +78,19 @@ def plaits():
     """A girl's hair: a parting, a short fringe, two plaits that fall before the shoulders. Returns (hair, plaits, the bows)."""
     mb, braid, bows = kit2.MB("combed"), kit2.MB("plaits"), kit2.MB("bows")
     H, HX = woman.H, woman.HX
-    fringe(mb, [((0.004, 0.010, 0.013, 0.012), 0.112, 0.028), ((-0.006, -0.013, -0.018, -0.018), 0.110, 0.028), ((0.014, 0.029, 0.038, 0.040), 0.108, 0.030),
-        ((-0.015, -0.031, -0.042, -0.044), 0.108, 0.030), ((0.024, 0.047, 0.060, 0.066), 0.100, 0.028), ((-0.024, -0.047, -0.061, -0.068), 0.100, 0.028)], H, HX, woman.theta_for_x)
+    fringe(mb, [((0.004, 0.010, 0.013, 0.012), 0.112, 0.028), ((-0.006, -0.013, -0.018, -0.018), 0.110, 0.028),
+        ((0.014, 0.029, 0.038, 0.040), 0.108, 0.030),
+        ((-0.015, -0.031, -0.042, -0.044), 0.108, 0.030), ((0.024, 0.047, 0.060, 0.066), 0.100, 0.028), ((-0.024, -0.047, -0.061, -0.068), 0.100,
+            0.028)], H, HX, woman.theta_for_x)
     for s in (1, -1):
         root = H(s * 100, 0.060, 0.022)[0]
         for turn in (70, 84, 100, 118, 138, 160, 178):
-            anchors = [H(s * turn, 0.2262, 0.009), H(s * (turn + (100 - turn) * 0.1), 0.185, 0.013), H(s * (turn + (100 - turn) * 0.45), 0.125, 0.016),
+            anchors = [H(s * turn, 0.2262, 0.009), H(s * (turn + (100 - turn) * 0.1), 0.185, 0.013),
+                H(s * (turn + (100 - turn) * 0.45), 0.125, 0.016),
                 (root + Vector((0, 0, 0.010)), H(s * 100, 0.07, 0)[1])]
             lock(mb, anchors, 0.046, 0.0115, rings=26, taper=0.25)
-        line = [root, root + Vector((s * 0.014, -0.012, -0.045)), root + Vector((s * 0.010, -0.050, -0.110)), root + Vector((s * 0.000, -0.066, -0.180))]
+        line = [root, root + Vector((s * 0.014, -0.012, -0.045)), root + Vector((s * 0.010, -0.050, -0.110)),
+            root + Vector((s * 0.000, -0.066, -0.180))]
         path, _ = kit2.spline_path(line, 10)
         for i, p in enumerate(path[:-1]):                                    # strands that cross: a fat lens leaning left, the next leaning right
             way = (path[i + 1] - p).normalized()
@@ -94,8 +101,10 @@ def plaits():
         end = path[-1]
         kit2.ellipsoid(bows, end, Vector((0.017, 0, 0)), Vector((0, 0.015, 0)), Vector((0, 0, 0.008)), 0, 14, 8)
         for q in (-1, 1):
-            kit2.ellipsoid(bows, end + Vector((q * 0.020, -0.008, 0.004)), Vector((0.017, 0, q * 0.006)), Vector((0, 0.006, 0)), Vector((0, 0, 0.012)), 0, 12, 7)
-        lock(braid, [(end + Vector((0, 0, z)), Vector((s, -0.5, 0))) for z in (0.0, -0.014, -0.030, -0.052)], 0.026, 0.018, rings=12, taper=0.6, root=0.2)
+            kit2.ellipsoid(bows, end + Vector((q * 0.020, -0.008, 0.004)), Vector((0.017, 0, q * 0.006)), Vector((0, 0.006, 0)),
+                Vector((0, 0, 0.012)), 0, 12, 7)
+        lock(braid, [(end + Vector((0, 0, z)), Vector((s, -0.5, 0))) for z in (0.0, -0.014, -0.030, -0.052)], 0.026, 0.018, rings=12, taper=0.6,
+            root=0.2)
     return mb, braid, bows
 
 
@@ -112,7 +121,8 @@ def beard(long_=1.0, moustache=1.0, full=1.0):
     study = people.study("man_head")
     mb = kit2.MB("beard")
     H = study.H
-    for row, (h0, length, count, reach, off) in enumerate(((0.052, 0.052, 13, 86, 0.004), (0.034, 0.066, 11, 72, 0.010), (0.022, 0.082, 8, 50, 0.014))):
+    for row, (h0, length, count, reach, off) in enumerate(((0.052, 0.052, 13, 86, 0.004), (0.034, 0.066, 11, 72, 0.010),
+            (0.022, 0.082, 8, 50, 0.014))):
         for i in range(count):
             a = -reach + 2 * reach * i / (count - 1)
             h = h0 + (0.030 if row == 0 else 0.0) * abs(a / reach) ** 2.2
@@ -120,9 +130,11 @@ def beard(long_=1.0, moustache=1.0, full=1.0):
             mid, n1 = H(a * 0.96, max(h - 0.028, 0.004), off + 0.012 * full)
             drop = length * long_ * (0.75 + 0.35 * math.cos(math.radians(a))) - 0.010 * (i % 2)
             tip = Vector((mid.x * (0.62 - 0.20 * min(1, long_ - 1)), mid.y * 0.90 - 0.004, study.CH - 0.012 - drop))
-            lock(mb, [(root, n0), (mid, n1), (mid.lerp(tip, 0.6) + n1 * 0.008, n1), (tip, n1)], 0.034, 0.012, rings=16 if long_ < 1.4 else 24, taper=0.5, root=0.25)
+            lock(mb, [(root, n0), (mid, n1), (mid.lerp(tip, 0.6) + n1 * 0.008, n1), (tip, n1)], 0.034, 0.012, rings=16 if long_ < 1.4 else 24,
+                taper=0.5, root=0.25)
     for side in (1, -1):
-        a, b, c, d = (H(side * t, h, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012), (34, 0.0290 - 0.004 * (moustache - 1), 0.014), (44, 0.0120 - 0.02 * (moustache - 1),
+        a, b, c, d = (H(side * t, h, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012), (34, 0.0290 - 0.004 * (moustache - 1), 0.014),
+            (44, 0.0120 - 0.02 * (moustache - 1),
             0.018)))
         lock(mb, [a, b, c, d], 0.021 * moustache, 0.011, rings=16, taper=0.45, root=0.2)
         a, b, c = (H(side * t, h, o) for t, h, o in ((84, 0.112, 0.003), (84, 0.085, 0.006), (78, 0.050, 0.008)))
@@ -140,7 +152,8 @@ def wreath():
             turn = 78 + 204 * (i + 0.5 * row) / 12
             out = 0.030 if row == 0 else 0.022
             lean = 5 if i % 2 else -5
-            anchors = [H(turn, h0, 0.002), H(turn + lean * 0.4, h0 - 0.014, off), H(turn + lean, (h0 + h1) / 2, off + out * 0.5), H(turn + lean * 1.5, h1, off + out)]
+            anchors = [H(turn, h0, 0.002), H(turn + lean * 0.4, h0 - 0.014, off), H(turn + lean, (h0 + h1) / 2, off + out * 0.5),
+                H(turn + lean * 1.5, h1, off + out)]
             lock(mb, anchors, 0.040, 0.012, rings=18, taper=0.5, root=0.25)
     return mb
 

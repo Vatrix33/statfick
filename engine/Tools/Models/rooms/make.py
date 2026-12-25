@@ -1,5 +1,6 @@
 # Makes a room's passes in Blender (GM6 step C1; Tools/Scripts/make-room.sh runs it, then paint.py):
-#   blender -b --factory-startup --python make.py -- <room> <out folder> [--region oak] [--size 1] [--samples 32] [--after <passes>] [--parts light,lines]
+#   blender -b --factory-startup --python make.py -- <room> <out folder> [--region oak] [--size 1] [--samples 32]
+#     [--after <passes>] [--parts light,lines]
 #     [--no-people] [--save]
 import argparse
 import importlib
@@ -48,7 +49,8 @@ def main():
             os.symlink(os.path.join(os.path.abspath(given.after), name), os.path.join(given.out, name))
     with open(os.path.join(given.out, "facts.json"), "w") as file:
         json.dump(room.facts() | {"size": given.size, "region": given.region}, file, indent=1)
-    print(f"wrote {given.out} in {time.time() - begun:.0f} s; {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB of memory at the most")
+    print(f"wrote {given.out} in {time.time() - begun:.0f} s; "
+        f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB of memory at the most")
 
 
 main()

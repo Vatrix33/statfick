@@ -45,7 +45,8 @@ def shell(room):
     n = round((RIGHT - LEFT) / 0.21)
     for i in range(n):
         x = LEFT + (RIGHT - LEFT) * (i + 0.5) / n
-        timber(s, (x, WALL + 0.01, -0.05), (x, WALL + 0.01, 2.75), (RIGHT - LEFT) / n - 0.008, 0.03, up=Y, mat=M.board, bevel=0.005, vary=0.11, wobble=0.002)
+        timber(s, (x, WALL + 0.01, -0.05), (x, WALL + 0.01, 2.75), (RIGHT - LEFT) / n - 0.008, 0.03, up=Y, mat=M.board, bevel=0.005, vary=0.11,
+            wobble=0.002)
     room.put(s)
     s = Shape("boards-left", 2)
     for i in range(13):
@@ -78,7 +79,8 @@ def shell(room):
         ends.append(WALL + 0.05)
         for a, b in zip(ends, ends[1:]):
             tint = s.rng.uniform(-0.09, 0.09)
-            timber(s, (x + w / 2, a + 0.003, -0.020), (x + w / 2, b - 0.003, -0.020), w - 0.007, 0.04, mat=M["floor-plank"], bevel=0.004, tint=tint, wobble=0.0010, edge=0.05)
+            timber(s, (x + w / 2, a + 0.003, -0.020), (x + w / 2, b - 0.003, -0.020), w - 0.007, 0.04, mat=M["floor-plank"], bevel=0.004, tint=tint,
+                wobble=0.0010, edge=0.05)
             for y_ in (a + 0.045, b - 0.045):
                 for q in (-0.30, 0.30):
                     if 2.4 < y_ < WALL - 0.05:
@@ -143,11 +145,13 @@ def stock(room):
     for i, x in enumerate((-0.27, -0.09, 0.09, 0.27)):
         at(wares.jar(0.235, 0.074, sweets[i], 0.72, "tin", 14, i), a + x, low, face + 0.02)
     for i, x in enumerate((-0.24, 0.0, 0.235)):
-        at(wares.crock(0.23 + 0.03 * (i == 1), 0.095, add("salt-glaze", "#cfc6b8", "#8b8294") if i != 1 else M.clay, add("cobalt", "#4a6a9c", "#2c4070") if i != 1 else None), b + x, low, face + 0.03)
+        at(wares.crock(0.23 + 0.03 * (i == 1), 0.095, add("salt-glaze", "#cfc6b8", "#8b8294") if i != 1 else M.clay,
+            add("cobalt", "#4a6a9c", "#2c4070") if i != 1 else None), b + x, low, face + 0.03)
     at(wares.folded(5, 0.44, 0.26, 0.050, 1, [1, 5, 1, 2, 0]), c - 0.12, low)
     at(wares.tin(0.16, 0.055, ("#a8413c", "#642638")), c + 0.24, low, face)
     for i, x in enumerate((-0.27, -0.13, 0.01, 0.15, 0.28)):
-        at(wares.tin(0.15 + 0.03 * (i % 2), 0.062, (("#3f7f78", "#28505a"), ("#c08a34", "#7a4c33"), ("#8c3b4a", "#54243c"))[i % 3], i, i == 3), d + x, low, face + 0.01)
+        at(wares.tin(0.15 + 0.03 * (i % 2), 0.062, (("#3f7f78", "#28505a"), ("#c08a34", "#7a4c33"), ("#8c3b4a", "#54243c"))[i % 3], i, i == 3),
+            d + x, low, face + 0.01)
     trap = goods.good("supplies", "spring-trap")
     goods.put(room, trap, e - 0.17, face + 0.05, low, 0.32, 14, 38, "wide")
     goods.put(room, trap, e + 0.18, face + 0.06, low, 0.31, -16, 30, "wide")
@@ -174,7 +178,8 @@ def stock(room):
     at(things.basket(0.115, 0.105), a + 0.20, high, face + 0.06)
     s = Shape("maps", 1)
     for i in range(7):
-        s.take(wares.scroll(0.30, 0.022, i, i), place(-0.14 + 0.048 * (i % 5), 0.05 * (i // 5), 0.17 + 0.01 * (i % 3), turn=90 * 0, roll=90 + (i * 37 % 11 - 5), tip=-6))
+        s.take(wares.scroll(0.30, 0.022, i, i), place(-0.14 + 0.048 * (i % 5), 0.05 * (i // 5), 0.17 + 0.01 * (i % 3), turn=90 * 0,
+            roll=90 + (i * 37 % 11 - 5), tip=-6))
     room.put(s, place(c + 0.17, face + 0.06, high - 0.005))
     s = Shape("map-box", 1)
     for q in (-1, 1):
@@ -199,9 +204,11 @@ def stock(room):
     at(wares.trunk(0.52, 0.28, 0.27), a, z, y - 0.02)
     s = Shape("tents", 1)
     for i, (dx, dz, mat) in enumerate(((-0.10, 0, 2), (0.09, 0, 0), (0.0, 0.135, 3))):
-        lathe(s, [(0.02, -0.25), (0.078, -0.25), (0.082, -0.24), (0.082, 0.24), (0.078, 0.25), (0.02, 0.25)], place(dx * 0, -dx * 0.95, 0.080 + dz, roll=90), 20, wares.blanket(mat), tint=0.0)
+        lathe(s, [(0.02, -0.25), (0.078, -0.25), (0.082, -0.24), (0.082, 0.24), (0.078, 0.25), (0.02, 0.25)],
+            place(dx * 0, -dx * 0.95, 0.080 + dz, roll=90), 20, wares.blanket(mat), tint=0.0)
         for q in (-0.13, 0.13):
-            lathe(s, [(0.0835, q - 0.012), (0.086, q - 0.012), (0.086, q + 0.012), (0.0835, q + 0.012)], place(dx * 0, -dx * 0.95, 0.080 + dz, roll=90), 20, M["leather-dark"], tint=0.0)
+            lathe(s, [(0.0835, q - 0.012), (0.086, q - 0.012), (0.086, q + 0.012), (0.0835, q + 0.012)],
+                place(dx * 0, -dx * 0.95, 0.080 + dz, roll=90), 20, M["leather-dark"], tint=0.0)
     at(s, b, z, y - 0.02)
     goods.put(room, goods.good("vehicles", "horse-carriage"), c + 0.10, y - 0.04, z, 0.74, 0, 0, "wide")
     s = Shape("hat-box", 1)
@@ -258,7 +265,8 @@ def on_counter(room):
     s = Shape("coins", 1)
     for i, (dx, dy, n) in enumerate(((0, 0, 5), (0.045, 0.02, 3), (0.02, -0.04, 2), (0.09, -0.02, 1), (-0.05, -0.03, 1))):
         for k in range(n):
-            lathe(s, [(0.0, 0.006 * k), (0.017, 0.006 * k), (0.017, 0.006 * k + 0.005), (0.0, 0.006 * k + 0.005)], place(dx + s.r(0.002), dy, 0), 14, M.brass, vary=0.1)
+            lathe(s, [(0.0, 0.006 * k), (0.017, 0.006 * k), (0.017, 0.006 * k + 0.005), (0.0, 0.006 * k + 0.005)], place(dx + s.r(0.002), dy, 0), 14,
+                M.brass, vary=0.1)
     room.put(s, top(-0.20, y0 + 0.12))
     room.put(wares.open_book(0.28, 0.21, 1), top(0.40, y0 + 0.20, -8))
 
@@ -267,7 +275,8 @@ def stove(room):
     wares.stove(room, (STOVE.x, STOVE.y), turn=8)
     s = Shape("pipe", 1)
     for z0, z1 in ((0.98, 1.50), (1.50, 2.04), (2.04, 2.62)):
-        lathe(s, [(0.075, z0), (0.075, z1), (0.083, z1 - 0.01), (0.083, z1 - 0.05), (0.075, z1 - 0.055)], place(STOVE.x, STOVE.y + 0.06, 0), 22, M["iron-dark"], tint=0.0)
+        lathe(s, [(0.075, z0), (0.075, z1), (0.083, z1 - 0.01), (0.083, z1 - 0.05), (0.075, z1 - 0.055)], place(STOVE.x, STOVE.y + 0.06, 0), 22,
+            M["iron-dark"], tint=0.0)
     room.put(s)
     room.put(wares.kettle(0.20, 0.105, M.copper, 2), place(STOVE.x - 0.02, STOVE.y - 0.08, 1.004, turn=196))
     s = Shape("hearth-plate", 1)                                                  # the sheet it stands on
@@ -276,7 +285,8 @@ def stove(room):
     room.put(things.bucket(3), place(STOVE.x + 0.56, STOVE.y - 0.22, 0, turn=20, size=0.80))
     s = Shape("split-wood", 2)
     for i in range(7):
-        s.take(things.log(0.36, 0.045, i), place(STOVE.x - 0.40 + 0.012 * i, STOVE.y - 0.62 + 0.045 * (i % 4), 0.045 + 0.075 * (i // 4), turn=84 + 5 * (i % 3), roll=i * 40))
+        s.take(things.log(0.36, 0.045, i), place(STOVE.x - 0.40 + 0.012 * i, STOVE.y - 0.62 + 0.045 * (i % 4), 0.045 + 0.075 * (i // 4),
+            turn=84 + 5 * (i % 3), roll=i * 40))
     room.put(s)
 
 
@@ -292,7 +302,8 @@ def floor_things(room):
             s.part(0.0, line=False)
             x, y = -0.18 + 0.045 * i, -0.18 + 0.045 * j
             s.face(s.add([(x, y, 0.651), (x + 0.045, y, 0.651), (x + 0.045, y + 0.045, 0.651), (x, y + 0.045, 0.651)]), pale if (i + j) % 2 else dark)
-    for i, j, mat in ((1, 0, M.red), (3, 0, M.red), (5, 2, M.red), (2, 1, M.red), (4, 3, M.white), (0, 5, M.white), (3, 6, M.white), (5, 6, M.white), (6, 5, M.white), (7, 1, M.red)):
+    for i, j, mat in ((1, 0, M.red), (3, 0, M.red), (5, 2, M.red), (2, 1, M.red), (4, 3, M.white), (0, 5, M.white), (3, 6, M.white), (5, 6, M.white),
+            (6, 5, M.white), (7, 1, M.red)):
         lathe(s, [(0.0, 0.652), (0.017, 0.652), (0.017, 0.664), (0.0, 0.664)], place(-0.1575 + 0.045 * i, -0.1575 + 0.045 * j, 0), 14, mat, tint=0.0)
     room.put(s, place(at.x, at.y, 0, turn=18))
     room.put(wares.stool(0.43), place(at.x - 0.42, at.y + 0.24, 0, turn=20))
@@ -330,10 +341,12 @@ def floor_things(room):
     s = Shape("packing", 6)
     for i in range(110):
         x, y, a = s.rng.uniform(-0.21, 0.21), s.rng.uniform(-0.13, 0.13), s.rng.uniform(0, math.pi)
-        tube(s, [(x - 0.05 * math.cos(a), y - 0.05 * math.sin(a), 0.17 + s.r(0.01)), (x, y, 0.20 + s.rng.uniform(0, 0.03)), (x + 0.05 * math.cos(a), y + 0.05 * math.sin(a), 0.17)],
+        tube(s, [(x - 0.05 * math.cos(a), y - 0.05 * math.sin(a), 0.17 + s.r(0.01)), (x, y, 0.20 + s.rng.uniform(0, 0.03)),
+            (x + 0.05 * math.cos(a), y + 0.05 * math.sin(a), 0.17)],
             0.0032, 4, M.straw, 4, vary=0.16)
     room.put(s, base, ink=False)
-    for i, (name, x, y) in enumerate((("potion-of-lesser-health", -0.15, 0.02), ("potion-of-lesser-mana", -0.01, 0.05), ("potion-of-lesser-health", 0.13, 0.0), ("potion-of-lesser-mana",
+    for i, (name, x, y) in enumerate((("potion-of-lesser-health", -0.15, 0.02), ("potion-of-lesser-mana", -0.01, 0.05),
+        ("potion-of-lesser-health", 0.13, 0.0), ("potion-of-lesser-mana",
             0.07, -0.08), ("draught-of-vigor", -0.08, -0.08))):
         p = base @ Vector((x, y, 0.135))
         goods.put(room, goods.good("flasks", name), p.x, p.y, p.z, 0.165, 7)
@@ -364,7 +377,8 @@ SUNS = {"day": way(114, 24), "dusk": way(103, 9.5), "night": way(74, 35)}
 
 def lights():
     for (y0, z0, y1, z1), power in zip(FRONT, (120, 120)):
-        stage.lamp("sky", "AREA", (RIGHT + 0.22, (y0 + y1) / 2, (z0 + z1) / 2), power, (LEFT, (y0 + y1) / 2 - 0.4, 0.8), shape="RECTANGLE", size=y1 - y0 - 0.1, size_y=z1 - z0 - 0.1)
+        stage.lamp("sky", "AREA", (RIGHT + 0.22, (y0 + y1) / 2, (z0 + z1) / 2), power, (LEFT, (y0 + y1) / 2 - 0.4, 0.8), shape="RECTANGLE",
+            size=y1 - y0 - 0.1, size_y=z1 - z0 - 0.1)
     stage.sun("day", SUNS["day"], 3.2, 0.6)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
@@ -412,6 +426,7 @@ def facts():
         "lights": {"fire": {"at": [[x + 0.02, y - 0.36, z, 1.0]], "size": 0.7, "power": 1.5}, "lamp": {"at": lamps_, "size": 0.60, "power": 1.6}},
         "halos": [[*at[:3], 1.0, 1.0, "#ffb85c"] for at in lamps_] + small + [[x, y - 0.3, z, 0.7, 0.7, "#ff9a45"]],
         "steam": [{"at": [x + 0.17, y - 0.10, 1.16], "high": 46, "wide": 6, "turn": 1.0}], "dust": [500, 150, 1250, 700],
-        "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.60]}, "air": ["#a9c0ff", 0.16]}},
+        "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.60]},
+            "air": ["#a9c0ff", 0.16]}},
         "moon": [1118, 92, 13.0], "stars": [1030, 0, 1280, 200],
         "clouds": [[1150, 118, 44, 1], [1236, 78, 52, 2], [1080, 70, 34, 3]], "panes": [list(p) for p in country.panes]}

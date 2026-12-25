@@ -223,7 +223,8 @@ def dog(room):
     s.part(0.0, smooth=True)
     sweep(s, path, Z, lambda i: oval(girth(share[i]) * 0.98, girth(share[i]), 26), mat=coat)
     deep, soft = add("dog-stroke", "#97683f", "#563530"), add("dog-shine", "#cf9a66", "#82543f")
-    for at, high_, kind in ((0.30, 0.74, soft), (0.43, 0.56, soft), (0.55, 0.80, soft), (0.68, 0.62, soft), (0.36, 0.26, deep), (0.50, 0.12, deep), (0.61, 0.34, deep)):
+    for at, high_, kind in ((0.30, 0.74, soft), (0.43, 0.56, soft), (0.55, 0.80, soft), (0.68, 0.62, soft), (0.36, 0.26, deep), (0.50, 0.12, deep),
+            (0.61, 0.34, deep)):
         for k in range(3):                                                # the coat: strokes in threes, light ones above, deep ones below
             t, up = at + 0.030 * k, high_ + 0.085 * (1 - k) + s.r(0.03)
             i = round(t * 33)
@@ -231,7 +232,8 @@ def dog(room):
             out = along.cross(Z).normalized()
             out = out if out.y < 0 else -out
             n = (out * math.cos(up * 1.5) + Z * math.sin(up * 1.5)).normalized()
-            animals.stroke(s, path[i] + n * (girth(share[i]) * 0.985 + 0.004), along * 0.9 - Z * 0.30 * math.cos(up * 1.5), n, 0.085 * s.rng.uniform(0.75, 1.15), 0.0052, kind)
+            animals.stroke(s, path[i] + n * (girth(share[i]) * 0.985 + 0.004), along * 0.9 - Z * 0.30 * math.cos(up * 1.5), n,
+                0.085 * s.rng.uniform(0.75, 1.15), 0.0052, kind)
     ellipsoid(s, (0.215, -0.020, 0.100), X * 0.140, Y * 0.095, Z * 0.100, coat, 26, 14)                       # the haunch: of one piece with it
     ellipsoid(s, (-0.235, -0.030, 0.105), X * 0.095, Y * 0.105, Z * 0.092, coat, 22, 12)                      # the shoulder
     for (dx, dz), kind in (((-0.45, 0.62), soft), ((0.05, 0.74), soft), ((-0.62, 0.10), deep), ((-0.10, -0.12), deep), ((0.40, 0.30), deep)):

@@ -48,9 +48,11 @@ def eye(s, at, size, toward, iris, dark, light, slit=0.0):
     toward = Vector(toward).normalized()
     side = toward.cross(Z).normalized()
     up = side.cross(toward)
-    for k, (w, h, mat, dx, dz) in enumerate(((1.18, 1.12, dark, 0, 0), (1.0, 0.94, iris, 0, 0), (0.62 * (1 - slit), 0.74, dark, 0, 0.02), (0.26, 0.26, light, -0.32, 0.34))):
+    for k, (w, h, mat, dx, dz) in enumerate(((1.18, 1.12, dark, 0, 0), (1.0, 0.94, iris, 0, 0), (0.62 * (1 - slit), 0.74, dark, 0, 0.02),
+            (0.26, 0.26, light, -0.32, 0.34))):
         s.part(0.0, smooth=True, line=False)
-        ellipsoid(s, Vector(at) + toward * (0.0012 * k) + side * (dx * size) + up * (dz * size), side * size * w, up * size * h, toward * size * 0.35, mat, 16, 8)
+        ellipsoid(s, Vector(at) + toward * (0.0012 * k) + side * (dx * size) + up * (dz * size), side * size * w, up * size * h,
+            toward * size * 0.35, mat, 16, 8)
 
 
 def shepherd(seed=1):
@@ -64,7 +66,8 @@ def shepherd(seed=1):
     tongue = add("dog-tongue", "#ea8583", "#ac5262")
     iris, light = add("dog-iris", "#8a5a30", "#5d3a2c"), add("ware-glint", "#ffffff", "#dfeef2")
     # The body from the haunch to the shoulder, then up the neck.
-    path, share = spline_path([Vector(q) for q in ((-0.40, 0.03, 0.12), (-0.33, 0.03, 0.155), (-0.12, 0.05, 0.165), (0.10, 0.03, 0.175), (0.20, 0.00, 0.215), (0.265, -0.02, 0.33),
+    path, share = spline_path([Vector(q) for q in ((-0.40, 0.03, 0.12), (-0.33, 0.03, 0.155), (-0.12, 0.05, 0.165), (0.10, 0.03, 0.175),
+        (0.20, 0.00, 0.215), (0.265, -0.02, 0.33),
         (0.29, -0.03, 0.40))], 40)
     girth = Curve1([(0, 0.045), (0.07, 0.105), (0.22, 0.135), (0.45, 0.130), (0.62, 0.138), (0.76, 0.120), (0.90, 0.086), (1, 0.074)])
     s.part(0.0, smooth=True)
@@ -82,12 +85,15 @@ def shepherd(seed=1):
              ((-0.33, -0.120, 0.21), (-0.42, -0.060, 0.10), 5, (-0.75, -0.05, -0.65), (-0.85, 0.0, -0.40), 0.085, 0.042, (-0.3, -1, 0.35)),
              ((0.215, -0.060, 0.42), (0.150, -0.085, 0.30), 5, (-0.75, -0.1, -0.70), (-0.75, -0.1, -0.70), 0.100, 0.052, (-0.4, -0.8, 0.4))], black)
     soft = add("dog-soft", "#6f6878", "#443e58")
-    for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1), (0.09, 0.150, 0.105, 0.0065, 0),
-            (0.00, 0.128, 0.095, 0.0060, 0), (-0.235, 0.232, 0.085, 0.0050, 1)):          # a few long strokes that follow the hair: light above, dark below
+    for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1),
+        (0.09, 0.150, 0.105, 0.0065, 0),
+            # a few long strokes that follow the hair: light above, dark below
+            (0.00, 0.128, 0.095, 0.0060, 0), (-0.235, 0.232, 0.085, 0.0050, 1)):
         y = 0.04 - math.sqrt(max(0.0, 1 - ((z - 0.17) / 0.145) ** 2)) * 0.140 - (0.016 if x < -0.16 else 0.0)
         stroke(s, (x, y - 0.004, z), (-0.94, 0.0, -0.26), (0, -1, 0), long_, wide, soft if up else dark)
     # Forelegs stretched before it, a hind foot, each with toes.
-    paws = ((((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), 0.036), (((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035)), 0.034),
+    paws = ((((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), 0.036),
+        (((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035)), 0.034),
             (((-0.30, -0.13, 0.07), (-0.20, -0.165, 0.038), (-0.07, -0.170, 0.032)), 0.033))
     for i, (leg, r) in enumerate(paws):
         size = Curve1([(0, 1.35), (0.45, 0.92), (0.76, 0.90), (0.90, 1.10), (0.97, 0.80), (1, 0.2)])
@@ -98,7 +104,8 @@ def shepherd(seed=1):
             root = end + across * aside - way * 0.004 + Z * 0.004
             tube(s, [root + Z * 0.006, root - way * 0.020 + Z * 0.026], 0.0022, 6, dark, 5, tint=0.0)
     # The tail: a plume round before the haunch, white at its end.
-    line, _ = spline_path([Vector(q) for q in ((-0.39, 0.03, 0.12), (-0.52, 0.03, 0.060), (-0.63, -0.04, 0.042), (-0.64, -0.17, 0.042), (-0.53, -0.25, 0.050))], 15)
+    line, _ = spline_path([Vector(q) for q in ((-0.39, 0.03, 0.12), (-0.52, 0.03, 0.060), (-0.63, -0.04, 0.042), (-0.64, -0.17, 0.042),
+        (-0.53, -0.25, 0.050))], 15)
     for i, p in enumerate(line[:-1]):
         way = (line[i + 1] - p).normalized()
         out = Vector((-way.y, way.x, 0))
@@ -122,11 +129,13 @@ def shepherd(seed=1):
         eye(h, (0.0745, side * 0.0365, 0.018), 0.0150, (0.80, side * 0.60, 0.12), iris, dark, light)
         # Ears that stand and tip over.
         h.part(0.0, smooth=True)
-        path, share = spline_path([Vector((-0.014, side * 0.046, 0.050)), Vector((-0.020, side * 0.062, 0.096)), Vector((-0.006, side * 0.070, 0.124)), Vector((0.020, side * 0.076, 0.112))], 14)
+        path, share = spline_path([Vector((-0.014, side * 0.046, 0.050)), Vector((-0.020, side * 0.062, 0.096)),
+            Vector((-0.006, side * 0.070, 0.124)), Vector((0.020, side * 0.076, 0.112))], 14)
         ear = Curve1([(0, 0.036), (0.35, 0.034), (0.7, 0.022), (1, 0.003)])
         sweep(h, path, Vector((1, -0.3, 0.2)) if side < 0 else Vector((0.45, 1, 0.2)), lambda i: oval(0.010, ear(share[i]), 14), mat=black)
         for k in range(4):
-            tuft(h, (-0.010 - 0.012 * k, side * 0.066, 0.012 - 0.024 * k), (-0.45, side * 0.55, -0.9), 0.070, 0.036, black if k < 2 else white, (0.1, side, 0.2), droop=0.1)
+            tuft(h, (-0.010 - 0.012 * k, side * 0.066, 0.012 - 0.024 * k), (-0.45, side * 0.55, -0.9), 0.070, 0.036, black if k < 2 else white,
+                (0.1, side, 0.2), droop=0.1)
     h.part(0.0, smooth=True, line=False)                                  # the blaze up between the eyes
     path, share = spline_path([Vector((0.110, 0, 0.018)), Vector((0.080, 0, 0.046)), Vector((0.045, 0, 0.0735)), Vector((0.0, 0, 0.083))], 12)
     sweep(h, path, Y, lambda i: oval(0.015 * (1 - 0.85 * share[i]) + 0.001, 0.0045, 10), mat=white)
@@ -148,8 +157,10 @@ def cat(seed=1):
     black = add("cat-black", "#4a4354", "#272236", kind="stone", mark="#544d60", mark_shade="#2e2940", strength=0.4)
     soft = add("cat-light", "#6a6276", "#3b344c")
     dark = add("cat-dark", "#1f1a28", "#15111f")
-    iris, light, pink = add("cat-iris", "#f2c53d", "#b98429", glow=0.25), add("ware-glint", "#ffffff", "#dfeef2"), add("cat-pink", "#e9a0a0", "#a8606e")
-    path, share = spline_path([Vector(q) for q in ((0.085, 0, 0.035), (0.070, 0, 0.085), (0.030, 0, 0.150), (-0.020, 0, 0.205), (-0.048, 0, 0.240))], 26)
+    iris, light, pink = add("cat-iris", "#f2c53d", "#b98429", glow=0.25), add("ware-glint", "#ffffff", "#dfeef2"), add("cat-pink", "#e9a0a0",
+        "#a8606e")
+    path, share = spline_path([Vector(q) for q in ((0.085, 0, 0.035), (0.070, 0, 0.085), (0.030, 0, 0.150), (-0.020, 0, 0.205), (-0.048, 0, 0.240))],
+        26)
     girth = Curve1([(0, 0.055), (0.16, 0.078), (0.42, 0.074), (0.70, 0.056), (0.90, 0.042), (1, 0.036)])
     s.part(0.0, smooth=True)
     sweep(s, path, Y, lambda i: oval(girth(share[i]) * 0.88, girth(share[i]), 26), mat=black)
@@ -163,7 +174,8 @@ def cat(seed=1):
     s.part(0.0, smooth=True)
     ellipsoid(s, (0.030, -0.066, 0.012), X * 0.040, Y * 0.018, Z * 0.013, black, 14, 8)
     # The tail hangs over the edge.
-    tube(s, [(0.130, 0.00, 0.030), (0.175, -0.045, 0.016), (0.165, -0.115, 0.012), (0.150, -0.145, -0.040), (0.160, -0.147, -0.110), (0.200, -0.146, -0.135)],
+    tube(s, [(0.130, 0.00, 0.030), (0.175, -0.045, 0.016), (0.165, -0.115, 0.012), (0.150, -0.145, -0.040), (0.160, -0.147, -0.110),
+        (0.200, -0.146, -0.135)],
         lambda t: 0.0155 - 0.004 * t, 14, black, 40, tint=0.0)
     coat(s, [((-0.062, -0.030, 0.215), (-0.040, -0.045, 0.150), 4, (-0.2, -0.3, -1), (-0.2, -0.2, -1), 0.045, 0.022, (-0.6, -0.8, 0.1))], black)
     head = Matrix.Translation((-0.075, -0.004, 0.272)) @ Matrix.Rotation(math.radians(38), 4, "Z") @ Matrix.Rotation(math.radians(6), 4, "Y")
@@ -176,7 +188,8 @@ def cat(seed=1):
         eye(h, (-0.0415, side * 0.0235, 0.007), 0.0112, (-0.86, side * 0.46, 0.10), iris, dark, light, 0.35)
         h.part(0.0, smooth=False)
         tip = Vector((0.004, side * 0.049, 0.090))
-        base = [Vector((-0.020, side * 0.018, 0.040)), Vector((-0.012, side * 0.052, 0.022)), Vector((0.026, side * 0.050, 0.022)), Vector((0.022, side * 0.018, 0.040))]
+        base = [Vector((-0.020, side * 0.018, 0.040)), Vector((-0.012, side * 0.052, 0.022)), Vector((0.026, side * 0.050, 0.022)),
+            Vector((0.022, side * 0.018, 0.040))]
         ids = h.add(base + [tip])
         for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
             h.face((ids[a], ids[b], ids[4]) if side < 0 else (ids[b], ids[a], ids[4]), black)
@@ -186,7 +199,8 @@ def cat(seed=1):
         for k in range(3):
             tuft(h, (0.002, side * 0.050, -0.012 - 0.011 * k), (-0.1, side * 0.7, -0.6), 0.030, 0.014, black, (0, side, 0.2), droop=0.1)
         for k in (-1, 0, 1):
-            tube(h, [(-0.046, side * 0.020, -0.018), (-0.058, side * (0.058 + 0.004 * k), -0.016 + 0.010 * k), (-0.048, side * 0.092, -0.022 + 0.018 * k)], 0.0009, 5, light, 8, tint=0.0)
+            tube(h, [(-0.046, side * 0.020, -0.018), (-0.058, side * (0.058 + 0.004 * k), -0.016 + 0.010 * k),
+                (-0.048, side * 0.092, -0.022 + 0.018 * k)], 0.0009, 5, light, 8, tint=0.0)
     h.part(0.0, smooth=True, line=False)
     ellipsoid(h, (-0.0535, 0, -0.0085), X * 0.005, Y * 0.0062, Z * 0.0045, pink, 10, 6)
     s.take(h, head)
