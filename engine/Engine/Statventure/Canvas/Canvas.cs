@@ -534,6 +534,9 @@ public sealed partial class Canvas : IDisposable
             case ImageDecodeScale.DecodeKind.Original:
                 DrawSkiaImage(image.Original(_device), rect, u, radii, sampler);
                 return;
+            case ImageDecodeScale.DecodeKind.Scaled when image.Half is { } half:
+                DrawSkiaImage(half, rect, u, radii, sampler);
+                return;
             default:
                 var copy = image.Scaled(_device, decode.Source, decode.TargetWidth, decode.TargetHeight);
                 // The copy holds the source part only (a pattern's is the whole image, its uv unchanged).

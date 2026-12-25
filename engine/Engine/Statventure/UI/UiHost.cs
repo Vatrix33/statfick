@@ -50,6 +50,9 @@ public sealed class UiHost : IDisposable
     /// <summary>The 3D views shown in the document's surface elements (Docs/Renderer-3D.md, "3D views in the UI").</summary>
     public SurfaceViews Views { get; }
 
+    /// <summary>Large pictures loaded beside the frame and let go again (<see cref="UiPictures"/>): drawn wherever a style names their url.</summary>
+    public UiPictures Pictures { get; }
+
     /// <summary>Loads an image by url (RGBA, not premultiplied); null when there is none (then the document's data is read).</summary>
     public Func<string, RgbaImage?>? LoadImage
     {
@@ -99,7 +102,9 @@ public sealed class UiHost : IDisposable
         _resources = new UiResources(document, message => Log.Warning("UI", message));
         document.Clipboard = new SystemClipboard();
         document.CaretBlinkInterval = SystemSettings.CaretBlinkInterval;
-        document.Layout.Context.ImageSize = url => Image(url) is { } image ? new Vector2(image.Pixels.Width, image.Pixels.Height) : null;
+        Pictures = new UiPictures(document, gpu, _resources);
+        document.Layout.Context.ImageSize = url => Pictures.Find(url) is { } picture ? new Vector2(picture.Width, picture.Height)
+            : Image(url) is { } image ? new Vector2(image.Pixels.Width, image.Pixels.Height) : null;
         Views = new SurfaceViews(document);
         _painter = new UiPainter(document)
         {
@@ -140,6 +145,8 @@ public sealed class UiHost : IDisposable
 
     Canvas.CanvasImage? Drawn(string url)
     {
+        if (Pictures.Find(url) is { } picture)
+            return picture;
         if (Image(url) is not { } image)
             return null;
         return image.Drawn ??= new Canvas.CanvasImage(image.Pixels);
@@ -248,6 +255,7 @@ public sealed class UiHost : IDisposable
     /// </summary>
     public void Render(Frame frame, GpuImage target)
     {
+        Pictures.Upload(frame);
         Views.Update(frame);
         _canvas.Begin(target.Width, target.Height);
         _painter.Paint(_canvas);
@@ -262,6 +270,7 @@ public sealed class UiHost : IDisposable
         Document.EventLoop.Wake = null;
         _painter.Dispose();
         _canvas.Dispose();
+        Pictures.Dispose();
         foreach (var image in _images.Values)
             image?.Drawn?.Dispose();
         _images.Clear();
@@ -292,7 +301,13 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
     {
         if (LoadImage?.Invoke(url) is { } given)
             return given;
-        if (document.Files is not { } files || IsSvg(url))
+        return document.Files is { } files ? Image(url, files) : null;
+    }
+
+    /// <summary>The image a url names in <paramref name="files"/>, without the game's callbacks: on any thread.</summary>
+    public RgbaImage? Image(string url, VirtualFileSystem files)
+    {
+        if (IsSvg(url))
             return null;
         if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
         {
