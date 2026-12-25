@@ -37,7 +37,8 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
-    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in.
+    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in;
+    /// since GM6 step C4 the look of a thing a town sells or works with, with its colours.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -61,6 +62,7 @@ public class LibraryRecordLayoutTests
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "thing.look", "thing.tone",
              "town.state"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);

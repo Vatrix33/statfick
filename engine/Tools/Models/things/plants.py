@@ -459,6 +459,5 @@ def bogbean():
 
 MAKERS = {"riverreed": riverreed, "grubroot": grubroot, "oakbark": oakbark, "mire-bulb": mire_bulb, "dune-thistle": dune_thistle, "spirit-dew": spirit_dew,
           "satyrs-laurel": satyrs_laurel, "nightshade": nightshade, "treant-heartwood": treant_heartwood, "dryad-sap": dryad_sap, "bogbean": bogbean}
-RARITY = {"riverreed": 0, "grubroot": 0, "oakbark": 0, "mire-bulb": 0, "dune-thistle": 0, "spirit-dew": 0, "satyrs-laurel": 1, "nightshade": 1, "treant-heartwood": 1, "dryad-sap": 1, "bogbean": 1}
 POSES = {name: {"yaw": 0, "pitch": pitch} for name, pitch in {"riverreed": 10, "grubroot": 12, "oakbark": 16, "mire-bulb": 10, "dune-thistle": 8, "spirit-dew": 32, "satyrs-laurel": 6,
                                                               "nightshade": 6, "treant-heartwood": 6, "dryad-sap": 24, "bogbean": 34}.items()}

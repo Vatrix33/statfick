@@ -11,7 +11,6 @@ from kit import Puffed, Thing, bright, disc, glint, lay, lerp, mix, shade, star,
 
 K = W.K
 SCALE = 0.05
-RARITY = {"meadowmint": 0, "redcap-berry": 0, "imp-horn": 1, "troll-blood": 1, "old-growth-amber": 2}
 POSES = {"meadowmint": {"yaw": 0, "pitch": 8}, "redcap-berry": {"yaw": 0, "pitch": 12}, "imp-horn": {"yaw": 0, "pitch": 6},
          "troll-blood": {"yaw": 0, "pitch": 26}, "old-growth-amber": {"yaw": 0, "pitch": 10}}
 

@@ -552,8 +552,6 @@ def heartseed():
 MAKERS = {"frostpine-needle": frostpine_needle, "glowcap": glowcap, "stormcap": stormcap, "sunfruit": sunfruit, "jungle-orchid": jungle_orchid, "rime-lotus": rime_lotus,
           "cloudbreak-edelweiss": cloudbreak_edelweiss, "moonshade-lily": moonshade_lily, "clearwater-moss": clearwater_moss, "stonebloom-lichen": stonebloom_lichen,
           "ember-moss": ember_moss, "gravecrown-moss": gravecrown_moss, "abyssal-thorn": abyssal_thorn, "heartseed": heartseed}
-RARITY = {"frostpine-needle": 1, "glowcap": 1, "stormcap": 1, "sunfruit": 1, "jungle-orchid": 1, "rime-lotus": 2, "cloudbreak-edelweiss": 3, "moonshade-lily": 3, "clearwater-moss": 0,
-          "stonebloom-lichen": 0, "ember-moss": 1, "gravecrown-moss": 3, "abyssal-thorn": 2, "heartseed": 4}
 POSES = {name: {"yaw": 0, "pitch": pitch} for name, pitch in {"frostpine-needle": 6, "glowcap": 4, "stormcap": -7, "sunfruit": 14, "jungle-orchid": 4, "rime-lotus": 26, "cloudbreak-edelweiss": 6,
                                                               "moonshade-lily": 4, "clearwater-moss": 18, "stonebloom-lichen": 12, "ember-moss": 10, "gravecrown-moss": 8,
                                                               "abyssal-thorn": 6, "heartseed": 6}.items()}

@@ -60,9 +60,9 @@ public class CommittedPackTests
             Assert.Equal(".pak", Path.GetExtension(file));
             Assert.Empty(Problems(file, gameKinds));
         }
-        // The engine's own packs need nothing of the library's: all but data.pak and the garments packs (GM3 step 18, batch
-        // 2a: each garment the library's forge.garment record beside its pieces' models).
-        foreach (var file in packs.Where(f => Path.GetFileName(f) != "data.pak" && !Path.GetFileName(f).StartsWith("models-garments-", StringComparison.Ordinal)))
+        // The engine's own packs need nothing of the library's: all but data.pak, the garments packs (GM3 step 18, batch
+        // 2a: each garment the library's forge.garment record beside its pieces' models) and the things' (GM6: each its look).
+        foreach (var file in packs.Where(f => Path.GetFileName(f) is not ("data.pak" or "models-things.pak") && !Path.GetFileName(f).StartsWith("models-garments-", StringComparison.Ordinal)))
             Assert.Empty(Problems(file, RecordTypes.Engine));
     }
 

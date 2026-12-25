@@ -1,19 +1,18 @@
 # The things a town sells and works with, as models (GM6 steps C3 to C6)
 
-Samples until the user has chosen: nothing here goes into a pack, and the game shows none of it. All the wares are made: the 62
-flasks, the 56 ingredients, the eight traps, Camping Supplies and the horse carriage; and the cauldron, the anvil and the Tailor's
-table.
+All that a town sells and works with: the 62 flasks, the 56 ingredients, the eight traps, Camping Supplies and the horse carriage;
+the cauldron with its brew, ladle, fire, bubble, ring and steam, the anvil with its hammer and a spark, and the Tailor's table.
 
-- `Tools/Scripts/make-things.sh <folder> [name | flasks | ingredients | supplies | vehicles | fixtures | variants ...]`
-  builds them in Blender 5.2, headless: a `.glb` each, and `things.json` with each one's tones by slot, pose, rarity and
-  number of triangles. The names are the items' ids without their first word.
-- `STATVENTURE_THING_MODELS=<that folder> STATVENTURE_THING_SAMPLES=<folder for pictures>` and the test
-  `Statventure.Game.Tests.ThingSamples` draw them as the game would: the rows' boxes, the details at every second degree of their
-  rocking, and the shops' and the inventory's own windows; the pot at work, the anvil with a piece on it and the hammer's blows
-  (`FixtureSamples.cs`, which puts them together from their parts). `STATVENTURE_THING_LOOK="<names>"` draws those in every box
-  on sheets, `STATVENTURE_THING_ONLY=<pattern>` only the files it matches. `STATVENTURE_THING_MEASURE=<file>` writes what they
-  cost to show, beside weapons (`ThingMeasures.cs`).
-- `picture.py` makes one flask as a finished picture with clear glass, the other way the page asks about.
+- `Tools/Scripts/make-parts.sh build things` builds them in Blender 5.2, headless, and packs them into
+  `Assets/Packs/models-things.pak`; `make-parts.sh check things` proves the committed pack the same bytes.
+  `make-parts.sh glb <folder> things [things/<name> ...]` only builds, all or those whose path begins so.
+- Each thing is a model, `models/things/<name>/model`, and beside it its look, `models/things/<name>/look` (record `thing.look`,
+  `Game/Statventure.Game.Data/Things/ThingLook.cs`): how it stands, its colours, and the colour of its brew. An item's name is
+  its id. A mod changes one, or gives its own item one, by files at the same paths.
+- The game shows them in the rows and the details (`Game/Statventure.Game/Figures/ThingLooks.cs`, `LiveItemViews.cs`), the
+  cauldron (`PotView.cs`) and the anvil (`AnvilView.cs`). `ThingGoldenTests` holds every one to a picture.
+- What the other answers to the questions about the looks (GM6-80 to GM6-94, GM6-120) want of a thing is built only when asked for by its path
+  (`glb <folder> things other-things/<name>`), and never packed.
 
 ## The files
 
@@ -28,7 +27,8 @@ table.
 | `supplies.py`, `traps.py` | the two traps made first and Camping Supplies; the other six traps |
 | `vehicles.py`, `flesh.py` | the horse carriage; bodies grown round bones (the horse) |
 | `fixtures.py` | the cauldron and what moves in it, the anvil and its hammer, a spark, the Tailor's table |
-| `build.py` | writes the models and `things.json` |
+| `brews.py` | the colour each ingredient gives the cauldron's water |
+| `build.py` | writes each model and its look, and checks that there is one for every item |
 
 ## The flasks' system
 

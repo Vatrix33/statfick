@@ -1,7 +1,12 @@
-# The things a town sells, as models (GM6 steps C3 to C6; samples until the user has chosen: README.md here). Inside Blender 5.2,
-# headless, by Tools/Scripts/make-things.sh:
-#   blender -b --factory-startup --python build.py -- <out folder> [name or family or "variants" ...]
-# Writes <out>/<name>.glb for each thing and <out>/things.json: each one's family, rarity, tones, pose and number of triangles.
+# The things family (GM6 steps C3 to C6; README.md here): what a town sells and works with. Run inside Blender 5.2, headless, by
+# Tools/Scripts/make-parts.sh:
+#   blender -b --factory-startup -t 8 --python build.py -- <engine folder> <out folder> [path prefix ...]
+# writes for each thing (those whose path starts with a prefix given)
+#   <out>/things/<name>/model.glb      its model
+#   <out>/things/<name>/look.json      its thing.look record (Game/Statventure.Game.Data/Things/ThingLook.cs): how it stands, its
+#                                      colours, the colour of its brew
+# An item's name is its id. What the other answers to the samples' questions want (README.md) is written only when asked for, at
+# <out>/other-things/<name>, and never packed.
 import json
 import os
 import sys
@@ -12,6 +17,7 @@ sys.path.insert(0, HERE)
 
 import beasts  # noqa: E402
 import blooms  # noqa: E402
+import brews  # noqa: E402
 import fixtures  # noqa: E402
 import flasks  # noqa: E402
 import ingredients  # noqa: E402
@@ -21,44 +27,70 @@ import supplies  # noqa: E402
 import traps  # noqa: E402
 import vehicles  # noqa: E402
 
-
-class Several:
-    """The modules that make one family's things together."""
-
-    def __init__(self, *modules):
-        self.makers = {name: maker for module in modules for name, maker in module.MAKERS.items()}
-        self.NAMES = list(self.makers)
-        self.RARITY = {name: rarity for module in modules for name, rarity in module.RARITY.items()}
-        self.POSES = {name: pose for module in modules for name, pose in module.POSES.items()}
-
-    def make(self, name):
-        return self.makers[name]()
+UPRIGHT = {"yaw": 0, "pitch": 12}
 
 
-FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants, blooms, beasts, minerals), "supplies": Several(supplies, traps), "vehicles": vehicles, "fixtures": fixtures}
+def table():
+    """Every thing by its path: how it is made, how it stands, and the colour of its brew by its colours (none: it has none)."""
+    things = {}
+    for name in flasks.NAMES:
+        things["things/consumable-" + name] = (lambda name=name: flasks.make(name), UPRIGHT, lambda thing: thing.tones["liquid"]["lit"])
+    for name in flasks.VARIANTS:
+        things["other-things/" + name] = (lambda name=name: flasks.make(name), UPRIGHT, None)
+    for modules, prefix in (((ingredients, plants, blooms, beasts, minerals), "things/ingredient-"), ((supplies, traps), "things/consumable-"), ((vehicles, fixtures), "things/")):
+        for module in modules:
+            for name, make in module.MAKERS.items():
+                brew = (lambda thing, colour=brews.INGREDIENTS[name]: colour) if prefix == "things/ingredient-" else None
+                things[("other-things/" if name in getattr(module, "OTHERS", ()) else prefix) + name] = (make, module.POSES.get(name, UPRIGHT), brew)
+    return things
 
 
-def main(out, wanted):
-    os.makedirs(out, exist_ok=True)
-    record = os.path.join(out, "things.json")
-    known = json.load(open(record)) if os.path.exists(record) else {}
-    for family, module in FAMILIES.items():
-        others = getattr(module, "VARIANTS", [])
-        for name in module.NAMES + others:
-            # The variants for the page's questions only when asked for.
-            if (wanted or name in others) and name not in wanted and not (family in wanted and name not in others) and not ("variants" in wanted and name in others):
-                continue
-            thing = module.make(name)
-            triangles = thing.write(os.path.join(out, name + ".glb"))
-            kind, rarity = module.described(name)[:2] if family == "flasks" else (family, module.RARITY[name])
-            known[name] = {"family": "variants" if name in others else family, "order": (module.NAMES + others).index(name), "kind": kind, "rarity": flasks.RARITIES[rarity], "triangles": triangles,
-                           "pose": getattr(module, "POSES", {}).get(name) or getattr(module, "POSE", {"yaw": 0, "pitch": 12}), "tones": thing.tones}
-            print(f"made {name}: {triangles} triangles")
-    with open(record, "w") as f:
-        json.dump(known, f, indent=1, sort_keys=True)
-    print("wrote", record)
+def check(engine, things):
+    """Fails on an item that isn't made, on a thing no item is, and on a flask whose finish is another rarity's than the item's."""
+    items = {}
+    for kind in ("consumables", "ingredients"):
+        folder = os.path.join(engine, "Assets", "Data", "data", "items", kind)
+        items |= {name[:-5]: json.load(open(os.path.join(folder, name))) for name in os.listdir(folder) if name.endswith(".json")}
+    made = {path.removeprefix("things/") for path in things if path.startswith(("things/consumable-", "things/ingredient-"))}
+    finishes = {"consumable-" + name: flasks.RARITIES[flask[1]] for name, flask in flasks.FLASKS.items()}
+    wrong = sorted(made ^ set(items)) + sorted(name for name in finishes if name in items and items[name]["rarity"] != finishes[name])
+    if wrong:
+        raise SystemExit(f"things: not as the items are: {', '.join(wrong)}")
+
+
+def look(path, tones, pose, brew):
+    """The thing.look record: what the tones leave out has its default."""
+    def tone(t):
+        made = {"lit": t["lit"], "shadow": t["shadow"], "band": t["band"]}
+        if "shine" in t:
+            made["shine"], made["shineRoughness"], made["shineThreshold"] = t["shine"]
+        if "glow" in t:
+            made["glow"], made["glowStrength"] = t["glow"]
+        if t.get("castsNoShadow"):
+            made["castsNoShadow"] = True
+        return made
+    record = {"$types": {"thing.look": 1, "thing.tone": 1}, "model": f"models/{path}/model", "turn": pose["yaw"], "fromAbove": pose["pitch"],
+              "tones": {slot: tone(t) for slot, t in sorted(tones.items())}}
+    return record | ({"brew": brew} if brew else {})
+
+
+def main(engine, out, prefixes):
+    things = table()
+    check(engine, things)
+    for path, (make, pose, brew) in things.items():
+        if not path.startswith(tuple(prefixes) or "things/"):
+            continue
+        thing = make()
+        folder = os.path.join(out, path)
+        triangles = thing.write(os.path.join(folder, "model.glb"))
+        with open(os.path.join(folder, "look.json"), "w") as f:
+            used = {slot for piece, *_ in thing.pieces for slot in piece.m}
+            json.dump(look(path, {slot: thing.tones[slot] for slot in used}, pose, brew and brew(thing)), f, indent=1)
+            f.write("\n")
+        print(f"made {path}: {triangles} triangles")
+        print(f"wrote {folder}/model.glb")
 
 
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1:]
-    main(os.path.abspath(arguments[0]), set(arguments[1:]))
+    main(os.path.abspath(arguments[0]), os.path.abspath(arguments[1]), arguments[2:])

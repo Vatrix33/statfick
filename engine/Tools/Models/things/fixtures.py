@@ -354,10 +354,5 @@ def tailor_table():
 
 MAKERS = {"cauldron": cauldron, "cauldron-brew": cauldron_brew, "cauldron-ladle": cauldron_ladle, "cauldron-fire": cauldron_fire, "cauldron-bubble": cauldron_bubble,
           "cauldron-ripple": cauldron_ripple, "cauldron-steam": cauldron_steam, "spark": spark, "anvil": anvil, "anvil-hammer": anvil_hammer, "tailor-table": tailor_table}
-NAMES = list(MAKERS)
-RARITY = {name: 0 for name in NAMES}
-POSES = {name: {"yaw": 0, "pitch": 24} for name in NAMES} | {"anvil": {"yaw": -24, "pitch": 20}, "anvil-hammer": {"yaw": 0, "pitch": 12}, "tailor-table": {"yaw": -16, "pitch": 26}}
-
-
-def make(name):
-    return MAKERS[name]()
+# How the cauldron, the anvil and the table stand in their windows; what moves in them is put there by the game.
+POSES = {"cauldron": {"yaw": 0, "pitch": 27}, "anvil": {"yaw": -18, "pitch": 34}, "tailor-table": {"yaw": -14, "pitch": 34}}

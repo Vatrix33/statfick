@@ -265,7 +265,6 @@ def weighted_net():
 
 
 MAKERS = {"tripwire": tripwire, "sentry-trap": sentry_trap, "smoke-trap": smoke_trap, "spell-rune-trap": spell_rune_trap, "frost-glyph": frost_glyph, "weighted-net": weighted_net}
-RARITY = {"tripwire": 0, "sentry-trap": 0, "smoke-trap": 1, "spell-rune-trap": 1, "frost-glyph": 2, "weighted-net": 3}
 POSES = {"tripwire": {"yaw": -10, "pitch": 24}, "sentry-trap": {"yaw": 0, "pitch": 38}, "smoke-trap": {"yaw": 0, "pitch": 22}, "spell-rune-trap": {"yaw": 0, "pitch": 40},
         "frost-glyph": {"yaw": 0, "pitch": 40},
          "weighted-net": {"yaw": 0, "pitch": 40}}

@@ -11,7 +11,6 @@ from supplies import box, flat_marks
 
 K = W.K
 SCALE = 0.05
-RARITY = {"horse-carriage": 2, "horse-carriage-alone": 2}
 POSES = {"horse-carriage": {"yaw": -38, "pitch": 14}, "horse-carriage-alone": {"yaw": -34, "pitch": 14}}
 
 
@@ -297,8 +296,4 @@ def carriage(with_horse=True):
 
 
 MAKERS = {"horse-carriage": lambda: carriage(True), "horse-carriage-alone": lambda: carriage(False)}
-NAMES = list(MAKERS)
-
-
-def make(name):
-    return MAKERS[name]()
+OTHERS = ["horse-carriage-alone"]

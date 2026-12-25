@@ -10,7 +10,6 @@ from kit import GOLD, SILVER, IRON, Thing, bright, lerp, mix, shade, star, strok
 
 K = W.K
 SCALE = 0.05
-RARITY = {"spring-trap": 0, "gravity-well": 4, "camping-supplies": 0}
 POSES = {"spring-trap": {"yaw": -14, "pitch": 40}, "gravity-well": {"yaw": 0, "pitch": 24}, "camping-supplies": {"yaw": -16, "pitch": 14}}
 
 

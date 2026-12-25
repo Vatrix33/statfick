@@ -1,0 +1,6 @@
+thing.look 1
+  1 model: string = ""
+  2 turn: float64 = 0
+  3 fromAbove: float64 = 0
+  4 tones: map<string, thing.tone> = {}
+  5 brew: string? = null

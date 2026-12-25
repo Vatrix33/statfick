@@ -120,10 +120,10 @@ public class BrowserTests
         editor.Click(dialog.PlaceButtons[1]);
         Assert.Equal(editor.Session.Game.PacksFolder, dialog.Folder);
         // The committed packs (since GM2 steps 9b–9e a race's models pack beside models.pak, the user's Q77; since GM3 step 18
-        // the families' packs, a garments pack per maker of heavy armour and sex, and the mannequins').
+        // the families' packs, a garments pack per maker of heavy armour and sex, and the mannequins'; since GM6 the things').
         Assert.Equal(["audio.pak", "data.pak", "models-casters.pak", "models-dark-elf.pak", "models-dwarf.pak", "models-elf.pak",
             .. from maker in new[] { "abyss", "church-of-talos", "dwarven", "hearthforge", "hellmade", "roundtable" } from sex in new[] { "female", "male" } select $"models-garments-{maker}-{sex}.pak",
-            "models-goliath.pak", "models-half-beast.pak", "models-hobbit.pak", "models-lizardman.pak", "models-mannequins.pak", "models-merfolk.pak", "models-shields.pak", "models-weapons.pak", "models.pak", "ui.pak"], Names(dialog));
+            "models-goliath.pak", "models-half-beast.pak", "models-hobbit.pak", "models-lizardman.pak", "models-mannequins.pak", "models-merfolk.pak", "models-shields.pak", "models-things.pak", "models-weapons.pak", "models.pak", "ui.pak"], Names(dialog));
         Assert.Equal("Game packs", editor.Q(".browser-where").TextContent);
         Assert.True(dialog.PlaceButtons[1].HasClass("current"));
         Assert.False(dialog.PlaceButtons[0].HasClass("current"));

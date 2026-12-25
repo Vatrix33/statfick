@@ -553,8 +553,6 @@ def lamia_venom():
 MAKERS = {"griffon-down": griffon_down, "harpy-feather": harpy_feather, "stormfeather": stormfeather, "wolf-fang": wolf_fang, "bear-fat": bear_fat,
         "merfolk-scale": merfolk_scale, "wyrm-scale": wyrm_scale,
           "siren-pearl": siren_pearl, "giant-marrow": giant_marrow, "bone-dust": bone_dust, "vampire-ash": vampire_ash, "phoenix-ash": phoenix_ash, "dragon-blood": dragon_blood, "lamia-venom": lamia_venom}
-RARITY = {"griffon-down": 0, "harpy-feather": 0, "stormfeather": 2, "wolf-fang": 0, "bear-fat": 0, "merfolk-scale": 1, "wyrm-scale": 2, "siren-pearl": 2, "giant-marrow": 2, "bone-dust": 1,
-          "vampire-ash": 2, "phoenix-ash": 3, "dragon-blood": 3, "lamia-venom": 2}
 POSES = {name: {"yaw": 0, "pitch": pitch} for name, pitch in {"griffon-down": 4, "harpy-feather": 4, "stormfeather": 4, "wolf-fang": 4, "bear-fat": 14, "merfolk-scale": 4,
         "wyrm-scale": 6, "siren-pearl": 18,
                                                               "giant-marrow": 8, "bone-dust": 14, "vampire-ash": 14, "phoenix-ash": 14, "dragon-blood": 18, "lamia-venom": 18}.items()}

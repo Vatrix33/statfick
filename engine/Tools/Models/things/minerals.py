@@ -450,8 +450,5 @@ def starfall_dust():
 
 MAKERS = {"saltcrust": saltcrust, "warpaint-clay": warpaint_clay, "glass-sand": glass_sand, "thunderglass": thunderglass, "blood-glass": blood_glass, "obsidian-flake": obsidian_flake,
           "soulglass-shard": soulglass_shard, "brimstone-heart": brimstone_heart, "sunheart-ember": sunheart_ember, "tomb-myrrh": tomb_myrrh, "elemental-essence": elemental_essence, "starfall-dust": starfall_dust}
-RARITY = {"saltcrust": 0, "warpaint-clay": 1, "glass-sand": 1, "thunderglass": 2, "blood-glass": 2, "obsidian-flake": 2, "soulglass-shard": 4, "brimstone-heart": 3,
-        "sunheart-ember": 4, "tomb-myrrh": 2,
-          "elemental-essence": 1, "starfall-dust": 4}
 POSES = {name: {"yaw": 0, "pitch": pitch} for name, pitch in {"saltcrust": 16, "warpaint-clay": 28, "glass-sand": 16, "thunderglass": 6, "blood-glass": 8, "obsidian-flake": 2, "soulglass-shard": 4,
                                                               "brimstone-heart": 4, "sunheart-ember": 0, "tomb-myrrh": 26, "elemental-essence": 0, "starfall-dust": 14}.items()}
