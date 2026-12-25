@@ -391,7 +391,9 @@ public class BattleStageNumbersTests
     // ---------- What the rules report, as beats ----------
 
     /// <summary>The beats of what was reported, a word for each: what is done, by whom, on whom, and the events of each part.</summary>
-    static List<string> Told(Battle battle, params BattleEvent[] events) => [.. BattleBeat.Of(battle, events).Select(beat =>
+    static List<string> Told(Battle battle, params BattleEvent[] events) => Told(battle, false, events);
+
+    static List<string> Told(Battle battle, bool rises, params BattleEvent[] events) => [.. BattleBeat.Of(battle, events, rises: rises).Select(beat =>
         $"{beat.Kind} {beat.Fighter}>{beat.Target}: {string.Join(" | ", beat.Parts.Select(part => string.Join(" ", part.Events.Select(e => e.GetType().Name))))}")];
 
     static Battle Fight()
@@ -422,6 +424,12 @@ public class BattleStageNumbersTests
         Assert.Equal(["Skill player>enemy-1: SkillUsed DieRolled", "Stance player>: StanceTaken EffectBegan", "Meditate player>: Meditated ManaRestored", "Stumble player>: EscapeTried", "Flight player>: EscapeTried", "Finish >: BattleEnded WonAlone"],
             Told(battle, new SkillUsed("player", "enemy-1", item, 3), new DieRolled("player", 1, 6, item), new StanceTaken("player", Stance.Guard, 3), new EffectBegan("player", new("g", "G", new BattleEffect.Stanced(Stance.Guard))),
                 new Meditated("player", 1), new ManaRestored("player", 5, item), new EscapeTried("player", 5, false, 1), new EscapeTried("player", 5, true, 1), new BattleEnded(BattleOutcome.Escaped, 0, 0), new WonAlone("player")));
+        // Raised in the breath they fell in: seen to get up, they fall first; only they, and only if they fell before.
+        BattleEvent[] kindled = [new TurnEnded("enemy-1"), Hit("enemy-1", "player"), new Fell("player", null), new PlumeKindled("player", "player", item), new RoseAgain("player", 5, item), new HpRestored("player", 3, item, null), new TurnBegan("player", 5)];
+        Assert.Equal(["Loose >: HpLost Fell PlumeKindled RoseAgain HpRestored", "Turn player>: TurnBegan"], Told(battle, kindled));
+        Assert.Equal(["Loose >: HpLost Fell PlumeKindled", "Loose >: RoseAgain HpRestored", "Turn player>: TurnBegan"], Told(battle, true, kindled));
+        Assert.Equal(["Loose >: Fell RoseAgain Fell"], Told(battle, true, new Fell("enemy-1", null), new RoseAgain("player", 5, item), new Fell("player", null)));
+        Assert.Equal(["Attack player>enemy-1: StrikeLanded Fell | StrikeMissed", "Loose >: RoseAgain"], Told(battle, true, Landed("player", "enemy-1"), new Fell("player", null), new StrikeMissed("player", "enemy-1", sword, true), new RoseAgain("player", 5, item)));
         // Whatever follows a turn's end in the same breath, though the action before was open.
         Assert.Equal(["Attack player>enemy-1: AttackBegan", "Loose >: HpLost"], Told(battle, new AttackBegan("player", "enemy-1", 3), new TurnEnded("player"), Hit("enemy-1", "player")));
     }

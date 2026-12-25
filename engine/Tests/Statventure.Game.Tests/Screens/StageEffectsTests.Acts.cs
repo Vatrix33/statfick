@@ -249,8 +249,10 @@ public partial class StageEffectsTests
         Takes(b, "enemy-1", Stance.Evade);
         var figure = b.Figures.Of("enemy-1")!;
         Assert.InRange(figure.Moves.Back, .5, 3);
-        var (place, back) = (PlaceOf(b, "enemy-1"), (float)figure.Moves.Back * figure.Ground.World.M11);
         // (An enemy leaps to the right.)
+        var place = PlaceOf(b, "enemy-1");
+        var back = figure.Actor.Node!.World.Translation.X - place.X;
+        Assert.InRange(back, .5f, 3);
         Vector3 Where(string name, params BattleEvent[] events)
         {
             Report(b, events);

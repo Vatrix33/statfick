@@ -94,9 +94,10 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
     /// <summary>
     /// The beats of what the rules reported at once, in its order: each action begins one, and everything until the next
     /// comes of it. An attack goes on while the same fighter strikes the same foe. What happens after a turn's end or a
-    /// lost turn is nobody's action. <paramref name="thrusts"/> as for <see cref="MovesOf"/>.
+    /// lost turn is nobody's action. <paramref name="thrusts"/> as for <see cref="MovesOf"/>. <paramref name="rises"/>: whoever
+    /// is raised is seen to get up, so whoever fell in the same beat falls first, and what raises them begins one that is nobody's.
     /// </summary>
-    public static List<BattleBeat> Of(Battle battle, IReadOnlyList<BattleEvent> events, bool thrusts = false)
+    public static List<BattleBeat> Of(Battle battle, IReadOnlyList<BattleEvent> events, bool thrusts = false, bool rises = false)
     {
         List<BattleBeat> beats = [];
         BattleBeat? open = null;
@@ -122,6 +123,9 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                     (open is { Kind: BeatKind.Loose } ? open : Begin(new(BeatKind.Loose))).Parts[^1].Events.Add(lost);
                     open = null;
                     continue;
+                case RoseAgain rose when rises && open?.Parts.Any(part => part.Events.Any(earlier => earlier is Fell fell && fell.Fighter == rose.Fighter)) == true:
+                    open = null;
+                    break;
             }
             BattleBeat? next = e switch
             {

@@ -476,6 +476,72 @@ public class BattleFigureTests
         Assert.Equal("rise", stand.Machine.StateOf("action"));
         Assert.Equal(told + 1 + 60 + 64, stand.Until(up));
         Assert.Equal([$"stands@{told + 1 + 60 + 64}"], stand.Said);
+
+        // Raised before a frame has seen it fall: it falls all the same, and it is known how long that takes.
+        stand.Play(60);
+        stand.Said.Clear();
+        told = Math.Round(stand.Now);
+        stand.Figure.Take(Stance.Guard);
+        fall = stand.Figure.Fall(stand.Say);
+        Assert.Equal(1, stand.Figure.Falls, 6);
+        up = stand.Figure.Rise(stand.Say);
+        Assert.Equal((true, false, true), (fall.IsCompleted, stand.Figure.Fallen, stand.Figure.Busy));
+        Assert.Equal(1, stand.Figure.Falls, 3);
+        stand.Play(59);
+        Assert.Equal("death", stand.Machine.StateOf("action"));
+        stand.Play(1);
+        Assert.Equal("rise", stand.Machine.StateOf("action"));
+        Assert.Equal(told + 60 + 64, stand.Until(up), 1.0);
+        Assert.StartsWith("stands@", Assert.Single(stand.Said));
+        Assert.Equal(Stance.None, stand.Figure.Stance);
+        // Fallen anew while it gets up, it has all of the fall before it.
+        stand.Play(60);
+        stand.Figure.Fall();
+        stand.Play(70);
+        stand.Figure.Rise();
+        stand.Play(10);
+        stand.Figure.Fall();
+        Assert.Equal(("rise", 1), (stand.Machine.StateOf("action"), Math.Round(stand.Figure.Falls, 6)));
+    }
+
+    /// <summary>All it was told is over at once, whatever it was at: every task ended, nothing eases in any more, its body where that leaves it.</summary>
+    [Fact]
+    public void ItIsDoneWithWhatItWasToldAtOnce()
+    {
+        var stand = new Stand(Staff);
+        void Done(Task told, string state, double back, string action = "none", string hold = "hold-staff")
+        {
+            stand.Figure.Finish();
+            stand.Figure.Animator.DispatchEvents();
+            Assert.True(told.IsCompleted && !stand.Figure.Busy);
+            Assert.Equal((state, action, hold), (stand.Machine.StateOf("base"), stand.Machine.StateOf("action"), stand.Machine.StateOf("stance")));
+            Assert.All(new[] { "base", "action", "stance" }, layer => Assert.Single(stand.Machine.FadesOf(layer).Entries));
+            Assert.Equal((back, (float)-back), (stand.Figure.Back, stand.Node.Translation.Z));
+        }
+        Done(Task.CompletedTask, "idle", 0);
+        Done(stand.Figure.Take(Stance.Guard), "guard-hold", 0);
+        Done(stand.Figure.Take(Stance.Evade), "evade-hold", BattleFigure.Leap);
+        Done(stand.Figure.Play(BattleMove.Attack), "evade-hold", BattleFigure.Leap);
+        Done(stand.Figure.Take(Stance.None), "idle", 0);
+        // In the middle of a leap, a blow and a way back.
+        foreach (var (stance, state, back) in new[] { (Stance.Evade, "evade-hold", BattleFigure.Leap), (Stance.None, "idle", 0) })
+        {
+            var taken = stand.Figure.Take(stance);
+            stand.Play(8);
+            Done(taken, state, back);
+        }
+        Done(stand.Figure.Take(Stance.Evade), "evade-hold", BattleFigure.Leap);
+        var struck = stand.Figure.Play(BattleMove.Hurt);
+        stand.Play(3);
+        stand.Figure.Take(Stance.None);
+        Done(struck, "idle", 0);
+        stand.Figure.Stunned = true;
+        Done(Task.CompletedTask, "stunned", 0, hold: "none");
+        stand.Figure.Stunned = false;
+        Done(Task.CompletedTask, "idle", 0);
+        Done(stand.Figure.Fall(), "idle", 0, "death");
+        Assert.Equal(0, stand.Figure.Falls);
+        Done(stand.Figure.Rise(), "idle", 0);
     }
 
     /// <summary>Whoever evaded is raised where they fell, and comes forward once told that they evade no more.</summary>

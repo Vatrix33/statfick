@@ -77,6 +77,16 @@ public sealed class StateMachine
         throw new ArgumentException("the entry isn't one of the machine's");
     }
 
+    /// <summary>The clip a layer's state plays, whether or not it was ever entered; none: it has no clip.</summary>
+    public ClipBinding? ClipOf(string layer, string state) => LayerNamed(layer).Definition.States.Single(s => s.Name == state).Clip is { } clip ? Bound(clip) : null;
+
+    ClipBinding Bound(string clip)
+    {
+        if (!_bindings.TryGetValue(clip, out var binding))
+            _bindings[clip] = binding = _clips(clip);
+        return binding;
+    }
+
     /// <summary>The fade layer a machine layer plays on.</summary>
     public FadeLayer FadesOf(string layer) => LayerNamed(layer).Fades;
 
@@ -198,9 +208,7 @@ public sealed class StateMachine
         AnimationStrip? strip = null;
         if (state.Clip is { } clip)
         {
-            if (!_bindings.TryGetValue(clip, out var binding))
-                _bindings[clip] = binding = _clips(clip);
-            strip = new AnimationStrip(binding)
+            strip = new AnimationStrip(Bound(clip))
             {
                 Start = start,
                 Scale = 1 / SpeedOf(state),

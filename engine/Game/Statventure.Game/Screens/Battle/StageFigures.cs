@@ -346,7 +346,7 @@ sealed class StageFigures : IDisposable
                 if (beat.Ranged)
                     break;
                 figure.Moves.Play(BattleMove.Advance);
-                figure.Go(way.Goes, At(stage, "advance", "step2"), TimingFunction.EaseInOut);
+                figure.Go(way.Goes, At(stage, "advance", "step2"), TimingFunction.EaseInOut, beside: true);
                 break;
             case BeatKind.Item:
                 figure.Moves.Play(BattleMove.Item);
