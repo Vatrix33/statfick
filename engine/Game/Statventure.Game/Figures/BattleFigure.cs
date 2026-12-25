@@ -37,7 +37,10 @@ public sealed class BattleFigure
     /// <summary>The clip whoever is raised gets up by (<see cref="Rise"/>), which not every library has.</summary>
     public const string GetsUp = "rise";
 
-    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeReturn = "evade-return";
+    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeReturn = "evade-return", Death = "death";
+
+    /// <summary>Seconds: longer than any clip, and next to nothing.</summary>
+    const double PastAll = 3, Blink = 1e-4;
 
     readonly StateMachine _machine;
     readonly SceneNode _node;
@@ -183,14 +186,14 @@ public sealed class BattleFigure
     {
         if (Fallen)
             return Task.CompletedTask;
-        var done = Begin(new Playing(Action, "death", "down", marker));
+        var done = Begin(new Playing(Action, Death, "down", marker));
         _machine.SetBool("dead", true);
         return done;
     }
 
-    /// <summary>How long it still falls, seconds: 0 once it lies there, and while it stands.</summary>
-    public double Falls => _machine.StateOf(Action) == "death" && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
-        ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : 0;
+    /// <summary>How long it still falls, seconds: all of its clip as long as that hasn't begun; 0 once it lies there, and while it stands.</summary>
+    public double Falls => _machine.StateOf(Action) == Death && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
+        ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : Fallen ? _machine.ClipOf(Action, Death)!.Clip.Duration : 0;
 
     /// <summary>
     /// It gets up again (<see cref="GetsUp"/>), as soon as it lies there; the task completes when it is on
@@ -201,12 +204,23 @@ public sealed class BattleFigure
     {
         if (!Fallen)
             return Task.CompletedTask;
+        // Told to fall since the last frame, it begins to at once: the machine knows no other way to get up than from there.
+        if (_machine.StateOf(Action) != Death)
+            Animator.Advance(Blink);
         _machine.SetBool("dead", false);
         (Stunned, Fleeing) = (false, false);
         // (The guard goes under the clip, where nobody sees it.)
         if (Back <= 0)
             Take(Stance.None);
         return Begin(new Playing(Action, GetsUp, "stands", marker));
+    }
+
+    /// <summary>All it was told is over at once: it lies, holds its stance or stands at its place, past every clip.</summary>
+    public void Finish()
+    {
+        // (What it was told last only begins as a step ends. So does an evade's way back once more: that it is over, the machine hears after the step.)
+        for (var step = 0; step < 3; step++)
+            Animator.Advance(PastAll);
     }
 
     Task Once(string layer, string state, Action<string>? marker)

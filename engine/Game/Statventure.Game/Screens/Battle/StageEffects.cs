@@ -646,7 +646,7 @@ sealed class StageEffects : IDisposable
                 }
             }
             if (_goes is { } body)
-                _node.Translation = new(-body.Side * (float)body.Moves.Back, 0, 0);
+                _node.Translation = new(body.Leapt, 0, 0);
             if (_way is { Takes: { } takes } way)
             {
                 var (place, size) = way.At((float)Math.Min(1, _time / takes));

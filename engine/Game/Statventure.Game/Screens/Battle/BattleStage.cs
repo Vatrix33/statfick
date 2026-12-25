@@ -147,7 +147,7 @@ sealed class BattleStage : IUiFrameClient
     public void Report(Battle battle, IReadOnlyList<BattleEvent> events)
     {
         if (_shown)
-            Show.Add(BattleBeat.Of(battle, events, Figures?.Plays(WeaponMoves.BothHandsThrust) == true));
+            Show.Add(BattleBeat.Of(battle, events, Figures?.Plays(WeaponMoves.BothHandsThrust) == true, Figures?.Plays(BattleFigure.GetsUp) == true));
     }
 
     /// <summary>The page's own style for a battle at once (<c>is-instant</c>) follows <see cref="Pace"/>.</summary>

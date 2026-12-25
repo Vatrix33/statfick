@@ -50,7 +50,7 @@
         0.46,
         0.35
       ],
-      "rounds": 1,
+      "rounds": 2,
       "colours": {
         "wood": "#a8713f",
         "cord": "#fbf3df",
@@ -59,8 +59,8 @@
       }
     }
   ],
-  "repeats": 1.42,
-  "stillAt": 0.27,
+  "repeats": 1.55,
+  "stillAt": 0.4,
   "stillFor": 0,
-  "repeatsFrom": 0.22
+  "repeatsFrom": 0.35
 }

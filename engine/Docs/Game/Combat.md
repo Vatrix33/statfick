@@ -1741,7 +1741,7 @@ drawn one, everybody else's as large as it is beside it (Q83): a figure's size i
 A stage of another size shows the same height of the world; a wider one more at its sides.
 
 **Beats.** An action and everything that came of it is one beat: a turn's beginning, an attack with its blows, an item, a drink, a skill, a stance,
-meditation, a flight or a failed one, the end; what nobody did (poison, a trap) is a loose one. An answer to a blow is an attack of its own. A beat has *cues*
+meditation, a flight or a failed one, the end; what nobody did (poison, a trap) is a loose one. Whoever is raised in the breath they fell in begins one anew, once the clip `rise` is on (`BattleBeat.Of`'s `rises`): they are seen to fall first. An answer to a blow is an attack of its own. A beat has *cues*
 (`CueKind`): it begins, a blow is struck, a shot or a flask flies, what came of it is seen, the fighter goes home. The clips' own markers say when
 (read from the library; `BeatTimes.Frames` are the game's), and what the old stage waited afterwards follows.
 
@@ -1751,13 +1751,13 @@ meditation, a flight or a failed one, the end; what nobody did (poison, a trap) 
   (`Idle`, `Rested`), the stage is what the battle is.
 - **At any moment** the rest may be shown at once (`BattleShow.Skip`) or dropped (`Clear`: the page is hidden). Speed up, no animations and the system's reduced
   motion skip every beat: the numbers still float. Without animations and with reduced motion the figures stand quite still.
-- **Hidden, nothing is played** (GM5-51: the enemies go on behind the sheet). When the page opens again, everybody is where the battle has them.
+- **Hidden, nothing is played** (GM5-51: the enemies go on behind the sheet). When the page opens again, everybody is where the battle has them, past every clip (`BattleFigure.Finish`: three steps of the machine, which hears of the end of an evade's way back only a step later); so it is sped up and without animations.
 - **Who the player doesn't move** acts once everything before was seen, 420 ms after its turn began and 260 ms from one action to the next, as in the old
   game; unseen or without animations 650 ms after the last (`StagePace.Pause`). The question, the rewards and the result also wait for the stage.
 
 **The figures** are `BattleFigure`s (step B1) of the fighter's look and gear. Until GM9 has enemies' own, `StageLooks` gives them
 mannequins as large as their race (GM5-94; "The answers for the stage" below). They stand along the stage (GM5-86), turn to their foe, stop where their
-weapon reaches it (`BattleStage.ReachOf`: a hand .75 m, a stab 1 m, a swing 1.35 m), step aside from a miss, are dazed while stunned. Each breathes at a
+weapon reaches it (`BattleStage.ReachOf`: a hand .75 m, a stab 1 m, a swing 1.35 m) even if they had leapt back before (`StageFigure.Leapt`: a body is as far behind its place as its leap took it, but beside a foe it went to; it goes over from one to the other on the way), step aside from a miss, are dazed while stunned. Each breathes at a
 time of its own. **A fallen enemy** (GM5-55) falls with its clip, lies .9 s and fades in .6 s; heroes stay; one who is raised stands again (gets up, once the clip `rise` is in: GM5-180).
 A summon that goes home fades at once.
 
@@ -1925,7 +1925,7 @@ Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Stea
 **Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
 *Sparks* (the engine's particles, their two colours written as `#rrggbb`), *Tint* (the figure's colours lean toward one: `Actor.Tint`, with everything it wears), *Shake*
 (the stage's camera, px), *Hold* (the stage's clock stands). What lasts goes through its parts again and again (`repeats`), after a beginning that is seen once
-(`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
+(`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). What was seen before it and goes on after it must be at the same place in its pictures at both ends, everything else is over by then, and `stillAt` lies after it: `StageEffectRecordTests.WhatRepeatsGoesOnWithoutAJumpAndItsBeginningIsSeenOnce` holds every entry to that. Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
 it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened (but for
 what a trap or a masterwork does to whoever struck: step D2).
 
@@ -1984,7 +1984,7 @@ bow. Gear that isn't forged yet (`ForgePlaceholderItem`) strikes as the first ki
   on whom it was thrown at though it does nothing to them (a mod's, whose every chance may fail). It is heard as it breaks.
 - *What is done to whoever struck goes home with them* (`Along`: `trap-…-catches`, `masterwork-…-acts`): the bolt of the Sentry Trap, Hellish Rebuke's fire; so does the dust of a fall with the body. Everything else that is seen once
   stays where it happened.
-- *A body that has leapt back* (Evade) is not at its place: what strikes it and what lasts on it is seen on the body; a trap, a miss and the empty outline stay at the place (`Stays`). A trap stays there also while its bearer
+- *A body that has leapt back* (Evade) is not at its place: what strikes it and what lasts on it is seen on the body (`StageFigure.Body`; a small one's leap is as much shorter), which turns where it stands; a trap, a miss and the empty outline stay at the place (`Stays`). A trap stays there also while its bearer
   dashes to a foe, steps aside or flees: it hangs on the figure's place (`StageFigure.Home`), not on the figure.
 
 **Shape first, colour second.** *Point* a narrow stroke straight in; *blunt* a dent with cracks and dust; *fist* short strokes, a small star; *claws* four cuts; *arrow* and *bolt* stick for a moment. *Traps* lie before their
@@ -2018,7 +2018,7 @@ second. `BattleLooksFilms.Acts` takes them again (`STATVENTURE_BATTLE_LOOKS=<fol
 ### Step D2, second part: the number, the claws, the fallen, the weather's place (2026-12-25)
 
 **A number floats over the body** (GM5-173; on the old stage over the place): `BattleStage.Float` begins a number, a word ("Miss", "Risen", "Stunned") and a reaction's name over the head where the body is seen just then
-(`StageFigure.Feet`: at its foe, on the way, aside from a miss, behind its place after a leap). It stays where it began (GM5-178). Skipped (sped up, no animations), over the place, where the body is in the next frame. *At the place
+(`StageFigure.Feet`: at its foe, on the way, aside from a miss, behind its place after a leap, but not beside a foe it strikes after one). It stays where it began (GM5-178). Skipped (sped up, no animations), over the place, where the body is in the next frame. *At the place
 stay* (GM5-179) the plate with the bars and the name, the statuses' icons, the ring and the arrow over the target: there a fighter is clicked and comes back to, and plates that went along would slide over a foe's. Without figures all
 is as before.
 
@@ -2038,7 +2038,7 @@ the hands keep being called "Unarmed". It goes `RaceTotals.UnarmedStrikes` → `
 Nothing bites or strikes with its tail in the data. Claws sound as blades (`SoundNames.BladeHits`), a wolf's too.
 
 **Whoever falls beside its foe lies there** (GM5-176; the old stage: thrown back to its place while falling). A trap or an answer fells it more than half a metre from its place (`StageFigure.Away`): it lies down beside the foe
-(`LieAt`), dead or, a hero, lying. Where: `BattlePlaces.SpotOf` tries spots .6 to 2.4 m up and down the stage from where it was struck, or 2.2 m further back, and takes the nearest that keeps .8 m from the bodies and .5 m from every
+(`LieAt`), dead or, a hero, lying; the body itself, also of one who had leapt back before. Where: `BattlePlaces.SpotOf` tries spots .6 to 2.4 m up and down the stage from where it was struck, or 2.2 m further back, and takes the nearest that keeps .8 m from the bodies and .5 m from every
 pair of feet: the others' places, the foe's, and where each of its side that still stands would come to strike that foe. The spot is kept as a share of the stage, so a resize or places formed anew don't move the body.
 
 - *At the place stay* the plate (`is-fallen`, not to be clicked), the bars, the ring, a trap that waits: the plate says who, the body lies elsewhere.
@@ -2081,7 +2081,7 @@ five change nothing in a battle, and one has no test: from half a man's metre on
 - *The switch:* `StageFigures.Newer`, empty. `BattleFigure.GetsUp` and `WeaponMoves.BothHandsThrust` in it turn a move on, played only if the library has its clip (`Plays`). Off: whoever is raised stands at once in a new body, a spear in
   both hands swings while its blow is drawn as a thrust.
 - *Raised* (`BattleFigure.Rise`): as soon as they lie there (raised in the middle of the fall they fall on first), where they lie; nothing they were before is left but the place an evade had taken them to (GM5-185). What comes next on the
-  stage waits until they stand (GM5-184; `BattleShow.Rising`, `StageFigures.RisesIn`: what is left of the fall, and `stands`, 1.07 s). A foe raised while it fades is whole again. Sped up, still, or the page opened again, they stand at once.
+  stage waits until they stand (GM5-184; `BattleShow.Rising`, `StageFigures.RisesIn`: what is left of the fall, and `stands`, 1.07 s). Raised in the breath they fell in (a Phoenix Plume as a turn starts), they fall and get up in two beats; also if the machine never saw the fall between (`Rise` lets it begin first, `Falls` counts all of it). While the clip is off they just stand, as before. A foe raised while it fades is whole again. Sped up, still, or the page opened again, they stand at once.
   Whoever is saved in the moment of the blow (the Phoenix Tonic) never fell: they flinch (GM5-183).
 - *The thrust's reach* (`BattleStage.ReachOf`): 2.1 m, a spear's point at the hit; a sword's 1.35. A lance's is .5 m farther (its point comes out behind the foe), the stand-in sword's .8 m nearer: it is to come from the weapon's model once
   the stage's hands hold them.
@@ -2696,3 +2696,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25, everything open answered** (GM5-139 to GM5-191, on one page with the towns'): GM5-147, 150, 153, 155 and 177 not the recommendation. D2 is approved. What is left of GM5: "What the answers change", 10 to 13; B2's times and B3 on the
   user's PC; what waits for GM4 (the save's field, B3; the weather's kinds, B10); E1 again with GM7's spells, E2, E4.
 - **2026-12-25, the answers to it and to the weather's questions built** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-153 to GM5-159, GM5-170 to GM5-172, GM5-177. GM5-192 and GM5-193 asked.
+- **2026-12-25, the stage read once more** (the same cloud session; not run on a graphics card, Windows or the user's PC): five faults, all mended. A guard, an evade's way back, a daze or a fall was still under way
+  when a page reopened or a battle was sped up; six trap effects jumped where they repeat; whoever had leapt back struck beside the foe; a fall and a raising in one breath were one beat (seen only with the clip `rise`).

@@ -5967,6 +5967,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   three gaps (`Docs/Game/Combat.md`, "The random player"); the Tab key and the focus scrolled the page for what is fixed to the window (the sheet's "Field tools" button: 10 px at every Tab), which Chromium never does; a saved battle whose
   maximum is broken kept HP above the one worked out anew; with a UI scale a window could be 820.8 px wide in the page, where neither the shops' rule for medium windows nor the one for narrow ones held (the pack's the same at 650);
   one sentence in `Towns.md` was out of date.
+  A second look at the saved battles and the battle's stage found more, also mended: a season that outlived its armour in a save, statuses a mod can't mean (`BattleStatus.Usable`), and five faults of the stage
+  (`Docs/Game/Combat.md`, "Status"). Tests on lavapipe: 359 of the battle's and the engine's machines; 26 broken rules, all noticed.
 - **What the user is asked, on one page (2026-12-25, the same cloud session, at the user's word "place all open questions into a single .html file"):** the 108 open questions of GM5 and GM6 with their pictures and films, the recommended
   answer marked. Beside those of the tables in `Combat.md` and `Towns.md`: the looks and moves of GM5's D2 (GM5-139 to GM5-144, GM5-173 to GM5-188), the things' pictures (GM6-80 to GM6-94, GM6-120 to GM6-136) and the painted shops
   (GM6-110 to GM6-119, GM6-130 to GM6-134, GM6-150 to GM6-163). New on the page: a lighter version of the bodies for battles (GM5-191,

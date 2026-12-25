@@ -52,6 +52,16 @@ public class StageFiguresTests(GpuFixture gpu)
 
     static Vector2 At(StagedBattle b, Statventure.Scene.SceneNode node) => BattleView.SeenAt(node.World.Translation, Size(b).Width, Size(b).Height);
 
+    // Where its body itself is, behind that after a leap.
+    static Vector2 BodyAt(StagedBattle b, string id) => At(b, b.Figures.Of(id)!.Actor.Node!);
+
+    // How far a leap back is seen to take somebody, px of the stage: an ally to the left, an enemy to the right.
+    static Vector2 Leap(StagedBattle b, string id)
+    {
+        var node = b.Figures.Of(id)!.Actor.Node!;
+        return new((b.Stage.Actors[id].Ally ? -1 : 1) * (float)BattleFigure.Leap * MathF.Cbrt(node.World.GetDeterminant()) * Size(b).Height / BattleView.Height, 0);
+    }
+
     static Vector2 Place(StagedBattle b, string id) => b.Stage.Actors[id].Place!.Value.Ground;
 
     static void Near(Vector2 expected, Vector2 actual, float within = .05f) => Assert.True(Vector2.Distance(expected, actual) <= within, $"expected {expected}, is {actual}");
@@ -68,6 +78,19 @@ public class StageFiguresTests(GpuFixture gpu)
     }
 
     static void Hp(StagedBattle b, string id, int hp) => b.S.Battle.Find(id)!.Sheet = b.S.Battle.Find(id)!.Sheet with { Hp = hp };
+
+    // Its stance as the battle has it.
+    static void Stands(StagedBattle b, string id, Stance stance) =>
+        b.S.Battle.Find(id)!.Effects = stance == Stance.None ? [] : [new("stance", stance.ToString(), new BattleEffect.Stanced(stance)) { Ends = 99 }];
+
+    // It takes a stance and holds it.
+    static void Takes(StagedBattle b, string id, Stance stance)
+    {
+        Stands(b, id, stance);
+        Report(b, new StanceTaken(id, stance, 2));
+        Rest(b);
+        b.H.Wait(1);
+    }
 
     static string Playing(StagedBattle b, string id, string layer = "base") => b.Figures.Of(id)!.Moves.Animator.Machine!.StateOf(layer)!;
 
@@ -227,6 +250,162 @@ public class StageFiguresTests(GpuFixture gpu)
     [InlineData("swing-two-handed", 1.35f)]
     [InlineData("thrust-two-handed", 2.1f)]
     public void AFighterStrikesFromWhereItsWeaponReaches(string attack, float metres) => Assert.Equal(metres, BattleStage.ReachOf(attack));
+
+    // One blow of an attack from near with that clip.
+    static BattleBeat Blow(string attack, params BattleEvent[] then)
+    {
+        var beat = new BattleBeat(BeatKind.Attack, "player", "enemy-2") { Moves = new(attack switch { "punch" => WeaponHold.Unarmed, "stab" or "swing" => WeaponHold.OneHanded, _ => WeaponHold.TwoHanded }, attack) };
+        beat.Parts[0].Struck(new StrikeLanded("player", "enemy-2", Blade, false, false));
+        beat.Parts[0].Events.AddRange(then);
+        return beat;
+    }
+
+    // Where the player's body is as its blow lands.
+    static Vector2 Lands(StagedBattle b)
+    {
+        var landed = false;
+        void Hears(BattleBeat beat, Cue cue, bool skipped) => landed |= beat.Kind == BeatKind.Attack && cue.Kind == CueKind.Shows;
+        b.Stage.Show.Cued += Hears;
+        for (var i = 0; i < 200 && !landed; i++)
+            b.H.Frame();
+        b.Stage.Show.Cued -= Hears;
+        Assert.True(landed);
+        return BodyAt(b, "player");
+    }
+
+    /// <summary>
+    /// Whoever leapt back and strikes from near in the same turn comes as near to its foe as anybody, whatever it strikes with, and goes
+    /// back to where its leap took it; what is seen of its body is seen there all the way.
+    /// </summary>
+    [Theory]
+    [InlineData("punch")]
+    [InlineData("stab")]
+    [InlineData("swing")]
+    [InlineData("swing-two-handed")]
+    [InlineData("thrust-two-handed")]
+    public void WhoeverLeaptBackStrikesFromWhereAnybodyDoes(string attack)
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(0, 2, data: data);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var (home, foe) = (Place(b, "player"), Place(b, "enemy-2"));
+        b.Stage.Show.Add([Blow(attack)]);
+        var strikes = Lands(b);
+        Assert.Equal(BattleStage.ReachOf(attack) * BattleView.Metre * b.Stage.Actors["player"].Place!.Value.Scale, foe.X - strikes.X, .1f);
+        Rest(b);
+        b.H.Wait(1);
+        Near(home, BodyAt(b, "player"));
+
+        Takes(b, "player", Stance.Evade);
+        var back = home + Leap(b, "player");
+        Assert.True(back.X < home.X - 40);
+        Near(back, BodyAt(b, "player"));
+        b.Stage.Show.Add([Blow(attack, new HpLost("player", 52, 0, null, Something, "enemy-2"))]);
+        Near(strikes, Lands(b), .1f);
+        FloatsOver(b, "player", "52", strikes);
+        // (Where a number is seen that is skipped now: where it goes.)
+        Near(back, b.Figures.FeetOf("player", settled: true)!.Value);
+        // Home without a step too far or a jump, and its body is where everything else takes it to be.
+        var before = strikes;
+        for (var i = 0; i < 90; i++)
+        {
+            b.H.Frame();
+            var at = BodyAt(b, "player");
+            Assert.InRange(at.X, back.X - .1f, before.X + .1f);
+            Assert.InRange(before.X - at.X, -.1f, 70);
+            Near(at, b.Figures.FeetOf("player", settled: false)!.Value);
+            Near(at, BattleView.SeenAt(b.Figures.Of("player")!.Body, Size(b).Width, Size(b).Height));
+            before = at;
+        }
+        Near(back, BodyAt(b, "player"));
+        Assert.Equal(("evade-hold", BattleFigure.Leap), (Playing(b, "player"), b.Figures.Of("player")!.Moves.Back));
+        // Skipped on the way, it is there at once, and leaves from there if it strikes again in the same breath.
+        b.Stage.Show.Add([Blow(attack)]);
+        Lands(b);
+        b.Stage.Show.Skip();
+        b.Stage.Show.Add([Blow(attack)]);
+        b.H.Frame();
+        Near(back, BodyAt(b, "player"), 3);
+        b.Stage.Show.Skip();
+        b.H.Frame();
+        Near(back, BodyAt(b, "player"));
+        Near(back, b.Figures.FeetOf("player", settled: true)!.Value);
+        // Its turn begins: it comes forward to its place.
+        Stands(b, "player", Stance.None);
+        Report(b, new TurnBegan("player", 5));
+        Rest(b);
+        b.H.Wait(1);
+        Near(home, BodyAt(b, "player"));
+    }
+
+    /// <summary>Who strikes as soon as its turn begins is still on the way forward from its leap: it comes as near all the same.</summary>
+    [Fact]
+    public void WhoeverStrikesOnTheWayForwardFromALeapReachesItsFoeToo()
+    {
+        using var b = Fought(0, 2);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var home = Place(b, "player");
+        b.Stage.Show.Add([Blow("punch")]);
+        var strikes = Lands(b);
+        Rest(b);
+        b.H.Wait(1);
+        Takes(b, "player", Stance.Evade);
+        Stands(b, "player", Stance.None);
+        Report(b, new TurnBegan("player", 5));
+        b.Stage.Show.Add([Blow("punch")]);
+        for (var i = 0; i < 60 && b.Stage.Show.Beat is not { Kind: BeatKind.Attack }; i++)
+            b.H.Frame();
+        Assert.InRange(b.Figures.Of("player")!.Moves.Back, .2, .8);
+        // (It comes forward by 3 cm a frame, and a frame later than its way knows.)
+        Near(strikes, Lands(b), 3);
+        Rest(b);
+        b.H.Wait(1);
+        Near(home, BodyAt(b, "player"));
+        Assert.Equal("idle", Playing(b, "player"));
+    }
+
+    /// <summary>Whoever leapt back and shoots from there turns on the spot it stands on.</summary>
+    [Fact]
+    public void WhoeverLeaptBackTurnsWhereItStands()
+    {
+        using var b = Fought(0, 3);
+        b.S.Until("player");
+        Rest(b);
+        Takes(b, "player", Stance.Evade);
+        var back = Place(b, "player") + Leap(b, "player");
+        b.Stage.Show.Add([new BattleBeat(BeatKind.Attack, "player", "enemy-1") { Moves = new(WeaponHold.Bow, "bow") }]);
+        var turned = 1f;
+        for (var i = 0; i < 90; i++, turned = Math.Min(turned, Looks(b, "player").X))
+        {
+            b.H.Frame();
+            Near(back, BodyAt(b, "player"));
+        }
+        Assert.InRange(turned, .7f, .98f);
+    }
+
+    /// <summary>A body that leapt back is reckoned where it is, also one that is drawn smaller than a man, whose leap is as much shorter.</summary>
+    [Fact]
+    public void WhereABodyLeaptToIsKnownWhateverItsSize()
+    {
+        using var b = Fought(3, 4);
+        b.S.Until("player");
+        Rest(b);
+        foreach (var id in b.Stage.Actors.Keys)
+        {
+            Takes(b, id, Stance.Evade);
+            var at = BodyAt(b, id);
+            Near(Place(b, id) + Leap(b, id), at);
+            Near(at, b.Figures.FeetOf(id, settled: false)!.Value);
+            Near(at, b.Figures.FeetOf(id, settled: true)!.Value);
+            Near(at, BattleView.SeenAt(b.Figures.Of(id)!.Body, Size(b).Width, Size(b).Height));
+        }
+        // A goblin, half as large as a man, leaps half as far.
+        Assert.InRange(Leap(b, "enemy-4").X / Leap(b, "enemy-1").X, .4f, .7f);
+    }
 
     [Fact]
     public void ABowIsShotFromItsPlace()
@@ -416,6 +595,53 @@ public class StageFiguresTests(GpuFixture gpu)
         Rest(b);
         b.H.Wait(1.5);
         Assert.False(b.Figures.Of("enemy-2")!.Moves.Fallen);
+    }
+
+    /// <summary>
+    /// Raised in the same breath they fell in (a poison as the turn starts at which a Phoenix Plume raises them), they are seen to fall all
+    /// the same, and what comes next waits for all of it; also when the machine is so slow that a frame is longer than the fall's beat.
+    /// </summary>
+    [Theory]
+    [InlineData(1 / 60.0)]
+    [InlineData(.4)]
+    public void WhoeverFallsAndIsRaisedAtOnceFallsFirstAndGetsUp(double frame)
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(1, 1, data: data);
+        b.S.Until("player");
+        Rest(b);
+        void Falls()
+        {
+            Hp(b, "ally-1", 30);
+            Report(b, new HpLost("ally-1", 50, 0, null, Something, null), new Fell("ally-1", null), new PlumeKindled("ally-1", "ally-1", Something), new RoseAgain("ally-1", 30, Something), new TurnBegan("player", 5));
+        }
+        // Without its clip they stand all the while.
+        Falls();
+        while (!b.Stage.Idle)
+        {
+            b.H.Frame();
+            Assert.Equal((false, "none"), (b.Figures.Of("ally-1")!.Moves.Fallen, Playing(b, "ally-1", "action")));
+        }
+        b.H.Wait(1);
+        b.Figures.Newer.Add(BattleFigure.GetsUp);
+        Falls();
+        var (moves, time) = (b.Figures.Of("ally-1")!.Moves, 0.0);
+        Dictionary<string, double> began = [];
+        while (b.Stage.Show.Beat is not { Kind: BeatKind.Turn } && time < 10)
+        {
+            ((IUiFrameClient)b.Stage).AdvanceFrame(frame);
+            ((IUiFrameClient)b.Stage).DispatchFrameEvents(b.H.Document.EventLoop);
+            time += frame;
+            began.TryAdd(Playing(b, "ally-1", "action"), time);
+            if (b.Stage.Idle)
+                break;
+        }
+        Assert.Same(moves, b.Figures.Of("ally-1")!.Moves);
+        Assert.Equal(["death", "rise"], began.Keys.Except(["none"]));
+        Assert.Equal((false, false), (moves.Fallen, moves.Busy));
+        // The fall, 1 s, and until they stand, 64 frames.
+        Assert.InRange(began["rise"] - began["death"], 1 - frame, 1 + frame);
+        Assert.InRange(time - began["death"], 1 + 64 / 60.0 - frame, 1 + 64 / 60.0 + 2 * frame + .16);
     }
 
     /// <summary>GM5-144: with its clip switched on, a spear in both hands thrusts.</summary>
@@ -754,6 +980,67 @@ public class StageFiguresTests(GpuFixture gpu)
         Near(home, At(b, "ally-1"));
     }
 
+    /// <summary>Whoever leapt back before it struck and falls beside its foe or on its way home lies where it was to lie, and goes home from there.</summary>
+    [Fact]
+    public void WhoeverLeaptBackAndFallsBesideItsFoeLiesThereAsAnybody()
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(1, 2, data: data);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        b.Figures.Newer.Add(BattleFigure.GetsUp);
+        var (home, figure) = (Place(b, "ally-1"), b.Figures.Of("ally-1")!);
+        Vector2 Spot() => figure.Spot(Size(b).Width, Size(b).Height);
+        // Where anybody lies.
+        FallenAt(b, "ally-1", "enemy-1");
+        var struck = BodyAt(b, "ally-1");
+        Rest(b);
+        b.H.Wait(1);
+        var lies = BodyAt(b, "ally-1");
+        Near(Spot(), lies);
+        Raise(b, "ally-1");
+        Rest(b);
+        b.H.Wait(1);
+
+        Takes(b, "ally-1", Stance.Evade);
+        var back = home + Leap(b, "ally-1");
+        FallenAt(b, "ally-1", "enemy-1");
+        Near(struck, BodyAt(b, "ally-1"), .1f);
+        Rest(b);
+        b.H.Wait(1);
+        Near(lies, BodyAt(b, "ally-1"), .1f);
+        // The page closed and opened again.
+        b.Stage.Close();
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Near(lies, BodyAt(b, "ally-1"), .1f);
+        // It gets up there and goes back to where it stood.
+        Raise(b, "ally-1");
+        b.H.Wait(1);
+        Assert.Equal("rise", Playing(b, "ally-1", "action"));
+        Near(lies, BodyAt(b, "ally-1"), .1f);
+        Rest(b);
+        b.H.Wait(1);
+        Assert.Equal(Stance.Evade, figure.Moves.Stance);
+        Near(back, BodyAt(b, "ally-1"));
+
+        // On its way home already: where it is then, and no further.
+        Report(b, new AttackBegan("ally-1", "enemy-1", 2), new StrikeLanded("ally-1", "enemy-1", Blade, false, false));
+        Rest(b);
+        var fell = BodyAt(b, "ally-1");
+        Assert.InRange(fell.X, home.X + 100, struck.X - 5);
+        Hp(b, "ally-1", 0);
+        Report(b, new Fell("ally-1", null));
+        for (var i = 0; i < 120; i++)
+        {
+            b.H.Frame();
+            Assert.InRange(BodyAt(b, "ally-1").X, fell.X - 40, fell.X + 5);
+        }
+        Near(Spot(), BodyAt(b, "ally-1"));
+    }
+
     /// <summary>An enemy, who doesn't stay (GM5-55), fades away where it fell; a summon too, though the others' places move together meanwhile.</summary>
     [Fact]
     public void WhoeverDoesNotStayFadesAwayWhereItFell()
@@ -1006,6 +1293,8 @@ public class StageFiguresTests(GpuFixture gpu)
         b.H.Frame();
         Assert.Null(b.Figures.Of("enemy-1"));
         Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Assert.Equal(0, b.Figures.Of("ally-1")!.Moves.Falls);
+        Only(b, "ally-1", "death", "action");
         time = b.Figures.Of("ally-1")!.Moves.Animator.Time;
         b.H.Wait(.5);
         Assert.Equal(time, b.Figures.Of("ally-1")!.Moves.Animator.Time);
@@ -1022,7 +1311,6 @@ public class StageFiguresTests(GpuFixture gpu)
     public void WhatHappenedBehindTheSheetIsOverWhenThePageOpens()
     {
         using var b = Fought(1, 2);
-        var time = b.Figures.Of("ally-1")!.Moves.Animator.Time;
         b.Stage.Close();
         Hp(b, "ally-1", 0);
         Report(b, new Fell("ally-1", "enemy-1"));
@@ -1031,7 +1319,8 @@ public class StageFiguresTests(GpuFixture gpu)
         b.H.Frame();
         // Lying already, not falling now: past the clip's end.
         Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
-        Assert.True(b.Figures.Of("ally-1")!.Moves.Animator.Time > time + 2);
+        Assert.Equal(0, b.Figures.Of("ally-1")!.Moves.Falls);
+        Only(b, "ally-1", "death", "action");
         // Raised behind it, too.
         b.Stage.Close();
         Hp(b, "ally-1", 50);
@@ -1040,12 +1329,58 @@ public class StageFiguresTests(GpuFixture gpu)
         b.H.Frame();
         Assert.False(b.Figures.Of("ally-1")!.Moves.Fallen);
         // What happens from now on takes its time.
-        time = b.Figures.Of("player")!.Moves.Animator.Time;
+        var time = b.Figures.Of("player")!.Moves.Animator.Time;
         Hp(b, "player", 0);
         Report(b, new Fell("player", "enemy-1"));
         b.H.Wait(.2);
         Assert.True(b.Figures.Of("player")!.Moves.Fallen);
         Assert.Equal(time + .2, b.Figures.Of("player")!.Moves.Animator.Time, .04);
+    }
+
+    // It is seen in this and nothing else any more: what it was in before has faded out.
+    static void Only(StagedBattle b, string id, string state, string layer = "base")
+    {
+        Assert.Equal(state, Playing(b, id, layer));
+        Assert.Single(b.Figures.Of(id)!.Moves.Animator.Machine!.FadesOf(layer).Entries);
+    }
+
+    /// <summary>Stances, the way back from an evade and a daze are seen at once too where nothing moves, and when the page opens after them.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HowEverybodyStandsIsShownAtOnceToo(bool behindTheSheet)
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var ally = b.S.Battle.Find("ally-1")!;
+        b.Stage.Pace.Still = !behindTheSheet;
+        void Shows(string state, float leapt, params BattleEvent[] events)
+        {
+            if (behindTheSheet)
+                b.Stage.Close();
+            Report(b, events);
+            if (behindTheSheet)
+            {
+                b.Stage.Open();
+                b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+            }
+            b.H.Frame();
+            Only(b, "ally-1", state);
+            Near(Place(b, "ally-1") + leapt * Leap(b, "ally-1"), BodyAt(b, "ally-1"));
+            Assert.False(b.Figures.Of("ally-1")!.Moves.Busy);
+        }
+        foreach (var (stance, state, leapt) in new[] { (Stance.Guard, "guard-hold", 0), (Stance.Evade, "evade-hold", 1), (Stance.Guard, "guard-hold", 0), (Stance.Evade, "evade-hold", 1), (Stance.None, "idle", 0) })
+        {
+            Stands(b, "ally-1", stance);
+            Shows(state, leapt, stance == Stance.None ? new TurnBegan("ally-1", 5) : new StanceTaken("ally-1", stance, 2));
+        }
+        var stun = new TimedEffect("stun", "Stunned", new BattleEffect.Stun()) { Ends = 99 };
+        ally.Effects = [stun];
+        Shows("stunned", 0, new EffectBegan("ally-1", stun));
+        ally.Effects = [];
+        Shows("idle", 0, new EffectEnded("ally-1", stun));
     }
 
     [Fact]

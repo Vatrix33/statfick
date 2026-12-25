@@ -69,6 +69,19 @@ public class StateMachineTests
         public string Log => string.Join(", ", Notices.Select(n => $"{(n.Entered ? "+" : "-")}{n.State}@{Math.Round(n.Time * 60, 2)}"));
     }
 
+    /// <summary>A state's clip is known before it is ever entered, and it is the one that is played then.</summary>
+    [Fact]
+    public void TheClipOfAStateIsKnownBeforeItIsEntered()
+    {
+        var rig = new Rig();
+        var clip = rig.Machine.ClipOf("action", "hurt")!;
+        Assert.Equal(("pulse", "none"), (clip.Clip.Name, rig.Machine.StateOf("action")));
+        Assert.Null(rig.Machine.ClipOf("action", "none"));
+        rig.Machine.SetTrigger("hurt");
+        rig.Play(1);
+        Assert.Same(clip, rig.Machine.FadesOf("action").Entries[^1].Strip!.Clip);
+    }
+
     [Fact]
     public void DefinitionsThatDontResolveAreRefused()
     {

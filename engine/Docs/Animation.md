@@ -331,7 +331,7 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   `StateChanged`, `Entered(layer, state)` and `Left(layer, state)` deliver and await them like clip
   events. A machine's layer takes its mask from its data (`animation.layer` 2, `mask`; GM5 step B1).
   `Animator.Advanced` comes at the end of each `Advance` that moved the clock, before the frame is posed: for what goes
-  with a clip's time rather than its events (a battle figure's leap).
+  with a clip's time rather than its events (a battle figure's leap). `StateMachine.ClipOf(layer, state)` is the clip a state plays, whether or not it was ever entered.
 - **Gear** (`Animation/Gear.cs`): `Socket` finds a `socket.<slot>` node; an item's transform is
   C⁻¹ (glTF object axes back to Blender's, (x, y, z) → (x, −z, y)), then the socket's posed world,
   then the wearer's transform: Blender's exporter keeps a bone's axes in its joint node but converts

@@ -36,9 +36,11 @@ sealed class StageFigure
     Vector2 _from, _to, _at;
     float _fromScale, _toScale;
     double _moved = BeatTimes.Move, _dodged = BeatTimes.Dodge, _grown = BeatTimes.Appear;
-    (Vector2 From, Vector2 To, double Takes, TimingFunction Easing) _way = (default, default, 0, TimingFunction.Linear);
+    (Vector2 From, Vector2 To, float WasBeside, float Beside, double Takes, TimingFunction Easing) _way = (default, default, 0, 0, 0, TimingFunction.Linear);
     double _gone;
     Vector2 _away;
+    // How far its body itself has come where it went: 1 there, 0 as far behind it as its leap took it, as at its place.
+    float _beside;
     float _yaw, _yawTo;
     bool _placed;
     // Fallen away from its place (GM5-176): from where to where it falls, shares of the stage, so that it lies there whatever becomes of its place.
@@ -97,17 +99,19 @@ sealed class StageFigure
     /// <summary>The same on its place, wherever it dashes, dodges or flees: a trap lies there.</summary>
     public SceneNode Home => _home;
 
-    /// <summary>Where the feet of its body are, the world's metres: behind <see cref="Ground"/> once it has evaded.</summary>
-    public Vector3 Body => _place.World.Translation - new Vector3(Back, 0, 0);
+    /// <summary>Where the feet of its body are, the world's metres: behind <see cref="Ground"/> once it has evaded, but for where it strikes a foe.</summary>
+    public Vector3 Body => _place.World.Translation + new Vector3(Leapt * _place.World.M11, 0, 0);
 
-    // How far its leap took it from where it would stand, the world's metres.
-    float Back => _side * (float)Moves.Back * _place.World.M11;
+    /// <summary>How far along the stage its body is from <see cref="Ground"/>, in metres of that node: as far as its leap took it, nothing beside a foe it went to.</summary>
+    public float Leapt => Leap * (1 - _beside);
+
+    float Leap => -_side * (float)Moves.Back * _drawn;
 
     /// <summary>
     /// Where they are seen on a stage <paramref name="height"/> px high: at its place, at a foe's or on the way there and back,
     /// aside from a miss, behind its place after a leap. <paramref name="settled"/>: once it is on no way any more.
     /// </summary>
-    public Vector2 Feet(float height, bool settled) => (settled ? _to : _at) - new Vector2(Back * height / BattleView.Height, 0);
+    public Vector2 Feet(float height, bool settled) => (settled ? _to : _at) + new Vector2((settled ? Leap : Leapt) * _place.World.M11 * height / BattleView.Height, 0);
 
     /// <summary>The way it looks along the stage: 1 to the right, -1 to the left.</summary>
     public int Side => (int)_side;
@@ -164,6 +168,8 @@ sealed class StageFigure
     {
         var stage = new Vector2(width, height);
         (_lies, _fallen, _returns) = ((_at / stage, spot / stage, seconds), 0, null);
+        // (With its body, whatever way it was on.)
+        Go(_away, seconds, TimingFunction.EaseOut, beside: true);
     }
 
     /// <summary>It goes back to its place, <paramref name="after"/> seconds from now and within <paramref name="seconds"/>: whoever was raised away from it.</summary>
@@ -184,10 +190,13 @@ sealed class StageFigure
         (_to, _toScale, _placed) = (place.Ground, place.Scale, true);
     }
 
-    /// <summary>It leaves its place by <paramref name="way"/> px (zero: it comes back) within <paramref name="seconds"/>.</summary>
-    public void Go(Vector2 way, double seconds, TimingFunction easing)
+    /// <summary>
+    /// It leaves its place by <paramref name="way"/> px (zero: it comes back) within <paramref name="seconds"/>.
+    /// <paramref name="beside"/>: its body comes there itself, also from where its leap took it; else it is as far behind that as at its place.
+    /// </summary>
+    public void Go(Vector2 way, double seconds, TimingFunction easing, bool beside = false)
     {
-        _way = (_away, way, seconds, easing);
+        _way = (_away, way, _beside, beside ? 1 : 0, seconds, easing);
         _gone = 0;
     }
 
@@ -234,11 +243,11 @@ sealed class StageFigure
             _away = default;
             _way = default;
             _way.Easing = TimingFunction.Linear;
+            _way.WasBeside = _way.Beside = _lies is null ? 0 : 1;
             _yawTo = Rests;
         }
-        _yaw = _yawTo;
-        // Past every clip.
-        Moves.Animator.Advance(3);
+        (_yaw, _beside) = (_yawTo, _way.Beside);
+        Moves.Finish();
     }
 
     /// <summary>Goes on by <paramref name="seconds"/> of the stage's clock, on a stage of this size.</summary>
@@ -250,7 +259,8 @@ sealed class StageFigure
         _dodged = Math.Min(BeatTimes.Dodge, _dodged + seconds);
         _grown = Math.Min(BeatTimes.Appear, _grown + seconds);
         _gone = Math.Min(_way.Takes, _gone + seconds);
-        _away = _way.Takes <= 0 ? _way.To : Vector2.Lerp(_way.From, _way.To, _way.Easing.Apply((float)(_gone / _way.Takes)));
+        var share = _way.Takes <= 0 ? 1 : _way.Easing.Apply((float)(_gone / _way.Takes));
+        (_away, _beside) = (Vector2.Lerp(_way.From, _way.To, share), float.Lerp(_way.WasBeside, _way.Beside, share));
         if (_returns is { } home && (_returns = (home.In - seconds, home.Takes)) is { In: <= 0 })
         {
             Moves.Play(BattleMove.Return);
@@ -275,7 +285,9 @@ sealed class StageFigure
         var size = new Vector3(BattleView.FigureScale(scale / Size, height) * grown);
         _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, size);
         _home.SetLocal(BattleView.GroundAt(at, width, height), Quaternion.Identity, size);
-        _facing.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180), new Vector3(_drawn));
+        // (Whichever way it looks, its leap lies along the stage: it turns where its body stands, not about the place it leapt from.)
+        var facing = Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180);
+        _facing.SetLocal(new Vector3(Leapt, 0, 0) + Vector3.Transform(new Vector3(0, 0, (float)Moves.Back * _drawn), facing), facing, new Vector3(_drawn));
     }
 
     public void Dispose()

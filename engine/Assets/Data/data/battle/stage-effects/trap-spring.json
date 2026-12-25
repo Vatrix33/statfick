@@ -54,7 +54,7 @@
         0.22,
         0.35
       ],
-      "rounds": 2,
+      "rounds": 3,
       "colours": {
         "iron": "#5c6873",
         "light": "#d3dde4",
@@ -62,8 +62,8 @@
       }
     }
   ],
-  "repeats": 1.42,
-  "stillAt": 0.27,
+  "repeats": 1.55,
+  "stillAt": 0.4,
   "stillFor": 0,
-  "repeatsFrom": 0.22
+  "repeatsFrom": 0.35
 }
