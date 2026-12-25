@@ -66,6 +66,68 @@ public class BattleStageNumbersTests
         }
     }
 
+    /// <summary>
+    /// Where those come to lie who fall beside a foe (GM5-176), for every number on both sides and every foe, all but the first of
+    /// the party one after another: on the ground, the first three neither in each other nor under the feet of anybody at their place or of whoever comes to that foe next.
+    /// </summary>
+    [Theory]
+    [InlineData(1500, 532)]
+    [InlineData(1096, 400)]
+    [InlineData(796, 340)]
+    public void WhoeverFallsBesideAFoeLiesInNobodysWay(float width, float height)
+    {
+        const float Down = .27563736f;
+        // Whether a body lies under somebody's feet or in another: along the stage from 1.4 m over its head to .7 m before its feet, in depth nearer than this, metres.
+        bool In(BattlePlaces.Body body, Vector2 at, float left, float right, float within)
+            => at.X + right > body.At.X - 1.4f * body.Metre && at.X - left < body.At.X + .7f * body.Metre && MathF.Abs(at.Y - body.At.Y) / body.Metre / Down < within;
+        var (first, trodden, crossed, back, later, crowded) = (0, 0, 0, 0, 0, 0);
+        for (var party = 2; party <= 8; party++)
+            for (var enemies = 1; enemies <= 8; enemies++)
+            {
+                var heroes = BattlePlaces.Of(BattleSide.Party, [.. Enumerable.Repeat(1f, party)], width, height);
+                var foes = BattlePlaces.Of(BattleSide.Enemies, [.. Enumerable.Repeat(1f, enemies)], width, height);
+                foreach (var foe in foes)
+                {
+                    var stands = heroes.Select(hero => BattleStage.StandsAt(hero.Ground, hero.Scale, foe.Ground, 1.35f)).ToList();
+                    List<BattlePlaces.Body> lying = [];
+                    for (var i = 1; i < heroes.Length; i++)
+                    {
+                        var metre = BattleView.Metre * heroes[i].Scale;
+                        var feet = heroes.Concat(foes).Select(place => place.Ground).Concat(stands.Where((_, k) => k == 0 || k > i)).ToList();
+                        var spot = BattlePlaces.SpotOf(new(stands[i], 1, metre), lying, feet, height);
+                        Assert.InRange(spot.Y, height * .47f, height * .9f);
+                        Assert.InRange(stands[i].X - spot.X, -.01f, 2.21f * metre);
+                        var body = new BattlePlaces.Body(spot, 1, metre);
+                        var (under, others) = (feet.Any(at => In(body, at, .3f * metre, .3f * metre, .3f)), lying.Any(other => In(body, other.At, 1.4f * metre, .7f * metre, .5f)));
+                        if (i <= 3)
+                            (first, trodden, crossed) = (first + 1, trodden + (under ? 1 : 0), crossed + (others ? 1 : 0));
+                        else
+                            (later, crowded) = (later + 1, crowded + (under || others ? 1 : 0));
+                        back += i <= 3 && stands[i].X - spot.X > metre ? 1 : 0;
+                        lying.Add(body);
+                    }
+                }
+            }
+        Assert.Equal((648, 0, 0), (first, trodden, crossed));
+        Assert.True(back <= 3, $"{back} of {first} lie further back");
+        // From the fourth on there isn't always room.
+        Assert.Equal(360, later);
+        Assert.True(crowded <= 1, $"{crowded} of {later} lie in somebody or under somebody's feet");
+        // An enemy falls the other way round. Up the stage first, down it where somebody lies or stands there; further where both are taken; back where that is too far; off the ground, where it is.
+        const float Metre = 100, Near = .6f * Metre * Down;
+        var alone = new BattlePlaces.Body(new(400, 380), -1, Metre);
+        Vector2 Spot(IReadOnlyList<BattlePlaces.Body> bodies, params Vector2[] feet) => BattlePlaces.SpotOf(alone, bodies, feet, 532);
+        void Same(Vector2 expected, Vector2 actual) => Assert.True(Vector2.Distance(expected, actual) < .01f, $"expected {expected}, is {actual}");
+        Same(new(400, 380 - Near), Spot([]));
+        var above = new BattlePlaces.Body(new(560, 375), -1, Metre);
+        Same(new(400, 380 + Near + .2f * Metre * Down), Spot([above]));
+        Same(new(400, 380 - Near), Spot([above with { At = new(640, 375) }]));
+        Same(new(400, 380 + Near), Spot([], new Vector2(500, 360)));
+        Same(new(400, 380 - Near), Spot([], new Vector2(280, 360)));
+        Same(new(400, 380 - 5 * Near / 3), Spot([], new Vector2(500, 380 - Near * .8f), new Vector2(500, 380 + Near)));
+        Same(new(400, 32.8f), BattlePlaces.SpotOf(new(new(400, 32.8f), 1, Metre), [], [], 40));
+    }
+
     // ---------- The camera ----------
 
     [Theory]

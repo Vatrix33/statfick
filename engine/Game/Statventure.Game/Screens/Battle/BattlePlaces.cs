@@ -78,6 +78,50 @@ static class BattlePlaces
     }
 
     /// <summary>
+    /// How far a body that lies on its back reaches from its place, metres of its own: over its head, its weapon beside it, and before
+    /// its feet, where its foe stands; and how far up or down the stage it keeps from another body, and from somebody's feet.
+    /// </summary>
+    const float OverHead = 1.4f, BeforeFeet = .7f, FromBodies = .8f, FromFeet = .5f;
+
+    /// <summary>Where whoever falls beside its foe may come to lie, from there, metres: (back from the foe, down the stage).</summary>
+    static readonly (float Back, float Down)[] Spots =
+        [.. from back in new[] { 0, 2.2f } from step in Enumerable.Range(3, 10) from side in new[] { -1, 1 } select (back, side * step * .2f)];
+
+    /// <summary>What a spot costs that isn't quite free, against one that is a metre further back, and one further up or down the stage.</summary>
+    const float Tight = 6, Further = .5f;
+
+    /// <summary>One who lies on the stage: its feet, px, the way it looks (1: to the right) and its metre, px.</summary>
+    public readonly record struct Body(Vector2 At, int Side, float Metre);
+
+    /// <summary>
+    /// Where <paramref name="falls"/>, struck beside its foe, comes to lie on a stage <paramref name="height"/> px high (GM5-176): a
+    /// little up or down the stage from there, in none who lies already and under nobody's <paramref name="feet"/> (px): the places
+    /// of all, and where the next ones stand at that foe. Where that is too far off, a little nearer to them.
+    /// </summary>
+    public static Vector2 SpotOf(Body falls, IReadOnlyList<Body> lying, IReadOnlyList<Vector2> feet, float height)
+    {
+        var down = falls.Metre * MathF.Sin(BattleView.Elevation * MathF.PI / 180);
+        // 1 and more: free of it.
+        float From(Vector2 at, Vector2 other, (float From, float To) reach, float keeps)
+        {
+            var (from, to) = Reach(falls with { At = at });
+            return from < reach.To && reach.From < to ? MathF.Abs(at.Y - other.Y) / down / keeps : 1;
+        }
+        float Free(Vector2 at) => feet.Append(falls.At).Select(foot => From(at, foot, (foot.X - .35f * falls.Metre, foot.X + .35f * falls.Metre), FromFeet))
+            .Concat(lying.Select(body => From(at, body.At, Reach(body), FromBodies))).Min();
+        return Spots.Select(spot => (At: falls.At + new Vector2(-falls.Side * spot.Back * falls.Metre, spot.Down * down), Costs: spot.Back + Further * MathF.Abs(spot.Down)))
+            .Where(spot => spot.At.Y >= height * GroundBack && spot.At.Y <= height * GroundFront).DefaultIfEmpty((At: falls.At, 0))
+            .MinBy(spot => spot.Costs + Tight * MathF.Max(0, 1 - Free(spot.At))).At;
+    }
+
+    // From where to where across the stage a body lies.
+    static (float From, float To) Reach(Body body)
+    {
+        var (head, feet) = (body.At.X - body.Side * OverHead * body.Metre, body.At.X + body.Side * BeforeFeet * body.Metre);
+        return (MathF.Min(head, feet), MathF.Max(head, feet));
+    }
+
+    /// <summary>
     /// How much room the plate of each of a side's <paramref name="count"/> fighters has beside its neighbour's, px. Under
     /// <see cref="Plate"/> even the narrowest lie over each other: from 13 a side on a stage 1256 px wide (a window of
     /// 1280), from 15 on the widest (1500), from 9 where it is 940 or narrower. Up to eight have room (they stand in formation).

@@ -96,7 +96,7 @@ sealed class BattleStage : IUiFrameClient
         _field = Q("#battle-field");
         _fx = Q("#battle-fx");
         _banner = Q("#battle-banner");
-        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.RisesIn(fighter) ?? 0 };
+        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.ReadyIn(fighter) ?? 0 };
         Show.Cued += Cued;
         Show.Rested += () =>
         {
@@ -371,8 +371,15 @@ sealed class BattleStage : IUiFrameClient
         var way = to.Ground - from.Ground;
         if (beat.Ranged || beat.Moves is not { } moves)
             return (way, Vector2.Zero, way);
-        var goes = new Vector2(way.X - (way.X < 0 ? -1 : 1) * ReachOf(moves.Attack) * BattleView.Metre * from.Scale, way.Y * InDepth);
+        var goes = StandsAt(from.Ground, from.Scale, to.Ground, ReachOf(moves.Attack)) - from.Ground;
         return (way, goes, way - goes);
+    }
+
+    /// <summary>Where whoever has its place at <paramref name="from"/> stands to strike whoever has it at <paramref name="to"/> with what reaches <paramref name="reach"/> metres, px.</summary>
+    internal static Vector2 StandsAt(Vector2 from, float scale, Vector2 to, float reach)
+    {
+        var way = to - from;
+        return from + new Vector2(way.X - (way.X < 0 ? -1 : 1) * reach * BattleView.Metre * scale, way.Y * InDepth);
     }
 
     // ---------- The show ----------

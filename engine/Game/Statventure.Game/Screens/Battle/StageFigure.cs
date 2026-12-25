@@ -22,6 +22,9 @@ sealed class StageFigure
     static readonly Vector2 DodgeStep = new(18, -6);
     const double DodgeOut = .4;
 
+    /// <summary>Nearer to its place than this, metres, it falls at its place.</summary>
+    const float Step = .5f;
+
     /// <summary>A newcomer grows to its size from this share of it (the old <c>summon</c>'s).</summary>
     const float Small = .6f;
     static readonly TimingFunction Grows = new(.2f, 1.4f, .4f, 1);
@@ -38,6 +41,11 @@ sealed class StageFigure
     Vector2 _away;
     float _yaw, _yawTo;
     bool _placed;
+    // Fallen away from its place (GM5-176): from where to where it falls, shares of the stage, so that it lies there whatever becomes of its place.
+    (Vector2 From, Vector2 To, double Takes)? _lies;
+    double _fallen;
+    // Raised there: when it goes home, and how long that takes.
+    (double In, double Takes)? _returns;
 
     /// <param name="built">Its models, its own until it goes.</param>
     /// <param name="size">Its size beside the average man's.</param>
@@ -139,6 +147,28 @@ sealed class StageFigure
             Moves.Rise();
     }
 
+    /// <summary>Whether it is further from its place than a step.</summary>
+    public bool Away => !Fled && _away.Length() > Step * BattleView.Metre * Place.Scale / Size;
+
+    /// <summary>Whether it fell away from its place and lies there (GM5-176).</summary>
+    public bool Lies => _lies is not null;
+
+    /// <summary>Where it lies or comes to lie on a stage of this size, px; not fallen, where it is.</summary>
+    public Vector2 Spot(float width, float height) => _lies is { } lies ? lies.To * new Vector2(width, height) : Feet(height, settled: false);
+
+    /// <summary>
+    /// It falls where it is, away from its place, and comes to lie within <paramref name="seconds"/> at <paramref name="spot"/>, px of
+    /// a stage of this size. It stays there until <see cref="ComeHome"/>, wherever its place goes meanwhile.
+    /// </summary>
+    public void LieAt(Vector2 spot, double seconds, float width, float height)
+    {
+        var stage = new Vector2(width, height);
+        (_lies, _fallen, _returns) = ((_at / stage, spot / stage, seconds), 0, null);
+    }
+
+    /// <summary>It goes back to its place, <paramref name="after"/> seconds from now and within <paramref name="seconds"/>: whoever was raised away from it.</summary>
+    public void ComeHome(double after, double seconds) => _returns = (after, seconds);
+
     /// <summary>Its place; <paramref name="glides"/>: it goes there, else it is there at once.</summary>
     public void Stand(BattlePlace place, bool glides)
     {
@@ -194,6 +224,11 @@ sealed class StageFigure
         (_moved, _dodged, _grown) = (BeatTimes.Move, BeatTimes.Dodge, BeatTimes.Appear);
         _gone = _way.Takes;
         _away = _way.To;
+        // (Whoever lies away from its place stays there.)
+        _fallen = double.PositiveInfinity;
+        _returns = null;
+        if (!Moves.Fallen)
+            _lies = null;
         if (!Fled)
         {
             _away = default;
@@ -216,6 +251,14 @@ sealed class StageFigure
         _grown = Math.Min(BeatTimes.Appear, _grown + seconds);
         _gone = Math.Min(_way.Takes, _gone + seconds);
         _away = _way.Takes <= 0 ? _way.To : Vector2.Lerp(_way.From, _way.To, _way.Easing.Apply((float)(_gone / _way.Takes)));
+        if (_returns is { } home && (_returns = (home.In - seconds, home.Takes)) is { In: <= 0 })
+        {
+            Moves.Play(BattleMove.Return);
+            _away = _at - Place.At;
+            Go(Vector2.Zero, home.Takes, TimingFunction.EaseInOut);
+            Look(null);
+            (_lies, _returns) = (null, null);
+        }
         var turn = _yawTo - _yaw;
         _yaw += Math.Clamp(turn, -(float)seconds * Turns, (float)seconds * Turns);
 
@@ -223,6 +266,11 @@ sealed class StageFigure
         var dodge = (float)(_dodged / BeatTimes.Dodge);
         dodge = dodge < DodgeOut ? dodge / (float)DodgeOut : (1 - dodge) / (1 - (float)DodgeOut);
         _at = at + _away + new Vector2(-_side * DodgeStep.X, DodgeStep.Y) * dodge;
+        if (_lies is { } lies)
+        {
+            _fallen = Math.Min(lies.Takes, _fallen + seconds);
+            _at = Vector2.Lerp(lies.From, lies.To, lies.Takes <= 0 ? 1 : TimingFunction.EaseOut.Apply((float)(_fallen / lies.Takes))) * new Vector2(width, height);
+        }
         var grown = _grown >= BeatTimes.Appear ? 1 : float.Lerp(Small, 1, (float)Grows.Evaluate(_grown / BeatTimes.Appear, false));
         var size = new Vector3(BattleView.FigureScale(scale / Size, height) * grown);
         _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, size);

@@ -588,6 +588,239 @@ public class StageFiguresTests(GpuFixture gpu)
         Over("enemy-1", "53", Place(b, "enemy-1"));
     }
 
+    // A blow at a foe, by whose answer whoever struck falls.
+    static BattleEvent[] FallsAt(string id, string foe) => [new AttackBegan(id, foe, 2), new StrikeLanded(id, foe, Blade, false, false), new HpLost(id, 50, 0, null, Something, foe), new Fell(id, foe)];
+
+    static Vector2 FallenAt(StagedBattle b, string id, string foe)
+    {
+        Hp(b, id, 0);
+        Report(b, FallsAt(id, foe));
+        for (var i = 0; i < 400 && !b.Figures.Of(id)!.Moves.Fallen; i++)
+            b.H.Frame();
+        return At(b, id);
+    }
+
+    /// <summary>
+    /// Whoever falls beside its foe lies there (GM5-176), a little aside so that the next one can stand there, whatever becomes of its
+    /// place or the page; raised, it stands up there and goes home before anything else happens.
+    /// </summary>
+    [Fact]
+    public void WhoeverFallsBesideItsFoeLiesThereAndGoesHomeOnceRaised()
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(2, 2, data: data);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var home = Place(b, "ally-1");
+        var struck = FallenAt(b, "ally-1", "enemy-1");
+        var looks = Looks(b, "ally-1");
+        Assert.True(struck.X > home.X + 200);
+        Rest(b);
+        b.H.Wait(1);
+        var lies = At(b, "ally-1");
+        Assert.Equal(struck.X, lies.X, .5f);
+        Assert.InRange(MathF.Abs(lies.Y - struck.Y) / (BattleView.Metre * b.Stage.Actors["ally-1"].Place!.Value.Scale), .15f, .25f);
+        // As it stood: it doesn't turn to where it would go back to.
+        Assert.True(Vector3.Dot(looks, Looks(b, "ally-1")) > .9999f, $"it looked {looks}, lies {Looks(b, "ally-1")}");
+        // Its plate stays at its place, and can't be chosen.
+        Assert.Equal(home, Place(b, "ally-1"));
+        Assert.True(b.S.Actor("ally-1").HasClass("is-fallen") && b.S.Actor("ally-1").HasAttribute("disabled"));
+        // Its place goes elsewhere, the page closes and opens again, the window becomes another.
+        var figure = b.Figures.Of("ally-1")!;
+        b.Figures.Stand("ally-1", b.Stage.Actors["ally-2"].Place!.Value, glides: true);
+        for (var i = 0; i < 40; i++, b.H.Frame())
+            Near(lies, At(b, "ally-1"));
+        b.Figures.Stand("ally-1", b.Stage.Actors["ally-1"].Place!.Value, glides: false);
+        b.Stage.Close();
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Near(lies, At(b, "ally-1"));
+        var before = Size(b);
+        b.H.Document.SetViewport(1200, 700);
+        b.H.Wait(.5);
+        Assert.NotEqual(before, Size(b));
+        Near(lies / new Vector2(before.Width, before.Height) * new Vector2(Size(b).Width, Size(b).Height), At(b, "ally-1"));
+        b.H.Document.SetViewport(1440, 950);
+        b.H.Wait(.5);
+        Near(lies, At(b, "ally-1"));
+        // Raised: it stands there at once and is home when the next beat begins; with its clip it gets up there first.
+        foreach (var gets in new[] { false, true })
+        {
+            if (gets)
+            {
+                b.Figures.Newer.Add(BattleFigure.GetsUp);
+                FallenAt(b, "ally-1", "enemy-1");
+                Rest(b);
+                b.H.Wait(1);
+                Near(lies, At(b, "ally-1"));
+            }
+            Assert.Equal((19 + (gets ? 64 : 0)) / 60.0, b.Figures.ReadyIn("ally-1"), 6);
+            Raise(b, "ally-1");
+            b.H.Frame();
+            var beat = b.Stage.Show.Beat;
+            Assert.NotNull(beat);
+            b.H.Frame();
+            Assert.False(figure.Moves.Fallen);
+            // (Without the clip it is on its way at once.)
+            Near(lies, At(b, "ally-1"), gets ? .05f : 5);
+            for (var i = 0; gets && i < 60; i++, b.H.Frame())
+                Near(lies, At(b, "ally-1"));
+            var steps = 0;
+            for (var i = 0; i < 100 && b.Stage.Show.Beat == beat; i++, b.H.Frame())
+                steps += Playing(b, "ally-1") == "return" ? 1 : 0;
+            Assert.InRange(steps, 15, 20);
+            Near(home, At(b, "ally-1"), 3);
+            Assert.False(figure.Lies);
+            Rest(b);
+            b.H.Wait(1);
+            Near(home, At(b, "ally-1"));
+            Assert.Equal(0, b.Figures.ReadyIn("ally-1"));
+            Assert.Equal(("idle", "none"), (Playing(b, "ally-1"), Playing(b, "ally-1", "action")));
+        }
+        // Skipped while it gets up, it is home and has nowhere to go.
+        FallenAt(b, "ally-1", "enemy-1");
+        Rest(b);
+        Raise(b, "ally-1");
+        b.H.Wait(.3);
+        b.Stage.Show.Skip();
+        b.H.Frame();
+        for (var i = 0; i < 90; i++, b.H.Frame())
+        {
+            Near(home, At(b, "ally-1"));
+            Assert.NotEqual("return", Playing(b, "ally-1"));
+        }
+    }
+
+    [Fact]
+    public void WhoeverFallsOnItsWayLiesWhereItIsAndNearItsPlaceThere()
+    {
+        using var b = Fought(1, 2);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var home = Place(b, "ally-1");
+        void Strikes()
+        {
+            Report(b, new AttackBegan("ally-1", "enemy-1", 2), new StrikeLanded("ally-1", "enemy-1", Blade, false, false));
+            Rest(b);
+        }
+        void Falls()
+        {
+            Hp(b, "ally-1", 0);
+            Report(b, new Fell("ally-1", null));
+            b.H.Wait(2);
+        }
+        Strikes();
+        var way = At(b, "ally-1").X - home.X;
+        Assert.True(way > 200);
+        Falls();
+        Assert.InRange(At(b, "ally-1").X - home.X, way * .7f, way);
+        // Skipped while it goes home, it is there.
+        Raise(b, "ally-1");
+        b.H.Wait(.1);
+        b.Stage.Show.Skip();
+        b.H.Frame();
+        Near(home, At(b, "ally-1"));
+        // The last step it takes yet.
+        Strikes();
+        for (var i = 0; i < 100 && Vector2.Distance(At(b, "ally-1"), home) > 30; i++)
+            b.H.Frame();
+        Assert.True(Vector2.Distance(At(b, "ally-1"), home) > 5);
+        Falls();
+        Near(home, At(b, "ally-1"));
+        // Skipped in the middle of a fall, it lies where it was to lie; the battle left and entered again, at its place: nobody knows where it fell.
+        Raise(b, "ally-1");
+        Rest(b);
+        b.H.Wait(1);
+        FallenAt(b, "ally-1", "enemy-1");
+        var spot = b.Figures.Of("ally-1")!.Spot(Size(b).Width, Size(b).Height);
+        Assert.True(Vector2.Distance(spot, At(b, "ally-1")) > 10);
+        b.Stage.Show.Skip();
+        b.H.Frame();
+        Near(spot, At(b, "ally-1"));
+        var battle = b.S.Battle;
+        b.S.Session.LeaveBattle();
+        b.H.Frame();
+        b.S.Session.EnterBattle(battle);
+        b.H.Wait(1);
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Near(home, At(b, "ally-1"));
+    }
+
+    /// <summary>An enemy, who doesn't stay (GM5-55), fades away where it fell; a summon too, though the others' places move together meanwhile.</summary>
+    [Fact]
+    public void WhoeverDoesNotStayFadesAwayWhereItFell()
+    {
+        using var b = Fought(1, 2);
+        b.S.Until("player");
+        Rest(b);
+        b.S.Session.LeaveBattle();
+        b.S.Fight([b.S.Companion("ally-1", "Mira", "elf"), new Fighter("summon-1", "Grey Wolf", BattleSide.Party, Enemy(9, "").Sheet) { SummonedBy = "player" }, Enemy(1, "Bandit"), Enemy(2, "Goblin")]);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        foreach (var (id, foe) in new[] { ("enemy-1", "player"), ("summon-1", "enemy-2") })
+        {
+            var home = Place(b, id);
+            FallenAt(b, id, foe);
+            b.H.Wait(.6);
+            var lies = At(b, id);
+            Assert.True(MathF.Abs(lies.X - home.X) > 150, $"{id} lies at {lies}, its place is {home}");
+            var seen = 0;
+            for (var i = 0; i < 300 && b.Figures.Of(id) is { } figure; i++, b.H.Frame())
+            {
+                seen += figure.Moves.Fallen ? 1 : 0;
+                Near(lies, At(b, id));
+            }
+            Assert.True(seen > 20);
+            Assert.Null(b.Figures.Of(id));
+            Rest(b);
+            b.H.Wait(1);
+        }
+        // Whoever lives is glad in the end; the fallen companion lies on where it fell.
+        FallenAt(b, "ally-1", "enemy-2");
+        Rest(b);
+        b.H.Wait(1);
+        var fallen = At(b, "ally-1");
+        Report(b, new BattleEnded(BattleOutcome.Victory, 0, 0));
+        b.H.Wait(.4);
+        Assert.Equal(("victory", "death"), (Playing(b, "player", "action"), Playing(b, "ally-1", "action")));
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        b.H.Wait(2);
+        Near(fallen, At(b, "ally-1"));
+    }
+
+    /// <summary>Several who fall beside the same foe lie beside each other, and the next one there stands in nobody.</summary>
+    [Fact]
+    public void ThreeWhoFallBesideTheSameFoeLieBesideEachOther()
+    {
+        using var b = Fought(4, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        string[] fallen = ["ally-1", "ally-2", "ally-3"];
+        foreach (var id in fallen)
+        {
+            FallenAt(b, id, "enemy-1");
+            Rest(b);
+        }
+        b.H.Wait(1.5);
+        Report(b, new AttackBegan("player", "enemy-1", 2), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player"));
+        for (var i = 0; i < 400 && !b.S.Q("#battle-fx").ElementChildren.Any(each => each.TextContent == "5"); i++)
+            b.H.Frame();
+        // Depth on the ground, the metres of whoever is the larger of two.
+        float Apart(string one, string other) => MathF.Abs(At(b, one).Y - At(b, other).Y) / MathF.Sin(BattleView.Elevation * MathF.PI / 180) / BattleView.Metre
+            / MathF.Max(b.Stage.Actors[one].Place!.Value.Scale, b.Stage.Actors[other].Place!.Value.Scale);
+        foreach (var (i, one) in fallen.Index())
+        {
+            Assert.True(Apart(one, "player") > .4f, $"{one} lies {Apart(one, "player")} m beside whoever strikes");
+            foreach (var other in fallen.Skip(i + 1))
+                Assert.True(Apart(one, other) > .6f || MathF.Abs(At(b, one).X - At(b, other).X) > 150, $"{one} lies {Apart(one, other)} m beside {other}");
+        }
+    }
+
     [Fact]
     public void WhoeverFleesRunsOffTheStage()
     {

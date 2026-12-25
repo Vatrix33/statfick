@@ -95,7 +95,7 @@ public partial class StageEffectsTests
         Assert.Empty(Nodes(b));
     }
 
-    /// <summary>Whoever falls beside its foe, by what answered its blow, goes home as it falls: the dust rises there.</summary>
+    /// <summary>Whoever falls beside its foe, by what answered its blow, comes to lie a little aside: the dust rises there.</summary>
     [Fact]
     public void TheDustOfAFallIsWhereTheBodyComesToLie()
     {
@@ -105,11 +105,12 @@ public partial class StageEffectsTests
         Hp(b, "enemy-1", 0);
         Report(b, [.. Struck("enemy-1", "player"), new Fell("enemy-1", "player")]);
         Until(b, () => On(b, "enemy-1") is ["fall"]);
-        Assert.True(Vector3.Distance(PlaceOf(b, "enemy-1"), home) > 1);
+        var struck = PlaceOf(b, "enemy-1");
+        Assert.True(Vector3.Distance(struck, home) > 1);
         var frames = 0;
         for (; On(b, "enemy-1") is ["fall"]; b.H.Frame(), frames++)
             Assert.Equal(PlaceOf(b, "enemy-1"), Nodes(b).Single().World.Translation);
-        Assert.True(frames > 3);
+        Assert.True(frames > 3 && Vector3.Distance(struck, PlaceOf(b, "enemy-1")) > .1f);
     }
 
     [Fact]
@@ -377,13 +378,15 @@ public partial class StageEffectsTests
         Rest(b);
         b.H.Wait(1.5);
         Assert.Equal(["lies"], On(b, "ally-1"));
-        // (Whoever falls beside its foe goes home while it falls: GM5-176.)
-        Assert.Equal(home, PlaceOf(b, "ally-1"));
+        // (Whoever falls beside its foe lies there: GM5-176.)
+        var there = PlaceOf(b, "ally-1");
+        Assert.True(Vector3.Distance(home, there) > 1);
+        Assert.Equal(there, Nodes(b).Single().World.Translation);
         Hp(b, "ally-1", 100);
         // Whoever strikes them waits until they stand, and sets it off then.
         Report(b, [new RoseAgain("ally-1", 100, Something), .. Struck("enemy-1", "ally-1"), new TrapSprung("ally-1", "enemy-1", TrapKind.Spring, new(CauseKind.Effect, "trap:Spring", "Trap"))]);
         Until(b, () => On(b, "ally-1") is ["rises"]);
-        Assert.Equal(home, Nodes(b).Single().World.Translation);
+        Assert.Equal(there, Nodes(b).Single().World.Translation);
         for (var i = 0; i < 60; i++, b.H.Frame())
             Assert.DoesNotContain(On(b, "ally-1"), name => name is "hit" or "trap-spring-springs");
         Assert.False(b.Figures.Of("ally-1")!.Moves.Fallen);
