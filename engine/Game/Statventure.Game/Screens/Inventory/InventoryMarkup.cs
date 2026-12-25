@@ -262,33 +262,35 @@ static class InventoryMarkup
     }
 
     /// <summary>
-    /// The old <c>ingredientDetailMarkup</c> (4465–4488; its lines for an Alchemist and an Assimilator are GM8's): its prices, its
-    /// description and where it is found.
+    /// The old <c>ingredientDetailMarkup</c> (4465–4488; its lines for an Alchemist and an Assimilator are GM8's): its picture
+    /// (the port's, GM6-85), its prices, its description and where it is found.
     /// </summary>
     static string Ingredient(GameItem item, InventoryState state) =>
         "<div class=\"spell-detail item-detail " + RarityClass(item, state.Context.Limitless) + "\">" +
         "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">INGREDIENT</p><h3>" + E(item.Name) + "</h3></div></div>" +
         "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>Ingredient</span></div>" +
+        ArtBox("goods-art", "is-goods") +
         Cost("Apothecary price", state.ShopPrice(item)) + Cost("Sell price", state.SellPrice(item)) +
         "<div class=\"spell-description\"><p>" + E(item.Description) + "</p>" + (IngredientSources.Text(item.Id) is { } found ? "<p>" + E(found) + "</p>" : "") + "</div></div>";
 
-    /// <summary>The old details of a consumable (4495–4510): what it is, how it is used, its prices and its description.</summary>
+    /// <summary>The old details of a consumable (4495–4510): what it is, its picture (the port's, GM6-85), how it is used, its prices and its description.</summary>
     static string Consumable(GameItem item, ItemConsumable consumable, InventoryState state)
     {
         var kind = ItemRules.ConsumableKind(consumable);
         return "<div class=\"spell-detail item-detail " + RarityClass(item, state.Context.Limitless) + "\">" +
             "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">" + kind.ToUpperInvariant() + "</p><h3>" + E(item.Name) + "</h3></div></div>" +
             "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + kind + "</span></div>" +
+            ArtBox("goods-art", "is-goods") +
             "<p>" + ItemRules.ConsumableUsage(consumable) + "</p>" +
             Cost("Shop price", state.ShopPrice(item)) + Cost("Sell price", state.SellPrice(item)) +
             "<div class=\"spell-description\"><p>" + E(item.Description) + "</p></div></div>";
     }
 
-    static string Cost(string label, string price) =>
+    internal static string Cost(string label, string price) =>
         "<div class=\"spell-detail-cost\"><span>" + label + "</span><strong>" + E(price) + "</strong></div>";
 
     /// <summary>A picture box in the old art's place (<c>.forged-art</c>, its dark ground and the rarity's glow) with the item's view in it.</summary>
-    static string ArtBox(string boxClass, string viewClass) =>
+    internal static string ArtBox(string boxClass, string viewClass) =>
         $"<div class=\"forged-art{(boxClass.Length > 0 ? " " + boxClass : "")}\" aria-hidden=\"true\"><surface class=\"item-art-view {viewClass}\"></surface></div>";
 
     /// <summary>The view's shape in the details (the old <c>ForgeArt.weapon</c>'s, 539–551 and 778–783): a bow upright, armour standing, any other weapon lying.</summary>

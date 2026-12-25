@@ -53,6 +53,13 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         set => Frame.Views = value;
     }
 
+    /// <summary>The anvil's pictures: none until the live views; a test's own.</summary>
+    internal IFixtureViews Fixtures
+    {
+        get => Frame.Fixtures;
+        set => Frame.Fixtures = value;
+    }
+
     public bool IsOpen => _frame is { IsOpen: true };
 
     public void Attach(GameParts parts)
@@ -157,12 +164,15 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
             _anvil!.Render();
             return;
         }
-        Frame.Previewed ??= entries.FirstOrDefault()?.Item;
+        // The first ware's details at first, and again when the one previewed is gone; the carriage's when asked for, or there is no other.
+        var carriage = _kind == ShopKind.General && !selling;
+        if (entries.All(entry => entry.Item != Frame.Previewed) && !(carriage && Frame.Previewed == ShopMarkup.Carriage.Id))
+            Frame.Previewed = entries.FirstOrDefault()?.Item ?? (carriage ? ShopMarkup.Carriage.Id : null);
         var rows = entries.Select(entry => selling ? ShopMarkup.SellRow(entry, state) : ShopMarkup.BuyRow(entry, state));
         Frame.ShowList(selling ? "Your pack" : ShopMarkup.ListTitle(_kind),
-            (_kind == ShopKind.General && !selling ? ShopMarkup.CarriageRow(towns.CarriageNow()) : "")
+            (carriage ? ShopMarkup.CarriageRow(towns.CarriageNow()) : "")
                 + (entries.Count > 0 ? string.Concat(rows) : ShopMarkup.Empty(selling ? "You have nothing this shop will buy." : "No stock is available.")),
-            state.Items.GetOrUnavailable);
+            entry => entry == ShopMarkup.Carriage.Id ? ShopMarkup.Carriage : state.Items.GetOrUnavailable(entry));
         RenderDetail();
     }
 
@@ -171,6 +181,11 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         if (towns.Look() is not { } state)
             return;
         var selling = Frame.Mode == SellTab;
+        if (Frame.Previewed == ShopMarkup.Carriage.Id)
+        {
+            Frame.ShowDetail(ShopMarkup.CarriageDetail(towns.CarriageNow()), ShopMarkup.Carriage);
+            return;
+        }
         if (Entries(state).FirstOrDefault(entry => entry.Item == Frame.Previewed) is not { } shown)
         {
             Frame.ShowDetail(ShopMarkup.Empty(selling ? "Nothing to sell here." : "Nothing on offer."));

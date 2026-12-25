@@ -6,30 +6,21 @@
    below (GM6-36: with many ingredients the old pot shrank to nothing, and its field covered Brew and the boxes). */
 :root .cauldron-panel { grid-template-rows: auto minmax(160px, 1fr) auto auto; }
 
-/* The pot is drawn into the height its row has (at most the old 210 px), instead of past it. */
-.cauldron-pot { position: absolute; inset: 0; height: 100%; margin: auto; }
-
-/* In a low window the pot is no higher than its field needs, so that Brew shows without scrolling. */
-@media (max-height: 700px) {
-  :root .cauldron-panel { grid-template-rows: auto minmax(108px, 1fr) auto auto; }
-  .cauldron-result { top: 50%; transform: translateY(-50%); }
-  :root .cauldron-brewed { bottom: calc(50% + 14px); }
-}
+/* The pot is a picture that lives (step C3), as high as its row (at most the old 210 px), and what it makes stands beside it
+   (GM6-87): nothing covers the brew, and the words need no dark ground. */
+.cauldron-body { grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; width: min(100%, 520px); }
+.cauldron-pot { width: 100%; height: 100%; }
+.cauldron-result { position: static; justify-self: start; justify-items: start; text-align: start; background: none; }
 
 /* An ingredient or a potion in the size of the old drawing: a surface the item's view draws in; until the views it shows its
    ground, with the rarity's glow. */
 .cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }
 
-/* What was brewed, over the pot's mouth while the pot bubbles (GM6-48): above the field's one line, which it comes up from behind,
-   and so clear of every word and button. Without motion it stands there for the time. */
-.cauldron-brewed { position: absolute; bottom: calc(54% + 26px); pointer-events: none; }
-.cauldron-brewed .cauldron-view { background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 85%, transparent), transparent 70%); animation: cauldron-brewed 1.2s ease-out both; }
-@keyframes cauldron-brewed {
-  0% { opacity: 0; transform: translateY(30px) scale(.6); }
-  35%, 70% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
+/* In a low window the pot is lower, so that Brew shows without scrolling. */
+@media (max-height: 700px) {
+  :root .cauldron-panel { grid-template-rows: auto minmax(108px, 1fr) auto auto; }
+  .cauldron-result .cauldron-view { width: 32px; height: 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .cauldron-brewed .cauldron-view { animation: none; } }
 
 /* Brew and Clear in the window's own dress (the old ones were the browser's plain grey buttons): Clear as a menu's button,
    Brew as "Sell all non-favorites". */
