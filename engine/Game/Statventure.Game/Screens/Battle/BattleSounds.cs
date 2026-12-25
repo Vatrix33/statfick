@@ -1,3 +1,4 @@
+using Statventure.Core;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Sounds;
@@ -215,6 +216,9 @@ sealed class BattleSounds
             var many = Math.Min(Loudest, 1 + Each * (times - 1));
             var soon = Math.Clamp(Least + (1 - Least) * (Since(name) - Again) / (Fresh - Again), Least, 1);
             var crowd = Math.Sqrt(Math.Min(1, (double)Full / heard.Count));
+            // (The log has each the first time, as what is seen: the end-to-end run reads it.)
+            if (!_played.ContainsKey(name))
+                Log.Info("Stage", $"heard: {name}");
             _played[name] = _last = Now;
             _play(name, volume * many * soon * crowd);
         }

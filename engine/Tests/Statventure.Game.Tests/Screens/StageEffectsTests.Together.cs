@@ -60,6 +60,41 @@ public partial class StageEffectsTests
         }
     }
 
+    /// <summary>
+    /// What a battle shows and sounds is in the log, each thing once, and whoever falls or rises again, each time: what the end-to-end
+    /// run knows a battle in the real program by.
+    /// </summary>
+    [Fact]
+    public void WhatIsSeenAndHeardIsInTheLogTheFirstTime()
+    {
+        using var data = Data(("hit", Once(Seen())), ("miss", Once(Seen())));
+        using var b = Fought(data);
+        var lines = GameTesting.CaptureLog(() =>
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                Report(b, Struck("player", "enemy-1"));
+                Rest(b);
+                b.H.Wait(1);
+            }
+            // Skipped, nothing is seen; the sound of what came of it is there.
+            Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false));
+            b.Stage.Show.Skip();
+            b.H.Wait(1);
+        });
+        Assert.Equal(["heard: hit-fist", "heard: miss", "heard: step", "seen: hit"], Told(lines).Order(StringComparer.Ordinal));
+
+        lines = GameTesting.CaptureLog(() =>
+        {
+            for (var i = 0; i < 2; i++)
+                Report(b, new RoseAgain("player", 3, new(CauseKind.Item, "consumable-phoenix-tonic", "Phoenix Tonic")), new Fell("player", "enemy-1"));
+            b.Stage.Show.Skip();
+        });
+        Assert.Equal(["rises again: You", "falls: You", "rises again: You", "falls: You"], Told(lines).Where(line => !line.StartsWith("heard: ", StringComparison.Ordinal)));
+
+        static IEnumerable<string> Told(IEnumerable<string> lines) => lines.Where(line => line.Contains("[Stage]")).Select(line => line[(line.IndexOf(']') + 2)..]);
+    }
+
     [Fact]
     public void ATrapWaitsWhereItWasLaidWhileItsBearerIsAway()
     {

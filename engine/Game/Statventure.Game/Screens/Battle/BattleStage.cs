@@ -1,4 +1,5 @@
 using System.Numerics;
+using Statventure.Core;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Figures;
@@ -476,6 +477,7 @@ sealed class BattleStage : IUiFrameClient
                 Come(actor);
                 break;
             case RoseAgain rose when _actors.TryGetValue(rose.Fighter, out var actor):
+                Log.Info("Stage", $"rises again: {actor.Fighter.Name}");
                 actor.Hp = rose.Hp;
                 actor.Leaves = null;
                 _fading.Remove(actor.Id);
@@ -483,6 +485,7 @@ sealed class BattleStage : IUiFrameClient
                 Fall(actor, false);
                 break;
             case Fell fell when _actors.TryGetValue(fell.Fighter, out var actor):
+                Log.Info("Stage", $"falls: {actor.Fighter.Name}");
                 Fall(actor, true);
                 if (!skipped && !actor.Fighter.IsHero)
                     actor.Leaves = Show.Times.At("death", "down") + BeatTimes.Lies;

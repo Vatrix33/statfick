@@ -93,6 +93,8 @@ sealed class StageEffects : IDisposable
     readonly Dictionary<string, StageDrawing?> _drawings = [];
     readonly List<Playing> _playing = [], _leaving = [];
     readonly HashSet<string> _fading = [];
+    // What was seen so far, over all battles: the log has each the first time (the end-to-end run reads it).
+    readonly HashSet<string> _seen = new(StringComparer.Ordinal);
     VirtualFileSystem? _data;
     double _held;
     // The camera stands aside or a figure is in another colour: to be put back once nothing is seen any more.
@@ -368,6 +370,8 @@ sealed class StageEffects : IDisposable
                     return;
                 var playing = new Playing(this, name, effect, fighter, on, scene, side, way);
                 _playing.Add(playing);
+                if (_seen.Add(name))
+                    Log.Info("Stage", $"seen: {name}");
                 if (already)
                     playing.Begun();
                 playing.Advance(0, still);

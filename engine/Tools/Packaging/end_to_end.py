@@ -42,6 +42,8 @@ every shop, sells a favorite after being asked, has the worn sword reforged, lea
 begins a battle over an open shop, and is opened again with the same purse and pack (`town_runs` says what it holds).
 GM5's battles (GM5 step C5, `battle_runs`): on a per-user folder of its own, a human hero made strong and quick in Dev Mode wins a
 battle with one blow and runs from another, each to its last window; what was won is there when the hero is opened again.
+Then a battle at its own pace (GM5 step E3, `battle_shown`): made weak, the hero lays a trap, throws a flask, shoots, is
+raised once and falls; what is seen and heard of it is in the log.
 """
 import datetime
 import json
@@ -1477,6 +1479,81 @@ def battle_runs(flow, p):
     held, _ = town_visit(log, "General Store")
     flow.check(f"{name}: the EXP and the money of the one battle won, nothing of the other (the log)",
                bool(again) and f"; level 1, EXP {earned}, " in again[0] and held == silver("5 Gold") + found, f"{held} | {again[0][:160] if again else ''}")
+    no_warnings(flow, name, log)
+    battle_shown(flow, h)
+
+
+def taken_from_the_catalogue(name, button):
+    """Steps in the open catalogue: `name` searched, its row's button pressed."""
+    return ["click=#item-catalogue-search", "key=Control+a", f"type={name}", f"click={button}"]
+
+
+def used(item, on):
+    """Steps of a battle: whoever it is for chosen on the stage, then the item from the picker."""
+    return [f'click=.battle-actor[data-combat-target="{on}"]', "click=#combat-item-button", f'click=[data-combat-ability="{item}"]']
+
+
+STAGE_GRASS = (132, 171, 95)
+
+
+def iron_before_the_hero(path):
+    """The share of a battle's picture before the feet of a hero who stands alone that is neither the stage's grass nor a
+    shadow on it (both have more green than anything), as an open Spring Trap's jaws there; 0 without a stage."""
+    image = Image.open(path).convert("RGB")
+    pixels = image.load()
+    grass = [(x, y) for y in range(image.height) for x in range(image.width) if near(pixels[x, y], STAGE_GRASS, 2)]
+    if len(grass) < 10000:
+        return 0
+    left, right = min(x for x, _ in grass), max(x for x, _ in grass)
+    top, bottom = min(y for _, y in grass), max(y for _, y in grass)
+    patch = [pixels[x, y] for y in range(top + (bottom - top) * 38 // 100, top + (bottom - top) * 51 // 100)
+             for x in range(left + (right - left) * 31 // 100, left + (right - left) * 37 // 100)]
+    return sum(green <= max(red + 4, blue) for red, green, blue in patch) / len(patch)
+
+
+def battle_shown(flow, h):
+    """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
+    the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
+    made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (the test's enemies with
+    weapons do no damage before GM9 forges those). First a trap laid, and the picture of it. Then all of a battle: the
+    hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the trap, the tonic
+    raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here, since nothing
+    in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a companion who
+    falls and is raised (GM11)."""
+    name = "a battle shown, its trap laid"
+    h.settings(devMode=True, zoomLevel=-5, battleSpeed="normal", battlePace="fast")
+    bow, trap, flask, tonic = "shortbow", "consumable-spring-trap", "consumable-toxic-vial", "consumable-phoenix-tonic"
+    prepare = ["click=#inventory-open-button", "click=#item-add-button"] + taken_from_the_catalogue(bow, f'[data-forge-type="{bow}"]')
+    for item, called in ((trap, "Spring Trap"), (trap, "Spring Trap"), (flask, "Toxic Vial"), (tonic, "Phoenix Tonic")):
+        prepare += taken_from_the_catalogue(called, f'.available-spell-add[data-item-id="{item}"]')
+    prepare += ["key=Escape", f'click=.item-equip-button[data-item-id^="weapon-forged-{bow}-"][data-equip-slot="primaryHand"]', "key=Escape"]
+    for stat, value in (("strength", 1), ("dexterity", 1), ("vitality", 1), ("speed", 25)):
+        prepare += [f"click=#stat-{stat}", "key=Control+a", f"type={value}", "key=Tab"]
+    # (The setup's first enemy is the Adult Wolf.)
+    against = ["click=#combat-open-button", "key=Tab", "key=Control+a", "type=4", "click=#combat-start"]
+    steps = prepare + against + used(trap, "player")
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    no_warnings(flow, name, log)
+    judged(flow, name, h.capture_of(name), "the stage's grass, and the open jaws on it before the hero's feet", lambda path: iron_before_the_hero(path) > .15,
+           lambda: f"{iron_before_the_hero(h.capture_of(name)):.2f} of the patch")
+
+    name = "a battle shown"
+    steps = against + used(tonic, "player") + used(trap, "player") + used(flask, "enemy-1") + [
+        'click=[data-action="attack"]', 'click=[data-action="end"]',
+        # (The result's heading, which does nothing: the sounds of the end are played before the battle is left, however long a frame takes.)
+        "click=#combat-result-title", "click=#combat-result-title", "click=#combat-result-continue", "click=#inventory-open-button"]
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    stage, fight = messages(log, "Stage"), [m for m in messages(log, "Battle") if " on the stage: " not in m]
+    flow.check(f"{name}: four wolves met, the battle lost (the log)", fight == ["Battle Hero against 4 × Adult Wolf", "Defeat — your party has fallen."], " | ".join(fight))
+    in_order(flow, name, log, "the trap waits, the flask flies and breaks, an arrow flies, the trap springs and catches", [
+        f"[Stage] seen: {look}\n" for look in ("trap-spring", "flies-flask", "breaks", "flies-shot", "trap-spring-springs", "trap-spring-catches")])
+    hero = [m for m in stage if m.endswith(": You")]
+    flow.check(f"{name}: the hero raised once, then fallen, and lying there (the log)", hero == ["rises again: You", "falls: You"] and "seen: lies" in stage, " | ".join(hero))
+    sounds = ["battle-begun", "potion-drunk", "trap-laid", "flask-broken", "bow-release", "trap-sprung", "fall", "defeat"]
+    silent = [sound for sound in sounds if f"heard: {sound}" not in stage]
+    flow.check(f"{name}: {len(sounds)} sounds of it heard (the log)", not silent, "not heard: " + ", ".join(silent) if silent else "")
     no_warnings(flow, name, log)
 
 
