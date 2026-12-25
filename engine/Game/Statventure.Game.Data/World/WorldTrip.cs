@@ -35,6 +35,25 @@ public sealed record WorldTrip
     /// <summary>How long its picture takes, in real seconds: 5 for a boat, 4 to 8 for a caravan, by its km (W14).</summary>
     public double Seconds => Road is { } road ? 4 + 4 * Math.Clamp((road.Km - 110) / (1550 - 110), 0, 1) : 5;
 
+    /// <summary>
+    /// The way its picture shows, from the settlement it leaves to the one it goes to: a caravan's road, a boat's course over the sea, straight or with the
+    /// first bend that keeps it off the land but near the ports (<c>map.js</c> 1041–1051).
+    /// </summary>
+    public IReadOnlyList<WorldPoint> Course(Continent continent)
+    {
+        if (Road is { } road)
+            return [road.Way.Start, .. road.Way.Points];
+        var home = continent.Regions.First(r => r.Record.Places.Any(p => p.Id == From));
+        WorldPoint from = home.ToContinent(home.Record.Places.First(p => p.Id == From).At), to = Region.ToContinent(Place.At);
+        double dx = to.X - from.X, dy = to.Y - from.Y;
+        WorldPoint At(double t, double bend) => new(from.X + dx * t - dy * 4 * t * (1 - t) * bend, from.Y + dy * t + dx * 4 * t * (1 - t) * bend);
+        var course = Bends.FirstOrDefault(bend => Enumerable.Range(6, 88).All(i => continent.LandAt(At(i / 100.0, bend)) < 0));
+        return [.. Enumerable.Range(0, course == 0 ? 2 : 101).Select(i => At(course == 0 ? i : i / 100.0, course))];
+    }
+
+    // How far a boat's course swings out, as a share of the way, in the order they are tried.
+    static readonly double[] Bends = [0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36];
+
     /// <summary>The boat's trip from the port the hero stands in; null where none sails.</summary>
     public static WorldTrip? ByBoat(Continent continent, WorldState world, IReadOnlySet<string>? classes = null)
     {

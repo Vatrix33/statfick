@@ -239,6 +239,24 @@ Two came with B8, asked on 2026-12-24 (with pictures of each choice; "How it wor
   ground in the dark theme, dark red in the light one, as the old stylesheet meant it ("Faults of the old game", 16).
   (Not the colour alone; not as in the old game, where on looks like off.)
 
+Eight came with C2, asked on 2026-12-24, the last one on 2026-12-25 (with pictures where there was something to see;
+"How it works", "C2"):
+- **GM4-127 The names, the hero's marker and the flag: "Approve (Recommended)".**
+- **GM4-128 Names over the whole continent: "B: Only regions".** Not the recommendation. A castle city's name shows
+  there while the city is pointed at or in focus. (Not both, with the cities' names readable; not as on the old map.)
+- **GM4-129 The hero's marker far out: "A: Larger, without "You" (Recommended)".** It and the flag shrink to 60 % of
+  their size at the most, where the other marks go down to 30 %.
+- **GM4-130 The road of a city pointed at in the caravan's list: "A: Beside the list (Recommended)".** It is fitted into
+  the part of the view the list leaves free.
+- **GM4-131 The pointing gauntlet: "A: The fingertip (Recommended)"** clicks, not the picture's middle.
+- **GM4-132 The landscapes' names on the ground: "All in capitals (Recommended)",** in spaced letters, in all 20
+  regions. Everywhere else they stand as they are written.
+- **GM4-133 A river called The Lostwater: "Crossing the Lostwater" (Recommended).** A name that begins with "The" gets a
+  small one in the middle of a sentence.
+- **GM4-134 The old game's two sentences with a capital one in the middle, "Entered The Verdant Reach." and "Along the
+  road into The Verdant Reach to Greenwatch": "Small "the" there too (Recommended)"** (2026-12-25). One rule for every
+  sentence of the map; where a name begins one or stands alone it keeps its capital.
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -1136,12 +1154,12 @@ only their tops reach up the screen, so a town's name goes below it.
 don't crawl. A day's trial with the existing particles (`Spark`, a capsule in the view's plane) comes first. As a UI
 drawing it would have to be cut into pieces under 1,000 px.
 
-**Letters:** eight unblurred `text-shadow`s round each letter and a soft one stand for the old ink stroke. The cost with
-about 25 labels in view while panning isn't measured.
+**Letters:** eight unblurred `text-shadow`s round each letter stand for the old ink stroke. Their cost is measured ("How
+it works", "C2").
 
-**The gauntlet:** pictures in `ui.pak`, each at 48 and at 32 px with the hotspot in the middle, given as a list (`url(48
-px), url(32 px), keyword`), because the 48 px one falls back near the window's edge. Closed while panning and while
-steering.
+**The gauntlet:** pictures in `ui.pak`, each at 48 and at 32 px, given as a list (`url(48 px), url(32 px), keyword`),
+because the 48 px one falls back near the window's edge. The hotspot is in the middle of the open and the closed one and
+at the fingertip of the pointing one (GM4-131). Closed while panning and while steering.
 
 **Changed on purpose:** the "Charting" note goes (GM4-P27); the light's word gains the weather (GM4-29); the arrival
 text is shorter (GM4-P2); the Alder Vale shows its levels; the six faults GM4-28 repairs. If the marker carries the race's
@@ -1562,7 +1580,7 @@ never imports. *Ended:* a decision removed what it checks.
 | | zones at given spots, the road's edge between 1138 and 1139, river, speeds | B1 |
 | | the zones' level bands | A5 |
 | | hourly recovery, midnight, light, arrival without overshoot, kilometres counted | C1 |
-| | fit, zoom, a click that starts travel | C2 |
+| | fit, zoom, a click that starts travel | C2 (`MapCameraTests`, `MapMouseTests`) |
 | | pausing; closing pauses; a load keeps a paused journey | D1 |
 | | the level icon and Dev Mode's EXP | done in GM2 |
 | | encounters; daily skills; rest and camp; a battle stopping the clock; the guild | *later:* GM10; GM8; GM6; GM5 (the refusal is C1's); GM11 |
@@ -1595,7 +1613,7 @@ never imports. *Ended:* a decision removed what it checks.
 | | each region's theme | D3 |
 | | encounters; the town guild | *later:* GM10; GM11 |
 | `adventure-improvements-browser.js` `runMapImprovementChecks` | every shortcut, disabled and hidden buttons, M, Ctrl, repeats, fields. It fails in the old game: it presses S for the Spell Shop task 3 removed | B8 |
-| | marks that keep their target while the clock draws; plus, zero | C2 |
+| | marks that keep their target while the clock draws; plus, zero | C2 (`MapOverlayTests`); B8 (the keys) |
 | | Space, X, the number keys | D1 |
 | | V, the boat | D2 |
 | | quest markers; shops, rest, camp; encounters | *later:* GM11; GM6; GM10 |
@@ -2701,7 +2719,7 @@ it shows), `MapMarkup` (the old markup with its ids and classes, so `game.css` d
 | Seam | What it is | Filled by |
 | --- | --- | --- |
 | `IMapTravel` | the world now, the minute shown, travelling or not, the trip under way; set out, go on, stop, clear, speed, carriage, board; `Changed` and `Said(text)` | D1, D2; until then `StandingTravel`: the saved world, `Works` is false |
-| `IMapCamera` | the scale, following, what zooms still go; zoom, whole map, follow, pan by px | C2; until then `StillCamera` |
+| `IMapCamera` | where the view is, following, what zooms still go; zoom, whole map, follow, pan, frame a way | `MapCamera` (C2) |
 | `IMapView` | draws the land in the window's `surface`: open, show a `MapSight` (world, minute, trip, its share), point at a caravan's road, close | C3 to D5; until then `FlatMapView` |
 
 `MapScreen.Weather` gives the weather's name, null for a clear sky (D6).
@@ -2945,7 +2963,89 @@ trip over a border and a journey paused before one with the map closed). 41 test
 
 ### C2: camera, mouse, names and marks
 
-*Not done yet.*
+Done 2026-12-25. The view of the map moves, the mouse works on it, and the names and marks lie over the land. The land
+itself is still B8's flat stand-in, and nothing travels by itself before D1.
+
+**Where:** in `Game/Statventure.Game/Screens/Map/`: `MapCamera` (`IMapView.cs` has the seam's other parts) and
+`MapInput`, both without a document; `MapOverlay` with `MapNames` (where names go far out); `MapScreen.Mouse.cs`, which
+ties them to the window. `WorldTrip.Course` (`Game.Data`) is the way a trip's picture takes. `Assets/UI/styles/map.css`
+has the marks' look, `Assets/UI/cursors/` the gauntlets.
+
+**The camera** has the old one's rules and numbers, held to them by the oracle. What to know:
+- `MapLook` is all a mark's place and a click hang on: the point in the middle, the scale, the size, and the scales at
+  which a region and the whole continent fill the view. A click is `ToLand`, a mark's place `ToView`.
+- The limits are the regions' own bounds with 900 C of sea, so they grow with the data. "A region" is the middle one by
+  size, so one that is much larger or smaller doesn't change every zoom.
+- The zoom is kept as a multiple of a region that fills the view, so a window of another size shows as much land as
+  before.
+- Following goes by the time passed (`1 − 0.82^(60 · seconds)`): the same at 30, 60 and 144 frames a second.
+- **For C3: the view can lie past the continent's edge,** but only with the part the caravan's list covers (`Frame`'s
+  `covered`, GM4-130). Without that 44 to 84 of the roads, by the window's size, went under the list.
+
+**The mouse.** A click sets out. The left button held 180 ms steers: the hero gets a new way every 150 ms, if the
+pointer's place on the land is another by 6 C. The right or the middle button drags the view, the wheel zooms round the
+pointer, and with Shift or sideways it moves the view. A click into a town leads to its middle once the hero has been in
+its region. Water, and ground no way leads to, is refused in the line below the map. Otherwise than in the old game, the
+wheel over the caravan's list scrolls the list. While steering, `IMapTravel.SetOut` is told so (`steered`), and the save
+waits until the button is let go.
+
+**The marks** lie in one box that moves with the land, so panning writes one line; they are placed again only when the
+zoom changes. Everything is put on whole device px. What is out of view is hidden, and Tab reaches only what has its
+middle in view. Enter on a mark does what a click does. When a region is entered the marks are made anew, and the focus
+goes on to the same settlement's.
+
+| Zoom | What has a name |
+| --- | --- |
+| from 0.9 of a region that fills the view | the landscapes in capitals (GM4-132), waters as written, settlements with their kind, sites, "You" |
+| farther out | regions and castle cities |
+| over the whole continent | regions; a castle city while it is pointed at or in focus (GM4-128) |
+
+**From which zoom on the cities' names stand there by themselves.** The old map has no step for it: there they always
+show. Here they show from one step of the zoom's buttons (1.5 times) nearer than the whole continent, as soon as all of
+them and all the regions' names have room at once, and at every nearer zoom. In the first window (1440 × 960) and larger
+that is the first step, in windows 1000 × 700 and 1280 × 720 the second.
+
+**Where the names go far out** (`MapNames`). Each region's name has 357 places round its point, in two lines and in one.
+It takes the cheapest: near its point, on its own region's ground, on no other name and, where possible, on no city's
+model. The places are found once for each step of the zoom and kept, so names don't jump about while the wheel turns: a
+region's name keeps its place on the land, a city's its place at the model. Where the cities' names wait, the name of
+the one pointed at stands below its model, or above or beside it, wherever no region's name and no frame is. All 20
+regions' names have room, but for 3 or 4 of them over the whole continent in windows about 700 px high or lower.
+
+**The hero's marker** shows the race's emblem (GM4-41, pictures at 29 and 48 px); a mod's race without one shows ✦.
+During a trip it is away.
+
+**"The" in a sentence** (GM4-133, GM4-134): `WorldNames.Within`, for every name in the middle of one: "Entered the
+Verdant Reach.", "Along the road into the Verdant Reach to Greenwatch", "Rough ground for a carriage: the Swallows." At
+a sentence's beginning and alone (the header, the lists, the ground) a name keeps its capital. The old game had such
+names only for regions and wrote the first two with a capital: the one difference from its texts here, which the
+comparison asks for by name (`MapTextsTests`).
+
+**Otherwise than in the old game, on purpose:** GM4-128 to GM4-130; GM4-134; a far city's name is at least 11.5 px
+(GM4-61); a boat's course is tried at the old map's 88 points, and its trip is framed by its two ports, as before; the
+three gauntlets (GM4-42).
+
+**What it costs** (Release, 1440 × 960 at 1, the most names in view: 23 marks, 385 letters): 1.1 ms of the processor's
+time a frame while the view pans, 0.2 ms of it for the ink round the letters, and nothing measurable on the card. The
+first time the zoom reaches a step the names' places take 2 to 5 ms, any other zoom 0.1 to 0.3 ms, a frame of the same
+zoom 0.01 ms.
+
+**Turned names in the engine.** Three names run along their water (River Aster in two regions, The Azure Sea). The
+engine drew their letters upright along the slanting line. Before, only signs like a window's × had been turned, where
+it hardly showed. It now makes each glyph with the matrix, as Skia does (`Docs/Compositing-Port.md`, "Turned text").
+
+**How it is checked:**
+- **Beside the old map** by the oracle's module `map-camera` (65 cases in the old game's own client): the camera after
+  buttons, wheel, dragging, following and framing; which kinds of names there are at each zoom, how large they are and
+  where; the mouse's timing; the courses of the boats (`MapCameraTests`, `MapMouseTests`, `MapOverlayTests`).
+- **Names far out** with all 20 regions in seven sizes of the view, and with two neighbours alone, in thirds of a step
+  from the whole continent on: none lies on another, and the approved places of GM4-128 are held to the px. One is
+  another: Gloamfen Marsh stands in two lines there, since Canopyhold's name, which it made room for, is gone.
+- **Clicks:** the middle of every settlement and site at 24 zooms is its own. **At work:** marks keep their element and
+  their focus while the clock draws, and nothing is written when nothing changes.
+- **The look** against Chromium: `MapScreenFixtures` has seven more states (nearest, a mark in focus, between, the whole
+  continent with and without a city in focus and in the smallest window, no emblem), and all 25 states were captured
+  again with the names in them. The engine's `TransformPaintReferenceTests` has two fixtures of turned text.
 
 ### C3: water, shore, rivers, roads
 
@@ -3454,3 +3554,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   settlements, zones, rivers and roads, joined to four old regions by road; no region is empty any more. Ten of the old
   caravan trips are shorter, no journey by road is slower. Their ground stays grey until D9; their music is B9's,
   their climates are B10's. The full runs' counts follow (C8-COUNTS).
+- **2026-12-25, C2 done (the branch `gm4-camera`):** the view moves: zoom, dragging, clicks that set out, steering, the
+  view that follows the hero. Names, marks, the flag and the hero's marker lie over the land, still a flat stand-in, and
+  the three gauntlets are the mouse's pictures. The user's answers GM4-127 to GM4-134 are built in.

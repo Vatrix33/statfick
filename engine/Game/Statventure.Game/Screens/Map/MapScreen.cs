@@ -24,6 +24,7 @@ public sealed partial class MapScreen : IGameScreen
     GameParts? _parts;
     UiElement? _layer;
     IMapTravel? _travel;
+    bool _seen;
 
     /// <summary>The time and the hero's travels: the saved world standing still, until a game gives another before <see cref="Attach"/> (GM4 steps D1 and D2).</summary>
     internal IMapTravel Travel
@@ -32,8 +33,12 @@ public sealed partial class MapScreen : IGameScreen
         set => _travel = value;
     }
 
-    /// <summary>Where the view is; set before <see cref="Attach"/> (GM4 step C2).</summary>
-    internal IMapCamera Camera { get; set; } = new StillCamera();
+    /// <summary>Where the view is; a test's own is set before <see cref="Attach"/>.</summary>
+    internal IMapCamera Camera
+    {
+        get => _camera ??= new MapCamera(Continent.Regions);
+        set => _camera = value;
+    }
 
     /// <summary>What draws the land; set before <see cref="Attach"/> (GM4 step C3).</summary>
     internal IMapView View { get; set; } = new FlatMapView();
@@ -64,15 +69,16 @@ public sealed partial class MapScreen : IGameScreen
         {
             if (layer != _layer)
                 return;
+            Let();
             HideCaravans();
             View.Close();
-            _sight = null;
+            (_sight, _passed) = (null, null);
             // Who opens it next may be let in elsewhere: another character, or the same one with another class.
             _region = null;
         };
         Travel.Changed += ShowIfOpen;
         Travel.Said += Say;
-        Camera.Changed += ShowIfOpen;
+        ListenToTheMouse(ui.Document);
         parts.Session.Saved += ShowIfOpen;
         parts.Session.Opened += () => Say(MapTexts.Roads);
         parts.Session.Closed += () => ui.Windows.Close(Layer);
@@ -89,9 +95,18 @@ public sealed partial class MapScreen : IGameScreen
     {
         if (IsOpen || Travel.World is null)
             return;
+        if (!_seen)
+        {
+            // The camera is the world's, which isn't read before the map is needed.
+            _seen = true;
+            Camera.Changed += ShowView;
+        }
         Show();
         Parts.Ui.Windows.Open(Layer, escape: Escape);
         View.Open(Find(MapMarkup.LandId));
+        Parts.Ui.Document.UpdateLayout();
+        Measure();
+        Camera.Stand(Travel.World.Standing());
         Camera.Follow();
         Show();
         Log.Info("Map", $"the map opened: {Eyebrow.TextContent}, {Day.TextContent} {Clock.TextContent}, {Location.TextContent}");
@@ -144,7 +159,7 @@ public sealed partial class MapScreen : IGameScreen
         Destinations.AddEventListener("click", e =>
         {
             if (Up(e.Target, "data-map-to") is { } button)
-                Travel.SetOut(_offered[int.Parse(button.GetAttribute("data-map-to")!, System.Globalization.CultureInfo.InvariantCulture)].At);
+                Head(_offered[int.Parse(button.GetAttribute("data-map-to")!, System.Globalization.CultureInfo.InvariantCulture)].At);
         });
         List.AddEventListener("pointerover", Point);
         List.AddEventListener("focusin", Point);
@@ -156,7 +171,7 @@ public sealed partial class MapScreen : IGameScreen
         Layer.AddEventListener("click", Clicked);
     }
 
-    // A click during a trip skips it; one on the map closes the caravan's list.
+    // A click during a trip skips it; one on the map closes the caravan's list, or does what the map does.
     void Clicked(UiEvent e)
     {
         if (Travel.Trip is { } trip)
@@ -164,8 +179,13 @@ public sealed partial class MapScreen : IGameScreen
             if (trip.Seconds * Travel.Shown > FirstSkip && Up(e.Target, "data-map-close") is null)
                 Travel.Stop();
         }
-        else if (!Caravans.Hidden && e.Target is { } target && (target == Viewport || target.IsDescendantOf(Viewport)) && !target.IsDescendantOf(Caravans) && target != Caravans)
-            HideCaravans();
+        else if (e.Target is { } target && (target == Viewport || target.IsDescendantOf(Viewport)) && !OverTheList(target))
+        {
+            if (!Caravans.Hidden)
+                HideCaravans();
+            else
+                ClickMap(e);
+        }
     }
 
     static void On(UiElement button, Action pressed) => button.AddEventListener("click", _ => pressed());
@@ -208,6 +228,7 @@ public sealed partial class MapScreen : IGameScreen
             return;
         Caravans.Hidden = true;
         Point((WorldCaravanTrip?)null);
+        Camera.Follow();
     }
 
     // In a low window the list lies over the header and the buttons too (map.css, GM4-100), not only over the map. Under another window it covers nothing
@@ -254,6 +275,8 @@ public sealed partial class MapScreen : IGameScreen
         foreach (var row in List.ElementChildren)
             row.ToggleClass("is-previewed", trip is not null && row.GetAttribute("data-to") == trip.To);
         View.Point(trip);
+        if (trip is not null)
+            Camera.Frame([trip.Way.Start, .. trip.Way.Points], RoadMargin, Math.Max(0, Caravans.GetBoundingClientRect().Right - Viewport.GetBoundingClientRect().Left));
     }
 
     void Go(string to)
@@ -284,7 +307,7 @@ public sealed partial class MapScreen : IGameScreen
             e.PreventDefault();
         if (MapKeys.Pan(e) is var (x, y))
         {
-            if (!Camera.Moves || Travel.Trip is not null)
+            if (Travel.Trip is not null)
                 return;
             Camera.Pan(x, y);
             e.PreventDefault();
@@ -296,6 +319,12 @@ public sealed partial class MapScreen : IGameScreen
         {
             Close();
             e.PreventDefault();
+            return;
+        }
+        // Enter presses the mark that has the focus, as it does a button.
+        if (key == "enter" && (Up(e.Target, "data-map-place") ?? Up(e.Target, "data-map-hero")) is { } mark)
+        {
+            Press(mark, e);
             return;
         }
         var button = MapKeys.ButtonFor(e) is { } id ? Find(id) : Destinations.ElementChildren.FirstOrDefault(b => b.GetAttribute("data-map-hotkey") == key);

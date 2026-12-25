@@ -40,7 +40,41 @@ sealed class MapScreenFixtures : IGameScreenFixtures
         ("small-caravans", s => Castle(s, Cities).Key("k", "KeyK"), 820, 600),
         ("narrow", s => Journey(s, 600).GoOn(), 640, Height),
         ("narrow-caravans", s => Castle(s, "greenwatch").Key("k", "KeyK"), 640, Height),
+        // The names and marks at other zooms (GM4 step C2): the nearest, a mark in focus, between, and the whole continent with and without a city in focus.
+        ("near", s => Zoomed(s, c => { for (var i = 0; i < 9; i++) c.ZoomIn(); }), Width, Height),
+        ("focus", s => Focused(Zoomed(s, _ => { }), "alderkeep"), Width, Height),
+        ("far", s => Zoomed(s, c => { c.WholeMap(); c.ZoomIn(); c.ZoomIn(); }), Width, Height),
+        ("whole", s => Zoomed(s, c => c.WholeMap()), Width, Height),
+        ("whole-focus", s => Focused(Zoomed(s, c => c.WholeMap()), "nocturne-keep"), Width, Height),
+        ("whole-small", s => Zoomed(s, c => c.WholeMap()), 820, 600),
+        ("no-emblem", s =>
+        {
+            s.Open();
+            var alderkeep = s.World.Region("alder-vale").ToContinent(s.World.Place("alderkeep")!.At);
+            new Screens.Map.MapOverlay(s.Q("#map-marks"), s.H.Document).Show(s.World, ["alder-vale"], s.Camera.Look, new(alderkeep, null, false, null, false));
+        }, Width, Height),
     ];
+
+    // On the way to Millhaven, every region entered, at another zoom.
+    static MapStage Zoomed(MapStage stage, Action<TestCamera> zoom)
+    {
+        var to = stage.World.Region("alder-vale").ToContinent(stage.World.Place("millhaven")!.At);
+        stage.At("alder-vale", x: 300, y: 540, more: w => w with
+        {
+            Destination = to, Route = stage.Clock.Routes.Plan(w.Standing(), to)!.Points, Entered = [.. stage.World.Regions.Select(r => r.Id)],
+        }).Open();
+        stage.Camera.Settle();
+        zoom(stage.Camera);
+        stage.H.Frame();
+        return stage;
+    }
+
+    static void Focused(MapStage stage, string place)
+    {
+        stage.Key("Tab", "Tab");
+        stage.Q($"[data-map-place={place}]").Focus();
+        stage.H.Frame();
+    }
 
     static MapStage Castle(MapStage stage, params string[] others) =>
         stage.At("alder-vale", "alderkeep", more: w => w with { Caravans = ["alderkeep", .. others] }).Open();

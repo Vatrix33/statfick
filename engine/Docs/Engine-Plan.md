@@ -653,6 +653,9 @@ what needs the user's machines):**
 - No scrollbars from a transformed box reaching past the page (found 2026-11-14 by GM1 step 7; open, no go yet).
   - *What happens:* Chromium gave the icon fixture's page scrollbars where a cell turned 30° reached past the page; the
     engine gave none. In Blink a transformed box's overflow counts in its container's scrollable overflow.
+  - *The other way round too* (found 2026-12-24 by GM4 step C2): `LayoutEngine.ScrollableOverflow` counts a box where it
+    lies before its transform, so a box that sticks out of its scroller only before it is turned gives the engine a
+    scrollbar that Chromium doesn't show. The fixtures `text-turned` and `text-down` keep their boxes inside.
   - *Where it shows:* `Ui/IconReferenceTests`' `icon-rules` fixture hides the root's overflow to stay clear of it.
   - *Where to start:* a layout fixture with a rotated box reaching past a scroller and the page, then the scrollable
     overflow in `UI/Layout/` against Blink's `ScrollableOverflowCalculator` and `LayoutBox::AddVisualOverflowFromChild`
@@ -921,6 +924,14 @@ what needs the user's machines):**
     (`DollScreenFixtures.PageBarStrip`), nothing else; step 24 removes the mask.
   - **Done 2026-12-13** (GM3 step 24, the branch `gm3-step24`: the view's clip with the filters' clip expander;
     `Docs/Compositing-Port.md`, "The view's clip"; Progress, "GM3 step 24"): the mask removed, the two at 0.011–0.030 %.
+- What the canvas remembers of an atlas's entries isn't forgotten with the atlas (found 2026-12-25 by GM4 step C2; open,
+  no go yet).
+  - *What happens:* `Canvas._glyphs`, `_pathCache`, `_maskCache` and `_hairlineCache` keep the entries of a cleared
+    atlas (they are only passed over by their generation). A line of 45 characters whose size an animation changes for
+    10,000 frames leaves 317,000 glyphs in `_glyphs`, though its atlas was cleared three times. Turned text had the same
+    and is mended (`TurnedGlyphs`, `Canvas/CanvasText.cs`).
+  - *Where to start:* a store that is emptied when its atlas's generation has changed, as `TurnedGlyphs`; `_glyphs`
+    holds two atlases' entries and needs one each.
 - The "Known differences" lists (`Docs/Compositing-Port.md`, "Known differences left (SVG)"; `Docs/Scripting.md`, "Known
   differences left"; `Docs/Animation.md`, "Known differences from Blender's NLA"; M5's Progress, "Known differences left (not
   yet ported)") are accepted differences, not tasks, unless the port finds the game needs one.
@@ -6167,8 +6178,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   the full runs' counts follow (C7-COUNTS).
 - **GM4: the finished steps joined on `main` (2026-12-24, on the branch `gm4-stack`, on GM3 step 18; JOINED-COUNTS):** steps A1 to
   A5, A8, B1 to B5, B8, B9, C1, C7 (parts 1 and 2) and C9, which grew on branches of their own beside pull requests 24 to 26,
-  one commit a step, nothing designed anew. (The commit ids in the entries above are those of the steps' own branches; here a
-  step is found by its commit's subject.) What the joining itself changed:
+  one commit a step, nothing designed anew. (The commit ids in the entries above and below are those of the steps' own branches;
+  here a step is found by its commit's subject.) What the joining itself changed:
   - Two steps had a record `world.tile`: B5's baked tile keeps the name, C7's, how far apart a piece's copies are laid, is
     `world.model-tile` (`WorldModelTile`).
   - The weather's rules a cloud session had built beside step A3 are gone with their tests; `SplitMix64` and `GameRandom` stay.
@@ -6195,6 +6206,21 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   "Region guide"). The old game's world is kept for the oracle's tests (GM4-P28). A6's rules and its table of journeys
   are tests. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works", "C8". 41 new tests, 71
   mutations, all killed; the full runs' counts follow (C8-COUNTS).
+- **GM4 step C2: the map's camera, mouse, names and marks (2026-12-25, on the branch `gm4-camera`, on step B8's
+  `d61791dd`):** the view zooms, drags, follows the hero and frames trips and roads by the old camera's rules (65 cases
+  of the oracle's new module `map-camera`), the same at any frame rate; a click sets out, the left button held steers.
+  Over the land, which is still the flat stand-in, lie the names of regions, landscapes, waters, settlements and sites,
+  the flag and the hero's marker with the race's emblem (GM4-41), all from the data, so new regions need no code. The
+  gauntlets are pictures in `ui.pak` (GM4-42). The user, over the question tool on 2026-12-24: GM4-127 "Approve
+  (Recommended)", GM4-128 "B: Only regions", GM4-129 "A: Larger, without "You" (Recommended)", GM4-130 "A: Beside the
+  list (Recommended)", GM4-131 "A: The fingertip (Recommended)", GM4-132 "All in capitals (Recommended)", GM4-133
+  "Crossing the Lostwater" (Recommended); on 2026-12-25: GM4-134 "Small "the" there too (Recommended)". The engine draws
+  turned text as Chromium does (`Docs/Compositing-Port.md`, "Turned text"). 96 new game tests (28 of them comparisons
+  with Chromium), 4 new comparisons and 2 new tests of the engine's, 208 mutations, all noticed but one: a rule of
+  `map.css` that did nothing, which is out. One test of step B1 was mended: `ContinentTests.AskingTakesNoMemory` failed
+  now and then, because .NET counts the rest of a thread's allocation block as taken when another thread starts a
+  background collection; it now takes the smallest of up to ten goes, still against 0. The full runs' counts follow
+  (C2-COUNTS).
 
 ## Milestones
 

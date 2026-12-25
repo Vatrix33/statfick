@@ -51,11 +51,11 @@ sealed class ClockTravel(GameSession session, SheetContext context) : IMapTravel
         Changed?.Invoke();
     }
 
-    public void SetOut(WorldPoint to)
+    public void SetOut(WorldPoint to, bool steered = false)
     {
-        Asked.Add($"set out {to.X:0} {to.Y:0}");
+        Asked.Add($"{(steered ? "steer" : "set out")} {to.X:0} {to.Y:0}");
         if (Routes.Plan(World!.Standing(), to, Traveller) is { } way)
-            Take(_clock.SetOut(Save!, way));
+            Take(_clock.SetOut(Save!, way, steered: steered));
         else
             Tell(MapTexts.NoWay(Traveller.Bonus.Carriage));
     }
@@ -100,28 +100,37 @@ sealed class ClockTravel(GameSession session, SheetContext context) : IMapTravel
     }
 }
 
-/// <summary>A camera that records what it is asked.</summary>
-sealed class TestCamera : IMapCamera
+/// <summary>The real camera, which also records what the window asks of it.</summary>
+sealed class TestCamera(Continent continent) : IMapCamera
 {
+    readonly MapCamera _camera = new(continent.Regions);
+
     public List<string> Asked { get; } = [];
-    public double Scale { get; set; } = 1.065;
-    public bool Following { get; set; } = true;
-    public bool CanZoomIn { get; set; } = true;
-    public bool CanZoomOut { get; set; } = true;
-    public bool Moves { get; set; } = true;
-    public event Action? Changed;
+    public MapLook Look => _camera.Look;
+    public bool Following => _camera.Following;
+    public bool CanZoomIn => _camera.CanZoomIn;
+    public bool CanZoomOut => _camera.CanZoomOut;
+    public bool Moving => _camera.Moving;
+    public event Action? Changed { add => _camera.Changed += value; remove => _camera.Changed -= value; }
+    public void Resize(double width, double height) => _camera.Resize(width, height);
+    public void Stand(WorldPoint hero, bool atOnce = false) => _camera.Stand(hero, atOnce);
+    public void Pass(double seconds) => _camera.Pass(seconds);
+    public void ZoomIn() => Ask("in", _camera.ZoomIn);
+    public void ZoomOut() => Ask("out", _camera.ZoomOut);
+    public void ZoomAt(double factor, double x, double y) => Ask($"zoom {factor:0.####} {x:0.#} {y:0.#}", () => _camera.ZoomAt(factor, x, y));
+    public void WholeMap() => Ask("whole", _camera.WholeMap);
+    public void Follow() => Ask("follow", _camera.Follow);
+    public void Settle() => Ask("settle", _camera.Settle);
+    public void Pan(double x, double y) => Ask($"pan {x} {y}", () => _camera.Pan(x, y));
+    public void Frame(IEnumerable<WorldPoint> way, double margin, double covered = 0) => Ask($"frame {way.Count()} {margin}", () => _camera.Frame(Framed = [.. way], margin, Covered = covered));
+    public IReadOnlyList<WorldPoint> Framed { get; private set; } = [];
+    public double Covered { get; private set; }
 
-    public void Move(Action how)
+    void Ask(string what, Action how)
     {
+        Asked.Add(what);
         how();
-        Changed?.Invoke();
     }
-
-    public void ZoomIn() => Move(() => Asked.Add("in"));
-    public void ZoomOut() => Move(() => Asked.Add("out"));
-    public void WholeMap() => Move(() => { Asked.Add("whole"); Following = false; });
-    public void Follow() => Move(() => { Asked.Add("follow"); Following = true; });
-    public void Pan(double x, double y) => Move(() => { Asked.Add($"pan {x} {y}"); Following = false; });
 }
 
 /// <summary>A view of the land that records what it is told.</summary>
@@ -149,9 +158,12 @@ sealed class MapStage : IDisposable
     {
         H = harness;
         S = new ScreensHarness(harness, data: true);
-        Map = still ? new() : new() { Camera = Camera, View = View };
+        Map = still ? new() : new() { View = View };
         if (!still)
+        {
+            Map.Camera = Camera = new TestCamera(S.Session.Continent!);
             Map.Travel = Clock = new ClockTravel(S.Session, SheetHeroes.Context(harness));
+        }
         Map.Attach(S.Parts);
         SheetHeroes.OpenPlayed(S);
         _hero = S.Session.Current!.Hero;
@@ -164,10 +176,10 @@ sealed class MapStage : IDisposable
             Map.Close();
         (Clock.Stands, Clock.Classes) = (false, null);
         Map.Weather = (_, _) => null;
-        (Camera.Scale, Camera.Following, Camera.CanZoomIn, Camera.CanZoomOut, Camera.Moves) = (1.065, true, true, true, true);
         Hero(_ => _hero).At("alder-vale", "alderkeep", more: world => world with { TimeSpeed = 1, Carriage = null });
         Clock.Tell(MapTexts.Roads);
         H.Move(new(-5, -5));
+        Camera.Settle();
         Clock.Asked.Clear();
         Camera.Asked.Clear();
         View.Told.Clear();
@@ -178,7 +190,8 @@ sealed class MapStage : IDisposable
     public GameUiHarness H { get; }
     public ScreensHarness S { get; }
     public MapScreen Map { get; }
-    public TestCamera Camera { get; } = new();
+    readonly TestCamera? _camera;
+    public TestCamera Camera { get => _camera!; private init => _camera = value; }
     public TestView View { get; } = new();
     readonly ClockTravel? _clock;
     public ClockTravel Clock { get => _clock!; private init => _clock = value; }

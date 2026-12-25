@@ -6,7 +6,8 @@ namespace Statventure.Game.Screens.Map;
 
 /// <summary>
 /// The map's window as markup (GM4 step B8): the old window's (<c>old-game/index.html</c> 734–796) with its ids and classes, so <c>game.css</c> draws it as
-/// the old one. In place of the old canvas and drawings the viewport has one <c>surface</c> for the 3D map; new is the parchment frame round it (GM4-40).
+/// the old one. In place of the old canvas and drawings the viewport has one <c>surface</c> for the 3D map and over it the names and marks (GM4 step C2); new is the
+/// parchment frame round it (GM4-40).
 /// Left out are the "Charting" note (GM4-P27), the prompt at a border (W23) and the buttons of later milestones (<see cref="MapKeys.All"/>).
 /// </summary>
 static class MapMarkup
@@ -16,6 +17,9 @@ static class MapMarkup
 
     /// <summary>The surface's id, which the land is drawn in.</summary>
     public const string LandId = "map-land";
+
+    /// <summary>The box of the names and marks over the land (<see cref="MapOverlay"/>).</summary>
+    public const string MarksId = "map-marks";
 
     /// <summary>The window.</summary>
     public static string Window { get; } = $"""
@@ -41,6 +45,10 @@ static class MapMarkup
             </div>
             <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Regional map. Mouse wheel zooms, right-drag or the arrow keys pan.">
               <surface id="{LandId}" role="img"></surface>
+              <div class="map-marks" id="{MarksId}">
+                <div class="map-names">{Flag}</div>
+                <div class="map-hero" role="button" tabindex="0" data-map-hero aria-label="Current position. Click to pause or resume travel" aria-pressed="false"><i></i><span class="map-hero-seal"><img alt=""><span class="map-hero-sign" aria-hidden="true">✦</span></span><b>You</b></div>
+              </div>
               <div class="map-frame" aria-hidden="true"><i></i><i></i><i></i><i></i>{Corner}{Corner}{Corner}{Corner}</div>
               <div class="map-compass" aria-hidden="true"><svg viewBox="-60 -80 120 140"><circle r="38" fill="none" stroke="#e6d5ae" stroke-width="2"/><path d="M0 -57L12 0 0 57-12 0ZM-57 0L0 -12 57 0 0 12Z" fill="none" stroke="#e6d5ae" stroke-width="2"/><path d="M0 -57L12 0H0Z" fill="#e6d5ae"/></svg><span>N</span></div>
               <div class="map-scale-bar" id="map-scale-bar" aria-hidden="true"><i></i><span></span></div>
@@ -64,6 +72,9 @@ static class MapMarkup
           </section>
         </div>
         """;
+
+    // The flag where the hero goes (map.js 456), its foot on the point.
+    const string Flag = """<svg class="map-flag" viewBox="-15 -44 43 51" aria-hidden="true" hidden><ellipse rx="13" ry="5" fill="#241a12" opacity=".45"/><circle r="11" fill="none" stroke="#f0dfb4" stroke-width="3"/><path d="M0 0v-42" stroke="#241a12" stroke-width="3"/><path d="M0 -42l26 8-26 12Z" fill="#8a2c22" stroke="#241a12" stroke-width="2.4" stroke-linejoin="round"/></svg>""";
 
     // The carriage's drawing (index.html 757).
     const string Carriage = """<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M5 6H25V18H5Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 6Q15 -1 25 6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M25 12H33" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="22" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="22" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M33 22V13Q37 6 43 9L45 14H40V22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>""";

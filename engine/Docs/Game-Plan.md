@@ -3805,3 +3805,11 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   Jungle and Duskpine by road. Ten caravan trips between old cities are shorter (Canopyhold to Ravenwatch 264 km
   instead of 1,302), no journey by road is slower. Their ground is grey until step D9; their music is step B9's, their
   climates are step B10's. The full runs' counts follow (C8-COUNTS). `Docs/Game/World.md`, "How it works", "C8".
+- **2026-12-25, GM4 step C2 done: the map's camera, mouse, names and marks (the branch `gm4-camera` on step B8's
+  commit):** the map zooms, drags and follows the hero, a click sets out and the held button steers, once D1 lets the
+  hero travel. Names, marks, the flag and the hero's marker lie over the land, and the mouse has its three gauntlets.
+  The user's answers of 2026-12-24: the look approved (GM4-127), over the whole continent only the regions' names
+  (GM4-128), the marker larger there and without "You" (GM4-129), a caravan's road beside the list (GM4-130), the
+  fingertip clicks (GM4-131), landscapes in capitals (GM4-132), "Crossing the Lostwater" (GM4-133); of 2026-12-25:
+  "Entered the Verdant Reach." with a small "the" too, in every sentence of the map (GM4-134). The full runs' counts
+  follow (C2-COUNTS). `Docs/Game/World.md`, "How it works", "C2".

@@ -15,6 +15,17 @@ static class MapTexts
     /// <summary>What the line below the map says until something happens.</summary>
     public const string Roads = "Roads are fastest; rivers, marsh, sand and volcanic slopes slow travel.";
 
+    // ---------- Names ----------
+
+    /// <summary>A name in the middle of a sentence (<see cref="WorldNames.Within"/>).</summary>
+    public static string Within(string name) => WorldNames.Within(name);
+
+    /// <summary>A region's name on the ground and in the caravan's list: "Verdant Reach" for "The Verdant Reach".</summary>
+    public static string Short(string region) => WorldNames.HasArticle(region) ? region[4..] : region;
+
+    /// <summary>A name painted on the ground: a landscape's in capitals, whatever its region writes (GM4-132); a water's as it is.</summary>
+    public static string Lettering(WorldLettering name) => name.Water ? name.Text : name.Text.ToUpperInvariant();
+
     // ---------- The header ----------
 
     /// <summary>The line over the title: "STONEVEIL FOOTHILLS · LEVEL 10–20", the name alone for a region without levels.</summary>
@@ -39,7 +50,7 @@ static class MapTexts
         var where = ground.Terrain switch
         {
             ContinentTerrain.Road => "On the road",
-            ContinentTerrain.River => $"Crossing {ground.River}",
+            ContinentTerrain.River => $"Crossing {Within(ground.River!)}",
             _ => ground.Shape?.PlaceName ?? ground.Zone.Wild?.PlaceName ?? ground.Zone.Wild?.Name ?? ground.Zone.Name,
         };
         return $"{where} · {JsValues.ToJsString(ground.Speed)} km/h";
@@ -78,21 +89,21 @@ static class MapTexts
     /// <summary>The button that pauses the journey and takes it up again.</summary>
     public static string Pause(bool journey, bool travelling) => journey && !travelling ? "Resume travel" : "Pause travel";
 
-    /// <summary>A road out of the region: "Along the road into The Verdant Reach to Greenwatch".</summary>
-    public static string Road(WorldRegion region, WorldPlace town) => $"Along the road into {region.Name} to {town.Name}";
+    /// <summary>A road out of the region: "Along the road into the Verdant Reach to Greenwatch" (GM4-134; the old game wrote "into The Verdant Reach").</summary>
+    public static string Road(WorldRegion region, WorldPlace town) => $"Along the road into {Within(region.Name)} to {Within(town.Name)}";
 
     // ---------- The boat ----------
 
     /// <summary>What the boat's button is for: "Sail to Emberhaven · 12.6 hours".</summary>
-    public static string Boat(WorldTrip? boat) => boat is null ? "Reach a port to travel by boat" : $"Sail to {boat.Place.Name} · {JsValues.ToJsString(boat.Minutes / 60)} hours";
+    public static string Boat(WorldTrip? boat) => boat is null ? "Reach a port to travel by boat" : $"Sail to {Within(boat.Place.Name)} · {JsValues.ToJsString(boat.Minutes / 60)} hours";
 
-    public static string Sailing(string from, WorldTrip boat) => $"Sailing from {from} to {boat.Place.Name}…{Skip}";
+    public static string Sailing(string from, WorldTrip boat) => $"Sailing from {Within(from)} to {Within(boat.Place.Name)}…{Skip}";
 
     /// <param name="from">The port left.</param>
     /// <param name="boat">The trip made.</param>
     /// <param name="waits">Whether the hero's carriage stays behind at that port.</param>
     public static string Sailed(string from, WorldTrip boat, bool waits) =>
-        $"Sailed from {from} to {boat.Place.Name} in {JsValues.ToJsString(boat.Minutes / 60)} hours.{(waits ? $" {CarriageWaits(from)}" : "")}";
+        $"Sailed from {Within(from)} to {Within(boat.Place.Name)} in {JsValues.ToJsString(boat.Minutes / 60)} hours.{(waits ? $" {CarriageWaits(from)}" : "")}";
 
     const string Skip = " (click or Esc to skip)";
 
@@ -114,10 +125,10 @@ static class MapTexts
         return $"{Short(trip.Region.Record.Name)} · {Km(trip.Km)} km of road · {takes} · {ShopRules.FormatPrice(trip.Fare)}";
     }
 
-    public static string ByCaravan(string from, WorldTrip trip) => $"By caravan from {from} to {trip.Place.Name}…{Skip}";
+    public static string ByCaravan(string from, WorldTrip trip) => $"By caravan from {Within(from)} to {Within(trip.Place.Name)}…{Skip}";
 
     public static string TravelledByCaravan(string from, WorldTrip trip) =>
-        $"Travelled by caravan from {from} to {trip.Place.Name}: {Km(trip.Road!.Km)} km in {JsValues.ToFixed1(trip.Minutes / 60)} hours for {ShopRules.FormatPrice(trip.Fare)}.";
+        $"Travelled by caravan from {Within(from)} to {Within(trip.Place.Name)}: {Km(trip.Road!.Km)} km in {JsValues.ToFixed1(trip.Minutes / 60)} hours for {ShopRules.FormatPrice(trip.Fare)}.";
 
     // ---------- The carriage ----------
 
@@ -129,7 +140,7 @@ static class MapTexts
     public const string CarriageStaysOff = "No way a carriage can drive leads to your marker. The carriage stays off.";
 
     /// <param name="port">The name of the port it waits at.</param>
-    public static string CarriageWaits(string port) => $"Your carriage waits at {port}.";
+    public static string CarriageWaits(string port) => $"Your carriage waits at {Within(port)}.";
 
     /// <summary>The carriage switched itself off on ground it can't drive on.</summary>
     /// <param name="refusal">Why it can't (<see cref="ContinentGround.CarriageRefusal"/>).</param>
@@ -142,9 +153,10 @@ static class MapTexts
     public const string Reached = "Destination reached.";
 
     /// <summary>"Arrived in Millhaven." The old text went on with "You can rest here.", which comes back with GM6's resting (GM4-P2).</summary>
-    public static string Arrived(WorldPlace? place) => place is null ? Reached : $"Arrived in {place.Name}.";
+    public static string Arrived(WorldPlace? place) => place is null ? Reached : $"Arrived in {Within(place.Name)}.";
 
-    public static string Entered(WorldRegion region) => $"Entered {region.Name}.";
+    /// <summary>"Entered the Verdant Reach." (GM4-134; the old game wrote "Entered The Verdant Reach.").</summary>
+    public static string Entered(WorldRegion region) => $"Entered {Within(region.Name)}.";
 
     /// <summary>Why one can't walk to a point in the water: on a region's map its sea or its lake, past every map the end of the land.</summary>
     public static string NoGround(Continent continent, WorldPoint point)
@@ -173,5 +185,4 @@ static class MapTexts
 
     static string Range(WorldLevels levels) => string.Create(CultureInfo.InvariantCulture, $"{levels.Minimum}–{levels.Maximum}");
     static string Km(double km) => JsValues.ToJsString(Math.Round(km, MidpointRounding.AwayFromZero));
-    static string Short(string region) => region.StartsWith("The ", StringComparison.Ordinal) ? region[4..] : region;
 }

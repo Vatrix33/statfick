@@ -27,7 +27,7 @@ public sealed class ContinentRegion
         _bridges = new(record.Roads.Where(r => r.Bridge > 0).Select(r => (r.Points(), (string?)null, r.Bridge)));
 
         // What the zone says of the carriage; the region's and the water's words come before it (Refusal).
-        static string Rough(string zone) => $"Rough ground for a carriage: {zone}.";
+        static string Rough(string zone) => $"Rough ground for a carriage: {WorldNames.Within(zone)}.";
         _water = new() { Kind = ContinentZoneKind.Water, Name = record.WaterName, Speed = WaterSpeed, CarriageRefusal = "The carriage cannot cross water." };
         _road = new() { Kind = ContinentZoneKind.Road, Name = "Road", Speed = record.Speed };
         _town = new() { Kind = ContinentZoneKind.Town, Name = "Town", Speed = record.Speed };

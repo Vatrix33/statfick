@@ -45,7 +45,9 @@ public interface IMapTravel
     event Action<string>? Said;
 
     /// <summary>The hero sets out for a point of the continent, or goes there instead.</summary>
-    void SetOut(WorldPoint to);
+    /// <param name="to">The point.</param>
+    /// <param name="steered">Whether they follow the held mouse, which gives them a new way several times a second (<see cref="WorldClock.SetOut"/>).</param>
+    void SetOut(WorldPoint to, bool steered = false);
 
     /// <summary>The hero takes up the paused journey.</summary>
     void GoOn();
@@ -85,7 +87,7 @@ sealed class StandingTravel(GameSession session) : IMapTravel
     public event Action? Changed { add { } remove { } }
     public event Action<string>? Said { add { } remove { } }
 
-    public void SetOut(WorldPoint to) => Not($"set out for {to}");
+    public void SetOut(WorldPoint to, bool steered = false) => Not($"set out for {to}");
     public void GoOn() => Not("go on");
     public void Stop() { }
     public void Clear() => Not("clear the marker");

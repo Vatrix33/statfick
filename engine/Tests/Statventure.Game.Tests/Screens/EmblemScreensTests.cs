@@ -20,8 +20,8 @@ public class EmblemScreensTests
     [Fact]
     public void ThePicturesSizesAreThePlacesAtBothScales()
     {
-        Assert.Equal([36, 61, 62, 89, 94, 103, 114, 148, 156, 189], EmblemPictures.Sizes);
-        Assert.Equal(10, EmblemPictures.Places.Count);
+        Assert.Equal([29, 36, 48, 61, 62, 89, 94, 103, 114, 148, 156, 189], EmblemPictures.Sizes);
+        Assert.Equal(12, EmblemPictures.Places.Count);
         Assert.All(EmblemPictures.Places.GroupBy(p => p.Place), g => Assert.Equal([1f, 1.65f], g.Select(p => p.Scale)));
         Assert.Equal("ui/emblems/dark-elf-156.png", EmblemPictures.PathOf("dark-elf", 156));
     }
@@ -34,9 +34,11 @@ public class EmblemScreensTests
     [InlineData(136.5f, 148)]
     [InlineData(129.8f, 114)]
     [InlineData(130.0f, 148)]
-    [InlineData(10, 36)]
-    [InlineData(46.8f, 36)]
-    [InlineData(46.9f, 61)]
+    [InlineData(10, 29)]
+    [InlineData(41.5f, 36)]
+    [InlineData(41.6f, 48)]
+    [InlineData(54.1f, 48)]
+    [InlineData(54.2f, 61)]
     [InlineData(61.4f, 61)]
     [InlineData(61.6f, 62)]
     [InlineData(1000, 189)]

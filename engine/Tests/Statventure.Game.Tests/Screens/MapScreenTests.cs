@@ -139,7 +139,7 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         Assert.Equal(MapTexts.Roads, stage.Says("map-status"));
     }
 
-    /// <summary>As the game has it until GM4's steps C2, D1 and D2: the window shows the world, and offers nothing that wouldn't work.</summary>
+    /// <summary>As the game has it until GM4's steps D1 and D2: the window shows the world, its view can be moved, and it offers nothing that wouldn't work.</summary>
     [Fact]
     public void WhatDoesntWorkYetIsntOffered()
     {
@@ -148,10 +148,14 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         var before = stage.S.Session.Current;
         Assert.Equal("Alderkeep · Castle city", stage.Says("map-location"));
         Assert.StartsWith("Travel paused · Fastest route · 77.6 km remaining", stage.Says("map-instructions"));
-        var works = stage.Q("#map-modal").Descendants().Where(e => e.Tag == "button" && !e.IsDisabled && e.GetClientRects().Count > 0).Select(b => b.GetAttribute("aria-label")).ToList();
-        Assert.Equal(["Close regional map", "Close regional map"], works);
+        var works = stage.Q("#map-modal").Descendants().Where(e => e.Tag == "button" && !e.IsDisabled && e.GetClientRects().Count > 0).Select(b => b.GetAttribute("aria-label") ?? b.Id).ToList();
+        Assert.Equal(["Close regional map", "Close regional map", "Zoom out", "map-fit", "map-follow", "Zoom in"], works);
         foreach (var (key, code) in new[] { (" ", "Space"), ("x", "KeyX"), ("k", "KeyK"), ("n", "KeyN"), ("0", "Digit0"), ("y", "KeyY"), ("+", "Equal"), ("2", "Digit2"), ("ArrowUp", "ArrowUp") })
             stage.Key(key, code);
+        // Neither does a click on the map, on a settlement or on the hero.
+        Assert.All(stage.H.Document.QuerySelectorAll(".map-place, .map-hero"), mark => Assert.Equal(("true", "-1"), (mark.GetAttribute("aria-disabled"), mark.GetAttribute("tabindex"))));
+        stage.H.Click(stage.Middle("#map-viewport"));
+        stage.H.Click(stage.Middle("[data-map-hero]"));
         stage.Key("!", "Digit1", KeyModifiers.Shift);
         Assert.True(stage.Map.IsOpen);
         Assert.Same(before, stage.S.Session.Current);
@@ -253,8 +257,8 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
     public void AKeyGoesRoundNoButtonThatIsOff()
     {
         var stage = Fresh();
-        stage.Camera.CanZoomIn = false;
         stage.At("alder-vale", "millhaven").Open();
+        stage.Camera.ZoomAt(100, 0, 0);
         stage.Camera.Asked.Clear();
         foreach (var (key, code) in new[] { ("x", "KeyX"), ("k", "KeyK"), ("n", "KeyN"), ("v", "KeyV"), ("+", "Equal"), ("8", "Digit8") })
             Assert.False(stage.Key(key, code), key);
@@ -368,7 +372,10 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         Assert.Equal(km.Order(), km);
 
         stage.H.Move(stage.H.Middle(rows[1].ElementChildren.First()));
-        Assert.Equal($"point {rows[1].GetAttribute("data-to")}", stage.View.Told[^1]);
+        string Road() => stage.View.Told.Last(t => t.StartsWith("point ", StringComparison.Ordinal));
+        Assert.Equal($"point {rows[1].GetAttribute("data-to")}", Road());
+        Assert.StartsWith("frame ", stage.Camera.Asked[^1]);
+        Assert.EndsWith(" 500", stage.Camera.Asked[^1]);
         Assert.Equal([false, true, false], rows.Select(r => r.HasClass("is-previewed")));
         var told = stage.View.Told.Count;
         stage.H.Move(stage.H.Middle(rows[1].ElementChildren.First()) + new Vector2(3, 0));
@@ -381,7 +388,7 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         stage.Press("map-caravan-close");
         Assert.True(stage.Q("#map-caravan-panel").Hidden);
         Assert.Equal("map-caravan", stage.H.Document.FocusedElement!.Id);
-        Assert.Equal("point ", stage.View.Told[^1]);
+        Assert.Equal(("point ", "follow"), (Road(), stage.Camera.Asked[^1]));
 
         stage.Press("map-caravan");
         stage.H.Click(stage.Q("[data-caravan-go=\"greenwatch\"]"));
@@ -526,6 +533,7 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
             }
 
             // What shows works, by a click and by its key, and Tab goes back into the list from it.
+            stage.Camera.Asked.Clear();
             stage.Press("map-zoom-in").Key("0", "Digit0");
             Assert.Equal(["in", "whole"], stage.Camera.Asked);
             Assert.Equal("outside", Focus());
@@ -611,6 +619,8 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         stage.Camera.Asked.Clear();
         stage.Press("map-boat");
         Assert.NotNull(stage.Clock.Trip);
+        Assert.Equal(["frame 2 700"], stage.Camera.Asked);
+        stage.Camera.Asked.Clear();
         stage.Clock.Pass(2.5);
         Assert.Equal("16:18", stage.Says("map-clock"));
         Assert.Equal(0.5, stage.View.Sight!.Value.Shown);
@@ -628,6 +638,7 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         Assert.True(stage.Map.IsOpen);
         Assert.Equal(("cinder-isle", "Emberhaven · Town", "CINDER ISLE"), (stage.Now.Region, stage.Says("map-location"), stage.Says("map-region-eyebrow").Split(" · ")[0]));
         Assert.Equal(["board Boat emberhaven", "stop"], stage.Clock.Asked);
+        Assert.Equal(["settle"], stage.Camera.Asked);
     }
 
     /// <summary>A click anywhere in the window skips a trip, but not the one that began it, nor one in the same moment.</summary>
@@ -817,9 +828,9 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
     {
         var stage = Fresh();
         stage.Open();
-        Assert.Equal(("5 km", "--bar: 71px"), (stage.Q("#map-scale-bar").TextContent, stage.Q("#map-scale-bar").GetAttribute("style")));
-        stage.Camera.Move(() => (stage.Camera.Scale, stage.Camera.CanZoomOut) = (0.0292, false));
-        Assert.Equal(("200 km", "--bar: 78px"), (stage.Q("#map-scale-bar").TextContent, stage.Q("#map-scale-bar").GetAttribute("style")));
+        Assert.Equal(("5 km", "--bar: 79px"), (stage.Q("#map-scale-bar").TextContent, stage.Q("#map-scale-bar").GetAttribute("style")));
+        stage.Camera.WholeMap();
+        Assert.Equal(("200 km", "--bar: 87px"), (stage.Q("#map-scale-bar").TextContent, stage.Q("#map-scale-bar").GetAttribute("style")));
         Assert.True(stage.Q("#map-zoom-out").IsDisabled && !stage.Q("#map-zoom-in").IsDisabled);
         stage.Press("map-fit");
         Assert.Equal(("whole", "false"), (stage.Camera.Asked[^1], stage.Q("#map-follow").GetAttribute("aria-pressed")));

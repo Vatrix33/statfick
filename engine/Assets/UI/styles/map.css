@@ -41,3 +41,69 @@
 
 /* The carriage's switch while it is on, as the old sheet meant it: a later rule there drew over it, so on looked like off (GM4-101). */
 .map-dialog .map-zoom .map-carriage-toggle[aria-pressed="true"] { border-color: var(--ember); color: var(--ember-dark); background: #e6b86a33; }
+
+/* The names and marks over the land (GM4 step C2; the old map's, styles.css 699–727), all sizes in px at the old map's first zoom; --pin makes them smaller
+   where a region is smaller than the view (MapOverlay.cs). */
+.map-marks { --ink: #140d08; position: absolute; inset: 0; z-index: 1; overflow: clip; pointer-events: none; user-select: none; font-family: "STIX Two Text", Georgia, serif; }
+.map-names, .map-hero, .map-region, .map-lettering, .map-place, .map-flag { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; }
+
+/* An edge of ink round the letters, in place of the old stroke behind them: eight times the letter, --edge away. */
+.map-region, .map-lettering, .map-name b, .map-name small, .map-hero b {
+  --slant: calc(var(--edge) * .7071);
+  text-shadow: var(--edge) 0 var(--ink), var(--slant) var(--slant) var(--ink), 0 var(--edge) var(--ink), calc(var(--slant) * -1) var(--slant) var(--ink),
+    calc(var(--edge) * -1) 0 var(--ink), calc(var(--slant) * -1) calc(var(--slant) * -1) var(--ink), 0 calc(var(--edge) * -1) var(--ink), var(--slant) calc(var(--slant) * -1) var(--ink);
+}
+
+/* A region's name, in two lines round its point. */
+.map-region { --edge: .108em; width: 600px; margin: -1.05em 0 0 -300px; color: #f4e6c4; font: italic calc(41.6px * var(--pin))/1.05 "STIX Two Text", Georgia, serif; letter-spacing: .03em; text-align: center; }
+.map-region span { display: block; width: max-content; margin: 0 auto; }
+.map-region span:only-child, .map-region.is-line { margin-top: -.525em; }
+.map-region span:only-child { margin-top: .525em; }
+.map-region.is-line span { display: inline; }
+
+/* The land's lettering, its base line on its point; a water's begins there. */
+.map-lettering { --edge: .111em; --ink: #1a120cd9; width: 800px; margin: -.762em 0 0 -400px; color: #e3d2abe6; font: calc(13.5px * var(--pin))/1 "STIX Two Text", Georgia, serif; letter-spacing: calc(3.75px * var(--pin)); text-align: center; }
+.map-lettering.is-water { --edge: .08em; --ink: #1a120ccc; width: auto; margin-left: 0; color: #d4dcd2; font-size: calc(18.75px * var(--pin)); font-style: italic; letter-spacing: calc(3px * var(--pin)); transform-origin: 0 .762em; }
+
+/* A settlement or site: the ground that is clicked, and its name below the foot of its model. */
+.map-place { --wide: var(--town); --reach: max(calc(44.64px * var(--pin)), calc(var(--wide) / 2)); width: calc(var(--reach) * 2); height: calc(var(--reach) * 2); margin: calc(var(--reach) * -1) 0 0 calc(var(--reach) * -1); border-radius: 50%; pointer-events: auto; }
+.map-place.is-castle-city { --wide: var(--city); }
+.map-place.is-site { --wide: var(--site); --reach: max(calc(32.24px * var(--pin)), calc(var(--wide) / 2)); }
+.map-name { position: absolute; left: 50%; top: calc(50% + var(--wide) * .44 + 1px); width: 400px; margin-left: -200px; text-align: center; pointer-events: none; }
+.map-name b, .map-name small { display: block; width: max-content; margin: 0 auto; pointer-events: auto; font-weight: 400; }
+.map-name b { --edge: .107em; color: #f0e2bd; font-size: calc(17.36px * var(--pin)); line-height: calc(20px * var(--pin)); }
+.map-name small { --edge: .125em; margin-top: calc(-1.6px * var(--pin)); color: #cbb68b; font-size: calc(9.92px * var(--pin)); font-style: italic; line-height: calc(12px * var(--pin)); letter-spacing: calc(1.24px * var(--pin)); }
+.map-place:hover .map-name b, .map-place:focus-visible .map-name b { color: #f2b36a; }
+/* Far out a city's name stays readable (GM4-61), and goes above or beside its model where something else is below. Over the whole continent it only shows while the city is
+   pointed at or in focus (GM4-128); it doesn't take the pointer then, which may be on its way to a neighbour. */
+.is-far .map-name { transform: translate(var(--aside, 0), var(--down, 0)); }
+.is-far .map-name b { font-size: var(--name); line-height: var(--name); }
+.is-far .map-name small { display: none; }
+.is-quiet .map-place:not(:hover, :focus-visible) .map-name { visibility: hidden; }
+.is-quiet .map-name b { pointer-events: none; }
+
+/* The hero and where they go: larger than the other marks far out, without a word (GM4-129). */
+.map-flag, .map-hero { --pin: var(--hero); }
+.is-far .map-hero b { display: none; }
+
+/* Where the hero goes. */
+.map-flag { width: calc(34.4px * var(--pin)); height: calc(40.8px * var(--pin)); margin: calc(-35.2px * var(--pin)) 0 0 calc(-12px * var(--pin)); overflow: visible; }
+
+/* The hero: a ring round their race's emblem (GM4-41). */
+.map-hero { width: calc(51.2px * var(--pin)); height: calc(51.2px * var(--pin)); margin: calc(-25.6px * var(--pin)) 0 0 calc(-25.6px * var(--pin)); border-radius: 50%; pointer-events: auto; }
+.map-hero i, .map-hero-seal { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.map-hero i { box-sizing: border-box; width: calc(37.28px * var(--pin)); height: calc(37.28px * var(--pin)); margin: calc(-18.64px * var(--pin)) 0 0 calc(-18.64px * var(--pin)); border: calc(1.76px * var(--pin)) solid #fff2c6; background: #fff0c640; }
+.map-hero-seal { display: grid; place-items: center; width: calc(28.48px * var(--pin)); height: calc(28.48px * var(--pin)); margin: calc(-14.24px * var(--pin)) 0 0 calc(-14.24px * var(--pin)); background: #2a1d14; }
+.map-hero img { width: calc(29.12px * var(--pin)); height: calc(29.12px * var(--pin)); margin: calc(-.32px * var(--pin)); }
+.map-hero-sign { display: none; color: #fff2c6; font-size: calc(20px * var(--pin)); line-height: 1; }
+.map-hero.has-no-emblem .map-hero-sign { display: block; }
+.map-hero b { --edge: .125em; position: absolute; left: calc(52px * var(--pin)); top: calc(50% + 4.8px * var(--pin) - .762em); color: #f0e2bd; font-size: calc(16px * var(--pin)); font-weight: 400; line-height: 1; pointer-events: none; }
+.map-hero.is-travelling i, .map-hero:focus-visible i { border-width: calc(4px * var(--pin)); border-color: #ffe171; background: #fff0c666; }
+
+/* The gauntlet (GM4-7, GM4-42): open over the land, pointing over what can be clicked, with its fingertip (GM4-131), closed while it holds the view or the
+   hero. Two sizes, because a picture over 32 px is only shown where it lies whole in the window. */
+.map-viewport { cursor: url(ui/cursors/open-48.png) 24 24, url(ui/cursors/open-32.png) 16 16, grab; }
+.map-place, .map-hero { cursor: url(ui/cursors/point-48.png) 12 8, url(ui/cursors/point-32.png) 8 5, pointer; }
+.map-marks.is-locked .map-place, .map-marks.is-locked .map-hero { cursor: inherit; }
+.map-viewport.is-panning, .map-viewport.is-steering, .map-viewport:is(.is-panning, .is-steering) .map-marks * { cursor: url(ui/cursors/grab-48.png) 24 24, url(ui/cursors/grab-32.png) 16 16, grabbing; }
+.map-caravan-panel { cursor: auto; }

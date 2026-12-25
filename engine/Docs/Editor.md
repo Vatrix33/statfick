@@ -3275,7 +3275,7 @@ as the others; a region's scatter names covers, so a wrong one says so at its fi
 tall. Nothing of the editor's code changed.
 
 **GM4 step C8 (2026-12-24): Region guide** (`world.guide`, `world/guides`), in the generic form. The tree has the folder: the
-same 12 fixtures captured again and `list-marks` made 1340 px tall (1460 with all of GM4's steps joined). Nothing of the editor's code changed.
+same 12 fixtures captured again and `list-marks` made 1340 px tall (1480 with all of GM4's steps joined). Nothing of the editor's code changed.
 
 **GM4 step B5 (2026-12-24): Map tile and Map tiling** (`world.tile`, `world/tiles`, 246 entries in the new pack
 `ground.pak`; `world.tiling`, the one entry `world/tiling`). A tile is baked, never made by hand: its samples show as so many

@@ -26,7 +26,7 @@ public class MapTextsTests
     {
         using var data = new TestWorld();
         var links = WorldTables.Load(data.Data).Links.Values.ToList();
-        var regions = 0;
+        var (regions, articles) = (0, 0);
         foreach (var (input, output) in Cases("region"))
         {
             var region = World.Region(Text(input, "region")!);
@@ -40,7 +40,16 @@ public class MapTextsTests
             Assert.Equal(old.Select(b => Text(b, "words")), buttons.Select(b => b.TextContent));
             foreach (var (was, now, to) in old.Zip(buttons, offered))
             {
-                Assert.Equal((Text(was, "key"), Text(was, "aria"), Text(was, "title"), Text(was, "exit")),
+                var title = Text(was, "title");
+                if (to.Road?.Region.Name is { } beyond && beyond.StartsWith("The ", StringComparison.Ordinal))
+                {
+                    // Its article is a small one now in the middle of the sentence (GM4-134); all else is as it was.
+                    var once = $"Along the road into {beyond} to {to.Road.Value.Town.Name}";
+                    Assert.StartsWith(once, title);
+                    title = $"Along the road into the {beyond[4..]} to {to.Road.Value.Town.Name}" + title![once.Length..];
+                    articles++;
+                }
+                Assert.Equal((Text(was, "key"), Text(was, "aria"), title, Text(was, "exit")),
                     (now.GetAttribute("data-map-hotkey"), now.GetAttribute("aria-keyshortcuts"), now.GetAttribute("title"), now.ClassName));
                 Assert.Equal(Text(was, "road"), to.Road is null ? null : $"{World.RegionAt(to.At).Id}:{to.Road.Value.Town.Id}");
                 if (to.Road is { } road)
@@ -48,7 +57,7 @@ public class MapTextsTests
             }
             regions++;
         }
-        Assert.Equal(17, regions);
+        Assert.Equal((17, 7), (regions, articles));
     }
 
     /// <summary>The location's line, the zone and the level's pill at a net of points in every region and at every settlement and site, on foot and with the carriage.</summary>
@@ -183,7 +192,7 @@ public class MapTextsTests
         var alderkeep = World.Place("alderkeep")!;
         Assert.Equal("Arrived in Alderkeep.", MapTexts.Arrived(alderkeep));
         Assert.Equal("Destination reached.", MapTexts.Arrived(null));
-        Assert.Equal("Entered The Verdant Reach.", MapTexts.Entered(World.Region("verdant-reach").Record));
+        Assert.Equal(("Entered the Verdant Reach.", "Entered Stormwake Hills."), (MapTexts.Entered(World.Region("verdant-reach").Record), MapTexts.Entered(World.Region("stormwake-hills").Record)));
         Assert.Equal("Rough ground for a carriage: Deep Mire. The carriage is off; you go on on foot.", MapTexts.CarriageStopped("Rough ground for a carriage: Deep Mire."));
         Assert.Equal("Dusk · Light Rain", MapTexts.Light(18 * 60, "Light Rain"));
         Assert.Equal("Dusk", MapTexts.Light(18 * 60, null));
@@ -194,6 +203,44 @@ public class MapTextsTests
             .Select(c => (Text(c.Now, "status")!, On: c.Now.GetProperty("active").GetBoolean(), c.Way)).Where(c => c.Item1 != "").ToHashSet();
         Assert.Superset(new HashSet<(string, bool, bool)> { (MapTexts.CarriageTaken, true, false), (MapTexts.CarriageLeft, false, false), (MapTexts.CarriageStaysOff, false, true) }, pressed);
         Assert.Equal("Travel and resting are paused until combat ends.", MapTexts.Instructions(stands: true, fallen: true, null, false, 0));
+    }
+
+    /// <summary>
+    /// A name that begins with "The" has a small one in the middle of a sentence and its own where it stands first or alone (GM4-133). The old game has such
+    /// names only for regions, and wrote them with a capital in its two sentences with them; the rule holds there too (GM4-134).
+    /// </summary>
+    [Fact]
+    public void ANameWithAnArticleFitsItsSentence()
+    {
+        Assert.Equal(("the Lostwater", "River Aster", "Theodora's Rest", "the ninth bell"), (MapTexts.Within("The Lostwater"), MapTexts.Within("River Aster"), MapTexts.Within("Theodora's Rest"), MapTexts.Within("the ninth bell")));
+        var land = World.Region("alder-vale");
+        ContinentGround On(string river) => World.GroundAt(land.ToContinent(new(420, 490))) with { Place = null, Terrain = ContinentTerrain.River, River = river, Speed = 2 };
+        Assert.Equal("Crossing the Lostwater · 2 km/h", MapTexts.Location(On("The Lostwater")));
+        Assert.Equal("Crossing River Aster · 2 km/h", MapTexts.Location(On("River Aster")));
+
+        var gate = World.Place("alderkeep")! with { Name = "The Sea Gate" };
+        Assert.Equal("The Sea Gate · Castle city", MapTexts.Location(World.GroundAt(land.ToContinent(gate.At)) with { Place = gate }));
+        Assert.Equal("Arrived in the Sea Gate.", MapTexts.Arrived(gate));
+        Assert.Equal("Your carriage waits at the Sea Gate.", MapTexts.CarriageWaits(gate.Name));
+        var boat = WorldTrip.ByBoat(World, new WorldState().At(World, WorldRoutesOracleTests.Places(World)["seabridge"]))! with { Place = gate };
+        Assert.Equal("Sail to the Sea Gate · 12.6 hours", MapTexts.Boat(boat));
+        Assert.Equal("Sailing from the Swallows to the Sea Gate… (click or Esc to skip)", MapTexts.Sailing("The Swallows", boat));
+        Assert.Equal("Sailed from the Swallows to the Sea Gate in 12.6 hours. Your carriage waits at the Swallows.", MapTexts.Sailed("The Swallows", boat, waits: true));
+        Assert.StartsWith("By caravan from the Swallows to the Sea Gate…", MapTexts.ByCaravan("The Swallows", boat));
+        var road = WorldTrip.ByCaravan(World, WorldRoutesOracleTests.Routes, new WorldState { Caravans = ["alderkeep", "greenwatch"] }.At(World, land.ToContinent(gate.At)), "greenwatch")! with { Place = gate };
+        Assert.StartsWith("Travelled by caravan from the Swallows to the Sea Gate: ", MapTexts.TravelledByCaravan("The Swallows", road));
+        Assert.Equal("Along the road into the Verdant Reach to the Sea Gate", MapTexts.Road(World.Region("verdant-reach").Record, gate));
+        Assert.StartsWith("Verdant Reach · ", MapTexts.Caravan(road.Road!));
+    }
+
+    /// <summary>The landscapes' names on the ground are in capitals whatever their region writes (GM4-132); a water's are as they are.</summary>
+    [Fact]
+    public void ALandscapesNameIsPaintedInCapitals()
+    {
+        static string Painted(string text, bool water) => MapTexts.Lettering(new() { Text = text, At = default, Water = water });
+        Assert.Equal(("SALT MEADOWS", "THE NINTH BELL", "THE MOUNTAIN'S FOOT", "The Lostwater"), (Painted("Salt Meadows", false), Painted("the ninth bell", false), Painted("THE MOUNTAIN'S FOOT", false), Painted("The Lostwater", true)));
+        // The old regions' names look as they did.
+        Assert.All(World.Regions.SelectMany(r => r.Record.Lettering), l => Assert.Equal(l.Text, MapTexts.Lettering(l)));
     }
 }
 

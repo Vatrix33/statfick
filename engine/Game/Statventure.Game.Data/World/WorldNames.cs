@@ -73,4 +73,10 @@ public static class WorldNames
         if (string.IsNullOrWhiteSpace(name))
             check.Report(RecordPath.Root.Field("name"), "the name is empty");
     }
+
+    /// <summary>Whether a name has its article: "The Lostwater".</summary>
+    public static bool HasArticle(string name) => name.StartsWith("The ", StringComparison.Ordinal);
+
+    /// <summary>A name in the middle of a sentence: "the Lostwater" for "The Lostwater" (GM4-133, for every name GM4-134). At its beginning and alone it stays as it is.</summary>
+    public static string Within(string name) => HasArticle(name) ? $"the {name[4..]}" : name;
 }

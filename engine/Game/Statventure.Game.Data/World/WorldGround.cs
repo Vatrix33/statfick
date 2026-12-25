@@ -14,7 +14,7 @@ namespace Statventure.Game.Data.World;
 public sealed record WorldLettering
 {
     [Field(1)] [Help("The name, as it is painted.")] public required string Text { get; init; }
-    [Field(2)] [Help("Where its middle is, in the region's units.")] public required WorldPoint At { get; init; }
+    [Field(2)] [Help("Where its middle is, or where a water's name begins, in the region's units.")] public required WorldPoint At { get; init; }
     [Field(3)] [Help("How far it is turned, clockwise.")] [Unit("°")] public double Angle { get; init; }
     [Field(4)] [Help("Whether it is a water's name, painted in the rivers' and seas' way.")] public bool Water { get; init; }
 

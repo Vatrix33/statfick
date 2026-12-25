@@ -124,7 +124,10 @@ sealed class GameUiHarness : IDisposable
     }
 
     /// <summary>A frame, a little later than the last (the event loop's tasks run: an action's sound is played).</summary>
-    public void Frame() => Document.Update(_time += 1 / 60.0);
+    public void Frame() => Frame(1 / 60.0);
+
+    /// <summary>A frame so many seconds later than the last.</summary>
+    public void Frame(double seconds) => Document.Update(_time += seconds);
 
     /// <summary>Frames for <paramref name="seconds"/>.</summary>
     public void Wait(double seconds)

@@ -84,11 +84,8 @@ public sealed partial class MapScreen
         Name(Boat, MapTexts.Boat(boat));
         ShowCarriage(world, ground, locked);
         ShowCaravans(save.Hero.Purse, world, town is { Kind: WorldNames.CastleCity } ? town : null, traveller.Classes, stays, locked);
-        ShowCamera(trip is not null);
-
-        var sight = new MapSight(world, Travel.ShownMinute, trip, Travel.Shown);
-        if (IsOpen && sight != _sight)
-            View.Show((_sight = sight).Value);
+        FollowTheHero(standing);
+        ShowView();
     }
 
     void ShowRegion(ContinentRegion region, IReadOnlySet<string>? classes)
@@ -164,13 +161,12 @@ public sealed partial class MapScreen
 
     void ShowCamera(bool trip)
     {
-        var moves = Camera.Moves && !trip;
-        Offer(ZoomIn, true, moves && Camera.CanZoomIn);
-        Offer(ZoomOut, true, moves && Camera.CanZoomOut);
-        Offer(Whole, true, moves);
-        Offer(Follow, true, moves);
+        Offer(ZoomIn, true, !trip && Camera.CanZoomIn);
+        Offer(ZoomOut, true, !trip && Camera.CanZoomOut);
+        Offer(Whole, true, !trip);
+        Offer(Follow, true, !trip);
         Pressed(Follow, Camera.Following);
-        var (km, px) = MapTexts.ScaleBar(Camera.Scale, Continent.Record.UnitsPerKm);
+        var (km, px) = MapTexts.ScaleBar(Camera.Look.Scale, Continent.Record.UnitsPerKm);
         var bar = Find("map-scale-bar");
         Attribute(bar, "style", string.Create(CultureInfo.InvariantCulture, $"--bar: {px}px"));
         Text(bar.ElementChildren.Last(), string.Create(CultureInfo.InvariantCulture, $"{km} km"));

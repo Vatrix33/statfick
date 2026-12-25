@@ -186,6 +186,15 @@ public class ContinentTests
         Assert.Equal(("Ember Woods", 4.0, new WorldLevels(24, 30), "Rough ground for a carriage: Ember Woods."), (At(620, 420).Zone.Name, At(620, 420).Speed, At(620, 420).Zone.Levels, At(620, 420).CarriageRefusal));
         Assert.Equal(("Warm Sands", 7.5, new WorldLevels(20, 25), null), (At(250, 450).Zone.Name, At(250, 450, new(Carriage: true)).Speed, At(250, 450).Zone.Levels, At(250, 450).CarriageRefusal));
 
+        // A zone's own article is a small one in that sentence (GM4-134), and stays as it is alone.
+        var named = With(made =>
+        {
+            WorldModTests.PutOver(made);
+            made.Write(WorldNames.RegionPath("ember-isles"), isles.Record with { Zones = [.. isles.Record.Zones.Select(z => z.Name == "Ember Woods" ? z with { Name = "The Ember Woods" } : z)] });
+        });
+        var woods = named.GroundAt(named.Region("ember-isles").ToContinent(new(620, 420)));
+        Assert.Equal(("The Ember Woods", "Rough ground for a carriage: the Ember Woods."), (woods.Zone.Name, woods.CarriageRefusal));
+
         // The causeway, from end to end on a road, Bloodstone's to where the isles' ground begins; the two maps lie askew, so that
         // isn't in the middle. Beside it is the sea.
         var coast = world.Region("bloodstone-coast");
@@ -566,10 +575,17 @@ public class ContinentTests
                 return sum;
             }
             Ask();
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            var answer = Ask();
-            Assert.Equal((name, 0), (name, GC.GetAllocatedBytesForCurrentThread() - before));
-            Assert.True(double.IsFinite(answer), name);
+            // The smallest of up to ten goes: a background collection that another test sets off counts the unused rest of
+            // this thread's allocation block (under 8 KB) as taken. What a question takes itself, it takes in every go.
+            var least = long.MaxValue;
+            for (var go = 0; go < 10 && least != 0; go++)
+            {
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var answer = Ask();
+                least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+                Assert.True(double.IsFinite(answer), name);
+            }
+            Assert.Equal((name, 0), (name, least));
         }
     }
 }
