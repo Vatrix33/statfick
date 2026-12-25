@@ -17,7 +17,7 @@ namespace Statventure.Game.Tests;
 /// The port's shop window against the old one (GM6 steps B2 and B3; Docs/Game/Towns.md, "How it works"): every state of Buy, Sell
 /// and Reforge that step B1 captured in Chromium (<c>Golden/town-ui[@1.65].json.gz</c>) is brought about in the port's own window, with the
 /// same hero and the same goods, and every element lies where the old one lay and every text says the same. What the port changes
-/// is named: for all states in <see cref="Compare"/>, <see cref="LikeTheOld"/> and <see cref="OldMessageLine"/>, for one state in its
+/// is named: for all states in <see cref="ShopWindow.WithoutTheRoomsLayout"/>, <see cref="Compare"/>, <see cref="LikeTheOld"/> and <see cref="OldMessageLine"/>, for one state in its
 /// <see cref="Scene.Says"/>.
 /// </summary>
 public partial class ShopReferenceTests
@@ -313,9 +313,12 @@ public partial class ShopReferenceTests
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("freeze").GetString()!, "freeze");
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
         if (likeTheOld)
+        {
+            w.WithoutTheRoomsLayout();
             w.Document.AddStylesheet(OldOptions, "old options");
-        if (likeTheOld && name == "smith-sell-narrow")
-            w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
+            if (viewport[0].GetSingle() <= 1240)
+                w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
+        }
         w.Towns.Carriage = new ShopWindow.Horse();
         w.Towns.Bonuses = new(SalePercent: scene.Salesman);
         w.Towns.Companions = new ShopWindow.Party(scene.Companions);
@@ -399,10 +402,10 @@ public partial class ShopReferenceTests
     private static partial Regex Used();
 
     /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5), and the anvil was a small drawing (GM6-89).</summary>
-    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-option .shop-row-main { overflow-wrap: normal; } .reforge-anvil-art { width: 160px; height: 88px; }";
+    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-anvil-art { width: 160px; height: 88px; } .reforge-option .shop-row-main { overflow-wrap: normal; }";
 
     /// <summary>In a window hardly wide enough for two lists the price stood beside the words, which had no room (GM6-140).</summary>
-    const string OldNarrowRows = """
+    internal const string OldNarrowRows = """
         :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) { display: grid; }
         .shop-row:not(.reforge-option) .shop-row-main { max-width: none; min-width: 0; }
         .shop-row:not(.reforge-option) .shop-row-main small { width: auto; min-width: auto; }

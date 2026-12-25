@@ -37,8 +37,15 @@ public static class SkiaMipmap
     /// </summary>
     public static RgbaImage Downsample(RgbaImage source)
     {
-        int width = source.Width, height = source.Height;
-        var result = new RgbaImage(Math.Max(1, width >> 1), Math.Max(1, height >> 1));
+        var result = new RgbaImage(Math.Max(1, source.Width >> 1), Math.Max(1, source.Height >> 1));
+        Downsample(source.Pixels, source.Width, source.Height, result.Pixels);
+        return result;
+    }
+
+    /// <summary>The same from and into any memory; <paramref name="dst"/> is only written, from its start to its end.</summary>
+    public static void Downsample(ReadOnlySpan<byte> src, int width, int height, Span<byte> dst)
+    {
+        var (halfWidth, halfHeight) = (Math.Max(1, width >> 1), Math.Max(1, height >> 1));
         ReadOnlySpan<int> one = [1], two = [1, 1], three = [1, 2, 1];
         var columns = width == 1 ? one : (width & 1) == 1 ? three : two;
         var rows = height == 1 ? one : (height & 1) == 1 ? three : two;
@@ -47,11 +54,9 @@ public static class SkiaMipmap
             foreach (var c in columns)
                 total += r * c;
         var shift = System.Numerics.BitOperations.Log2((uint)total);
-        var src = source.Pixels;
-        var dst = result.Pixels;
         Span<int> sum = stackalloc int[4];
-        for (var y = 0; y < result.Height; y++)
-            for (var x = 0; x < result.Width; x++)
+        for (var y = 0; y < halfHeight; y++)
+            for (var x = 0; x < halfWidth; x++)
             {
                 sum.Clear();
                 for (var j = 0; j < rows.Length; j++)
@@ -62,11 +67,10 @@ public static class SkiaMipmap
                         for (var c = 0; c < 4; c++)
                             sum[c] += src[at + c] * weight;
                     }
-                var to = (y * result.Width + x) * 4;
+                var to = (y * halfWidth + x) * 4;
                 for (var c = 0; c < 4; c++)
                     dst[to + c] = (byte)(sum[c] >> shift);
             }
-        return result;
     }
 
     /// <summary>

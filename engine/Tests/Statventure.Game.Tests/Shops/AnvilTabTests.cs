@@ -350,7 +350,10 @@ public class AnvilTabTests
         Assert.Equal(0, w.Q(List).ScrollTop);
     }
 
-    /// <summary>Fault T 5: the words of a part have all the room beside its price and its button, in the smallest window too.</summary>
+    /// <summary>
+    /// Fault T 5: the words of a part have all the room beside its price and its button; in a narrow window, where price and button have a line of
+    /// their own (GM6 step C2), the row's whole width.
+    /// </summary>
     [Theory]
     [InlineData(1440, 950)]
     [InlineData(820, 600)]
@@ -364,8 +367,18 @@ public class AnvilTabTests
         {
             var (words, price, button) = (Rect(".shop-row-main"), Rect(".shop-row-price"), Rect(".shop-row-actions"));
             var inside = row.GetBoundingClientRect();
-            Assert.Equal(inside.Width - 5 - 20 - 20 - price.Width - button.Width, words.Width, 0.1);
-            Assert.True(words.Right < price.Left && price.Right < button.Left && button.Right < inside.Right);
+            if (width > 1240)
+            {
+                Assert.Equal(inside.Width - 5 - 20 - 20 - price.Width - button.Width, words.Width, 0.1);
+                Assert.True(words.Right < price.Left);
+            }
+            else
+            {
+                Assert.Equal(inside.Width - 5 - 20, words.Width, 0.1);
+                Assert.True(words.Bottom < price.Top && words.Bottom < button.Top);
+                Assert.Equal(inside.Right - 11, button.Right, 0.1);
+            }
+            Assert.True(price.Right < button.Left && button.Right < inside.Right);
             Assert.True(words.Width > 250, $"{words.Width}");
 
             Statventure.Core.RectF Rect(string selector) => In(row, selector).GetBoundingClientRect();
@@ -511,7 +524,7 @@ public class AnvilTabTests
     [InlineData(1280, 720, 1f, 420, 150)]
     [InlineData(1100, 660, 1f, 420, 88)]
     [InlineData(1100, 660, 1.65f, 420, 88)]
-    [InlineData(820, 600, 1f, 420, 88)]
+    [InlineData(820, 600, 1f, 350, 88)]
     public void EverythingOnTheAnvilShows(int width, int height, float scale, int wide, int high)
     {
         using var w = Smith(width: width, height: height, scale: scale);
@@ -534,9 +547,9 @@ public class AnvilTabTests
     static ShopWindow Institute(string staff, out ShopFrame frame, out Action<string> press)
     {
         var w = new ShopWindow(hero: ShopWindow.Hero([staff]));
-        var window = frame = new ShopFrame(w.S.Parts.Ui, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
+        var window = frame = new ShopFrame(w.S.Parts.Ui, w.Towns.Rooms, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
         var tab = new AnvilTab(w.S.Parts.Ui, frame, w.Towns, (_, _) => { }) { Kind = ForgeAnvil.Institute };
-        frame.Open(() => tab.Render());
+        frame.Open(null, () => tab.Render());
         press = selector =>
         {
             In(window.Layer, selector).Click();
@@ -590,7 +603,8 @@ public class AnvilTabTests
                     Assert.True(under.Bottom - border + 4 + at.Height > height - 8);
                     above++;
                 }
-                Assert.Equal(under.Left + border, at.Left, 0.05);
+                // Under the last part it would stick out of a narrow window: there it is 8 px off the right edge.
+                Assert.Equal(MathF.Min(under.Left + border, width - 8 - at.Width), at.Left, 0.05);
                 Assert.Equal(MathF.Max(240, under.Width - 2 * border), at.Width, 0.05);
                 // What lies under it can be pressed through it; the card is on top all the same.
                 Assert.False(OnTheCard());
@@ -719,16 +733,18 @@ public class AnvilTabTests
         w.Q(Part(1)).ScrollIntoView(ScrollAlign.Center);
         w.H.Frame();
         Assert.Equal(8, w.Q(Card).GetBoundingClientRect().Top, 0.05);
-        // Out of the panel's sight it isn't shown, and it comes back with it.
+        // Out of the panel's sight it isn't shown, and it comes back with it. (No window makes the panel that low any more: GM6 step C2.)
         w.Document.SetViewport(960, 440);
+        detail.SetStyle("max-height", "120px");
         w.H.Frame();
         detail.ScrollTop = 0;
         w.H.Frame();
         Assert.True(w.Q(Part(1)).GetBoundingClientRect().Top > detail.GetBoundingClientRect().Bottom);
         Assert.Equal(Visibility.Hidden, w.Q(Card).Style!.Visibility);
-        detail.ScrollTop = 100;
+        detail.ScrollTop = 180;
         w.H.Frame();
         Placed();
+        detail.SetStyle("max-height", null);
         // Nor where the whole window scrolls, as a narrow one does; and Escape then has no card to close.
         w.Document.SetViewport(800, 280);
         w.H.Frame();
@@ -736,6 +752,7 @@ public class AnvilTabTests
         w.H.Frame();
         Placed();
         var hall = w.Q("#shop-modal .shop-hall");
+        w.Document.SetViewport(800, 200);
         hall.ScrollTop = 0;
         w.H.Frame();
         Assert.True(detail.GetBoundingClientRect().Top > hall.GetBoundingClientRect().Bottom);
@@ -814,7 +831,8 @@ public class AnvilTabTests
         Focuses(w, Part(1));
         var (at, view) = (w.Q(Part(1)).GetBoundingClientRect(), detail.GetBoundingClientRect());
         Assert.True(detail.ScrollTop > 0);
-        Assert.True(at.Top >= view.Top && at.Bottom <= view.Bottom, $"{at} in {view}");
+        // The scrolling stops at whole pixels.
+        Assert.True(at.Top >= view.Top - 0.5 && at.Bottom <= view.Bottom + 0.5, $"{at} in {view}");
     }
 
     /// <summary>What the keyboard reaches in the list is in view, and what is written again or pressed with the mouse stays where it is.</summary>

@@ -120,8 +120,11 @@ public class ApothecaryScreenTests
         var longest = recipes.MaxBy(recipe => w.Towns.Look()!.Items.GetOrUnavailable(recipe).Name.Length)!;
         w.Towns.Learned = [longest];
         w.Click("#apothecary-brewing-mode");
-        w.Click(Use(longest));
+        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([.. w.Towns.Look()!.Items.Catalogue.Recipes[longest].Ingredients, Mint, Mint, Mint, Berry, Reed]) });
+        w.Press(Use(longest));
+        Assert.Contains(w.Towns.Look()!.Items.GetOrUnavailable(longest).Name, w.Q(Field).TextContent);
         Assert.All(w.Q(Field).Descendants().Where(one => one.Tag is "strong" or "small"), text => Assert.True(text.ScrollWidth <= text.ClientWidth, $"{text.TextContent}: {text.ScrollWidth} in {text.ClientWidth}"));
+        Assert.True(w.Q(Field).ScrollHeight <= w.Q(Field).ClientHeight, $"{longest}: {w.Q(Field).ScrollHeight} in {w.Q(Field).ClientHeight}");
         w.Click(Use(Health));
         var (row, box, herb, field) = (w.Rows[0], w.Q(Box(1)), w.Q(Herb(Mint)), w.Q(Field));
         var before = new[] { row, box }.Select(one => one.GetBoundingClientRect().Width).ToList();
@@ -132,6 +135,8 @@ public class ApothecaryScreenTests
         foreach (var scroller in new[] { w.Q("#apothecary-stock-list"), w.Q(Panel), row, box, herb })
             Assert.True(scroller.ScrollWidth <= scroller.ClientWidth, $"{w.H.Document.ViewportSize}: {scroller.ClassName} {scroller.ScrollWidth} in {scroller.ClientWidth}");
         Assert.True(field.GetBoundingClientRect().Bottom <= w.Q(Brew).GetBoundingClientRect().Top, "the pot's field covers Brew");
+        var under = w.H.Middle(field) with { Y = (field.GetBoundingClientRect().Bottom + 3) * w.Document.PageZoom };
+        Assert.False(w.Document.HitTest(under) is { } hit && hit.Element.Ancestors().Prepend(hit.Element).Contains(field), "the pot's words go on below it");
 
         // The same in the details beside the list, or under it.
         w.Click("#apothecary-sell-mode");

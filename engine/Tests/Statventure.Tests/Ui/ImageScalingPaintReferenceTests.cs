@@ -43,6 +43,9 @@ public class ImageScalingPaintReferenceTests(GpuFixture gpu)
     /// <summary>A data url of the image, made a resource of its own by <paramref name="copy"/>.</summary>
     static string Url(string base64, string copy) => $"data:image/png;copy={copy};base64,{base64}";
 
+    /// <summary>A data url of one of the small JPEGs (GM6 step C2: the shops' rooms).</summary>
+    static string Jpeg(string name) => $"data:image/jpeg;base64,{Convert.ToBase64String(File.ReadAllBytes(Path.Combine(ImagesDirectory, $"jpeg-{name}.jpg")))}";
+
     const string Css = """
         body { background: #2b2d33; }
         img, div { position: absolute; display: block; }
@@ -81,7 +84,22 @@ public class ImageScalingPaintReferenceTests(GpuFixture gpu)
         return new PaintFixture("image-shrink-backgrounds", 540, 100, Css, html);
     }
 
-    public static readonly PaintFixture[] All = [Elements(), Backgrounds()];
+    /// <summary>JPEGs of the three kinds the engine reads, at their size, enlarged, and covering a box as the shops' rooms do.</summary>
+    static PaintFixture Jpegs()
+    {
+        var html = new StringBuilder();
+        var left = 10;
+        foreach (var kind in (string[])["baseline", "progressive", "grey"])
+        {
+            html.Append($"""<img src="{Jpeg(kind)}" style="left: {left}px; top: 10px">""");
+            html.Append($"""<img src="{Jpeg(kind)}" style="left: {left}px; top: 90px; width: 150px">""");
+            html.Append($"""<div style="left: {left}px; top: 210px; width: 160px; height: 90px; background: url('{Jpeg(kind)}') center top / cover no-repeat"></div>""");
+            left += 180;
+        }
+        return new PaintFixture("image-jpeg", 550, 310, Css, html.ToString());
+    }
+
+    public static readonly PaintFixture[] All = [Elements(), Backgrounds(), Jpegs()];
 
     static readonly float[] Scales = [1, 1.65f];
 
@@ -113,7 +131,7 @@ public class ImageScalingPaintReferenceTests(GpuFixture gpu)
         Assert.NotEmpty(json);
     }
 
-    /// <summary>A fixture painted by the engine, its data urls decoded (PNG) as the document's images.</summary>
+    /// <summary>A fixture painted by the engine, its data urls decoded (PNG, JPEG) as the document's images.</summary>
     internal static RgbaImage Render(GpuDevice device, PaintFixture fixture, float scale)
     {
         var images = new Dictionary<string, CanvasImage>();
@@ -124,7 +142,7 @@ public class ImageScalingPaintReferenceTests(GpuFixture gpu)
                 if (images.TryGetValue(url, out var known))
                     return known;
                 var comma = url.IndexOf(";base64,", StringComparison.Ordinal);
-                if (!url.StartsWith("data:image/png", StringComparison.Ordinal) || comma < 0)
+                if (!url.StartsWith("data:image/", StringComparison.Ordinal) || comma < 0)
                     return null;
                 var image = new CanvasImage(ImageFile.Load(Convert.FromBase64String(url[(comma + 8)..])));
                 images[url] = image;

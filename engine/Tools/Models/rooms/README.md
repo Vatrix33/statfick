@@ -1,0 +1,81 @@
+# The shops' rooms (GM6 steps C1 and C2, 2026-12-24 and 25)
+
+The rooms behind the shops' windows (GM6-1: finished pictures from Blender, by day, dusk and night) in the game's anime style (GP-11). **Samples
+until the user has chosen (GM6-15):** no picture is in the repo, nothing is wired into the game. All seven rooms of the old game are here:
+
+| Room | The shop | The old room (`SceneBanners`) |
+| --- | --- | --- |
+| `smithy`, `store`, `apothecary` | the town's Blacksmith, General Store, Apothecary | `countrySmithy`, `countryStore`, `apothecaryShop` |
+| `armshall`, `emporium`, `laboratory` | the castle city's | `armsHall`, `grandEmporium`, `apothecaryHall` |
+| `tailor` | the Tailor (one room for both kinds of place) | `tailorShop` |
+
+    Tools/Scripts/make-room.sh <room> --out <folder> [--region oak|sandstone|granite] [--hours day,dusk,night] [--size 2] [--samples 64]
+
+Needs Blender 5.2 (`blender.sh`) and the system's Python with numpy, scipy and Pillow. All but the smithy and the arms hall also need the things
+family, `Tools/Models/things/` (what the shops sell, the cauldron, the tailor's table): beside this folder, or where `ROOM_THINGS` points. The arms
+hall takes arms and armour from `Tools/Models/weapon-parts/` and `garments/`. A picture is 1280 x 900 times `--size`.
+
+For a look: `--size 0.75 --samples 12`, a minute in all. Finished: `--size 2 --samples 32`, on the four shared cores of the cloud machine a quarter
+of an hour for the room, then some 15 seconds an hour of the day; another region after it at the same size 4 minutes (its tones alone). The room's
+render needs about 5 GB of memory at size 2 (4.9 to 5.1 GB measured, the arms hall with its 1.6 million triangles 5.6 GB), 1.6 to 2.3 GB at 0.75,
+and 700 MB of disk for what is measured. The same machine gives the same passes byte for byte (tried at size 0.3).
+
+## How a picture is made
+
+1. **Blender measures** (`make.py`, `stage.py`): the room is built from scripts and rendered once by Cycles, but not as a picture: as what a
+   painter needs to know. Every thing's two tones (in the light, in the shadow: GP-11's cel material); how much light each *group* of lamps
+   throws on every point (the sky at door and window, the sun by day and at dusk, the moon, the fire, the iron on the anvil, the
+   lanterns, a soft light from the front); where each point lies and which way it looks; and, at twice the size, which thing and which
+   part of it stands there.
+2. **`paint.py` paints an hour** from that, in seconds: each group in the hour's colour, shadows cut clean, fading in soft steps, the shadow
+   tone where no light comes; the country and the sky before the door; the ink (a thick line round a thing, a thin one inside it, thinner
+   with distance, none on what glows); shafts of light with dust, steam, sparks, the glow about flames, the corners a little darker.
+
+So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a region is a row of `tones.REGIONS`.
+
+## The files
+
+- `kit.py`: how a timber, a stone, a wall of rough stones, bricks, a rope, a turned thing, a chain is made (`Shape`: the anime family's mesh
+  builder with parts, so that ink can run between two boards of one wall; a part with `line=False` carries none).
+- `things.py`: what stands and hangs in a room: anvil, hammers, tongs, barrel, bucket, lantern, candle, bellows, shields, swords, rack, herbs,
+  scythe, logs, block and axe, jugs, basket, wheel, crate, straw, flames.
+- `wares.py`: a shop's furniture and what lies about in it: shelves, counter, chest of drawers, stove, still, jars, crocks, tins, blankets, ropes,
+  books, scrolls, trunk, kettle, pan, sacks, ham, sausages, garlic, scales, hourglass, mortar, stool, broom, rug, plants in pots.
+- `goods.py`: what the shops sell, as itself: the models of `Tools/Models/things/` (flasks, ingredients, traps, Camping Supplies, the carriage, the
+  cauldron and its brew) taken over with their colours and put on a shelf, so that room and rows show the same flask.
+- `arms.py`: the game's own arms, shields and suits of armour, built by their approved scripts and hung on a wall, held in a hand, worn or put on a
+  stand.
+- `masonry.py`: walls with round or pointed arches, dressed stones in courses, pillars with leafy capitals and ribs, stained glass, chandeliers,
+  banners.
+- `clothes.py`: bolts of cloth in all colours, garments on hangers, dress forms, a mirror, paper patterns, reels, shears, hat boxes.
+- `country.py`: what is seen through a door or a window: trees and bushes in leaf, timbered houses with windows that are lit by night (`panes`), a
+  street lamp, beds of herbs, a hive, a picket fence, a wood, hills.
+- `animals.py`: the shepherd's dog, the black cat, and how a coat is drawn (tufts at the edge, strokes on the flank).
+- `room.py`: a room's shell (walls with their openings, joists, floor, flags) and putting things into it.
+- `tones.py`: every material's two tones; `REGIONS`: stone, mortar, brick, wood, beam, plaster, boards, paint, floor, cloth and trim by region.
+- `stage.py`: the camera all rooms share (1280 x 900 points, the eye at 1.42 m, the vanishing point at (690, 232)), the materials' nodes, the
+  lamps, the passes. `spot(x, y, depth)`: the place in the room behind a point of the picture.
+- `people.py`: the approved bodies of `Tools/Models/anime/` dressed and posed (trunk leaning, arms and legs reaching a place, hands closed, open or
+  pointing, a child's build, folds painted on the cloth), the study's heads; `hair.py` their hair and beards; `faces.py` draws their faces (Pillow),
+  bolder than the study's, for a head forty points high.
+- The rooms, each with its `..._people.py`.
+
+## For the next room
+
+A script with `build(region, people)` and `facts()` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
+title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a light lies
+in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture and come out
+as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
+wall round a bend goes in short steps everywhere, under its openings too: a long flat piece stands before its stones.
+
+`facts()` is what the painter must know besides the passes:
+
+- `wall`, `sides`: the back wall's distance, the side walls' x: what lies beyond them and is of a country material is out of doors.
+- `openings`: `rect` (along the wall, z, along, z), `side` ("back", "left", "right") or, for one in a sloping roof, `frame` (`at`: where its own (0,
+  0) lies, `u` and `v`: its two directions, `into`: the way into the room), `stain` (a grid of colours, its foot last, that the sun takes on in it,
+  `much`), `sky` and `air` (how much light, how strong its shafts), `bars` (the shares of its width and height where bars stand, and how wide).
+  `suns`: the way the light runs by day, at dusk and by night.
+- `lights`: a room's own lamp groups by name (the name given to `stage.lamp`): where they are, each with its share, `size`, `power`. A group HOURS
+  doesn't know gets its colour and strength from `hours`, which overrides any row of HOURS for this room; `floor` there darkens the floor alone.
+- `halos` (glows in the air), `steam`, `motes` (sparks, or bubbles' glints), `work` (sparks off an anvil), `dust` (where it is seen in the shafts).
+- The sky: `moon`, `moon_from` (from which x on its light falls into the room), `stars`, `clouds`; `panes`: the lit windows outside.

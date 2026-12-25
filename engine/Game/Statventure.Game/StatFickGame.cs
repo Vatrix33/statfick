@@ -170,7 +170,11 @@ public sealed class StatFickGame : Application
         foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
             shop.Towns.Busy = () => session.InBattle;
         if (ui.Host is { } host)
+        {
             _pictures = new Figures.ScreenPictures(Gpu, host.Views, ui.Document, () => ui.Document.Files, _screens);
+            foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
+                shop.Towns.Rooms.Pictures = new Screens.Shops.WindowRoomPictures(host.Pictures);
+        }
         ApplyVolumes(settings);
         if (GameWindow is { } window)
         {

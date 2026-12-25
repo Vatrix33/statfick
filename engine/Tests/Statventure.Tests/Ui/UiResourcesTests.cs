@@ -14,7 +14,7 @@ namespace Statventure.Tests.Ui;
 
 /// <summary>
 /// The images and SVG text a window's document reads by url (Docs/Assets.md, "UI"; S7-1, S7-4, Q25): the
-/// game's callbacks first, else the document's data, a PNG decoded and an SVG read as UTF-8 text; what isn't
+/// game's callbacks first, else the document's data, a PNG or JPEG decoded and an SVG read as UTF-8 text; what isn't
 /// there or doesn't decode shows nothing and is reported once; damaged data stays an error. And the
 /// committed ui.pak (Q1, S7-5, S7-6).
 /// </summary>
@@ -28,6 +28,14 @@ public class UiResourcesTests
         ImageFile.SavePng(folder["made.png"], image);
         return File.ReadAllBytes(folder["made.png"]);
     }
+
+    static readonly string[] JpegKinds = ["baseline", "progressive", "grey"];
+
+    /// <summary>One of the small JPEGs (Data/Images/make-images.py).</summary>
+    static byte[] Jpeg(string kind) => File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(Golden.GoldenPath("x"))!, "..", "Data", "Images", $"jpeg-{kind}.jpg"));
+
+    /// <summary>A JPEG whose markers stand as they should, but the scan names tables that aren't there.</summary>
+    static byte[] Hollow => [0xFF, 0xD8, 0xFF, 0xC0, 0, 11, 8, 0, 8, 0, 8, 1, 1, 0x11, 0, 0xFF, 0xDA, 0, 8, 1, 7, 0, 0, 63, 0, 1, 2, 3, 0xFF, 0xD9];
 
     sealed class Setup : IDisposable
     {
@@ -44,6 +52,12 @@ public class UiResourcesTests
             Folder.Write("data/ui/images/a.png", PngBytes);
             Folder.Write("data/ui/images/broken.png", PngBytes[..40]);
             Folder.Write("data/ui/images/jpeg.png", [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+            Folder.Write("data/ui/images/neither.png", "GIF89a"u8.ToArray());
+            Folder.Write("data/ui/images/cut-off.jpg", Jpeg("baseline")[..2000]);
+            Folder.Write("data/ui/images/hollow.jpg", Hollow);
+            foreach (var kind in JpegKinds)
+                Folder.Write($"data/ui/images/{kind}.jpg", Jpeg(kind));
+            Folder.Write("data/ui/images/named-as-a.png", Jpeg("baseline"));
             Folder.Write("data/ui/images/a.svg", "<svg width=\"4\" height=\"2\"></svg>");
             Folder.Write("data/ui/images/bom.svg", [0xEF, 0xBB, 0xBF, .. "<svg>ä</svg>"u8]);
             Folder.Write("data/ui/images/latin1.svg", [.. "<svg>"u8, 0xE4, .. "</svg>"u8]);
@@ -70,6 +84,104 @@ public class UiResourcesTests
         Assert.Equal(expected.Pixels, image.Pixels);
         Assert.Equal(Enumerable.Range(0, 24).Select(i => (byte)(i * 11)), image.Pixels);
         Assert.Empty(setup.Reports);
+    }
+
+    /// <summary>
+    /// The JPEGs the engine reads, by what is in them and not by their name: the disc is sand-coloured, the bar red, and the grey one is
+    /// grey. (That they look as in Chromium: the fixture image-jpeg, ImageScalingPaintReferenceTests.)
+    /// </summary>
+    [Theory]
+    [InlineData("baseline")]
+    [InlineData("progressive")]
+    [InlineData("grey")]
+    [InlineData("named-as-a")]
+    public void AJpegIsDecodedFromTheDocumentsData(string kind)
+    {
+        using var setup = new Setup();
+        var image = setup.Resources.Image($"ui/images/{kind}.{(kind == "named-as-a" ? "png" : "jpg")}")!;
+        Assert.Equal((97, 66), (image.Width, image.Height));
+        void Near((int R, int G, int B) wanted, int x, int y)
+        {
+            var (r, g, b, a) = image[x, y];
+            Assert.True(Math.Abs(r - wanted.R) <= 6 && Math.Abs(g - wanted.G) <= 6 && Math.Abs(b - wanted.B) <= 6 && a == 255, $"{kind} at {x}, {y}: {r}, {g}, {b}, {a}");
+        }
+        Near(kind == "grey" ? (207, 207, 207) : (236, 206, 140), 29, 33);
+        Near(kind == "grey" ? (90, 90, 90) : (190, 48, 40), 69, 33);
+        Assert.Empty(setup.Reports);
+    }
+
+    static byte[] Exif(bool little, int orientation, int type = 3, int entries = 2)
+    {
+        byte[] U16(int v) => little ? [(byte)v, (byte)(v >> 8)] : [(byte)(v >> 8), (byte)v];
+        byte[] U32(int v) => little ? [.. U16(v & 0xFFFF), .. U16(v >> 16)] : [.. U16(v >> 16), .. U16(v & 0xFFFF)];
+        // Two entries: the width (0x0100) and the orientation (0x0112).
+        byte[] tiff = [.. little ? "II"u8 : "MM"u8, .. U16(42), .. U32(8), .. U16(entries), .. U16(0x0100), .. U16(3), .. U32(1), .. U16(6), 0, 0, .. U16(0x0112), .. U16(type), .. U32(1), .. U16(orientation), 0, 0, .. U32(0)];
+        return Segment(0xE1, [.. "Exif\0\0"u8, .. tiff]);
+    }
+
+    static byte[] Segment(byte marker, byte[] content) => [0xFF, marker, (byte)((content.Length + 2) >> 8), (byte)(content.Length + 2), .. content];
+
+    /// <summary>A small JPEG with a segment put in right after its first two bytes.</summary>
+    static byte[] With(byte[] segment) => [0xFF, 0xD8, .. segment, .. Jpeg("baseline")[2..]];
+
+    /// <summary>The small JPEG with a byte of its frame's header changed: 0 the bits, 5 the number of colours.</summary>
+    static byte[] Frame(int at, byte value, byte marker = 0xC0)
+    {
+        var bytes = Jpeg("baseline");
+        var header = bytes.AsSpan().IndexOf((ReadOnlySpan<byte>)[0xFF, 0xC0]);
+        bytes[header + 1] = marker;
+        if (at >= 0)
+            bytes[header + 4 + at] = value;
+        return bytes;
+    }
+
+    public static TheoryData<string, byte[], string?> Jpegs => new()
+    {
+        { "as it is", Jpeg("baseline"), null },
+        { "not turned, little-endian", With(Exif(true, 1)), null },
+        { "not turned, big-endian", With(Exif(false, 1)), null },
+        { "an orientation that is none", With(Exif(true, 9)), null },
+        { "an orientation that is no number", With(Exif(true, 6, type: 2)), null },
+        { "turned, little-endian", With(Exif(true, 6)), "is a JPEG to be turned by its EXIF orientation (6), which the engine doesn't do" },
+        { "turned, big-endian", With(Exif(false, 8)), "is a JPEG to be turned by its EXIF orientation (8), which the engine doesn't do" },
+        { "mirrored", With(Exif(false, 2)), "is a JPEG to be turned by its EXIF orientation (2), which the engine doesn't do" },
+        { "an APP1 that isn't EXIF", With(Segment(0xE1, "http://ns.adobe.com/xap/1.0/\0<x/>"u8.ToArray())), null },
+        { "EXIF cut short", With(Segment(0xE1, "Exif\0\0II*\0"u8.ToArray())), null },
+        { "EXIF whose directory lies outside", With(Segment(0xE1, [.. "Exif\0\0II*\0"u8, 0xFF, 0xFF, 0xFF, 0x7F])), null },
+        { "filled up with 0xFF before a marker", [0xFF, 0xD8, 0xFF, 0xFF, .. Jpeg("baseline")[2..]], null },
+        { "something after the end", [.. Jpeg("baseline"), 1, 2, 3], null },
+        { "extended", Frame(-1, 0, 0xC1), null },
+        { "lossless", Frame(-1, 0, 0xC3), "is a JPEG of a kind the engine doesn't read (SOF3)" },
+        { "arithmetic", Frame(-1, 0, 0xC9), "is a JPEG of a kind the engine doesn't read (SOF9)" },
+        { "12 bits", Frame(0, 12), "is a JPEG of 12 bits, not 8" },
+        { "four inks", Frame(5, 4), "is a JPEG of 4 colours (a picture for print?), not one or three" },
+        { "without its end", Jpeg("baseline")[..^2], "is a JPEG that is cut off" },
+        { "the progressive one, half of it", Jpeg("progressive")[..1200], "is a JPEG that is cut off" },
+        { "within a segment", Jpeg("baseline")[..60], "is a JPEG that is cut off" },
+        { "within a segment's length", Jpeg("baseline")[..5], "is a JPEG that is cut off" },
+        { "after its first two bytes", [0xFF, 0xD8, 0xFF], "is a JPEG that is cut off" },
+        { "no picture in it", [0xFF, 0xD8, 0xFF, 0xD9], "is a damaged JPEG" },
+        { "a scan of no picture", [0xFF, 0xD8, .. Hollow[15..]], "is a damaged JPEG" },
+        { "a picture without a scan", [.. Hollow[..15], 0xFF, 0xD9], "is a damaged JPEG" },
+        { "a restart outside a scan", [0xFF, 0xD8, 0xFF, 0xD3, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a marker without a segment", [0xFF, 0xD8, 0xFF, 0x01, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a restart within its scan", [.. Jpeg("baseline")[..^400], 0xFF, 0xD0, .. Jpeg("baseline")[^400..]], null },
+        { "more EXIF entries promised than there are", With(Exif(true, 9, entries: 9)), null },
+        { "no marker where one belongs", [0xFF, 0xD8, .. Segment(0xE0, [1, 2]), 7, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a segment shorter than its length", [0xFF, 0xD8, 0xFF, 0xE0, 0, 1, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a frame without its header", [0xFF, 0xD8, .. Segment(0xC0, [8, 0])], "is a damaged JPEG" },
+    };
+
+    /// <summary>What the engine would show otherwise than Chromium is found before it is decoded; nothing else is.</summary>
+    [Theory]
+    [MemberData(nameof(Jpegs))]
+    public void AJpegIsLookedAtBeforeItIsDecoded(string what, byte[] file, string? problem)
+    {
+        Assert.True(JpegFile.Is(file));
+        Assert.True(problem == JpegFile.Problem(file), $"{what}: {JpegFile.Problem(file)}");
+        // What is let through decodes.
+        if (problem is null)
+            Assert.Equal(97, ImageFile.Load(file).Width);
     }
 
     [Fact]
@@ -111,7 +223,10 @@ public class UiResourcesTests
     {
         { "ui/images/gone.png", false, "'ui/images/gone.png' isn't in the game's data: it shows nothing" },
         { "ui/images/broken.png", false, "'ui/images/broken.png' doesn't decode as a PNG image: it shows nothing" },
-        { "ui/images/jpeg.png", false, "'ui/images/jpeg.png' isn't a PNG image: it shows nothing" },
+        { "ui/images/neither.png", false, "'ui/images/neither.png' isn't a PNG or JPEG image: it shows nothing" },
+        { "ui/images/jpeg.png", false, "'ui/images/jpeg.png' is a JPEG that is cut off: it shows nothing" },
+        { "ui/images/cut-off.jpg", false, "'ui/images/cut-off.jpg' is a JPEG that is cut off: it shows nothing" },
+        { "ui/images/hollow.jpg", false, "'ui/images/hollow.jpg' doesn't decode as a JPEG image: it shows nothing" },
         { "ui/images/a.svg.png", false, "'ui/images/a.svg.png' isn't in the game's data: it shows nothing" },
         { "ui/images/record", false, "'ui/images/record' is a record, not a file: it shows nothing" },
         { "../images/a.png", false, "'../images/a.png' isn't a data path (the name '..' ends in a dot): it shows nothing" },
@@ -171,7 +286,7 @@ public class UiResourcesTests
     ];
 
     /// <summary>The port's stylesheets in the pack (GM1-P8): each compiled from engine/Assets/UI/styles/&lt;name&gt;.css (GM1 step 8's document, dialogs and controls beside step 1a's game; step 10's picker, settings and slots; step 9's start, sheet, menu and about; GM3 step 15's inventory, step 17's catalogue; GM5 step C2's battle; GM6 step B2's shop, step B4's apothecary).</summary>
-    public static readonly string[] Stylesheets = ["about", "apothecary", "battle", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "menu", "picker", "races", "settings", "sheet", "shop", "slots", "start"];
+    public static readonly string[] Stylesheets = ["about", "apothecary", "battle", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "menu", "picker", "races", "settings", "sheet", "shop", "shop-rooms", "slots", "start"];
 
     static string StylesheetSource(string name) => Path.Combine(TestPaths.Packs, "..", "UI", "styles", name + ".css");
 
@@ -282,5 +397,39 @@ public class UiHostResourceTests(GpuFixture gpu)
         Assert.Equal("<svg/>", host.Painter.TextResource!("ui/images/c.svg"));
         Assert.NotNull(host.LoadImage);
         Assert.NotNull(host.LoadText);
+    }
+
+    /// <summary>A picture loaded beside the frame is the one the window lays out and draws: its file isn't read again (here it is gone).</summary>
+    [Fact]
+    public void TheHostDrawsAPictureLoadedBesideTheFrame()
+    {
+        if (!HasDisplay)
+            return;
+        using var folder = new TempFolder();
+        var image = new RgbaImage(64, 48);
+        for (var i = 0; i < image.Pixels.Length; i += 4)
+            (image.Pixels[i], image.Pixels[i + 1], image.Pixels[i + 3]) = (200, 40, 255);
+        var file = folder["data/ui/images/large.png"];
+        ImageFile.SavePng(file, image);
+        using var files = new VirtualFileSystem([Mount.Folder(folder["data"])]);
+        var document = new UiDocument(TestFonts.Library) { Files = files };
+        using var window = Statventure.Platform.Window.Create(new Statventure.Platform.WindowOptions { Title = "Statventure UI pictures test", Width = 64, Height = 48, Visible = false });
+        using var host = new UiHost(window, gpu.Device, document);
+        var there = false;
+        host.Pictures.Load("ui/images/large.png", answer => there = answer);
+        var time = 0.0;
+        for (var watch = System.Diagnostics.Stopwatch.StartNew(); !there && watch.Elapsed.TotalSeconds < 60; Thread.Sleep(1))
+            document.Update(time += 1 / 60.0);
+        Assert.True(there);
+        File.Delete(file);
+        Assert.Equal(new System.Numerics.Vector2(64, 48), document.Layout.Context.ImageSize!("ui/images/large.png"));
+        document.AddStylesheet("body { margin: 0; background: url('ui/images/large.png'); }");
+        document.Update(time += 1 / 60.0);
+        using var target = Statventure.Graphics.GpuImage.CreateRenderTarget(gpu.Device, 64, 48);
+        var frame = gpu.Device.BeginFrame();
+        host.Render(frame, target);
+        gpu.Device.EndFrame(frame);
+        gpu.Device.WaitIdle();
+        Assert.Equal((200, 40, 0, 255), new RgbaImage(64, 48, target.ReadPixels())[20, 20]);
     }
 }

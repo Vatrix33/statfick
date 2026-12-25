@@ -256,7 +256,9 @@ public class ThingGoldenTests(GpuFixture gpu) : IDisposable
 
     static void Point(LiveShop shop, string entry)
     {
-        shop.W.H.Move(shop.W.H.Middle(shop.W.Q($"[data-shop-entry=\"{entry}\"]")));
+        var row = shop.W.Q($"[data-shop-entry=\"{entry}\"]");
+        shop.W.Document.ScrollIntoView(row, ScrollAlign.Nearest);
+        shop.W.H.Move(shop.W.H.Middle(row));
         shop.W.H.Frame();
     }
 

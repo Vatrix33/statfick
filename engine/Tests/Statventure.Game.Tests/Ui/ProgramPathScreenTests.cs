@@ -38,7 +38,7 @@ public class ProgramPathScreenTests(GpuFixture gpu) : IClassFixture<GpuFixture>
         // The harness's picture first: the window's host unloads the document when it goes.
         var drawn = GameScreenTests.Render(gpu.Device, harness, fixture.Width, fixture.Height);
         using var folder = new ScratchFolder();
-        using var program = new ScreenInAWindow(folder["p"], harness.Document, fixture.Width, fixture.Height, folder["frame.png"]);
+        using var program = new ScreenInAWindow(folder["p"], harness, fixture.Width, fixture.Height, folder["frame.png"]);
         program.Run();
         var frame = ImageFile.Load(folder["frame.png"]);
         Assert.Equal((fixture.Width, fixture.Height), (frame.Width, frame.Height));
@@ -56,8 +56,8 @@ public class ProgramPathScreenTests(GpuFixture gpu) : IClassFixture<GpuFixture>
         return differing;
     }
 
-    /// <summary>A program showing one document in its window (no splash, no sound): its first frame captured, then it quits.</summary>
-    sealed class ScreenInAWindow(string folder, UiDocument document, int width, int height, string capture) : Application(new ApplicationOptions
+    /// <summary>A program showing the harness's document in its window, with the images a test gives it (no splash, no sound): its first frame captured, then it quits.</summary>
+    sealed class ScreenInAWindow(string folder, GameUiHarness harness, int width, int height, string capture) : Application(new ApplicationOptions
     {
         Window = new WindowOptions { Title = "Stat Fick program path test", Width = width, Height = height, Visible = false },
         Audio = false,
@@ -68,7 +68,7 @@ public class ProgramPathScreenTests(GpuFixture gpu) : IClassFixture<GpuFixture>
 
         public VkFormat Format { get; private set; }
 
-        protected override void Load() => _host = new UiHost(Window, Gpu, document);
+        protected override void Load() => _host = new UiHost(Window, Gpu, harness.Document) { LoadImage = harness.LoadImage };
 
         // This frame is drawn, presented and captured, and the run ends (a hidden window presents one frame). The document
         // isn't updated again: it is the fixture's as the harness left it.

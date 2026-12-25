@@ -40,6 +40,13 @@ sealed class GameUiHarness : IDisposable
         return picture;
     }
 
+    /// <summary>Gives images the document's data hasn't, by their urls (<see cref="UiHost.LoadImage"/>): a test's own in place of the game's.</summary>
+    public Func<string, RgbaImage?>? LoadImage
+    {
+        get => _resources.LoadImage;
+        set => _resources.LoadImage = value;
+    }
+
     /// <summary>An image of the document by its url, as the painter draws it (the program's host's <c>ImageTexture</c>); null when there is none.</summary>
     public Statventure.Canvas.CanvasImage? Image(string url)
     {

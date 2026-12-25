@@ -14,7 +14,7 @@ namespace Statventure.Game.Tests;
 /// The Apothecary's window against the old one (GM6 step B4; Docs/Game/Towns.md, "How it works"), as
 /// <see cref="ShopReferenceTests"/> holds the other shops': every state of hers that step B1 captured in Chromium is brought
 /// about in the port's window with the same hero and goods; every element lies where the old one lay and every text says the
-/// same. What the port changes is named: for all states in <see cref="LikeTheOld"/>, for one in its <see cref="Scene"/>.
+/// same. What the port changes is named: for all states in <see cref="ShopWindow.WithoutTheRoomsLayout"/> and <see cref="LikeTheOld"/>, for one in its <see cref="Scene"/>.
 /// </summary>
 public partial class ApothecaryReferenceTests
 {
@@ -189,6 +189,12 @@ public partial class ApothecaryReferenceTests
             ShopWindow.Hero(scene.Pack, scene.Favourites, scene.Purse), scene.Place);
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("freeze").GetString()!, "freeze");
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
+        if (likeTheOld)
+        {
+            w.WithoutTheRoomsLayout();
+            if (viewport[0].GetSingle() <= 1240)
+                w.Document.AddStylesheet(ShopReferenceTests.OldNarrowRows, "old narrow rows");
+        }
         if (scene.EveryRecipe)
             w.Towns.Learned = [.. w.Towns.Look()!.Items.Catalogue.Recipes.Keys];
         var goods = GoodsOf(Captured(scale, scene.Shelf ?? name)).Select(good => new ShopEntry { Item = good.Item1, Quantity = good.Item2 }).ToList();
@@ -236,7 +242,7 @@ public partial class ApothecaryReferenceTests
         w.Document.AddStylesheet("""
             .cauldron-body { grid-template: none; width: min(100%, 360px); }
             .cauldron-pot { position: absolute; inset: 0; }
-            .cauldron-result { position: absolute; justify-self: center; justify-items: center; text-align: center; }
+            .cauldron-result { position: absolute; justify-self: center; justify-items: center; max-height: none; text-align: center; overflow: visible; }
             """, "words over the pot");
         if (scene.OldPot)
             w.Document.AddStylesheet(":root .cauldron-panel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .cauldron-pot { position: static; height: auto; aspect-ratio: 4 / 3; }", "old pot");

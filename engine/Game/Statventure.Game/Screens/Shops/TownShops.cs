@@ -12,6 +12,12 @@ namespace Statventure.Game.Screens.Shops;
 /// <summary>A settlement the hero can shop in: what the shops' rules need of it, and its name.</summary>
 public sealed record ShopPlace(ShopSettlement Settlement, string Name)
 {
+    /// <summary>
+    /// What its shops' rooms are built of (GM6-111): the family of their pictures, which the settlement's region names (GM4 reads it from the
+    /// region's record and gives it here). One that has no pictures shows the usual ones.
+    /// </summary>
+    public string RoomFamily { get; init; } = ShopRooms.Family;
+
     /// <summary>Its inn, as the rules of resting need it.</summary>
     public RestPlace Inn => new(Name, Settlement.CastleCity);
 }
@@ -73,6 +79,11 @@ public sealed class TownShops
     double _minutes = FirstMinute;
     Func<bool> _busy = () => false;
     (VirtualFileSystem Data, ItemRules Items, SheetContext Context, TradeRules Trade, StockMaker Stock)? _rules;
+
+    public TownShops() => Rooms = new(this);
+
+    /// <summary>The painted rooms behind the shops' windows.</summary>
+    internal TownRooms Rooms { get; }
 
     /// <summary>The settlement the hero is in, or null on the way; in Dev Mode <see cref="MadeUp"/> then.</summary>
     public ShopPlace? Place
@@ -158,6 +169,7 @@ public sealed class TownShops
             if (key == SettingKey.DevMode)
                 Changed?.Invoke();
         };
+        Rooms.Attach(parts);
     }
 
     /// <summary>The rules on the game's data, read once (none without it).</summary>
