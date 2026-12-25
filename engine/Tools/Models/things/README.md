@@ -44,7 +44,7 @@ Each thing a flask says is said without its colour, and the colour says it once 
 
 - **An ingredient is the thing its name and text say, whole, as it was found:** never in a flask. A liquid stands in an open
   vessel, each in another (a bowl, a hollowed branch, a dish, a cup, a leaf). What is a heap of something fine shows what it
-  comes from. No two have the same outline or stand at the same slant with the same colours, so they can be told apart in grey.
+  comes from. No two look alike in a row's box, in grey neither.
 - **A trap lies on the ground, open, seen from above, what sets it off in the middle.** A common one is wood, rope and iron; a
   rarer one carries more magic on the same round ground.
 - What is rare has a light of its own; there is no finish as the flasks have it, since nobody made these.

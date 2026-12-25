@@ -207,14 +207,15 @@ def merfolk_scale():
     flat("line", "#4aa0b8")
     flat("glint", "#ffffff", airy=True)
     scales, drops, marks = t.piece(sharp=50), t.piece(), t.marks()
-    # Fan-shaped, with the rings of its years; pearly in the middle.
+    # Three in a strip, as they lay on the tail, each over the root of the next. Fan-shaped, with the rings of its years; pearly
+    # in the middle.
     fan = []
     for k in range(29):
         a = math.radians(lerp(-8, 188, k / 28))
         fan.append((math.cos(a) * 0.98, 0.86 + math.sin(a) * 0.80 + 0.035 * abs(math.sin(k * math.pi / 4))))
     fan += [(-0.62, 0.34), (-0.26, 0.0), (0.26, 0.0), (0.62, 0.34)]
     fan = fan[::-1]
-    for x, y, z, turn, size in ((-0.62, 0.42, 0.10, 30, 0.86), (0.66, 0.42, 0.06, -32, 0.86), (0.0, 0.0, 0.0, 0, 1.12)):
+    for x, y, z, turn, size in ((-0.36, 0.50, 0.92, 62, 0.74), (0.22, 0.25, 0.54, 57, 0.92), (0.98, 0.0, 0.06, 50, 1.10)):
         m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Y").inverted() @ Matrix.Rotation(math.radians(10), 4, "X") @ Matrix.Scale(size, 4)
         high = scute(scales, fan, m, ["rim", "mid", "mid", "heart"], 0.26, centre=(0.0, 0.62), shares=(1.0, 0.90, 0.72, 0.50, 0.25))
         for q in (0.80, 0.62):
@@ -223,11 +224,17 @@ def merfolk_scale():
             ids = [marks.add([m @ Vector((px * k, high(q * k) - 0.012, 0.86 + (pz - 0.86) * k)) for px, pz in line]) for k in (1 - wide, 1 + wide)]
             for i in range(12):
                 marks.face((ids[0][i], ids[1][i], ids[1][i + 1], ids[0][i + 1]), "line")
-    marks.faced = False
-    G.facing(marks, [stroke([(-0.66, 0.92), (-0.58, 1.24), (-0.34, 1.48)], 0.075), W.disc(-0.64, 0.74, 0.045, 10)], "glint", y=-0.52)
-    marks.faced = False
-    G.drop(drops, (0.96, -0.42, 0.52), 0.15, 0.42, "drop")
-    G.drop(drops, (1.26, -0.30, 0.22), 0.09, 0.26, "drop")
+    # The shine lies on the foremost, along its upper edge.
+    for a0, a1, wide in ((84, 136, 0.040), (144, 153, 0.034)):
+        rows = []
+        for k in range(13):
+            a, w = math.radians(lerp(a0, a1, k / 12)), wide * math.sin(math.pi * min(max(k / 12, 0.06), 0.94)) ** 0.6
+            px, pz = math.cos(a) * 0.98 * 0.84, 0.82 + math.sin(a) * 0.80 * 0.84
+            rows.append(marks.add([m @ Vector((px * q, high(0.84 * q) - 0.022, 0.86 + (pz - 0.86) * q)) for q in (1 - w, 1 + w)]))
+        for a, b in zip(rows, rows[1:]):
+            marks.face((a[0], a[1], b[1], b[0]), "glint")
+    G.drop(drops, (-0.80, -0.30, 0.34), 0.15, 0.42, "drop")
+    G.drop(drops, (-0.36, -0.30, 0.02), 0.10, 0.28, "drop")
     return t
 
 
