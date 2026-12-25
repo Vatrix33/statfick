@@ -26,6 +26,10 @@
 :root .shop-hall { --room: calc(min(900px, 100dvh - 32px) - 2px); overflow-y: auto; }
 .shop-hall > .shop-scene { position: sticky; top: 0; flex: none; height: var(--room); margin-bottom: calc(-1 * var(--room)); }
 
+/* Where the window scrolls (is-scrolling, from ShopFrame) the shop's message stays at its lower edge, on a dark strip over the panels
+   (GM6-162). As high as its line, so that nothing moves; an empty one is no strip. */
+:root .shop-hall.is-scrolling > .shop-status:not(:empty) { position: sticky; bottom: 0; padding-top: 8px; padding-bottom: 8px; background: #0d0907; }
+
 /* A small window (GM6-45, GM6-58): list and details side by side in every tab, over the lower 54 %, each scrolling by itself, so
    that the room shows above them. Too narrow for that (an even larger scale), they stay one under the other. */
 @media (max-width: 820px) {
