@@ -126,6 +126,25 @@ public class BattleShowTests
         Assert.Equal((1, false), (_rested, _show.Busy));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ItGoesOnAlsoWhereNobodyListens(bool skipped)
+    {
+        var show = new BattleShow(_pace);
+        show.Add([Turn("a"), Drinks("b")]);
+        // (Elsewhere: one that stood still would do so for ever.)
+        var played = Task.Run(() =>
+        {
+            if (skipped)
+                show.Skip();
+            else
+                show.Advance(10);
+        });
+        Assert.Same(played, await Task.WhenAny(played, Task.Delay(5000)));
+        Assert.False(show.Busy);
+    }
+
     [Fact]
     public void WhoeverHearsItRestMayAddMore()
     {
