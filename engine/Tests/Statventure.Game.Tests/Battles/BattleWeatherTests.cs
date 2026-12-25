@@ -16,7 +16,8 @@ public class BattleWeatherTests
 {
     const string Sword = ClassScenes.Sword, Bow = ClassScenes.Bow, PeaceAndBalance = "weapon-masterwork-peace-and-balance-40-elmyt-abrei-x-s1",
         Hexbane = "armor-masterwork-hexbane-coat-40-bbmyt-hmslk-hmsth-s1", GoldenApex = "weapon-masterwork-golden-apex-40-imdia3-hfsta-elwht",
-        HellishRebuke = "weapon-masterwork-hellish-rebuke-40-hmrub3-hfsta-elred", StarfallOrb = "artifact-starfall-orb-artifact";
+        HellishRebuke = "weapon-masterwork-hellish-rebuke-40-hmrub3-hfsta-elred", StarfallOrb = "artifact-starfall-orb-artifact",
+        Balancer = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1";
 
     static readonly Cause ControlWeather = new(CauseKind.Item, "spell", "Control Weather");
 
@@ -183,6 +184,43 @@ public class BattleWeatherTests
         Assert.Equal([("basic", 250.0), ("fire", 287), ("water", 212), ("holy", 250)], split.Parts.Select(part => (part.Element, part.Amount)));
     }
 
+    /// <summary>What comes of a spell later has its size of the hit, or none of a spell's: the weather isn't in it again.</summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public void WhatHurtsLaterDoesntFeelTheWeather(bool hero)
+    {
+        var (caster, target) = (One("caster", hero ? BattleSide.Party : BattleSide.Enemies, 63), One("target", hero ? BattleSide.Enemies : BattleSide.Party, 61));
+        var table = In(Of("drought"), caster, target);
+        // A fifth of the 1150 burns on, turn after turn, and no more than that.
+        table.Strike(HitOf(caster, "fire"), [target], new(new StatusChance("burning", 100, 3) { SharePercent = 20 }), 0);
+        Assert.Equal(230, Assert.Single(Losses(table.UntilNextTurnOf(target), "target")).Amount);
+        // Neither what bleeds, nor its rest at once (Exsanguinate), nor a poison.
+        double[] Lost(string kind)
+        {
+            var (caster, target) = (One("caster", hero ? BattleSide.Party : BattleSide.Enemies, 63), One("target", hero ? BattleSide.Enemies : BattleSide.Party, 61));
+            var table = In(Of(kind), caster, target);
+            table.Lay(caster, target, "bleeding");
+            Bear(target, For(2, new BattleEffect.Poison(100), "poison"));
+            return [.. Losses([.. table.UntilNextTurnOf(target), .. table.Strike(HitOf(caster, "death"), target)], "target").Select(lost => lost.Amount)];
+        }
+        var usual = Lost("clear");
+        Assert.Equal(4, usual.Length);
+        Assert.Equal([.. usual[..2], 1000, usual[3]], Lost("blood-moon"));
+        Assert.Equal([.. usual[..2], 1150, usual[3]], Lost("marsh-miasma"));
+        Assert.Equal(usual, Lost("spore-bloom"));
+    }
+
+    /// <summary>One product, floored once; and what gets through at all takes 1 HP in any weather (fault 13).</summary>
+    [Fact]
+    public void ABlowIsRoundedOnceAndNeverNothing()
+    {
+        var (caster, target) = (Hero(), Foe());
+        var table = In(Of("torrential-rain"), caster, target);
+        Assert.Equal((1, 1), (Struck(table, HitOf(caster, "fire", 1), target), Struck(table, HitOf(caster, "water", 1), target)));
+        // 133 and half as much again are 199.5, a fifth more 239.4; 199 and a fifth would be 238.
+        Bear(target, For(99, new BattleEffect.DamageTakenPercent(50)));
+        Assert.Equal(239, Struck(table, HitOf(caster, "water", 133), target));
+    }
+
     /// <summary>World Saver: nothing makes the spell smaller, a bad weather neither; a good one makes it larger.</summary>
     [Fact]
     public void AHitThatNothingLowersIsRaisedAllTheSame()
@@ -212,6 +250,43 @@ public class BattleWeatherTests
         Assert.Equal((Math.Floor(usual * 1.15), Math.Floor(usual * 0.85)), (Star("aurora"), Star("blood-moon")));
     }
 
+    /// <summary>What a class's skill does as a spell is one, and what Rootbark's autumn gives back.</summary>
+    [Fact]
+    public void ASkillsSpellAndAutumnAreSpells()
+    {
+        double Skill(string kind)
+        {
+            var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.Target(new SkillDamage { Power = new() { Base = 100 }, Elements = ["fire"] })))), ClassScenes.Foe());
+            var table = new ClassTable(ClassScenes.Rules, Of(kind), hero, foe);
+            table.Begin();
+            return Losses(table.Use(foe), "foe").Sum(lost => lost.Amount);
+        }
+        Assert.Equal((100, 80, 110), (Skill("clear"), Skill("torrential-rain"), Skill("starfall")));
+        double[] Autumn(string kind)
+        {
+            var (hero, foe) = (Hero(worn: new() { PrimaryHand = Sword }), Foe());
+            var table = In(Of(kind), hero, foe);
+            Bear(foe, For(99, new BattleEffect.MeleeRetaliation(100, "nature")));
+            var happened = table.Do(battle => battle.Attack(foe), 0, 0.999);
+            return [Losses(happened, "foe").Single().Amount, Losses(happened, "hero").Single().Amount];
+        }
+        var (usual, ash) = (Autumn("clear"), Autumn("heavy-ash"));
+        Assert.Equal([usual[0], usual[0], usual[0], Math.Floor(usual[0] * 0.8)], [.. usual, .. ash]);
+    }
+
+    /// <summary>What is shown before a spell, and what a chooser expects of light that splits by chance, has the weather in it as the spell has.</summary>
+    [Fact]
+    public void WhatIsForetoldOfASpellHasTheWeatherInIt()
+    {
+        var (caster, target) = (Hero(worn: new() { PrimaryHand = GoldenApex }), Foe());
+        var table = In(Of("heavy-rain"), caster, target);
+        Assert.Equal((900, 1100), (table.Battle.OutlookOf(HitOf(caster, "fire"), target, new()).Damage, table.Battle.OutlookOf(HitOf(caster, "water"), target, new()).Damage));
+        // Eleven elements beside Basic; one of them does twice as much: 250, and three times 250 and an eleventh of that.
+        table = In(Made(new() { SpellDamage = new Dictionary<string, double> { ["fire"] = 100 } }), caster = Hero(worn: new() { PrimaryHand = GoldenApex }), target = Foe());
+        var ways = table.Battle.WaysOf(trying => trying.Happened(() => trying.StrikeWith(HitOf(trying.Find("hero")!, "basic"), [trying.Find("foe")!], new()))).ToList();
+        Assert.Equal(Math.Floor(1000 + 750 / 11.0), Math.Floor(ways.Sum(way => way.Chance * way.After.Find("foe")!.DamageSum)));
+    }
+
     // ---------- What it changes besides ----------
 
     /// <summary>As every percentage of its sort does it adds to the others that last (GM5-9), and it is there for whoever is immune to harm too: nobody bears it.</summary>
@@ -236,6 +311,23 @@ public class BattleWeatherTests
         table.Lay(poisoner, healed, "withered");
         Hurt(healed, 1);
         Assert.Equal(hero ? 850 : 170, Healed(table.Help(healed, healed, "none", 1000, new()), "healed"));
+    }
+
+    /// <summary>A healing a Connected Balancer shares is stronger for each who gets a part of it, once.</summary>
+    [Fact]
+    public void ASharedHealingIsStrongerOnceForEach()
+    {
+        double[] Shared(string kind)
+        {
+            var (healed, friend, foe) = (Hero(worn: new() { Armor = Balancer }), Friend(), Foe());
+            var table = In(Of(kind), healed, friend, foe);
+            Hurt(healed, 1);
+            Hurt(friend, 1);
+            var happened = table.Help(friend, healed, "none", 1000, new());
+            return [Healed(happened, "hero"), Healed(happened, "friend")];
+        }
+        Assert.Equal([500, 500], Shared("clear"));
+        Assert.Equal([575, 575], Shared("spore-bloom"));
     }
 
     /// <summary>Who holds Peace and Balance loses no Speed to a blizzard either, but Dexterity.</summary>
@@ -307,13 +399,15 @@ public class BattleWeatherTests
     [Theory, InlineData(false), InlineData(true)]
     public void WhoComesLaterHasItToo(bool hero)
     {
-        Fighter Called(BattleWeather? weather)
+        Fighter Called(BattleWeather? weather, bool set = false)
         {
             var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 100).Sheet, new());
             var caller = One("caller", hero ? BattleSide.Party : BattleSide.Enemies, 63);
             var kit = ClassScenes.Skills(ClassScenes.Does(ClassScenes.Self(new SummonCreature { Creature = "wolf" })));
             var rules = new BattleRules(Rules.Items, Rules.Sheets) { Elements = Rules.Elements, Creature = id => id == "wolf" ? wolf : null, Classes = sheet => ReferenceEquals(sheet, caller.Sheet) ? kit : ClassKit.None };
-            var table = new Table(rules, weather, caller, One("other", hero ? BattleSide.Enemies : BattleSide.Party, 61));
+            var table = new Table(rules, set ? null : weather, caller, One("other", hero ? BattleSide.Enemies : BattleSide.Party, 61));
+            if (set)
+                Change(table, caller, weather!, 3);
             table.Do(battle => battle.UseSkill("test:skill", null));
             var called = table.Battle.Fighters[^1];
             Assert.Equal(("Wolf", 0), (called.Name, called.Effects.Count));
@@ -321,7 +415,7 @@ public class BattleWeatherTests
             return called;
         }
         var usual = Called(null);
-        Assert.Equal((100, 90), (usual.Meter, Called(Of("blizzard")).Meter));
+        Assert.Equal((100, 90, 90), (usual.Meter, Called(Of("blizzard")).Meter, Called(Of("blizzard"), set: true).Meter));
         var weak = Called(Made(new() { Effects = [new AllStatsPercent { Amount = -50 }] }));
         Assert.Equal((50, usual.MaxHp, usual.MaxMana), (weak.Meter, weak.MaxHp, weak.MaxMana));
         // Those who were there from the start neither.
@@ -361,6 +455,39 @@ public class BattleWeatherTests
         Assert.Equal(("gale", "other"), (table.Battle.Weather!.Id, table.Battle.Weather.By));
         Assert.Empty(Enumerable.Range(0, 5).SelectMany(_ => table.UntilNextTurnOf(setter)).OfType<WeatherOver>());
         Assert.Equal("light-rain", Assert.Single(table.UntilNextTurnOf(other).OfType<WeatherOver>()).Now!.Id);
+    }
+
+    /// <summary>It ends when a potion's percent of as many turns would: what heals as the turn starts still has it. Part of a turn is none.</summary>
+    [Theory, InlineData(1), InlineData(2.9)]
+    public void ItEndsWithWhatLastsAsLong(double turns)
+    {
+        List<double> Heals(bool weather)
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = In(null, hero, foe);
+            Bear(hero, For(99, new BattleEffect.Regeneration(1, 0), "regeneration"));
+            if (weather)
+                Change(table, hero, Of("spore-bloom"), turns);
+            else
+                Bear(hero, table.Battle.Lasting(hero, "potion", "Potion", new BattleEffect.HealingPercent(15), turns, hero));
+            Hurt(hero, 1);
+            return [.. Enumerable.Range(0, 4).Select(_ => Healed(table.UntilNextTurnOf(hero), "hero"))];
+        }
+        var heals = Heals(weather: true);
+        Assert.Equal(Heals(weather: false), heals);
+        Assert.Equal((int)turns, heals.Count(healed => healed > heals[^1]));
+    }
+
+    /// <summary>One out of a save whose last turn is already past (<see cref="BattleState.Corrected"/> lets that be) is over at its setter's next, not never.</summary>
+    [Fact]
+    public void OneThatIsAlreadyPastEndsAtTheNextTurn()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = In(Of("fog"), hero, foe);
+        table.Battle.TakeWeather(Of("fog"), Of("gale") with { By = "hero", Ends = hero.Turns - 1 });
+        Assert.Equal("gale", table.Battle.Weather!.Id);
+        Assert.Equal("fog", Assert.Single(table.UntilNextTurnOf(hero).OfType<WeatherOver>()).Now!.Id);
+        Assert.Equal("fog", table.Battle.Weather!.Id);
     }
 
     [Fact]
