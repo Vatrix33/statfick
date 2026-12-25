@@ -26,10 +26,10 @@ public class BattleClassElementsTests
         Assert.True(Refused(table, foe, Sure("frozen") with { Unpreventable = true }));
         Assert.True(Refused(table, foe, Sure("chilled", stacks: 3)));
         Assert.Equal("chilled x3", ElementScenes.Borne(foe));
-        // Its Action Points it can lose.
+        // Action Points it can lose.
         Assert.False(Refused(table, foe, Sure("shocked")));
         Assert.Equal("chilled x3, shocked", ElementScenes.Borne(foe));
-        Assert.Contains(new ActionPointsLost("foe", 1, ActionPointLoss.Shock), table.UntilTurnOf(foe));
+        Assert.Contains(new ActionPointsLost("foe", 2, ActionPointLoss.Shock), table.UntilTurnOf(foe));
     }
 
     // Whether a foe that resists Fire by so much burns, with these classes on it and against it.

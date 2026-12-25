@@ -488,12 +488,13 @@ public class BattleWeatherTests
         Assert.Equal("gale", table.Battle.Weather!.Id);
         Assert.Equal("fog", Assert.Single(table.UntilNextTurnOf(hero).OfType<WeatherOver>()).Now!.Id);
         Assert.Equal("fog", table.Battle.Weather!.Id);
-        // Or as its setter falls before that: nobody has turns of it left to count.
-        table = In(Of("fog"), hero = Hero(), Friend(), foe = Foe());
+        // Or as its setter falls before that: nobody has turns of it left to count, and it doesn't wait for the friend's, which is the last to come.
+        table = In(Of("fog"), hero = Hero(), foe = Foe(), One("friend", BattleSide.Party, 60));
         table.Battle.TakeWeather(Of("fog"), Of("gale") with { By = "hero", Ends = hero.Turns - 1 });
         Assert.Equal(0, table.Battle.WeatherTurnsLeft);
         Hurt(hero, 1);
         Assert.Equal("fog", Assert.Single(table.Strike(HitOf(foe, "fire"), hero).OfType<WeatherOver>()).Now!.Id);
+        Assert.Equal(foe, table.Battle.Current);
     }
 
     [Fact]
@@ -583,6 +584,7 @@ public class BattleWeatherTests
         Change(table, hero, Of("fog"), 9);
         var fog = table.Battle.Weather;
         Fall(foe);
+        Assert.Equal((fog, "hero"), (table.Battle.Weather, table.Battle.Weather!.By));
         Hurt(friend, 1);
         table.Strike(HitOf(table.Battle.Fighters[^1], "fire"), friend);
         Assert.Equal((fog, "hero", false), (table.Battle.Weather, table.Battle.Weather!.By, friend.Alive));
@@ -601,14 +603,24 @@ public class BattleWeatherTests
         // The friend's first has begun with that: it is the first of the two.
         Assert.Equal((1, "friend", 3, 2), (friend.Turns, table.Battle.Weather!.By, table.Battle.Weather.Ends, table.Battle.WeatherTurnsLeft));
 
+        // In the turn of who counts on, that turn is the first of what is left: here the only one.
+        table = In(null, hero = Hero(), friend = Friend(), foe = Foe());
+        Change(table, hero, Of("gale"), 2);
+        table.UntilNextTurnOf(friend);
+        Assert.Equal((friend, 1), (table.Battle.Current, table.Battle.WeatherTurnsLeft));
+        Hurt(hero, 1);
+        table.Strike(HitOf(foe, "fire"), hero);
+        Assert.Equal((friend, 1, "friend", 2, 1), (table.Battle.Current, friend.Turns, table.Battle.Weather!.By, table.Battle.Weather.Ends, table.Battle.WeatherTurnsLeft));
+
+        // The friend's turn is the last to come: what is over ends at once and doesn't wait for it.
         foreach (var turns in new[] { 1, 2 })
         {
-            table = In(null, hero = Hero(), friend = Friend(), foe = Foe());
+            table = In(null, hero = Hero(), foe = Foe(), friend = One("friend", BattleSide.Party, 60));
             Change(table, hero, Of("gale"), turns);
             table.UntilNextTurnOf(foe);
             table.Lay(foe, hero, "burning");
             Hurt(hero, 1);
-            var happened = table.UntilNextTurnOf(friend);
+            var happened = table.UntilNextTurnOf(foe);
             Assert.False(hero.Alive);
             Assert.Equal(turns == 1 ? [typeof(Fell), typeof(WeatherOver)] : new[] { typeof(Fell) }, happened.Where(one => one is Fell or WeatherOver).Select(one => one.GetType()));
             Assert.Equal(turns == 1 ? null : "friend", table.Battle.Weather?.By);

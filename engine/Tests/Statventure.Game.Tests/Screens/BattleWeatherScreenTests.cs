@@ -161,6 +161,11 @@ public class BattleWeatherScreenTests
                 s.Until("player");
                 if (weather is not null)
                 {
+                    // One somebody made: it says for how long too.
+                    s.Battle.Happened(() => s.Battle.SetWeather(s.Battle.Find("player")!, weather, 12, ControlWeather));
+                    s.Action("guard").Click();
+                    s.H.Frame();
+                    Assert.Equal("12 turns left", Lines(s)[^1]);
                     s.H.Move(s.H.Middle(s.Q(".battle-weather-name")));
                     var (label, box) = (Weather(s)!.GetBoundingClientRect(), s.Q("#battle-weather-does").GetBoundingClientRect());
                     Assert.True(box.X >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{box} in {width} × {height}");

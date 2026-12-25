@@ -60,7 +60,7 @@ public sealed partial class Battle
         Tell(new WeatherSet(by.Id, Weather!, cause));
     }
 
-    // The weather whose turns a fighter counts is over at the start of the last of them: the place's own is back.
+    // The weather whose turns a fighter counts is over as the one after the last of them begins: the place's own is back.
     void EndWeatherOf(Fighter fighter)
     {
         if (_set is not { } over || over.By != fighter.Id || !(over.Ends <= fighter.Turns))
@@ -76,7 +76,7 @@ public sealed partial class Battle
     {
         EndWeatherOf(gone);
         if (_set is { } weather && weather.By == gone.Id && WeatherTurnsLeft is { } left
-            && _fighters.Where(other => other != gone && other.Alive && other.Side == gone.Side).MinBy(other => other.Traits.Inert) is { } next)
+            && _fighters.Where(other => other.Alive && other.Side == gone.Side).MinBy(other => other.Traits.Inert) is { } next)
             _set = weather with { By = next.Id, Ends = next.Turns + left + WholeTurns(next) };
     }
 
