@@ -5940,6 +5940,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **GM5's weather rules looked at again, and slow choices mended (2026-12-25, the same cloud session, at night).** The rules held, their tests had holes (13 of 16 broken rules unnoticed, now none). With an elixir that takes everything
+  away in the pack a choice took 0.3 to 1.2 s; now 20 ms on average, the same choices in 31,345 moments (`Docs/Game/Combat.md`, "Time for a choice"). GM5-161 is asked for the morning.
 - **GM5 step E1, first half (2026-12-25, the same cloud session, at night).** What weathers, statuses and reactions are worth, measured in fights the game plays against itself, and `battle-study.sh` to measure it again in GM7, GM8 and
   GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing; no number is changed before the user has answered (GM5-156 to GM5-159, GM5-170 to GM5-172).
 - **GM5 steps A7 and A11, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** The weather in battle as rules (`WeatherInBattle`, `BattleWeather`); a battle as a save holds it (`battle.state`),
