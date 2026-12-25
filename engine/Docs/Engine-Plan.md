@@ -5940,6 +5940,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **Both whole suites with the night's rules in (2026-12-25, the same cloud session, on lavapipe, at `8948eb63`: GM5's A7, A11 and E1's first half, GM6's A7 and A8):** the game's 4,087 tests, two failed; the engine's 11,909, four failed. All six
+  are this machine's known ones: three that need a file root can't write (`PickerScreenTests`, `SavingViewTests`, `ApplicationCrashTests`), `SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, two pixels of
+  `GarmentReferenceTests`' `shield-buckler-roundtable`. Run in parts made from the assemblies' own lists of tests; every class ran. Not run on a GPU or on Windows.
 - **GM5's weather rules looked at again, and slow choices mended (2026-12-25, the same cloud session, at night).** The rules held, their tests had holes (13 of 16 broken rules unnoticed, now none). With an elixir that takes everything
   away in the pack a choice took 0.3 to 1.2 s; now 20 ms on average, the same choices in 31,345 moments (`Docs/Game/Combat.md`, "Time for a choice"). GM5-161 is asked for the morning.
 - **GM5 step E1, first half (2026-12-25, the same cloud session, at night).** What weathers, statuses and reactions are worth, measured in fights the game plays against itself, and `battle-study.sh` to measure it again in GM7, GM8 and

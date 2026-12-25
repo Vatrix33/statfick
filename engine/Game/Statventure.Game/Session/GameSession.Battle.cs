@@ -44,7 +44,7 @@ public sealed partial class GameSession
 
     /// <summary>
     /// The open character as the battle has it now, saved: after everything that happened in it. The favourites stay the
-    /// save's: they can be changed during a battle, which doesn't know them.
+    /// save's: they can be changed during a battle, which doesn't know them; one goes with the last copy (fault T 12).
     /// </summary>
     /// <param name="page">What the battle's page shows now; none: as it was.</param>
     public void SaveBattle(BattlePage? page = null)
@@ -53,7 +53,7 @@ public sealed partial class GameSession
             return;
         BattlePage = page ?? BattlePage;
         var hero = battle.Find(HeroInBattle)!.Sheet;
-        Change(save => save with { Hero = hero.Gear is { } gear ? hero with { Gear = gear with { Favourites = save.Hero.GearOrEmpty.Favourites } } : hero });
+        Change(save => save with { Hero = hero.Gear is { } gear ? hero with { Gear = gear with { Favourites = [.. save.Hero.GearOrEmpty.Favourites.Where(gear.Items.Contains)] } } : hero });
     }
 
     /// <summary>The battle is left behind: it is over and its result was seen, its loot taken or left.</summary>
