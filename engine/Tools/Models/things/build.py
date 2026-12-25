@@ -1,4 +1,4 @@
-# The things a town sells, as models (GM6 steps C4 to C6; samples until the user has chosen: README.md here). Inside Blender 5.2,
+# The things a town sells, as models (GM6 steps C3 to C6; samples until the user has chosen: README.md here). Inside Blender 5.2,
 # headless, by Tools/Scripts/make-things.sh:
 #   blender -b --factory-startup --python build.py -- <out folder> [name or family or "variants" ...]
 # Writes <out>/<name>.glb for each thing and <out>/things.json: each one's family, rarity, tones, pose and number of triangles.
@@ -10,11 +10,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, HERE)
 
+import fixtures  # noqa: E402
 import flasks  # noqa: E402
 import ingredients  # noqa: E402
 import supplies  # noqa: E402
+import vehicles  # noqa: E402
 
-FAMILIES = {"flasks": flasks, "ingredients": ingredients, "supplies": supplies}
+FAMILIES = {"flasks": flasks, "ingredients": ingredients, "supplies": supplies, "vehicles": vehicles, "fixtures": fixtures}
 
 
 def main(out, wanted):

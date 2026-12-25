@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The things a town sells, as models (GM6 steps C4 to C6; Tools/Models/things/, its README): flasks, ingredients, traps and
-# Camping Supplies, built in Blender 5.2, headless (blender.sh). Samples until the user has chosen: into a folder, in no pack.
+# The things a town sells, as models (GM6 steps C3 to C6; Tools/Models/things/, its README): flasks, ingredients, traps,
+# Camping Supplies, the carriage, the cauldron, the anvil; built in Blender 5.2, headless (blender.sh). Samples until the user has chosen: into a folder, in no pack.
 #   make-things.sh <folder> [name, family or "variants" ...]     builds the .glb files and things.json (their tones, poses, rarities) there
 set -euo pipefail
 source "$(dirname "$0")/env.sh"

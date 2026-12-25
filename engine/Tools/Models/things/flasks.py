@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 
 import emblems
 import kit as W
-from kit import GOLD, SILVER, COPPER, IRON, Blown, Puffed, Revolved, Thing, bright, disc, glint, lay, lerp, mix, plate, shade, star, stroke
+from kit import GOLD, SILVER, COPPER, IRON, Blown, Puffed, Revolved, Thing, around, bright, disc, glint, lay, lerp, mix, plate, shade, star, stroke
 
 K = W.K
 RARITIES = ["common", "uncommon", "rare", "epic", "legendary"]
@@ -138,7 +138,7 @@ SHAPES = {
     "might": (lambda: Revolved([(0.80, 0.0, True), (0.92, 0.10), (0.96, 0.30), (0.96, 1.02), (0.88, 1.26), (0.52, 1.42), (0.30, 1.50)], power=5.0, deep=0.72), 1.46, (0.68, 0.54), 1.10),
     "magic": (lambda: Revolved([(0.98, 0.0, True), (1.20, 0.10), (1.18, 0.26), (0.86, 0.72), (0.54, 1.16), (0.33, 1.46), (0.30, 1.60)]), 1.54, (0.62, 0.42), 0.96),
     "guard": (lambda: Blown([(0.0, 1.56), (0.52, 1.54), (0.98, 1.62, True), (1.02, 1.0), (0.78, 0.42), (0.34, 0.03), (0.0, -0.02), (-0.34, 0.03), (-0.78, 0.42), (-1.02, 1.0),
-                             (-0.98, 1.62, True), (-0.52, 1.54)], centre=(0, 0.92), depth=0.50, flat=4.0, rings=10), 1.50, (0.94, 0.54), 1.30),
+                             (-0.98, 1.62, True), (-0.52, 1.54)], centre=(0, 0.92), depth=0.50, flat=4.0, rings=8), 1.50, (0.94, 0.54), 1.30),
     "ward": (lambda: Revolved([(0.52, 0.0, True), (0.98, 0.44, True), (0.98, 1.14, True), (0.60, 1.52, True), (0.30, 1.66, True)], sides=6, per=1), 1.62, (0.79, 0.46), 1.16),
     "speed": (lambda: Leaning([(0.44, 0.0), (0.80, 0.06), (1.04, 0.42), (0.98, 0.80), (0.66, 1.14), (0.42, 1.42), (0.30, 1.64)], 0.62), 1.58, (0.60, 0.50), 1.00),
     "cure": (lambda: Revolved([(0.46, 0.0), (0.76, 0.10), (1.00, 0.48), (1.06, 0.88), (0.92, 1.30), (0.60, 1.60), (0.30, 1.74)]), 1.70, (0.84, 0.54), 1.16),
@@ -164,7 +164,7 @@ class Leaning(Revolved):
         return super().front(x - self.shift(z), z, lift) + Vector((self.shift(z), 0, 0))
 
     def skin(self, im, mat, inset=0.0, grow=0.0):
-        curve = self.offset(inset - grow)
+        curve = W.thinned(self.offset(inset - grow))
         rings = [im.add(self.ring(max(r, 1e-4), z)) for r, z in curve]
         for a, b in zip(rings, rings[1:]):
             im.bridge(a, b, mat)
@@ -246,9 +246,9 @@ class Flask:
         shell = self.t.far_side()
         self.body.skin(shell, "glass.far")
         neck = self.t.far_side()
-        K.lathe(neck, [(0.30, -0.12), (0.29, 0.1), (0.30, self.lip)], seg=32, mat="glass.far", axis_matrix=self.up)
+        K.lathe(neck, [(0.30, -0.12), (0.29, 0.1), (0.30, self.lip)], seg=around(0.3), mat="glass.far", axis_matrix=self.up)
         lip = self.t.piece()
-        K.torus(lip, 0.33, 0.065, "glass", seg=32, around=10, matrix=self.up @ K.MOVE(0, 0, self.lip))
+        K.torus(lip, 0.33, 0.065, "glass", seg=around(0.4), around=8, matrix=self.up @ K.MOVE(0, 0, self.lip))
         marks = self.t.marks()
         b = self.body
         if self.family == "guard":
@@ -305,7 +305,7 @@ class Flask:
                     z = lerp(z0, z1, u) + 0.05 * math.sin(u * math.pi * 2)
                     x = lerp(-0.78, 0.78, u) * body.half(z)
                     line.append((x + (body.shift(z) if isinstance(body, Leaning) else 0), z))
-                lay(marks, body, [stroke(line, w)], "liquid.light", lift=under, fine=0.06)
+                lay(marks, body, [stroke(line, w)], "liquid.light", lift=under)
         if special.get("stars"):
             for x, z, r in ((-0.70, 0.40, 0.10), (0.72, 0.66, 0.12), (-0.60, 0.96, 0.08), (0.52, 0.24, 0.07)):
                 lay(marks, body, [star(x, z, r)], "liquid.light", lift=under)
@@ -320,7 +320,7 @@ class Flask:
             for k in range(14):
                 a = 2 * math.pi * k / 14 + 0.2
                 r = (body.half(self.level) - inset - 0.08) * (1.0 if k % 2 else 0.62)
-                K.bead(foam, (math.cos(a) * r, math.sin(a) * r * 0.7, self.level + 0.02), 0.13 if k % 2 else 0.10, "foam", seg=10)
+                W.bead(foam, (math.cos(a) * r, math.sin(a) * r * 0.7, self.level + 0.02), 0.13 if k % 2 else 0.10, "foam")
 
     # ---------------------------------------------------------------------------- the finish
     def foot(self, metal, r, h):
@@ -328,7 +328,7 @@ class Flask:
         base = self.body.half(self.body.bottom + 0.1)
         x = self.body.shift(0) if isinstance(self.body, Leaning) else 0.0
         r = max(min(r, base * 1.02), 0.34)
-        K.lathe(im, [(0.0, -h), (r + 0.13, -h), (r + 0.15, -h + 0.05), (r + 0.05, -h + 0.075), (r + 0.03, -h + 0.10), (r + 0.02, 0.03), (r - 0.01, 0.07), (r - 0.06, 0.095), (0.0, 0.10)], seg=40, mat=metal,
+        K.lathe(im, [(0.0, -h), (r + 0.13, -h), (r + 0.15, -h + 0.05), (r + 0.05, -h + 0.075), (r + 0.03, -h + 0.10), (r + 0.02, 0.03), (r - 0.01, 0.07), (r - 0.06, 0.095), (0.0, 0.10)], seg=around(r), mat=metal,
                 axis_matrix=Matrix.Translation((x, 0, 0)))
 
     def dress(self):
@@ -338,7 +338,7 @@ class Flask:
         if step == 0:
             tie = t.piece()
             for z in (0.02, 0.10):
-                K.torus(tie, 0.325, 0.045, "twine", seg=28, around=8, matrix=up @ K.MOVE(0, 0, z))
+                K.torus(tie, 0.325, 0.045, "twine", seg=around(0.37), around=8, matrix=up @ K.MOVE(0, 0, z))
             # The bow's two ends.
             start = len(tie.v)
             K.tube(tie, [(0.20, -0.26, 0.06), (0.34, -0.40, -0.02), (0.38, -0.44, -0.20)], [0.035, 0.035, 0.028], seg=8, mat="twine")
@@ -349,7 +349,7 @@ class Flask:
         if self.poison and step == 1:
             metal = IRON
         collar = t.piece()
-        K.lathe(collar, [(0.31, -0.06), (0.39, -0.055), (0.415, -0.03), (0.425, 0.01), (0.415, 0.05), (0.385, 0.10), (0.365, 0.15), (0.375, 0.185), (0.395, 0.205), (0.31, 0.225)], seg=36, mat=metal, axis_matrix=up)
+        K.lathe(collar, [(0.31, -0.06), (0.39, -0.055), (0.415, -0.03), (0.425, 0.01), (0.415, 0.05), (0.385, 0.10), (0.365, 0.15), (0.375, 0.185), (0.395, 0.205), (0.31, 0.225)], seg=around(0.42), mat=metal, axis_matrix=up)
         if step >= 2:
             self.foot(metal, 0.52, 0.08 if step == 2 else 0.11)
         if step == 3:
@@ -364,13 +364,13 @@ class Flask:
         start = len(im.v)
         for side in (-1, 1):
             line = []
-            for k in range(30):
-                u = k / 29
+            for k in range(24):
+                u = k / 23
                 a = math.radians(lerp(200, -250, u))
                 r = lerp(0.36, 0.09, u ** 0.8) * size
                 line.append((side * (0.40 + 0.33 * size + r * math.cos(a)), -0.02, 0.10 + 0.05 * size + r * math.sin(a)))
-            K.tube(im, line, [lerp(0.045, 0.075, math.sin(math.pi * min(k / 22, 1))) for k in range(30)], seg=10, mat=metal, reference=(0, 1, 0))
-            K.bead(im, line[-1], 0.10, metal, seg=12)
+            K.tube(im, line, [lerp(0.045, 0.075, math.sin(math.pi * min(k / 17, 1))) for k in range(24)], seg=8, mat=metal, reference=(0, 1, 0))
+            W.bead(im, line[-1], 0.10, metal)
         turned(im, start, self.up)
 
     def rays(self, metal):
@@ -393,16 +393,16 @@ class Flask:
         """A poison's horns: dark glass, out of its shoulders."""
         im = self.t.piece()
         for side in (-1, 1):
-            line = W.smooth([(0.60, 0.70), (0.96, 0.76), (1.20, 0.90), (1.34, 1.18), (1.30, 1.54)], 6)
-            wide = W.smooth([(0, 0.10), (1, 0.21), (2, 0.16), (3, 0.095), (4, 0.004)], 6)
-            K.tube(im, [(side * x, -0.03 * k / len(line), z) for k, (x, z) in enumerate(line)], [max(w, 0.003) for _, w in wide], seg=16, mat="thorn")
+            line = W.smooth([(0.60, 0.70), (0.96, 0.76), (1.20, 0.90), (1.34, 1.18), (1.30, 1.54)], 3)
+            wide = W.smooth([(0, 0.10), (1, 0.21), (2, 0.16), (3, 0.095), (4, 0.004)], 3)
+            K.tube(im, [(side * x, -0.03 * k / len(line), z) for k, (x, z) in enumerate(line)], [max(w, 0.003) for _, w in wide], seg=12, mat="thorn")
 
     # ---------------------------------------------------------------------------- the stopper
     def stopper(self):
         t, step, up, lip = self.t, self.step, self.up, self.lip
         if step <= 1:
             cork = t.piece(sharp=40)
-            K.lathe(cork, [(0.0, -0.04), (0.235, -0.04), (0.265, lip), (0.31, lip + 0.22), (0.27, lip + 0.26), (0.0, lip + 0.26)], seg=28, mat="cork", axis_matrix=up)
+            K.lathe(cork, [(0.0, -0.04), (0.235, -0.04), (0.265, lip), (0.31, lip + 0.22), (0.27, lip + 0.26), (0.0, lip + 0.26)], seg=around(0.3), mat="cork", axis_matrix=up)
             if step == 0:
                 specks = t.marks()
                 self.t.tones.flat("cork.dark", "#8a5a44")
@@ -413,20 +413,20 @@ class Flask:
                         specks.face([ids[i] for i in f], "cork.dark")
                 return
             wax = t.piece(sharp=60)
-            K.lathe(wax, [(0.385, lip - 0.03), (0.40, lip + 0.02), (0.375, lip + 0.10), (0.36, lip + 0.25), (0.30, lip + 0.32), (0.0, lip + 0.34)], seg=32, mat="wax", axis_matrix=up)
+            K.lathe(wax, [(0.385, lip - 0.03), (0.40, lip + 0.02), (0.375, lip + 0.10), (0.36, lip + 0.25), (0.30, lip + 0.32), (0.0, lip + 0.34)], seg=around(0.4), mat="wax", axis_matrix=up)
             start = len(wax.v)
             for a, down in ((-150, 0.20), (-112, 0.10), (-78, 0.26), (-40, 0.13), (30, 0.2), (100, 0.16)):
                 c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-                K.tube(wax, [(0.36 * c, 0.36 * s, lip + 0.06), (0.375 * c, 0.375 * s, lip - 0.02), (0.36 * c, 0.36 * s, lip - down)], [0.075, 0.07, 0.055], seg=10, mat="wax")
-                K.bead(wax, (0.36 * c, 0.36 * s, lip - down), 0.065, "wax", seg=10)
+                K.tube(wax, [(0.36 * c, 0.36 * s, lip + 0.06), (0.375 * c, 0.375 * s, lip - 0.02), (0.36 * c, 0.36 * s, lip - down)], [0.075, 0.07, 0.055], seg=8, mat="wax")
+                W.bead(wax, (0.36 * c, 0.36 * s, lip - down), 0.065, "wax")
             turned(wax, start, up)
             return
         metal = SILVER if step == 2 else GOLD
         cup = t.piece()
-        K.lathe(cup, [(0.0, lip - 0.05), (0.34, lip - 0.02), (0.41, lip + 0.05), (0.37, lip + 0.11), (0.20, lip + 0.14), (0.0, lip + 0.14)], seg=32, mat=metal, axis_matrix=up)
+        K.lathe(cup, [(0.0, lip - 0.05), (0.34, lip - 0.02), (0.41, lip + 0.05), (0.37, lip + 0.11), (0.20, lip + 0.14), (0.0, lip + 0.14)], seg=around(0.4), mat=metal, axis_matrix=up)
         if step == 2:
             ball = t.piece()
-            K.lathe(ball, [(0.27 * math.sin(math.pi * k / 20), lip + 0.33 - 0.27 * math.cos(math.pi * k / 20)) for k in range(21)], seg=40, mat="gem", axis_matrix=up)
+            K.lathe(ball, [(0.27 * math.sin(math.pi * k / 12), lip + 0.33 - 0.27 * math.cos(math.pi * k / 12)) for k in range(13)], seg=24, mat="gem", axis_matrix=up)
             return
         big = 1.0 if step == 3 else 1.12
         stone = t.piece(sharp=8)
@@ -454,26 +454,26 @@ class Flask:
             outline = [(-w, -h * 0.94), (-w * 0.3, -h), (w * 0.96, -h * 0.95), (w, h * 0.4), (w * 0.95, h * 0.96), (w * 0.2, h), (-w * 0.94, h * 0.93), (-w * 0.97, 0)]
             plate(im, body, [[(x + px, z + pz) for px, pz in outline]], "label", lift=0.020)
         elif step == 1:
-            plate(im, body, [disc(x, z, r * 1.04, 36)], "label", lift=0.020)
+            plate(im, body, [disc(x, z, r * 1.04, 32)], "label", lift=0.020)
             self.frame(x, z, r * 1.04, 0.035, COPPER if not self.poison else IRON, None)
         else:
             metal = SILVER if step == 2 else GOLD
             r *= 1.08
-            plate(im, body, [disc(x, z, r, 40)], "label", lift=0.020)
+            plate(im, body, [disc(x, z, r, 32)], "label", lift=0.020)
             self.frame(x, z, r * 1.04, 0.052, metal, {2: None, 3: 8, 4: 12}[step])
         size = r * (0.86 if step == 0 else 0.82)
         marks = t.marks()
         for shape in emblems.shapes(self.sign):
-            lay(marks, body, [[(x + px * size, z + pz * size) for px, pz in loop] for loop in shape], "sign", lift=0.030, fine=0.10)
+            lay(marks, body, [[(x + px * size, z + pz * size) for px, pz in loop] for loop in shape], "sign", lift=0.030)
 
     def frame(self, x, z, r, tube, metal, studs):
         """A ring of metal round the label, with studs from epic on."""
         im = self.t.piece()
-        n = 40
+        n = 32
         W.hoop(im, [self.body.front(x + r * math.cos(2 * math.pi * k / n), z + r * math.sin(2 * math.pi * k / n), 0.012) for k in range(n)], tube, metal)
         for k in range(studs or 0):
             a = 2 * math.pi * (k + 0.5) / studs
-            K.bead(im, self.body.front(x + (r + 0.02) * math.cos(a), z + (r + 0.02) * math.sin(a), 0.02), tube * 1.35, metal, seg=10)
+            W.bead(im, self.body.front(x + (r + 0.02) * math.cos(a), z + (r + 0.02) * math.sin(a), 0.02), tube * 1.35, metal)
 
 
 def make(name):

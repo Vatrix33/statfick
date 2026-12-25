@@ -1,14 +1,18 @@
-# The things a town sells, as models (GM6 steps C4 to C6)
+# The things a town sells and works with, as models (GM6 steps C3 to C6)
 
 Samples until the user has chosen: nothing here goes into a pack, and the game shows none of it. All 62 flasks are made (they
-come out of one system), five ingredients, two traps and Camping Supplies.
+come out of one system), five ingredients, two traps, Camping Supplies, the horse carriage, the cauldron, the anvil and the
+Tailor's table.
 
-- `Tools/Scripts/make-things.sh <folder> [name | flasks | ingredients | supplies | variants ...]` builds them in Blender 5.2,
-  headless: a `.glb` each, and `things.json` with each one's tones by slot, pose, rarity and number of triangles. The names are
-  the items' ids without their first word.
+- `Tools/Scripts/make-things.sh <folder> [name | flasks | ingredients | supplies | vehicles | fixtures | variants ...]`
+  builds them in Blender 5.2, headless: a `.glb` each, and `things.json` with each one's tones by slot, pose, rarity and
+  number of triangles. The names are the items' ids without their first word.
 - `STATVENTURE_THING_MODELS=<that folder> STATVENTURE_THING_SAMPLES=<folder for pictures>` and the test
   `Statventure.Game.Tests.ThingSamples` draw them as the game would: the rows' boxes, the details at every second degree of their
-  rocking, and the shops' and the inventory's own windows. `STATVENTURE_THING_LOOK="<names>"` draws those in every box on sheets.
+  rocking, and the shops' and the inventory's own windows; the pot at work, the anvil with a piece on it and the hammer's blows
+  (`FixtureSamples.cs`, which puts them together from their parts). `STATVENTURE_THING_LOOK="<names>"` draws those in every box
+  on sheets, `STATVENTURE_THING_ONLY=<pattern>` only the files it matches. `STATVENTURE_THING_MEASURE=<file>` writes what they
+  cost to show, beside weapons (`ThingMeasures.cs`).
 - `picture.py` makes one flask as a finished picture with clear glass, the other way the page asks about.
 
 ## The files
@@ -18,7 +22,9 @@ come out of one system), five ingredients, two traps and Camping Supplies.
 | `kit.py` | a thing of pieces and tones; bodies a mark can be laid on (`Revolved`, `Blown`, `Puffed`); marks; glass |
 | `emblems.py` | the signs on the labels, as paths in a box of 24 |
 | `flasks.py` | the table of the 62 flasks (`FLASKS`: shape, rarity, colour, sign), their shapes and finish |
-| `ingredients.py`, `supplies.py` | the other samples |
+| `ingredients.py`, `supplies.py` | the other samples of wares |
+| `vehicles.py`, `flesh.py` | the horse carriage; bodies grown round bones (the horse) |
+| `fixtures.py` | the cauldron and what moves in it, the anvil and its hammer, a spark, the Tailor's table |
 | `build.py` | writes the models and `things.json` |
 
 ## The flasks' system
@@ -37,6 +43,12 @@ The engine's cel materials are opaque. So the glass is a shell of which only the
 and its material (a slot ending in `.far`) is culled from behind. What is inside stands before the pale far wall, which shows as
 a rim round it, and the glints on the near side are marks of their own (an object with `ink` 0).
 
-Such a shell must cast no shadow, or it keeps the sun from what is inside. The engine has no mark for that yet: the samples'
-test takes the slots ending in `.far` out of the shadow map itself (`DrawItem.CastsShadow`). For the game, a material's `shadow`
-0, read as `hatch` is, would do it.
+Such a shell must cast no shadow, or it keeps the sun from what is inside: the tones of the slots ending in `.far` say
+`castsNoShadow`, which the palette takes over (`PaletteTone.CastsNoShadow`; Docs/Renderer-3D.md, "Glass"). So do steam and
+sparks (`airy`).
+
+## How finely a thing is made
+
+`kit.EVEN` is how far a flat face may lie off the round it stands for: half a pixel in the details' picture. The faces round a
+body (`around`), the points along its curves (`thinned`) and small balls (`bead`) come from it. A flask is about 6,000 triangles.
+Round rods keep eight sides: with fewer their edges are sharp enough for the ink to draw them.
