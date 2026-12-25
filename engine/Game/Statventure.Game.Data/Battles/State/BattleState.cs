@@ -73,7 +73,10 @@ public sealed record WeatherState
     public SetWeather? Set { get; init; }
 }
 
-/// <summary>A weather somebody set (Control Weather): its kind, whose it is and the number of that one's own turn at whose start it is over.</summary>
+/// <summary>
+/// A weather somebody set (Control Weather): its kind, whose own turns count it down (who set it, or another of its side since that one fell,
+/// GM5-153) and the number of the turn at whose start it is over.
+/// </summary>
 [NotAPackKind]
 [Record("battle.weather-state.set", 1)]
 public sealed record SetWeather([property: Field(1)] string Kind, [property: Field(2)] string By, [property: Field(3)] int Ends);
