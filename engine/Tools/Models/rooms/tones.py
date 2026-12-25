@@ -117,6 +117,11 @@ NUMBER = {name: index for index, name in enumerate(NAMES)}
 made = {}
 
 
+def mixed(a, b, t):
+    """A hex colour the share `t` of the way from one to another."""
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))
+
+
 def add(name, lit, shade, **more):
     """A material of one room's or one person's own; gives its number."""
     if name not in NUMBER:

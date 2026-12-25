@@ -31,6 +31,7 @@ FRONT = [(5.02, 0.86, 6.62, 2.16), (6.80, 0.86, 8.42, 2.16)]      # the shop fro
 BARS = {"x": [0.25, 0.5, 0.75], "z": [0.25, 0.5, 0.75], "wide": 0.034}
 STOVE = Vector((-2.96, 8.12, 0.62))
 LAMP = Vector((-0.62, 7.15, 2.34))                                # the lamp over the counter: where its ring hangs
+DOOR_LAMP = Vector((1.16, 5.72, 2.33))
 HELD = Vector((0.04, 7.56, 1.67))                                 # the lantern in the keeper's hand: its ring
 
 
@@ -240,7 +241,11 @@ def lamps(room):
     iron, glass = things.lantern(1.15, 3)
     room.put(iron, place(LAMP.x, LAMP.y, LAMP.z, turn=10))
     room.put(glass, place(LAMP.x, LAMP.y, LAMP.z, turn=10), shadow=False)
+    iron, glass = things.lantern(1.05, 5)                                          # a second one toward the door
+    room.put(iron, place(*DOOR_LAMP, turn=-18))
+    room.put(glass, place(*DOOR_LAMP, turn=-18), shadow=False)
     s = Shape("lamp-chain", 1)
+    chain(s, DOOR_LAMP, DOOR_LAMP + Vector((0, 0.04, 0.24)), mat=M["iron-dark"])
     chain(s, LAMP, LAMP + Vector((0, 0.05, 0.42)), mat=M["iron-dark"])
     room.put(s)
 
@@ -367,6 +372,7 @@ def lights():
     stage.lamp("fire", "POINT", STOVE + Vector((0.02, -0.42, -0.02)), 9, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", HELD + Vector((0, 0, -0.23)), 30, shadow_soft_size=0.05)
+    stage.lamp("lamp", "POINT", DOOR_LAMP + Vector((0, 0, -0.25)), 26, shadow_soft_size=0.05)
     stage.lamp("fill", "AREA", (-1.4, 0.4, 2.4), 260, (-0.4, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
@@ -398,7 +404,7 @@ FLOORS = {"oak": ("#c1925f", "#745142", "#a97a4c", "#634239"), "sandstone": ("#d
 def facts():
     """What the painter must know of the room's shape (README.md)."""
     x, y, z = STOVE
-    lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.27, 1.0], [HELD.x, HELD.y, HELD.z - 0.23, 0.85]]
+    lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.27, 1.0], [HELD.x, HELD.y, HELD.z - 0.23, 0.85], [DOOR_LAMP.x, DOOR_LAMP.y, DOOR_LAMP.z - 0.25, 0.70]]
     small = [[SHELF[1] - 0.375 + dx, WALL - 0.25, TOPS[2] + 0.13, 0.5, 0.45, "#ffb85c"] for dx in (-0.19, 0.12)]
     return {"wall": WALL, "sides": [LEFT, RIGHT], "openings": [{"side": "right", "rect": FRONT[1], "sky": 0.8, "air": 1.0, "bars": BARS},
             {"side": "right", "rect": FRONT[0], "sky": 0.8, "air": 1.0, "bars": BARS}],
@@ -406,6 +412,6 @@ def facts():
         "lights": {"fire": {"at": [[x + 0.02, y - 0.36, z, 1.0]], "size": 0.7, "power": 1.5}, "lamp": {"at": lamps_, "size": 0.60, "power": 1.6}},
         "halos": [[*at[:3], 1.0, 1.0, "#ffb85c"] for at in lamps_] + small + [[x, y - 0.3, z, 0.7, 0.7, "#ff9a45"]],
         "steam": [{"at": [x + 0.17, y - 0.10, 1.16], "high": 46, "wide": 6, "turn": 1.0}], "dust": [500, 150, 1250, 700],
-        "hours": {"night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.60]}, "air": ["#a9c0ff", 0.16]}},
+        "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.60]}, "air": ["#a9c0ff", 0.16]}},
         "moon": [1118, 92, 13.0], "stars": [1030, 0, 1280, 200],
         "clouds": [[1150, 118, 44, 1], [1236, 78, 52, 2], [1080, 70, 34, 3]], "panes": [list(p) for p in country.panes]}

@@ -71,19 +71,16 @@ def shepherd(seed=1):
              ((-0.33, -0.120, 0.21), (-0.42, -0.060, 0.10), 5, (-0.75, -0.05, -0.65), (-0.85, 0.0, -0.40), 0.085, 0.042, (-0.3, -1, 0.35)),
              ((0.215, -0.060, 0.42), (0.150, -0.085, 0.30), 5, (-0.75, -0.1, -0.70), (-0.75, -0.1, -0.70), 0.100, 0.052, (-0.4, -0.8, 0.4))], black)
     soft = add("dog-soft", "#6f6878", "#443e58")
-    for i in range(20):                                                  # strokes that follow the hair: light over the shoulder, dark below
-        u, v = (i * 0.618) % 1, (i + 0.5) / 20
-        x = 0.13 - 0.42 * u
-        z = 0.12 + 0.14 * v
-        y = 0.04 - math.sqrt(max(0.0, 1 - ((z - 0.17) / 0.145) ** 2)) * 0.140 - (0.012 if x < -0.16 else 0.0)
+    for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1), (0.09, 0.150, 0.105, 0.0065, 0),
+            (0.00, 0.128, 0.095, 0.0060, 0), (-0.235, 0.232, 0.085, 0.0050, 1)):          # a few long strokes that follow the hair: light above, dark below
+        y = 0.04 - math.sqrt(max(0.0, 1 - ((z - 0.17) / 0.145) ** 2)) * 0.140 - (0.016 if x < -0.16 else 0.0)
         s.part(0.0, smooth=True, line=False)
-        p, way = Vector((x, y - 0.004, z)), Vector((-0.86, 0.0, -0.42)).normalized()
-        long_, wide = 0.055 * (0.7 + 0.6 * v), 0.0042
+        p, way = Vector((x, y - 0.004, z)), Vector((-0.94, 0.0, -0.26)).normalized()
         side = way.cross(Vector((0, -1, 0))).normalized()
-        path = [p + way * long_ * t + side * 0.010 * math.sin(math.pi * t) for t in (0, 0.25, 0.5, 0.75, 1)]
-        rows = [s.add([q + side * wide * k, q - Y * 0.0015, q - side * wide * k]) for q, k in zip(path, (0.1, 0.8, 1.0, 0.6, 0.05))]
+        path = [p + way * long_ * t + side * 0.012 * math.sin(math.pi * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+        rows = [s.add([q + side * wide * k, q - Y * 0.0015, q - side * wide * k]) for q, k in zip(path, (0.05, 0.7, 1.0, 0.8, 0.4, 0.03))]
         for r0, r1 in zip(rows, rows[1:]):
-            s.bridge(r0, r1, soft if v > 0.45 else dark, closed=False)
+            s.bridge(r0, r1, soft if up else dark, closed=False)
     # Forelegs stretched before it, a hind foot, each with toes.
     paws = ((((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), 0.036), (((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035)), 0.034),
             (((-0.30, -0.13, 0.07), (-0.20, -0.165, 0.038), (-0.07, -0.170, 0.032)), 0.033))
@@ -95,15 +92,14 @@ def shepherd(seed=1):
         for aside in (-0.014, 0.002, 0.017):
             root = end + across * aside - way * 0.004 + Z * 0.004
             tube(s, [root + Z * 0.006, root - way * 0.020 + Z * 0.026], 0.0022, 6, dark, 5, tint=0.0)
-    coat(s, [((0.30, -0.115, 0.080), (0.42, -0.140, 0.055), 4, (-0.3, -0.3, -1), (-0.3, -0.3, -1), 0.050, 0.030, (0, -1, 0.3))], white)
     # The tail: a plume round before the haunch, white at its end.
-    line, _ = spline_path([Vector(q) for q in ((-0.40, 0.03, 0.12), (-0.52, 0.02, 0.055), (-0.64, -0.03, 0.040), (-0.75, -0.10, 0.045), (-0.83, -0.15, 0.075))], 15)
+    line, _ = spline_path([Vector(q) for q in ((-0.39, 0.03, 0.12), (-0.52, 0.03, 0.060), (-0.63, -0.04, 0.042), (-0.64, -0.17, 0.042), (-0.53, -0.25, 0.050))], 15)
     for i, p in enumerate(line[:-1]):
         way = (line[i + 1] - p).normalized()
         out = Vector((-way.y, way.x, 0))
         mat = black if i < 9 else white
         for side in (-0.9, 0.0, 0.9):
-            tuft(s, p + out * side * 0.018 + Z * 0.012, way + out * side * 0.45, 0.115, 0.066, mat, Z - Y * 0.5, tint=0.0, droop=0.08)
+            tuft(s, p + out * side * 0.018 + Z * 0.012, way + out * side * 0.45, 0.120, 0.074, mat, Z - Y * 0.5, tint=0.0, droop=0.08)
     # The head: skull, cheeks, muzzle; turned to the viewer's side.
     head = Matrix.Translation((0.315, -0.045, 0.475)) @ Matrix.Rotation(math.radians(-38), 4, "Z") @ Matrix.Rotation(math.radians(4), 4, "Y")
     h = Shape("head", seed)                                              # made looking along +x
@@ -123,7 +119,7 @@ def shepherd(seed=1):
         h.part(0.0, smooth=True)
         path, share = spline_path([Vector((-0.014, side * 0.046, 0.050)), Vector((-0.020, side * 0.062, 0.096)), Vector((-0.006, side * 0.070, 0.124)), Vector((0.020, side * 0.076, 0.112))], 14)
         ear = Curve1([(0, 0.036), (0.35, 0.034), (0.7, 0.022), (1, 0.003)])
-        sweep(h, path, Vector((1, side * 0.3, 0.2)), lambda i: oval(0.010, ear(share[i]), 14), mat=black)
+        sweep(h, path, Vector((1, -0.3, 0.2)) if side < 0 else Vector((0.45, 1, 0.2)), lambda i: oval(0.010, ear(share[i]), 14), mat=black)
         for k in range(4):
             tuft(h, (-0.010 - 0.012 * k, side * 0.066, 0.012 - 0.024 * k), (-0.45, side * 0.55, -0.9), 0.070, 0.036, black if k < 2 else white, (0.1, side, 0.2), droop=0.1)
     h.part(0.0, smooth=True, line=False)                                  # the blaze up between the eyes

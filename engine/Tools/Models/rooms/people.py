@@ -16,7 +16,7 @@ from mathutils import Matrix, Quaternion, Vector
 import kit
 import stage
 from kit import Curve1, Shape, X, Y, Z, ellipsoid, kit2, oval, smoothstep, spline_path, sweep
-from tones import M, add as new_tone, material
+from tones import M, add as new_tone, material, mixed
 
 ANIME = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "anime"))
 STUDY = os.path.normpath(os.path.join(ANIME, "..", "anime-study"))
@@ -217,8 +217,7 @@ class Person:
     def shadow_of(self, tones):
         """The tone a garment's folds are painted in: its own shadow, a little lighter where the light falls, deeper where none does."""
         lit, shade = tones
-        mix_ = lambda a, b, t: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))   # noqa: E731
-        return new_tone(f"fold-{lit}", mix_(lit, shade, 0.66), mix_(shade, "#241a30", 0.30), figure=1.0)
+        return new_tone(f"fold-{lit}", mixed(lit, shade, 0.66), mixed(shade, "#241a30", 0.30), figure=1.0)
 
     def cloth(self, name, lit, shade, **more):
         """A garment's material, its two tones kept for its folds."""
@@ -343,6 +342,15 @@ class Person:
             share = 0.55 + 0.45 * min(1.0, head.nose(life.x, life.z - head.CH) / 0.0020) if q.y < 0 else 0.40
             out.append(n.lerp(ball, share).normalized())
         return out
+
+    def grasp(self, pose, **grips):
+        """Moves a pose's wrists so that the closed hands' grips lie at the places given (`L`, `R`; the figure's own metres)."""
+        for _ in range(2):
+            bones = pose.solved(self)
+            for side, target in grips.items():
+                place, *rest = pose.given["hand." + side]
+                pose.given["hand." + side] = (Vector(place) + Vector(target) - self.held(bones, side).translation, *rest)
+        return pose
 
     def held(self, bones, side="R"):
         """Where a thing in a hand lies: the matrix that takes a thing made along +z, its grip at the origin, its working side
