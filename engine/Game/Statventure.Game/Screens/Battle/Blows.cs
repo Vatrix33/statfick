@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 
 namespace Statventure.Game.Screens.Battle;
@@ -20,7 +21,14 @@ static class Blows
     public static (string? Kind, BlowKind Like) Of(Weapon weapon)
     {
         if (weapon.Unarmed)
-            return (null, BlowKind.Fist);
+            return (null, weapon.Strikes switch
+            {
+                UnarmedName.Claws => BlowKind.Claws,
+                UnarmedName.Blunt => BlowKind.Blunt,
+                UnarmedName.Point => BlowKind.Point,
+                UnarmedName.Blade => BlowKind.Blade,
+                _ => BlowKind.Fist,
+            });
         // (A crossbow is a bow too.)
         var (kind, shot) = weapon.Item!.Forge switch
         {

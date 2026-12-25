@@ -40,6 +40,27 @@ public partial class StageEffectsTests
     }
 
     [Fact]
+    public void BareHandsAreSeenAndHeardAsWhatTheirRaceStrikesWith()
+    {
+        Weapon Hands(string? strikes) => new("Unarmed", "melee", 1, null) { Strikes = strikes };
+        foreach (var (strikes, look, sound) in new (string?, string, string)[] { (null, "fist", SoundNames.FistHits), ("claws", "claws", SoundNames.BladeHits), ("blunt", "blunt", SoundNames.BluntHits), ("point", "point", SoundNames.PointHits), ("blade", "blade", SoundNames.BladeHits) })
+            Assert.Equal((new[] { $"hit-{look}", "hit" }, sound), (StageEffects.Moments.Blow("hit", Hands(strikes)), BattleSounds.HitOf(Hands(strikes))), (a, b) => a.Item1.SequenceEqual(b.Item1) && a.Item2 == b.Item2);
+        // Of the game's races the Half-Beast's: as a wolf's claws are, and still bare hands to every rule.
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>(Plain("hit-claws", "hit-fist", "hit").ToDictionary(effect => $"{StageEffect.Folder}/test/{effect.Item1}", effect => (object)effect.Item2)) { [$"{StageDrawing.Folder}/three"] = Three });
+        using var b = Fought(data, companions: 1);
+        foreach (var (race, look) in new[] { ("half-beast", "hit-claws"), ("lizardman", "hit-fist"), ("human", "hit-fist") })
+        {
+            var ally = b.S.Battle.Find("ally-1")!;
+            ally.Sheet = ally.Sheet with { Race = race, Gear = new() };
+            var loadout = b.S.Battle.LoadoutOf(ally);
+            Assert.Equal((true, 1, race == "half-beast" ? "Claws" : "Unarmed"), (loadout.Primary.Unarmed, loadout.Cost, loadout.Primary.Name));
+            Assert.Equal([$"enemy-1: {look}"], SeenOf(b, StruckWith(loadout.Primary, "ally-1", "enemy-1")));
+            Rest(b);
+            b.H.Wait(1);
+        }
+    }
+
+    [Fact]
     public void ATrapWaitsWhereItWasLaidWhileItsBearerIsAway()
     {
         using var data = Data([("trap-spring", Again(.4, Seen())), ("status-burning", Again(.4, Seen())), .. Plain("trap-spring-springs")]);

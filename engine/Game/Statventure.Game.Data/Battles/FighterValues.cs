@@ -20,6 +20,9 @@ public sealed record Weapon(string Name, string Type, int Handed, Items.GameItem
 {
     /// <summary>Bare hands: no item, one Action Point a blow.</summary>
     public bool Unarmed => Item is null;
+
+    /// <summary>What bare hands look and sound like where a race has more than fists (<see cref="UnarmedName.Strikes"/>: a Half-Beast's claws), else null. No rule reads it.</summary>
+    public string? Strikes { get; init; }
 }
 
 /// <summary>What an attack is made with: the first weapon, the second one of two held in one hand each, and the attack's price in Action Points.</summary>
