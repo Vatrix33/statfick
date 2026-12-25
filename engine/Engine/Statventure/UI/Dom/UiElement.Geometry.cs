@@ -227,4 +227,7 @@ public partial class UiElement
     /// <summary>Element.scrollIntoView: scrolls the scrollers around the element so that it shows.</summary>
     public void ScrollIntoView(ScrollAlign block = ScrollAlign.Start, ScrollAlign inline = ScrollAlign.Nearest, ScrollMode mode = ScrollMode.Auto) =>
         Document?.ScrollIntoView(this, block, inline, mode);
+
+    /// <summary>Shows the element as Tab does what it moves the focus to (it has the focus already): for a script that moves the keyboard's focus itself.</summary>
+    public void ScrollFocusedIntoView() => Document?.RevealFocused(this);
 }

@@ -697,7 +697,10 @@ public sealed partial class UiInput
             next = backwards ? order.Count - 1 : 0;
         else
             next = (index + (backwards ? order.Count - 1 : 1)) % order.Count;
-        Focus(order[next], FocusOrigin.Keyboard);
+        var reached = order[next];
+        Focus(reached, FocusOrigin.Keyboard);
+        // Where the keyboard is, is to be seen. (A script's Focus() leaves the page where it is.)
+        _document.RevealFocused(reached);
     }
 
     // ---------- Keyboard ----------

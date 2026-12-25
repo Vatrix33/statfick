@@ -1,0 +1,123 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using Statventure.Core;
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Screens.Shops;
+using Statventure.Tests.Infrastructure;
+using Xunit.Abstractions;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>The game's battle and towns played at random (<see cref="RandomPlayer"/>).</summary>
+public class RandomPlayTests(ITestOutputHelper output)
+{
+    /// <summary>A few games of a few steps, always the same ones: nothing the player does breaks a rule.</summary>
+    [Theory]
+    [InlineData(3, "battle")]
+    [InlineData(5, "battle")]
+    [InlineData(4, "blacksmith")]
+    [InlineData(6, "apothecary")]
+    public void AnythingMayBeDone(int seed, string first)
+    {
+        var game = RandomPlayer.Play(PlaySetup.Of(seed, first), 40);
+        Assert.True(game.Fault is null, game.ToString());
+        Assert.True(game.Steps.Count > 20, $"only {game.Steps.Count} steps");
+    }
+
+    /// <summary>Each rule notices what it stands for, here done behind the page's back after a step in which nothing is wrong.</summary>
+    [Fact]
+    public void EveryRuleNoticesWhatItStandsFor()
+    {
+        static string[] Found(string first, PlayStep step, Action<PlayWorld> wrong)
+        {
+            using var world = new PlayWorld(new(1) { First = first, Purse = first == "general" ? 0 : 1 });
+            var rules = new PlayRules(world);
+            rules.Look(step);
+            Assert.True(world.Do(step), step.ToString());
+            Assert.Empty(rules.Check(step, did: true, [], closely: true));
+            var log = GameTesting.CaptureLog(() => wrong(world));
+            return [.. rules.Check(step, did: true, log, closely: true).Select(fault => fault.Rule).Distinct()];
+        }
+        static void Change(PlayWorld world, Func<ActorSheet, ActorSheet> how) => world.Session.Change(save => save with { Hero = how(save.Hero) });
+        PlayStep wait = new("wait", "", .1), escape = new("key", "Escape");
+
+        Assert.Contains("quiet", Found("pack", wait, _ => Log.Error("Test", "something is wrong")));
+        Assert.Contains("bounds", Found("pack", wait, world => Change(world, hero => hero with { Hp = 99999 })));
+        Assert.Contains("alive", Found("battle", wait, world => world.S.Q("#combat-view").Hidden = true));
+        Assert.Contains("focus", Found("pack", wait, world => world.S.Q("#stat-strength").Focus()));
+        Assert.Contains("escape", Found("apothecary", escape, world => world.H.Ui.Commands.Run(ApothecaryScreen.OpenCommand)));
+        Assert.Contains("fits", Found("battle", wait, world =>
+        {
+            var text = world.S.Q("#combat-view").Append("p", "too-long", "Unbreakable");
+            text.SetStyle("width", "20px");
+            text.SetStyle("white-space", "nowrap");
+        }));
+        Assert.Contains("accounts", Found("apothecary", wait, world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = hero.Purse.Gold + 1 } })));
+        Assert.Contains("truth", Found("battle", wait, world => world.S.Q("#combat-ap").TextContent = "9 / 9"));
+        Assert.Contains("off", Found("general", new("click", "#shop-stock-list button[data-buy-item]"), world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = 7 } })));
+        Assert.Contains("end", Found("battle", wait, world => world.Session.LeaveBattle()));
+        Assert.Contains("closed", Found("battle", new("end"), world => world.Document.EventLoop.SetTimeout(() => { }, 9)));
+    }
+
+    /// <summary>
+    /// The long run, outside the suite: with <c>STATVENTURE_RANDOM_PLAY</c> = "first seed,games,steps,minutes[,what is looked at first[,mod]]" what was found
+    /// is written to the file <c>STATVENTURE_RANDOM_PLAY_OUT</c>, each kind once and as small as it can be made.
+    /// </summary>
+    [Fact]
+    public void PlaysForLong() => Long("STATVENTURE_RANDOM_PLAY", output);
+
+    /// <summary>What the variable asks for, played.</summary>
+    internal static void Long(string variable, ITestOutputHelper output)
+    {
+        if (Environment.GetEnvironmentVariable(variable) is not { Length: > 0 } asked)
+            return;
+        var parts = asked.Split(',');
+        var (from, games, steps, minutes) = (int.Parse(parts[0], CultureInfo.InvariantCulture), int.Parse(parts[1], CultureInfo.InvariantCulture), int.Parse(parts[2], CultureInfo.InvariantCulture), double.Parse(parts[3], CultureInfo.InvariantCulture));
+        var (first, modded) = (parts.ElementAtOrDefault(4) is { Length: > 0 } named ? named : null, parts.ElementAtOrDefault(5) == "mod");
+        var file = Environment.GetEnvironmentVariable("STATVENTURE_RANDOM_PLAY_OUT")!;
+        if (Environment.GetEnvironmentVariable("STATVENTURE_RANDOM_PLAY_PASSED") is { Length: > 0 } passed && File.Exists(passed))
+            RandomPlayer.Passed.UnionWith(File.ReadAllLines(passed));
+        var clock = Stopwatch.StartNew();
+        var (played, done) = (0, 0);
+        void Tell(string line) => File.AppendAllText(file, line + "\n", Encoding.UTF8);
+        Tell($"# {asked}");
+        RandomPlayer.Doing = (seed, at, step) => File.WriteAllText(file + ".now", $"seed {seed}, step {at}: {step}, {clock.Elapsed.TotalSeconds:0} s");
+        for (var seed = from; seed < from + games && clock.Elapsed.TotalMinutes < minutes; seed++)
+        {
+            var game = RandomPlayer.Play(PlaySetup.Of(seed, first, modded), steps);
+            (played, done) = (played + 1, done + game.Steps.Count);
+            if (game.Fault is not { } fault)
+                continue;
+            Tell($"\n== seed {seed}, step {game.Steps.Count}: {fault.Kind}");
+            Tell(RandomPlayer.Smallest(game, TimeSpan.FromMinutes(Math.Min(1.5, minutes / 4))).ToString());
+            RandomPlayer.Passed.Add(fault.Kind);
+        }
+        Tell($"# played {played} games, {done} steps, {clock.Elapsed.TotalSeconds:0} s");
+        Tell("# " + string.Join(", ", RandomPlayer.Took.Select(one => $"{one.Key} {one.Value.Times}: {one.Value.Seconds:0.0} s")));
+        Tell("# " + string.Join(", ", PlayRules.Met.Select(one => $"{one.Key} ×{one.Value}")));
+        output.WriteLine($"{played} games, {done} steps, {clock.Elapsed.TotalSeconds:0} s");
+    }
+}
+
+/// <summary>The same with the battle's figures, for <c>STATVENTURE_RANDOM_PLAY_FIGURES</c>.</summary>
+[Collection("GPU")]
+public class RandomPlayWithFiguresTests(GpuFixture gpu, ITestOutputHelper output)
+{
+    [Fact]
+    public void PlaysForLong()
+    {
+        if (Environment.GetEnvironmentVariable("STATVENTURE_RANDOM_PLAY_FIGURES") is not { Length: > 0 })
+            return;
+        using var data = new LiveViewData(shipped: true);
+        RandomPlayer.Drawn = (gpu.Device, data);
+        try
+        {
+            RandomPlayTests.Long("STATVENTURE_RANDOM_PLAY_FIGURES", output);
+        }
+        finally
+        {
+            RandomPlayer.Drawn = null;
+        }
+    }
+}

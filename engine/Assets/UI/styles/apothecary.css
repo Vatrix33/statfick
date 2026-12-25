@@ -9,6 +9,9 @@
 /* The pot is drawn into the height its row has (at most the old 210 px), instead of past it. */
 .cauldron-pot { position: absolute; inset: 0; height: 100%; margin: auto; }
 
+/* A mod's long name is cut off in the pot's field, as in the rows, where its details have it whole: on several lines it covered Brew. */
+.cauldron-result :is(strong, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* In a low window the pot is no higher than its field needs, so that Brew shows without scrolling. */
 @media (max-height: 700px) {
   :root .cauldron-panel { grid-template-rows: auto minmax(108px, 1fr) auto auto; }

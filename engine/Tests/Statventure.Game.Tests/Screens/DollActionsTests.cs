@@ -121,6 +121,22 @@ public class DollActionsTests
 
     const string Empty = "equipment-slot-empty-button: Empty · Choose item";
 
+    /// <summary>The HP a piece gives go when it is taken off, and don't come back with it (the old game's <c>updateDerivedValues</c> after both): the save has no more than the maximum.</summary>
+    [Fact]
+    public void WhatAPieceGaveOfHpGoesWithIt()
+    {
+        using var doll = new Doll(new() { Items = [BattleScenes.Plate], Equipment = new() { Armor = BattleScenes.Plate } });
+        string Shown(string id) => doll.S.Q("#" + id).TextContent;
+        doll.S.Session.Change(save => save with { Hero = save.Hero with { Hp = int.Parse(Shown("hp-max")) } });
+        var (full, worn) = (doll.Hero.Hp, Shown("hp-max"));
+        doll.Run("unequip-item", "armor");
+        Assert.True(doll.Hero.Hp < full);
+        Assert.Equal(Shown("hp-max"), $"{doll.Hero.Hp}");
+        var left = doll.Hero.Hp;
+        doll.Run("equip-item", $"armor {BattleScenes.Plate}");
+        Assert.Equal((left, worn), (doll.Hero.Hp, Shown("hp-max")));
+    }
+
     /// <summary>
     /// A filled slot's click takes the item off: saved, the old message on the status line, the hero's numbers logged, the
     /// slot empty again; the empty slot's button then asks the inventory for that slot; <c>equip-item</c> puts it back.
