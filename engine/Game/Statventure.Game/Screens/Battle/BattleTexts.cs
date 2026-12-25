@@ -140,6 +140,18 @@ static class BattleTexts
         return lines.Count > 0 ? lines : ["Changes nothing in battle"];
     }
 
+    /// <summary>
+    /// How long the weather still lasts, if somebody made it (GM5-177): "2 turns left"; none: it is the place's own. Not who made it, and
+    /// not whose turns they are: those of whoever made it, or of another of that side.
+    /// </summary>
+    public static string? WeatherLasts(Battle battle) => battle.WeatherTurnsLeft switch
+    {
+        null => null,
+        0 => "Less than 1 turn left",
+        1 => "1 turn left",
+        { } turns => $"{turns} turns left",
+    };
+
     /// <summary>What a piece of armour has gathered: "Stormplate · 2/5 charges · +20% next damage" (the old card's line).</summary>
     public static string Charges(Gathered gathered) =>
         $"{gathered.Item} · {gathered.Charges}/{Number(gathered.Most)} charges · +{Number(gathered.Percent)}% next damage";
