@@ -231,6 +231,29 @@ public class SettingsScreenTests
         Assert.Equal(("25%", false, true), (s.Q("#zoom-value").TextContent, s.Q("#zoom-in").IsDisabled, s.Q("#zoom-out").IsDisabled));
     }
 
+    /// <summary>Pressed by the keyboard, a zoom button that then is off hands the focus on to its neighbour: it isn't lost.</summary>
+    [Fact]
+    public void TheFocusStaysAmongTheZoomsButtons()
+    {
+        using var h = Harness();
+        var s = ScreenParts.Attach(h);
+        s.Run(SettingsScreen.OpenCommand);
+        string? Pressed(double level, string button)
+        {
+            h.Settings.ZoomLevel = level;
+            h.Frame();
+            s.Q(button).Focus();
+            h.Key("Enter", "Enter");
+            h.Frame();
+            h.Frame();
+            return h.Document.FocusedElement?.Id;
+        }
+        Assert.Equal("zoom-out", Pressed(1, "#zoom-reset"));
+        Assert.Equal("zoom-in", Pressed(1, "#zoom-in"));
+        Assert.Equal("zoom-out", Pressed(GameSettings.MaxZoomLevel - .5, "#zoom-in"));
+        Assert.Equal("zoom-in", Pressed(GameSettings.MinZoomLevel + .5, "#zoom-out"));
+    }
+
     [Theory]
     [InlineData(0, "100%")]
     [InlineData(0.5, "110%")]

@@ -327,8 +327,9 @@ public sealed class TownShops
         Keep(brewing.Hero);
     }
 
-    /// <summary>The hero after a purchase, a sale, a brew or a reforge, saved.</summary>
-    internal void Keep(ActorSheet hero) => _parts!.Session.Change(save => save with { Hero = hero });
+    /// <summary>The hero after a purchase, a sale, a brew or a reforge, saved; HP and Mana no higher than a worn piece's new parts let them be.</summary>
+    internal void Keep(ActorSheet hero) =>
+        _parts!.Session.Change(save => save with { Hero = Look() is { } state ? ActorRules.Settle(hero, state.Pack.Context) : hero });
 }
 
 /// <summary>What the General Store's carriage row says.</summary>

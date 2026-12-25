@@ -213,6 +213,26 @@ public class UiInputTests
         Assert.Equal("three", document.FocusedElement!.Id);
     }
 
+    /// <summary>What Tab reaches is scrolled to, only as far as needed (Element::UpdateSelectionOnFocus); a script's focus leaves the page where it is.</summary>
+    [Fact]
+    public void TabBringsWhatItReachesIntoView()
+    {
+        var document = Make("""<button id="top">1</button><div style="height: 900px"></div><button id="below">2</button><div style="height: 900px"></div>""");
+        var (top, below) = (document.GetElementById("top")!, document.GetElementById("below")!);
+        below.Focus();
+        document.Update();
+        Assert.Equal(0, document.ScrollOffsetOf(document.Root).Y);
+        top.Focus();
+        document.Input.KeyDown("Tab", "Tab");
+        document.Update();
+        Assert.Same(below, document.FocusedElement);
+        Assert.Equal(document.ViewportSize.Y, below.GetBoundingClientRect().Bottom, 0.5f);
+        document.Input.KeyDown("Tab", "Tab", KeyModifiers.Shift);
+        document.Update();
+        Assert.Same(top, document.FocusedElement);
+        Assert.Equal(0, top.GetBoundingClientRect().Y, 0.5f);
+    }
+
     [Fact]
     public void EnterAndSpaceActivateButtons()
     {

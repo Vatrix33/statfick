@@ -147,14 +147,25 @@ public sealed class GameWindows
         UiElement? target = null;
         if (focused is null || !(focused == top || focused.IsDescendantOf(top)))
             target = backwards ? controls[^1] : controls[0];
-        else if (backwards && focused == controls[0])
-            target = controls[^1];
-        else if (!backwards && focused == controls[^1])
-            target = controls[0];
+        else if (focused == controls[backwards ? 0 : ^1] || IsLast(top, focused, backwards))
+            target = controls[backwards ? ^1 : 0];
         if (target is null)
             return false;
         target.Focus();
+        // As Tab does where it isn't trapped: a window may be taller than the program's.
+        target.ScrollIntoView(ScrollAlign.Nearest);
         return true;
+    }
+
+    /// <summary>
+    /// Whether nothing Tab reaches comes after the focused element in the window (backwards: before it): on the backdrop, or on the dialog
+    /// itself, which are no controls, Shift+Tab led out behind the window.
+    /// </summary>
+    static bool IsLast(UiElement top, UiElement focused, bool backwards)
+    {
+        var inOrder = top.Descendants().Prepend(top).ToList();
+        var at = inOrder.IndexOf(focused);
+        return !(backwards ? inOrder[..at] : inOrder[(at + 1)..]).Any(e => e.IsFocusable && !e.HasClass("modal-backdrop"));
     }
 
     /// <summary>The window's controls the trap moves among: buttons, fields and selects that can take the focus (not disabled: <c>IsFocusable</c>), but not the backdrop.</summary>

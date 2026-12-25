@@ -18,6 +18,27 @@
   box-shadow: inset 0 0 10px #000c;
 }
 
+/* In a window hardly wide enough for two lists beside each other, a price of three coins and "Cannot afford" left the goods' names
+   no room, and their words ran over the price: price and buttons go under them, on two lines where one is too short. */
+@media (min-width: 821px) and (max-width: 1240px) {
+  :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) { display: flex; flex-wrap: wrap; }
+  :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-main { flex: 1 0 calc(100% - 76px); max-width: calc(100% - 76px); }
+  :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-price { margin-left: 76px; text-align: left; }
+  :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-actions { margin-left: auto; }
+}
+
+/* One panel over the other: with a larger UI scale the smallest window left them 20 px. They keep the height they have there without
+   one (GM6-45, GM6-58), and the window scrolls. */
+@media (max-width: 820px) {
+  .shop-workspace { min-height: 240px; }
+}
+
+/* A mod's word that is longer than its line widens no row, no box of the cauldron, and not the one column. */
+.shop-row-main, .cauldron-panel { overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .shop-workspace, .shop-workspace[data-mode="sell"] { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---- The anvil's tab (step B3; the old .reforge-* rules in game.css draw the rest) ---- */
 
 /* The anvil's place, on the pictures' dark ground, until its model stands there (step C3). */
