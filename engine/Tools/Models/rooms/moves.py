@@ -6,7 +6,8 @@
 #   still    the picture as it is without what moves there: no flame, no steam, no spark
 #   flame    a painted flame by itself, whole behind what stands before it; the game bends it
 #   still    again, what stands before that flame: coals, an arm
-#   steam, rising, struck    where steam stands, sparks climb or fly off the iron: the game draws them
+#   steam    where it stands: the game draws it; and a still over it again, what paint.py leaves free of it because it stands nearer
+#   rising, struck    where sparks climb or fly off the iron: the game draws them
 # and a small map of light: how much of every point's light the fire gives, how much these lamps, how much those.
 # It writes <name>-<hour>-moves.png (one sheet with all of that) and <name>-<hour>-moves.json (the record ui.picture-moves, in the picture's
 # pixels). The picture itself stays as paint.py made it: whoever wants no movement sees it whole.
@@ -210,6 +211,7 @@ class Cels:
         calm.__class__ = Still
         calm = fitted(calm.hour(self.hour), size)
         burns, far = self.fires()
+        self.unseen(calm, burns, k)
         fire = burns > 0.02
         moved = np.abs(picture - calm).max(-1) > 1.6 / 255                          # where steam and sparks are painted
         moved = ndimage.binary_dilation(ndimage.binary_opening(moved) | (np.abs(picture - calm).max(-1) > 0.03), iterations=2)
@@ -218,8 +220,24 @@ class Cels:
         alpha = np.clip(ndimage.gaussian_filter(ndimage.binary_dilation(moved | gone, iterations=1).astype(np.float32), 0.8) * 1.25, 0, 1)
         for box in boxes(alpha > 0, round(5 * k), alpha.shape):
             self.layers.append(({"$type": "ui.picture-layer.still"}, self.piece(behind, alpha, box)))
+        # Steam behind a flame comes before it, the rest over everything.
+        self.steams(behind, burns, far, before=True)
         self.flames(calm, burns, fire, far, k)
-        self.airs()
+        self.steams(behind, burns, far, before=False)
+        self.sparks()
+
+    def unseen(self, calm, burns, k):
+        """Takes out of `burns` the flames that are painted in the colour of what is round them, as in a bright lantern's glass."""
+        for x0, y0, x1, y1 in boxes(burns > 0.02, 1, burns.shape):
+            m = round(4 * k)
+            area = (slice(max(y0 - m, 0), y1 + m), slice(max(x0 - m, 0), x1 + m))
+            own, colour = burns[area] > 0.98, calm[area]
+            round_ = colour[~ndimage.binary_dilation(burns[area] > 0.02, iterations=2)]
+            if not own.any() or not len(round_):
+                continue
+            bright = round_[round_.sum(-1) >= np.median(round_.sum(-1))]
+            if np.abs(np.median(colour[own], 0) - np.median(bright, 0)).max() < 0.10:
+                burns[y0:y1, x0:x1] = 0
 
     def flames(self, calm, burns, fire, far, k):
         """Each flame by itself: its colours as painted, whole where something stands before it, and that thing over it again."""
@@ -240,17 +258,23 @@ class Cels:
             cut = (slice(wide[1], wide[3]), slice(wide[0], wide[2]))
             # What stands before it: nearer than the flame it is beside; what is round a large fire's bed only if it clearly is, for the wall
             # the fire leans on is now a little before, now a little behind it.
-            near_ = ndimage.distance_transform_edt(~own[cut], return_distances=False, return_indices=True)
+            core = own[cut] & (ndimage.minimum_filter(burns[cut], 3) > 0.98)       # at its edge the depth is now its own, now the wall's
+            near_ = ndimage.distance_transform_edt(~(core if core.any() else own[cut]), return_distances=False, return_indices=True)
             nearer = far[cut][near_[0], near_[1]] - far[cut]
-            bed = (np.arange(wide[1], wide[3])[:, None] > foot - 0.3 * high) if high > 60 * k else True
-            # And so does what interrupts it: the flame is seen on both sides, so it goes on behind.
+            large = high > 60 * k
+            bed = (np.arange(wide[1], wide[3])[:, None] > foot - 0.3 * high) if large else True
             reach = max(2, round(0.06 * high))
             between = ndimage.binary_closing(np.pad(own[cut], reach), iterations=reach)[reach:-reach, reach:-reach] & ~fire[cut]
             before, hidden = np.zeros(shape, bool), np.zeros(shape, bool)
-            before[cut] = (nearer > np.where(bed, 0.004, 0.03)) & ~fire[cut] | between & bed
-            hidden[cut] = before[cut] & between
+            stands = (nearer > np.where(bed, 0.004, 0.03)) & ~fire[cut]
+            if large:                                                               # the far side of a coal, its ink
+                stands |= between & bed & ndimage.binary_dilation(stands & between, iterations=round(4 * k))
+            before[cut] = stands
+            # Between two parts of the flame it goes on behind that, and above one that is cut off it has a tip.
+            hidden[cut] = stands & between
             hidden |= fire & ndimage.binary_dilation(hidden, iterations=2)
-            solid = np.where(hidden, 1.0, np.where(ndimage.binary_dilation(own, iterations=2), burns, 0.0)).astype(np.float32)
+            tip = self.tips(whole, own, before, high)
+            solid = np.maximum(np.where(hidden, 1.0, np.where(ndimage.binary_dilation(own, iterations=2), burns, 0.0)), tip).astype(np.float32)
             box = next(iter(boxes(solid > 0, max(shape), shape)))
             box = (max(box[0], x0 - side), max(box[1], y0 - 3), min(box[2], x1 + side), min(box[3], int(foot) + 3))
             tight = np.nonzero(solid[box[1]:box[3], box[0]:box[2]] > 0)
@@ -270,17 +294,59 @@ class Cels:
             for box in boxes(alpha > 0.02, round(8 * k), shape):
                 self.layers.append(({"$type": "ui.picture-layer.still"}, self.piece(calm, alpha, box)))
 
-    def airs(self):
-        """Steam and sparks, as paint.py has them from the facts."""
-        name, k, h = self.hour, self.scale, self.room.said(self.hour)
+    def tips(self, whole, own, before, high):
+        """How much of each pixel a tip fills that a flame has behind what cuts it off above (a kettle's belly); its colours go into `whole`."""
+        tip = np.zeros(own.shape, np.float32)
+        tops = {int(x): int(np.argmax(own[:, x])) for x in np.nonzero(own.any(0))[0]}
+        cut = [x for x, y in tops.items() if y > 5 and before[y - 5:y - 2, x].all()]
+        runs = []
+        for x in cut:
+            if runs and x - runs[-1][-1] <= 2 and abs(tops[x] - tops[runs[-1][-1]]) <= 4:
+                runs[-1].append(x)
+            else:
+                runs.append([x])
+        for run in runs:
+            wide = run[-1] - run[0] + 1
+            if wide < 4:
+                continue
+            tall, middle = min(1.6 * wide, 0.4 * high), (run[0] + run[-1]) / 2
+            foot = max(tops[x] for x in run)
+            for x in run:                                                           # no seam where it was cut off
+                tip[tops[x]:tops[x] + 4, x] = 1
+            for y in range(max(int(foot - tall), 0), foot + 1):
+                half = wide / 2 * max(1 - (foot - y) / tall, 0) ** 0.75
+                for x in range(int(middle - half) - 1, int(middle + half) + 3):
+                    if not (0 <= x < own.shape[1]) or own[y, x] or not before[max(y - 2, 0):y + 3, x].any():
+                        continue
+                    from_ = min(max(int(round(middle + (x - middle) / max(half, 0.5) * wide / 2)), run[0]), run[-1])
+                    whole[y, x] = whole[min(tops.get(from_, foot) + 2, own.shape[0] - 1), from_]
+                    tip[y, x] = max(tip[y, x], min(max(half + 0.5 - abs(x - middle), 0), 1))
+        return tip
+
+    def steams(self, behind, burns, far, before):
+        """The steam a flame stands before, or the other, as paint.py has it from the facts; and over it what stands nearer than it."""
+        name, k = self.hour, self.scale
         hexed = lambda c: "#" + "".join(f"{int(v * 255 + 0.5):02x}" for v in shown(np.asarray(c, np.float32)))                            # noqa: E731
+        ys, xs = np.mgrid[0:burns.shape[0], 0:burns.shape[1]].astype(np.float32) + 0.5
         for steam in self.facts.get("steam", ()):
             x, y = self.at(steam["at"])
+            up = np.maximum((y - 4 * k - ys) / (steam["high"] * k), 0)
+            wide = steam["wide"] * k * (0.9 * 1.2 * (0.4 + up) + 1.7 * (1 + 1.3 * up))
+            nearer = (up < 1) & (ys < y + 2 * steam["wide"] * k) & (np.abs(xs - x) < wide) & (far <= steam["at"][1] - 0.32)
+            if bool((nearer & (burns > 0.5)).any()) != before:
+                continue
             light = 0.95 if name == "day" else 0.62 if name == "dusk" else 0.36
             tint = linear(steam.get("tint", "#fff4e4")) if name != "night" else linear(steam.get("night", steam.get("tint", "#fff4e4")))
             tint = tint * light * (steam.get("glow", 1.0) if name == "night" else 1.0)
             self.layers.append(({"$type": "ui.picture-layer.steam"}, {"at": [round(x, 1), round(y - 4 * k, 1)], "wide": round(steam["wide"] * k, 1),
-                "high": round(steam["high"] * k, 1), "colour": hexed(tint), "much": steam.get("much", 0.42)}))
+                "high": round(steam["high"] * k, 1), "colour": hexed(tint), "much": min(1.0, steam.get("much", 0.42))}))
+            alpha = np.clip(ndimage.gaussian_filter(nearer.astype(np.float32), 0.6), 0, 1)
+            for box in boxes(alpha > 0.02, round(8 * k), alpha.shape):
+                self.layers.append(({"$type": "ui.picture-layer.still"}, self.piece(behind, alpha, box)))
+
+    def sparks(self):
+        """Up from the coals or out of a brew, and off the iron."""
+        k = self.scale
         for x, y, z, wide, high, count, colour in self.facts.get("motes", ()):
             px, py = self.at((x, y, z))
             self.layers.append(({"$type": "ui.picture-layer.rising"}, {"at": [round(px, 1), round(py - 4 * k, 1)], "wide": round(wide * k, 1),

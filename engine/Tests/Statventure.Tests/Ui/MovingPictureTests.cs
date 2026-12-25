@@ -343,7 +343,7 @@ public class MovingPictureTests(GpuFixture gpu)
             return (where, most);
         }
         var (steam, thick) = Seen(new PictureLayer.Steam(new(100, 110), 8, 80, "#ffffff", 0.5f));
-        Assert.All(thick, most => Assert.InRange(most, 40, 128));
+        Assert.All(thick, most => Assert.InRange(most, 60, 142));
         Assert.All(steam, at =>
         {
             Assert.InRange(at!.Value.Top, 30 * 2, 80 * 2);

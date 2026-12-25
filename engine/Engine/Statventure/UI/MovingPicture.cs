@@ -219,7 +219,7 @@ public sealed class MovingPicture : ISurfacePicture, IUiFrameClient, IDisposable
             switch (_moves.Layers[i])
             {
                 case PictureLayer.Still still:
-                    _quads.Add(new Quad { Kind = Kind.Still, Area = still.Place, Place = still.Place, Sheet = still.Sheet });
+                    _quads.Add(new Quad { Kind = Kind.Still, Area = still.Place + new Vector4(-1, -1, 1, 1), Place = still.Place, Sheet = still.Sheet });
                     break;
                 case PictureLayer.Flame flame:
                     var (side, up) = (Beside * flame.High + 1, Above * flame.High + 1);
