@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using Statventure.Imaging;
 using Statventure.Packs;
@@ -122,7 +123,7 @@ public class UiResourcesTests
     static byte[] Segment(byte marker, byte[] content) => [0xFF, marker, (byte)((content.Length + 2) >> 8), (byte)(content.Length + 2), .. content];
 
     /// <summary>A small JPEG with a segment put in right after its first two bytes.</summary>
-    static byte[] With(byte[] segment) => [0xFF, 0xD8, .. segment, .. Jpeg("baseline")[2..]];
+    static byte[] With(byte[] segment, byte[]? file = null) => [0xFF, 0xD8, .. segment, .. (file ?? Jpeg("baseline"))[2..]];
 
     /// <summary>The small JPEG with a byte of its frame's header changed: 0 the bits, 5 the number of colours.</summary>
     static byte[] Frame(int at, byte value, byte marker = 0xC0)
@@ -148,6 +149,9 @@ public class UiResourcesTests
         { "an APP1 that isn't EXIF", With(Segment(0xE1, "http://ns.adobe.com/xap/1.0/\0<x/>"u8.ToArray())), null },
         { "EXIF cut short", With(Segment(0xE1, "Exif\0\0II*\0"u8.ToArray())), null },
         { "EXIF whose directory lies outside", With(Segment(0xE1, [.. "Exif\0\0II*\0"u8, 0xFF, 0xFF, 0xFF, 0x7F])), null },
+        // Two bytes further the last places of a 32-bit number begin again at 0.
+        { "EXIF whose directory lies at the end of all numbers", With(Segment(0xE1, [.. "Exif\0\0II*\0"u8, 0xFF, 0xFF, 0xFF, 0xFF])), null },
+        { "EXIF whose directory lies just before it", With(Segment(0xE1, [.. "Exif\0\0MM\0*"u8, 0xFF, 0xFF, 0xFF, 0xFE])), null },
         { "filled up with 0xFF before a marker", [0xFF, 0xD8, 0xFF, 0xFF, .. Jpeg("baseline")[2..]], null },
         { "something after the end", [.. Jpeg("baseline"), 1, 2, 3], null },
         { "extended", Frame(-1, 0, 0xC1), null },
@@ -170,6 +174,8 @@ public class UiResourcesTests
         { "no marker where one belongs", [0xFF, 0xD8, .. Segment(0xE0, [1, 2]), 7, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a segment shorter than its length", [0xFF, 0xD8, 0xFF, 0xE0, 0, 1, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a frame without its header", [0xFF, 0xD8, .. Segment(0xC0, [8, 0])], "is a damaged JPEG" },
+        { "two frames", With(Segment(0xC0, [8, 0, 8, 0, 8, 1, 1, 0x11, 0])), "is a damaged JPEG" },
+        { "a frame after the scans", [0xFF, 0xD8, .. Hollow[15..^2], .. Hollow[2..15], 0xFF, 0xD9], "is a damaged JPEG" },
     };
 
     /// <summary>What the engine would show otherwise than Chromium is found before it is decoded; nothing else is.</summary>
@@ -178,10 +184,101 @@ public class UiResourcesTests
     public void AJpegIsLookedAtBeforeItIsDecoded(string what, byte[] file, string? problem)
     {
         Assert.True(JpegFile.Is(file));
-        Assert.True(problem == JpegFile.Problem(file), $"{what}: {JpegFile.Problem(file)}");
-        // What is let through decodes.
+        var found = JpegFile.Problem(file, out var size);
+        Assert.True(problem == found, $"{what}: {found}");
+        // What is let through decodes, in the size its header names.
         if (problem is null)
-            Assert.Equal(97, ImageFile.Load(file).Width);
+            Assert.Equal((97, 66, 97, 66), (size.Width, size.Height, ImageFile.Load(file).Width, ImageFile.Load(file).Height));
+    }
+
+    /// <summary>Each scan goes over the whole picture: a small file of thousands would keep the thread that decodes it for minutes, and the game from closing.</summary>
+    [Theory]
+    [InlineData("baseline", 3, null)]
+    [InlineData("baseline", 4, "is a JPEG of more than 3 scans")]
+    [InlineData("grey", 1, null)]
+    [InlineData("grey", 2, "is a JPEG of more than 1 scan")]
+    [InlineData("progressive", 100, null)]
+    [InlineData("progressive", 101, "is a JPEG of more than 100 scans")]
+    public void AJpegHasOnlySoManyScans(string kind, int scans, string? problem) => Assert.Equal(problem, JpegFile.Problem(Scans(Jpeg(kind), scans), out _));
+
+    /// <summary>The file with its last scan repeated until it has so many.</summary>
+    static byte[] Scans(byte[] file, int wanted)
+    {
+        ReadOnlySpan<byte> begin = [0xFF, 0xDA];
+        var last = file.AsSpan().LastIndexOf(begin);
+        var there = 0;
+        for (var at = 0; file.AsSpan(at).IndexOf(begin) is >= 0 and var next; at += next + 2)
+            there++;
+        return [.. file[..^2], .. Enumerable.Repeat(file[last..^2], wanted - there).SelectMany(scan => scan), 0xFF, 0xD9];
+    }
+
+    /// <summary>
+    /// Whatever a file from a stranger holds: cut off at every length, and three thousand times with a few bytes changed, most of them where the
+    /// headers are. Nothing is thrown, and there is a picture or one line that says why not.
+    /// </summary>
+    [Theory]
+    [InlineData("baseline")]
+    [InlineData("progressive")]
+    [InlineData("grey")]
+    public void NoJpegBreaksTheReader(string kind)
+    {
+        using var setup = new Setup();
+        var file = With(Exif(true, 1), Jpeg(kind));
+        var random = new Random(kind.Length);
+        var (shown, refused) = (0, 0);
+        void Look(byte[] bytes)
+        {
+            const string url = "ui/images/a-strangers.jpg";
+            setup.Folder.Write("data/" + url, bytes);
+            setup.Files.Reload();
+            var reports = new List<string>();
+            var image = new UiResources(setup.Document, reports.Add).Image(url);
+            Assert.Equal(image is null ? 1 : 0, reports.Count);
+            _ = image is null ? refused++ : shown++;
+        }
+        for (var length = 0; length < file.Length; length += 1 + length / 100)
+            Look(file[..length]);
+        Assert.Equal(0, shown);
+        for (var i = 0; i < 3000; i++)
+        {
+            var changed = (byte[])file.Clone();
+            for (var n = random.Next(1, 8); n > 0; n--)
+                changed[random.Next(random.Next(4) == 0 ? file.Length : 300)] = random.Next(4) switch { 0 => 0xFF, 1 => 0, _ => (byte)random.Next(256) };
+            Look(changed);
+        }
+        // Both kinds came up, or it tests nothing.
+        Assert.True(shown > 100 && refused > 100, $"{shown} shown, {refused} refused");
+    }
+
+    /// <summary>The largest images that are read, and the smallest that aren't: by the size a file names, before anything is made of it.</summary>
+    [Theory]
+    [InlineData(8192, 4096, true)]
+    [InlineData(8192, 4097, false)]
+    [InlineData(16384, 2048, true)]
+    [InlineData(16385, 1, false)]
+    [InlineData(1, 16385, false)]
+    [InlineData(65535, 65535, false)]
+    public void ASizeThatLiesIsNoMemory(int width, int height, bool read)
+    {
+        using var setup = new Setup();
+        var jpeg = Jpeg("grey");
+        var frame = jpeg.AsSpan().IndexOf((ReadOnlySpan<byte>)[0xFF, 0xC0]);
+        BinaryPrimitives.WriteUInt16BigEndian(jpeg.AsSpan(frame + 5), (ushort)height);
+        BinaryPrimitives.WriteUInt16BigEndian(jpeg.AsSpan(frame + 7), (ushort)width);
+        var png = (byte[])setup.PngBytes.Clone();
+        BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(16), width);
+        BinaryPrimitives.WriteInt32BigEndian(png.AsSpan(20), height);
+        setup.Folder.Write("data/ui/images/lies.jpg", jpeg);
+        setup.Folder.Write("data/ui/images/lies.png", png);
+        setup.Files.Reload();
+        foreach (var name in (string[])["lies.jpg", "lies.png"])
+        {
+            var image = setup.Resources.Image($"ui/images/{name}");
+            var report = setup.Reports.LastOrDefault() ?? "";
+            var tooLarge = $"'ui/images/{name}' is {width} × {height} pixels, more than the engine shows (16384 on a side, 33 million in all): it shows nothing";
+            // What it holds is too little for the size it names: a decoder may make something of it or not.
+            Assert.True(read ? report != tooLarge : image is null && report == tooLarge, $"{name}: {report}");
+        }
     }
 
     [Fact]

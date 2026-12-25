@@ -77,7 +77,7 @@ public class ShopRoomsTests
             Assert.Equal(entry.Path, ShopRooms.PathOf(name[0], name[1], Enum.Parse<RoomHour>(name[2], ignoreCase: true)));
             var bytes = pack.Read(entry);
             Assert.True(JpegFile.Is(bytes), entry.Path);
-            Assert.Null(JpegFile.Problem(bytes));
+            Assert.Null(JpegFile.Problem(bytes, out _));
             Assert.Equal((1920, 1350), ImageFile.Decode(bytes, (width, height, _) => (width, height)));
         }
     }

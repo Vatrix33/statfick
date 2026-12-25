@@ -249,6 +249,84 @@ public class UiPicturesTests(GpuFixture gpu)
         Assert.Equal(before, Allocations());
     }
 
+    /// <summary>
+    /// A large picture lies in memory of its own, its textures and what is copied into them: in a block shared with all else, whatever else lies there
+    /// kept the whole of it (some 115 MB behind the shops' windows, as long as the program ran).
+    /// </summary>
+    [Fact]
+    public void AllItsMemoryGoesBack()
+    {
+        (int Blocks, ulong Bytes) Held()
+        {
+            Brutal.VulkanApi.Vma.VmaAllocatorEx.CalculateStatistics(gpu.Device.Allocator, out var statistics);
+            return ((int)statistics.Total.Statistics.BlockCount, (ulong)statistics.Total.Statistics.BlockBytes);
+        }
+        using var setup = new Setup(gpu.Device);
+        ImageFile.SavePng(setup.Folder["data/ui/images/large.png"], Setup.Pattern(1920, 1350));
+        setup.Files.Reload();
+        setup.Render();
+        gpu.Device.WaitIdle();
+        var before = Held();
+        Assert.True(setup.Load("ui/images/large.png"));
+        Assert.Equal(before.Blocks + 3, Held().Blocks);
+        // Something made after it, which outlives it.
+        using var other = GpuImage.CreateRenderTarget(gpu.Device, 64, 64);
+        var more = Held();
+        // Drawn once it needs no copy any more, only its textures.
+        for (var frame = 0; frame < 4; frame++)
+            setup.Render();
+        Assert.Equal(more.Blocks - 1, Held().Blocks);
+        setup.Pictures.LetGo("ui/images/large.png");
+        for (var frame = 0; frame < 4; frame++)
+            setup.Render();
+        Assert.Equal(more.Blocks - 3, Held().Blocks);
+        Assert.True(Held().Bytes <= more.Bytes - 2 * 1920 * 1350 * 4, "its memory isn't given back");
+    }
+
+    /// <summary>Let go while it is made and asked for again at once (the hero leaves a town and comes back): the second one is told of, once, and it alone is there.</summary>
+    [Fact]
+    public void AskedForAgainAtOnceItComesOnce()
+    {
+        using var setup = new Setup(gpu.Device);
+        var told = new List<string>();
+        for (var i = 0; i < 5; i++)
+        {
+            var which = $"{i}";
+            setup.Pictures.Load(Even, there => told.Add(which + there));
+            if (i < 4)
+                setup.Pictures.LetGo(Even);
+        }
+        setup.Until(() => told.Count > 0);
+        for (var frame = 0; frame < 5; frame++)
+        {
+            setup.Render();
+            setup.Update();
+            Thread.Sleep(10);
+        }
+        Assert.Equal(["4True"], told);
+        Assert.Equal(1, setup.Pictures.Count);
+    }
+
+    /// <summary>A mod's picture of any shape: a single pixel, a line, one far wider than any window.</summary>
+    [Theory]
+    [InlineData(1, 1, 1, 1)]
+    [InlineData(1, 90, 1, 45)]
+    [InlineData(301, 1, 151, 1)]
+    [InlineData(UiResources.MostOnASide, 2, UiResources.MostOnASide / 2, 1)]
+    public void AnyShapeCanBeShown(int width, int height, int halfWidth, int halfHeight)
+    {
+        using var setup = new Setup(gpu.Device, "div { position: absolute; inset: 0; background: url(ui/images/shape.png) center top / cover no-repeat; }", "<div></div>");
+        var image = new RgbaImage(width, height);
+        image.Pixels.AsSpan().Fill(255);
+        ImageFile.SavePng(setup.Folder["data/ui/images/shape.png"], image);
+        setup.Files.Reload();
+        Assert.True(setup.Load("ui/images/shape.png"));
+        var picture = setup.Pictures.Find("ui/images/shape.png")!;
+        Assert.Equal((width, height, halfWidth, halfHeight), (picture.Width, picture.Height, picture.Half!.Width, picture.Half.Height));
+        Assert.All(setup.Render().Pixels, value => Assert.Equal(255, value));
+        Assert.Empty(setup.Reports);
+    }
+
     /// <summary>Let go when it is made already but not told of yet, and with the window in the middle of its making: nothing of it stays either.</summary>
     [Theory]
     [InlineData(false)]

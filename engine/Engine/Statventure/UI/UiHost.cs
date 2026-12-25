@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Text;
 using Statventure.Core;
@@ -282,14 +283,23 @@ public sealed class UiHost : IDisposable
 /// callbacks give, else the file at that data path in the document's data (<see cref="UiDocument.Files"/>),
 /// a PNG or JPEG decoded to RGBA (whichever its first bytes say it is, as Chromium goes by them and not by the
 /// name), an SVG's UTF-8 text. An image or SVG that isn't there (or isn't a data path, or is a record), isn't a PNG
-/// or JPEG, is a JPEG the engine would show otherwise than Chromium (<see cref="JpegFile"/>), doesn't decode or isn't
-/// UTF-8 shows nothing and is reported once per url, as Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
+/// or JPEG, is a JPEG the engine would show otherwise than Chromium (<see cref="JpegFile"/>), is too large
+/// (<see cref="MostPixels"/>), doesn't decode or isn't UTF-8 shows nothing and is reported once per url, as Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
 /// <c>data:image/svg+xml</c> urls, which the painter reads itself) aren't images here.
 /// </summary>
 internal sealed class UiResources(UiDocument document, Action<string> report)
 {
     static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
     static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+    /// <summary>
+    /// The most pixels an image may have, 8192 × 4096: an 8K screen's. A file says itself how large it is, and 700 bytes that say 23,000 × 23,000
+    /// took 2.8 GB to decode.
+    /// </summary>
+    internal const int MostPixels = 8192 * 4096;
+
+    /// <summary>The most an image may measure on one side: a texture of more many graphics cards don't take.</summary>
+    internal const int MostOnASide = 16384;
 
     readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
@@ -325,9 +335,22 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
             Report(url, "isn't a PNG or JPEG image");
             return null;
         }
-        if (jpeg && JpegFile.Problem(bytes) is { } problem)
+        (long Width, long Height) size = default;
+        if (jpeg)
         {
-            Report(url, problem);
+            if (JpegFile.Problem(bytes, out var named) is { } problem)
+            {
+                Report(url, problem);
+                return null;
+            }
+            size = named;
+        }
+        // A PNG begins with its size, after the signature and the first chunk's length and name.
+        else if (bytes.Length >= 24)
+            size = (BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(16)), BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(20)));
+        if (size.Width > MostOnASide || size.Height > MostOnASide || size.Width * size.Height > MostPixels)
+        {
+            Report(url, $"is {size.Width} × {size.Height} pixels, more than the engine shows ({MostOnASide} on a side, {MostPixels / 1_000_000} million in all)");
             return null;
         }
         try

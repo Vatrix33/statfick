@@ -91,6 +91,24 @@ public class TownRoomsTests
         Assert.Equal("+ smithy-granite-day, + tailor-oak-day, + store-oak-day, + apothecary-oak-day", w.Rooms.Since());
         w.Towns.Minutes = 21 * 60;
         Assert.StartsWith("+ smithy-oak-night, ", w.Rooms.Since());
+        // The same place with another family (its region's record was changed).
+        w.Towns.Minutes = 24 * 60 + 10 * 60;
+        w.Rooms.Since();
+        w.Towns.Place = ShopWindow.Millhaven;
+        Assert.Equal("+ smithy-oak-day, - smithy-granite-day", w.Rooms.Since());
+    }
+
+    /// <summary>A mod's region may name any family: one that can't be a file's name keeps nobody from the town.</summary>
+    [Theory]
+    [InlineData("Granite")]
+    [InlineData("old oak")]
+    [InlineData("../smithy")]
+    [InlineData("o'ak\")")]
+    [InlineData("")]
+    public void AFamilyWithNoFilesNameHasTheUsualRooms(string family)
+    {
+        using var w = In(ShopWindow.Millhaven with { RoomFamily = family });
+        Assert.Equal(ByDay, w.Rooms.Since());
     }
 
     [Fact]
@@ -203,6 +221,135 @@ public class TownRoomsTests
         w.H.Wait(0.1);
         Assert.Equal("~smithy-oak-night", Behind(w));
         Assert.Contains("- smithy-oak-dusk", w.Rooms.Since());
+    }
+
+    /// <summary>The hour changes again before the last one's room covers the window (a long rest): each goes when the next one covers it, not before.</summary>
+    [Fact]
+    public void TwoHoursWithinOneFadeEndWithTheLast()
+    {
+        using var w = In(ShopWindow.Millhaven, hour: 17.9);
+        w.Rooms.Come("smithy-oak-day");
+        w.Open("blacksmith");
+        w.Towns.Minutes = 18 * 60;
+        w.Rooms.Come("smithy-oak-dusk");
+        w.H.Wait(0.4);
+        w.Towns.Minutes = 20 * 60;
+        w.H.Wait(0.2);
+        w.Rooms.Since();
+        w.Rooms.Come("smithy-oak-night");
+        Assert.Equal("smithy-oak-day, ~smithy-oak-dusk, ~smithy-oak-night", Behind(w));
+        w.H.Wait(0.5);
+        Assert.Equal("~smithy-oak-dusk, ~smithy-oak-night", Behind(w));
+        Assert.Equal("- smithy-oak-day", w.Rooms.Since());
+        w.H.Wait(0.6);
+        Assert.Equal("~smithy-oak-night", Behind(w));
+        Assert.Equal("- smithy-oak-dusk", w.Rooms.Since());
+        // One that isn't there yet when its hour is over is never shown.
+        w.Towns.Minutes = 24 * 60 + 5 * 60;
+        w.Towns.Minutes = 24 * 60 + 6 * 60;
+        w.Rooms.Come("smithy-oak-day");
+        w.H.Wait(1.1);
+        Assert.Equal("~smithy-oak-day", Behind(w));
+        Assert.Contains("- smithy-oak-dusk", w.Rooms.Since());
+        Assert.Equal(["smithy-oak-day", "apothecary-oak-day", "store-oak-day", "tailor-oak-day"], w.Towns.Rooms.Kept.Select(Path.GetFileNameWithoutExtension).OrderBy(name => name![..2] != "sm").ThenBy(name => name));
+    }
+
+    /// <summary>An hour that comes again before the one between has covered it (the clock jumps twice): its picture is there twice, and stays.</summary>
+    [Fact]
+    public void AnHourThatComesAgainWithinItsFadeStays()
+    {
+        using var w = In(ShopWindow.Millhaven, hour: 19.9);
+        w.Rooms.Come("smithy-oak-dusk");
+        w.Open("blacksmith");
+        w.Towns.Minutes = 20 * 60;
+        w.Rooms.Come("smithy-oak-night");
+        w.H.Wait(0.3);
+        w.Rooms.Since();
+        w.Towns.Minutes = 24 * 60 + 5 * 60;
+        // It was never let go, so it is there at once.
+        Assert.Equal("smithy-oak-dusk, ~smithy-oak-night, ~smithy-oak-dusk", Behind(w));
+        Assert.DoesNotContain("smithy", w.Rooms.Since());
+        w.H.Wait(0.8);
+        Assert.Equal("~smithy-oak-night, ~smithy-oak-dusk", Behind(w));
+        Assert.Equal("", w.Rooms.Since());
+        w.H.Wait(0.3);
+        Assert.Equal("~smithy-oak-dusk", Behind(w));
+        Assert.Equal("- smithy-oak-night", w.Rooms.Since());
+        Assert.Contains("ui/images/rooms/smithy-oak-dusk.jpg", w.Towns.Rooms.Kept);
+    }
+
+    /// <summary>Another settlement while a shop's window is open (the map, one day): the window shuts, and opens with the room of that place.</summary>
+    [Fact]
+    public void AnotherSettlementShutsTheWindowAndItsRoomGoes()
+    {
+        using var w = In(ShopWindow.Millhaven, hour: 17.9);
+        w.Rooms.Come("smithy-oak-day");
+        w.Open("blacksmith");
+        w.Towns.Minutes = 18 * 60;
+        w.Rooms.Come("smithy-oak-dusk");
+        w.H.Wait(0.3);
+        w.Rooms.Since();
+        w.Towns.Place = ShopWindow.Alderkeep with { RoomFamily = "granite" };
+        Assert.False(w.Screen.IsOpen);
+        Assert.Equal("", Behind(w));
+        Assert.Equal(["- apothecary-oak-dusk", "- smithy-oak-day", "- smithy-oak-dusk", "- store-oak-dusk"], w.Rooms.Since().Split(", ").Where(told => told[0] == '-').Order(StringComparer.Ordinal));
+        w.Rooms.Come("armshall-oak-dusk");
+        w.Open("blacksmith");
+        Assert.Equal("armshall-oak-dusk", Behind(w));
+    }
+
+    /// <summary>Arrived, left and arrived again before a picture is there: it is asked for anew, and the window waits for that one.</summary>
+    [Fact]
+    public void ArrivingAgainBeforeThePicturesAreThereAsksAnew()
+    {
+        using var w = In(ShopWindow.Millhaven);
+        w.Towns.Place = null;
+        w.Towns.Place = ShopWindow.Millhaven;
+        Assert.Equal(9, w.Rooms.Since().Split(", ").Length - 3);
+        w.Open("blacksmith");
+        Assert.Equal("", Behind(w));
+        w.Rooms.Come("smithy-oak-day");
+        Assert.Equal("~smithy-oak-day", Behind(w));
+        Assert.Equal(4, w.Towns.Rooms.Kept.Count);
+    }
+
+    /// <summary>The theme and the UI scale change while a room comes: it comes to its end all the same.</summary>
+    [Fact]
+    public void ThemeAndScaleLeaveAComingRoom()
+    {
+        using var w = In(ShopWindow.Millhaven, hour: 17.9);
+        w.Rooms.Come("smithy-oak-day");
+        w.Open("blacksmith");
+        w.Towns.Minutes = 18 * 60;
+        w.Rooms.Come("smithy-oak-dusk");
+        w.H.Wait(0.3);
+        w.H.Settings.Theme = GameTheme.Light;
+        w.H.Wait(0.1);
+        w.Document.SetViewport(960, 633);
+        w.Document.SetZoom(1.5f, w.Document.PageZoom);
+        w.H.Wait(0.1);
+        Assert.Equal("smithy-oak-day, ~smithy-oak-dusk", Behind(w));
+        Assert.InRange(Opacity(w), 0.2, 0.8);
+        w.H.Wait(0.6);
+        Assert.Equal("~smithy-oak-dusk", Behind(w));
+        Assert.Contains("- smithy-oak-day", w.Rooms.Since());
+    }
+
+    /// <summary>A mod's sheet without the fade: the next room is there at once, and the last one goes.</summary>
+    [Fact]
+    public void WithoutTheFadeInTheSheetNoRoomStays()
+    {
+        using var w = In(ShopWindow.Millhaven, hour: 17.9);
+        w.Document.AddStylesheet(".shop-room.is-coming { animation: none; }", "a mod's");
+        w.Rooms.Come("smithy-oak-day");
+        w.Open("blacksmith");
+        w.Rooms.Since();
+        w.Towns.Minutes = 18 * 60;
+        w.Rooms.Come("smithy-oak-dusk");
+        w.H.Wait(1.1);
+        Assert.EndsWith("smithy-oak-dusk", Behind(w));
+        Assert.DoesNotContain("day", Behind(w));
+        Assert.Contains("- smithy-oak-day", w.Rooms.Since());
     }
 
     /// <summary>A window closed while its room changes leaves nothing behind it, and what no window needs any more goes.</summary>

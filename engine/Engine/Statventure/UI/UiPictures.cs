@@ -15,7 +15,8 @@ namespace Statventure.UI;
 /// read, decoded and put into memory the graphics card copies from by another thread, one picture after the other; the frame that
 /// shows it first only records the copy. Of all that only the file goes through the managed heap: the 13 MB of a large picture would
 /// bring on collections, which hold up every thread. From when it is there, a url that names it is this picture, until
-/// <see cref="LetGo"/>.
+/// <see cref="LetGo"/>. Its textures and the pixels copied into them have memory of their own (<see cref="ImageDesc.OwnMemory"/>), so that all of
+/// it goes back then.
 /// <para>
 /// Everything here is called on the document's thread, and what was asked for is told there. A picture comes from the document's data
 /// (<see cref="UiDocument.Files"/>), not from <see cref="UiHost.LoadImage"/>, whose code is the game's and runs on its own thread. One that
@@ -52,6 +53,8 @@ public sealed class UiPictures : IDisposable
     // Being made, those let go meanwhile too; and those whose copy no frame has recorded yet.
     readonly List<Asked> _inWork = [];
     readonly List<Asked> _toCopy = [];
+    // What the other thread has to do, what it is doing now first.
+    readonly Queue<(Asked Asked, VirtualFileSystem Files)> _waiting = new();
     Task _worker = Task.CompletedTask;
     bool _disposed;
 
@@ -81,7 +84,12 @@ public sealed class UiPictures : IDisposable
         if (there is not null)
             asked.Tell.Add(there);
         _inWork.Add(asked);
-        _worker = _worker.ContinueWith(_ => Work(asked, files), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        lock (_waiting)
+        {
+            _waiting.Enqueue((asked, files));
+            if (_waiting.Count == 1)
+                _worker = Task.Factory.StartNew(WorkAll, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
     }
 
     /// <summary>
@@ -124,6 +132,27 @@ public sealed class UiPictures : IDisposable
             asked.Made = null;
         }
         _toCopy.Clear();
+    }
+
+    /// <summary>
+    /// On the other thread: one picture after the other until none waits. One thread for all of them, which then ends: the C library keeps
+    /// some 28 MB of what was freed for each thread that decoded a picture, and the pool's are many.
+    /// </summary>
+    void WorkAll()
+    {
+        while (true)
+        {
+            (Asked Asked, VirtualFileSystem Files) next;
+            lock (_waiting)
+                next = _waiting.Peek();
+            Work(next.Asked, next.Files);
+            lock (_waiting)
+            {
+                _waiting.Dequeue();
+                if (_waiting.Count == 0)
+                    return;
+            }
+        }
     }
 
     /// <summary>On the other thread: makes the picture and says so to the document's.</summary>
@@ -184,7 +213,7 @@ public sealed class UiPictures : IDisposable
         {
             whole = Texture(device, width, height);
             half = Texture(device, halfWidth, halfHeight);
-            pixels = GpuBuffer.Create(device, halfAt + (ulong)(halfWidth * halfHeight * 4), 0, MemoryKind.Upload);
+            pixels = GpuBuffer.Create(device, halfAt + (ulong)(halfWidth * halfHeight * 4), 0, MemoryKind.Upload, ownMemory: true);
             pixels.Write(image);
             // For even sizes the same pixels in a fifth of the time, and nothing for the collector.
             if (width % 2 == 0 && height % 2 == 0)
@@ -211,7 +240,7 @@ public sealed class UiPictures : IDisposable
     }
 
     /// <summary>An empty texture, outside the bindless table, which only the document's thread writes.</summary>
-    static GpuImage Texture(GpuDevice device, int width, int height) => GpuImage.Create(device, new ImageDesc { Width = width, Height = height, Bindless = false });
+    static GpuImage Texture(GpuDevice device, int width, int height) => GpuImage.Create(device, new ImageDesc { Width = width, Height = height, Bindless = false, OwnMemory = true });
 
     public void Dispose()
     {

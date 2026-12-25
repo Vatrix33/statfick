@@ -42,7 +42,8 @@ public sealed unsafe class GpuBuffer : IDisposable
         Address = address;
     }
 
-    public static GpuBuffer Create(GpuDevice device, ulong size, VkBufferUsageFlags usage, MemoryKind kind)
+    /// <param name="ownMemory">Memory of its own, which the driver has back as soon as the buffer goes (<see cref="ImageDesc.OwnMemory"/>).</param>
+    public static GpuBuffer Create(GpuDevice device, ulong size, VkBufferUsageFlags usage, MemoryKind kind, bool ownMemory = false)
     {
         size = Math.Max(size, 16);
         usage |= VkBufferUsageFlags.ShaderDeviceAddressBit | VkBufferUsageFlags.TransferDstBit | VkBufferUsageFlags.TransferSrcBit;
@@ -54,7 +55,7 @@ public sealed unsafe class GpuBuffer : IDisposable
                 MemoryKind.Upload => VmaAllocationCreateFlags.HostAccessSequentialWriteBit | VmaAllocationCreateFlags.MappedBit,
                 MemoryKind.Readback => VmaAllocationCreateFlags.HostAccessRandomBit | VmaAllocationCreateFlags.MappedBit,
                 _ => VmaAllocationCreateFlags.None,
-            },
+            } | (ownMemory ? VmaAllocationCreateFlags.DedicatedMemoryBit : VmaAllocationCreateFlags.None),
         };
         var info = new VkBufferCreateInfo { Size = ByteSize.Of((long)size), Usage = usage, SharingMode = VkSharingMode.Exclusive };
         var result = device.Allocator.CreateBuffer(info, allocation, out var buffer, out var vmaAllocation, out var allocationInfo);

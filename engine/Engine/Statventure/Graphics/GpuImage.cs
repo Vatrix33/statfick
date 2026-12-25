@@ -13,6 +13,11 @@ public sealed record ImageDesc
     public VkSampleCountFlags Samples { get; init; } = VkSampleCountFlags._1Bit;
     /// <summary>Register in the bindless table so shaders can sample it by index.</summary>
     public bool Bindless { get; init; } = true;
+    /// <summary>
+    /// Memory of its own, which the driver has back as soon as the image goes. Without it the image lies in a block of up to 256 MB beside
+    /// others, and the block stays while one of them does: right for what is kept, not for large images that come and go.
+    /// </summary>
+    public bool OwnMemory { get; init; }
 }
 
 /// <summary>
@@ -72,7 +77,7 @@ public sealed unsafe class GpuImage : IDisposable
             SharingMode = VkSharingMode.Exclusive,
             InitialLayout = VkImageLayout.Undefined,
         };
-        var allocation = new VmaAllocationCreateInfo { Usage = VmaMemoryUsage.AutoPreferDevice };
+        var allocation = new VmaAllocationCreateInfo { Usage = VmaMemoryUsage.AutoPreferDevice, Flags = desc.OwnMemory ? VmaAllocationCreateFlags.DedicatedMemoryBit : VmaAllocationCreateFlags.None };
         var result = device.Allocator.CreateImage(info, allocation, out var image, out var vmaAllocation, out _);
         if (result != VkResult.Success)
             throw new InvalidOperationException($"image {desc.Width}x{desc.Height} {desc.Format} could not be created: {result}");

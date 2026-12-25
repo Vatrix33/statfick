@@ -1,5 +1,6 @@
 using Statventure.Core;
 using Statventure.Game.Data.Shops;
+using Statventure.Packs;
 using Statventure.UI;
 using Statventure.UI.Dom;
 
@@ -85,8 +86,10 @@ sealed class TownRooms(TownShops towns)
         _now = [];
         if (place is not null && _pictures is { } pictures && _parts!.Ui.Document.Files is { } data)
         {
+            // The family is a word of a region's data: one that can't be in a file's name has no pictures, like any other without.
+            bool Exists(string path) => PackPath.IsValid(path) && data.Exists(path);
             foreach (var shop in Shops)
-                if (ShopRooms.PictureOf(shop, place.Settlement.CastleCity, place.RoomFamily, towns.Minutes, data.Exists) is { } path)
+                if (ShopRooms.PictureOf(shop, place.Settlement.CastleCity, place.RoomFamily, towns.Minutes, Exists) is { } path)
                     _now[shop] = path;
             // One after the other in this order: an open shop needn't wait for the others.
             foreach (var path in _now.OrderBy(room => !_scenes.Exists(scene => scene.Shop == room.Key)).Select(room => room.Value))
@@ -169,10 +172,27 @@ sealed class RoomScene(TownRooms rooms, UiElement element)
             picture.AddEventListener("animationend", _ => LeaveOnly(picture));
             // The setting came on meanwhile: the picture stands there at once.
             picture.AddEventListener("animationcancel", _ => LeaveOnly(picture));
+            // A mod's sheet may have no fade, and then nothing ends: the picture covers the window already.
+            var fades = false;
+            picture.AddEventListener("animationstart", _ => fades = true);
+            AfterFrames(3, () =>
+            {
+                if (!fades)
+                    LeaveOnly(picture);
+            });
         }
         else
             LeaveOnly(picture);
     }
+
+    /// <summary>A fade is said to begin in the frame after the one it begins in.</summary>
+    void AfterFrames(int count, Action act) => element.Document!.RequestAnimationFrame(_ =>
+    {
+        if (count == 1)
+            act();
+        else
+            AfterFrames(count - 1, act);
+    });
 
     /// <summary>What lies behind a picture that covers it goes.</summary>
     void LeaveOnly(UiElement picture)
