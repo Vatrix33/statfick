@@ -9,6 +9,7 @@ import math
 
 from mathutils import Matrix, Vector
 
+import country
 import kit
 import stage
 import things
@@ -450,41 +451,13 @@ def outside(room):
         for z in (0.42, 0.84):
             timber(s, (x0, y - 0.07, level(x0, y) + z), (x1, y - 0.07, level(x1, y) + z + 0.03), 0.04, 0.11, mat=M.fence, wobble=0.02)
     room.put(s)
-    # The tree: a trunk, boughs, and leaves in clumps, light ones before dark ones.
-    base = Vector((8.35, 27.0, level(8.35, 27.0)))
-    s = Shape("tree-trunk", 1)
-    tube(s, [base, base + Vector((0.12, 0, 1.2)), base + Vector((-0.05, 0, 2.5)), base + Vector((0.15, 0, 3.8))], lambda t: 0.30 - 0.18 * t, 12,
-        M.trunk, 16)
-    for dx, dz in ((-1.1, 3.2), (1.2, 3.4)):
-        tube(s, [base + Vector((0, 0, 2.0)), base + Vector((dx * 0.5, 0, 2.7)), base + Vector((dx, 0, dz))], lambda t: 0.13 - 0.08 * t, 8, M.trunk,
-            10)
-    room.put(s)
-    s = Shape("tree-leaves", 6)
-    for i in range(46):
-        a, r = 2.399 * i, math.sqrt((i + 0.5) / 46)
-        x, z = 1.95 * r * math.cos(a), 1.55 * r * math.sin(a)
-        clump(s, base + Vector((x, -0.9 * (1 - r) + s.r(0.2), 3.75 + z)), 0.52 * s.rng.uniform(0.75, 1.15),
-            M.leaves if s.rng.random() < 0.72 else M["leaves-deep"])
-    room.put(s)
-    s = Shape("bushes", 7)
-    for x, y, r in ((2.6, 18.9, 0.42), (2.1, 19.0, 0.55), (1.5, 19.1, 0.40), (9.8, 24, 0.9), (8.4, 58, 0.9), (10.6, 60, 1.2), (-8.0, 60, 1.0),
-            (13.4, 61, 1.0), (19, 60, 1.4)):
-        for k in range(5):
-            clump(s, Vector((x + (k - 2) * r * 0.45, y + 0.1 * k, level(x, min(y, 60)) + r * (0.75 - 0.10 * abs(k - 2)))), r * 0.62,
-                M["leaves-deep"] if k % 2 else M.leaves)
-    room.put(s)
-    # A cottage over the fields; by night its windows are lit (`facts`, "panes").
-    s = Shape("cottage", 1)
-    x, y, z = 25.0, 90.0, 0.9
-    s.part(0.0)
-    a = s.add([(x - 2.4, y, z), (x + 2.4, y, z), (x + 2.4, y, z + 2.2), (x - 2.4, y, z + 2.2)])
-    s.face(a, M["wall-far"])
-    s.part(0.0)
-    s.face(s.add([(x - 2.9, y - 0.4, z + 2.0), (x + 2.9, y - 0.4, z + 2.0), (x + 2.1, y + 1.4, z + 4.3), (x - 2.1, y + 1.4, z + 4.3)]), M["roof-far"])
-    block(s, (x + 1.3, y + 1.0, z + 4.3), (0.55, 0.5, 1.5), mat=M["wall-far"])
-    for wx in (-1.3, 1.2):
-        block(s, (x + wx, y - 0.02, z + 1.2), (0.7, 0.1, 0.8), mat=M.trunk, bevel=0.02)
-    room.put(s)
+    # The apple tree, bushes along the fence, a farmhouse over the fields; by night its windows are lit (`country.panes`).
+    country.tree(room, (8.35, 27.0, level(8.35, 27.0)), 5.3, 2.05, 3, 1900)
+    bloom = country.tones()["bloom"]
+    for i, (x, y, r, flowers) in enumerate(((2.5, 19.0, 0.50, bloom), (1.7, 19.2, 0.62, None), (9.8, 24.0, 0.85, bloom), (8.4, 58.0, 0.9, None), (10.6, 60.0, 1.2, None),
+            (-8.0, 60.0, 1.0, None), (13.4, 61.0, 1.0, None), (19.0, 60.0, 1.4, None))):
+        country.bush(room, (x, y, level(x, min(y, 60))), (r * 1.25, r * 0.8, r * 0.80), i, 380, flowers)
+    country.house(room, (25.6, 88.0, 0.8), 52, 5.2, 7.5, 2.3, 1, 2.8, 1, flank=True)
     for name, mat, y, high, wave, seed in (("hill-near", M.hill, 95, 2.3, 0.075, 1), ("hill-mid", M.hill, 170, 5.6, 0.040, 2),
             ("hill-far", M["far-hill"], 420, 21, 0.0150, 3)):
         s = Shape(name, seed)
@@ -501,17 +474,6 @@ def outside(room):
         for r0, r1 in zip(rings, rings[1:]):
             s.bridge(r0, r1, mat, closed=False)
         room.put(s)
-
-
-def clump(s, centre, radius, mat):
-    """A clump of leaves: a ball whose skin is broken into scallops."""
-    s.part(vary=0.10, smooth=True)
-    first = len(s.v)
-    ellipsoid(s, centre, X * radius, Y * radius * 0.8, Z * radius * 0.86, mat, 18, 11)
-    for i in range(first, len(s.v)):
-        d = Vector(s.v[i]) - centre
-        k = 1 + 0.13 * math.sin(9 * d.x / radius + i % 3) * math.cos(8 * d.z / radius + 1.3 * (i % 2))
-        s.v[i] = tuple(centre + d * k)
 
 
 def lights():
@@ -544,6 +506,7 @@ SUNS = {"day": way(30, 25), "dusk": way(31, 11.5), "night": way(20, 36)}
 
 def build(region="oak", people=True):
     room = Room(region)
+    del country.panes[:]
     shell(room)
     openings(room)
     forge(room)
@@ -570,6 +533,6 @@ def facts():
             "iron": {"at": [[*HAMMER_AT, 1.0]], "size": 0.5, "power": 1.5}},
         "halos": [[*at[:3], 1.0, 1.0 if at[3] == 1 else 0.35, "#ffb85c"] for at in lamps] + [[*HAMMER_AT, 0.85, 0.85, "#ffb85c"]],
         "work": list(HAMMER_AT), "steam": [{"at": [-0.99, 8.72, 0.90], "high": 74, "wide": 10}], "motes": [[x, y, z, 52, 62, 34, None]],
-        "moon": [984, 170, 13.5], "stars": [480, 100, 1280, 226],
+        "moon": [971, 164, 13.5], "stars": [480, 100, 1280, 226],
         "clouds": [[1062, 186, 62, 1], [975, 206, 46, 2], [1130, 160, 40, 3], [560, 190, 50, 4], [596, 214, 40, 5]],
-        "panes": [[25.0 + wx, 90.0, 2.1, 0.40, 0.42] for wx in (-1.3, 1.2)]}
+        "panes": [list(p) for p in country.panes]}

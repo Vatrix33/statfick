@@ -61,9 +61,9 @@ def jar(high=0.24, wide=0.075, full=("#c8463a", "#7f2733"), level=0.78, lid="cor
             s.part(vary=0.14, smooth=True)
             ellipsoid(s, Vector((r * math.cos(a), r * math.sin(a), inner[-1][1] + s.r(0.004))), X * wide * 0.24, Y * wide * 0.24, Z * wide * 0.20, fill, 10, 6)
         for i in range(lumps * 2):                                        # and pressed against the glass
-            a = math.radians(200 + 140 * ((i * 0.618) % 1))
+            a = math.radians(200 + 140 * ((i * 0.7549) % 1))              # two shares that never fall in step: no string of beads
             s.part(vary=0.12, smooth=True)
-            ellipsoid(s, Vector((wide * 0.88 * math.cos(a), wide * 0.88 * math.sin(a), high * 0.08 + (inner[-1][1] - high * 0.10) * ((i * 0.381) % 1))),
+            ellipsoid(s, Vector((wide * 0.88 * math.cos(a), wide * 0.88 * math.sin(a), high * 0.08 + (inner[-1][1] - high * 0.10) * ((i * 0.5698) % 1))),
                 X * wide * 0.22, Y * wide * 0.10, Z * wide * 0.19, fill, 10, 6)
     s.part(0.0, smooth=True)
     ring = [(wide * 0.70, high * 0.90), (wide * 0.78, high * 0.905), (wide * 0.78, high * 0.935), (wide * 0.70, high * 0.94)]

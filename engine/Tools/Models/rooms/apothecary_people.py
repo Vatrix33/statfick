@@ -13,8 +13,7 @@ import kit
 import people
 import wares
 from kit import Shape, X, Y, Z, ellipsoid, kit2, oval, place, smoothstep, spline_path, sweep, tube
-from people import Person, Pose
-from store_people import SLEEVE, bib, body_folds, skirt_folds
+from people import SLEEVE, Person, Pose, bib, body_folds, skirt_folds
 from tones import M, add
 
 
@@ -82,11 +81,11 @@ def apothecary_(room):
     pot, brew = apothecary.POT, apothecary.BREW
     foot = brew + Vector((0.10, 0.02, -0.05))
     way = Vector((0.53, 0.15, 0.83)).normalized()                         # the ladle's stick, both her fists on it
-    low, high = foot + way * 0.315, foot + way * 0.525
+    low, high = foot + way * 0.350, foot + way * 0.525
     along, palm = flat @ Vector((-0.80, 0.0, 0.51)), flat @ Vector((0.08, -0.93, 0.12))
     wrist = lambda grip: to @ (grip + Vector((0.062, 0.0, -0.040)))                                                                        # noqa: E731
-    pose = Pose(hips=(0.0, 0.0, -0.010), hip=(3, 0, 0), trunk=(10, 4, 0), chest=(3, 3, 0), head=(3, 8, 3),
-                **{"collar.R": (6, 14), "collar.L": (4, 12),
+    pose = Pose(hips=(0.0, 0.0, -0.010), hip=(3, 0, 0), trunk=(12, -12, 0), chest=(4, -7, 0), head=(3, 28, 3),
+                **{"collar.R": (6, 14), "collar.L": (4, 20),
                    "hand.R": (wrist(high), flat @ Vector((0.35, 0.60, -0.70)), along, palm),
                    "hand.L": (wrist(low), flat @ Vector((0.45, -0.45, -0.80)), along, -palm),
                    "foot.L": ((0.10, -0.08, 0.098), (0.2, -1, 0), 14), "foot.R": ((-0.10, 0.06, 0.098), (-0.3, -1, 0), -14)})

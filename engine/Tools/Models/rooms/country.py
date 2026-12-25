@@ -136,8 +136,10 @@ def window(s, at, right, wide, high, t, shutters=True, flowers=True, up=Z):
                 t["bloom"] if i % 3 != 1 else t["leaf"], 9, 6)
 
 
-def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6, seed=0, shutters=True, door=0.0, tile="tile", sign=None, jut=0.16):
-    """A timbered house, its gable toward us: a stone foot, storeys that jut a little, posts and braces, a tiled roof, its window boxes."""
+def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6, seed=0, shutters=True, door=0.0, tile="tile", sign=None, jut=0.16,
+        flank=False):
+    """A timbered house, its gable toward us: a stone foot, storeys that jut a little, posts and braces, a tiled roof, its window boxes.
+    `flank`: it stands with its left side toward us, which then has posts and windows too (a house of one floor)."""
     t = tones()
     s = Shape("house", seed)
     m = Matrix.Translation(Vector(base)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
@@ -178,6 +180,14 @@ def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6
             for q in (-0.56, 0.56):
                 timber(s, at(x + q, -0.09, 0), at(x + q, -0.09, 2.2), 0.15, 0.12, up=back, mat=t["beam"], bevel=0.015)
             timber(s, at(x - 0.7, -0.10, 2.22), at(x + 0.7, -0.10, 2.22), 0.16, 0.18, mat=t["beam"], bevel=0.015)
+    if flank:
+        side, y = -half - 0.03, deep / 2
+        for z in (0.09, high - 0.09):
+            timber(s, at(side, 0, z), at(side, deep, z), 0.12, 0.18, mat=t["beam"], bevel=0.015, wobble=0.012)
+        for k in range(5):
+            timber(s, at(side, deep * k / 4, 0), at(side, deep * k / 4, high), 0.17, 0.12, up=right, mat=t["beam"], bevel=0.015, wobble=0.010)
+        for k in (0.5, 2.5):
+            window(s, at(-half, deep * (k + 0.0) / 4, high * 0.60), -back, deep * 0.12, high * 0.40, t, False, True)
     # The gable and the roof over it.
     z0, out = floors * high, jut * (floors - 1)
     s.part(0.0)

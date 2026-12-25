@@ -5,6 +5,7 @@ import math
 
 from mathutils import Matrix, Vector
 
+import animals
 import body
 import fitbody
 import kit
@@ -12,7 +13,7 @@ import people
 import smithy
 import things
 from kit import Curve1, Shape, X, Y, Z, ellipsoid, kit2, oval, place, smoothstep, spline_path, sweep, tube
-from people import Person, Pose
+from people import SLEEVE, Person, Pose, body_folds, skirt_folds
 from tones import M, add
 
 
@@ -20,16 +21,17 @@ def smith(room):
     """Bald and bearded, sleeves rolled, a leather apron to his shins, the hammer over his shoulder for the next blow."""
     skin = ("#eebd98", "#b9745f", "#d79a86")
     p = Person("man", "strong", skin, "smith", 1.035)
-    shirt = add("smith-shirt", "#e9dcc2", "#a58f92", figure=1.0)
+    shirt, shirt_ = p.cloth("smith-shirt", "#e9dcc2", "#a58f92")
     apron = add("smith-apron", "#8d5638", "#52302d", figure=1.0, kind="stone", mark="#7d4a30", mark_shade="#472826", strength=0.6)
     edge = add("smith-apron-edge", "#6d3f2c", "#3f2425", figure=1.0)
     trousers = add("smith-trousers", "#5d5a6e", "#35334a", figure=1.0)
     boot = add("smith-boots", "#5e3f31", "#352326", figure=1.0)
     hair = add("smith-beard", "#6b4433", "#3b2529", figure=1.0)
     p.arms()
-    p.trunk(shirt, 0.96, 1.352, 0.012, 34)
+    p.creases(p.trunk(shirt, 0.96, 1.352, 0.012, 34), 72, body_folds(0.16, 1.0, 0.011), shirt_)
     p.trunk(shirt, 1.340, 1.362, 0.018, 4)
-    p.along_arm(shirt, 0.0, 0.50, 0.014, lambda t: 0.012 * math.sin(math.pi * t) + 0.004 * math.sin(9 * t), closed=True)
+    sleeve = p.along_arm(shirt, 0.0, 0.50, 0.016, lambda t: 0.013 * math.sin(math.pi * t), closed=True, crumple=0.007)
+    p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], shirt_, both=True)
     p.along_arm(shirt, 0.46, 0.555, 0.024, lambda t: 0.005 * math.sin(math.pi * t))                       # rolled up over the elbow
     p.along_arm(edge, 0.86, 0.955, 0.006, lambda t: 0.002 * math.sin(math.pi * t))                         # wrist leathers
     p.trousers(trousers, 0.26, 0.016, lambda t: 0.006 * math.sin(7 * t))
@@ -115,21 +117,23 @@ def apprentice(room, rope):
     """A boy hanging his weight on the bellows' pole, looking over his shoulder at the fire he makes."""
     skin = ("#fbdcc2", "#dc9a86", "#eab4a4")
     p = Person("man", "slender", skin, "apprentice", 0.86)
-    shirt = add("boy-shirt", "#f3e9d3", "#b3a0a6", figure=1.0)
-    vest = add("boy-vest", "#4f7a5c", "#2d4a48", figure=1.0)
+    shirt, shirt_ = p.cloth("boy-shirt", "#f3e9d3", "#b3a0a6")
+    vest, vest_tones = p.cloth("boy-vest", "#4f7a5c", "#2d4a48")
     trousers = add("boy-trousers", "#8c6a4c", "#523a39", figure=1.0)
     boot = add("boy-boots", "#6b4636", "#3c2729", figure=1.0)
     hair = add("boy-hair", "#c0703a", "#77392c", figure=1.0)
     belt = add("boy-belt", "#5a3a2c", "#35221f", figure=1.0)
     p.arms()
     p.trunk(shirt, 0.96, 1.352, 0.010, 34)
-    p.along_arm(shirt, 0.0, 0.62, 0.014, lambda t: 0.014 * math.sin(math.pi * t) ** 0.7 + 0.004 * math.sin(11 * t), closed=True)
+    sleeve = p.along_arm(shirt, 0.0, 0.62, 0.015, lambda t: 0.015 * math.sin(math.pi * t) ** 0.7, closed=True, crumple=0.007)
+    p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], shirt_, both=True)
     p.along_arm(shirt, 0.585, 0.66, 0.017, lambda t: 0.006 * math.sin(math.pi * t))
     vest_ = body.torso_shell("vest", 0.965, 1.330, 0.018, 34, count=72)
     open_ = [i for i in range(len(vest_.f)) if (i % 72) in (0, 1, 70, 71) or ((i % 72) in (2, 69) and i // 72 > 20)]     # open in front
     vest_.m = [m for i, m in enumerate(vest_.m) if i not in set(open_)]
     vest_.f = [f for i, f in enumerate(vest_.f) if i not in set(open_)]
     p.add(vest_, vest, people.skeleton.trunk_weights)
+    p.creases(vest_, 72, body_folds(0.10, 1.0, 0.010), vest_tones)
     p.trousers(trousers, 0.20, 0.018, lambda t: 0.006 * math.sin(9 * t))
     p.boots(boot, belt, 0.24)
     p.trunk(belt, 0.985, 1.015, 0.022, 4, "belt")
@@ -159,9 +163,9 @@ def farmer(room):
     """A farmer's wife in the doorway with her basket, watching the hammer."""
     skin = ("#fbdcc4", "#df9f8c", "#ecb5a5")
     p = Person("woman", "average", skin, "farmer", 0.985)
-    blouse = add("farmer-blouse", "#fbf1df", "#bda9b4", figure=1.0)
-    bodice = add("farmer-bodice", "#4a6fa5", "#2b3f72", figure=1.0)
-    skirt = add("farmer-skirt", "#b5523f", "#6f2c36", figure=1.0)
+    blouse, blouse_ = p.cloth("farmer-blouse", "#fbf1df", "#bda9b4")
+    bodice, bodice_ = p.cloth("farmer-bodice", "#4a6fa5", "#2b3f72")
+    skirt, skirt_ = p.cloth("farmer-skirt", "#b5523f", "#6f2c36")
     hem = add("farmer-hem", "#e2b45e", "#9c6c3c", figure=1.0)
     apron = add("farmer-apron", "#f6ead2", "#b7a3a8", figure=1.0)
     shoe = add("farmer-shoe", "#6b4636", "#3c2729", figure=1.0)
@@ -170,12 +174,14 @@ def farmer(room):
         add("hat-plait", "#e3bf6c", "#9c7040", figure=1.0)]
     p.arms()
     p.trunk(blouse, 1.10, 1.340, 0.008, 30)
-    p.along_arm(blouse, 0.0, 0.60, 0.014, lambda t: 0.020 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8 + 0.003 * math.sin(14 * t), closed=True)
+    sleeve = p.along_arm(blouse, 0.0, 0.60, 0.015, lambda t: 0.022 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8, closed=True, crumple=0.007)
+    p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], blouse_, both=True)
     p.along_arm(hem, 0.575, 0.62, 0.012)
-    p.trunk(bodice, 0.965, 1.215, 0.013, 26, "bodice")
+    p.creases(p.trunk(bodice, 0.965, 1.215, 0.013, 26, "bodice"), 72, body_folds(0.12, 1.0, 0.010), bodice_)
     p.trunk(hem, 1.205, 1.219, 0.016, 3, "bodice-edge")
     p.boots(shoe, shoe, 0.16)
-    p.hang(skirt, 1.000, 0.10, lambda t: 0.004 + 0.125 * t ** 0.8, folds=11, depth=0.022, rows=30, edge=hem, count=110)
+    gown = p.hang(skirt, 1.000, 0.10, lambda t: 0.004 + 0.125 * t ** 0.8, folds=11, depth=0.022, rows=30, edge=hem, count=110)
+    p.creases(gown, 110, skirt_folds(11, 0.018), skirt_)
     # The apron follows the skirt's folds a finger's breadth before them: 0.778 of the way down it ends.
     p.hang(apron, 1.004, 0.30, lambda t: 0.018 + 0.125 * (0.778 * t) ** 0.8, reach=54, folds=11, depth=0.0163, rows=24)
     p.trunk(apron, 0.985, 1.012, 0.022, 4, "apron-band")
@@ -216,8 +222,24 @@ def dog(room):
     girth = Curve1([(0, 0.050), (0.10, 0.100), (0.26, 0.124), (0.50, 0.112), (0.74, 0.124), (0.88, 0.102), (1, 0.074)])
     s.part(0.0, smooth=True)
     sweep(s, path, Z, lambda i: oval(girth(share[i]) * 0.98, girth(share[i]), 26), mat=coat)
+    deep, soft = add("dog-stroke", "#97683f", "#563530"), add("dog-shine", "#cf9a66", "#82543f")
+    for at, high_, kind in ((0.30, 0.74, soft), (0.43, 0.56, soft), (0.55, 0.80, soft), (0.68, 0.62, soft), (0.36, 0.26, deep), (0.50, 0.12, deep), (0.61, 0.34, deep)):
+        for k in range(3):                                                # the coat: strokes in threes, light ones above, deep ones below
+            t, up = at + 0.030 * k, high_ + 0.085 * (1 - k) + s.r(0.03)
+            i = round(t * 33)
+            along = (path[i - 1] - path[i + 1]).normalized()
+            out = along.cross(Z).normalized()
+            out = out if out.y < 0 else -out
+            n = (out * math.cos(up * 1.5) + Z * math.sin(up * 1.5)).normalized()
+            animals.stroke(s, path[i] + n * (girth(share[i]) * 0.985 + 0.004), along * 0.9 - Z * 0.30 * math.cos(up * 1.5), n, 0.085 * s.rng.uniform(0.75, 1.15), 0.0052, kind)
     ellipsoid(s, (0.215, -0.020, 0.100), X * 0.140, Y * 0.095, Z * 0.100, coat, 26, 14)                       # the haunch: of one piece with it
     ellipsoid(s, (-0.235, -0.030, 0.105), X * 0.095, Y * 0.105, Z * 0.092, coat, 22, 12)                      # the shoulder
+    for (dx, dz), kind in (((-0.45, 0.62), soft), ((0.05, 0.74), soft), ((-0.62, 0.10), deep), ((-0.10, -0.12), deep), ((0.40, 0.30), deep)):
+        for k in range(3):
+            u, w = dx + 0.13 * k, dz - 0.10 * (k % 2) - 0.03 * k
+            skin = Vector((0.140 * u, -0.095 * math.sqrt(max(0.05, 1 - u * u - w * w)), 0.100 * w))
+            n = Vector((skin.x / 0.0196, skin.y / 0.0090, skin.z / 0.0100)).normalized()
+            animals.stroke(s, Vector((0.215, -0.020, 0.100)) + skin * 1.02, (0.75, 0, -0.65), n, 0.045 * s.rng.uniform(0.8, 1.2), 0.0045, kind)
     # Two of his paws: a slim leg, a broader foot with a round end, two short lines between the toes.
     for leg, toes in ((((0.27, -0.10, 0.035), (0.14, -0.135, 0.032), (0.01, -0.152, 0.032)), ((-0.012, 0.010), (-0.012, -0.012))),
                       (((-0.22, -0.10, 0.045), (-0.14, -0.185, 0.032), (-0.03, -0.218, 0.031)), ((0.012, 0.011), (0.012, -0.011)))):

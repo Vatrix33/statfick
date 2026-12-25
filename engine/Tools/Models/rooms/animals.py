@@ -22,6 +22,17 @@ def tuft(s, root, way, long_, wide, mat, lift=None, line=False, tint=None, droop
         s.normals[i] = (lift * 1.0 + (Vector(s.v[i]) - root).normalized() * 0.15).normalized()
 
 
+def stroke(s, at, way, out, long_, wide, mat):
+    """One painted stroke in a coat, from `at` along `way` on a skin that faces `out`: thin, wide, thin again."""
+    s.part(0.0, smooth=True, line=False)
+    p, way, out = Vector(at), Vector(way).normalized(), Vector(out).normalized()
+    side = way.cross(out).normalized()
+    path = [p + way * long_ * t + side * 0.012 * math.sin(math.pi * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+    rows = [s.add([q + side * wide * k, q + out * 0.0015, q - side * wide * k]) for q, k in zip(path, (0.05, 0.7, 1.0, 0.8, 0.4, 0.03))]
+    for r0, r1 in zip(rows, rows[1:]):
+        s.bridge(r0, r1, mat, closed=False)
+
+
 def coat(s, rows, mat, seed=0):
     """Rows of tufts: each (from, to, how many, way at the first, way at the last, long, wide, lift)."""
     for a, b, count, way0, way1, long_, wide, lift in rows:
@@ -74,13 +85,7 @@ def shepherd(seed=1):
     for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1), (0.09, 0.150, 0.105, 0.0065, 0),
             (0.00, 0.128, 0.095, 0.0060, 0), (-0.235, 0.232, 0.085, 0.0050, 1)):          # a few long strokes that follow the hair: light above, dark below
         y = 0.04 - math.sqrt(max(0.0, 1 - ((z - 0.17) / 0.145) ** 2)) * 0.140 - (0.016 if x < -0.16 else 0.0)
-        s.part(0.0, smooth=True, line=False)
-        p, way = Vector((x, y - 0.004, z)), Vector((-0.94, 0.0, -0.26)).normalized()
-        side = way.cross(Vector((0, -1, 0))).normalized()
-        path = [p + way * long_ * t + side * 0.012 * math.sin(math.pi * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
-        rows = [s.add([q + side * wide * k, q - Y * 0.0015, q - side * wide * k]) for q, k in zip(path, (0.05, 0.7, 1.0, 0.8, 0.4, 0.03))]
-        for r0, r1 in zip(rows, rows[1:]):
-            s.bridge(r0, r1, soft if up else dark, closed=False)
+        stroke(s, (x, y - 0.004, z), (-0.94, 0.0, -0.26), (0, -1, 0), long_, wide, soft if up else dark)
     # Forelegs stretched before it, a hind foot, each with toes.
     paws = ((((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), 0.036), (((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035)), 0.034),
             (((-0.30, -0.13, 0.07), (-0.20, -0.165, 0.038), (-0.07, -0.170, 0.032)), 0.033))

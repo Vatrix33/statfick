@@ -366,6 +366,58 @@ class Person:
         return Matrix.Translation(point * self.size) @ axes.to_4x4()
 
 
+def bib(p, mat, edge, low=1.030, high=1.262, out=0.020, spread=(66, 40)):
+    """An apron's bib over the chest with its band round the neck."""
+    made = kit2.MB("bib")
+    rows, n = 14, 16
+    lines = []
+    for i in range(rows + 1):
+        z = low + (high - low) * i / rows
+        half = math.radians(spread[0] + (spread[1] - spread[0]) * i / rows)
+        ring = body.torso_ring(z, out, 180)
+        lines.append(made.add([ring[round(math.degrees(-half + 2 * half * k / n) / 2) % 180] for k in range(n + 1)]))
+    for a, b in zip(lines, lines[1:]):
+        made.bridge(a, b, 0, closed=False)
+    for index in range(len(made.f)):
+        if index // n >= rows - 1:
+            made.m[index] = 1
+    p.add(made, [mat, edge], skeleton.trunk_weights)
+    for side in (1, -1):
+        strap = kit2.MB("strap")
+        turn = round(spread[1] / 2.1)
+        a, b = (Vector(body.torso_ring(z, out + 0.001, 180)[(side * turn) % 180]) for z in (high - 0.007, high + 0.040))
+        path, _ = spline_path([a, b, Vector((side * 0.070, 0.010, 1.360)), Vector((side * 0.045, 0.062, 1.352))], 18)
+        away = [(q - Vector((q.x * 0.4, 0.01, 1.22))).normalized() for q in path]
+        sweep(strap, path, away, lambda i: oval(0.004, 0.013, 10))
+        p.add(strap, edge, skeleton.trunk_weights)
+
+
+SLEEVE = [([(0.60, 0.10), (0.66, 0.24), (0.70, 0.36)], 0.012, 0.3), ([(0.72, 0.60), (0.66, 0.74), (0.60, 0.86)], 0.010, 0.3), ([(0.82, 0.05), (0.90, 0.16), (0.96, 0.22)], 0.010, 0.4),
+          ([(0.30, 0.55), (0.42, 0.62), (0.52, 0.72)], 0.010, 0.5), ([(0.10, 0.80), (0.24, 0.90), (0.36, 0.96)], 0.011, 0.3)]
+
+
+def body_folds(low, high, depth=0.010):
+    """Folds of a shirt or a tunic over its belt: they rise from it, some lean; two from the armpits."""
+    out = []
+    for v, lean, long_ in ((0.045, 0.02, 0.30), (0.115, 0.035, 0.42), (0.19, 0.01, 0.34), (0.27, -0.02, 0.30), (0.955, -0.02, 0.30), (0.885, -0.035, 0.42), (0.81, -0.01, 0.34),
+            (0.73, 0.02, 0.30), (0.42, 0.01, 0.4), (0.58, -0.01, 0.4)):
+        out.append(([(low, v), (low + (high - low) * long_ * 0.5, v + lean * 0.4), (low + (high - low) * long_, v + lean)], depth, 0.15))
+    for v, w in ((0.22, 0.13), (0.78, 0.87)):
+        out.append(([(high * 0.90, v), (high * 0.80, (v + w) / 2), (high * 0.72, w)], depth, 0.2))
+    return out
+
+
+def skirt_folds(folds, wide=0.016, skip=1):
+    """A skirt's: a stroke down the inside of every fold, long and short by turns, widest at the hem."""
+    out = []
+    for m in range(folds):
+        v = ((math.pi - 0.7 + 2 * math.pi * m) / folds / (2 * math.pi)) % 1.0
+        if m % skip == 0:
+            top = 0.10 if m % 2 else 0.34
+            out.append(([(top, v), (0.65, v + 0.002), (0.985, v)], wide * (1.0 if m % 2 else 0.8), 0.92))
+    return out
+
+
 def round_normals(points, faces):
     out = [Vector((0, 0, 0)) for _ in points]
     for f in faces:

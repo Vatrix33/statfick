@@ -15,7 +15,7 @@ import goods
 import stage
 import things
 import wares
-from kit import Shape, X, Y, Z, block, chain, ellipsoid, lathe, place, rounded, stone, timber, tube
+from kit import Shape, X, Y, Z, block, chain, ellipsoid, lathe, place, rounded, stone, sweep, timber, tube
 from room import Room
 from stage import spot
 from tones import M, add, mixed
@@ -155,10 +155,10 @@ def window(room):
     c, r = (x0 + x1) / 2, (x1 - x0) / 2
     y = WALL + 0.16
     s = Shape("window-frame", 1)
-    edge = [(x0, z0)] + head(x0, x1, spring, 22) + [(x1, z0)]
-    for (a, za), (b, zb) in zip(edge, edge[1:]):
-        d = Vector((b - a, 0, zb - za)).normalized()
-        timber(s, Vector((a, y, za)) - d * 0.012, Vector((b, y, zb)) + d * 0.012, 0.070, 0.070, up=Y, mat=M.beam, bevel=0.008, wobble=0.0, tint=0.0, rings=2)
+    edge = [Vector((x, y, z)) for x, z in [(x0, z0), (x0, (z0 + spring) / 2)] + head(x0, x1, spring, 34) + [(x1, (z0 + spring) / 2), (x1, z0)]]
+    s.part(0.0)
+    w, b = 0.035, 0.008                                                   # one bent piece: segments laid over each other would fight for the picture
+    sweep(s, edge, Y, lambda i: [(w, b - w), (w, w - b), (w - b, w), (b - w, w), (-w, w - b), (-w, b - w), (b - w, -w), (w - b, -w)], mat=M.beam)
     timber(s, (c, y, z0), (c, y, spring), 0.060, 0.060, up=Y, mat=M.beam, bevel=0.008, tint=0.0)
     timber(s, (x0, y, spring), (x1, y, spring), 0.060, 0.055, mat=M.beam, bevel=0.008, tint=0.0)
     timber(s, (x0, y, z0 + 0.02), (x1, y, z0 + 0.02), 0.08, 0.06, mat=M.beam, bevel=0.008, tint=0.0)
@@ -173,9 +173,15 @@ def window(room):
         for i in range(-9, 26):
             start = x0 + 0.155 * i if way > 0 else x1 - 0.155 * i
             line = [(start + way * 0.70 * (z - z0), z) for z in (z0 + 1.5 * k / 160 for k in range(161))]
-            kept = [p for p in line if inside(*p) and (p[1] < spring or math.hypot(p[0] - c, p[1] - spring) > 0.365)]
-            if len(kept) > 5:
-                tube(s, [(kept[0][0], y, kept[0][1]), (kept[-1][0], y, kept[-1][1])], 0.0046, 5, lead, 2, tint=0.0)
+            runs = [[]]                                                   # the lozenges stop at the ring of coloured panes
+            for p in line:
+                if inside(*p) and (p[1] < spring or math.hypot(p[0] - c, p[1] - spring) > 0.362):
+                    runs[-1].append(p)
+                elif runs[-1]:
+                    runs.append([])
+            for kept in runs:
+                if len(kept) > 3:
+                    tube(s, [(kept[0][0], y, kept[0][1]), (kept[-1][0], y, kept[-1][1])], 0.0046, 5, lead, 2, tint=0.0)
     for radius in (0.36, 0.215):
         tube(s, [(c - radius * math.cos(math.pi * k / 24), y, spring + radius * math.sin(math.pi * k / 24)) for k in range(25)], 0.0065, 6, lead, 30, tint=0.0)
     count = 7
@@ -224,8 +230,11 @@ def niche(room):
     n = 7
     for i in range(n):
         x = x0 + (x1 - x0) * (i + 0.5) / n
-        up = spring + math.sqrt(max(0.0, r * r - (x - c) ** 2)) + 0.03
+        up = spring + math.sqrt(max(0.0, r * r - max(0.0, abs(x - c) - (x1 - x0) / n / 2) ** 2)) + 0.03
         timber(s, (x, FORWARD + 0.295, z0), (x, FORWARD + 0.295, up), (x1 - x0) / n - 0.005, 0.02, up=Y, mat=M.paint, bevel=0.003, vary=0.07)
+    s.part(-0.10, line=False)                                             # behind the joints: no daylight between two boards
+    s.face(s.add([(x0 - 0.05, FORWARD + 0.312, z0 - 0.05), (x1 + 0.05, FORWARD + 0.312, z0 - 0.05), (x1 + 0.05, FORWARD + 0.312, spring + r + 0.05),
+        (x0 - 0.05, FORWARD + 0.312, spring + r + 0.05)]), M.paint)
     room.put(s)
     s = Shape("niche-boards", 1)
     for z in (z0 + 0.016,) + BOARDS:
@@ -489,7 +498,12 @@ def outside(room):
     beds = [(-4.6, -2.20, 14.9, 16.2, ("light", "deep"), lavender), (-1.25, 0.6, 14.9, 16.2, ("deep", "light"), daisy), (-4.9, -2.30, 17.2, 18.6, ("deep", "light"), daisy),
             (-1.35, 0.6, 17.2, 18.6, ("light", "deep"), poppy), (-5.2, -2.40, 19.7, 21.2, ("light", "deep"), poppy), (-1.45, 0.6, 19.7, 21.2, ("deep", "light"), lavender)]
     for i, (x0, x1, y0, y1, kinds, bloom) in enumerate(beds):
-        country.garden_bed(room, x0, x1, y0, y1, i, kinds, 0.30, level(0, (y0 + y1) / 2), bloom)
+        z = level(0, (y0 + y1) / 2)
+        country.garden_bed(room, x0, x1, y0, y1, i, kinds, 0.30, z, bloom)
+        s = Shape("bed-walls", i)                                         # on the slope its boards go down to the ground
+        for a, b in (((x0, y0 - 0.02), (x1, y0 - 0.02)), ((x0 - 0.02, y0), (x0 - 0.02, y1)), ((x1 + 0.02, y0), (x1 + 0.02, y1))):
+            timber(s, (*a, z - 0.03), (*b, z - 0.03), 0.05, 0.34, mat=add("bed-side", "#c09a70", "#ab8465", figure=0.5), bevel=0.01, tint=0.0)
+        room.put(s, ink=False)
     country.hive(room, (-3.05, 22.3, level(0, 22.3)), 0.62, 1)
     country.fence(room, [(-9.0, 23.4), (-2.05, 23.4)], 0.85, 0.24, level, 1)
     country.fence(room, [(-1.15, 23.4), (5.0, 23.4)], 0.85, 0.24, level, 2)
