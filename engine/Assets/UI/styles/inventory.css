@@ -45,7 +45,7 @@
 
 /* With a larger UI scale a small window left the list no height at all: it keeps room for a row and a half, and the window scrolls to
    what is below (GM6-142, as the shops: GM6-141). Up to 650 px the list and the details stand one under the other in a box that scrolls. */
-@media (max-height: 560px) and (min-width: 651px) {
+@media (max-height: 560px) and (min-width: 650.01px) {
   .inventory-dialog { overflow-y: auto; }
   .inventory-content { flex-shrink: 0; min-height: 360px; }
 }

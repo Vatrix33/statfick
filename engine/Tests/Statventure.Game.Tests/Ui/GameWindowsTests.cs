@@ -263,9 +263,13 @@ public class GameWindowsTests
         Assert.True(Seen(first));
     }
 
-    /// <summary>A double click whose first press closes or opens a window presses nothing in what lies there then; one that stays where it began counts twice, and so does one with a key in between; a click of the program's own is none of the two (GM5-189).</summary>
+    /// <summary>
+    /// A double click whose first press closes or opens a window presses nothing in what lies there then, the same window once more too; one that stays where it began counts twice, and so does one with a
+    /// key in between; a click of the program's own is none of the two (GM5-189).
+    /// </summary>
     [Theory]
     [InlineData("closes")]
+    [InlineData("opens again")]
     [InlineData("opens")]
     [InlineData("stays")]
     [InlineData("a key")]
@@ -288,7 +292,7 @@ public class GameWindowsTests
         }
         var layer = h.Layer("over");
         Button(h.Document.Body.Append("main", "page", ""), "below", what == "opens" ? () => h.Ui.Windows.Open(layer) : null);
-        Button(layer, "above", what == "closes" ? () => h.Ui.Windows.Close(layer) : null);
+        Button(layer, "above", what is "closes" or "opens again" ? () => h.Ui.Windows.Close(layer) : null);
         if (what != "opens")
             h.Ui.Windows.Open(layer);
         h.Frame();
@@ -299,6 +303,9 @@ public class GameWindowsTests
             h.Input.PointerMove(at);
             h.Input.PointerDown(at, MouseButton.Left);
             h.Input.PointerUp(at, MouseButton.Left);
+            // As the next question of a battle, a frame after the answer to the last.
+            if (what == "opens again")
+                h.Ui.Windows.Open(layer);
             h.Frame();
         }
         Press();
@@ -321,10 +328,76 @@ public class GameWindowsTests
         // A third in a row doesn't either, and one after a pause is a click of its own.
         Press();
         Assert.Equal(what == "stays" ? 3 : 1, pressed.Count);
-        Assert.Equal(what == "stays" ? 3 : 1, h.Sounds.Count);
+        if (what != "opens again")
+            Assert.Equal(what == "stays" ? 3 : 1, h.Sounds.Count);
         h.Wait(.6);
         Press();
-        Assert.Equal(what == "stays" ? first : other, pressed[^1]);
+        Assert.Equal(what is "stays" or "opens again" ? first : other, pressed[^1]);
+        Assert.Equal(what == "stays" ? 4 : 2, pressed.Count);
+    }
+
+    /// <summary>Such a press does nothing at all in the window that opened under it: a slider stays, a file isn't chosen (they listen to other events than the click).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADoubleClickThatOpensAWindowDoesNothingInIt(bool opens)
+    {
+        using var h = new GameUiHarness();
+        const string Place = "position: fixed; left: 100px; top: 100px; width: 200px; height: 40px; margin: 0; z-index: 9";
+        var layer = h.Layer("over");
+        var slider = layer.Append("input", "slider");
+        foreach (var (name, value) in new[] { ("type", "range"), ("min", "0"), ("max", "100"), ("value", "0"), ("style", Place) })
+            slider.SetAttribute(name, value);
+        var heard = new List<string>();
+        foreach (var type in new[] { "mousedown", "click", "dblclick" })
+            slider.AddEventListener(type, _ => heard.Add(type));
+        var below = h.Document.Body.Append("main", "page", "").Append("button", "below", "below");
+        below.SetAttribute("style", Place);
+        if (opens)
+            below.AddEventListener("click", _ => h.Ui.Windows.Open(layer));
+        else
+            h.Ui.Windows.Open(layer);
+        h.Frame();
+        h.Click(new Vector2(250, 120));
+        h.Click(new Vector2(250, 120));
+        Assert.Equal(opens, slider.Value == "0");
+        Assert.Equal(opens ? [] : ["mousedown", "click", "mousedown", "click", "dblclick"], heard);
+        // The next press of its own counts.
+        h.Wait(.6);
+        h.Click(new Vector2(250, 120));
+        Assert.NotEqual("0", slider.Value);
+    }
+
+    /// <summary>
+    /// Presses in a row begin where the first was, though it was on a greyed button, whose click never comes: whoever goes on pressing "Attack" through an enemy's turn isn't
+    /// held to the window they closed before it.
+    /// </summary>
+    [Fact]
+    public void PressesInARowBeginOnAGreyedButtonToo()
+    {
+        using var h = new GameUiHarness();
+        var layer = h.Layer("over");
+        var close = layer.Descendants().First(one => one.HasClass("two"));
+        close.AddEventListener("click", _ => h.Ui.Windows.Close(layer));
+        var pressed = 0;
+        var attack = h.Document.Body.Append("main", "page", "").Append("button", "attack", "Attack");
+        attack.SetAttribute("style", "position: fixed; left: 10px; bottom: 10px; width: 80px; height: 40px");
+        attack.AddEventListener("click", _ => pressed++);
+        h.Ui.Windows.Open(layer);
+        h.Frame();
+        h.Click(close);
+        Assert.Null(h.Ui.Windows.Top);
+        attack.SetAttribute("disabled", "");
+        h.Frame();
+        h.Click(attack);
+        h.Click(attack);
+        Assert.Equal(0, pressed);
+        attack.RemoveAttribute("disabled");
+        h.Frame();
+        h.Sounds.Clear();
+        h.Click(attack);
+        h.Click(attack);
+        Assert.Equal((2, 2), (pressed, h.Sounds.Count));
     }
 
     [Fact]

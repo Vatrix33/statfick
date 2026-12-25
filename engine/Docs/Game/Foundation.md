@@ -3574,9 +3574,10 @@ screen's press, Q13; a text field's nothing). Played through `SoundEffects.Play`
 bus; a name with no patch in the data is logged once ("[Ui] sound <name>: no patch at audio/effects/<name> in the data,
 skipped") and skipped from then on. No music is started anywhere in the part (Q15).
 
-**A double click** (2026-12-25, GM5-189, asked; `GameUi.IsStray`): the same listener, which comes first, stops a click that is the second or a later one of a series (`Detail`) and whose target lies under
-another child of the body than the first one's: a window that closed or opened in between. It does nothing and sounds nothing.
-A key in between ends the series; a click that is no mouse's (Enter, the program's) is none of it.
+**A double click** (2026-12-25, GM5-189, asked; `GameUi.IsStray`): capture listeners of the document, which come first, stop the second and every later press of a series (its `mousedown`, `click` and `dblclick`, by
+`Detail`: a slider and the file picker's rows listen to the first and the last) once a window opened or closed since the first, the same one again too, or when it lies under another child of the body. It does nothing and
+sounds nothing. The series begins with the first press (`pointerdown`, `UiInput.ClickCount`), on a greyed button too, whose `click` never comes. A key in between begins a new one; a click that is no mouse's (Enter, the
+program's) is none of it.
 
 **The select list's font, an engine bug fixed (the manager's leave):** `UiInput.Select.cs`, `BuildPopup`, wrote the
 select's computed `FontSize` (device pixels: the specified size times the zoom) back as the list's CSS `font-size`, so at a

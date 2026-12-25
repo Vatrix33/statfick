@@ -62,6 +62,33 @@ public class PickerScreenTests
 
     static List<string> Names(FilePicker picker) => [.. picker.Rows.Select(r => r.Descendants().First(e => e.HasClass("picker-name-cell")).TextContent)];
 
+    /// <summary>A double click on the menu's "Load Character", whose lower part lies over the picker's first row: the second press opens nothing there (GM5-189).</summary>
+    [Fact]
+    public void ADoubleClickInTheMenuChoosesNoFile()
+    {
+        using var scene = new Scene();
+        var h = scene.H;
+        new Statventure.Game.Screens.Menu.MenuScreen().Attach(scene.S.Parts);
+        h.Document.SetViewport(1280, 800);
+        h.Ui.Commands.Run("open-menu");
+        h.Frame();
+        var item = h.Q("[data-command=\"load-character\"]").GetBoundingClientRect();
+        var at = new System.Numerics.Vector2(item.X + item.Width / 2, item.Bottom - 6);
+        h.Click(at);
+        var folder = scene.Picker.Folder;
+        var row = scene.Picker.Rows.First().GetBoundingClientRect();
+        Assert.True(row.X < at.X && at.X < row.Right && row.Y < at.Y && at.Y < row.Bottom, $"{at} isn't over the first row {row}");
+        h.Click(at);
+        scene.Settle();
+        Assert.Equal(folder, scene.Picker.Folder);
+        // Two presses of their own go into it.
+        h.Wait(.6);
+        h.Click(at);
+        h.Click(at);
+        scene.Settle();
+        Assert.NotEqual(folder, scene.Picker.Folder);
+    }
+
     [Fact]
     public void SaveCharacterNeedsACharacterOpenAndStartsInDocumentsWithTheDefaultName()
     {
