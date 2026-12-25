@@ -44,6 +44,7 @@ public class TownSoundsTests
         foreach (var shop in new[] { "blacksmith", "tailor", "general" })
         {
             Assert.Equal(SoundNames.ShopDoor, Heard(w, () => w.Open(shop)));
+            w.H.Wait(0.6); // After the last shop's × this one's would be a double click's second press (GM5-189).
             Assert.Equal(SoundNames.ShopDoor, Click(w, "#shop-modal " + Close));
         }
         Assert.Equal(SoundNames.ShopDoor, Heard(w, () => w.OpenApothecary()));
