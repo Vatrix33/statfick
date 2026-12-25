@@ -5,7 +5,7 @@ import math
 from mathutils import Vector
 
 import kit
-from kit import Shape, Z, rounded, rubble, stone, timber
+from kit import Shape, X, Y, Z, rounded, rubble, stone, timber
 from tones import M, material
 
 
@@ -79,6 +79,30 @@ class Room:
             if keep(cx, cy):
                 stone(s, rounded(cell, 0.018, 0.05), lambda x, y, out: Vector((x, y, out - 0.006)), 0.022 * s.rng.uniform(0.7, 1.4), M.flag,
                     vary=0.12, bulge=0.0, tilt=0.002)
+        return self.put(s)
+
+    def planks(self, x0, x1, y1, mat, seed=1, wide=(0.17, 0.25), y0=-1.0):
+        """A floor of planks that run into the room, their ends staggered, two nails at each end."""
+        s = Shape("planks", seed)
+        x = x0 - 0.1
+        while x < x1 + 0.1:
+            w = s.rng.uniform(*wide)
+            y = y0 + s.rng.uniform(0, 1.6)
+            ends = [y0]
+            while y < y1:
+                ends.append(y)
+                y += s.rng.uniform(1.7, 2.9)
+            ends.append(y1 + 0.05)
+            for a, b in zip(ends, ends[1:]):
+                tint = s.rng.uniform(-0.09, 0.09)
+                timber(s, (x + w / 2, a + 0.003, -0.020), (x + w / 2, b - 0.003, -0.020), w - 0.007, 0.04, mat=mat, bevel=0.004, tint=tint,
+                    wobble=0.0010, edge=0.05)
+                for y_ in (a + 0.045, b - 0.045):
+                    for q in (-0.30, 0.30):
+                        if 2.4 < y_ < y1 - 0.05:
+                            s.part(0.0, line=False)
+                            kit.ellipsoid(s, (x + w / 2 + q * w, y_, 0.0005), X * 0.0065, Y * 0.0065, Z * 0.0012, M["iron-dark"], 8, 4)
+            x += w
         return self.put(s)
 
     def joists(self, x0, x1, y0, y1, z, wide=0.13, high=0.17, apart=0.62, seed=0):

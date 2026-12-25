@@ -116,8 +116,9 @@ def falls(top=1.395, low=1.30):
     return rule
 
 
-def beard(long_=1.0, moustache=1.0, full=1.0):
-    """A man's beard: locks from the jaw in three rows, a moustache over them. `long_`: 1 is the smith's hand's breadth."""
+def beard(long_=1.0, moustache=1.0, full=1.0, low=0.0):
+    """A man's beard: locks from the jaw in three rows, a moustache over them. `long_`: 1 is the smith's hand's breadth; `low`: how much
+    deeper it begins, so that more of the face is seen."""
     study = people.study("man_head")
     mb = kit2.MB("beard")
     H = study.H
@@ -125,7 +126,7 @@ def beard(long_=1.0, moustache=1.0, full=1.0):
             (0.022, 0.082, 8, 50, 0.014))):
         for i in range(count):
             a = -reach + 2 * reach * i / (count - 1)
-            h = h0 + (0.030 if row == 0 else 0.0) * abs(a / reach) ** 2.2
+            h = max(h0 - low, 0.006) + (0.030 if row == 0 else 0.0) * abs(a / reach) ** 2.2
             root, n0 = H(a, h, off)
             mid, n1 = H(a * 0.96, max(h - 0.028, 0.004), off + 0.012 * full)
             drop = length * long_ * (0.75 + 0.35 * math.cos(math.radians(a))) - 0.010 * (i % 2)
@@ -133,12 +134,24 @@ def beard(long_=1.0, moustache=1.0, full=1.0):
             lock(mb, [(root, n0), (mid, n1), (mid.lerp(tip, 0.6) + n1 * 0.008, n1), (tip, n1)], 0.034, 0.012, rings=16 if long_ < 1.4 else 24,
                 taper=0.5, root=0.25)
     for side in (1, -1):
-        a, b, c, d = (H(side * t, h, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012), (34, 0.0290 - 0.004 * (moustache - 1), 0.014),
+        a, b, c, d = (H(side * t, h - 0.4 * low, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012), (34, 0.0290 - 0.004 * (moustache - 1), 0.014),
             (44, 0.0120 - 0.02 * (moustache - 1),
             0.018)))
         lock(mb, [a, b, c, d], 0.021 * moustache, 0.011, rings=16, taper=0.45, root=0.2)
         a, b, c = (H(side * t, h, o) for t, h, o in ((84, 0.112, 0.003), (84, 0.085, 0.006), (78, 0.050, 0.008)))
         lock(mb, [a, b, c], 0.026, 0.007, rings=14, taper=0.4, root=0.3)
+    return mb
+
+
+def moustache(size=1.0, curl=0.010):
+    """A moustache by itself, its ends turned up by `curl`."""
+    H = people.study("man_head").H
+    mb = kit2.MB("moustache")
+    for side in (1, -1):
+        for low, off in ((0.0, 0.012), (0.004, 0.009)):
+            anchors = [H(side * t, h - low, o) for t, h, o in ((1, 0.0420, 0.004), (16, 0.0385, off), (32, 0.0330, off + 0.003),
+                (46, 0.0330 + curl, off + 0.008))]
+            lock(mb, anchors, 0.017 * size, 0.010, rings=16, taper=0.35, root=0.3)
     return mb
 
 

@@ -304,7 +304,7 @@ class Person:
         for mb, slots in self.pieces:
             shape.part(0.0, smooth=True, line=not getattr(mb, "quiet", False))
             first = len(shape.v)
-            rest = [lifted(p) for p in mb.v]
+            rest = [Vector(p) for p in mb.v] if getattr(mb, "built", False) else [lifted(p) for p in mb.v]
             if self.head_size != 1 or self.hand_size != 1:
                 rest = [self._grown(p, row) for p, row in zip(rest, mb.w)]
             points = [bend(p, row, bones) for p, row in zip(rest, mb.w)]

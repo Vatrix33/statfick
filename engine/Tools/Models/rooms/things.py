@@ -554,8 +554,8 @@ def pot(wide=0.10, high=0.12, seed=0, mat=None, lid=False):
     return s
 
 
-def basket(wide=0.19, high=0.17, seed=0):
-    """A round basket woven of withies, with a hoop handle; apples and a loaf in it."""
+def basket(wide=0.19, high=0.17, seed=0, filled=True):
+    """A round basket woven of withies, with a hoop handle; apples and a loaf in it if it is `filled`."""
     s = Shape("basket", seed)
     rows, seg = 7, 22
     for r in range(rows):
@@ -575,6 +575,8 @@ def basket(wide=0.19, high=0.17, seed=0):
         M["straw-old"], 40)
     tube(s, [(-wide, 0, high * 0.9), (-wide * 0.86, 0, high + 0.13), (0, 0, high + 0.22), (wide * 0.86, 0, high + 0.13), (wide, 0, high * 0.9)],
         0.0105, 8, M["straw-old"], 26)
+    if not filled:
+        return s
     for x, y, z, r, mat in ((-0.075, -0.06, 0.0, 0.047, "red"), (0.020, -0.095, 0.004, 0.046, "red"), (-0.020, 0.01, 0.022, 0.047, "herb"),
             (0.085, -0.02, 0.006, 0.045, "red")):
         s.part(vary=0.08)

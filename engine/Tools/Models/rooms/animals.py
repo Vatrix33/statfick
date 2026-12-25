@@ -59,7 +59,7 @@ def shepherd(seed=1):
     """A shepherd's dog lying with its head up: black over white and tan, a white blaze and chest, a feathered tail. It lies along x, its head
     to the right, turned a little to the viewer; its paws on z = 0."""
     s = Shape("shepherd", seed)
-    black = add("dog-black", "#56505f", "#322d46", kind="stone", mark="#5f5969", mark_shade="#39334f", strength=0.4)
+    black = add("dog-black", "#5f5869", "#3c3654", kind="stone", mark="#686174", mark_shade="#443d5e", strength=0.4)
     white = add("dog-white", "#f7eddc", "#b5a3b2")
     tan = add("dog-tan", "#c98a50", "#7f4d40")
     dark = add("dog-nose", "#2b2230", "#191424", gloss=0.6)
@@ -84,7 +84,7 @@ def shepherd(seed=1):
     coat(s, [((0.14, -0.105, 0.075), (-0.10, -0.105, 0.070), 8, (-0.55, -0.05, -0.45), (-0.65, -0.05, -0.40), 0.080, 0.040, (0, -1, 0.15)),
              ((-0.33, -0.120, 0.21), (-0.42, -0.060, 0.10), 5, (-0.75, -0.05, -0.65), (-0.85, 0.0, -0.40), 0.085, 0.042, (-0.3, -1, 0.35)),
              ((0.215, -0.060, 0.42), (0.150, -0.085, 0.30), 5, (-0.75, -0.1, -0.70), (-0.75, -0.1, -0.70), 0.100, 0.052, (-0.4, -0.8, 0.4))], black)
-    soft = add("dog-soft", "#6f6878", "#443e58")
+    soft = add("dog-soft", "#7b7386", "#504968")
     for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1),
         (0.09, 0.150, 0.105, 0.0065, 0),
             # a few long strokes that follow the hair: light above, dark below

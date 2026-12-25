@@ -66,29 +66,7 @@ def shell(room):
     room.put(s)
     room.joists(LEFT + 0.1, RIGHT, 3.0, WALL, CEILING + 0.03, wide=0.11, high=0.14, apart=0.72)
     # The floor: broad planks that run into the room, their ends staggered, nails at them.
-    s = Shape("planks", 1)
-    x = LEFT - 0.1
-    i = 0
-    while x < RIGHT + 0.1:
-        w = s.rng.uniform(0.17, 0.25)
-        y = -1.0 + s.rng.uniform(0, 1.6)
-        ends = [-1.0]
-        while y < WALL:
-            ends.append(y)
-            y += s.rng.uniform(1.7, 2.9)
-        ends.append(WALL + 0.05)
-        for a, b in zip(ends, ends[1:]):
-            tint = s.rng.uniform(-0.09, 0.09)
-            timber(s, (x + w / 2, a + 0.003, -0.020), (x + w / 2, b - 0.003, -0.020), w - 0.007, 0.04, mat=M["floor-plank"], bevel=0.004, tint=tint,
-                wobble=0.0010, edge=0.05)
-            for y_ in (a + 0.045, b - 0.045):
-                for q in (-0.30, 0.30):
-                    if 2.4 < y_ < WALL - 0.05:
-                        s.part(0.0, line=False)
-                        ellipsoid(s, (x + w / 2 + q * w, y_, 0.0005), X * 0.0065, Y * 0.0065, Z * 0.0012, M["iron-dark"], 8, 4)
-        x += w
-        i += 1
-    room.put(s)
+    room.planks(LEFT, RIGHT, WALL, M["floor-plank"])
     room.backing("behind-boards", lambda x, z, out: back(x, z, out - 0.04), (LEFT - 0.1, 0, RIGHT + 0.1, 2.9), [], M.beam)
     room.backing("behind-front", lambda y, z, out: Vector((RIGHT + 0.045 - out, y, z)), (-1.0, 0, WALL + 0.1, 2.9), FRONT, M.beam, deep=0.12)
     room.dark(LEFT - 0.05, RIGHT + 0.10, -1.0, WALL + 0.02, 2.9, ("near", "left"))
@@ -387,6 +365,8 @@ def lights():
     stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", HELD + Vector((0, 0, -0.23)), 30, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", DOOR_LAMP + Vector((0, 0, -0.25)), 26, shadow_soft_size=0.05)
+    at = spot(690, 650, 5.05)                                                      # the door's lamp on the rug: the dog is black
+    stage.lamp("lamp", "POINT", (at.x + 0.5, at.y - 0.55, 1.05), 7, shadow_soft_size=0.10)
     stage.lamp("fill", "AREA", (-1.4, 0.4, 2.4), 260, (-0.4, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 

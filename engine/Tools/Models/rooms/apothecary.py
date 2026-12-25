@@ -639,6 +639,6 @@ def facts():
         "hours": {"day": {"light": {"brew": green(0.16), "flasks": ["#fff0d0", 0.30]}},
             "dusk": {"light": {"brew": green(0.34), "flasks": ["#ffd0a0", 0.26]}, "out": {"from": [-0.62, -0.42, 0.50]}},
             "night": {"light": {"brew": green(0.80), "flasks": ["#b9d8ff", 0.34]}, "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
-                "air": ["#a9c0ff", 0.22]}},
+                "air": ["#a9c0ff", 0.22], "floor": 0.68}},
         "dust": [420, 120, 1000, 760], "moon_from": 99, "moon": [508, 84, 12.0], "stars": [430, 20, 684, 200],
         "clouds": [[470, 150, 46, 1], [640, 120, 40, 2], [545, 186, 34, 3]], "panes": [list(p) for p in country.panes]}

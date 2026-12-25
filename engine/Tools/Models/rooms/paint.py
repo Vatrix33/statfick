@@ -165,14 +165,18 @@ class Room:
         return out.reshape(self.shape[0], k, self.shape[1], k).mean((1, 3))
 
     def opening(self, hole):
-        """An opening's middle, the way into the room from it, and its plane: the axis it lies across and where."""
+        """An opening's middle, the way into the room from it, and its frame: a point of its plane and the plane's two axes, along which
+        its `rect` is measured. A hole in the back wall or a side wall says only which; one in a sloping roof brings its own frame."""
         a0, z0, a1, z1 = hole["rect"]
         side = hole.get("side", "back")
-        if side == "back":
-            at = np.array([(a0 + a1) / 2, self.facts["wall"], (z0 + z1) / 2], np.float32)
-            return at, np.array([0, -1, 0], np.float32), (1, self.facts["wall"])
-        x = self.facts["sides"][0 if side == "left" else 1]
-        return np.array([x, (a0 + a1) / 2, (z0 + z1) / 2], np.float32), np.array([1 if side == "left" else -1, 0, 0], np.float32), (0, x)
+        if "frame" in hole:
+            origin, u, v, into = (np.array(hole["frame"][k], np.float32) for k in ("at", "u", "v", "into"))
+        elif side == "back":
+            origin, u, v, into = (np.array(q, np.float32) for q in ((0, self.facts["wall"], 0), (1, 0, 0), (0, 0, 1), (0, -1, 0)))
+        else:
+            x = self.facts["sides"][0 if side == "left" else 1]
+            origin, u, v, into = (np.array(q, np.float32) for q in ((x, 0, 0), (0, 1, 0), (0, 0, 1), (1 if side == "left" else -1, 0, 0)))
+        return origin + u * (a0 + a1) / 2 + v * (z0 + z1) / 2, into, (origin, u, v)
 
     # -- how a light falls ------------------------------------------------------------------------------------------------------------
     def reach(self, name):
@@ -219,11 +223,30 @@ class Room:
         cut = np.where(self.people, step(form, 0.24, 0.34), step(form + 0.025 * brush, 0.20, 0.40))
         lying = 0.38 * soft + 0.50 * cut + 0.12 * step(form, 0.70, 0.85)
         level = np.log2(np.maximum(reach, 1e-4) * 32 + 1) / 5 + 0.030 * brush      # about 1 at the lamp, 0 far away
+        level = np.where(self.people, np.minimum(level, 0.86), level)    # a face beside a lamp keeps its colours
         steps = 4.0
         whole = np.floor(level * steps)
         part = level * steps - whole
         stepped = (whole + step(part, 0.25, 0.75)) / steps
         return lying * np.maximum(mix(level, stepped, 0.55), 0) ** 1.35
+
+    def stain(self, name):
+        """The colours the sun takes on in coloured glass, where it falls: an opening's `stain` is a grid of colours, its foot last."""
+        tint = np.ones((*self.shape, 3), np.float32)
+        way = np.array(self.facts["suns"][name], np.float32)
+        for hole in self.facts["openings"]:
+            if "stain" not in hole:
+                continue
+            _, into, (origin, along, up) = self.opening(hole)
+            back = ((self.place - origin) * into).sum(-1) / float((way * into).sum())
+            there = self.place - origin - way * back[..., None]
+            (u0, v0, u1, v1), grid = hole["rect"], np.array([[linear(c) for c in row] for row in hole["stain"]], np.float32)
+            rows, cols = grid.shape[:2]
+            u, v = (there @ along - u0) / (u1 - u0) * cols, (v1 - there @ up) / (v1 - v0) * rows
+            inside = (back > 0) & (u > -0.1) & (u < cols + 0.1) & (v > -0.1) & (v < rows + 0.1)
+            colour = grid[np.clip(v, 0, rows - 1).astype(int), np.clip(u, 0, cols - 1).astype(int)]
+            tint = np.where(inside[..., None], mix(1.0, colour * 1.2, hole.get("much", 0.6)), tint)
+        return ndimage.gaussian_filter(tint, [1.2 * self.size, 1.2 * self.size, 0]) if (tint != 1).any() else tint
 
     # -- the ink ----------------------------------------------------------------------------------------------------------------------
     def ink(self):
@@ -289,6 +312,8 @@ class Room:
         for group, (colour, power) in h["light"].items():
             if power and group in self.lights:
                 fallen = self.fallen(group, brush)[..., None] * linear(colour)
+                if group == h["out"]["sun"]:
+                    fallen = fallen * self.stain(name)
                 light += fallen * power
                 if group == h["out"]["sun"]:
                     beam = fallen * h["beam"]
@@ -300,6 +325,9 @@ class Room:
         picture = mix(self.shade * full, self.lit * (full + beam), key) * h["dim"]
         picture = self.shine(picture, h, light)
         picture = mix(picture, self.country(name, h), self.outdoors[..., None])
+        if "floor" in h:                                        # a pale floor by night would outshine the goods
+            ground = (self.turn[..., 2] > 0.9) & (self.place[..., 2] < 0.04) & (self.figure < 0.3) & (self.outdoors < 0.5)
+            picture = picture * np.where(ground, h["floor"], 1.0)[..., None]
         glowing = self.lit * (1.05 if name == "day" else 1.18)
         faint = np.where(self.glow > 0.9, self.glow, self.glow * h["faint"])          # a potion's own light tells only in the dark
         picture = mix(picture, glowing, faint[..., None])
@@ -435,11 +463,13 @@ class Room:
             d = start + length * (i + jitter) / count
             p = eye + ray * d[..., None]
             for hole in f["openings"]:
-                _, _, (axis, plane) = self.opening(hole)
-                if abs(way[axis]) < 1e-3 or not hole.get("air", 1.0):
+                _, into, (origin, along, up) = self.opening(hole)
+                across = float((way * into).sum())
+                if abs(across) < 1e-3 or not hole.get("air", 1.0):
                     continue
-                back = (p[..., axis] - plane) / way[axis]                           # how far toward the sun to the opening
-                u, v = p[..., 1 - axis] - way[1 - axis] * back, p[..., 2] - way[2] * back
+                back = ((p - origin) * into).sum(-1) / across                       # how far toward the sun to the opening
+                there = p - origin - way * back[..., None]
+                u, v = (there * along).sum(-1), (there * up).sum(-1)
                 (u0, v0, u1, v1), soft = hole["rect"], 0.015 + 0.012 * np.maximum(back, 0)
                 inside = step(u, u0 - soft, u0 + soft) * step(-u, -u1 - soft, -u1 + soft) * step(v, v0 - soft, v0 + soft) * step(-v, -v1 - soft,
                     -v1 + soft)

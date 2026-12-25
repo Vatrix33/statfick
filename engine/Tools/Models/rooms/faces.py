@@ -180,6 +180,54 @@ FACES = {
     "patient": dict(skin="#f4cfae", shade="#cf907a", hair="#caa04e", eye=(0.0345, 1.4800, 0.0165, 0.0104), colour=("#35507e", "#7ba6d8"),
         brow=(0, 0.0200, 0.0065, 0.0052), lid=0.0042, iris=0.62, tilt=-0.0014, look=-0.0026, nose_size=1.05, cheek=("#e8907a", 0.36), smile=(0.0128,
             0.0034), mouth=1.4200, stubble="#c99a7e"),
+    # The tailor: narrow, elderly, one brow up, his eyes on the seam he pins.
+    "tailor": dict(skin="#f1c9a8", shade="#cb8a72", hair="#cfc8c4", eye=(0.0345, 1.4815, 0.0160, 0.0084), colour=("#4a3a5a", "#9a86b4"),
+        brow=(0, 0.0165, 0.0055, 0.0040), lid=0.0044, look=0.0030, nose_size=1.30, cheek=("#e08a76", 0.38), smile=(0.0110, 0.0016), mouth=1.4185,
+        lines=((0.056, 1.489, 0.065, 1.494), (0.057, 1.482, 0.067, 1.482)), cheek_x=0.042),
+    # The one he fits: a swordswoman who has never worn such a thing, and likes it.
+    "fitted": dict(skin="#b97a57", shade="#84503f", hair="#2b2030", eye=(0.0362, 1.4760, 0.0184, 0.0138), colour=("#5a3418", "#c98d3c"),
+        brow=(0, 0.0245, 0.0060, 0.0050), lid=0.0048, iris=0.66, tilt=0.0010, look=0.0026, lashes=True, nose=1.4400, nose_size=0.9, mouth=1.4180,
+        open=0.0052, smile=(0.0138, 0.0056), lips="#8c3f40", cheek=("#cf6a58", 0.44)),
+    # The apprentice on the table: sixteen, freckled, his tongue nearly out with care.
+    "stitcher": dict(skin="#fbdcc4", shade="#e0a08a", hair="#9c5a34", eye=(0.0358, 1.4775, 0.0178, 0.0116), colour=("#2f5a56", "#6cb4a4"),
+        brow=(0, 0.0220, 0.0050, 0.0040), lid=0.0044, iris=0.66, look=-0.0030, nose=1.4400, nose_size=0.85, mouth=1.4190, smile=(0.0110, 0.0040),
+        cheek=("#f29482", 0.48), freckles=((0.024, 1.4575), (0.031, 1.4540), (0.038, 1.4580), (0.045, 1.4545))),
+    # The castle's master smith: broad, tanned, her mouth set, her eyes on the hot iron.
+    "master": dict(skin="#d9a07c", shade="#a5644f", hair="#5b4d58", eye=(0.0355, 1.4775, 0.0168, 0.0104), colour=("#3b3050", "#8b7ab0"),
+        brow=(0, 0.0195, 0.0045, 0.0060), lid=0.0048, iris=0.64, look=-0.0020, lashes=True, nose=1.4400, nose_size=1.0, mouth=1.4185, smile=(0.0118,
+            0.0016), lips="#93463f", cheek=("#cc6c56", 0.42), lines=((0.056, 1.486, 0.064, 1.490),)),
+    # The castle's weaponsmith, a dwarf: ruddy, one eye narrowed on the blade.
+    "weaponsmith": dict(skin="#f0bb95", shade="#c67a62", hair="#a34f30", eye=(0.0345, 1.4810, 0.0158, 0.0080), colour=("#35506a", "#7fb2c8"),
+        brow=(0, 0.0150, 0.0050, 0.0010), lid=0.0044, look=-0.0032, nose_size=1.70, cheek=("#e5735c", 0.60), smile=(0.0140, 0.0036), mouth=1.4190,
+        lines=((0.056, 1.488, 0.066, 1.494), (0.057, 1.481, 0.067, 1.480)), cheek_x=0.043),
+    # The knight: square, sure of himself, following the edge.
+    "knight": dict(skin="#f1c6a2", shade="#c9846c", hair="#93402a", eye=(0.0345, 1.4805, 0.0164, 0.0098), colour=("#2f5a48", "#79b48c"),
+        brow=(0, 0.0185, 0.0055, 0.0066), lid=0.0044, iris=0.62, look=-0.0030, nose_size=1.15, cheek=("#e08470", 0.40), smile=(0.0130, 0.0034),
+        mouth=1.4195),
+    # His page: proud of what she carries.
+    "page": dict(skin="#fbdcc4", shade="#e2a28e", hair="#c99a4e", eye=(0.0368, 1.4750, 0.0190, 0.0162), colour=("#33507e", "#82b4e0"),
+        brow=(0, 0.0290, 0.0058, 0.0034), lid=0.0042, iris=0.70, look=0.0020, lashes=True, nose=1.4385, nose_size=0.7, mouth=1.4180, smile=(0.0120,
+            0.0050), cheek=("#f59086", 0.52), freckles=((0.030, 1.4560), (0.038, 1.4525))),
+    # The merchant: broad and beaming.
+    "merchant": dict(skin="#f3c6a4", shade="#cf8b72", hair="#8d8288", eye=(0.0345, 1.4815, 0.0162, 0.0090), colour=("#4a3426", "#a0703e"),
+        brow=(0, 0.0170, 0.0060, 0.0010), lid=0.0042, look=0.0030, nose_size=1.45, cheek=("#ea7d6a", 0.58), smile=(0.0160, 0.0064), mouth=1.4190,
+        lines=((0.056, 1.489, 0.066, 1.496), (0.057, 1.483, 0.068, 1.484)), cheek_x=0.043),
+    # The wizard: all attention, lips a little apart.
+    "wizard": dict(skin="#f6d3b8", shade="#d69a84", hair="#94432c", eye=(0.0362, 1.4760, 0.0184, 0.0142), colour=("#2f6a58", "#7cd0a4"),
+        brow=(0, 0.0255, 0.0055, 0.0040), lid=0.0048, iris=0.66, look=-0.0026, lashes=True, nose=1.4395, nose_size=0.85, mouth=1.4175, open=0.0040,
+        smile=(0.0108, 0.0034), lips="#b04e48", cheek=("#ee8f7e", 0.44), freckles=((0.026, 1.4580), (0.033, 1.4545))),
+    # The shop's boy: brown, quick, his tongue between his teeth.
+    "shopboy": dict(skin="#c98f68", shade="#96634c", hair="#33262e", eye=(0.0358, 1.4780, 0.0180, 0.0142), colour=("#3a2a20", "#8a5c34"),
+        brow=(0, 0.0235, 0.0050, 0.0046), lid=0.0044, iris=0.66, look=-0.0020, open=0.0058, smile=(0.0122, 0.0044), mouth=1.4215,
+        cheek=("#d5785c", 0.40)),
+    # The porter: red in the face, watching his step.
+    "porter": dict(skin="#fad7bc", shade="#dd9a84", hair="#7a4e32", eye=(0.0348, 1.4795, 0.0166, 0.0108), colour=("#35507e", "#7ba6d8"),
+        brow=(0, 0.0205, 0.0065, 0.0052), lid=0.0042, iris=0.62, look=-0.0032, nose_size=1.15, cheek=("#ee7f6a", 0.60), smile=(0.0124, 0.0022),
+        mouth=1.4200, stubble="#c99a7e"),
+    # The master of the castle's Apothecary: old, dark, amused at what he sees in the glass.
+    "alchemist": dict(skin="#a8765a", shade="#774c44", hair="#d9d4d6", eye=(0.0345, 1.4790, 0.0160, 0.0096), colour=("#4a3426", "#b08a4e"),
+        brow=(0, 0.0185, 0.0050, 0.0020), lid=0.0044, look=-0.0032, nose_size=1.10, cheek=("#b86a52", 0.34), smile=(0.0130, 0.0040), mouth=1.4195,
+        lines=((0.056, 1.488, 0.066, 1.494), (0.057, 1.481, 0.068, 1.481), (0.030, 1.448, 0.036, 1.430)), cheek_x=0.043),
 }
 
 
