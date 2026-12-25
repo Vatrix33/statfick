@@ -53,6 +53,8 @@ public sealed class UiPictures : IDisposable
     // Being made, those let go meanwhile too; and those whose copy no frame has recorded yet.
     readonly List<Asked> _inWork = [];
     readonly List<Asked> _toCopy = [];
+    // What the other thread has to do, what it is doing now first.
+    readonly Queue<(Asked Asked, VirtualFileSystem Files)> _waiting = new();
     Task _worker = Task.CompletedTask;
     bool _disposed;
 
@@ -82,8 +84,12 @@ public sealed class UiPictures : IDisposable
         if (there is not null)
             asked.Tell.Add(there);
         _inWork.Add(asked);
-        // On a thread that ends with it: the C library keeps freed memory for each thread that decoded (some 20 MB), and the pool's are many.
-        _worker = _worker.ContinueWith(_ => Work(asked, files), CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+        lock (_waiting)
+        {
+            _waiting.Enqueue((asked, files));
+            if (_waiting.Count == 1)
+                _worker = Task.Factory.StartNew(WorkAll, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
     }
 
     /// <summary>
@@ -126,6 +132,27 @@ public sealed class UiPictures : IDisposable
             asked.Made = null;
         }
         _toCopy.Clear();
+    }
+
+    /// <summary>
+    /// On the other thread: one picture after the other until none waits. One thread for all of them, which then ends: the C library keeps
+    /// some 28 MB of what was freed for each thread that decoded a picture, and the pool's are many.
+    /// </summary>
+    void WorkAll()
+    {
+        while (true)
+        {
+            (Asked Asked, VirtualFileSystem Files) next;
+            lock (_waiting)
+                next = _waiting.Peek();
+            Work(next.Asked, next.Files);
+            lock (_waiting)
+            {
+                _waiting.Dequeue();
+                if (_waiting.Count == 0)
+                    return;
+            }
+        }
     }
 
     /// <summary>On the other thread: makes the picture and says so to the document's.</summary>
