@@ -1,3 +1,4 @@
+using System.Globalization;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
@@ -67,6 +68,9 @@ sealed class ShopFrame
             if (!_givingFocusBack && e.Target is { } reached && reached.Matches(":focus-visible"))
                 reached.ScrollFocusedIntoView();
         }, capture: true);
+        var sizes = new UiResizeObserver(ui.Document, _ => KeepMessageClear(said: false));
+        foreach (var part in (UiElement[])[Hall, .. Hall.ElementChildren.Where(part => !part.HasClass("shop-scene"))])
+            sizes.Observe(part, ResizeObserverBox.BorderBox);
         List.AddEventListener("mouseover", Point);
         List.AddEventListener("focusin", Point);
         // However it was closed, one leaves by the door, and no picture goes on turning behind it.
@@ -248,6 +252,30 @@ sealed class ShopFrame
     {
         _status.TextContent = message;
         _status.ClassName = "shop-status" + (state.Length > 0 ? " is-" + state : "");
+        KeepMessageClear(said: true);
+    }
+
+    /// <summary>
+    /// Where the window is too low and scrolls as a whole, its last line, the message, would be below its edge: there it stays at the edge
+    /// (GM6-162; <c>shop-rooms.css</c>, <c>is-scrolling</c>; a pixel is no scrolling but the rounding of the parts). What the keyboard goes to
+    /// stays clear of it, and what has the focus when it comes, the button just pressed, moves out from under it. Not whenever a part's size
+    /// changes: the details grow and shrink under the pointer, and the window would run away from it.
+    /// </summary>
+    void KeepMessageClear(bool said)
+    {
+        if (!IsOpen)
+            return;
+        var scrolls = Hall.ScrollHeight > Hall.ClientHeight + 1;
+        var comes = scrolls && (said || !Hall.HasClass("is-scrolling"));
+        Hall.ToggleClass("is-scrolling", scrolls);
+        var (inside, message) = (Hall.GetBoundingClientRect(), _status.GetBoundingClientRect());
+        var covers = scrolls && _status.TextContent.Length > 0;
+        // The focus's ring too (6 px).
+        var clear = message.Height + 8;
+        Hall.SetStyle("scroll-padding-bottom", covers ? string.Create(CultureInfo.InvariantCulture, $"{clear:0.##}px") : null);
+        if (covers && comes && _ui.Document.FocusedElement is { } focused && focused.IsDescendantOf(Hall)
+            && focused.GetBoundingClientRect() is var at && at.Top < inside.Bottom && at.Bottom > message.Bottom - clear)
+            focused.ScrollIntoView(ScrollAlign.Nearest);
     }
 
     void Point(UiEvent e)

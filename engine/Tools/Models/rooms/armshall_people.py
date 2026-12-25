@@ -233,7 +233,7 @@ def page(room):
         holder.put(room, rest, room_matrix @ Matrix.Translation(c) @ place(turn=-16, tip=8, size=1.0) @ Matrix.Translation(-middle), "helm")
 
 
-def build(room):
+def build(room, hour):
     smith(room)
     keeper(room)
     knight(room)

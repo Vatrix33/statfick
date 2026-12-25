@@ -591,7 +591,7 @@ def lights():
     stage.lamp("fill", "AREA", (-0.6, 0.9, 2.6), 330, (-0.2, 8.0, 1.3), shape="RECTANGLE", size=4.0, size_y=2.0)
 
 
-def build(region="oak", people=True):
+def build(region="oak", people=True, hour="night"):
     room = Room(region)
     lit, shade, mark, mark_shade = STONE[region]
     add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7)
@@ -621,12 +621,12 @@ def build(region="oak", people=True):
     outside(room)
     if people:
         import laboratory_people
-        laboratory_people.build(room)
+        laboratory_people.build(room, hour)
     lights()
     return room
 
 
-def facts():
+def facts(hour="night"):
     """What the painter must know of the room's shape (README.md)."""
     x0, z0, x1, spring, rise = WINDOW
     candles = [[at.x, at.y, at.z + 0.23, 0.8] for at in CANDLES]

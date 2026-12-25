@@ -335,7 +335,7 @@ def porter(room):
         z += high + 0.002
 
 
-def build(room):
+def build(room, hour):
     merchant(room)
     wizard(room)
     boy(room)

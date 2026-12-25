@@ -423,7 +423,7 @@ def tones(region):
     add("cloth-mark", mixed(cloth[0], "#ffffff", 0.16), mixed(cloth[1], "#ffffff", 0.08))
 
 
-def build(region="oak", people=True):
+def build(region="oak", people=True, hour="day"):
     room = Room(region)
     tones(region)
     del country.panes[:]
@@ -437,12 +437,12 @@ def build(region="oak", people=True):
     floor_things(room)
     if people:
         import armshall_people
-        armshall_people.build(room)
+        armshall_people.build(room, hour)
     lights()
     return room
 
 
-def facts():
+def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     x, y, z = FIRE
     candles = [[CANDLE.x, CANDLE.y, CANDLE.z + 0.21, 0.5]]
