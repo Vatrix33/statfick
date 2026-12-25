@@ -15,7 +15,8 @@ namespace Statventure.UI;
 /// read, decoded and put into memory the graphics card copies from by another thread, one picture after the other; the frame that
 /// shows it first only records the copy. Of all that only the file goes through the managed heap: the 13 MB of a large picture would
 /// bring on collections, which hold up every thread. From when it is there, a url that names it is this picture, until
-/// <see cref="LetGo"/>.
+/// <see cref="LetGo"/>. Its textures and the pixels copied into them have memory of their own (<see cref="ImageDesc.OwnMemory"/>), so that all of
+/// it goes back then.
 /// <para>
 /// Everything here is called on the document's thread, and what was asked for is told there. A picture comes from the document's data
 /// (<see cref="UiDocument.Files"/>), not from <see cref="UiHost.LoadImage"/>, whose code is the game's and runs on its own thread. One that
@@ -81,7 +82,8 @@ public sealed class UiPictures : IDisposable
         if (there is not null)
             asked.Tell.Add(there);
         _inWork.Add(asked);
-        _worker = _worker.ContinueWith(_ => Work(asked, files), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        // On a thread that ends with it: the C library keeps freed memory for each thread that decoded (some 20 MB), and the pool's are many.
+        _worker = _worker.ContinueWith(_ => Work(asked, files), CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
     }
 
     /// <summary>
@@ -184,7 +186,7 @@ public sealed class UiPictures : IDisposable
         {
             whole = Texture(device, width, height);
             half = Texture(device, halfWidth, halfHeight);
-            pixels = GpuBuffer.Create(device, halfAt + (ulong)(halfWidth * halfHeight * 4), 0, MemoryKind.Upload);
+            pixels = GpuBuffer.Create(device, halfAt + (ulong)(halfWidth * halfHeight * 4), 0, MemoryKind.Upload, ownMemory: true);
             pixels.Write(image);
             // For even sizes the same pixels in a fifth of the time, and nothing for the collector.
             if (width % 2 == 0 && height % 2 == 0)
@@ -211,7 +213,7 @@ public sealed class UiPictures : IDisposable
     }
 
     /// <summary>An empty texture, outside the bindless table, which only the document's thread writes.</summary>
-    static GpuImage Texture(GpuDevice device, int width, int height) => GpuImage.Create(device, new ImageDesc { Width = width, Height = height, Bindless = false });
+    static GpuImage Texture(GpuDevice device, int width, int height) => GpuImage.Create(device, new ImageDesc { Width = width, Height = height, Bindless = false, OwnMemory = true });
 
     public void Dispose()
     {
