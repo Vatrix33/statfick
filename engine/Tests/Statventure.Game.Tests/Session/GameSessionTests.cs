@@ -752,7 +752,7 @@ public class GameSessionTests
     {
         const string plate = "armor-forged-full-plate-20-abvul-hmsca-hmiro-s0", unknown = "weapon-iron-sword-meele";
         var gear = new Data.Actors.ActorGear { Items = [plate, unknown], Equipment = new() { Armor = plate, PrimaryHand = unknown } };
-        var hobbit = new SaveGame { Name = "Pip", Hero = new Data.Actors.ActorSheet { Race = "hobbit", Gear = gear } };
+        var hobbit = new SaveGame { Name = "Pip", Hero = new Data.Actors.ActorSheet { Race = "hobbit", Gear = gear, Hp = 10, Mana = 10 } };
         var takenOff = hobbit with { Hero = hobbit.Hero with { Gear = gear with { Equipment = new() { PrimaryHand = unknown } } } };
         using var data = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
         using var player = new Player(data);
@@ -779,6 +779,40 @@ public class GameSessionTests
         plain.Put("pip", ".dat", Statventure.Storage.SaveFile.Write(hobbit));
         Assert.True(plain.Session.Open("pip").Opened);
         Assert.Equal(hobbit, plain.Session.Current);
+    }
+
+    /// <summary>The game left in the middle of a battle whose maximum is above the sheet's: the hero opened again has no more than the sheet allows; with the game's data only.</summary>
+    [Fact]
+    public void HpAndManaAboveTheSheetsMaximumAreHeldToItOnOpen()
+    {
+        var more = new SaveGame { Name = "Vela", Hero = new Data.Actors.ActorSheet { Race = "human", Hp = 5000, Mana = 4000 } };
+        using var data = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+        using var player = new Player(data);
+        player.Put("vela", ".dat", Statventure.Storage.SaveFile.Write(more));
+        var log = GameTesting.CaptureLog(() => Assert.True(player.Session.Open("vela").Opened));
+        var hero = player.Session.Current!.Hero;
+        var allowed = Data.Actors.ActorRules.Evaluate(hero, Data.Actors.SheetContext.Plain.WithRaces(SheetCases.ShippedRaces), false);
+        Assert.Equal((allowed.MaxHp, allowed.MaxMana), (hero.Hp, hero.Mana));
+        Assert.InRange(allowed.MaxHp, 1, 4999);
+        Assert.Equal(more with { Hero = more.Hero with { Hp = hero.Hp, Mana = hero.Mana } }, player.Session.Current);
+        Assert.Contains("Info [Session] vela: HP or Mana above the sheet's maximum held to it as the old game did", log);
+        // Less than the maximum stays, with no line.
+        player.Session.Leave();
+        var hurt = more with { Name = "Hal", Hero = more.Hero with { Hp = 3, Mana = 0 } };
+        player.Put("hal", ".dat", Statventure.Storage.SaveFile.Write(hurt));
+        log = GameTesting.CaptureLog(() => player.Session.Open("hal"));
+        Assert.Equal(hurt, player.Session.Current);
+        Assert.DoesNotContain(log, l => l.Contains("held to it", StringComparison.Ordinal));
+        // What is worn counts: a human's most by itself, and all that Titan's Band adds.
+        player.Session.Leave();
+        const string band = "artifact-titans-band-artifact";
+        var items = Data.Items.ItemRules.Read(data)!;
+        var worn = more with { Name = "Bram", Hero = more.Hero with { Mana = 0, Gear = new Data.Actors.ActorGear { Items = [band], Equipment = new() { Artifact1 = band } } } };
+        var most = Data.Actors.ActorRules.Evaluate(worn.Hero, items.Context(Data.Actors.SheetContext.Plain.WithRaces(SheetCases.ShippedRaces)), false).MaxHp;
+        Assert.True(most > allowed.MaxHp, $"{most} of {allowed.MaxHp}");
+        player.Put("bram", ".dat", Statventure.Storage.SaveFile.Write(worn));
+        player.Session.Open("bram");
+        Assert.Equal(most, player.Session.Current!.Hero.Hp);
     }
 
     /// <summary>GM1's saves and character files (version 1) open as a new hero with no race and no look: on the new hero's flow (Q26).</summary>

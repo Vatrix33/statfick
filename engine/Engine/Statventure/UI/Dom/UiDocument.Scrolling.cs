@@ -81,7 +81,8 @@ public sealed partial class UiDocument
 
     /// <summary>
     /// How far a scroller can scroll, in whole device pixels (Blink's MaximumScrollOffsetInt, <see
-    /// cref="LayoutBox.MaxScrollOffset"/>): every offset is clamped to it (ScrollableArea::ClampScrollOffset).
+    /// cref="LayoutBox.MaxScrollOffset"/>): every offset is clamped to it (ScrollableArea::ClampScrollOffset). Nothing scrolls along
+    /// an axis with <c>overflow: clip</c>.
     /// </summary>
     internal Vector2 LayoutMaxScroll(UiElement scroller)
     {
@@ -89,7 +90,8 @@ public sealed partial class UiDocument
             return Layout.Viewport.MaxScrollOffset;
         if (scroller.Document != this || scroller.Box is not { IsScrollContainer: true } box)
             return Vector2.Zero;
-        return box.MaxScrollOffset;
+        var most = box.MaxScrollOffset;
+        return new(box.Style.OverflowX == Overflow.Clip ? 0 : most.X, box.Style.OverflowY == Overflow.Clip ? 0 : most.Y);
     }
 
     /// <summary>Where a scroller is scrolled to now, in device pixels.</summary>
@@ -409,7 +411,8 @@ public sealed partial class UiDocument
                 var viewport = Layout.Viewport;
                 scrollport = new RectF(0, 0, viewport.PaddingBoxWidth, viewport.PaddingBoxHeight);
             }
-            else if (container.IsScrollContainer && container.Element is { } owner)
+            // (One that only clips is no scroller: what is around it scrolls to the whole of the target.)
+            else if (container.IsScrollContainer && (container.Style.IsOverflowValueScrollableX || container.Style.IsOverflowValueScrollableY) && container.Element is { } owner)
             {
                 scroller = owner;
                 var r = container.ViewportRect;
