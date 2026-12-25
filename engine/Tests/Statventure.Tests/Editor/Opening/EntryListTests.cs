@@ -344,6 +344,10 @@ public class EntryListTests
         for (var i = 0; i < 61; i++)
             editor.Frame();
         editor.Key("T", "KeyT", KeyModifiers.Shift);
+        Assert.Equal("models/things", list.Active);
+        for (var i = 0; i < 61; i++)
+            editor.Frame();
+        editor.Key("T", "KeyT", KeyModifiers.Shift);
         Assert.Equal("notes/todo.txt", list.Active);
         for (var i = 0; i < 61; i++)
             editor.Frame();
@@ -421,7 +425,7 @@ public class EntryListTests
         list.Toggle("rooms/many");
         editor.Frame();
         var shown = list.Visible();
-        Assert.Equal(333, shown.Count);
+        Assert.Equal(334, shown.Count);
         // The rows made: those whose box meets the pane's view, and ten more on either side, between two spacers.
         void Check()
         {
