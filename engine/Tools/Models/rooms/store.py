@@ -370,7 +370,7 @@ def lights():
     stage.lamp("fill", "AREA", (-1.4, 0.4, 2.4), 260, (-0.4, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
-def build(region="oak", people=True):
+def build(region="oak", people=True, hour="day"):
     room = Room(region)
     lit, shade, mark, mark_shade = FLOORS[region]
     add("floor-plank", lit, shade, kind="wood", mark=mark, mark_shade=mark_shade, strength=0.8)
@@ -386,7 +386,7 @@ def build(region="oak", people=True):
     outside(room)
     if people:
         import store_people
-        store_people.build(room)
+        store_people.build(room, hour)
     lights()
     return room
 
@@ -395,7 +395,7 @@ FLOORS = {"oak": ("#c1925f", "#745142", "#a97a4c", "#634239"), "sandstone": ("#d
           "granite": ("#a98a6c", "#64504a", "#957659", "#554240")}
 
 
-def facts():
+def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     x, y, z = STOVE
     lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.27, 1.0], [HELD.x, HELD.y, HELD.z - 0.23, 0.85], [DOOR_LAMP.x, DOOR_LAMP.y, DOOR_LAMP.z - 0.25, 0.70]]

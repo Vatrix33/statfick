@@ -216,6 +216,6 @@ def high_stool(room, matrix, high):
     room.put(s, matrix)
 
 
-def build(room):
+def build(room, hour):
     apothecary_(room)
     patient(room)

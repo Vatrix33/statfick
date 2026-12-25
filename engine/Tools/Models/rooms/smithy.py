@@ -506,7 +506,7 @@ def way(side, steep):
 SUNS = {"day": way(30, 25), "dusk": way(31, 11.5), "night": way(20, 36)}
 
 
-def build(region="oak", people=True):
+def build(region="oak", people=True, hour="dusk"):
     room = Room(region)
     del country.panes[:]
     shell(room)
@@ -519,12 +519,12 @@ def build(region="oak", people=True):
     outside(room)
     if people:
         import smithy_people
-        smithy_people.build(room, rope)
+        smithy_people.build(room, rope, hour)
     lights()
     return room
 
 
-def facts():
+def facts(hour="dusk"):
     """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark (README.md)."""
     x, y, z = FIRE
     lamps = [[a.x, a.y, a.z - 0.23, 1.0] for a in LAMPS] + [[x + 0.72, HEARTH - 0.12, 1.94, 0.25]]
