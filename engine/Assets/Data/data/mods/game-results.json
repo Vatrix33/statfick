@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "3741eeac279ed971e97067ca93e8aea77daf5e6c7e409df1854826d1d86ab26a",
+  "data": "d6b7a6a480fac846389f95a14596a52755b01b7f07954be41119884e25ebaa1f",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -12105,6 +12105,7 @@
     "ui/styles/settings": "ui.stylesheet",
     "ui/styles/sheet": "ui.stylesheet",
     "ui/styles/shop": "ui.stylesheet",
+    "ui/styles/shop-rooms": "ui.stylesheet",
     "ui/styles/slots": "ui.stylesheet",
     "ui/styles/start": "ui.stylesheet"
   },
