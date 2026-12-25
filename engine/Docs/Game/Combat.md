@@ -2286,7 +2286,7 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 - **The pack in a small window** (`inventory.css`; GM6-142): the item pictures (Q6) and two buttons left the names of a pack at 820 × 600 no room at all, so no item could be told from another, and with a
   UI scale of 144 % the list was 0 px high. Up to 1120 px the buttons go under the name where it has no room beside them; with less than 560 px of height the list keeps a row's words and the window
   scrolls; up to 650 px of width, where list and details stand one under the other, the list is 150 px high. (Found by chance: the checker took a box without width for one meant for screen readers.
-  It looks for words without room now.)
+  It looks for words without room now.) The rules of the pack's and the shops' rows broken on purpose: 14, four unnoticed at first, none now.
 - A double click counts in the window or page it began in (`GameUi.IsStray`; GM5-189): the second press on the rewards' "Keep" levelled the hero up on the sheet below, one on "Shop" could buy what then lay
   under the pointer. Held for every window: a click of a series (0.4 s, 5 px) whose first press was in another child of the body does nothing and sounds nothing.
 - A mod's word longer than its line goes on in the next, on the battle's page and in every window (`battle.css`, `overflow-wrap`), widens no shop's row, no box of the

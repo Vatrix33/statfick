@@ -610,9 +610,11 @@ public class ShopScreenTests
     {
         using var w = new ShopWindow(width, 900);
         _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
-        // The longest price there is, as a dear piece at a high Level has it.
+        // The longest price there is, as a dear piece at a high Level has it, and what its button says then.
         foreach (var price in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
             price.TextContent = "12 Platinum · 88 Gold · 88 Silver";
+        foreach (var button in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.Tag == "button"))
+            button.TextContent = "Cannot afford";
         w.H.Frame();
         var rows = w.Rows.ToList();
         Assert.NotEmpty(rows);
@@ -623,6 +625,8 @@ public class ShopScreenTests
             var words = main.Descendants().First(one => one.Tag == "small");
             Assert.True(words.ScrollWidth <= words.ClientWidth, $"{row.TextContent}: {words.ScrollWidth} in {words.ClientWidth}");
             Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
+            Assert.True(price.Height < 30, $"{row.TextContent}: a price {price.Height} px high");
+            Assert.True(price.X >= main.GetBoundingClientRect().X, $"{row.TextContent}: {price} below the picture");
             Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
         }
     }
