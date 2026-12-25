@@ -377,6 +377,40 @@ public class InventoryScreenTests
     }
 
     /// <summary>
+    /// In every window, with any UI scale, an item's name has room for its words beside the picture (its buttons go under it where it has
+    /// none), the list shows a row's words, and the window or its box scrolls to what is below (GM6-142).
+    /// </summary>
+    [Theory]
+    [InlineData(820, 600, 0, false)]
+    [InlineData(820, 600, 1, false)]
+    [InlineData(1000, 640, 0, false)]
+    [InlineData(1000, 640, 2, true)]
+    [InlineData(1280, 720, 3, true)]
+    [InlineData(820, 600, 3, true)]
+    [InlineData(1120, 700, 0, false)]
+    [InlineData(1121, 700, 0, false)]
+    public void TheNamesHaveRoomInASmallWindow(int width, int height, double zoom, bool scrolls)
+    {
+        using var t = new Inventory(width: width, height: height);
+        t.H.Settings.ZoomLevel = zoom;
+        t.Open();
+        Assert.True(t.List.ClientHeight >= 100, $"the list is {t.List.ClientHeight} px high");
+        foreach (var row in t.Rows)
+        {
+            UiElement Part(string name) => row.Descendants().First(one => one.HasClass(name));
+            var (picture, words, name, buttons) = (Part("item-row-view").GetBoundingClientRect(), Part("item-select-button").GetBoundingClientRect(), Part("spell-entry-name").ElementChildren.First(), Part("item-equip-actions").GetBoundingClientRect());
+            Assert.True(name.OffsetWidth >= Math.Min(90, name.TextContent.Length * 6), $"{name.TextContent}: {name.OffsetWidth} px");
+            Assert.True(words.X >= picture.Right && (buttons.X >= words.Right || buttons.Y >= words.Bottom) && buttons.Right <= row.GetBoundingClientRect().Right, $"{name.TextContent}: {picture} {words} {buttons}");
+            Assert.True(picture.Y > row.GetBoundingClientRect().Y + 2, $"{name.TextContent}: {picture}");
+        }
+        var box = t.List.Ancestors().FirstOrDefault(one => one.Style!.OverflowY is UI.Style.Overflow.Auto && one.ScrollHeight > one.ClientHeight);
+        Assert.Equal(scrolls, box is not null);
+        // The status line isn't covered, wherever it is.
+        Assert.True(t.List.GetBoundingClientRect().Bottom <= t.Status.GetBoundingClientRect().Y);
+        Assert.True(t.Status.GetBoundingClientRect().Bottom <= t.S.Q("#inventory-modal .owned-items-panel").GetBoundingClientRect().Bottom + 1);
+    }
+
+    /// <summary>
     /// Step 10's rule on the inventory's list (GM3 step 15, "Finished": rows in view only): a pack of 2,021 items, scrolled
     /// to its top, middle and end at 1 and 1.65: every row in the list's view is painted and no row past the view grown by
     /// Chromium's 4000 px (the cull rect, step 10); without the growth only the rows in view.

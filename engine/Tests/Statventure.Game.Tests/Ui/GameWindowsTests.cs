@@ -1,3 +1,4 @@
+using System.Numerics;
 using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
 using Statventure.Platform;
@@ -260,6 +261,55 @@ public class GameWindowsTests
         h.Key("Tab", "Tab");
         Assert.Same(first, h.Document.FocusedElement);
         Assert.True(Seen(first));
+    }
+
+    /// <summary>A double click whose first press closes or opens a window presses nothing in what lies there then; one that stays where it began counts twice (GM5-189).</summary>
+    [Theory]
+    [InlineData("closes")]
+    [InlineData("opens")]
+    [InlineData("stays")]
+    public void ADoubleClickCountsWhereItBegan(string what)
+    {
+        using var h = new GameUiHarness();
+        var pressed = new List<string>();
+        UiElement Button(UiElement into, string name, Action? then = null)
+        {
+            var button = into.Append("button", name, name);
+            button.SetAttribute("type", "button");
+            button.SetAttribute("style", "position: fixed; left: 100px; top: 100px; width: 80px; height: 40px; z-index: 9");
+            button.AddEventListener("click", _ =>
+            {
+                pressed.Add(name);
+                then?.Invoke();
+            });
+            return button;
+        }
+        var layer = h.Layer("over");
+        Button(h.Document.Body.Append("main", "page", ""), "below", what == "opens" ? () => h.Ui.Windows.Open(layer) : null);
+        Button(layer, "above", what == "closes" ? () => h.Ui.Windows.Close(layer) : null);
+        if (what != "opens")
+            h.Ui.Windows.Open(layer);
+        h.Frame();
+        h.Sounds.Clear();
+        var at = new Vector2(120, 120);
+        void Press()
+        {
+            h.Input.PointerMove(at);
+            h.Input.PointerDown(at, MouseButton.Left);
+            h.Input.PointerUp(at, MouseButton.Left);
+            h.Frame();
+        }
+        Press();
+        Press();
+        var (first, other) = what == "opens" ? ("below", "above") : ("above", "below");
+        Assert.Equal(what == "stays" ? [first, first] : [first], pressed);
+        // A third in a row doesn't either, and one after a pause is a click of its own.
+        Press();
+        Assert.Equal(what == "stays" ? 3 : 1, pressed.Count);
+        Assert.Equal(what == "stays" ? 3 : 1, h.Sounds.Count);
+        h.Wait(.6);
+        Press();
+        Assert.Equal(what == "stays" ? first : other, pressed[^1]);
     }
 
     [Fact]

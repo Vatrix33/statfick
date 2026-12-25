@@ -64,6 +64,7 @@ public sealed class GameUi : IDisposable
     readonly FontLibrary _fonts;
     readonly GameSettings _settings;
     readonly GameSounds _sounds;
+    UiElement? _clickedIn;
     readonly List<string> _sheets = [];
 
     GameUi(FontLibrary fonts, UiDocument document, UiHost? host, GameSettings settings, Audio.SoundEffects? effects)
@@ -297,9 +298,30 @@ public sealed class GameUi : IDisposable
         }
     }
 
+    /// <summary>
+    /// The second press of a double click counts only in the window or page it began in: where the first closed or opened one, it would press
+    /// whatever lies there now, "Level up" below the rewards or a ware's "Buy" in the shop just opened (GM5-189).
+    /// </summary>
+    bool IsStray(UiEvent e)
+    {
+        var place = e.Target;
+        while (place?.Parent is { } parent && parent != Document.Body)
+            place = parent;
+        if (e is UiMouseEvent { Detail: > 1 })
+            return place != _clickedIn;
+        _clickedIn = place;
+        return false;
+    }
+
     /// <summary>A click begins an action; on an enabled button it asks for <c>ui-press</c> (a switch's for <c>ui-toggle</c>), which a window opening or closing, or an event, outweighs.</summary>
     void Clicked(UiEvent e)
     {
+        if (IsStray(e))
+        {
+            e.StopImmediatePropagation();
+            e.PreventDefault();
+            return;
+        }
         _sounds.BeginAction();
         for (var element = e.Target; element is not null; element = element.Parent)
         {

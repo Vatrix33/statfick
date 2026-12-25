@@ -3574,6 +3574,9 @@ screen's press, Q13; a text field's nothing). Played through `SoundEffects.Play`
 bus; a name with no patch in the data is logged once ("[Ui] sound <name>: no patch at audio/effects/<name> in the data,
 skipped") and skipped from then on. No music is started anywhere in the part (Q15).
 
+**A double click** (2026-12-25, GM5-189, asked; `GameUi.IsStray`): the same listener, which comes first, stops a click that is the second or a later one of a series (`Detail`) and whose target lies under
+another child of the body than the first one's: a window that closed or opened in between. It does nothing and sounds nothing.
+
 **The select list's font, an engine bug fixed (the manager's leave):** `UiInput.Select.cs`, `BuildPopup`, wrote the
 select's computed `FontSize` (device pixels: the specified size times the zoom) back as the list's CSS `font-size`, so at a
 device scale or a page zoom other than 1 the list's text was zoomed twice (at 1.65 its 16 px text drew at 26.4 CSS px, its

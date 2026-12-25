@@ -68,11 +68,21 @@ public class PackReferenceTests
             w.Press($"[data-use-item=\"{use}\"]");
         var (old, says) = (new OldPage(state), new List<string>());
         LikeTheOld(w, old.Window);
+        if (name == "pack-use-small")
+            w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
         w.H.Frame();
         var problems = Compare(old, w.Q("#inventory-modal"), says);
         Assert.True(problems.Count == 0, $"{name}: {problems.Count} differences\n" + string.Join("\n", problems.Take(40)) + "\nsays: " + string.Join("\n", says));
         Assert.Empty(says);
     }
+
+    /// <summary>In a narrow window the buttons stood beside the words also where these had no room (GM6-142).</summary>
+    const string OldNarrowRows = """
+        .inventory-entry { flex-wrap: nowrap; gap: 10px; }
+        .inventory-entry > .item-select-button { min-width: 0; max-width: none; padding-bottom: 13px; }
+        .inventory-entry .item-entry-meta { width: auto; min-width: auto; }
+        .inventory-entry > .item-equip-actions { max-width: 150px; margin: 0 10px 0 0; }
+        """;
 
     /// <summary>
     /// Puts what is the port's own back as it was, so that all around it can be compared: the line with "Refresh files" (GM3-P38), the
