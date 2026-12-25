@@ -321,6 +321,26 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         // The next shop's window has its own.
         shop.W.Open("blacksmith", "reforge");
         Assert.Equal([ThingLooks.Anvil], shop.In(shop.Anvil, all));
+        // One place asked for the table after the anvil shows the table.
+        shop.Pictures.Fixtures.ShowTable(shop.AnvilSurface);
+        Assert.Equal([ThingLooks.Table], shop.In(shop.Anvil, all));
+    }
+
+    /// <summary>In a low window the picture is small and its lines are the small pictures' thin ones, by the page's pixels, not the screen's; in a high one they are thicker.</summary>
+    [Theory]
+    [InlineData(900, 1, false)]
+    [InlineData(900, 1.65f, false)]
+    [InlineData(600, 1, true)]
+    [InlineData(600, 1.65f, true)]
+    public void ALowPictureHasThinLines(int height, float scale, bool thin)
+    {
+        using var shop = new LiveShop(gpu.Device, _data.Data, height: height, scale: scale, hero: ShopWindow.Hero(ShopWindow.Arms, purse: (75, 40, 60)));
+        shop.W.Open("blacksmith", "reforge");
+        shop.Draw();
+        Assert.Equal(thin ? 88 : 150, shop.AnvilSurface.GetBoundingClientRect().Height, 1);
+        var style = shop.Anvil.View.Style;
+        var small = ItemPictureRules.StyleOf(style, ItemPictureSize.Small);
+        Assert.Equal((thin, thin), (style.OutlineWidth <= small.OutlineWidth, style.InnerWidth <= small.InnerWidth));
     }
 
     /// <summary>Every kind of weapon and shield lies on the anvil's face, about as large as a smith's, within the picture; armour has no model of its own to lie there.</summary>

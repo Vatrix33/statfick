@@ -522,9 +522,10 @@ public class ApothecaryScreenTests
 
         void StandsBeside()
         {
-            var (field, body) = (w.Q(Field), w.Q(".cauldron-body").GetBoundingClientRect());
+            var (field, body, panel) = (w.Q(Field), w.Q(".cauldron-body").GetBoundingClientRect(), w.Q(".cauldron-panel").GetBoundingClientRect());
             var (place, pot) = (field.GetBoundingClientRect(), w.Q(".cauldron-pot").GetBoundingClientRect());
             Assert.Equal(size, pot.Size);
+            Assert.True(body.Left >= panel.Left && body.Right <= panel.Right, $"{body} in {panel}");
             Assert.True(place.Left >= pot.Right && place.Right <= body.Right + 0.5f && place.Top >= body.Top - 0.5f && place.Bottom <= body.Bottom + 0.5f, $"{field.TextContent}: {place} in {body} beside {pot}");
             Assert.True(field.ScrollWidth <= MathF.Ceiling(place.Width), field.TextContent);
         }

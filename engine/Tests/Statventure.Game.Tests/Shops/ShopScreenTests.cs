@@ -236,8 +236,10 @@ public class ShopScreenTests
         Assert.Equal(["Price 5 Platinum", .. what], Words());
         Assert.Equal("large horse-carriage on ", w.Views.Shown[w.Q("#shop-detail surface")]);
         Assert.Equal("still horse-carriage", w.Views.Shown[w.Rows[0].Descendants().First(e => e.Tag == "surface")]);
-        // Bought from there, they stay, and say so.
-        w.Click("[data-buy-carriage]");
+        // Bought, they stay, and say so, though the pointer is elsewhere.
+        w.H.Move(w.H.Middle(w.Q("#shop-detail h3")));
+        w.H.Frame();
+        w.Press("[data-buy-carriage]");
         Assert.Equal(["Owned", .. what], Words());
         // They are gone with the row: in the pack's list, and in another shop.
         w.Click("#shop-sell-mode");

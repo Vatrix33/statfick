@@ -37,9 +37,13 @@ public class ThingGoldenTests(GpuFixture gpu) : IDisposable
     static readonly string[] Three = ["redcap-berry", "troll-blood", "old-growth-amber"];
     const string Health = "consumable-potion-of-greater-health";
 
+    /// <summary>The side of the squares a box is looked at in.</summary>
+    const int Cell = 32;
+
     /// <summary>
     /// Each <paramref name="box"/>-sized part of the picture against the reference's: at most one pixel in twenty may differ by more than a
-    /// sixth of the range, room for another graphics card's edges but not for another thing.
+    /// sixth of the range, and one in eight in any <see cref="Cell"/> of it: room for another graphics card's edges, but not for another
+    /// thing, nor for a spark that flies elsewhere.
     /// </summary>
     static void Match(string name, RgbaImage actual, (int Width, int Height) box)
     {
@@ -60,22 +64,36 @@ public class ThingGoldenTests(GpuFixture gpu) : IDisposable
         for (var top = 0; top < actual.Height; top += box.Height)
             for (var left = 0; left < actual.Width; left += box.Width)
             {
-                var (different, all) = (0, 0);
-                for (var y = top; y < Math.Min(top + box.Height, actual.Height); y++)
-                    for (var x = left; x < Math.Min(left + box.Width, actual.Width); x++, all++)
+                // The whole box, and each cell of it, for what is small in a large picture.
+                var (different, all, worst) = (0, 0, 0.0);
+                for (var y = top; y < Math.Min(top + box.Height, actual.Height); y += Cell)
+                    for (var x = left; x < Math.Min(left + box.Width, actual.Width); x += Cell)
                     {
-                        var at = 4 * (y * actual.Width + x);
-                        if (Enumerable.Range(at, 3).Any(i => Math.Abs(actual.Pixels[i] - golden.Pixels[i]) > 42))
-                            different++;
+                        var (off, of) = Off(x, y, Math.Min(Math.Min(x + Cell, left + box.Width), actual.Width), Math.Min(Math.Min(y + Cell, top + box.Height), actual.Height));
+                        (different, all, worst) = (different + off, all + of, Math.Max(worst, (double)off / of));
                     }
-                if (different > 0.05 * all)
-                    wrong.Add($"{left / box.Width},{top / box.Height}: {100.0 * different / all:F0}%");
+                if (different > 0.05 * all || worst > 0.125)
+                    wrong.Add($"{left / box.Width},{top / box.Height}: {100.0 * different / all:F0}%, a cell {100 * worst:F0}%");
             }
         if (wrong.Count > 0 || Environment.GetEnvironmentVariable("STATVENTURE_KEEP_RENDERS") == "1")
             Keep();
         else if (File.Exists(render))
             File.Delete(render);
         Assert.True(wrong.Count == 0, $"{name}: boxes differ: {string.Join("; ", wrong.Take(20))}; render in {render}");
+
+        // How many pixels of a part differ, and how many it has.
+        (int Off, int Of) Off(int left, int top, int right, int bottom)
+        {
+            var off = 0;
+            for (var y = top; y < bottom; y++)
+                for (var x = left; x < right; x++)
+                {
+                    var at = 4 * (y * actual.Width + x);
+                    if (Enumerable.Range(at, 3).Any(i => Math.Abs(actual.Pixels[i] - golden.Pixels[i]) > 42))
+                        off++;
+                }
+            return (off, (right - left) * (bottom - top));
+        }
     }
 
     /// <summary>A sheet of boxes of one size on the pictures' ground, <paramref name="columns"/> in a row; <paramref name="show"/> gives each surface its picture.</summary>

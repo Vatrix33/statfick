@@ -103,17 +103,19 @@ public class LiveItemViewsTests(GpuFixture gpu)
     [Fact]
     public void AModsItemIsShownByALookOfItsOwn()
     {
-        const string crown = ShopWindow.Crown, broken = "consumable-of-a-mod";
+        const string crown = ShopWindow.Crown, broken = "consumable-of-a-mod", bare = "consumable-without-a-look";
         var look = new ThingLook { Model = "models/things/anvil/model" };
         using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object> { [ThingLooks.PathOf(crown)] = look, [ThingLooks.PathOf(broken)] = look with { Model = "models/things/nothing/model" } });
+        using var changed = new LiveViewData(shipped: true, extra: new Dictionary<string, object> { [ThingLooks.PathOf(bare)] = look });
+        var files = data.Data;
         var document = new UiDocument(TestFonts.Library);
         document.SetViewport(500, 400);
         Markup.SetInnerHtml(document.Body, "<surface id=s style='display: block; width: 64px; height: 64px'></surface>");
         document.Update(0);
         var (surface, surfaces) = (document.GetElementById("s")!, new SurfaceViews(document));
-        using var pictures = new ItemPictures(gpu.Device, () => data.Data);
-        using var shown = new ItemPictureViews(pictures, surfaces, document, () => data.Data);
-        var views = new LiveItemViews(shown, () => data.Data);
+        using var pictures = new ItemPictures(gpu.Device, () => files);
+        using var shown = new ItemPictureViews(pictures, surfaces, document, () => files);
+        var views = new LiveItemViews(shown, () => files);
         GameItem Item(string id) => new() { Id = id, Category = "consumable", Name = "A mod's" };
         void Frame()
         {
@@ -125,11 +127,11 @@ public class LiveItemViewsTests(GpuFixture gpu)
         views.ShowStill(surface, Item(crown));
         Assert.Equal(crown, shown.StillIn(surface)?.Key);
         // Another item in the same box, without a look: nothing of the one before.
-        views.ShowStill(surface, Item("consumable-without-a-look"));
+        views.ShowStill(surface, Item(bare));
         Assert.Empty(shown.Stills);
         views.ShowLarge(surface, Item(crown), null);
         Assert.Equal(crown, shown.LiveIn(surface)?.Key);
-        views.ShowLarge(surface, Item("consumable-without-a-look"), null);
+        views.ShowLarge(surface, Item(bare), null);
         Assert.Empty(shown.Live);
         views.ShowStill(surface, ItemRulesTests.Rules.GetOrUnavailable("consumable-gone"));
         Assert.Empty(shown.Stills);
@@ -140,5 +142,11 @@ public class LiveItemViewsTests(GpuFixture gpu)
         });
         Assert.Contains(log, line => line.Contains("nothing/model", StringComparison.Ordinal));
         Assert.True(shown.StillIn(surface)!.Refused);
+        // Other mods, other data: the looks are read anew.
+        files = changed.Data;
+        views.ShowStill(surface, Item(bare));
+        Assert.Equal(bare, shown.StillIn(surface)?.Key);
+        views.ShowStill(surface, Item(crown));
+        Assert.Empty(shown.Stills);
     }
 }
