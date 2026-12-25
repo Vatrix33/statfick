@@ -249,6 +249,43 @@ public class UiPicturesTests(GpuFixture gpu)
         Assert.Equal(before, Allocations());
     }
 
+    /// <summary>Let go when it is made already but not told of yet, and with the window in the middle of its making: nothing of it stays either.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NothingStaysOfOneInTheMakingEither(bool withTheWindow)
+    {
+        gpu.Device.WaitIdle();
+        var before = Allocations();
+        var setup = new Setup(gpu.Device);
+        // Large enough that the window closes while it is read.
+        ImageFile.SavePng(setup.Folder["data/ui/images/large.png"], Setup.Pattern(2000, 1500));
+        setup.Files.Reload();
+        gpu.Device.WaitIdle();
+        var start = Allocations();
+        setup.Pictures.Load("ui/images/large.png", _ => Assert.Fail("told of a picture let go"));
+        if (withTheWindow)
+            Thread.Sleep(20);
+        else
+        {
+            // Its two textures and their pixels, and not a frame yet.
+            for (var watch = Stopwatch.StartNew(); Allocations() < start + 3; Thread.Sleep(1))
+                Assert.True(watch.Elapsed.TotalSeconds < 60, "waited a minute");
+            setup.Pictures.LetGo("ui/images/large.png");
+            // Long enough for the other thread to say so.
+            for (var frame = 0; frame < 20; frame++)
+            {
+                setup.Update();
+                Thread.Sleep(10);
+            }
+        }
+        setup.Dispose();
+        // Time for a thread nobody waited for.
+        Thread.Sleep(500);
+        gpu.Device.WaitIdle();
+        Assert.Equal(before, Allocations());
+    }
+
     /// <summary>What a pack holds damaged is an error (Q6), and no picture.</summary>
     [Fact]
     public void ADamagedOneIsNone()

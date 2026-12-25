@@ -36,9 +36,9 @@ internal static class JpegFile
             var marker = file[at++];
             if (marker == EndOfImage)
                 return pictured && scanned ? null : damaged;
-            // Markers without a segment (TEM, a restart outside a scan).
+            // A marker without a segment (TEM, a restart outside a scan) belongs nowhere here; stb_image stops at one.
             if (marker is 0x01 or >= 0xD0 and <= 0xD7)
-                continue;
+                return damaged;
             if (at + 2 > file.Length)
                 return cutOff;
             var length = BinaryPrimitives.ReadUInt16BigEndian(file[at..]);

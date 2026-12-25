@@ -126,7 +126,7 @@ sealed class TownRooms(TownShops towns)
 
 /// <summary>
 /// The room behind one shop's window: at once when the window opens, or as soon as its picture is there; another hour's comes over the last one's
-/// within a second (<c>shop.css</c>), with "Reduce motion" at once. Nothing stays when the window closes.
+/// within a second (<c>shop-rooms.css</c>), with "Reduce motion" at once. Nothing stays when the window closes.
 /// </summary>
 sealed class RoomScene(TownRooms rooms, UiElement element)
 {

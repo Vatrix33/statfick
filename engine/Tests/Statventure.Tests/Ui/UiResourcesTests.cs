@@ -110,12 +110,12 @@ public class UiResourcesTests
         Assert.Empty(setup.Reports);
     }
 
-    static byte[] Exif(bool little, int orientation, int type = 3)
+    static byte[] Exif(bool little, int orientation, int type = 3, int entries = 2)
     {
         byte[] U16(int v) => little ? [(byte)v, (byte)(v >> 8)] : [(byte)(v >> 8), (byte)v];
         byte[] U32(int v) => little ? [.. U16(v & 0xFFFF), .. U16(v >> 16)] : [.. U16(v >> 16), .. U16(v & 0xFFFF)];
         // Two entries: the width (0x0100) and the orientation (0x0112).
-        byte[] tiff = [.. little ? "II"u8 : "MM"u8, .. U16(42), .. U32(8), .. U16(2), .. U16(0x0100), .. U16(3), .. U32(1), .. U16(6), 0, 0, .. U16(0x0112), .. U16(type), .. U32(1), .. U16(orientation), 0, 0, .. U32(0)];
+        byte[] tiff = [.. little ? "II"u8 : "MM"u8, .. U16(42), .. U32(8), .. U16(entries), .. U16(0x0100), .. U16(3), .. U32(1), .. U16(6), 0, 0, .. U16(0x0112), .. U16(type), .. U32(1), .. U16(orientation), 0, 0, .. U32(0)];
         return Segment(0xE1, [.. "Exif\0\0"u8, .. tiff]);
     }
 
@@ -161,6 +161,12 @@ public class UiResourcesTests
         { "within a segment's length", Jpeg("baseline")[..5], "is a JPEG that is cut off" },
         { "after its first two bytes", [0xFF, 0xD8, 0xFF], "is a JPEG that is cut off" },
         { "no picture in it", [0xFF, 0xD8, 0xFF, 0xD9], "is a damaged JPEG" },
+        { "a scan of no picture", [0xFF, 0xD8, .. Hollow[15..]], "is a damaged JPEG" },
+        { "a picture without a scan", [.. Hollow[..15], 0xFF, 0xD9], "is a damaged JPEG" },
+        { "a restart outside a scan", [0xFF, 0xD8, 0xFF, 0xD3, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a marker without a segment", [0xFF, 0xD8, 0xFF, 0x01, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
+        { "a restart within its scan", [.. Jpeg("baseline")[..^400], 0xFF, 0xD0, .. Jpeg("baseline")[^400..]], null },
+        { "more EXIF entries promised than there are", With(Exif(true, 1, entries: 9)), null },
         { "no marker where one belongs", [0xFF, 0xD8, .. Segment(0xE0, [1, 2]), 7, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a segment shorter than its length", [0xFF, 0xD8, 0xFF, 0xE0, 0, 1, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a frame without its header", [0xFF, 0xD8, .. Segment(0xC0, [8, 0])], "is a damaged JPEG" },
@@ -391,5 +397,39 @@ public class UiHostResourceTests(GpuFixture gpu)
         Assert.Equal("<svg/>", host.Painter.TextResource!("ui/images/c.svg"));
         Assert.NotNull(host.LoadImage);
         Assert.NotNull(host.LoadText);
+    }
+
+    /// <summary>A picture loaded beside the frame is the one the window lays out and draws: its file isn't read again (here it is gone).</summary>
+    [Fact]
+    public void TheHostDrawsAPictureLoadedBesideTheFrame()
+    {
+        if (!HasDisplay)
+            return;
+        using var folder = new TempFolder();
+        var image = new RgbaImage(64, 48);
+        for (var i = 0; i < image.Pixels.Length; i += 4)
+            (image.Pixels[i], image.Pixels[i + 1], image.Pixels[i + 3]) = (200, 40, 255);
+        var file = folder["data/ui/images/large.png"];
+        ImageFile.SavePng(file, image);
+        using var files = new VirtualFileSystem([Mount.Folder(folder["data"])]);
+        var document = new UiDocument(TestFonts.Library) { Files = files };
+        using var window = Statventure.Platform.Window.Create(new Statventure.Platform.WindowOptions { Title = "Statventure UI pictures test", Width = 64, Height = 48, Visible = false });
+        using var host = new UiHost(window, gpu.Device, document);
+        var there = false;
+        host.Pictures.Load("ui/images/large.png", answer => there = answer);
+        var time = 0.0;
+        for (var watch = System.Diagnostics.Stopwatch.StartNew(); !there && watch.Elapsed.TotalSeconds < 60; Thread.Sleep(1))
+            document.Update(time += 1 / 60.0);
+        Assert.True(there);
+        File.Delete(file);
+        Assert.Equal(new System.Numerics.Vector2(64, 48), document.Layout.Context.ImageSize!("ui/images/large.png"));
+        document.AddStylesheet("body { margin: 0; background: url('ui/images/large.png'); }");
+        document.Update(time += 1 / 60.0);
+        using var target = Statventure.Graphics.GpuImage.CreateRenderTarget(gpu.Device, 64, 48);
+        var frame = gpu.Device.BeginFrame();
+        host.Render(frame, target);
+        gpu.Device.EndFrame(frame);
+        gpu.Device.WaitIdle();
+        Assert.Equal((200, 40, 0, 255), new RgbaImage(64, 48, target.ReadPixels())[20, 20]);
     }
 }

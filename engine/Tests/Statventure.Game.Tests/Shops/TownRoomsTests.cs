@@ -128,10 +128,16 @@ public class TownRoomsTests
         Assert.Equal("", Behind(w));
         w.Rooms.Come("smithy-oak-day");
         Assert.Equal("~smithy-oak-day", Behind(w));
+        // Another shop's that comes doesn't bring this one again.
+        w.Rooms.Come("apothecary-oak-day");
+        Assert.Equal("~smithy-oak-day", Behind(w));
         w.H.Wait(0.5);
         Assert.InRange(Opacity(w), 0.2, 0.8);
         w.H.Wait(0.6);
         Assert.Equal(1, Opacity(w));
+        // The Tailor's isn't there yet: his window doesn't show the smithy.
+        w.Open("tailor");
+        Assert.Equal("", Behind(w));
     }
 
     static double Opacity(ShopWindow w) => w.Q("#shop-scene").ElementChildren.Last().Style!.Opacity;
@@ -216,6 +222,26 @@ public class TownRoomsTests
         w.H.Wait(1);
         w.Open("blacksmith");
         Assert.Equal("smithy-oak-dusk", Behind(w));
+        w.Screen.Frame.Close();
+        // Behind a closed window nothing is put, so the hour after lets go of it.
+        w.Towns.Minutes = 20 * 60;
+        Assert.Contains("- smithy-oak-dusk", w.Rooms.Since());
+        w.Rooms.Come("smithy-oak-night");
+        w.Towns.Minutes = 24 * 60 + 10 * 60;
+        Assert.Contains("- smithy-oak-night", w.Rooms.Since());
+    }
+
+    /// <summary>The log names each room as it is shown: the end-to-end run reads it there.</summary>
+    [Fact]
+    public void TheLogNamesTheRoom()
+    {
+        var log = string.Join('\n', GameTesting.CaptureLog(() =>
+        {
+            using var w = In(ShopWindow.Alderkeep);
+            w.Rooms.Come("armshall-oak-day");
+            w.Open("blacksmith");
+        }));
+        Assert.Contains("[Rooms] behind the window: armshall-oak-day", log, StringComparison.Ordinal);
     }
 
     /// <summary>Who leaves the settlement or the character leaves the rooms: the open window shuts and lets its own go too.</summary>
@@ -232,9 +258,15 @@ public class TownRoomsTests
         Assert.Equal("- apothecary-oak-day, - smithy-oak-day, - store-oak-day, - tailor-oak-day", string.Join(", ", w.Rooms.Since().Split(", ").Order(StringComparer.Ordinal)));
         w.Towns.Place = ShopWindow.Millhaven;
         Assert.Equal(ByDay, w.Rooms.Since());
+        // Back in the town it has to come again: what was let go isn't there.
+        w.Open("blacksmith");
+        Assert.Equal("", Behind(w));
         w.S.Session.Leave();
-        Assert.Equal(4, w.Rooms.Told.Count(told => told[0] == '-'));
+        Assert.Equal(4, w.Rooms.Since().Split(", ").Count(told => told[0] == '-'));
         Assert.Empty(w.Towns.Rooms.Kept);
+        // The next character stands in the town already.
+        w.S.Session.New("Dame Oda");
+        Assert.Equal(ByDay, w.Rooms.Since());
     }
 
     /// <summary>Without the pack, as the repository has it until the rooms are chosen: the windows on their dark ground, nothing asked for, nothing reported.</summary>
