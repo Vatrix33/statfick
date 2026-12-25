@@ -2289,7 +2289,7 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 
 The comparisons with the old shops put the old rows back for what the port has otherwise (`ShopReferenceTests.OldNarrowRows`, `OldOptions`).
 
-**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed. The tests around the mends together on lavapipe:
+**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed, and 12 of the focus's (a shop's own and a text field's only after a test more for each). The tests around the mends together on lavapipe:
 792 of the engine's and 1,540 of the game's; again for the text fields' focus, 2,524 and 1,057. In each round two failed, all of them this machine's known ones. Not run on a GPU or on Windows.
 
 ## Checks by hand on Linux
