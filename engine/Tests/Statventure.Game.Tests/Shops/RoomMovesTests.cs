@@ -63,7 +63,8 @@ public class RoomMovesTests(GpuFixture gpu)
                 var over = new PackWriter();
                 mod(over);
                 over.Write(Folder["mod.pak"]);
-                W.Document.Files = new VirtualFileSystem([Mount.Pack(Folder["rooms.pak"]), Mount.Pack(Folder["mod.pak"])]);
+                W.Document.Files = new VirtualFileSystem(
+                    [.. new[] { "ui.pak", "data.pak" }.Select(name => Mount.Pack(Path.Combine(TestPaths.Packs, name))), Mount.Pack(Folder["rooms.pak"]), Mount.Pack(Folder["mod.pak"])]);
             }
             Surfaces = new SurfaceViews(W.Document);
             _pictures = new UiPictures(W.Document, device, new UiResources(W.Document, _ => { }));

@@ -227,13 +227,17 @@ class Cels:
         self.sparks()
 
     def unseen(self, calm, burns, k):
-        """Takes out of `burns` the flames that are painted in the colour of what is round them, as in a bright lantern's glass."""
+        """Takes out of `burns` what isn't seen as a flame: a few points of one, and one in the colour of what is round it, as in a bright
+        lantern's glass."""
         for x0, y0, x1, y1 in boxes(burns > 0.02, 1, burns.shape):
             m = round(4 * k)
             area = (slice(max(y0 - m, 0), y1 + m), slice(max(x0 - m, 0), x1 + m))
             own, colour = burns[area] > 0.98, calm[area]
             round_ = colour[~ndimage.binary_dilation(burns[area] > 0.02, iterations=2)]
-            if not own.any() or not len(round_):
+            if (burns[area] > 0.02).sum() < 20 or own.sum() < 6:
+                burns[y0:y1, x0:x1] = 0
+                continue
+            if not len(round_):
                 continue
             bright = round_[round_.sum(-1) >= np.median(round_.sum(-1))]
             if np.abs(np.median(colour[own], 0) - np.median(bright, 0)).max() < 0.10:

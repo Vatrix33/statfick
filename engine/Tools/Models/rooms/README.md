@@ -80,3 +80,19 @@ wall round a bend goes in short steps everywhere, under its openings too: a long
   doesn't know gets its colour and strength from `hours`, which overrides any row of HOURS for this room; `floor` there darkens the floor alone.
 - `halos` (glows in the air), `steam`, `motes` (sparks, or bubbles' glints), `work` (sparks off an anvil), `dust` (where it is seen in the shafts).
 - The sky: `moon`, `moon_from` (from which x on its light falls into the room), `stars`, `clouds`; `panes`: the lit windows outside.
+
+## What moves (GM6-115)
+
+`moves.py`, which `make-room.sh` runs after the painter, cuts out of each finished picture what moves in it, from the same passes and facts, and lays it
+beside the picture: `<picture>-moves.png` (one sheet of cut-outs and a small map of light) and `<picture>-moves.json` (the record `ui.picture-moves`:
+where each piece lies, in the picture's pixels). The picture itself stays whole. The game bends the painted flames, lets steam and sparks rise and the
+light breathe a little (`UI/MovingPicture.cs`). So a new scene brings its own places, and nothing has to be measured by hand, if it is built so:
+
+- **What burns** is painted with the materials `flame-out`, `flame-mid`, `flame-in` (`things.flame`, `candle`, `lantern` do), in a thing whose name doesn't
+  end in `glow` or `embers`: those glow and stand still. `make.py` writes what it finds to `facts.json`, `burning`. A lamp that is out has no flame.
+- **Its light** is in the group `fire` (it breathes by 16 %) or `lamp` (9 %; the room's lamps waver in up to three groups that take no notice of each other).
+  Hot iron, brews and flasks shine steadily.
+- **Steam, sparks, the anvil** are the facts' `steam`, `motes` and `work`, as the painter has them. What stands nearer than the steam covers it.
+- A flame in the colour of what is round it, as in a bright lantern's glass, is left as it is: only its light moves.
+
+`make-rooms-pack.sh --moves <folder>` takes these files into the pack; without `--moves` the pictures stand still.

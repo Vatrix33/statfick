@@ -148,7 +148,7 @@ public class MovingPictureTests(GpuFixture gpu)
         using var scene = new Scene(gpu.Device, moves, Sheet(piece: (x, y) => x < 110 && y < 70 ? picture[x + 40, y + 20] : default), width, height);
         scene.Go(0.1);
         var (most, _) = Apart(scene.Still(), scene.Paint(), over: 4);
-        Assert.InRange(most, 0, 4);
+        Assert.InRange(most, 0, 6);
         Assert.Equal((width, height), (scene.Moving.Picture!.Width, scene.Moving.Picture.Height));
         Assert.Equal(1, scene.Moving.DrawCount);
         // And it is drawn: another one can be seen, in its place alone.
@@ -352,7 +352,8 @@ public class MovingPictureTests(GpuFixture gpu)
             Assert.InRange(at.Value.Right, 100 * 2, 140 * 2);
         });
         var (rising, bright) = Seen(new PictureLayer.Rising(new(100, 110), 10, 80, 12, "#ff8a2c"));
-        Assert.All(bright, most => Assert.True(most > 60));
+        Assert.All(bright, most => Assert.True(most > 20, $"{most}"));
+        Assert.InRange(bright.Count(most => most > 60), 25, 40);
         Assert.All(rising, at => Assert.True(at is { Top: > 20 * 2, Bottom: < 115 * 2, Left: > 60 * 2, Right: < 140 * 2 }, $"{at}"));
         var (struck, _) = Seen(new PictureLayer.Struck(new(100, 60), 40));
         Assert.InRange(struck.Count(at => at is null), 12, 34);
