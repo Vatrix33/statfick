@@ -71,6 +71,26 @@ public class MindTests
         Assert.Equal(1, Assert.Single(battle.WaysOf(trying => trying.Guard())).Chance);
     }
 
+    /// <summary>What takes every harm away does it in one way, however many there are: eight could go in 336 orders, and judging each of them took half a second.</summary>
+    [Fact]
+    public void WhatTakesEverythingAwayGoesOneWay()
+    {
+        List<(double Chance, int Left)> Ways(string item, int harms)
+        {
+            var foe = Armed(pack: item);
+            Bear(foe, [.. Enumerable.Range(0, harms).Select<int, BattleEffect>(i => i % 2 == 1 ? new BattleEffect.Poison(i) : new BattleEffect.AttributePercent(AttributeKeys.All[i % 7], -5))]);
+            // Which are left, as a number: 1 for the first, 2 for the second, 4 for the third.
+            return [.. Turn(Hero(), foe).WaysOf(trying => trying.Use(Id(item), trying.Current!)).Select(way => (Math.Round(way.Chance, 9), way.After.Current!.Effects.Where(timed => timed.Curable).Sum(timed => 1 << int.Parse(timed.Key[5..]))))];
+        }
+        Assert.Equal((1, 0), Assert.Single(Ways("Purging Elixir", 8)));
+        // One that takes two away.
+        Assert.Equal((1, 0), Assert.Single(Ways("Clarity Draught", 1)));
+        Assert.Equal((1, 0), Assert.Single(Ways("Clarity Draught", 2)));
+        Assert.Equal(new[] { 1, 1, 2, 2, 4, 4 }.Select(left => (Math.Round(1 / 6.0, 9), left)), Ways("Clarity Draught", 3).OrderBy(way => way.Left));
+        // Where a poison goes first, it is the only one that may.
+        Assert.Equal((1, 1), Assert.Single(Ways("Antidote", 2)));
+    }
+
     [Fact]
     public void WhatIsUnlikelyPartsNoFurther()
     {
