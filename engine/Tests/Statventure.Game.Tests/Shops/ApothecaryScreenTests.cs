@@ -106,6 +106,36 @@ public class ApothecaryScreenTests
         Assert.Equal(3, w.Rows.Count);
     }
 
+    /// <summary>A mod's names without a space in them, longer than a row or a box of the cauldron: both stay as wide as they are, and Brew can be pressed.</summary>
+    [Theory]
+    [InlineData(1440, 950)]
+    [InlineData(820, 600)]
+    public void AWordLongerThanItsLineWidensNoRowAndNoBox(int width, int height)
+    {
+        using var w = new ShopWindow(width, height);
+        w.OpenApothecary();
+        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([Mint, Mint, Mint, Berry, Reed]) });
+        w.Click("#apothecary-brewing-mode");
+        w.Click(Use(Health));
+        var (row, box, herb, field) = (w.Rows[0], w.Q(Box(1)), w.Q(Herb(Mint)), w.Q(Field));
+        // (The game's own words need no scrolling.)
+        Assert.True(field.ScrollHeight <= field.ClientHeight, $"{field.ScrollHeight} in {field.ClientHeight}");
+        var before = new[] { row, box }.Select(one => one.GetBoundingClientRect().Width).ToList();
+        foreach (var text in row.Descendants().Where(one => one.Tag is "strong" or "small").Append(box).Append(herb).Append(field.Descendants().First(one => one.Tag == "strong")))
+            text.TextContent = new string('W', 90);
+        w.H.Frame();
+        Assert.Equal(before, new[] { row, box }.Select(one => one.GetBoundingClientRect().Width));
+        foreach (var scroller in new[] { w.Q("#apothecary-stock-list"), w.Q(Panel), row, box, herb })
+            Assert.True(scroller.ScrollWidth <= scroller.ClientWidth, $"{w.H.Document.ViewportSize}: {scroller.ClassName} {scroller.ScrollWidth} in {scroller.ClientWidth}");
+        Assert.True(field.GetBoundingClientRect().Bottom <= w.Q(Brew).GetBoundingClientRect().Top, "the pot's field covers Brew");
+
+        // The same in the details beside the list, or under it.
+        w.Click("#apothecary-sell-mode");
+        w.Q("#apothecary-detail").Append("p", null, new string('W', 90));
+        w.H.Frame();
+        Assert.True(w.Rows[0].GetBoundingClientRect().Right <= width, $"{w.Rows[0].GetBoundingClientRect()}");
+    }
+
     [Fact]
     public void EachMenuShowsItsOwnAndSheOpensOnPotions()
     {

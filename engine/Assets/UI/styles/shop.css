@@ -33,6 +33,12 @@
   .shop-workspace { min-height: 240px; }
 }
 
+/* A mod's word that is longer than its line widens no row, no box of the cauldron, and not the one column. */
+.shop-row-main, .cauldron-panel { overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .shop-workspace, .shop-workspace[data-mode="sell"] { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---- The anvil's tab (step B3; the old .reforge-* rules in game.css draw the rest) ---- */
 
 /* The anvil's place, on the pictures' dark ground, until its model stands there (step C3). */

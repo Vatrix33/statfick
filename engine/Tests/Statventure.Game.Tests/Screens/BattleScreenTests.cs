@@ -613,13 +613,6 @@ public class BattleScreenTests
             s.H.Frame();
             Assert.True(text.ScrollWidth <= text.ClientWidth, $"{place.Id}: {text.ScrollWidth} in {text.ClientWidth}");
         }
-        // The words of a shop's row are a line of parts, each of which may be too long.
-        var row = window.Append("div", "shop-row-main");
-        row.SetStyle("width", "200px");
-        var words = row.Append("small");
-        words.Append("span", null, new string('W', 200));
-        s.H.Frame();
-        Assert.True(words.ScrollWidth <= words.ClientWidth, $"{words.ScrollWidth} in {words.ClientWidth}");
     }
 
     [Fact]

@@ -46,4 +46,3 @@ body.in-combat-view { padding-left: 0; }
 
 /* A word that is longer than its line (a mod's names and descriptions) goes on in the next, here and in every window; no other text changes. */
 #combat-view, .modal-layer { overflow-wrap: break-word; }
-.shop-row-main small { overflow-wrap: anywhere; }

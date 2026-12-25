@@ -41,8 +41,8 @@ static class RandomPlayer
     static readonly string[] Wanted = ["data-action", "data-combat-ability", "data-buy-item", "data-sell-item", "data-shop-tab", "data-reforge-slot", "data-reforge-piece", "data-reforge-part", "data-use-recipe", "data-cauldron-add",
         "data-cauldron-pack", "data-cauldron-brew"];
 
-    static readonly string[] Making = ["#reforge-button", "[data-cauldron-brew]", "[data-reforge-choose]", "[data-reforge-part]", "[data-reforge-piece]", "[data-reforge-slot]", "[data-use-recipe]", "#shop-reforge-mode",
-        "#apothecary-brewing-mode", "[data-shop-tab=\"sell\"]"];
+    static readonly string[] Making = ["[data-reforge-choose]", "[data-cauldron-brew]", "#reforge-button", "[data-reforge-part]", "[data-reforge-piece]", "[data-reforge-slot]", "[data-use-recipe]", "#shop-reforge-mode:not(.is-active)",
+        "#apothecary-brewing-mode:not(.is-active)"];
 
     // The race's seal leads to the carousel, which this world hasn't; the picker's files and the save's import would leave the game.
     static readonly string[] NotPressed = ["race-select-button"];
@@ -191,17 +191,17 @@ static class RandomPlayer
         var fights = world.Setup.Seed % 2 == 0;
         if (fights && top is null && world.Battles.Showing && random.Next(3) == 0)
             return new("click", "#combat-actions button[data-action=\"attack\"]");
+        // A reforge and a brew take presses in their order: every third player goes for them, the furthest there is first.
+        if (world.Setup.Seed % 3 == 0 && top is { Id: "shop-modal" or "apothecary-modal" } && random.Next(2) == 0)
+            foreach (var next in Making)
+                if (top.Descendants().Where(one => one.Matches(next) && PlayWorld.Laid(one) && one.GetAttribute("aria-disabled") != "true").ToList() is { Count: > 0 } on && random.Next(3) > 0 && world.Name(on[random.Next(on.Count)]) is { } made)
+                    return new("click", made);
         if (dice < 560)
         {
             // Something that can be pressed: of the topmost window, or the page.
             var scope = top ?? world.Document.Body;
             var there = scope.Descendants().Where(one => one.Tag is "button" or "input" or "select" or "summary" or "a" or "option" || one.HasAttribute("tabindex"))
                 .Where(one => PlayWorld.Laid(one) && one.Style is { IsInert: false } && !NotPressed.Contains(one.Id) && !(fights && one.GetAttribute("data-action") == "run" && dice % 9 > 0) && (top is not null || !one.Ancestors().Any(up => up.HasClass("modal-layer")))).ToList();
-            // A reforge and a brew take presses in their order: now and then the furthest there is.
-            if (top is { Id: "shop-modal" or "apothecary-modal" } && random.Next(4) == 0)
-                foreach (var next in Making)
-                    if (there.Where(one => one.Matches(next) && one.GetAttribute("aria-disabled") != "true").ToList() is { Count: > 0 } on && random.Next(3) > 0 && world.Name(on[random.Next(on.Count)]) is { } made)
-                        return new("click", made);
             // What closes the window is one of many, so that something else is done in it; what it is there for comes more often.
             var wanted = there.Where(one => Wanted.Any(one.HasAttribute) || one.HasClass("item-use-button") || one.Id is "reforge-button" or "combat-item-button" || one.Ancestors().Any(up => up.HasClass("reforge-option"))).ToList();
             var from = wanted.Count > 0 && random.Next(3) == 0 ? wanted : there;

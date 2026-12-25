@@ -261,8 +261,8 @@ sealed class PlayRules(PlayWorld world)
             yield return new("off", $"{name} is off and changed the town");
         if (_before.Disabled || step.Act != "key" && _w.Pressed is { } pressed && pressed != on && !pressed.IsDescendantOf(on))
             yield break;
-        // One that can be pressed to hear why says it.
-        if (_before.Said == Said() && Said().Trim('|').Length == 0 && on.Ancestors().Prepend(on).All(up => up.GetAttribute("title") is not { Length: > 0 }))
+        // One that can be pressed to hear why says it. (The anvil's main part has it on its card.)
+        if (!Document.QuerySelectorAll(".reforge-part-card").Any(PlayWorld.Laid) && _before.Said == Said() && Said().Trim('|').Length == 0 && on.Ancestors().Prepend(on).All(up => up.GetAttribute("title") is not { Length: > 0 }))
             yield return new("off", $"{name} is off and doesn't say why");
     }
 
