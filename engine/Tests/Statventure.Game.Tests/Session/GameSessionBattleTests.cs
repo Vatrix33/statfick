@@ -98,7 +98,12 @@ public class GameSessionBattleTests
         s.Session.LeaveBattle();
         Assert.Same(BattlePage.Empty, s.Session.BattlePage);
         s.Session.EnterBattle(Begun(), page);
+        var slot = s.Session.CurrentSlot!;
         s.Session.Leave();
+        Assert.Same(BattlePage.Empty, s.Session.BattlePage);
+        s.Session.Open(slot);
+        s.Session.EnterBattle(Begun(), page);
+        s.Session.Delete(slot);
         Assert.Same(BattlePage.Empty, s.Session.BattlePage);
         // Without a battle there is nothing to keep.
         s.Session.SaveBattle(page);
