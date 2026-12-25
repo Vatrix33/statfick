@@ -198,6 +198,7 @@ public class RoomMovesTests(GpuFixture gpu)
         room.UntilItMoves();
         Assert.Equal(3, room.Behind.Length);
         room.W.H.Wait(1.2);
+        Assert.Equal((1, 1), (room.Behind.Length, room.Sheets));
         room.Wait(3);
         Assert.Equal((1, 1), (room.Behind.Length, room.Sheets));
         Assert.NotNull(room.Moving!.Texture);

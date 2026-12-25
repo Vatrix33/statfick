@@ -362,7 +362,7 @@ class Cels:
     def write(self, stem):
         self.sheet.picture().save(stem + ".png", optimize=True)
         kinds = {"ui.picture-moves": 1, "ui.picture-layer": 1} | {kind["$type"]: 1 for kind, _ in self.layers} | {"ui.picture-light": 1}
-        steady = {"fire": 0.16, "lamp": 0.09}
+        steady = {"fire": 0.24, "lamp": 0.22}
         record = {"$types": kinds, "size": list(self.size), "layers": [kind | layer for kind, layer in self.layers],
             "lights": [{"strength": steady[group], "quick": 1.0 if group == "fire" else 0.6} for group in self.sources],
             "map": list(LIGHT)}

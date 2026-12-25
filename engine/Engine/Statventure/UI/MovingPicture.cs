@@ -284,7 +284,7 @@ public sealed class MovingPicture : ISurfacePicture, IUiFrameClient, IDisposable
         {
             var id = (int)n * 211 + 9000;
             var at = _time - (n + 0.75 * Share(layer, id)) * pause;
-            if (n < 0 || at < 0 || at > flight)
+            if (n < 0 || at < 0)
                 continue;
             var count = 9 + (int)(9 * Share(layer, id + 1));
             for (var i = 0; i < count; i++)
@@ -292,8 +292,6 @@ public sealed class MovingPicture : ISurfacePicture, IUiFrameClient, IDisposable
                 var one = id + 10 + i * 5;
                 var lasts = flight * (0.45 + 0.55 * Share(layer, one));
                 var age = at / lasts;
-                if (age >= 1)
-                    continue;
                 var angle = (12 + 156 * Share(layer, one + 1)) * Math.PI / 180;
                 var far = struck.Reach * (0.25 + 0.75 * Share(layer, one + 2)) * (0.6 + 0.4 * Math.Abs(Math.Cos(angle)));
                 Vector2 Where(double a)

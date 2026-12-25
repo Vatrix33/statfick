@@ -245,7 +245,7 @@ public class MovingPictureTests(GpuFixture gpu)
     public void AFlameLicksFromItsFootUp()
     {
         // As high as wide, with a foot of eight rows.
-        static (byte, byte, byte, byte) Tongue(int x, int y) => y < 40 && Math.Abs(x - 20) < 2 + y * 0.4 ? ((byte)255, (byte)(y * 6), (byte)0, (byte)255) : default;
+        static (byte, byte, byte, byte) Tongue(int x, int y) => y < 40 && Math.Abs(x - 20) < 2 + y * 0.4 ? ((byte)255, (byte)(y * 6), (byte)(x * 6), (byte)255) : default;
         var moves = Nothing with { Layers = [new PictureLayer.Flame(new(80, 60, 120, 100), new(20, 0), 100, 40, 1)] };
         using var scene = new Scene(gpu.Device, moves, Sheet(piece: Tongue), Width * 2, Height * 2);
         var ground = scene.Still();
@@ -262,7 +262,10 @@ public class MovingPictureTests(GpuFixture gpu)
             Assert.InRange(bottom, 197, 201);
             // The foot's last rows hardly move, its tip does.
             for (var x = 172; x < 228; x += 4)
+            {
                 Assert.InRange(Math.Abs(now[x, 197].G - painted[x, 197].G), 0, 24);
+                Assert.InRange(Math.Abs(now[x, 197].B - painted[x, 197].B), 0, 4);
+            }
             different.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(now.Pixels)));
         }
         Assert.Equal(24, different.Count);
@@ -301,6 +304,28 @@ public class MovingPictureTests(GpuFixture gpu)
         // Not one the shadow of the other.
         Assert.Contains(first.Zip(second), pair => pair.First < 165 && pair.Second > 192);
         Assert.Contains(first.Zip(second), pair => pair.First > 178 && pair.Second < 189);
+    }
+
+    /// <summary>Two lanterns of one kind don't breathe in step.</summary>
+    [Fact]
+    public void TwoLightsOfAKindWaverEachByItself()
+    {
+        var ground = new RgbaImage(Width, Height);
+        Array.Fill(ground.Pixels, (byte)255);
+        var moves = Nothing with { Lights = [new(0.4f, 1), new(0.4f, 1), new(0.4f, 1)] };
+        using var scene = new Scene(gpu.Device, moves, Sheet(map: (x, _) => (x < 5 ? (byte)255 : (byte)0, x is > 5 and < 10 ? (byte)255 : (byte)0, x > 10 ? (byte)255 : (byte)0, 255)), picture: ground);
+        scene.Go(2);
+        var apart = new int[3];
+        for (var i = 0; i < 20; i++)
+        {
+            scene.Go(0.4);
+            var now = scene.Paint();
+            var (left, middle, right) = (now[20, 60].R, now[96, 60].R, now[180, 60].R);
+            apart[0] = Math.Max(apart[0], Math.Abs(left - middle));
+            apart[1] = Math.Max(apart[1], Math.Abs(middle - right));
+            apart[2] = Math.Max(apart[2], Math.Abs(left - right));
+        }
+        Assert.All(apart, most => Assert.InRange(most, 25, 102));
     }
 
     /// <summary>A cut-out's ground is under the same light as the picture round it.</summary>
@@ -358,6 +383,41 @@ public class MovingPictureTests(GpuFixture gpu)
         var (struck, _) = Seen(new PictureLayer.Struck(new(100, 60), 40));
         Assert.InRange(struck.Count(at => at is null), 12, 34);
         Assert.All(struck.Where(at => at is not null), at => Assert.True(at is { Top: > 15 * 2, Bottom: < 85 * 2, Left: > 55 * 2, Right: < 145 * 2 }, $"{at}"));
+    }
+
+    /// <summary>Steam climbs, and there is less of it the higher it gets.</summary>
+    [Fact]
+    public void SteamClimbsAndThinsOut()
+    {
+        var ground = new RgbaImage(Width, Height);
+        for (var i = 3; i < ground.Pixels.Length; i += 4)
+            ground.Pixels[i] = 255;
+        using var scene = new Scene(gpu.Device, Nothing with { Layers = [new PictureLayer.Steam(new(100, 110), 8, 80, "#ffffff", 0.5f)] }, Sheet(), Width * 2, Height * 2, ground);
+        // The thickest of a row: a fifth of the way up, and nine tenths.
+        static int Thickest(RgbaImage image, float up) => Enumerable.Range(0, Width * 2).Max(x => image[x, (int)((110 - 80 * up) * 2)].R);
+        // How unlike the picture is to an earlier one moved up by so many pixels.
+        static long Unlike(RgbaImage now, RgbaImage before, int up)
+        {
+            var sum = 0L;
+            for (var y = 90; y < 180; y++)
+                for (var x = 140; x < 260; x++)
+                    sum += Math.Abs(now[x, y].R - before[x, y + up].R);
+            return sum;
+        }
+        var (low, high) = (0, 0);
+        var (climbed, sunk) = (0L, 0L);
+        for (var i = 0; i < 30; i++)
+        {
+            scene.Go(0.31);
+            var before = scene.Paint();
+            scene.Go(0.1);
+            var now = scene.Paint();
+            (low, high) = (low + Thickest(now, 0.2f), high + Thickest(now, 0.9f));
+            (climbed, sunk) = (climbed + Unlike(now, before, 6), sunk + Unlike(now, before, -6));
+        }
+        Assert.InRange(low / 30, 60, 142);
+        Assert.InRange((double)high / low, 0.02, 0.4);
+        Assert.True(climbed * 2 < sunk, $"{climbed} up, {sunk} down");
     }
 
     /// <summary>In two minutes no picture comes a second time: nobody sees a loop begin again.</summary>

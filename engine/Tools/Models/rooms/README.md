@@ -90,7 +90,7 @@ light breathe a little (`UI/MovingPicture.cs`). So a new scene brings its own pl
 
 - **What burns** is painted with the materials `flame-out`, `flame-mid`, `flame-in` (`things.flame`, `candle`, `lantern` do), in a thing whose name doesn't
   end in `glow` or `embers`: those glow and stand still. `make.py` writes what it finds to `facts.json`, `burning`. A lamp that is out has no flame.
-- **Its light** is in the group `fire` (it breathes by 16 %) or `lamp` (9 %; the room's lamps waver in up to three groups that take no notice of each other).
+- **Its light** is in the group `fire` (it breathes by up to 24 %) or `lamp` (22 %; the room's lamps waver in up to three groups that take no notice of each other).
   Hot iron, brews and flasks shine steadily.
 - **Steam, sparks, the anvil** are the facts' `steam`, `motes` and `work`, as the painter has them. What stands nearer than the steam covers it.
 - A flame in the colour of what is round it, as in a bright lantern's glass, is left as it is: only its light moves.
