@@ -54,7 +54,8 @@ def wall(room, name, at, rect, hole, mat, deep):
             for u, v in zip(steps(p, q), steps(p, q)[1:]):
                 quad((u, z0), (v, z0), (v, z1), (u, z1))
     if low > z0:
-        quad((a, z0), (b, z0), (b, low), (a, low))
+        for u, v in zip(steps(a, b), steps(a, b)[1:]):                   # in steps as well: a round wall's chord would cover its stones
+            quad((u, z0), (v, z0), (v, low), (u, low))
     for (u, zu), (v, zv) in zip(over, over[1:]):
         quad((u, zu), (v, zv), (v, z1), (u, z1))
     line = [(a, low)] + over + [(b, low)]

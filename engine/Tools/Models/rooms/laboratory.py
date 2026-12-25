@@ -134,7 +134,7 @@ def floor(room):
             p = at((r0 + r1) / 2, (a + b) / 2)
             if -7 < p.x < 7 and 1.8 < p.y and (Vector((p.x, p.y,
                     0)) - MIDDLE).length < ROUND + 0.5 or p.y < MIDDLE.y and p.y > 1.8 and abs(p.x) < 4.5:
-                slab([at(r0, a), at(r0, b), at(r1, b), at(r1, (a + b) / 2), at(r1, a)], pale if (k + r) % 4 else dark)
+                slab([at(r0, a), at(r0, b), at(r1, b), at(r1, (a + b) / 2), at(r1, a)], pale if (k + r) % 4 else M["flag-mid"])
     room.put(s)
 
 
@@ -261,7 +261,7 @@ def niche(room, side):
                 colour, lumps = ((("#7f9a4e", "#46603f"), 0), (("#b3402f", "#6d2632"), 16), (("#c9a24a", "#80583c"), 0),
                     (("#6b5a8c", "#3b3259"), 14))[(i + (side
                     > 0)) % 4]
-                room.put(wares.jar(0.33, 0.125, colour, 0.74, "cork" if i % 2 else "cloth", lumps, i), turned(u, z, -0.16))
+                room.put(wares.jar(0.262, 0.105, colour, 0.74, "cork" if i % 2 else "cloth", lumps, i), turned(u, z, -0.16))
                 continue
             if (i + j * 3 + (side > 0)) % 8 == 5:                         # here and there no flask but a crock or a few books
                 room.put(wares.crock(0.23, 0.080, add("majolica", "#f1ead8", "#b3a6ae"), add("cobalt", "#4a6a9c", "#2c4070"), True, i),
@@ -367,7 +367,7 @@ def cauldron(room):
             shadow=False)
 
 
-HERBS = (-0.72, 7.30, 2.60, 0.96)                                  # the wheel they hang from: its middle and radius
+HERBS = (-0.72, 7.30, 2.54, 0.96)                                  # the wheel they hang from: its middle and radius
 
 
 def hung(room):
@@ -601,6 +601,8 @@ def build(region="oak", people=True):
             ("flag-gold-dark", gold, 0.30)):
         a, b = mixed(a, b, deeper), mixed(b, "#241a30", deeper * 0.4)
         add(name, a, b, kind="stone", mark=mixed(a, b, 0.16), mark_shade=mixed(b, "#241a30", 0.10), strength=0.6)
+    a, b = (mixed(x, y, 0.28) for x, y in zip(pale, dark))
+    add("flag-mid", a, b, kind="stone", mark=mixed(a, b, 0.16), mark_shade=mixed(b, "#241a30", 0.10), strength=0.6)
     add("night-ground", "#31457f", "#202a57")
     add("star", "#ffdf8c", "#d9a95e")
     add("dark-oak", "#6f4a3a", "#3f282c", kind="wood", mark="#5f3e32", mark_shade="#342126", strength=0.7)
