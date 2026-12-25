@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "race": 3,
+    "race.modifiers": 1,
+    "race.passive": 1,
+    "effect": 4,
+    "effect.unarmed-name": 2
+  },
+  "name": "x",
+  "playable": true,
+  "statModifiers": {
+    "strength": 1,
+    "vitality": 1,
+    "mind": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "wisdom": 0,
+    "speed": 0,
+    "luck": -2
+  },
+  "passive": {
+    "id": "ember-blood",
+    "name": "Ember Blood",
+    "condition": "Always active",
+    "description": "Maximum HP +5%.",
+    "effects": [
+      {
+        "$type": "effect.unarmed-name",
+        "name": "Claws",
+        "strikes": "claws"
+      }
+    ]
+  },
+  "accent": "#9a6a3f",
+  "order": 290,
+  "swatches": [],
+  "itemSize": 1
+}

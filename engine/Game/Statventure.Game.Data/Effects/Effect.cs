@@ -572,13 +572,31 @@ public sealed record UnarmedPowerPerLevels : Effect
     [Field(2)] [Help(EffectHelp.Interval)] [Unit("levels")] public double Interval { get; init; } = 1;
 }
 
-/// <summary><c>unarmed-name</c>: what unarmed attacks are called (Natural Claws: "Claws").</summary>
-[Record("effect.unarmed-name", 1)]
+/// <summary>
+/// <c>unarmed-name</c>: what unarmed attacks are called (Natural Claws: "Claws"). Version 2 (GM5-174) adds what they are seen and
+/// heard as: a race with claws strikes with them, though it counts as unarmed.
+/// </summary>
+[Record("effect.unarmed-name", 2)]
 [Kind("Unarmed name")]
-[Help("Names the character's unarmed attacks.")]
+[Help("Names the character's unarmed attacks, and says what they look and sound like.")]
 public sealed record UnarmedName : Effect
 {
+    /// <summary>What <see cref="Strikes"/> may say beside nothing, a bare fist.</summary>
+    public const string Claws = "claws", Blunt = "blunt", Point = "point", Blade = "blade";
+
     [Field(1)] [Help("The unarmed attacks' name, as Claws (empty: no name; with several, the last one counts).")] public string Name { get; init; } = "";
+    [Field(2)] [Help("What the unarmed attacks look and sound like: claws, something blunt, a point or a blade (empty: bare fists; with several, the last one named counts). It changes no number.")]
+    [Choices("", Claws, Blunt, Point, Blade)] public string Strikes { get; init; } = "";
+
+    /// <summary>Version 1 (GM2 step 1): the name alone.</summary>
+    [Record("effect.unarmed-name", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public string Name { get; init; } = "";
+
+        /// <summary>The name kept; seen and heard as bare fists, as before.</summary>
+        public UnarmedName Upgrade() => new() { Name = Name };
+    }
 }
 
 /// <summary>

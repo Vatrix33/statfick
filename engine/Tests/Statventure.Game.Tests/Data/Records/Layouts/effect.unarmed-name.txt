@@ -1,2 +1,6 @@
 effect.unarmed-name 1
   1 name: string = ""
+
+effect.unarmed-name 2
+  1 name: string = ""
+  2 strikes: string = ""

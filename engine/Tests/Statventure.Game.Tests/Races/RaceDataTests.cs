@@ -36,7 +36,7 @@ public class RaceDataTests
 
     /// <summary>
     /// The races as the game holds them: races.json converted, each with the swatches, the colour rows' titles and the size
-    /// in the hand its committed file has (the old game has none of them: the maker's colours and their rows' titles,
+    /// in the hand its committed file has, and what its bare hands strike like (the old game has none of them: the maker's colours and their rows' titles,
     /// GM2-P49, are given by the steps that make each race's parts, GM2 step 9, in the race's file itself, GM2 step 6; the
     /// size in the hand by GM3 step 11, Q82), so writing the races again keeps them.
     /// </summary>
@@ -45,7 +45,29 @@ public class RaceDataTests
             ? r with { Race = Kept(r.Race, RecordSerializer.FromJson<Race>(File.ReadAllBytes(Path.Combine(RacesFolder, r.Id + ".json")))) }
             : r)];
 
-    static Race Kept(Race converted, Race file) => converted with { Swatches = file.Swatches, ColourTitles = file.ColourTitles, ItemSize = file.ItemSize };
+    static Race Kept(Race converted, Race file) => converted with
+    {
+        Swatches = file.Swatches,
+        ColourTitles = file.ColourTitles,
+        ItemSize = file.ItemSize,
+        // What a race's bare hands look and sound like (GM5-174), in its effect.
+        Passive = converted.Passive with
+        {
+            Effects = [.. converted.Passive.Effects.Select(effect => effect is UnarmedName name ? name with { Strikes = file.Passive.Effects.OfType<UnarmedName>().Single().Strikes } : effect)],
+        },
+    };
+
+    /// <summary>
+    /// Whose bare hands are more than fists (GM5-174): of the 28 races the Half-Beast's alone, which strike as claws. The beasts
+    /// among the others have their claws and horns from their enemy (<c>FighterTraits.NaturalWeapon</c>), a Beast from its class.
+    /// </summary>
+    [Fact]
+    public void OfTheRacesTheHalfBeastStrikesWithClaws()
+    {
+        var strikes = Directory.EnumerateFiles(RacesFolder, "*.json").Select(file => (Id: Path.GetFileNameWithoutExtension(file), RaceTotals.Of(RecordSerializer.FromJson<Race>(File.ReadAllBytes(file)), 1, 0).UnarmedStrikes)).ToList();
+        Assert.Equal(28, strikes.Count);
+        Assert.Equal([("half-beast", UnarmedName.Claws)], strikes.Where(race => race.UnarmedStrikes is not null));
+    }
 
     /// <summary>
     /// The playable races' sizes in the hand (the user's Q82 of GM3, 2026-12-12): the builders' race sizes (GM2-P38, the
