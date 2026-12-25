@@ -110,7 +110,7 @@ def front(room):
     room.put(s)
 
 
-def stock(room):
+def stock(room, hour):
     """The shelves and what is on them."""
     bays = wares.shelves(room, *SHELF, 0.0, TOPS, WALL - 0.02, DEEP, 5, M.paint)
     y = WALL - 0.02 - DEEP / 2 - 0.02
@@ -144,7 +144,8 @@ def stock(room):
         at(wares.coil(r, 0.0125, 4, mat, i), d + dx, mid + z, face + 0.08)
     at(wares.tin(0.12, 0.05, ("#5c6f9c", "#364069")), d + 0.17, mid + 0.092, face + 0.07)
     for i, dx in enumerate((-0.19, 0.12)):
-        iron, glass = things.lantern(0.80, 7 + i)
+        iron, glass = things.lantern(0.80, 7 + i, hour != "night")
+        glass = things.unlit(glass) if hour == "night" else glass
         room.put(iron, place(e + dx, face + 0.06, mid + 0.315, turn=15 * i))
         room.put(glass, place(e + dx, face + 0.06, mid + 0.315, turn=15 * i), shadow=False)
     # The upper row: the flasks a store keeps, a find under its glass, boxes and rolled maps.
@@ -222,11 +223,14 @@ def hung(room):
     room.put(wares.broom(1.22), place(1.62, WALL - 0.16, 0.0, tip=-5, roll=-3))
 
 
-def lamps(room):
-    iron, glass = things.lantern(1.15, 3)
+def lamps(room, hour):
+    lit = hour != "night"                                                          # by night one lantern on the counter does (store_scenes.py)
+    iron, glass = things.lantern(1.15, 3, lit)
+    glass = glass if lit else things.unlit(glass)
     room.put(iron, place(LAMP.x, LAMP.y, LAMP.z, turn=10))
     room.put(glass, place(LAMP.x, LAMP.y, LAMP.z, turn=10), shadow=False)
-    iron, glass = things.lantern(1.05, 5)                                          # a second one toward the door
+    iron, glass = things.lantern(1.05, 5, lit)                                     # a second one toward the door
+    glass = glass if lit else things.unlit(glass)
     room.put(iron, place(*DOOR_LAMP, turn=-18))
     room.put(glass, place(*DOOR_LAMP, turn=-18), shadow=False)
     s = Shape("lamp-chain", 1)
@@ -235,10 +239,14 @@ def lamps(room):
     room.put(s)
 
 
-def on_counter(room):
+def on_counter(room, hour):
     x0, x1, y0, y1 = COUNTER
     wares.counter(room, x0, x1, y0, y1, HIGH, 5, front=M.paint)
     top = lambda x, y=y0 + 0.16, turn=0.0, z=HIGH: place(x, y, z, turn=turn)                                      # noqa: E731
+    if hour == "dusk":                                                             # the lanterns' place now
+        room.put(wares.scales(0.33), top(0.285, y0 + 0.40, 6))
+    if hour != "day":
+        return
     room.put(wares.scales(0.33), top(0.06, y0 + 0.30, 6))
     s = Shape("coins", 1)
     for i, (dx, dy, n) in enumerate(((0, 0, 5), (0.045, 0.02, 3), (0.02, -0.04, 2), (0.09, -0.02, 1), (-0.05, -0.03, 1))):
@@ -249,14 +257,15 @@ def on_counter(room):
     room.put(wares.open_book(0.28, 0.21, 1), top(0.40, y0 + 0.20, -8))
 
 
-def stove(room):
+def stove(room, hour):
     wares.stove(room, (STOVE.x, STOVE.y), turn=8)
     s = Shape("pipe", 1)
     for z0, z1 in ((0.98, 1.50), (1.50, 2.04), (2.04, 2.62)):
         lathe(s, [(0.075, z0), (0.075, z1), (0.083, z1 - 0.01), (0.083, z1 - 0.05), (0.075, z1 - 0.055)], place(STOVE.x, STOVE.y + 0.06, 0), 22,
             M["iron-dark"], tint=0.0)
     room.put(s)
-    room.put(wares.kettle(0.20, 0.105, M.copper, 2), place(STOVE.x - 0.02, STOVE.y - 0.08, 1.004, turn=196))
+    x, y, turn = (STOVE.x - 0.13, STOVE.y - 0.09, 12) if hour == "dusk" else (STOVE.x - 0.02, STOVE.y - 0.08, 196)     # at dusk hands are over it
+    room.put(wares.kettle(0.20, 0.105, M.copper, 2), place(x, y, 1.004, turn=turn))
     s = Shape("hearth-plate", 1)                                                  # the sheet it stands on
     block(s, (STOVE.x, STOVE.y - 0.08, 0.008), (0.98, 0.92, 0.014), mat=M.iron, bevel=0.004, tint=-0.1)
     room.put(s)
@@ -353,7 +362,7 @@ def way(side, steep):
 SUNS = {"day": way(114, 24), "dusk": way(103, 9.5), "night": way(74, 35)}
 
 
-def lights():
+def lights(hour):
     for (y0, z0, y1, z1), power in zip(FRONT, (120, 120)):
         stage.lamp("sky", "AREA", (RIGHT + 0.22, (y0 + y1) / 2, (z0 + z1) / 2), power, (LEFT, (y0 + y1) / 2 - 0.4, 0.8), shape="RECTANGLE",
             size=y1 - y0 - 0.1, size_y=z1 - z0 - 0.1)
@@ -362,11 +371,15 @@ def lights():
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
     stage.lamp("fire", "AREA", STOVE + Vector((0.02, -0.34, 0.0)), 26, STOVE + Vector((0.5, -3.0, -0.5)), shape="DISK", size=0.20)
     stage.lamp("fire", "POINT", STOVE + Vector((0.02, -0.42, -0.02)), 9, shadow_soft_size=0.05)
-    stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
-    stage.lamp("lamp", "POINT", HELD + Vector((0, 0, -0.23)), 30, shadow_soft_size=0.05)
-    stage.lamp("lamp", "POINT", DOOR_LAMP + Vector((0, 0, -0.25)), 26, shadow_soft_size=0.05)
+    if hour == "day":
+        stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
+        stage.lamp("lamp", "POINT", HELD + Vector((0, 0, -0.23)), 30, shadow_soft_size=0.05)
+        stage.lamp("lamp", "POINT", DOOR_LAMP + Vector((0, 0, -0.25)), 26, shadow_soft_size=0.05)
+    else:
+        import store_scenes
+        store_scenes.lights(hour)
     at = spot(690, 650, 5.05)                                                      # the door's lamp on the rug: the dog is black
-    stage.lamp("lamp", "POINT", (at.x + 0.5, at.y - 0.55, 1.05), 7, shadow_soft_size=0.10)
+    stage.lamp("lamp", "POINT", (at.x + 0.5, at.y - 0.55, 1.05), 7 if hour != "night" else 3, shadow_soft_size=0.10)
     stage.lamp("fill", "AREA", (-1.4, 0.4, 2.4), 260, (-0.4, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
@@ -377,17 +390,17 @@ def build(region="oak", people=True, hour="day"):
     del country.panes[:]
     shell(room)
     front(room)
-    stock(room)
+    stock(room, hour)
     hung(room)
-    lamps(room)
-    on_counter(room)
-    stove(room)
+    lamps(room, hour)
+    on_counter(room, hour)
+    stove(room, hour)
     floor_things(room)
     outside(room)
     if people:
         import store_people
         store_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
@@ -399,14 +412,22 @@ def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     x, y, z = STOVE
     lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.27, 1.0], [HELD.x, HELD.y, HELD.z - 0.23, 0.85], [DOOR_LAMP.x, DOOR_LAMP.y, DOOR_LAMP.z - 0.25, 0.70]]
+    few = []
     small = [[SHELF[1] - 0.375 + dx, WALL - 0.25, TOPS[2] + 0.13, 0.5, 0.45, "#ffb85c"] for dx in (-0.19, 0.12)]
+    more = {}
+    if hour != "day":
+        import store_scenes
+        lamps_ = [[*at, share] for at, share in store_scenes.glasses(hour)]
+        few = [[*at[:3], 0.85, 0.80 if hour == "night" else 0.42, "#ffb85c"] for at in lamps_]
+        lamps_ += [] if hour == "night" else [[LAMP.x, LAMP.y, LAMP.z - 0.27, 0.85], [DOOR_LAMP.x, DOOR_LAMP.y, DOOR_LAMP.z - 0.25, 0.60]]
+        small, more = [] if hour == "night" else small, store_scenes.MORE.get(hour, {})
     return {"wall": WALL, "sides": [LEFT, RIGHT], "openings": [{"side": "right", "rect": FRONT[1], "sky": 0.8, "air": 1.0, "bars": BARS},
             {"side": "right", "rect": FRONT[0], "sky": 0.8, "air": 1.0, "bars": BARS}],
         "suns": {k: list(v) for k, v in SUNS.items()},
         "lights": {"fire": {"at": [[x + 0.02, y - 0.36, z, 1.0]], "size": 0.7, "power": 1.5}, "lamp": {"at": lamps_, "size": 0.60, "power": 1.6}},
-        "halos": [[*at[:3], 1.0, 1.0, "#ffb85c"] for at in lamps_] + small + [[x, y - 0.3, z, 0.7, 0.7, "#ff9a45"]],
+        "halos": few + [[*at[:3], 1.0, 1.0, "#ffb85c"] for at in lamps_[len(few):]] + small + [[x, y - 0.3, z, 0.7, 0.7, "#ff9a45"]],
         "steam": [{"at": [x + 0.17, y - 0.10, 1.16], "high": 46, "wide": 6, "turn": 1.0}], "dust": [500, 150, 1250, 700],
         "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.60]},
             "air": ["#a9c0ff", 0.16]}},
         "moon": [1118, 92, 13.0], "stars": [1030, 0, 1280, 200],
-        "clouds": [[1150, 118, 44, 1], [1236, 78, 52, 2], [1080, 70, 34, 3]], "panes": [list(p) for p in country.panes]}
+        "clouds": [[1150, 118, 44, 1], [1236, 78, 52, 2], [1080, 70, 34, 3]], "panes": [list(p) for p in country.panes]} | more

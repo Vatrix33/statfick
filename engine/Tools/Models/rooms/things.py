@@ -7,7 +7,7 @@ from mathutils import Matrix, Vector
 
 import kit
 from kit import Curve1, Shape, X, Y, Z, block, chain, ellipsoid, lathe, loft, place, plate, timber, tube
-from tones import M
+from tones import M, add
 
 
 def box_ring(x0, x1, half_y, z, corner):
@@ -176,6 +176,17 @@ def lantern(size=1.0, seed=0, lit=True):
     if lit:
         lathe(glass, [(0.004, -0.262), (0.017, -0.248), (0.013, -0.225), (0.004, -0.196), (0.0, -0.185)], place(y=-0.066), 10, M["flame-in"])
     return iron.moved(m), glass.moved(m)
+
+
+def unlit(glass):
+    """A lantern's glass (lantern() with `lit` False) where no candle burns behind it: grey, a pale mark on it."""
+    glass.m = [add("lantern-dark", "#8d9cab", "#454d66")] * len(glass.m)
+    glass.part(0.0, smooth=True, line=False)
+    rows = [glass.add([(r * math.cos(a), r * math.sin(a), z) for a in (math.radians(232 + 26 * k / 4) for k in range(5))])
+        for r, z in ((0.0612, -0.306), (0.0652, -0.296), (0.0652, -0.170), (0.0618, -0.158))]
+    for a, b in zip(rows, rows[1:]):
+        glass.bridge(a, b, add("ware-glint", "#ffffff", "#dfeef2"), closed=False)
+    return glass
 
 
 def candle(seed=0):

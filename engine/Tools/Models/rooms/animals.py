@@ -205,3 +205,65 @@ def cat(seed=1):
     ellipsoid(h, (-0.0535, 0, -0.0085), X * 0.005, Y * 0.0062, Z * 0.0045, pink, 10, 6)
     s.take(h, head)
     return s
+
+
+def mirrored(shape):
+    """The same thing seen in a glass: what looked to the left looks to the right."""
+    shape.v = [(-x, y, z) for x, y, z in map(tuple, shape.v)]
+    shape.f = [list(f)[::-1] for f in shape.f]
+    shape.normals = {i: Vector((-n[0], n[1], n[2])) for i, n in shape.normals.items()}
+    return shape
+
+
+def cat_asleep(seed=2):
+    """The same cat, rolled up: a round back, the tail laid about it to the nose, the head on its paws at the left, its eyes shut. Its foot at
+    z = 0, 0.40 m wide and 0.16 m high; its face to the viewer."""
+    s = Shape("cat", seed)
+    black = add("cat-black", "#4a4354", "#272236", kind="stone", mark="#544d60", mark_shade="#2e2940", strength=0.4)
+    soft = add("cat-light", "#6a6276", "#3b344c")
+    dark = add("cat-dark", "#1f1a28", "#15111f")
+    light, pink = add("ware-glint", "#ffffff", "#dfeef2"), add("cat-pink", "#e9a0a0", "#a8606e")
+    path, share = spline_path([Vector(q) for q in ((-0.095, 0.020, 0.075), (-0.050, 0.070, 0.082), (0.030, 0.080, 0.082), (0.105, 0.045, 0.080),
+        (0.120, -0.020, 0.072), (0.070, -0.060, 0.060))], 40)
+    girth = Curve1([(0, 0.045), (0.15, 0.066), (0.40, 0.078), (0.70, 0.082), (0.90, 0.070), (1, 0.045)])
+    s.part(0.0, smooth=True)
+    sweep(s, path, Z, lambda i: oval(girth(share[i]), girth(share[i]), 28), mat=black)
+    s.part(0.0, smooth=True, line=False)
+    ellipsoid(s, (0.025, 0.020, 0.068), X * 0.110, Y * 0.085, Z * 0.074, black, 28, 16)
+    tube(s, [(0.030, -0.098, 0.020), (0.022, -0.112, 0.058), (0.060, -0.112, 0.098), (0.112, -0.080, 0.108)], 0.0016, 6, dark, 18, tint=0.0)
+    # The tail round the front, its tip under the chin.
+    tube(s, [(0.165, -0.020, 0.040), (0.160, -0.095, 0.030), (0.085, -0.140, 0.026), (0.000, -0.150, 0.024), (-0.090, -0.142, 0.021),
+        (-0.158, -0.105, 0.018)], lambda t: 0.0200 - 0.0065 * t - 0.0095 * max(0.0, t - 0.90) / 0.10, 14, black, 40, tint=0.0)
+    for y in (-0.095, -0.060):                                           # the forepaws under its chin
+        s.part(0.0, smooth=True)
+        ellipsoid(s, (-0.115, y, 0.020), X * 0.046, Y * 0.019, Z * 0.018, black, 16, 8)
+    head = Matrix.Translation((-0.098, -0.062, 0.078)) @ Matrix.Rotation(math.radians(58), 4, "Z") @ Matrix.Rotation(math.radians(-10), 4, "Y")
+    h = Shape("cat-head", seed)                                          # made looking along -x
+    h.part(0.0, smooth=True)
+    ellipsoid(h, (0, 0, 0), X * 0.050, Y * 0.056, Z * 0.047, black, 26, 16)
+    for side in (-1, 1):
+        h.part(0.0, smooth=True, line=False)
+        ellipsoid(h, (-0.040, side * 0.013, -0.018), X * 0.016, Y * 0.016, Z * 0.012, soft, 14, 8)
+        out = Vector((-0.86, side * 0.46, 0.10)).normalized()           # a shut eye: a light arc, hanging
+        across, at = out.cross(Z).normalized(), Vector((-0.0425, side * 0.0235, 0.006))
+        tube(h, [at + across * (0.0125 * math.cos(math.pi * k / 8)) - Z * (0.0065 * math.sin(math.pi * k / 8)) + out * 0.0035 for k in range(9)],
+            0.0015, 6, soft, 16, tint=0.35)
+        h.part(0.0, smooth=False)
+        tip = Vector((0.004, side * 0.050, 0.086))
+        base = [Vector((-0.020, side * 0.018, 0.040)), Vector((-0.012, side * 0.052, 0.022)), Vector((0.026, side * 0.050, 0.022)),
+            Vector((0.022, side * 0.018, 0.040))]
+        ids = h.add(base + [tip])
+        for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            h.face((ids[a], ids[b], ids[4]) if side < 0 else (ids[b], ids[a], ids[4]), black)
+        h.part(0.0, line=False)
+        inner = [p.lerp(sum(base[:2], tip) / 3, 0.28) + Vector((-0.0035, 0, 0.0015)) for p in (base[0], base[1], tip)]
+        h.face(h.add(inner), pink)
+        for k in range(3):
+            tuft(h, (0.002, side * 0.050, -0.012 - 0.011 * k), (-0.1, side * 0.7, -0.6), 0.030, 0.014, black, (0, side, 0.2), droop=0.1)
+        for k in (-1, 0, 1):
+            tube(h, [(-0.046, side * 0.020, -0.018), (-0.058, side * (0.058 + 0.004 * k), -0.018 + 0.008 * k),
+                (-0.048, side * 0.088, -0.026 + 0.014 * k)], 0.0009, 5, light, 8, tint=0.0)
+    h.part(0.0, smooth=True, line=False)
+    ellipsoid(h, (-0.0535, 0, -0.0085), X * 0.005, Y * 0.0062, Z * 0.0045, pink, 10, 6)
+    s.take(h, head)
+    return s

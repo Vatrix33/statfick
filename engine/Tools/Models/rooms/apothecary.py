@@ -367,7 +367,7 @@ def chest(room):
     at(things.pot(0.10, 0.16, 5, M.copper, True), d, top)
 
 
-def hung(room):
+def hung(room, hour):
     """Bunches drying on a pole under the beam, each its own plant, and the lantern among them."""
     y, z = 5.98, 2.40
     s = Shape("pole", 1)
@@ -382,7 +382,8 @@ def hung(room):
     for x, kind, long_, seed, wide in kinds:
         room.put(things.bundle(kind, long_, seed, wide), place(x, y - 0.004, z - 0.015, turn=20 * seed))
     room.put(wares.braid(0.40, 3), place(1.96, y, z - 0.01))
-    iron, glass = things.lantern(1.12, 3)
+    iron, glass = things.lantern(1.12, 3, hour != "night")                    # by night the fire and the brew are light enough
+    glass = things.unlit(glass) if hour == "night" else glass
     room.put(iron, place(LAMP.x, LAMP.y, LAMP.z, turn=14))
     room.put(glass, place(LAMP.x, LAMP.y, LAMP.z, turn=14), shadow=False)
     s = Shape("lamp-chain", 1)
@@ -571,7 +572,7 @@ def way(side, steep):
 SUNS = {"day": way(-23, 27), "dusk": way(-34, 13), "night": way(-14, 31)}
 
 
-def lights():
+def lights(hour):
     x0, z0, x1, spring = WINDOW
     c = (x0 + x1) / 2
     stage.lamp("sky", "AREA", (c, WALL + 0.36, (z0 + spring) / 2 + 0.25), 190, (c + 0.5, 4.0, 0.7), shape="RECTANGLE", size=x1 - x0 - 0.1,
@@ -582,10 +583,15 @@ def lights():
     for x, y in ((-0.30, -0.36), (0.02, -0.44), (0.32, -0.34)):
         stage.lamp("fire", "POINT", POT + Vector((x, y, 0.16)), 9, shadow_soft_size=0.06)
     stage.lamp("brew", "POINT", BREW + Vector((0, -0.02, 0.24)), 34, shadow_soft_size=0.16)
-    stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
+    if hour != "night":
+        stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.27)), 40, shadow_soft_size=0.05)
     for at in CANDLES:
         stage.lamp("lamp", "POINT", at + Vector((0, -0.03, 0.24)), 12, shadow_soft_size=0.03)
-    stage.lamp("lamp", "POINT", (-0.42, 4.90, 1.75), 9, shadow_soft_size=0.25)          # what the lime throws back into her face
+    if hour == "day":
+        stage.lamp("lamp", "POINT", (-0.42, 4.90, 1.75), 9, shadow_soft_size=0.25)      # what the lime throws back into her face
+    else:
+        import apothecary_scenes
+        apothecary_scenes.lights(hour)
     stage.lamp("flasks", "AREA", ((NICHE[0] + NICHE[2]) / 2, FORWARD - 0.55, 1.45), 22, ((NICHE[0] + NICHE[2]) / 2, FORWARD + 0.3, 1.45),
         shape="RECTANGLE", size=0.9, size_y=1.2)
     stage.lamp("fill", "AREA", (-1.2, 0.4, 2.4), 250, (-0.2, 7.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
@@ -604,7 +610,7 @@ def build(region="oak", people=True, hour="day"):
     niche(room)
     hearth(room)
     chest(room)
-    hung(room)
+    hung(room, hour)
     for at in CANDLES:
         candle(room, at)
     table(room)
@@ -613,7 +619,7 @@ def build(region="oak", people=True, hour="day"):
     if people:
         import apothecary_people
         apothecary_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
@@ -622,6 +628,13 @@ def facts(hour="day"):
     x0, z0, x1, spring = WINDOW
     lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.27, 1.0]] + [[at.x, at.y, at.z + 0.21, 0.55] for at in CANDLES]
     c = (NICHE[0] + NICHE[2]) / 2
+    more = {}
+    if hour != "day":
+        import apothecary_scenes
+        more = apothecary_scenes.MORE.get(hour, {})
+    hanging, brew, lamp = [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"]], 0.80, {}
+    if hour == "night":
+        lamps_, hanging, brew, lamp = lamps_[1:], [], 0.62, {"lamp": ["#ffb856", 0.85]}
     green = lambda power: ["#a8f08a", power]                                                                                             # noqa: E731
     return {"wall": WALL + 0.10, "sides": [LEFT, RIGHT],
         "openings": [{"rect": [x0, z0, x1, spring + 0.52], "sky": 1.15, "air": 1.0, "bars": {"x": [0.5], "z": [0.60], "wide": 0.06}}],
@@ -630,7 +643,7 @@ def facts(hour="day"):
             "lamp": {"at": lamps_, "size": 0.60, "power": 1.6},
             "brew": {"at": [[*(BREW + Vector((0, 0, 0.24))), 1.0]], "size": 0.75, "power": 1.5}, "flasks": {"at": [[c, FORWARD - 0.2, 1.45, 1.0]],
                 "size": 0.9, "power": 1.0}},
-        "halos": [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"], [*lamps_[1][:3], 0.55, 0.7, "#ffb85c"], [*lamps_[2][:3], 0.7, 0.7, "#ffb85c"],
+        "halos": hanging + [[*lamps_[-2][:3], 0.55, 0.7, "#ffb85c"], [*lamps_[-1][:3], 0.7, 0.7, "#ffb85c"],
             [*(BREW + Vector((0, -0.2, 0.05))), 1.5, 0.75, "#8ff070"],
             [POT.x, POT.y - 0.42, POT.z + 0.14, 1.0, 0.8, "#ff9a45"]],
         "steam": [{"at": [BREW.x - 0.03, BREW.y, BREW.z + 0.06], "high": 165, "wide": 17, "turn": 0.6, "much": 0.50, "tint": "#f3f8df",
@@ -638,7 +651,7 @@ def facts(hour="day"):
         "motes": [[POT.x, POT.y - 0.40, POT.z + 0.12, 34, 60, 16, None], [BREW.x, BREW.y - 0.1, BREW.z + 0.05, 30, 150, 22, "#a8ff86"]],
         "hours": {"day": {"light": {"brew": green(0.16), "flasks": ["#fff0d0", 0.30]}},
             "dusk": {"light": {"brew": green(0.34), "flasks": ["#ffd0a0", 0.26]}, "out": {"from": [-0.62, -0.42, 0.50]}},
-            "night": {"light": {"brew": green(0.80), "flasks": ["#b9d8ff", 0.34]}, "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
+            "night": {"light": {"brew": green(brew), "flasks": ["#b9d8ff", 0.34]} | lamp, "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
                 "air": ["#a9c0ff", 0.22], "floor": 0.68}},
         "dust": [420, 120, 1000, 760], "moon_from": 99, "moon": [508, 84, 12.0], "stars": [430, 20, 684, 200],
-        "clouds": [[470, 150, 46, 1], [640, 120, 40, 2], [545, 186, 34, 3]], "panes": [list(p) for p in country.panes]}
+        "clouds": [[470, 150, 46, 1], [640, 120, 40, 2], [545, 186, 34, 3]], "panes": [list(p) for p in country.panes]} | more

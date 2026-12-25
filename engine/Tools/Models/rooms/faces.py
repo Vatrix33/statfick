@@ -75,7 +75,8 @@ def eye(face, side, f):
             x, z = lid[int(len(lid) * k)]
             stroke(draw, [(x, z), (x + side * 0.0030, z - 0.0036)], 0.0018, line, (0.0, 0.8))
     else:
-        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15), at(wide * 0.55, high * 1.25 + tilt),
+        lid = 1.0 - f.get("low", 0.0)                                                   # how far the upper lid has come down
+        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15 * lid), at(wide * 0.55, high * 1.25 * lid + tilt),
             at(wide * 1.05, high * 0.10 + tilt)])
         low = curve([at(-wide, -high * 0.15), at(-wide * 0.5, -high * 1.05), at(wide * 0.6, -high * 1.10), at(wide * 1.05, high * 0.10 + tilt)])
         shape = Image.new("L", face.size, 0)
@@ -83,7 +84,7 @@ def eye(face, side, f):
         inside = Image.new("RGB", face.size, rgb("#fffaf4"))
         d = ImageDraw.Draw(inside)
         look = f.get("look", 0.0)                                                       # where the eyes look: along x, both alike
-        ix, iz, irx, irz = side * ex + look, ez + high * 0.06, wide * f.get("iris", 0.60), high * 1.02
+        ix, iz, irx, irz = side * ex + look, ez + high * 0.06 - f.get("down", 0.0), wide * f.get("iris", 0.60), high * 1.02
         dark, light = rgb(f["colour"][0]), rgb(f["colour"][1])
         ellipse(d, ix, iz, irx, irz, dark)
         ellipse(d, ix, iz - irz * 0.34, irx * 0.74, irz * 0.56, light)
@@ -228,6 +229,30 @@ FACES = {
     "alchemist": dict(skin="#a8765a", shade="#774c44", hair="#d9d4d6", eye=(0.0345, 1.4790, 0.0160, 0.0096), colour=("#4a3426", "#b08a4e"),
         brow=(0, 0.0185, 0.0050, 0.0020), lid=0.0044, look=-0.0032, nose_size=1.10, cheek=("#b86a52", 0.34), smile=(0.0130, 0.0040), mouth=1.4195,
         lines=((0.056, 1.488, 0.066, 1.494), (0.057, 1.481, 0.068, 1.481), (0.030, 1.448, 0.036, 1.430)), cheek_x=0.043),
+}
+
+# The scenes' (GM6-164): the same people otherwise (asleep, looking down), and the guests of the other hours.
+FACES |= {
+    # A farmer at the smithy: sunburnt, sandy, watching the hammer on his wheel.
+    "wheel-farmer": dict(skin="#e9b18a", shade="#bf7a60", hair="#8a5a34", eye=(0.0345, 1.4815, 0.0164, 0.0098), colour=("#35507e", "#7ba6d8"),
+        brow=(0, 0.0180, 0.0058, 0.0040), lid=0.0042, iris=0.62, look=0.0034, nose_size=1.35, cheek=("#dc7559", 0.52), smile=(0.0140, 0.0036),
+        mouth=1.4195, lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.482)), cheek_x=0.043),
+    # The smith late in the day, his eyes down on the blade; his apprentice asleep.
+    "smith-late": FACES["smith"] | dict(low=0.38, down=0.0028),
+    "keeper-lamps": FACES["keeper"] | dict(low=0.20, down=0.0016, look=-0.0022),
+    "keeper-coins": FACES["keeper"] | dict(low=0.16, down=0.0012, look=-0.0024),
+    # One who has come far on foot: wind-burnt, a red-brown beard, glad of the stove.
+    "wayfarer": dict(skin="#eebf9c", shade="#bf7d68", hair="#8a452c", eye=(0.0345, 1.4810, 0.0162, 0.0094), colour=("#2f5a48", "#79b48c"),
+        brow=(0, 0.0180, 0.0060, 0.0034), lid=0.0044, iris=0.62, look=0.0026, low=0.14, nose_size=1.30, cheek=("#e2705a", 0.62), smile=(0.0134,
+            0.0040), mouth=1.4200, lines=((0.056, 1.489, 0.065, 1.494), (0.057, 1.482, 0.066, 1.482)), cheek_x=0.043),
+    "apothecary-down": FACES["apothecary"] | dict(low=0.26, down=0.0020),
+    "apothecary-up": FACES["apothecary"] | dict(look=0.0024),
+    "patient-asleep": FACES["patient"] | dict(closed=True, brow=(0, 0.0185, 0.0052, 0.0050), smile=(0.0095, 0.0010)),
+    # The child with the herbs: eight, brown, all pride.
+    "herb-child": dict(skin="#e6b48c", shade="#b87c62", hair="#3d2a2e", eye=(0.0372, 1.4740, 0.0194, 0.0172), colour=("#3a2a20", "#8a5c34"),
+        brow=(0, 0.0290, 0.0060, 0.0036), lid=0.0044, iris=0.70, look=0.0020, lashes=False, nose=1.4385, nose_size=0.75, mouth=1.4175, open=0.0050,
+        smile=(0.0128, 0.0052), cheek=("#dd7c62", 0.50)),
+    "apprentice-asleep": FACES["apprentice"] | dict(closed=True, brow=(0, 0.0190, 0.0050, 0.0046), open=0.0036, smile=(0.0074, 0.0004)),
 }
 
 

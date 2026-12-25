@@ -58,17 +58,38 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `people.py`: the approved bodies of `Tools/Models/anime/` dressed and posed (trunk leaning, arms and legs reaching a place, hands closed, open or
   pointing, a child's build, folds painted on the cloth), the study's heads; `hair.py` their hair and beards; `faces.py` draws their faces (Pillow),
   bolder than the study's, for a head forty points high.
-- The rooms, each with its `..._people.py`.
+- The rooms, each with its `..._people.py` (who is who, the kept hour's scene) and, the town's three, `..._scenes.py` (the other two hours).
+
+## A scene for each hour (GM6-164, 2026-12-25)
+
+Of each room one hour's picture stays as the user judged it, the other two hours show other people at other things in the same room. The kept hour
+must stay the same to the pixel: compare its passes at size 0.3 byte for byte before and after a change (Cycles' sampling and the ink's numbers
+follow the order of lamps, things and materials, so whatever is new comes only at the other hours).
+
+| Room | Day | Dusk | Night |
+| --- | --- | --- | --- |
+| `smithy` | the smith sets a glowing iron ring on a farmer's cart wheel, the dog begs from the apprentice at the door | kept: smith and apprentice at the anvil | the smith grinds a sword alone, the apprentice sleeps on the wood pile, the dog on the floor |
+| `store` | kept: the keeper shows a traveller a lantern, a girl and the cat | a wayfarer warms his hands at the stove, the keeper lights the lanterns on the counter | the keeper counts coins by one lantern, the cat sleeps on the blankets |
+| `apothecary` | kept: she stirs, the patient holds his flask | a child brings a basket of herbs, she hangs bundles on a cord before the window | she brews alone behind the cauldron, the patient sleeps in a wing chair |
+
+How the town's three are built: `<room>_people.py` dresses the house's people (`smith_dressed`, `keeper_dressed`, `apothecary_dressed`, ...: a face
+and how the hands are, nothing else differs by the hour), `<room>_scenes.py` has one function for each hour's people and things, `lights(hour)` (lamps
+beside the room's: a face lamp for everybody who has a window or a fire behind them) and what the painter takes of the hour (`MORE` or `facts(hour)`).
+`people.Stand` puts a figure on a spot of the room and turns the room's places into its own: `stand.at(point)`, `stand.grip(side, point, axis,
+fingers, elbow)` closes a hand round a stick there, `stand.open(point, fingers, palm, elbow)` lays an open one there; `p.held(bones, side)` says
+where a closed hand really came to be (the scripts print how far it misses: 0 mm). Sleepers have a face with `closed=True`; `low` and `down` lower a
+lid and a look. Only one thing gives light where a scene is lit by it: at night the hanging lanterns of store and apothecary are out
+(`things.unlit`), so that the coins' lantern and the brew tell the hour.
 
 ## For the next room
 
-A script with `build(region, people)` and `facts()` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
+A script with `build(region, people, hour)` and `facts(hour)` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
 title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a light lies
 in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture and come out
 as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
 wall round a bend goes in short steps everywhere, under its openings too: a long flat piece stands before its stones.
 
-`facts()` is what the painter must know besides the passes:
+`facts(hour)` is what the painter must know besides the passes:
 
 - `wall`, `sides`: the back wall's distance, the side walls' x: what lies beyond them and is of a country material is out of doors.
 - `openings`: `rect` (along the wall, z, along, z), `side` ("back", "left", "right") or, for one in a sloping roof, `frame` (`at`: where its own (0,
