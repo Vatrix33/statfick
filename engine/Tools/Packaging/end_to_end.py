@@ -82,7 +82,7 @@ LOADED_STRIPE = (0x9c, 0xbc, 0xa1)
 OFF_STRIPE = (0xa8, 0x97, 0x7a)
 LEFT_OUT_STRIPE = (0xb0, 0x3a, 0x2e)
 STRIPE_RUN = 60                     # a stripe's least height (px): a row is taller; nothing else on the screen is a bar of those colours
-FIRST_VALUES = "master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, theme Dark, zoom 100%, full screen off, Dev Mode off"  # Q22, GM1-4, GM1-12
+FIRST_VALUES = "master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, shop animations on, theme Dark, zoom 100%, full screen off, Dev Mode off"  # Q22, GM1-4, GM1-12, GM6-165
 FORWARDED = "Stat Fick is already running for this player: its window was asked to come forward."
 # What the game's test makes (PlayerFolderTests): the character, its slot, the setting, the files.
 CHARACTER, SLOT, CHARACTER_FILE, ODD_MOD = "Ser Alrik", "ser-alrik", "stat-fick-character.json", "odd-charms.pak"

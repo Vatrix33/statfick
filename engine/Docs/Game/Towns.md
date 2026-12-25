@@ -1297,7 +1297,7 @@ Behind each shop's window stands its painted room: by shop and kind of settlemen
   at once.
 - **The layout** is a sheet of its own, `Assets/UI/styles/shop-rooms.css`, so that all of it can be taken back in one place; but for the rows' rule (GM6-140) and the words beside the pot, `shop.css` and `apothecary.css` are as they were. The panels take
   half the height (GM6-113), in a low window up to 58 % or 400 px (GM6-154); the line about the goods and the purse lie on a dark strip (GM6-114); in the small window list and details stand side by side, 54 % high (GM6-45, GM6-58); with a large UI
-  scale they are at least 290 px high and the window scrolls over a room that stays where it is (GM6-155). A part's card stays inside a narrow window (`AnvilTab.PlaceCard`).
+  scale they are at least 288 px high and the window scrolls over a room that stays where it is (GM6-155). A part's card stays inside a narrow window (`AnvilTab.PlaceCard`).
 - **What stands over the picture itself** (GM6-161): the tabs, the button beside their line and the × have a ring of their own when the keyboard is on them: the title's cream, 3 px, on a dark edge that reaches 8 px round the button, because no one
   colour can be seen beside every picture. Measured over 21 pictures at 1440 × 950 and at 820 × 600 with 150 %, in both themes: at least 8.5 : 1 along every side. Buttons on a panel and all other windows have the rings they had.
 - **The message** (GM6-162): where a window is too low for its parts it scrolls as a whole; `ShopFrame` then gives the hall the class `is-scrolling` (a `UiResizeObserver`; one pixel, the parts' rounding, doesn't count), and the message's line stays at the
@@ -1330,7 +1330,7 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 2.8 GB, one of 12 kB with a thousand scans 12 s; a region whose family can't be a file's name stopped the arrival; `licenses.txt` had no line for `rooms.pak`. The end-to-end run looks for the rooms by itself once the pack is there (`room_seen` in
 `Tools/Packaging/end_to_end.py`: `armshall` behind the smith's, `laboratory` behind the Apothecary's). Not run: a real GPU, Windows, the user's PC.
 
-**Seen and left:** at 820 × 600 the Blacksmith in a castle city (tab Sell, its line in two rows) is one pixel higher than the window: a scroll bar for one pixel, since the panels' least height is 290 px. 288 px would end it.
+**Mended (2026-12-25):** at 820 × 600 the Blacksmith in a castle city (tab Sell, its line in two rows) was one pixel higher than the window, and had a scroll bar for it: the panels' least height was 290 px, now 288.
 
 ### What is left of the rooms
 

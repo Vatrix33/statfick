@@ -79,8 +79,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
 - **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
   (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. Every question is answered (GM6-1 to GM6-165, the last on 2026-12-25). **Being built or painted since 2026-12-25:** 14 new room scenes, one for each
-  hour of the day (GM6-164; the user sees every picture first, so none is in the repo), the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the anvil, images up to 16 million pixels. **Next:** the
-  dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
+  hour of the day (GM6-164; the user sees every picture first, so none is in the repo) and what moves in them (GM6-115). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
+  anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
   B5 …").
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 

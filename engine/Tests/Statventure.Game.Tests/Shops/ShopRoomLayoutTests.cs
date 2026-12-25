@@ -107,8 +107,8 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
                 foreach (var button in row.Descendants().Where(e => e.Tag == "button").Select(Box))
                     Check(button.Left >= all.Left && button.Right <= all.Right && button.Bottom <= all.Bottom && !Meet(button, name), $"a button {F(button)} in the row {F(all)}, its name {F(name)}");
             }
-            // The window needs to scroll only where the panels would be too low otherwise.
-            Check(hall.ScrollHeight <= hall.ClientHeight || workspace.Height < 291 || !beside, $"it scrolls: {hall.ScrollHeight} in {hall.ClientHeight}");
+            // The window needs to scroll only where the panels would be too low otherwise: not at the usual scale, however small it is.
+            Check(hall.ScrollHeight <= hall.ClientHeight || scale > 1 && (workspace.Height < 289 || !beside), $"it scrolls: {hall.ScrollHeight} in {hall.ClientHeight}");
         }
     }
 
@@ -130,7 +130,7 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
             var (hall, workspace) = (Hall(w), Box(In(w, ".shop-workspace")!));
             // A third line about the goods in the small window takes a little of that, as long as two rows are left.
             var squeezed = height == 600 && Box(In(w, ".shop-toolbar")!).Height > 90;
-            Assert.InRange(workspace.Height / hall.ClientHeight, squeezed ? 290.0 / hall.ClientHeight - 0.001 : part - 0.005, part + 0.005);
+            Assert.InRange(workspace.Height / hall.ClientHeight, squeezed ? 288.0 / hall.ClientHeight - 0.001 : part - 0.005, part + 0.005);
             // They stand at the bottom: only the message's line is below them.
             Assert.InRange(Box(hall).Bottom - workspace.Bottom, 20, 60);
         }
