@@ -18,17 +18,22 @@ namespace Statventure.Game.Screens.Shops;
 /// Every part has a card that says all about it, under the pointer or the keyboard's focus. It lies over the window, whole
 /// (GM6-34), and Escape closes it before the window.
 /// </para>
+/// <para>
+/// The anvil is a picture that lives (GM6 step C3, <see cref="IFixtureViews"/>), for the eye alone: the hero's own weapon or shield lies
+/// on it as it is, and with its new part once it is reforged (GM6-88). Its surface is one for the tab's life, put into every stage that
+/// is written, so that the hammer's blows go on over that; nothing waits for them (GM6-90).
+/// </para>
 /// </summary>
 sealed class AnvilTab
 {
-    const string Slot = "[data-reforge-slot]", Commit = "#reforge-button", Clear = "[data-reforge-clear]";
+    const string Slot = "[data-reforge-slot]", Commit = "#reforge-button", TakeOff = "[data-reforge-clear]";
     static string PartOf(int index) => $"[data-reforge-part=\"{index}\"]";
 
     readonly GameUi _ui;
     readonly ShopFrame _frame;
     readonly TownShops _towns;
     readonly Action<string, bool> _answer;
-    readonly UiElement _card;
+    readonly UiElement _card, _art = Markup.Element(AnvilMarkup.Picture);
     AnvilPiece? _piece;
     ReforgeParts _parts;
     int? _open;             // Whose list is open: 0 the pieces', 1 and 2 that part's.
@@ -52,13 +57,24 @@ sealed class AnvilTab
         frame.Hall.AddEventListener("scroll", _ => PlaceCard());
         ui.Document.AddEventListener("resize", _ => PlaceCard());
         frame.BeforeEscape += ShutCard;
+        ui.Windows.Closed += closed =>
+        {
+            if (closed == frame.Layer)
+                Empty();
+        };
     }
 
     /// <summary>Whose anvil it is, which says what it takes.</summary>
     public ForgeAnvil Kind { get; set; }
 
-    /// <summary>Takes off what lies on it and forgets what was chosen: when the window opens, and when a tab is chosen.</summary>
+    /// <summary>Takes off what lies on it, forgets what was chosen and lets its picture go: when the window opens or closes, and when a tab is chosen.</summary>
     public void Empty()
+    {
+        Clear();
+        _frame.Fixtures.Hide(_art);
+    }
+
+    void Clear()
     {
         (_piece, _parts, _open) = (null, default, null);
         (_hovered, _described) = (null, [null, null, null]);
@@ -83,7 +99,7 @@ sealed class AnvilTab
                 Choose(part);
             else if (element.HasAttribute("data-reforge-clear"))
             {
-                Empty();
+                Clear();
                 Render();
             }
             else if (element.Matches(Commit))
@@ -139,6 +155,7 @@ sealed class AnvilTab
             (_piece, _parts, _open) = (done.Piece, default, null);
             // Saved, the window is written again.
             _towns.Keep(done.Party);
+            _frame.Fixtures.Strike(_art);
             _ui.Sound(SoundNames.ItemForged);
         }
         else
@@ -162,11 +179,12 @@ sealed class AnvilTab
             return;
         // As it is now; whoever had it may be gone (a companion, GM11).
         if (_piece is { } lying && (_piece = anvil.Pieces(party).FirstOrDefault(one => AnvilMarkup.KeyOf(one) == AnvilMarkup.KeyOf(lying))) is null)
-            Empty();
+            Clear();
         var focused = _frame.Detail.Descendants().FirstOrDefault(e => e.IsFocused);
-        focus ??= focused is null ? null : Array.Find([PartOf(0), PartOf(1), PartOf(2), Slot, Commit, Clear], focused.Matches);
+        focus ??= focused is null ? null : Array.Find([PartOf(0), PartOf(1), PartOf(2), Slot, Commit, TakeOff], focused.Matches);
         ShowList(state, anvil, party);
         _frame.ShowDetail(Stage(state, anvil, party));
+        ShowPicture(state);
         if (focus is not null)
         {
             // Only what is laid out can take the focus.
@@ -180,6 +198,20 @@ sealed class AnvilTab
         }
         ShowCard(again: true);
     }
+
+    /// <summary>The picture in the place the stage has for it, with what lies there now.</summary>
+    void ShowPicture(ShopState state)
+    {
+        var place = _frame.Detail.Descendants().First(e => e.HasClass(AnvilMarkup.PictureClass));
+        place.Parent!.InsertBefore(_art, place);
+        place.Remove();
+        if (Kind == ForgeAnvil.Tailor)
+            _frame.Fixtures.ShowTable(_art);
+        else
+            _frame.Fixtures.ShowAnvil(_art, _piece is { } piece ? state.Items.GetOrUnavailable(piece.Id) : null, state.Items.Forge.Tables);
+    }
+
+    string On => AnvilMarkup.PlaceOf(Kind);
 
     (AnvilPiece?, int?) _listed;
 
@@ -211,10 +243,10 @@ sealed class AnvilTab
             }
         }
         else
-            html = ShopMarkup.Empty(_piece is null ? AnvilMarkup.ClickTheSlot : AnvilMarkup.ClickAPart);
+            html = ShopMarkup.Empty(_piece is null ? AnvilMarkup.ClickTheSlot(On) : AnvilMarkup.ClickAPart(On));
         // The row marked is the chosen part's, whatever was pointed at.
         _frame.Previewed = chosen;
-        _frame.ShowList("On the anvil", html, items.GetValueOrDefault);
+        _frame.ShowList($"On the {On}", html, items.GetValueOrDefault);
     }
 
     string Stage(ShopState state, Anvil anvil, AnvilParty party)
@@ -222,14 +254,14 @@ sealed class AnvilTab
         if (_piece is not { } piece)
         {
             _described = [null, null, null];
-            return AnvilMarkup.EmptyStage(_open == 0);
+            return AnvilMarkup.EmptyStage(_open == 0, On);
         }
         var (spec, offer) = (SpecOf(state, piece), anvil.Offer(party.Purse, piece.Id, _parts));
         var chosen = With(spec, _parts);
         _described = [.. chosen.Parts.Select((_, index) => state.Items.Forge.DescribePart(chosen, index))];
         var item = state.Items.GetOrUnavailable(piece.Id);
         var becomes = offer.Id is { } id ? state.Items.GetOrUnavailable(id) : null;
-        return AnvilMarkup.Stage(item, piece.Place, _described, [.. chosen.Parts.Zip(spec.Parts, (now, own) => now != own)],
+        return AnvilMarkup.Stage(item, piece.Place, On, _described, [.. chosen.Parts.Zip(spec.Parts, (now, own) => now != own)],
             becomes, becomes is null ? null : anvil.ChangedParts(item, becomes), offer, _open);
     }
 

@@ -215,6 +215,49 @@ public class ShopScreenTests
         Assert.Empty(w.Rows);
     }
 
+    /// <summary>
+    /// The carriage's row shows its details as a ware's does (GM6-93), though the first ware's are shown at first; where there is no
+    /// ware, the carriage's are.
+    /// </summary>
+    [Fact]
+    public void TheCarriageHasDetailsOfItsOwn()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6)));
+        var horse = new ShopWindow.Horse();
+        w.Towns.Carriage = horse;
+        w.Stock(ShopKind.General, (Trap, 3), (Tripwire, 1));
+        w.Open("general");
+        string Heading() => w.Q("#shop-detail h3").TextContent;
+        Assert.Equal("Spring Trap", Heading());
+        w.H.Move(w.H.Middle(w.Rows[0]));
+        w.H.Frame();
+        string[] what = ["TRANSPORT", "Horse Carriage", "Transport", "Bought once", "Twice as fast on roads, half again as fast on open land", "Shop price", "5 Platinum",
+            "A covered wagon and the horse that draws it. You switch to it on the map."];
+        Assert.Equal(["Price 5 Platinum", .. what], Words());
+        Assert.Equal("large horse-carriage on ", w.Views.Shown[w.Q("#shop-detail surface")]);
+        Assert.Equal("still horse-carriage", w.Views.Shown[w.Rows[0].Descendants().First(e => e.Tag == "surface")]);
+        // Bought, they stay, and say so, though the pointer is elsewhere.
+        w.H.Move(w.H.Middle(w.Q("#shop-detail h3")));
+        w.H.Frame();
+        w.Press("[data-buy-carriage]");
+        Assert.Equal(["Owned", .. what], Words());
+        // They are gone with the row: in the pack's list, and in another shop.
+        w.Click("#shop-sell-mode");
+        Assert.Equal("Nothing to sell here.", w.Q("#shop-detail").TextContent);
+        w.Click("#shop-buy-mode");
+        w.H.Move(w.H.Middle(w.Q(Row(Tripwire))));
+        w.H.Frame();
+        Assert.Equal("Tripwire", Heading());
+
+        // Before there is a map, with nothing else to sell: its own, and why it isn't for sale.
+        w.Towns.Carriage = null;
+        w.Stock(ShopKind.General);
+        w.Click("#shop-buy-mode");
+        Assert.Equal(["Not sold yet", .. what], Words());
+
+        List<string> Words() => [.. w.Q("#shop-detail").Descendants().Where(e => !e.ElementChildren.Any() && e.TextContent.Trim().Length > 0).Select(e => e.TextContent)];
+    }
+
     // ---------- Selling ----------
 
     [Fact]
@@ -482,7 +525,7 @@ public class ShopScreenTests
         using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, ShopWindow.Crown, "consumable-antidote", "consumable-viper-flask", "consumable-camping-supplies", "ingredient-meadowmint", ShopWindow.Dagger, ShopWindow.Shield]));
         _ = kind == "apothecary" ? w.OpenApothecary(mode) : w.Open(kind, mode);
         var said = new List<string>();
-        foreach (var row in w.Rows.Where(row => row.HasAttribute("data-shop-entry")))
+        foreach (var row in w.Rows.Where(row => row.GetAttribute("data-shop-entry") is { } entry && entry != ShopMarkup.Carriage.Id))
         {
             var item = ItemRulesTests.Rules.GetOrUnavailable(row.GetAttribute("data-shop-entry")!);
             var words = string.Join(" · ", ItemRules.ItemWords(item));

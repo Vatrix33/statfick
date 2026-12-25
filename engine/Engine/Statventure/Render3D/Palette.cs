@@ -12,13 +12,16 @@ public readonly record struct Shine(Vector4 Color, float Roughness, float Thresh
 /// <summary>
 /// A palette slot's tones (linear): lit, and shadow when the palette gives one (otherwise the cel style derives it). A
 /// new-style material's (GM3-P14, GM3-P15) may also have its own band edge (null: the view's), a hard highlight, and a
-/// glow (its colour times its strength, linear; null: the material's own emission).
+/// glow (its colour times its strength, linear; null: the material's own emission). Any slot may cast no shadow
+/// (<see cref="CastsNoShadow"/>), as glass, through which the sun reaches what is in it.
 /// </summary>
 public readonly record struct PaletteTone(Vector4 Lit, Vector4? Shadow = null)
 {
     public float? Band { get; init; }
     public Shine? Shine { get; init; }
     public Vector3? Glow { get; init; }
+    /// <summary>What the slot covers casts no shadow, on anything (<see cref="DrawItem.CastsShadow"/>); it still receives them.</summary>
+    public bool CastsNoShadow { get; init; }
 }
 
 /// <summary>

@@ -30,6 +30,9 @@ public enum ItemPictureKind
 
     /// <summary>An artifact, a key item or a rune: upright, its face toward the viewer.</summary>
     Goods,
+
+    /// <summary>What a town sells (<see cref="ThingLooks"/>): from its front in both (GM6-83), seen from as far above as it wants (<see cref="ItemPicture.FromAbove"/>), rocking about its own upright.</summary>
+    Thing,
 }
 
 /// <summary>The two sizes of picture: the rows', the catalogue's and the doll's still (Q6, Q7), and the details' large one, turning (Q7).</summary>
@@ -60,6 +63,9 @@ public sealed record ItemPicture(ItemPictureKind Kind)
 
     /// <summary>The item's model space into the item's frame (identity for the item families; a stand-in made otherwise turned into it).</summary>
     public Matrix4x4 Frame { get; init; } = Matrix4x4.Identity;
+
+    /// <summary>From how far above a <see cref="ItemPictureKind.Thing"/> is seen, in degrees.</summary>
+    public float FromAbove { get; init; }
 }
 
 /// <summary>
@@ -149,8 +155,17 @@ public static class ItemPictureRules
         // As worn, from the front (Q142); on the mannequin from the front, rocking about the upright (Q140).
         (ItemPictureKind.Armour, ItemPictureSize.Small) => new(Matrix4x4.Identity, Vector3.Zero, 0, 0),
         (ItemPictureKind.Armour, ItemPictureSize.Large) => new(Matrix4x4.Identity, Vector3.UnitY, Sway, SwaySeconds),
+        (ItemPictureKind.Thing, ItemPictureSize.Small) => new(Matrix4x4.Identity, Vector3.Zero, 0, 0),
+        (ItemPictureKind.Thing, ItemPictureSize.Large) => new(Matrix4x4.Identity, Vector3.UnitY, Sway, SwaySeconds),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
+
+    /// <summary>Its kind's pose, tilted toward the viewer by how far above it is seen from: so its upright, about which it rocks, is.</summary>
+    public static ItemPose PoseOf(ItemPicture picture, ItemPictureSize size)
+    {
+        var (pose, tilt) = (PoseOf(picture.Kind, size), Turn(Vector3.UnitX, picture.FromAbove));
+        return pose with { Placement = pose.Placement * tilt, Axis = Vector3.TransformNormal(pose.Axis, tilt) };
+    }
 
     /// <summary>
     /// The pictures' style at <paramref name="size"/>: the game's (its new-style ink, the old-style ink, bands, hatching)
@@ -362,7 +377,7 @@ sealed class ItemScene : IDisposable
         _owner = owner;
         _picture = picture;
         Size = size;
-        Pose = ItemPictureRules.PoseOf(picture.Kind, size);
+        Pose = ItemPictureRules.PoseOf(picture, size);
         _style = ItemPictureRules.StyleOf(owner.StyleOf(data).Cel, size);
         try
         {
@@ -421,11 +436,13 @@ sealed class ItemScene : IDisposable
                     if (placed.Shown[k])
                         points.AddRange(_assembly.ModelOf(k).RestPoints(placed.Transforms[k]));
             }
-            // The sway turns about the middle of all that is drawn (the mannequin's upright for armour).
+            // The sway turns about the middle of all that is drawn (the mannequin's upright for armour); a thing's, tilted, about
+            // its own middle, or a flask would wobble.
+            var own = picture.Kind == ItemPictureKind.Thing;
             Vector3 min = new(float.MaxValue), max = new(float.MinValue);
-            foreach (var point in drawn)
+            foreach (var point in own ? _root!.Data.RestPoints(Matrix4x4.Identity) : drawn)
                 (min, max) = (Vector3.Min(min, point), Vector3.Max(max, point));
-            _pivot = drawn.Count == 0 ? Vector3.Zero : (min + max) / 2;
+            _pivot = drawn.Count == 0 ? Vector3.Zero : own ? Vector3.Transform((min + max) / 2, _placement) : (min + max) / 2;
             // The framing holds every moment of the sway.
             _points = Swept(points);
             _drawn = ReferenceEquals(drawn, points) ? _points : Swept(drawn);

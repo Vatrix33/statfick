@@ -15,20 +15,15 @@ namespace Statventure.Game.Screens.Shops;
 /// boxes, the pot and the two buttons stay the same elements while the window lives; only the ingredients are written again.
 /// </para>
 /// <para>
-/// While the pot bubbles after a brew, what was brewed comes up over it (GM6-48; the old pot held the potion until it was fetched,
-/// GM6-4): its picture, for the eye alone, since the message names it. (The cauldron's model, step C3, will do it another way.)
+/// The pot is a picture that lives (GM6 step C3, <see cref="IFixtureViews"/>), for the eye alone: what it shows stands in words beside it
+/// (GM6-87). Nothing waits for a brew to be over.
 /// </para>
 /// </summary>
 sealed class CauldronPanel
 {
-    /// <summary>How long the pot bubbles after a brew (old-game/scripts/apothecary.js 262); nothing waits for it.</summary>
-    const double BubblingMilliseconds = 1200;
-    const string BubblingClass = "is-brewing";
-
     readonly ShopFrame _frame;
     readonly List<UiElement> _boxes;
-    readonly UiElement _brewed, _field, _brew, _clear, _pack;
-    int _bubbling;
+    readonly UiElement _pot, _field, _brew, _clear, _pack;
 
     public CauldronPanel(ShopFrame frame)
     {
@@ -36,7 +31,7 @@ sealed class CauldronPanel
         Element = Markup.Element(Html);
         UiElement Find(string attribute) => Element.Descendants().First(e => e.HasAttribute(attribute));
         _boxes = [.. Element.Descendants().Where(e => e.HasAttribute("data-cauldron-slot"))];
-        (_brewed, _field, _brew, _clear, _pack) = (Find("data-cauldron-brewed"), Find("data-cauldron-field"), Find("data-cauldron-brew"), Find("data-cauldron-clear"), Find("data-cauldron-pack"));
+        (_pot, _field, _brew, _clear, _pack) = (Element.Descendants().First(e => e.HasClass("cauldron-pot")), Find("data-cauldron-field"), Find("data-cauldron-brew"), Find("data-cauldron-clear"), Find("data-cauldron-pack"));
         foreach (var (box, index) in _boxes.Select((box, index) => (box, index)))
             box.AddEventListener("click", _ => BoxPressed?.Invoke(index));
         _brew.AddEventListener("click", _ => BrewPressed?.Invoke());
@@ -51,16 +46,10 @@ sealed class CauldronPanel
 
     const string Ingredient = "data-cauldron-add";
 
-    // The pot is the old drawing until the cauldron's model (step C3).
     static string Html { get; } =
         "<section class=\"cauldron-panel\" id=\"apothecary-cauldron\" aria-label=\"The cauldron\" hidden>" +
         $"<div class=\"cauldron-boxes\">{string.Concat(Enumerable.Range(0, AlchemyRecipe.Boxes).Select(index => $"<button type=\"button\" data-cauldron-slot=\"{index}\"></button>"))}</div>" +
-        "<div class=\"cauldron-body\"><svg class=\"cauldron-pot\" viewBox=\"0 0 200 150\" aria-hidden=\"true\">" +
-        "<path d=\"M30 46H170Q172 120 100 134Q28 120 30 46Z\" fill=\"#2c2a28\" stroke=\"#121010\" stroke-width=\"3\"/>" +
-        "<ellipse cx=\"100\" cy=\"46\" rx=\"70\" ry=\"13\" fill=\"#3e3c3a\" stroke=\"#121010\" stroke-width=\"3\"/>" +
-        "<ellipse class=\"cauldron-brew\" cx=\"100\" cy=\"47\" rx=\"60\" ry=\"9\"/>" +
-        "<path d=\"M52 132L40 148M148 132L160 148\" stroke=\"#121010\" stroke-width=\"5\"/></svg>" +
-        "<span data-cauldron-brewed aria-hidden=\"true\"></span><div data-cauldron-field></div></div>" +
+        "<div class=\"cauldron-body\"><surface class=\"cauldron-pot\" aria-hidden=\"true\"></surface><div data-cauldron-field></div></div>" +
         "<div class=\"cauldron-actions\"><button type=\"button\" class=\"cauldron-action cauldron-brew-button\" data-cauldron-brew>Brew</button><button type=\"button\" class=\"cauldron-action\" data-cauldron-clear>Clear</button></div>" +
         "<div class=\"cauldron-pack\" data-cauldron-pack></div></section>";
 
@@ -90,9 +79,7 @@ sealed class CauldronPanel
         Write(_field, makes is not null ? $"<span class=\"cauldron-result-art\">{Picture(makes)}</span><strong>{E(makes.Name)}</strong><small>These make {E(makes.Name)}</small>"
             : missing == 0 ? "<strong>No known recipe</strong><small>These three make nothing you know</small>"
             : $"<small>{(missing == AlchemyRecipe.Boxes ? "Three ingredients" : $"Add {missing} more")}</small>");
-        // What the full boxes make takes the room over the pot.
-        if (missing == 0)
-            LetBrewedGo();
+        _frame.Fixtures.ShowPot(_pot, new PotContents(cauldron.Filled, makes?.Id));
         SetOff(_brew, missing > 0, "Fill all three boxes first.");
         SetOff(_clear, missing == AlchemyRecipe.Boxes, "The boxes are empty.");
         ShowPack(state.Alchemy.Loose(cauldron, state.Hero.GearOrEmpty), limitless, state);
@@ -126,24 +113,9 @@ sealed class CauldronPanel
         button.SetAttribute("title", off ? why : null);
     }
 
-    /// <summary>The pot bubbles for a moment, and <paramref name="made"/> comes up over it: it was brewed.</summary>
-    public void Bubble(GameItem made, bool limitless)
-    {
-        var document = Element.Document!;
-        // A picture of its own each time, so that a second one comes up anew.
-        _brewed.ClassName = "cauldron-brewed " + RarityClass(made, limitless);
-        _frame.ShowPart(_brewed, Picture(made), _ => made);
-        Element.AddClass(BubblingClass);
-        document.ClearTimeout(_bubbling);
-        _bubbling = document.SetTimeout(Rest, BubblingMilliseconds);
-    }
+    /// <summary>What lay in the boxes was brewed: the pot is stirred, and <paramref name="made"/> comes up out of it (GM6-48).</summary>
+    public void Brew(Cauldron cauldron, GameItem made) => _frame.Fixtures.Brew(_pot, new PotContents(cauldron.Filled, made.Id));
 
-    /// <summary>The pot stands still again, with nothing over it.</summary>
-    public void Rest()
-    {
-        Element.RemoveClass(BubblingClass);
-        LetBrewedGo();
-    }
-
-    void LetBrewedGo() => _frame.ShowPart(_brewed, "", _ => null);
+    /// <summary>The window closed: the pot's picture is let go.</summary>
+    public void Close() => _frame.Fixtures.Hide(_pot);
 }

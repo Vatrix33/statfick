@@ -300,7 +300,8 @@ public sealed class Model : IDisposable
     /// screen (world space; the transform's origin when none is given): gear takes its wearer's. A
     /// new-style palette (<see cref="Palette.NewStyle"/>; Docs/Renderer-3D.md, "New-style models") gives
     /// its slots' band edges, highlights and glows, and makes the items new-style ones that receive their
-    /// own shadows; the hatching stays the material's flag.
+    /// own shadows; the hatching stays the material's flag. A slot of any palette may cast no shadow
+    /// (<see cref="PaletteTone.CastsNoShadow"/>).
     /// </summary>
     public void Draw(List<DrawItem> items, Matrix4x4 transform, Palette? palette = null, CelStyle? style = null, bool scenery = false, ModelPose? pose = null,
         object? owner = null, Matrix4x4[]? world = null, Vector3? anchor = null)
@@ -337,7 +338,7 @@ public sealed class Model : IDisposable
                 item = item with
                 {
                     Shading = Shading.Cel, Shadow = shadow, Group = group, Part = node + 1, Ink = Data.Nodes[node].Ink,
-                    CastsShadow = true, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
+                    CastsShadow = tone is not { CastsNoShadow: true }, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
                     Glow = tone?.Glow ?? material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex],
                     Band = tone?.Band, Shine = tone?.Shine, NewStyle = palette.NewStyle, OwnShadows = palette.NewStyle,
                 };

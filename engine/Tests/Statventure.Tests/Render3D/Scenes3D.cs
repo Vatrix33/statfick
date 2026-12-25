@@ -148,12 +148,14 @@ public sealed record Tone3D(string Lit, string Shadow)
     public float? Band { get; init; }
     public (string Color, float Roughness, float Threshold)? Shine { get; init; }
     public Vector3? Glow { get; init; }
+    public bool CastsNoShadow { get; init; }
 
     public PaletteTone Tone => new(Colors.LinearFromHex(Lit), Colors.LinearFromHex(Shadow))
     {
         Band = Band,
         Shine = Shine is { } s ? new Shine(Colors.LinearFromHex(s.Color), s.Roughness, s.Threshold) : null,
         Glow = Glow,
+        CastsNoShadow = CastsNoShadow,
     };
 
     /// <summary>The new-style palette of these tones.</summary>
@@ -175,6 +177,8 @@ public sealed record Tone3D(string Lit, string Shadow)
             json["shine"] = new Dictionary<string, object> { ["colour"] = shine.Color, ["roughness"] = shine.Roughness, ["threshold"] = shine.Threshold };
         if (Glow is { } glow)
             json["glow"] = new[] { glow.X, glow.Y, glow.Z };
+        if (CastsNoShadow)
+            json["castsNoShadow"] = true;
         return json;
     }
 }
@@ -576,6 +580,14 @@ public static class NewStyle
         ["rune"] = new("#c4ecff", "#c4ecff") { Band = 0.3f, Glow = Linear("#86d2ff") },
     };
 
+    /// <summary>The glass ball's tones: pale glass, which casts no shadow, a blue liquid, gold.</summary>
+    public static readonly Dictionary<string, Tone3D> GlassTones = new()
+    {
+        ["glass"] = new("#bfe2ea", "#86afc2") { Band = 0.3f, CastsNoShadow = true },
+        ["main"] = new("#5b8ff0", "#2f4fae") { Band = 0.3f },
+        ["main.trim"] = ItemTones["main.trim"],
+    };
+
     static ModelObject3D Blade(Vector3 turn) => new("new-style-blade.glb", Vector3.Zero, turn) { Tones = BladeTones };
 
     /// <summary>
@@ -718,6 +730,16 @@ public static class NewStyle
         new("new-style-glow-ortho", 300, 420, Backdrop, new Camera3D(Projection.Orthographic, new(0, 0.5f, 2), new(0, 0.5f, 0), OrthographicHeight: 0.5f), [])
         {
             Models = [Blade(new(0, -20, 0))], Sun = Sun, Style = Style,
+        },
+        // Glass, which casts no shadow (PaletteTone.CastsNoShadow): the liquid in the ball and the rod in it are lit through
+        // it, and the rod still shades the liquid; from in front and above in perspective, and orthographic as the pictures.
+        new("new-style-glass", 360, 420, Backdrop, new Camera3D(Projection.Perspective, new(0.35f, 1.0f, 1.45f), new(0, 0.42f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = [new("new-style-glass.glb", Vector3.Zero, new(0, 20, 0)) { Tones = GlassTones }], Sun = Sun, Style = Style,
+        },
+        new("new-style-glass-ortho", 320, 360, Backdrop, new Camera3D(Projection.Orthographic, new(0, 0.9f, 2), new(0, 0.42f, 0), OrthographicHeight: 1.05f), [])
+        {
+            Models = [new("new-style-glass.glb", Vector3.Zero, new(0, -60, 0)) { Tones = GlassTones }], Sun = Sun, Style = Style,
         },
         // GM3 step 11: a sword and armour of two metals on one fit body, each in its own colours.
         new("new-style-two-metals", 420, 480, Backdrop, new Camera3D(Projection.Perspective, new(-0.75f, 1.3f, 1.45f), new(-0.2f, 1.0f, 0), FieldOfViewDegrees: 40), [])

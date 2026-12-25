@@ -68,7 +68,7 @@ sealed class ShopFrame
             if (closed != Layer)
                 return;
             ui.Sound(SoundNames.ShopDoor);
-            LetPicturesGo(Layer);
+            LetGo(Pictured(Layer));
             List.ClearChildren();
             Detail.ClearChildren();
         };
@@ -124,6 +124,9 @@ sealed class ShopFrame
 
     /// <summary>The item pictures (GM3-P36): none until the live views.</summary>
     public IItemViews Views { get; set; } = NoItemViews.Instance;
+
+    /// <summary>The cauldron's and the anvil's pictures: none until the live views.</summary>
+    public IFixtureViews Fixtures { get; set; } = NoFixtureViews.Instance;
 
     /// <summary>What Escape does before it closes the window (an open card goes first); true when it did something.</summary>
     public Func<bool>? BeforeEscape { get; set; }
@@ -185,7 +188,7 @@ sealed class ShopFrame
     public void ShowList(string title, string html, Func<string, GameItem?> itemOf)
     {
         _listTitle.TextContent = title;
-        LetPicturesGo(List);
+        var before = Pictured(List);
         _givingFocusBack = true;
         FocusKept.OverRows(List, "data-shop-entry", () => Markup.SetInnerHtml(List, html), otherwise: TabOf(Mode));
         _givingFocusBack = false;
@@ -193,6 +196,7 @@ sealed class ShopFrame
             if (EntryOf(written) is { } entry && itemOf(entry) is { } item)
                 foreach (var surface in Surfaces(written).Where(_pictured.Add))
                     Views.ShowStill(surface, item);
+        LetGo(before);
         if (Previewed is not null && !Rows.Exists(written => EntryOf(written) == Previewed))
             Previewed = Rows.Select(EntryOf).FirstOrDefault(entry => entry is not null);
     }
@@ -200,7 +204,7 @@ sealed class ShopFrame
     /// <summary>Writes the details of an item, from their top; <paramref name="wearer"/> is whose build a piece of armour is shown on.</summary>
     public void ShowDetail(string html, GameItem? item = null, LookHero? wearer = null)
     {
-        LetPicturesGo(Detail);
+        LetGo(Pictured(Detail));
         Markup.SetInnerHtml(Detail, html);
         Detail.ScrollTop = 0;
         foreach (var row in Rows)
@@ -217,7 +221,7 @@ sealed class ShopFrame
     /// </summary>
     public void ShowPart(UiElement part, string html, Func<string, GameItem?> itemOf)
     {
-        LetPicturesGo(part);
+        LetGo(Pictured(part));
         Markup.SetInnerHtml(part, html);
         foreach (var surface in Surfaces(part))
             if (surface.GetAttribute("data-item") is { } id && itemOf(id) is { } item && _pictured.Add(surface))
@@ -252,9 +256,16 @@ sealed class ShopFrame
 
     static IEnumerable<UiElement> Surfaces(UiElement within) => within.Descendants().Where(e => e.Tag == "surface").ToList();
 
-    void LetPicturesGo(UiElement within)
+    /// <summary>The surfaces in <paramref name="within"/> that show a picture, for <see cref="LetGo"/>.</summary>
+    List<UiElement> Pictured(UiElement within) => [.. Surfaces(within).Where(_pictured.Remove)];
+
+    /// <summary>
+    /// Lets pictures go. What is written again lets its old ones go after it shows the new: with the last still of all, those that were
+    /// drawn would go too (<see cref="Render3D.StillPictures"/>), and every row would be dark for a moment and drawn anew.
+    /// </summary>
+    void LetGo(List<UiElement> surfaces)
     {
-        foreach (var surface in Surfaces(within).Where(_pictured.Remove))
+        foreach (var surface in surfaces)
             Views.Hide(surface);
     }
 }

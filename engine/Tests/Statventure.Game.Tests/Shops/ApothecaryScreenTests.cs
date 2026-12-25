@@ -397,7 +397,7 @@ public class ApothecaryScreenTests
         w.Click(Brew);
         Assert.Equal("is-error: These ingredients don't match a recipe you know. Nothing was used.", w.Said);
         Assert.Same(before, w.Now);
-        Assert.False(w.Q(Panel).HasClass("is-brewing"));
+        Assert.Equal("pot: Meadowmint, Cloudbreak Edelweiss, Redcap Berry", w.Fixtures.Told[^1]);
         w.Click(Box(2));
         Assert.Equal("Cloudbreak Edelweiss taken out of box 2.", w.Said);
         Assert.Equal(["Meadowmint", "Box 2", "Redcap Berry", "Add 1 more"], Pot(w));
@@ -503,90 +503,66 @@ public class ApothecaryScreenTests
         Focuses(w, "#apothecary-brewing-mode");
     }
 
+    /// <summary>
+    /// The pot's picture is told what lies in it, what that is known to make, and what a brew was made of (GM6-48, GM6-86). Nothing waits
+    /// for a brew to be over, and the window lets the picture go.
+    /// </summary>
     [Fact]
-    public void ThePotBubblesForAMomentAndNothingWaitsForIt()
+    public void ThePotIsToldWhatLiesInItAndWhatWasBrewed()
     {
         using var w = Window(Mint, Berry, Reed, Mint, Berry, Reed);
         w.OpenApothecary("brewing");
-        w.Click(Use(Health));
         var pot = w.Q(".cauldron-pot");
+        w.Click(Herb(Mint));
+        w.Click(Herb(Reed));
+        w.Click(Use(Health));
+        const string three = "Meadowmint, Redcap Berry, Riverreed → Potion of Lesser Health";
+        Assert.Equal(["pot: ", "pot: Meadowmint", "pot: Meadowmint, Riverreed", "pot: " + three], w.Fixtures.Told);
         w.Click(Brew);
-        Assert.True(Bubbles());
-        w.H.Wait(1);
-        Assert.True(Bubbles());
-        // The next brew at once; the moment begins anew.
+        // The next one at once.
         w.Click(Use(Health));
         w.Click(Brew);
         Assert.Equal([Health, Health], Pack(w));
-        w.H.Wait(1);
-        Assert.True(Bubbles());
-        w.H.Wait(0.3);
-        Assert.False(Bubbles());
-        Assert.Same(pot, w.Q(".cauldron-pot"));
+        Assert.Equal(["pot: ", "brewed: " + three, "pot: " + three, "pot: ", "brewed: " + three], w.Fixtures.Told[4..]);
         Assert.Equal("is-success: The cauldron bubbles: Potion of Lesser Health goes into your pack.", w.Said);
-
-        // It is still again when the window opens the next time.
-        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([Mint, Berry, Reed]) });
-        w.Click(Use(Health));
-        w.Click(Brew);
+        Assert.Equal([pot], w.Fixtures.Shown);
+        Assert.Equal("true", pot.GetAttribute("aria-hidden"));
         w.H.Key("Escape", "Escape");
+        Assert.Empty(w.Fixtures.Shown);
         w.OpenApothecary("brewing");
-        Assert.False(Bubbles());
-
-        bool Bubbles() => w.Q(Panel).HasClass("is-brewing");
+        Assert.Equal("pot: ", w.Fixtures.Told[^1]);
     }
 
-    /// <summary>
-    /// GM6-48: the brewed potion comes up over the pot while it bubbles, fades, and is gone with that. Where it stands it covers no
-    /// word, no button and no box; while it comes up, it does so behind the field's line, and from no lower than that.
-    /// </summary>
+    /// <summary>What the three make stands beside the pot, whole, and covers nothing of the brew (GM6-87), whatever it says.</summary>
     [Theory]
     [InlineData(1440, 950, 1f)]
-    [InlineData(1280, 720, 1f)]
     [InlineData(1280, 720, 1.65f)]
     [InlineData(820, 600, 1f)]
     [InlineData(820, 600, 1.65f)]
-    public void WhatWasBrewedComesUpOverThePot(float width, float height, float scale)
+    public void WhatTheThreeMakeStandsBesideThePot(float width, float height, float scale)
     {
-        using var w = new ShopWindow(width, height, scale, hero: ShopWindow.Hero([Mint, Berry, Reed, Mint, Berry, Reed]));
+        using var w = new ShopWindow(width, height, scale, hero: ShopWindow.Hero(EveryHerb));
+        w.Towns.Learned = [.. w.Towns.Look()!.Items.Catalogue.Recipes.Keys];
         w.OpenApothecary("brewing");
-        w.Press(Use(Health));
-        Assert.Null(Brewed(w));
-        w.Press(Brew);
-        Assert.Equal("still " + Health, w.Views.Shown[Brewed(w)!]);
-        Assert.True(w.Q(".cauldron-brewed").HasClass("item-rarity-common"));
-        // For the eye alone: the message names it. And the pointer goes through it.
-        Assert.Equal("true", w.Q(".cauldron-brewed").GetAttribute("aria-hidden"));
-        var zoom = w.Document.Zoom;
-        var words = LaidOut.TextFragments(w.Document).Where(text => text.Key.Parent!.IsDescendantOf(w.Q("#apothecary-modal")))
-            .SelectMany(text => text.Value.Select(line => (text.Key.Text, Line: new RectF(line.X / zoom, line.Y / zoom, line.Width / zoom, line.Height / zoom)))).ToList();
-        Assert.Contains(words, word => word.Text == "Three ingredients");
-        var field = w.Q(Field).GetBoundingClientRect();
-        var (opacities, top) = (new List<float>(), float.MaxValue);
-        while (Brewed(w) is { } potion && opacities.Count < 100)
+        var size = w.Q(".cauldron-pot").GetBoundingClientRect().Size;
+        StandsBeside();
+        w.Press(Herb(Mint));
+        StandsBeside();
+        foreach (var recipe in w.Rows.Select(row => row.GetAttribute("data-shop-entry")!).ToList())
         {
-            var place = potion.GetBoundingClientRect();
-            opacities.Add(potion.Style!.Opacity);
-            Assert.True(place.Bottom <= field.Bottom + 1 && place.Top <= top + 0.01f, $"{opacities.Count}: {place} over {field}");
-            top = place.Top;
-            Assert.Equal(field.Center.X, place.Center.X, 0.6f);
-            Assert.False(w.Document.HitTest(place.Center * zoom)?.Element.IsDescendantOf(w.Q(".cauldron-brewed")));
-            if (potion.Style.Opacity == 1)
-            {
-                Assert.True(MathF.Abs(place.Width - 42) + MathF.Abs(place.Height - 42) < 0.1f, $"{place}");
-                foreach (var other in w.Q(Panel).Descendants().Where(e => e.Tag == "button"))
-                    Assert.True(place.Intersect(other.GetBoundingClientRect()).IsEmpty, $"{place} lies over \"{other.TextContent}\" {other.GetBoundingClientRect()}");
-                Assert.All(words, word => Assert.True(place.Intersect(word.Line).IsEmpty, $"{place} lies over \"{word.Text}\" {word.Line}"));
-            }
-            w.H.Frame();
+            w.Press(Use(recipe));
+            StandsBeside();
         }
-        // 1.2 s: it comes up, stands, fades, and nothing flashes up at the end.
-        Assert.InRange(opacities.Count, 70, 74);
-        Assert.InRange(opacities.Count(opacity => opacity == 1), 20, 40);
-        Assert.InRange(opacities[0], 0, 0.1f);
-        Assert.InRange(opacities[^1], 0, 0.1f);
-        Assert.DoesNotContain(w.Views.Shown.Keys, surface => surface.Document is null);
-        Assert.False(w.Q(Panel).HasClass("is-brewing"));
+
+        void StandsBeside()
+        {
+            var (field, body, panel) = (w.Q(Field), w.Q(".cauldron-body").GetBoundingClientRect(), w.Q(".cauldron-panel").GetBoundingClientRect());
+            var (place, pot) = (field.GetBoundingClientRect(), w.Q(".cauldron-pot").GetBoundingClientRect());
+            Assert.Equal(size, pot.Size);
+            Assert.True(body.Left >= panel.Left && body.Right <= panel.Right, $"{body} in {panel}");
+            Assert.True(place.Left >= pot.Right && place.Right <= body.Right + 0.5f && place.Top >= body.Top - 0.5f && place.Bottom <= body.Bottom + 0.5f, $"{field.TextContent}: {place} in {body} beside {pot}");
+            Assert.True(field.ScrollWidth <= MathF.Ceiling(place.Width), field.TextContent);
+        }
     }
 
     /// <summary>GM6-66: what turns off under the resting pointer says why only when the pointer has moved; its reason covered the message.</summary>
@@ -609,57 +585,6 @@ public class ApothecaryScreenTests
         w.H.Wait(1);
         Assert.Equal("Fill all three boxes first.", w.Q("sv-tooltip").TextContent);
     }
-
-    [Fact]
-    public void WithoutMotionTheBrewedPotionStandsOverThePot()
-    {
-        using var w = Window(Mint, Berry, Reed);
-        w.Document.SetViewport(1440, 950, reducedMotion: true);
-        w.OpenApothecary("brewing");
-        w.Press(Use(Health));
-        w.Press(Brew);
-        var place = Brewed(w)!.GetBoundingClientRect();
-        Assert.Equal(42, place.Width, 0.1f);
-        var frames = 0;
-        for (; Brewed(w) is { } potion && frames < 100; frames++)
-        {
-            Assert.Equal((place, 1f), (potion.GetBoundingClientRect(), potion.Style!.Opacity));
-            w.H.Frame();
-        }
-        Assert.InRange(frames, 70, 74);
-    }
-
-    [Fact]
-    public void TheBrewedPotionMakesRoomForTheNextOne()
-    {
-        using var w = Window(Mint, Berry, Reed, Mint, Berry, Reed, Mint);
-        w.OpenApothecary("brewing");
-        w.Press(Use(Health));
-        w.Press(Brew);
-        w.H.Wait(0.6);
-        var first = Brewed(w)!;
-        Assert.Equal(1, first.Style!.Opacity);
-        // A box or two filled leaves it; all three show what they make in its place, and the pot goes on.
-        w.Press(Herb(Mint));
-        w.Press(Herb(Berry));
-        Assert.Same(first, Brewed(w));
-        w.Press(Herb(Reed));
-        Assert.Null(Brewed(w));
-        Assert.True(w.Q(Panel).HasClass("is-brewing"));
-        // The second one comes up anew, and has its own moment.
-        w.Press(Brew);
-        Assert.InRange(Brewed(w)!.Style!.Opacity, 0, 0.2f);
-        w.H.Wait(1);
-        Assert.NotNull(Brewed(w));
-        // Gone with the window, and its picture let go.
-        w.H.Key("Escape", "Escape");
-        Assert.Empty(w.Views.Shown);
-        w.OpenApothecary("brewing");
-        Assert.Null(Brewed(w));
-    }
-
-    /// <summary>The picture over the pot.</summary>
-    static UiElement? Brewed(ShopWindow w) => w.S.Find(".cauldron-brewed surface");
 
     [Fact]
     public void TheBoxesKeepWhatLiesInThemUntilTheWindowCloses()
@@ -708,7 +633,7 @@ public class ApothecaryScreenTests
         w.OpenApothecary("brewing");
         Shows([Health, Mana, Mint, Berry, Reed]);
         w.Click(Use(Health));
-        // In the list, in the boxes, on the pot, among the ingredients.
+        // In the list, in the boxes, beside the pot, among the ingredients.
         Shows([Health, Mana, Mint, Berry, Reed, Health, Mint, Berry, Reed]);
         w.H.Key("Escape", "Escape");
         Assert.Empty(w.Views.Shown);
@@ -893,9 +818,10 @@ public class ApothecaryScreenTests
         Reads(".recipe-missing", paper);
         w.S.Session.Change(save => save with { Hero = ShopWindow.Hero() });
         w.H.Frame();
-        var panel = new Color(0x0e / 255f, 0x1a / 255f, 0x12 / 255f, 1);
+        // Its dark ground with the green light in its middle.
+        var panel = new Color(0x15 / 255f, 0x2f / 255f, 0x1c / 255f, 1);
         Reads(".cauldron-pack .shop-empty", panel);
-        // The name on the pot, of every rarity.
+        // The name beside the pot, of every rarity, where the panel is lightest.
         w.Towns.Learned = [.. w.Towns.Look()!.Items.Catalogue.Recipes.Keys];
         w.S.Session.Change(save => save with { Hero = ShopWindow.Hero(EveryHerb) });
         w.H.Frame();

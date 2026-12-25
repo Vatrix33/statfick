@@ -852,6 +852,51 @@ def new_style_blade(path):
     export(path)
 
 
+def new_style_glass(path):
+    """Glass (Docs/Renderer-3D.md, "Glass"): a closed ball 0.6 m across of which only the far side is drawn (glass: its
+    faces turned inward and culled from behind), half full of a liquid (main: a smaller ball cut level, the cut flat), a rod
+    (main.trim) standing in it and out of it, a stopper and a foot (main.trim), every material unhatched. The ball's
+    material casts no shadow where the scene's tones say so; the rod and the liquid shade each other all the same."""
+    glass, liquid, trim = material("glass", "#bfe2ea"), material("main", "#5b8ff0"), material("main.trim", "#f0c75e")
+    for m in (glass, liquid, trim):
+        m["hatch"] = 0
+    segments, centre = 48, 0.42
+
+    def turned(name, profile, slot, inward=False, sharp=30, x=0.0):
+        """A closed solid turned about Z from (radius, height) rings, smooth with hard edges past `sharp` degrees."""
+        bm = bmesh.new()
+        rings = [[bm.verts.new((x + r * math.cos(2 * math.pi * k / segments), r * math.sin(2 * math.pi * k / segments), z)) for k in range(segments)] if r > 0
+                 else [bm.verts.new((x, 0, z))] for r, z in profile]
+        for lower, upper in zip(rings, rings[1:]):
+            for k in range(segments):
+                k1 = (k + 1) % segments
+                corners = [lower[k % len(lower)], lower[k1 % len(lower)], upper[k1 % len(upper)], upper[k % len(upper)]]
+                bm.faces.new(list(dict.fromkeys(corners)))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if inward:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.materials.append(slot)
+        mesh.shade_smooth()
+        mesh.set_sharp_from_angle(angle=math.radians(sharp))
+        return mesh_object(name.capitalize(), mesh)
+
+    def ball(radius, top=90):
+        """A ball's rings from its bottom up to a latitude, closed by a level cut there."""
+        steps = [-90 + (top + 90) * k / 24 for k in range(25)]
+        rings = [(0.0 if abs(abs(a) - 90) < 1e-6 else radius * math.cos(math.radians(a)), centre + radius * math.sin(math.radians(a))) for a in steps]
+        return rings if top == 90 else rings + [(0.0, rings[-1][1])]
+
+    turned("glass", ball(0.3), glass, inward=True)
+    turned("liquid", ball(0.25, 8), liquid)
+    turned("rod", [(0.0, 0.3), (0.028, 0.3), (0.028, 0.62), (0.0, 0.62)], trim, x=0.07)
+    turned("stopper", [(0.0, 0.7), (0.11, 0.7), (0.13, 0.76), (0.09, 0.84), (0.0, 0.84)], trim)
+    turned("foot", [(0.0, 0.0), (0.2, 0.0), (0.2, 0.05), (0.13, 0.15), (0.0, 0.15)], trim)
+    export(path)
+
+
 def tabard_mesh(rig, groups):
     """A tabard skinned to a rig of the figure's bones: a front and a back panel over the torso down
     to mid-thigh, each cut into a grid; weighted by height to chest, spine and hips, below the hips
@@ -2957,7 +3002,7 @@ BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage
             "hierarchy": hierarchy, "dolly": dolly, "jiruan": jiruan,
             "jiruan-acting": jiruan_acting, "normals": normals,
             "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits,
-            "new-style-item": new_style_item, "new-style-blade": new_style_blade,
+            "new-style-item": new_style_item, "new-style-blade": new_style_blade, "new-style-glass": new_style_glass,
             "springs-flail": springs_flail,
             "composite-blade": composite_blade, "composite-guard": composite_guard, "composite-handle": composite_handle,
             "composite-glyph": composite_glyph, "composite-limbs": composite_limbs, "composite-grip": composite_grip,

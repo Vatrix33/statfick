@@ -7,14 +7,18 @@ namespace Statventure.Game.Screens.Shops;
 
 /// <summary>
 /// The anvil's stage, its lists and words (GM6 step B3; Docs/Game/Towns.md, "How it works"): the old functions'
-/// (<c>old-game/scripts/reforge.js</c> 64–110), with a plain box in the drawn anvil's place until its model (step C3). The game's
-/// style is the old one's; what the port changes is in <c>shop.css</c>.
+/// (<c>old-game/scripts/reforge.js</c> 64–110), with the anvil's living picture in the drawn one's place (step C3). At the Tailor's it is
+/// a table (GM6-91), and the words say so. The game's style is the old one's; what the port changes is in <c>shop.css</c>.
 /// </summary>
 static class AnvilMarkup
 {
-    /// <summary>What the list says while there is nothing to choose from.</summary>
-    public const string ClickTheSlot = "Click the anvil's free slot to choose a piece.", ClickAPart = "Click part 2 or part 3 on the anvil to see every part that can take its place.",
-        NothingFits = "Nothing you or your companions carry can be reforged here.";
+    /// <summary>What a kind of shop reforges on, as the words call it.</summary>
+    public static string PlaceOf(ForgeAnvil kind) => kind == ForgeAnvil.Tailor ? "table" : "anvil";
+
+    /// <summary>What the list says while there is nothing to choose from; <paramref name="on"/> is <see cref="PlaceOf"/>'s.</summary>
+    public static string ClickTheSlot(string on) => $"Click the {on}'s free slot to choose a piece.";
+    public static string ClickAPart(string on) => $"Click part 2 or part 3 on the {on} to see every part that can take its place.";
+    public const string NothingFits = "Nothing you or your companions carry can be reforged here.";
 
     // ---------- The lists ----------
 
@@ -47,13 +51,15 @@ static class AnvilMarkup
 
     // ---------- The stage ----------
 
-    const string Anvil = "<surface class=\"reforge-anvil-art\" aria-hidden=\"true\"></surface>";
+    /// <summary>The picture's place on the stage; its surface itself lives on (<see cref="AnvilTab"/>).</summary>
+    public const string PictureClass = "reforge-anvil-art";
+    public const string Picture = $"<surface class=\"{PictureClass}\" aria-hidden=\"true\"></surface>";
 
     /// <summary>The anvil with nothing on it (<c>stageMarkup</c>, 72): its free slot, and what reforging does.</summary>
     /// <param name="choosing">Whether the list shows the pieces.</param>
-    public static string EmptyStage(bool choosing) =>
-        $"<div class=\"reforge-stage is-empty\">{Anvil}<button type=\"button\" class=\"reforge-slot\" data-reforge-slot aria-pressed=\"{(choosing ? "true" : "false")}\">" +
-        (choosing ? "Choose a piece from the list" : "Place a piece on the anvil") + "</button>" +
+    public static string EmptyStage(bool choosing, string on) =>
+        $"<div class=\"reforge-stage is-empty\">{Picture}<button type=\"button\" class=\"reforge-slot\" data-reforge-slot aria-pressed=\"{(choosing ? "true" : "false")}\">" +
+        (choosing ? "Choose a piece from the list" : $"Place a piece on the {on}") + "</button>" +
         "<p class=\"reforge-note\">Reforging keeps the main part, level, rune slots and runes, and replaces the two other parts. Each changed part costs three times its rarity's part price.</p></div>";
 
     /// <summary>
@@ -68,14 +74,14 @@ static class AnvilMarkup
     /// another: a staff's or wand's is its handle's.
     /// </param>
     /// <param name="open">Whose options the list shows: 1 or 2.</param>
-    public static string Stage(GameItem item, string place, IReadOnlyList<ForgePartText?> described, IReadOnlyList<bool> changed, GameItem? becomes, string? changedParts, AnvilOffer offer, int? open)
+    public static string Stage(GameItem item, string place, string on, IReadOnlyList<ForgePartText?> described, IReadOnlyList<bool> changed, GameItem? becomes, string? changedParts, AnvilOffer offer, int? open)
     {
         string Part(int index) => described[index] is not { } part ? "" :
             $"<button type=\"button\" class=\"reforge-part{(index == 0 ? " is-main" : "")}{(changed[index] ? " is-changed" : "")}{(open == index ? " is-choosing" : "")}\" data-reforge-part=\"{index}\" " +
             (index == 0 ? "aria-disabled=\"true\"" : $"aria-pressed=\"{(open == index ? "true" : "false")}\"") +
             $"><small>{(index == 0 ? "Main part" : $"Part {index + 1}")}{(part.Rarity is { } rarity ? " · " + E(ItemRules.ItemRarityLabel(rarity)) : "")}</small>" +
             $"<strong>{E(part.Material)}</strong><span>{E(part.Maker)}</span></button>";
-        return $"<div class=\"reforge-stage\">{Anvil}<div class=\"reforge-piece\">" +
+        return $"<div class=\"reforge-stage\">{Picture}<div class=\"reforge-piece\">" +
             $"<p class=\"reforge-piece-name\">{RarityTag(item.Rarity)} {E(item.Name)} <small>{E(place)}</small></p>" +
             $"{Part(0)}<div class=\"reforge-others\">{Part(1)}{Part(2)}</div>" +
             (becomes is null ? "" : "<p class=\"reforge-result\">" +
@@ -83,7 +89,7 @@ static class AnvilMarkup
                     : $"New: {(becomes.Rarity == item.Rarity ? "" : RarityTag(becomes.Rarity) + " ")}<strong>{E(changedParts)}</strong>") + "</p>") +
             $"</div><aside class=\"reforge-actions\"><p class=\"reforge-cost\"><span>Cost</span><strong>{E(ShopRules.FormatPrice(offer.Price))}</strong></p>" +
             $"<button type=\"button\" class=\"reforge-button\" id=\"reforge-button\"{(offer.Reason.Length > 0 ? $" disabled title=\"{E(offer.Reason)}\"" : "")}>Reforge</button>" +
-            "<button type=\"button\" class=\"reforge-clear\" data-reforge-clear>Take it off the anvil</button>" +
+            $"<button type=\"button\" class=\"reforge-clear\" data-reforge-clear>Take it off the {on}</button>" +
             (offer.Reason.Length > 0 ? $"<small class=\"reforge-reason\">{E(offer.Reason)}</small>" : "") + "</aside></div>";
     }
 

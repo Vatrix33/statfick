@@ -204,9 +204,11 @@ public class AnvilTabTests
         w.Towns.Companions = null;
         w.H.Sounds.Clear();
         before = w.Now;
+        var told = w.Fixtures.Told.Count;
         w.Q(Commit).Focus();
         w.Press(Commit);
         Assert.Equal("is-error: That piece is no longer there.", w.Said);
+        Assert.Equal(["anvil: "], w.Fixtures.Told.Skip(told));
         Assert.Contains(SoundNames.Refused, w.H.Sounds);
         Assert.Same(before, w.Now);
         Assert.Equal("Place a piece on the anvil", Stage(w));
@@ -434,6 +436,98 @@ public class AnvilTabTests
             seen.Add(rarity == before);
         }
         Assert.Equal(2, seen.Count);
+    }
+
+    // ---------- The anvil's picture ----------
+
+    const string Picture = ".reforge-anvil-art";
+
+    /// <summary>
+    /// The anvil's picture is told what lies there (GM6-88) and of a reforge (GM6-90), and of nothing else: a part that is only chosen isn't
+    /// in it yet. The surface stays the same one, so what moves on it goes on; the window lets it go.
+    /// </summary>
+    [Fact]
+    public void ThePictureIsToldWhatLiesOnTheAnvil()
+    {
+        using var w = Smith(purse: (0, 0, 60));
+        var picture = w.Q(Picture);
+        List<string> Since(int told) => [.. w.Fixtures.Told.Skip(told)];
+        Assert.Equal(["anvil: "], w.Fixtures.Told);
+        w.Click(Slot);
+        w.Lay(Sword, slot: "PrimaryHand");
+        var before = ItemRulesTests.Rules.Get(Sword)!.Name;
+        Assert.Equal(["anvil: " + before], Since(1));
+        w.Choose(1, "Damascus Steel", "Dwarven");
+        Assert.Equal(2, w.Fixtures.Told.Count);
+        w.Click(Commit);
+        var after = Text(w.Q(".reforge-piece-name"));
+        var told = Since(2);
+        Assert.Equal(2, told.Count);
+        Assert.StartsWith("anvil: ", told[0]);
+        Assert.Contains(told[0]["anvil: ".Length..], after);
+        Assert.NotEqual("anvil: " + before, told[0]);
+        Assert.Equal("struck", told[1]);
+        // At once the next one, while the hammer still strikes.
+        w.Choose(1, "Steel", "Dwarven");
+        Assert.True(w.Q(Part(1)).HasClass("is-changed"));
+        Assert.Same(picture, w.Q(Picture));
+        Assert.Equal("true", picture.GetAttribute("aria-hidden"));
+        w.Click(Clear);
+        Assert.Equal("anvil: ", w.Fixtures.Told[^1]);
+        Assert.Equal([picture], w.Fixtures.Shown);
+        w.Click("#shop-buy-mode");
+        Assert.Empty(w.Fixtures.Shown);
+        w.Click("#shop-reforge-mode");
+        Assert.Equal([w.Q(Picture)], w.Fixtures.Shown);
+        w.Screen.Frame.Close();
+        w.H.Frame();
+        Assert.Empty(w.Fixtures.Shown);
+    }
+
+    /// <summary>At the Tailor's her table is there, whatever is chosen, and each word for the place says so (GM6-91).</summary>
+    [Fact]
+    public void TheTailorWorksAtATable()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero(ShopWindow.Clothes));
+        w.Open("tailor", "reforge");
+        Assert.Equal("On the table", w.Q("#shop-list-title").TextContent);
+        Assert.Equal("Place a piece on the table", Stage(w));
+        Assert.Equal("Click the table's free slot to choose a piece.", w.Q(List).TextContent);
+        w.Lay(ShopWindow.Robe);
+        Assert.Equal("Click part 2 or part 3 on the table to see every part that can take its place.", w.Q(List).TextContent);
+        Assert.Equal("Take it off the table", w.Q(Clear).TextContent);
+        w.Press(Part(2));
+        Assert.NotEmpty(w.Rows);
+        Assert.Equal(["table"], w.Fixtures.Told);
+        Assert.DoesNotContain("anvil", w.Q("#shop-modal").TextContent, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The picture is large (GM6-89), and low in a low window; there and here all three parts and Reforge show without scrolling. (Where a
+    /// narrow window has the list above, the panel was too low for them already.)
+    /// </summary>
+    [Theory]
+    [InlineData(1440, 950, 1f, 420, 150)]
+    [InlineData(1280, 720, 1f, 420, 150)]
+    [InlineData(1100, 660, 1f, 420, 88)]
+    [InlineData(1100, 660, 1.65f, 420, 88)]
+    [InlineData(820, 600, 1f, 420, 88)]
+    public void EverythingOnTheAnvilShows(int width, int height, float scale, int wide, int high)
+    {
+        using var w = Smith(width: width, height: height, scale: scale);
+        w.Lay(Sword, slot: "PrimaryHand");
+        var (panel, picture) = (w.Q("#shop-detail").GetBoundingClientRect(), w.Q(Picture).GetBoundingClientRect());
+        Assert.Equal(high, picture.Height, 0.7f);
+        Assert.Equal(wide, picture.Width, 0.7f);
+        if (width < 900)
+            return;
+        Assert.True(picture.Top >= panel.Top && picture.Bottom <= panel.Bottom && picture.Left >= panel.Left && picture.Right <= panel.Right, $"{picture} in {panel}");
+        w.Choose(1, "Damascus Steel", "Dwarven");
+        foreach (var selector in new[] { Part(0), Part(1), Part(2), Commit })
+        {
+            var place = w.Q(selector).GetBoundingClientRect();
+            Assert.True(place.Top >= panel.Top && place.Bottom <= panel.Bottom, $"{selector}: {place} in {panel}");
+        }
     }
 
     /// <summary>The Institute's anvil (GM7) with a staff on it; <paramref name="press"/> clicks what is in its window.</summary>
@@ -802,8 +896,10 @@ public class AnvilTabTests
             w.Choose(1, "Damascus Steel", "Dwarven");
             w.Press(Part(2));
             leave();
-            Assert.Equal("Place a piece on the anvil", Stage(w));
-            Assert.Equal("Click the anvil's free slot to choose a piece.", w.Q(List).TextContent);
+            // The Tailor's is a table (GM6-91).
+            var on = w.Q("#shop-eyebrow").TextContent.EndsWith("TAILOR", StringComparison.Ordinal) ? "table" : "anvil";
+            Assert.Equal($"Place a piece on the {on}", Stage(w));
+            Assert.Equal($"Click the {on}'s free slot to choose a piece.", w.Q(List).TextContent);
             Assert.Null(w.S.Find(Card));
         }
         // No part chosen before is chosen for the next piece.
