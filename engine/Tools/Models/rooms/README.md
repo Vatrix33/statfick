@@ -65,7 +65,8 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 A script with `build(region, people)` and `facts()` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
 title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a light lies
 in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture and come out
-as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through.
+as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
+wall round a bend goes in short steps everywhere, under its openings too: a long flat piece stands before its stones.
 
 `facts()` is what the painter must know besides the passes:
 
