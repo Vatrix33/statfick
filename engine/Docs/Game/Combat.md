@@ -346,6 +346,20 @@ GM5-57 to GM5-138 were answered on 2026-12-24 ("Decisions"). What a step finds i
 | GM5-153 | A weather somebody set, as they fall | it ends with them / it runs out its turns / it stays to the battle's end |
 | GM5-155 | The end of a set weather in the log | not told, as GM5-103 / "The Heavy Rain passes." |
 | GM5-160 | A saved battle's weather whose mod is gone | none from then on, as with statuses / its id stays and does nothing until the mod is back |
+| GM5-161 | How long an enemy may think, once GM9 gives enemies things to carry (two elixirs in a crowd of ten on each side: 0.75 s of standstill) | no limit, GM9 measures it / in the pause before the action, beside the picture / an immunity judged by the three likeliest strikers / no more than some uses a choice |
+
+**The numbers (step E1), nothing of them built or changed:**
+
+| # | Question | Answers (first: recommended), HP points in brackets | Where |
+|---|---|---|---|
+| GM5-154 | **Where the battle shows its weather** (nothing built: rules only) | **Beside the header, as on the map: "Dusk · Light Rain", with what it does as a tooltip** / an icon at the turn list / a first line in the log | the battle's screen (C2) |
+| GM5-156 | **Shocked and Topple: one lost AP takes nothing from an enemy** (a hero loses the potion) | **2 AP both** (+8.9 on enemies, −13.9 on heroes) / its attacks cost 1 AP more in its next turn (+7.0, −13.6; a rule to build) / as it is (0, −9.4) | `data/battle/statuses/shocked`, `reactions/topple`; `Element-Statuses.md` |
+| GM5-157 | **Steam harms who sets it off** (−3.6) | **What the Burning still had to do is dealt at once** (+0.6; `dealsRest`) / the Burning stays (+0.3; `ends`) / Accuracy −30 % for 2 turns (−3.4) / as it is | `reactions/steam` |
+| GM5-158 | **Mana Storm is worth nothing** (+0.4) | **Every spell +30 % and 5 % fail** (+4.0; was: +30 % alone) / +30 % (+2.2) / 5 % fail (+2.0) / +40 % (+4.8) / as it is until GM7 | GM5-13's table, `TestWeatherInBattle.cs` |
+| GM5-159 | **Healing weathers touch almost only the player** | **As they are** (+4.4, −5.3) / ±10 % (+3.3, −3.3) / enemies' part five times as large (no difference before enemies heal; a rule to build) | the same |
+| GM5-170 | **Torrential Rain and Blizzard are common somewhere and as strong as rare ones** | **Blizzard's Speed and Dexterity −5 %, the rain as it is until GM7** (was: both as they are) / that and Torrential Rain ±15 / both as they are until GM7 | the same |
+| GM5-171 | **If Shocked takes 2 AP, Electrocute is the strongest reaction** (+5.8 to +6.2; next Topple +3.8) | **As it is, looked at again with real spells** / the leap 25 % instead of 50 (+5.5) / it shocks nobody (+0.5) | `reactions/electrocute` |
+| GM5-172 | **Devour, Exsanguinate, Blood Harvest and Flash Freeze are hardly worth setting off** (−0.1 to +0.4) | **As they are until GM7, then played again** / a little stronger now (+20 % damage; Exsanguinate +100 %; Flash Freeze 2 stacks) / not every reaction has to pay | `reactions/*` |
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -383,7 +397,7 @@ Against the old Control Weather these are far milder. Its Torrential Rain took 8
 ranged hits, which was fair for a spell someone paid for but not for the sky over a whole region. How strong the cast
 version is stays GM7's question.
 
-The numbers haven't been played yet: E1 tests them in simulated fights and brings any change to the user.
+Played in simulated fights on 2026-12-25 ("Step E1, first half"); nothing is changed yet (GM5-158, GM5-159, GM5-170 below).
 
 ## What exists (checked against the code, 2026-12-23)
 
@@ -569,7 +583,7 @@ but for the GPU run.
 
 ### Wave E: the end
 
-E1 the weather's and the statuses' numbers played through in many simulated fights; E2 the costs, on the PC and a weak
+E1 the weather's and the statuses' numbers played through in many simulated fights (**first half done 2026-12-25**, with made-up spells; again with GM7's); E2 the costs, on the PC and a weak
 card; E3 the end-to-end run with a battle in it (two battles since C5; the looks and sounds of wave D are still to come); E4 the close.
 
 **At once:** A3, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
@@ -577,7 +591,7 @@ card; E3 the end-to-end run with a battle in it (two battles since C5; the looks
 ### Files that take turns
 
 `save.game` (GM4's B3 before A11); `data.pak` (one step at a time runs `make-data-pack.sh`); `Renderer3D.cs`, the skinning and
-its shaders (B2, with GM4's B6); `world.weather-kind` (A7 with GM4's B10).
+its shaders (B2, with GM4's B6); `world.weather-kind` (B10 alone; A7's part is a type of its own).
 
 ### What the user approves, beside the questions
 
@@ -642,7 +656,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 - The faults marked "read" in the table (21, 23, 24).
 - The old checks' table is by function names and messages: a step reads the functions it takes.
 - The scenes of step A1 run the old scripts in Node, not in the old game's Chromium.
-- The weather's numbers: a draft by judgement, not played.
+- The weather's and the statuses' numbers against real spells (GM7), classes (GM8) and enemies (GM9).
 - The sizes of the steps.
 
 ## How it works
@@ -924,7 +938,7 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 - **`WeatherInBattle`** (record `battle.weather`, version 1, a part without a folder of its own): `spellDamage` (element → percent), `everySpellDamage` (percent for all),
   `effects` (the same effect records a status has: they only change numbers). A check refuses an unknown element, less than −100 % and an effect that does more than change a number.
 - **`BattleWeather(Id, Name, Does)`**, with `By` and `Ends` if somebody set it. `new Battle(rules, fighters, random, weather)`; without one there is none (a cave, a house: WX17).
-  `Battle.Weather` is what a somebody set, else the place's own.
+  `Battle.Weather` is what somebody set, else the place's own.
 - **It belongs to the battle, not to the fighters** (GM5-P9): whoever's numbers are asked for gets the weather's part with them. So a summon that comes later has it (fault 14), nothing is
   left behind when it ends, no immunity keeps it off, no cure takes it away. Its percentages add to the others of their sort (Accuracy, Speed, Dexterity, healing, spells' cost and failing), as the
   old Control Weather's did. The maxima of HP and Mana are fixed without it, for a summon too.
@@ -945,9 +959,12 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 | A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what |
 
-**Checked.** `BattleWeatherTests` (26): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
+**Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
 enemies' choice. `WeatherInBattleRecordTests` (3), the record's layout and fixtures. 77 broken rules tried: one fell away with code that did nothing, 75 noticed; one changes no answer (a barrier's percent
 where nobody bears it: a weather can't have one).
+
+**Looked at a second time (2026-12-25).** The rules hold (the 23 kinds one by one against GM5-13's table, GM5-P8 to P10, GM5-16, fault 14, WX17); no library code changed. The tests had holes: of 16 more rules broken 13 went
+unnoticed; nine tests more notice all 16. A Mana Storm's +20 % already acts; that a tenth of the spells fails, and any weather's change of a spell's cost, is read by nothing until GM7 casts spells.
 
 ### Step A8: what classes are made of (2026-12-24)
 
@@ -1202,10 +1219,22 @@ does what `Mind.Choices` says, one action after the other, then ends its turn (`
 A little better on either side. 47 of the 60 always end the same way, by the numbers of who fights; in the 13 open ones the enemies win 56 %
 (old/old), 67 % (old/new), 51 % (new/old) and 65 % (new/new). No fight stood still.
 
-**Time for a choice** (debug build, four cores shared with other work): 3 ms on average in those fights; one against one 4 to 13 ms, five on each side
-70 to 120, ten on each side 170 to 420, growing with the kinds of items carried. The old suite's bound was a second.
-`MindTests.TwentyFightersChooseInTime` holds only 10 s. It is one call: if a big battle ever hitches, it can be thought out in the
-650 ms before the action.
+**Time for a choice** (Release build, cloud machine shared with other work, 2026-12-25): ten on each side without items take 7 ms a choice, with Health, Titan's Draught and Toxic Vial 33 (most 76), five on each side 5 (14),
+three 1 (4). The old suite's bound was a second; `MindTests.TwentyFightersChooseInTime` holds only 10 s. The picture stands still for as long as a choice takes (`BattleScreen.GoOn` asks the mind on the program's own thread).
+
+- **What takes everything away goes one way** where ways are tried (`Battle.CureUpTo`): a Purging Elixir and a Panacea take every harm away, each by a draw, and the mind followed every order of the draws (336 for eight harms, all
+  ending alike): 0.3 to 1.2 s a choice. A real battle still draws the order, as the log tells it. The same choices as before in all 31,345 moments of the 60 fights and of the old scenes played on (100,444 choices); 343 worths
+  differ in the last digit. An effect to come that takes everything away by draws should go one way too (`WaysOf`).
+
+  | | Before | After |
+  | --- | --- | --- |
+  | those moments: mean | 3.6 ms | 2.5 ms |
+  | over 50 ms / over 100 / the longest | 140 / 86 / 497 ms | 18 / 0 / 98 ms |
+  | fights with Jesters, Gladiators, Summoners (150 choices): mean / the longest | 182 / 1,188 ms | 20 / 121 ms |
+
+- **What still grows** is an item that makes immune: each enemy's blow is tried against each of its allies, with it and without. Ten on each side take 350 ms for one of the two, 750 for both. None of the old game's 175 enemies carries
+  anything to use, and they come in groups of 1 to 4; GM9 measures with the packs it gives (GM5-161).
+- Tried and left out: keeping what a ward keeps off for each bearer (750 → 615 ms in that crowd, nothing elsewhere), `CombatRules.MomentumStep` without its lock (no difference).
 
 ### Step A11: the battle in the save, the part without the save (2026-12-24)
 
@@ -2043,6 +2072,167 @@ above, before and after), `StageFiguresTests.TheFacesOfBothSidesLookAtEachOther`
 | GM8 | whatever calls or raises somebody goes through `Join`, never `_fighters.Add` |
 | GM9, GM10 | encounters give plain names |
 
+### Step E1, first half: the weather's and the statuses' numbers played (2026-12-25)
+
+More than 300,000 whole fights by the real rules, both sides led by A10's judgement. No number was changed: what follows are measurements and proposals. The study is in the repo ("The balance study", below).
+
+**How it was played.** Parties as the rules make them: 10 in each attribute, +1 to each and 5 free points a level, forged gear of their level, two healing potions each, no classes (GM8), Levels 3 to 88 (eleven of
+them): a hero with sword and shield, one with a two-handed weapon, an archer, two archers, three together, and one or two casters beside them. Against the old game's own encounter groups with their
+real enemies (attributes, gear, claws, natural Armor, resistances; without classes and spells). Of 1,554 pairs of a party and a group the 160 nearest to even were kept, since lopsided ones always end the same way (A10 found
+47 of 60); beside them each party of fighters against the group of its own level ("as met": 82 % won). The same fights, with the same seeds, with and without the thing measured.
+**Made up, as spells don't exist:** a caster in mail with a shield casts one bolt a turn at the weakest enemy (3 AP, the approved curve's power and Mana of the best tier it can pay, no criticals), and a status comes with it. Fights are short: a caster lands 1.2
+bolts a fight, two of them 2.5.
+*Odds:* percentage points of fights won. *HP:* what the party has left of its HP less what the enemies have, in points: the finer measure. ±: one standard error.
+
+**The weather, parties of fighters** (2,000 even fights each, 42.0 % won, 9.6 turns in clear weather):
+
+| Weather | Odds | HP | Archers' HP | Melee's HP | Length |
+| --- | --- | --- | --- | --- | --- |
+| Hail (ranged −10) | −0.5 ±0.3 | −0.9 ±0.3 | | | +0.1 % |
+| Thunderstorm (ranged −15) | −1.1 ±0.4 | −1.5 ±0.3 | | | +0.3 % |
+| Fog, Gale (ranged −20; the same) | −1.6 ±0.4 | −2.0 ±0.4 | −4.7 | +0.2 | +0.4 % |
+| Blizzard (Speed, Dexterity −10 %) | −0.9 ±0.8 | −1.2 ±0.7 | −8.9 | +4.1 | +0.6 % |
+| Sandstorm (all weapons −15) | +1.9 ±0.7 | +2.6 ±0.7 | +5.7 | +0.7 | +4.4 % |
+| Spore Bloom (healing +15 %) | +3.5 ±0.5 | +4.4 ±0.4 | +4.2 | +4.0 | +0.3 % |
+| Marsh Miasma (healing −15 %) | −3.5 ±0.7 | −5.3 ±0.5 | −4.8 | −5.1 | −2.0 % |
+
+The other 15 kinds do nothing to a fight without spells. As met (550 fights each) no weather moves the odds by more than 0.9.
+
+**The weather, with one caster in the party** (720 even fights each) casting the element named; HP, against the same fight in clear weather:
+
+| Weather | With its best element | With its worst |
+| --- | --- | --- |
+| Light Rain | Water +5: +1.0 | Fire −5: −1.1 |
+| Heavy Rain | Water +10: +2.1 | Fire −10: −2.1 |
+| Torrential Rain | Water +20: +4.0 | Fire −20: −5.8 |
+| Thunderstorm | Lightning +20: +4.3 | |
+| Fog | Dark +10: +2.2 | |
+| Gale | Wind +15: +3.4 | |
+| Snowfall | Ice +10: +2.1 | Fire −5: −1.1 |
+| Blizzard | Ice +25: +8.7 | Fire −15: −1.9 |
+| Drought | Fire +15: +3.0 | Water −15: −2.6 |
+| Sandstorm | Earth +15: +3.4 | |
+| Hail | Ice +10: +2.4 | |
+| Frost | Ice +10: +2.1 | Water −10: −1.2 |
+| Ashfall | Fire +10: +2.2 | Nature −10: −2.0 |
+| Heavy Ash | Fire +20: +4.4 | Nature −20: −4.9 |
+| Abyssal Gloom | Dark +10: +1.6 | Holy −10: −2.4 |
+| Spore Bloom | Nature +15: +8.5 (healing too) | |
+| Marsh Miasma | Death +15: −1.1 (healing too) | |
+| Mana Storm | +0.9 | |
+| Aurora | Holy +15: +5.6 (cheaper too) | |
+| Blood Moon | Blood +20: +4.2 | Holy −15: −3.5 |
+| Starfall | +2.0 | |
+
+(± 0.3 to 0.7; Blizzard 1.4, Spore Bloom, Marsh Miasma, Mana Storm 1.0.) So 10 % on a caster's element is worth about 2 points, and the scale is even: no kind stands out by its percent.
+
+**What stands out in the weather:**
+- **The two healing weathers are one-sided and the strongest for a party without spells.** An enemy's healing is a fifth of a hero's (the old rule, kept), so "for everybody" means for the player: the Miasma costs 5.3, the Bloom gives 4.4, more than twice a Gale. Gloamfen has
+  the Miasma 12 % of the time.
+- **Mana Storm, the rare one that should be strongest, is weaker than Starfall:** +20 % with 10 % failing is +8 % on average, Starfall +10 %. What is left to it is the 20 % off the cost, which matters only in fights longer than these.
+- **Strong ones that are common somewhere:** Torrential Rain (Stormwake 22 to 30 % of the time) and Blizzard (Summit 20 %) move a caster as much as Blood Moon and Heavy Ash, which come once in weeks. GM5-13 says what is common somewhere is mild. How much it matters shows when spells are real.
+- **Sandstorm** makes fights 4 % longer and helps archers, whose Accuracy has room to spare, against enemies who have none. **Blizzard** hits archers by their Dexterity harder than any "ranged −20" does.
+- Fog and Gale are the same to a weapon; Fog's Dark +10 is less than Gale's Wind +15, and Fog is the more common one: in order.
+
+**The statuses** put on by every bolt that hits ("certain") and by one in five (a plain damage spell's own chance), for the turns their simplest spell gives, on enemies; HP (odds in brackets):
+
+| Status | One caster, certain | One caster, 20 % | Two casters, certain |
+| --- | --- | --- | --- |
+| Frozen, put on directly | | | +19.2 (+14.0) |
+| Bleeding (3 turns) | +7.7 (+9.2) | +1.9 | +11.3 (+9.6) |
+| Burning (2 turns, 15 % of the hit) | +6.0 (+6.4) | +1.6 | +8.9 (+6.7) |
+| Rooted (2) | +4.9 (+5.3) | +1.0 | +6.1 (+6.2) |
+| Chilled (2), with Frozen at the third | +4.3 (+5.6) | +0.5 | +9.2 (+6.0) |
+| the same, never freezing | +3.9 (+5.1) | | +7.8 (+5.2) |
+| Soaked (2) | +4.3 (+5.1) | +0.8 | +5.7 (+3.3) |
+| Hexed (3) | +2.2 (+2.2) | +0.5 | +3.1 (+2.1) |
+| Off-Balance (2) | +1.2 (+1.4) | +0.4 | +0.8 (+0.4) |
+| Cracked (3) | +1.1 (+2.1) | +0.1 | +1.3 (+0.6) |
+| Blessed (2 turns, 20 % of the healing; on allies) | +0.9 (+0.3) | +0.3 (at 25 %) | |
+| Exposed (2) | +0.1 (0) | 0 | +1.1 (+1.2) |
+| **Shocked** | **0.0 (0)** | **0.0** | **0.0 (0)** |
+| Withered (2) | 0.0 (0) | 0.0 | |
+
+(± 0.3 to 0.8 with one caster, 720 fights each; 0.3 to 1.4 with two, 480 each, Frozen 1.9.) No status changes a fight's length by more than 4 %.
+
+- **Shocked does nothing to an enemy:** all 1,920 fights with it went exactly as without, HP for HP and action for action. A turn has 5 Action Points and an attack costs 2, so with 4 there are still two attacks. It only
+  takes the fifth point: a hero's potion, or a caster's stance beside a 3 AP spell. The same goes for Topple's lost AP and Electrocute's shock.
+- **Withered** does nothing to enemies either: none heals before GM7 and GM9. When they do, 30 % is taken off a fifth.
+- **Exposed and Cracked** live from the next hits of others; with two casters and short fights there are few. They are for longer fights and larger parties (GM7).
+- **Bleeding** is the strongest of the plain ones at low levels (+15 at Levels 3 to 18, +3.7 above 60). All statuses are worth less at high levels: a caster gets 1.7 bolts off in a fight up to
+  Level 18 and 0.7 from Level 62 on, since those fights turn on fewer, larger blows. Speed −10 % is what makes Soaked and Chilled good: turns are what counts.
+
+**The same statuses on heroes**, put on by every bolt of an enemy caster of the party's level (parties of fighters, 1,110 even fights each; HP, odds in brackets): Burning −13.3 (−15.1), Chilled −11.0 (−10.3), **Withered −10.3 (−9.9)**, **Shocked −9.4 (−8.0)**,
+Soaked −8.5 (−7.8), Bleeding −7.4 (−8.2), Rooted −5.2 (−5.0), Hexed −3.9 (−3.2), Off-Balance −3.0 (−3.6), Cracked −2.6 (−2.7), Exposed −1.8 (−2.1), Blessed on their own −0.6 (± 0.2 to 0.8). So Shocked and Withered, which do nothing to an enemy, are among the strongest on a hero: both take
+the potion. A lone hero feels Shocked most (sword and shield −21), three together hardly (−3).
+
+**The reactions:** one caster puts the status on for certain, the other casts the reacting element; the same fights with that reaction taken out of the rules (768 each; one comes in about 0.4 of the fights):
+
+| Reaction | HP | Odds |
+| --- | --- | --- |
+| Resonance, one status / three | +2.9 ±0.6 / +2.9 ±0.5 | +2.6 / +3.3 |
+| Purify | +2.4 ±0.5 | +2.0 |
+| Topple | +2.3 ±0.7 | +1.7 |
+| Overgrowth | +2.3 ±0.4 | +2.2 |
+| Melt | +1.8 ±0.7 | +1.7 |
+| Wildfire | +1.2 ±0.3 | +1.0 |
+| Electrocute | +0.5 ±0.4 | +0.4 |
+| Blood Harvest | +0.4 ±0.2 | +0.5 |
+| Exsanguinate | +0.2 ±0.3 | +0.4 |
+| Devour | −0.1 ±0.5 | −0.3 |
+| Flash Freeze | −0.2 ±0.2 | −0.3 |
+| **Steam** | **−3.6 ±0.6** | **−3.6** |
+
+- **Steam harms whoever sets it off:** it ends the fire that would have burnt on and gives one turn of Accuracy −30 % for it. All others are worth something or nothing.
+- **Devour, Exsanguinate and Flash Freeze** come out even: they use up what they need (Exposed's stacks, the Bleeding, Soaked's Speed) for about its worth. Flash Freeze's second stack seldom reaches Frozen in so few turns.
+
+**Do fights end?** Every fight against real enemies did, the longest after 232 actions. In 7,744 more between two like parties, both with healing casters, 69 were cut off at 600 actions. All 69 were between parties with two casters, 65 of them at Level 88: once the Mana is gone each blow of a wand on mail takes 4 of 780 HP.
+Neither a weather nor a status does it, and HP keep falling, so it would end, after hundreds of turns. GM7's Meditate brings Mana back; whoever gives enemies healing and wands (GM9) should try such a pair again. A choice took 2.4 ms on average.
+
+**What can't be judged before GM7:** how strong real spells are beside weapons, so how much a weather's element or a status is worth to a party; what Mana costs mean (Mana Storm, Aurora); the real chances and turns; spells on all enemies; enemies who cast and heal; whether helpful spells fail; Control
+Weather as a deed. Classes (GM8) add healing and statuses of their own. Then the study should be played again.
+
+**The proposals tried** (2026-12-25; the same fights and seeds as above; HP against the fights without the thing, odds in brackets):
+
+| What | As it is | Tried |
+| --- | --- | --- |
+| Shocked on enemies, one caster, certain (720) | 0.0 | 2 AP: **+8.9 ±1.0 (+9.3)**; at 20 % +2.2 ±0.5; two casters +8.7 ±1.4 (+8.1). "Its attacks cost 1 AP more in its next turn": +7.0 ±0.9 (+7.6), two casters +8.7. "Its next attack costs 1 AP more": +1.0 ±0.4, two casters −0.2 ±0.6: nothing, 3 + 2 are 5 |
+| Shocked on heroes, an enemy caster, certain (760) | −9.4 ±1.0 (−7.5) | 2 AP: **−13.9 ±1.0 (−10.4)**; at 20 % −2.5 ±0.4; attacks 1 AP dearer −13.6 ±1.0. In the same fights Burning −16.0, Bleeding −7.9, Frozen put on directly −42.0 |
+| Two enemy casters against two or three heroes (280) | −2.5 ±0.9 | 2 AP: −6.8 ±1.2 (−1.4); with Topple at 2 as a chain −5.8 ±1.1 (−1.4); Burning −13.1, Frozen −26.0 |
+| Topple (768) | +2.3 ±0.7 | 2 AP: +3.8 ±0.7 (+3.1). Its 1 AP is worth exactly nothing: with 0 the same fights |
+| Electrocute (768) | +0.5 ±0.4 | Shocked at 2 AP: **+6.2 ±0.7 (+4.2)**, the strongest reaction by far. With a leap of 25 % still +5.5; without the shock +0.5 |
+| A chain: one shocks and unbalances with every bolt, the other topples (480) | 0.0 | both at 2 AP: +9.7 ±1.2 (+6.0), fights 2 % longer. Half of Frozen put on directly (+19.2), as much as Chilled: with 1 AP left nobody attacks, but it needs both casters' whole turns |
+| Steam (768) | −3.6 ±0.6 (−3.6) | the Burning's rest at once: **+0.6 ±0.4 (+0.3)**; the Burning stays: +0.3 ±0.2; Accuracy −30 % for 2 turns: −3.4 ±0.6, no help at all; the hit +30 %: −0.8 ±0.5 |
+| Mana Storm, one caster (1,720) | +0.4 ±0.7 | +30 %: +2.2 ±0.7; 5 % failing: +2.0 ±0.7; **both: +4.0 ±0.7**; +40 %: +4.8 ±0.7. Starfall in the same fights: +1.2 ±0.3 |
+| Torrential Rain, one caster (720) | Water +4.0 ±0.5, Fire −5.8 ±0.7 | ±15: +2.7 ±0.5, −3.5 ±0.5 |
+| Blizzard, one Ice caster (860) | +9.0 ±1.3 | Ice +20: +7.6 ±1.3; **Speed and Dexterity −5 %: +5.6 ±1.0**; both: +4.4 ±1.0 |
+| Blizzard, archers without spells | −7.4 ±1.0 | Speed and Dexterity −5 %: **−3.1 ±0.8**; Speed alone −10 %: −1.3 ±0.8 |
+| Spore Bloom, Marsh Miasma, fighters (2,000) | +4.4, −5.3 | ±10 %: +3.3 ±0.4, −3.3 ±0.4; enemies' part five times as large: no less one-sided (+5.0, −5.3), as hardly an enemy heals yet |
+| Weak reactions (800) | Devour +0.4, Blood Harvest +0.3, Exsanguinate +0.1, Flash Freeze −0.1 | the hit +20 %: Devour +1.1, Blood Harvest +3.0, Exsanguinate −0.3 ±0.3 (+50 %: +0.5, +100 %: +2.0); Flash Freeze with 2 more stacks +1.0 |
+
+**What of the recommendations holds:** Shocked and Topple at 2 AP: yes, as strong as Burning on both sides. Steam: yes. Healing weathers as they are: yes. **Mana Storm at +30 %: no, too little;** with 5 % failing as well it is worth what Blood Moon and Heavy Ash are. **Blizzard at Ice +20: no, that was the
+wrong number;** what makes it strong is Dexterity and Speed −10 %. New: Electrocute if Shocked takes 2 AP (GM5-171), the four reactions that are worth nothing (GM5-172).
+
+### The balance study
+
+`Tools/Scripts/battle-study.sh [weathers|statuses|reactions ...] [name ...] [--seeds N] [--threads N] [--with <folder>]` (`Tools/BattleStudy`, a program of its own, not a test: it takes minutes and has no right answer) plays the same fights with and without each weather, status and reaction by the game's rules, both sides led by
+the AI, and prints a table of each kind. Everything is 85,000 fights, half an hour on two threads; `steam shocked` plays only those two rows in a few minutes. It is there to be played again whenever spells (GM7), classes (GM8) or enemies (GM9) change what a number is worth, and to try a number before it is proposed:
+
+    mkdir -p /tmp/try/data/battle/statuses && cp Assets/Data/data/battle/statuses/shocked.json /tmp/try/data/battle/statuses/   # and change it
+    Tools/Scripts/battle-study.sh shocked electrocute --with /tmp/try
+
+prints each row twice, as the game is and with the changed entries over it (as a mod's; a new entry gets a row of its own).
+
+- **What a number means.** *HP*: what the party has left of its HP less what the enemies have, in points of 100, on average over the fights with the thing, less the same without it. A win with 40 % left is +40, a loss to enemies with 40 % left −40. *Won*: the same for fights won, in points of 100 (a fight cut off counts half).
+  HP is the finer of the two; +5 HP is about +4 fights won. *±* is one standard error: what is smaller than twice that may be luck, and what is under 1 nobody feels. It says how sure the number is for these fights, not for all there could be. *Fights unchanged*: those that went exactly alike.
+- **Which fights.** `cases.cjs` makes 2,442 of the old game's encounter groups (its real enemies with their gear) and parties by the levelling rules with forged gear of their level, always the same ones: fighters alone, in twos and threes; with one caster; with two; and fighters against enemies with a caster. The study plays each five
+  times and keeps up to three a party and level that can go either way, about 310: the others end the same whatever is changed. The luck of a fight comes from its seed, so with and without a thing it is the same as long as the fights are.
+- **What is made up until GM7:** `Spell.cs`, the casters' bolt (3 AP, the approved curve's power and Mana, one status), and `Study.ChanceOf`, how long a status lasts. GM7 puts its spells there. The weathers' numbers are the tests' (`TestWeatherInBattle.cs`) until B10's records hold them: then `StudyRules` reads them from the data, and `--with`
+  works for them too. New statuses and reactions of the data have their rows by themselves: a reaction's pair of spells is made from its record.
+- **Checked** (`BattleStudyTests`, 26): what the casters do (tier, Mana, targets, healing, failing), that a seed is a fight, that each reaction's pair sets it off, what is compared with what, the errors, the choice of even fights, a folder of changes. 47 broken rules tried: 46 noticed (nine only after a test more), one is no change at whole Action
+  Points. Held against the first study fight by fight: 3,801 of 3,822 the same to the last HP; the other 21 are of the two enemies whose loot draws differently. The whole study by the tool (85,640 fights, 10 seeds) finds the same: Shocked 0.0 on enemies, Steam −3.8, Miasma −4.4, Bloom +3.7.
+- For it the rules open two things to it alone (`InternalsVisibleTo("BattleStudy")`): `Battle.Pay` is internal instead of private, `BattleElements.Without(reaction)` is new.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -2106,3 +2296,4 @@ Each step that shows or sounds something adds its part here.
   Three places where the engine laid text out differently mended with it ("Step C1"). 
 - **2026-12-24, names and faces, the statuses' and the reactions' looks** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-124, GM5-133, D3, D4.
 - **2026-12-24, A7 and A11 but for GM4's part** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): the weather in battle as rules, a battle as a save holds it with its weather in it. GM5-145 to GM5-160 asked.
+- **2026-12-25, E1's first half done** (the same cloud session, at night; not run on Windows or the user's PC): weathers, statuses and reactions measured in simulated fights, `battle-study.sh` to play them again. No number changed; GM5-154, 156 to 159, 170 to 172 asked.

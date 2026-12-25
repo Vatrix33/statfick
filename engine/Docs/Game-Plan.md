@@ -343,6 +343,7 @@ the user's go, its questions asked first (GP-6).
     its menu; the Magic Tower and the Institute of Magic with their interiors; Control Weather offering port task 15's
     shared set, retuned, and castable on the map (GP-10, WX10).
   - The spells' effects per element, the 12 Tier 10 animations reworked (SP47), the Augmentation menu's 12 circles.
+  - At its end the balance study once more with the real spells (GM5 step E1; again with GM8's classes and GM9's enemies).
 - [ ] **GM8 Classes: the 256:**
   - Task 10's drafts (with tasks 11–14's classes at their end): every class's requirements, levels, passives and
     skills; the new counts, requirement kinds and the Moonfang; the class files in `classes/`.

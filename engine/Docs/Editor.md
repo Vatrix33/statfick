@@ -339,7 +339,7 @@ editor's loader, and the game's own tests are a project of their own (GM1-P4; `D
 The sandbox (`Samples/Statventure.Sandbox`, an `Exe` referencing the engine, copying the fonts, the
 proof's data and `audio.pak` into its output) is an `Application` (`Load`, `Update`, `Render`, `Unload`;
 `ApplicationOptions`: window, VSync, log file, sound, development folder, game folder). `Statventure.slnx`
-has the engine, the sandbox, the tests and the tools (`ShaderCompiler`, `UiBenchmark`, `AudioBenchmark`,
+has the engine, the sandbox, the tests and the tools (`ShaderCompiler`, `UiBenchmark`, `AudioBenchmark`, `BattleStudy`,
 `PlayTheme`, `Packer`) under `/Tools/`; `Tools/Editor` goes there. `build.sh` builds the solution and
 publishes only the sandbox into `$STATVENTURE_GAME` with `packs/`; run scripts build Release and run the
 program (`play-cutscene.sh`, `play-theme.sh`). One test project (`Tests/Statventure.Tests`, xunit), run by

@@ -106,8 +106,8 @@ public sealed partial class Battle
     /// </summary>
     public Cause? ForbiddenBy(string action) => Current is { } fighter ? ForbidderOf(fighter, action) : null;
 
-    // The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.
-    Fighter Pay(double cost, Refusal? why, string what)
+    /// <summary>The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.</summary>
+    internal Fighter Pay(double cost, Refusal? why, string what)
     {
         if (why is { } reason)
             throw new InvalidOperationException($"{what} can't be done: {reason}");

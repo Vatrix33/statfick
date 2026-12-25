@@ -234,6 +234,9 @@ the user and wait for their go-ahead before starting the next one.
 - 3D figures' cost (GM5 step B2, `Docs/Renderer-3D.md`, "Skinned meshes and shadow maps, what they cost"):
   `Tools/Scripts/figure-benchmark.sh [--runs N] [--frames N] [--figures N[,N ...]] [--picture <folder>]` times a battle's
   figures at 1080p (Release; on the GPU with nothing else busy).
+- What a number of the battle is worth (GM5 step E1, `Docs/Game/Combat.md`, "The balance study"):
+  `Tools/Scripts/battle-study.sh [weathers|statuses|reactions ...] [name ...] [--seeds N] [--threads N] [--with <folder>]` plays the
+  same battles with and without each weather, status and reaction and prints the difference (Linux only, needs Node; half an hour for everything).
 - Audio (M8, `Docs/Audio.md`): `Tools/Scripts/play-theme.sh [theme] [--volume 0-100]` plays the music on the real
   device, to listen to it (in a real terminal; testing it from a script, send only volume 0).
   `Tools/Scripts/play-sounds.sh [name ...] [--volume 0-100] [--candidates <folder>]` plays the game's sound effects the
@@ -295,7 +298,8 @@ the user and wait for their go-ahead before starting the next one.
   `Game/Statventure.Game.Data/Battles/` (step A2: the formulas, a battle's fighters and their numbers; step A3: the
   turn, lasting effects, healing and loss, each action's list of events; step A4: attacks, what is worn, falls; step A5: items, traps,
   stances, Run; step A6: the elements' statuses and reactions, `battle.status` and `battle.reaction`, which `BattleElements.Load` gives to
-  `BattleRules`; step A9: rewards and the end; step A10, `Mind/`: how enemies choose, by trying each action on copies of the battle), without clock,
+  `BattleRules`; step A9: rewards and the end; step A10, `Mind/`: how enemies choose, by trying each action on copies of the battle; step A7: the weather,
+  `Battle.Weather.cs`, `WeatherInBattle`; step A11: a battle as a save holds it, `State/`), without clock,
   screen or sound; the tests' `OldScenes` turns a scene into a `Battle`, `OldBlowsTests` names each place the port parts from
   the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
   The battle's screen (step C2) is `Game/Statventure.Game/Screens/Battle/`, opened in Dev Mode by the sheet's Combat tool or the
