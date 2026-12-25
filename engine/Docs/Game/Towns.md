@@ -240,7 +240,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 - GM6-15, how many pictures of each room: asked with samples before the rooms are begun. GM6-46 to GM6-73 were answered on 2026-12-24 ("Decisions").
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
-- **Asked for the morning of 2026-12-25, built for now as the first answer** (steps A7 and A8, below; GM6-140 and GM6-141: `shop.css`, found by the random player, `Combat.md`):
+- **Asked for the morning of 2026-12-25, built for now as the first answer** (steps A7 and A8, below; GM6-140 to GM6-142: `shop.css`, `inventory.css`, found by the random player, `Combat.md`):
 
   | # | Question | Answers (first: recommended) |
   |---|---|---|
@@ -250,6 +250,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
   | GM6-98 | A saved shelf with something broken or no longer sold on it | only that goes / the whole stock is made anew, as in the old game / it stays |
   | GM6-140 | A shop's row in a window between 821 and 1,240 px, where a price of three coins ran over the words | price and buttons together, beside the name while the whole name fits, else under it / always under it / the old one line, the name cut off / one list under the other already up to 1,240 px |
   | GM6-141 | The shops at 820 × 600 with a UI scale over 100 %, where the list was 20 px high at 120 % | the two panels keep 240 px and the window scrolls / as before / the room above goes there (GM6-45) |
+  | GM6-142 | The pack in a small window: at 820 × 600 no name could be read, with a larger UI scale the list was gone | the buttons under the name where it has no room beside them, the list keeps its height and the window scrolls / the rows without their pictures there / the details under the list already up to 1,120 px |
   | GM6-99 | Do the clock's hours heal an undead companion? (not built; GM4's clock) | no, the hero's rule for all, as GM6-16 / yes, but not during a rest or camp / always, as in the old game |
 
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
@@ -1163,5 +1164,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the answers in the windows and the pack** (the same cloud session; not run on Windows or the user's PC): GM6-48, 52, 55, 62, 64 to 67 built. Merged with GM5's answers of the same day: 1,252 tests of both on lavapipe, all passed.
 - **2026-12-24, two of the fifteen answers** (the same cloud session; not run on Windows or the user's PC): GM6-74 and GM6-75 built.
 - **2026-12-25, the shops played at random** (the same cloud session, at night; not run on Windows or the user's PC): `Combat.md`, "The random player". Of its ten mends the shops' are: HP held to the maximum after a reforge, the row of a
-  medium window, the panels of the smallest, a mod's long word. GM6-140 and GM6-141 asked.
+  medium window, the panels of the smallest, a mod's long word. GM6-140 and GM6-141 asked. In the afternoon the pack's names in a small window, which had no room beside the pictures: GM6-142 asked.
 - **2026-12-24, the parts of A7 and A8 that don't wait for GM4 done** (the same cloud session, at night; not run on Windows or the user's PC): rest and camp as rules, the map's buttons and words, the towns' record. GM6-95 to GM6-99 asked.

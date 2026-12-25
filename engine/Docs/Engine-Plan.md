@@ -5943,6 +5943,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **The random player (2026-12-25, the same cloud session, at night).** A test plays battles, shops, Apothecary and pack with random clicks, keys, sizes and settings and looks after every step whether twelve rules hold (`Docs/Game/Combat.md`,
   "The random player"). About 1,000 games found ten faults, all mended: HP above the maximum after gear is taken off, the Tab key's focus out of sight or behind a window, the battle's log flickering under the mouse, a star that outlived its last copy,
   prices over names in medium windows. The engine's Tab scrolls as Chromium's now. Four short games stay in the suite. GM6-140 and GM6-141 are asked for the morning.
+  In the afternoon 393 more games on a trial copy with the battle's looks and the shops' things: in a small window no name in the pack could be read (the pictures took their room; GM6-142), and a double click on the
+  rewards' button also pressed what lay below (GM5-189). Both mended, both asked.
 - **Both whole suites with the night's rules in (2026-12-25, the same cloud session, on lavapipe, at `8948eb63`: GM5's A7, A11 and E1's first half, GM6's A7 and A8):** the game's 4,087 tests, two failed; the engine's 11,909, four failed. All six
   are this machine's known ones: three that need a file root can't write (`PickerScreenTests`, `SavingViewTests`, `ApplicationCrashTests`), `SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, two pixels of
   `GarmentReferenceTests`' `shield-buckler-roundtable`. Run in parts made from the assemblies' own lists of tests; every class ran. Not run on a GPU or on Windows.

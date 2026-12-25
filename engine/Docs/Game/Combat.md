@@ -346,6 +346,7 @@ GM5-57 to GM5-138 were answered on 2026-12-24 ("Decisions"). What a step finds i
 | GM5-153 | A weather somebody set, as they fall | it ends with them / it runs out its turns / it stays to the battle's end |
 | GM5-155 | The end of a set weather in the log | not told, as GM5-103 / "The Heavy Rain passes." |
 | GM5-160 | A saved battle's weather whose mod is gone | none from then on, as with statuses / its id stays and does nothing until the mod is back |
+| GM5-189 | A double click on a button that closes or opens a window | the second press does nothing / it presses what lies there then, as in the old game and in every browser |
 | GM5-161 | How long an enemy may think, once GM9 gives enemies things to carry (two elixirs in a crowd of ten on each side: 0.75 s of standstill) | no limit, GM9 measures it / in the pause before the action, beside the picture / an immunity judged by the three likeliest strikers / no more than some uses a choice |
 
 **The numbers (step E1), nothing of them built or changed:**
@@ -2282,15 +2283,24 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 - Between 821 and 1240 px a shop's row has its price and buttons under its name where the whole name has no room beside them (`shop.css`, `.shop-row-end`; GM6-140): a price of
   three coins ran over the words. (Built first as always under it, which showed three rows instead of four at 1200 px.)
 - In a window of up to 820 px the two panels of a shop keep 240 px and the window scrolls (`shop.css`; GM6-141): with a UI scale of 120 % at 820 × 600 the list was 20 px high.
+- **The pack in a small window** (`inventory.css`; GM6-142): the item pictures (Q6) and two buttons left the names of a pack at 820 × 600 no room at all, so no item could be told from another, and with a
+  UI scale of 144 % the list was 0 px high. Up to 1120 px the buttons go under the name where it has no room beside them; with less than 560 px of height the list keeps a row's words and the window
+  scrolls; up to 650 px of width, where list and details stand one under the other, the list is 150 px high. (Found by chance: the checker took a box without width for one meant for screen readers.
+  It looks for words without room now.)
+- A double click counts in the window or page it began in (`GameUi.IsStray`; GM5-189): the second press on the rewards' "Keep" levelled the hero up on the sheet below, one on "Shop" could buy what then lay
+  under the pointer. Held for every window: a click of a series (0.4 s, 5 px) whose first press was in another child of the body does nothing and sounds nothing.
 - A mod's word longer than its line goes on in the next, on the battle's page and in every window (`battle.css`, `overflow-wrap`), widens no shop's row, no box of the
   cauldron and not the one column of a narrow window (`shop.css`), and is cut off in the pot's field as in a row, where it covered Brew (`apothecary.css`).
+
+**What the checker took for faults and is none** (`RandomPlayTests.NoRuleIsTooStrict`): a sheet changed by hand while a battle that is over still shows; the time in which what was done before is still shown
+(slow play with figures: 5 s); a UI scale that leaves the smallest window less than 320 px.
 
 **Seen, left as it is**: the sheet's rail at a UI scale of 110 % has "Platinum" 5 px wider than its box (the old layout, GM2); the file picker's date column is 2 px too narrow for
 "25 December 2026, 04:04" (GM1).
 
 The comparisons with the old shops put the old rows back for what the port has otherwise (`ShopReferenceTests.OldNarrowRows`, `OldOptions`).
 
-**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed, and 12 of the focus's (a shop's own and a text field's only after a test more for each). The tests around the mends together on lavapipe:
+**Checked.** (Then again on a trial copy with the battle's looks and the shops' things: 11 runs, 393 games, about 48,000 steps, which found the pack's names, the double click and three mistakes of the checker.) 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed, and 12 of the focus's (a shop's own and a text field's only after a test more for each). The tests around the mends together on lavapipe:
 792 of the engine's and 1,540 of the game's; again for the text fields' focus, 2,524 and 1,057. In each round two failed, all of them this machine's known ones. Not run on a GPU or on Windows.
 
 ## Checks by hand on Linux
