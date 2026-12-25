@@ -578,6 +578,33 @@ public class ShopScreenTests
         Assert.Equal(before, Places());
     }
 
+    /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
+    [Theory]
+    [InlineData(821)]
+    [InlineData(900)]
+    [InlineData(1240)]
+    [InlineData(1241)]
+    public void ARowsWordsHaveRoomBesideItsPrice(int width)
+    {
+        using var w = new ShopWindow(width, 900, hero: ShopWindow.Hero([ShopWindow.Forged("longsword", 11), Trap]));
+        w.Open("blacksmith");
+        // The longest price there is, as a dear piece at a high Level has it.
+        foreach (var price in w.Q("#shop-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
+            price.TextContent = "12 Platinum · 88 Gold · 88 Silver";
+        w.H.Frame();
+        var rows = w.Rows.ToList();
+        Assert.NotEmpty(rows);
+        foreach (var row in rows)
+        {
+            UiElement Part(string name) => row.Descendants().First(one => one.HasClass(name));
+            var (main, price, actions) = (Part("shop-row-main"), Part("shop-row-price").GetBoundingClientRect(), Part("shop-row-actions").GetBoundingClientRect());
+            var words = main.Descendants().First(one => one.Tag == "small");
+            Assert.True(words.ScrollWidth <= words.ClientWidth, $"{row.TextContent}: {words.ScrollWidth} in {words.ClientWidth}");
+            Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
+            Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
+        }
+    }
+
     [Fact]
     public void TheNextGoodsCanBeReadOnTheDarkRoom()
     {

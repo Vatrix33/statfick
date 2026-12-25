@@ -467,6 +467,31 @@ public class BattleScreenTests
         Assert.Null(s.H.Document.FocusedElement);
     }
 
+    /// <summary>A window opened while the enemies act: the bar's button doesn't take the focus behind it, where a key would press it unseen, but has it once the window is closed.</summary>
+    [Fact]
+    public void TheBarsButtonHasTheFocusAgainOnlyOnceNoWindowIsOpen()
+    {
+        using var s = Two();
+        var end = s.Action("end");
+        end.Focus();
+        while (s.Battle.Current!.IsHero)
+            s.H.Key("Enter", "Enter");
+        s.H.Frame();
+        s.H.Frame();
+        Assert.Null(s.H.Document.FocusedElement);
+        var window = s.H.Layer("over-the-battle");
+        s.H.Ui.Windows.Open(window);
+        s.H.Frame();
+        // The pointer pressed where nothing takes the focus.
+        s.H.Document.FocusedElement!.Blur();
+        while (!s.Battle.Current!.IsHero)
+            s.Wait();
+        Assert.False(end.IsDisabled);
+        Assert.Null(s.H.Document.FocusedElement);
+        s.H.Ui.Windows.Close(window);
+        Assert.Same(end, s.H.Document.FocusedElement);
+    }
+
     [Fact]
     public void EveryActionDoesWhatItSaysAndPaysForIt()
     {

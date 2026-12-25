@@ -204,6 +204,33 @@ public class GameWindowsTests
         Assert.Same(after, h.Document.FocusedElement);
     }
 
+    /// <summary>In a window that scrolls the trap shows where it leads, as Tab does elsewhere.</summary>
+    [Fact]
+    public void TabBringsTheControlItLeadsRoundToIntoView()
+    {
+        using var h = new GameUiHarness();
+        var layer = h.Layer("tall");
+        h.Ui.Windows.Open(layer);
+        UiElement Control(string name) => layer.Descendants().Single(e => e.HasClass(name));
+        var (first, last) = (Control("modal-close"), Control("two"));
+        var dialog = first.Ancestors().First(e => e.GetAttribute("role") == "dialog");
+        dialog.SetStyle("height", "120px");
+        dialog.SetStyle("overflow", "auto");
+        last.SetStyle("display", "block");
+        last.SetStyle("margin-top", "900px");
+        h.Frame();
+        bool Seen(UiElement element) => element.GetBoundingClientRect().Intersect(dialog.GetBoundingClientRect()) == element.GetBoundingClientRect();
+        Assert.True(Seen(first));
+        Assert.False(Seen(last));
+        h.Key("Tab", "Tab", KeyModifiers.Shift);
+        Assert.Same(last, h.Document.FocusedElement);
+        Assert.True(Seen(last));
+        Assert.False(Seen(first));
+        h.Key("Tab", "Tab");
+        Assert.Same(first, h.Document.FocusedElement);
+        Assert.True(Seen(first));
+    }
+
     [Fact]
     public void TheEventsSayWhichWindowOpenedAndClosed()
     {

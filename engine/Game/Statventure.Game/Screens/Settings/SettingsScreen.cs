@@ -199,6 +199,9 @@ public sealed class SettingsScreen : IGameScreen
         Find("zoom-out").ToggleAttribute("disabled", level <= GameSettings.MinZoomLevel);
         Find("zoom-in").ToggleAttribute("disabled", level >= GameSettings.MaxZoomLevel);
         Find("zoom-reset").ToggleAttribute("disabled", level == 0);
+        // The one that was pressed is off now: the focus stays among the three.
+        if (_parts.Ui.Document.FocusedElement is { Id: "zoom-out" or "zoom-in" or "zoom-reset", IsDisabled: true })
+            Find(level <= GameSettings.MinZoomLevel ? "zoom-in" : "zoom-out").Focus();
     }
 
     void ShowVolume(string id, double volume)

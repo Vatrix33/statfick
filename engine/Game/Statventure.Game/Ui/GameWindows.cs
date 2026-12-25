@@ -154,6 +154,8 @@ public sealed class GameWindows
         if (target is null)
             return false;
         target.Focus();
+        // As Tab does where it isn't trapped: a window may be taller than the program's.
+        target.ScrollIntoView(ScrollAlign.Nearest);
         return true;
     }
 

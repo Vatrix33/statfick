@@ -497,7 +497,8 @@ public sealed class SheetScreen : IGameScreen
             return;
         InventoryStatus(message, action.Success);
         if (action.Success)
-            Act(message, _ => action.Sheet, sound);
+            // (What was worn may have raised the maxima.)
+            Act(message, _ => ActorRules.Settle(action.Sheet, _context), sound);
         else
             _parts!.Ui.Sound(SoundNames.Refused);
     }
