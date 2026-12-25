@@ -1283,6 +1283,14 @@ def paid(message):
     return silver(price.group(1)) if price else None
 
 
+def room_seen(flow, p, name, log, room):
+    """The painted room behind a shop's window (GM6 step C2), when the package has the rooms: loaded beside the frame, so
+    asked only of a visit long enough for it."""
+    if os.path.exists(os.path.join(p.game_folder, "packs", "rooms.pak")):
+        seen = messages(log, "Rooms")
+        flow.check(f"{name}: its room behind the window (the log)", len(seen) == 1 and re.match(rf"^behind the window: {room}-[a-z]+-(day|dusk|night)$", seen[0]) is not None, " | ".join(seen))
+
+
 def town_runs(flow, p):
     """GM6 step D1's day in a town (Docs/Game/Towns.md, "How it works", step D1), on a per-user folder of its own. Without
     a map the shops open in Dev Mode only, in a town called Nowhere, so every run after the first is in Dev Mode. The goods
@@ -1337,6 +1345,7 @@ def town_runs(flow, p):
     went = flow.check(f"{name}: a ware bought, the favorite sold, the worn sword reforged, and the money typed in the purse (the log)",
                       held == purse and sold is not None and paid(said[0]) is not None and said[2].startswith(f"{forged[0]} ") and " reforged" in said[2],
                       f"{held} | " + " | ".join(said))
+    room_seen(flow, p, name, log, "armshall")
     in_order(flow, name, log, "the favorite kept on \"Cancel\", sold on \"Sell\"", ["--do click .game-dialog-cancel", "--do click .game-dialog-accept", "Sold 1 item for "])
     no_warnings(flow, name, log)
     if not went:
@@ -1373,6 +1382,7 @@ def town_runs(flow, p):
                         len(said) == 7 and all(paid(m) is not None for m in said[:4]) and said[4].startswith("You learn to brew ")
                         and said[6] == "The cauldron bubbles: Potion of Lesser Health goes into your pack.", " | ".join(said))
     flow.check(f"{name}: the purse as the last shop left it", held == purse, f"{purse}, then {held}")
+    room_seen(flow, p, name, log, "laboratory")
     no_warnings(flow, name, log)
     if not brewed:
         return

@@ -305,7 +305,10 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
     }
 
     /// <summary>The image a url names in <paramref name="files"/>, without the game's callbacks: on any thread.</summary>
-    public RgbaImage? Image(string url, VirtualFileSystem files)
+    public RgbaImage? Image(string url, VirtualFileSystem files) => Image(url, files, (width, height, pixels) => new RgbaImage(width, height, pixels.ToArray()));
+
+    /// <summary>What <paramref name="use"/> makes of the image a url names in <paramref name="files"/> (<see cref="ImageFile.Decode"/>): on any thread.</summary>
+    public T? Image<T>(string url, VirtualFileSystem files, PixelsUse<T> use) where T : class
     {
         if (IsSvg(url))
             return null;
@@ -329,7 +332,7 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
         }
         try
         {
-            return ImageFile.Load(bytes);
+            return ImageFile.Decode(bytes, use);
         }
         catch (InvalidDataException)
         {

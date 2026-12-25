@@ -116,8 +116,14 @@ sealed class ShopWindow : IDisposable
     }
 
     public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null, string? extra = null)
+        : this(new ScreensHarness(width, height, scale, theme, extra: extra), hero, place)
     {
-        S = new ScreensHarness(width, height, scale, theme, extra: extra);
+    }
+
+    /// <summary>The shops on a document that is there already (a screen fixture's).</summary>
+    public ShopWindow(ScreensHarness harness, ActorSheet? hero = null, ShopPlace? place = null)
+    {
+        S = harness;
         Screen = new ShopScreen(Towns);
         Screen.Attach(S.Parts);
         (Screen.Views, Screen.Fixtures) = (Views, Fixtures);

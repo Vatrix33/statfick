@@ -3,7 +3,7 @@
 a mip level from plain bilinear sampling (one-pixel checks and stripes, fine rings), straight colour beside fully
 transparent white (premultiplied filtering), translucent gradients. 8-bit RGBA PNGs without colour chunks (no gAMA,
 sRGB or iCCP: Chromium draws them untouched under --force-color-profile=srgb). And three small JPEGs (UiResourcesTests,
-the fixture image-jpeg): baseline with whole colours, progressive with halved ones (4:2:0), grey. Deterministic (the JPEGs
+the fixture image-jpeg): baseline with whole colours, progressive with halved ones (4:2:0), grey; and one in place of a shop's painted room. Deterministic (the JPEGs
 with one version of libjpeg-turbo: they were made with 3.2.0); run from this folder: python3 make-images.py"""
 import math
 from PIL import Image
@@ -74,3 +74,5 @@ photo.save("jpeg-baseline.jpg", quality=90, subsampling=0)
 photo.save("jpeg-progressive.jpg", quality=90, subsampling=2, progressive=True, optimize=True)
 photo.convert("L").save("jpeg-grey.jpg", quality=90)
 print("jpeg", photo.size)
+# In place of a shop's painted room in the shops' screen fixtures (ShopScreenFixtures), in a room's proportions.
+photograph(480, 338).save("room.jpg", quality=90, subsampling=0, optimize=True)

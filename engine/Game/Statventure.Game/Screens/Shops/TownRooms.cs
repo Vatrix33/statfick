@@ -162,7 +162,7 @@ sealed class RoomScene(TownRooms rooms, UiElement element)
         var picture = Markup.Element($"""<div class="shop-room" style="background-image: url('{path}')"></div>""");
         element.Append(picture);
         _pictures.Add((path, picture));
-        Log.Info("Shops", $"the room behind the window: {Path.GetFileNameWithoutExtension(path)}");
+        Log.Info("Rooms", $"behind the window: {Path.GetFileNameWithoutExtension(path)}");
         if (softly && !element.Document!.Styles.Environment.ReducedMotion)
         {
             picture.AddClass("is-coming");

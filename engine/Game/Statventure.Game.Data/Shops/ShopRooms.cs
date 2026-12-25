@@ -25,7 +25,7 @@ public static class ShopRooms
     /// </summary>
     public static RoomHour HourOf(double minutes)
     {
-        var hour = (minutes % MinutesPerDay + MinutesPerDay) % MinutesPerDay / 60;
+        var hour = minutes % MinutesPerDay / 60;
         return hour switch
         {
             >= 6 and < 18 => RoomHour.Day,

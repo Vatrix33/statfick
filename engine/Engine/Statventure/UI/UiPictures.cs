@@ -13,7 +13,9 @@ namespace Statventure.UI;
 /// that a style merely names is read and decoded on the frame's thread when it is first laid out or drawn, and kept as long as the
 /// window: right for a small one, but a picture of 1920 × 1350 took some 100 ms that way. One asked for here (<see cref="Load"/>) is
 /// read, decoded and put into memory the graphics card copies from by another thread, one picture after the other; the frame that
-/// shows it first only records the copy. From when it is there, a url that names it is this picture, until <see cref="LetGo"/>.
+/// shows it first only records the copy. Of all that only the file goes through the managed heap: the 13 MB of a large picture would
+/// bring on collections, which hold up every thread. From when it is there, a url that names it is this picture, until
+/// <see cref="LetGo"/>.
 /// <para>
 /// Everything here is called on the document's thread, and what was asked for is told there. A picture comes from the document's data
 /// (<see cref="UiDocument.Files"/>), not from <see cref="UiHost.LoadImage"/>, whose code is the game's and runs on its own thread. One that
@@ -131,8 +133,8 @@ public sealed class UiPictures : IDisposable
         ExceptionDispatchInfo? failed = null;
         try
         {
-            if (!asked.LetGo && _resources.Image(asked.Url, files) is { Width: > 0, Height: > 0 } image)
-                made = Make(_device, image);
+            if (!asked.LetGo)
+                made = _resources.Image(asked.Url, files, (width, height, pixels) => Make(_device, width, height, pixels));
         }
         catch (Exception exception)
         {
@@ -169,43 +171,47 @@ public sealed class UiPictures : IDisposable
         failed?.Throw();
     }
 
-    static Made Make(GpuDevice device, RgbaImage image)
+    static Made Make(GpuDevice device, int width, int height, ReadOnlySpan<byte> image)
     {
         // Premultiplied as CanvasImage keeps it; a JPEG and most pictures have nothing to multiply.
         if (!Opaque(image))
-            image = SkiaMipmap.Premultiply(image);
-        var (width, height) = ImageDecodeScale.SizeForLevel(image.Width, image.Height, 1);
-        // The same pixels for even sizes, in a fifth of the time.
-        var half = image.Width % 2 == 0 && image.Height % 2 == 0 ? SkiaMipmap.Downsample(image) : SkiaMipmap.ScalePixels(image, width, height);
-        var halfAt = (ulong)image.Pixels.Length;
-        GpuImage? whole = null, small = null;
+            image = SkiaMipmap.Premultiply(new RgbaImage(width, height, image.ToArray())).Pixels;
+        var (halfWidth, halfHeight) = ImageDecodeScale.SizeForLevel(width, height, 1);
+        var halfAt = (ulong)image.Length;
+        GpuImage? whole = null, half = null;
+        GpuBuffer? pixels = null;
         try
         {
-            whole = Texture(device, image);
-            small = Texture(device, half);
-            var pixels = GpuBuffer.Create(device, halfAt + (ulong)half.Pixels.Length, 0, MemoryKind.Upload);
-            pixels.Write<byte>(image.Pixels);
-            pixels.Write<byte>(half.Pixels, halfAt);
-            return new Made(whole, small, pixels, halfAt);
+            whole = Texture(device, width, height);
+            half = Texture(device, halfWidth, halfHeight);
+            pixels = GpuBuffer.Create(device, halfAt + (ulong)(halfWidth * halfHeight * 4), 0, MemoryKind.Upload);
+            pixels.Write(image);
+            // For even sizes the same pixels in a fifth of the time, and nothing for the collector.
+            if (width % 2 == 0 && height % 2 == 0)
+                SkiaMipmap.Downsample(image, width, height, pixels.MappedBytes[(int)halfAt..]);
+            else
+                pixels.Write<byte>(SkiaMipmap.ScalePixels(new RgbaImage(width, height, image.ToArray()), halfWidth, halfHeight).Pixels, halfAt);
+            return new Made(whole, half, pixels, halfAt);
         }
         catch
         {
             whole?.Dispose();
-            small?.Dispose();
+            half?.Dispose();
+            pixels?.Dispose();
             throw;
         }
     }
 
-    static bool Opaque(RgbaImage image)
+    static bool Opaque(ReadOnlySpan<byte> pixels)
     {
-        for (var i = 3; i < image.Pixels.Length; i += 4)
-            if (image.Pixels[i] != 255)
+        for (var i = 3; i < pixels.Length; i += 4)
+            if (pixels[i] != 255)
                 return false;
         return true;
     }
 
-    /// <summary>An empty texture of the image's size, outside the bindless table, which only the document's thread writes.</summary>
-    static GpuImage Texture(GpuDevice device, RgbaImage image) => GpuImage.Create(device, new ImageDesc { Width = image.Width, Height = image.Height, Bindless = false });
+    /// <summary>An empty texture, outside the bindless table, which only the document's thread writes.</summary>
+    static GpuImage Texture(GpuDevice device, int width, int height) => GpuImage.Create(device, new ImageDesc { Width = width, Height = height, Bindless = false });
 
     public void Dispose()
     {

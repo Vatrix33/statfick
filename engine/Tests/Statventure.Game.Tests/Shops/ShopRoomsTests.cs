@@ -1,4 +1,7 @@
 using Statventure.Game.Data.Shops;
+using Statventure.Imaging;
+using Statventure.Packs;
+using Statventure.Tests.Infrastructure;
 
 namespace Statventure.Game.Tests;
 
@@ -50,5 +53,32 @@ public class ShopRoomsTests
         Assert.Equal(usual, Shown("", usual));
         Assert.Null(Shown("granite", "ui/images/rooms/smithy-oak-day.jpg", "ui/images/rooms/armshall-oak-night.jpg"));
         Assert.Null(Shown("oak"));
+    }
+    /// <summary>
+    /// The pack of the painted rooms, where it is built (<c>make-rooms-pack.sh</c>; the game runs without it): nothing but pictures the
+    /// game asks for, every room at every hour in the family that serves for all, each in the size the windows are measured with.
+    /// </summary>
+    [Fact]
+    public void ThePackHasEveryRoomAtEveryHour()
+    {
+        var file = Path.Combine(TestPaths.Packs, "rooms.pak");
+        if (!File.Exists(file))
+            return;
+        using var pack = PackFile.Open(file);
+        var rooms = (from shop in Enum.GetValues<ShopKind>() from castle in new[] { false, true } select ShopRooms.RoomOf(shop, castle)).Distinct().ToList();
+        Assert.Equal(7, rooms.Count);
+        var usual = (from room in rooms from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, ShopRooms.Family, hour)).ToHashSet();
+        Assert.Empty(usual.Except(pack.Entries.Select(e => e.Path)));
+        foreach (var entry in pack.Entries)
+        {
+            var name = entry.Path[(ShopRooms.Folder.Length + 1)..^".jpg".Length].Split('-');
+            Assert.Equal(3, name.Length);
+            Assert.Contains(name[0], rooms);
+            Assert.Equal(entry.Path, ShopRooms.PathOf(name[0], name[1], Enum.Parse<RoomHour>(name[2], ignoreCase: true)));
+            var bytes = pack.Read(entry);
+            Assert.True(JpegFile.Is(bytes), entry.Path);
+            Assert.Null(JpegFile.Problem(bytes));
+            Assert.Equal((1920, 1350), ImageFile.Decode(bytes, (width, height, _) => (width, height)));
+        }
     }
 }
