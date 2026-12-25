@@ -33,6 +33,13 @@ body.in-combat-view { padding-left: 0; }
 /* What each hero learned (GM5-27), one under the other; a hero alone as the old window's single number. */
 #combat-loot-exp { display: grid; gap: 4px; }
 
+/* The rewards in a low window: the loot keeps a row's height, the window scrolls, and its two buttons stay in sight; with some companions they stood below the edge, and Escape doesn't close this window. */
+@media (max-height: 640px) {
+  .combat-loot-dialog { overflow-y: auto; }
+  .combat-loot-list { min-height: 104px; }
+  .combat-loot-dialog > .combat-loot-actions { position: sticky; bottom: 0; z-index: 1; margin-top: 0; padding-top: 18px; background: inherit; }
+}
+
 /* The looks of the battle (step D1), drawn on paper: a status's own icon, a reaction's name over whoever it strikes (without
    movement too it stands above the number). */
 .battle-status.is-drawn { width: 21px; height: 21px; background: none; box-shadow: 0 0 0 1.5px #2a1a14, 0 2px 3px rgba(0, 0, 0, 0.35); }
@@ -40,6 +47,9 @@ body.in-combat-view { padding-left: 0; }
 .battle-status.is-drawn svg { display: block; width: 100%; height: 100%; }
 .battle-float.float-reaction { z-index: 41; margin-top: 28px; padding: 4px 13px 5px; border: 2px solid #2a1a14; border-radius: 2px; background: #fbf3df; color: #2a1a14; font: 700 1.25rem/1 var(--font-title); letter-spacing: 0.01em; text-shadow: none; box-shadow: 3px 3px 0 rgba(42, 26, 20, 0.55); transform: translate(-50%, -320%) rotate(-3deg); animation: battle-float-reaction 1.7s ease-out forwards; }
 @keyframes battle-float-reaction { 0% { opacity: 0; transform: translate(-50%, -260%) scale(0.6) rotate(-3deg); } 10% { opacity: 1; transform: translate(-50%, -320%) scale(1.12) rotate(-3deg); } 18% { transform: translate(-50%, -320%) scale(1) rotate(-3deg); } 82% { opacity: 1; transform: translate(-50%, -335%) scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -355%) scale(1) rotate(-3deg); } }
+
+/* The stage never scrolls: after the window changed its size, the Tab key at a fighter still on the way to their new place pushed it aside, its log too. */
+.battle-stage { overflow: clip; }
 
 /* Open, the log is at least as high as closed: with a line or two in it, it got lower, away from the pointer that had opened it, and shut and opened again with every frame. */
 .battle-log.is-open { min-height: 78px; }

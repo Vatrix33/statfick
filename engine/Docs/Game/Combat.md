@@ -346,6 +346,7 @@ GM5-57 to GM5-138 were answered on 2026-12-24 ("Decisions"). What a step finds i
 | GM5-153 | A weather somebody set, as they fall | it ends with them / it runs out its turns / it stays to the battle's end |
 | GM5-155 | The end of a set weather in the log | not told, as GM5-103 / "The Heavy Rain passes." |
 | GM5-160 | A saved battle's weather whose mod is gone | none from then on, as with statuses / its id stays and does nothing until the mod is back |
+| GM5-190 | The rewards window where not everything has room | it scrolls and its buttons stay in sight / it scrolls, the buttons at the end |
 | GM5-189 | A double click on a button that closes or opens a window | the second press does nothing / it presses what lies there then, as in the old game and in every browser |
 | GM5-161 | How long an enemy may think, once GM9 gives enemies things to carry (two elixirs in a crowd of ten on each side: 0.75 s of standstill) | no limit, GM9 measures it / in the pause before the action, beside the picture / an immunity judged by the three likeliest strikers / no more than some uses a choice |
 
@@ -1298,6 +1299,8 @@ program when somebody couldn't strike at it (a duel, a hidden Summoner, a forbid
 7. GM11's companions: their sheets are in the battle's record until the save has them; then their ids go into `elsewhere` and `sheets`. GM8's classes: `BattleRules.Classes` is asked for the sheet that was opened, so it must go by the sheet's content, not the object. It is asked for
    the sheet as it is now: were a class or its level to change within a battle, the kit would be another after opening than before.
 8. The hero's sheet that is handed in is taken as it is, its HP and Mana above the battle's maxima too: whoever opens the battle has corrected it (`SaveGame.Corrected`).
+9. `GameSession.Corrected` holds HP and Mana to the sheet's maximum (2026-12-25): a battle's own may be higher, and until the save holds the battle, leaving ends it. From then on only where `save.Battle` is null, or a battle opened again would cost its hero
+   what they have above it (the random player's `reopen` puts the hero back by hand until then).
 
 **Tests**: `BattleStatePlayTests` (seeded battles of the old scenes, `SeededPlay`: written and read before every action, the same draws, every event and everything either battle holds compared: `BattleWhole`; and once more under
 each of the 21 kinds of weather that change something, with others set over them), `BattleStateTests` (the guard for a field somebody adds, every kind of effect, what isn't in it), `BattleStateCorrectedTests` (each broken rule, and random
@@ -2289,6 +2292,12 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
   It looks for words without room now.) The rules of the pack's and the shops' rows broken on purpose: 14, four unnoticed at first, none now.
 - A double click counts in the window or page it began in (`GameUi.IsStray`; GM5-189): the second press on the rewards' "Keep" levelled the hero up on the sheet below, one on "Shop" could buy what then lay
   under the pointer. Held for every window: a click of a series (0.4 s, 5 px) whose first press was in another child of the body does nothing and sounds nothing.
+- HP and Mana above the sheet's maximum are held to it as a character is opened (`GameSession.Corrected`; the old game did it whenever it showed the sheet): a battle's maximum may be higher than the sheet's, and the game left in the
+  middle of one had saved 924 of 907 HP, with which the next battle began.
+- The battle's stage scrolls by nothing (`battle.css`, `overflow: clip`): the window made smaller and the Tab key pressed at once, the focus went to a fighter still on the way to their new place, beyond the stage's edge, and pushed the
+  stage aside with the log on it, for half a second. The engine took a box that clips for one that can scroll (`UiDocument.LayoutMaxScroll`, `ScrollRectIntoView`; now as Chromium).
+- The rewards in a low window (`battle.css`, `.combat-loot-dialog`; GM5-190): four heroes' experience pushed the two buttons below the window's edge at 820 × 600 with a UI scale of 120 %, nothing scrolled, and Escape doesn't
+  close this window. Up to 640 px of height the loot keeps the room of a row, the window scrolls and the buttons stay in sight.
 - A mod's word longer than its line goes on in the next, on the battle's page and in every window (`battle.css`, `overflow-wrap`), widens no shop's row, no box of the
   cauldron and not the one column of a narrow window (`shop.css`), and is cut off in the pot's field as in a row, where it covered Brew (`apothecary.css`).
 
@@ -2300,7 +2309,7 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 
 The comparisons with the old shops put the old rows back for what the port has otherwise (`ShopReferenceTests.OldNarrowRows`, `OldOptions`).
 
-**Checked.** (Then again on a trial copy with the battle's looks and the shops' things: 11 runs, 393 games, about 48,000 steps, which found the pack's names, the double click and three mistakes of the checker.) 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed, and 12 of the focus's (a shop's own and a text field's only after a test more for each). The tests around the mends together on lavapipe:
+**Checked.** (Then again on a trial copy with the battle's looks and the shops' things: 11 runs, 393 games, about 48,000 steps, which found the pack's names, the double click and three mistakes of the checker; and with the rooms, 355 games, about 43,000 steps: HP above the maximum, the stage pushed aside, the rewards' buttons.) 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed, and 12 of the focus's (a shop's own and a text field's only after a test more for each). The tests around the mends together on lavapipe:
 792 of the engine's and 1,540 of the game's; again for the text fields' focus, 2,524 and 1,057. In each round two failed, all of them this machine's known ones. Not run on a GPU or on Windows.
 
 ## Checks by hand on Linux

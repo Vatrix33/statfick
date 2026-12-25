@@ -568,10 +568,12 @@ sealed class PlayWorld : IDisposable
                 // The game ended in the middle of the battle, and begun again.
                 if (Setup.Fight == "scene" || Battles.State() is not { } state)
                     return false;
-                var (saved, slot) = (RecordSerializer.ToBinary(state), Session.CurrentSlot!);
+                var (saved, slot, hero) = (RecordSerializer.ToBinary(state), Session.CurrentSlot!, Session.Current!.Hero);
                 Session.Leave();
                 H.Frame();
                 Session.Open(slot);
+                // (A save that holds its battle will keep its hero as the battle left them, above the sheet's maximum too.)
+                Session.Change(save => save with { Hero = hero });
                 if (!Battles.Reopen(RecordSerializer.FromBinary<BattleState>(saved)))
                     throw new InvalidOperationException("the battle can't go on where it was saved");
                 break;

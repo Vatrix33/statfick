@@ -531,6 +531,40 @@ public class UiScrollingTests
 
     // ---------- Sticky ----------
 
+    /// <summary>
+    /// A box with <c>overflow: clip</c> scrolls by nothing: not by the Tab key, nor by scrollIntoView or its own position; what is around it does. The numbers are Chromium's
+    /// (its scrollLeft and scrollTop, then those of the box around it) for a button beside what the box shows, and half beside it.
+    /// </summary>
+    [Theory]
+    [InlineData("overflow: hidden", 260, 140, 50, "185 100 0 0", "110 60 0 0", "50 60")]
+    [InlineData("overflow: clip", 260, 140, 50, "0 0 0 0", "0 0 10 0", "0 0")]
+    [InlineData("overflow-x: clip; overflow-y: hidden", 260, 140, 50, "0 100 0 0", "0 60 10 0", "0 60")]
+    [InlineData("overflow-x: hidden; overflow-y: clip", 260, 140, 50, "185 0 0 0", "110 0 0 0", "50 0")]
+    [InlineData("overflow: hidden", 150, 40, 200, "0 0 0 0", "150 0 0 0", "50 60")]
+    [InlineData("overflow: clip", 150, 40, 200, "0 0 0 0", "0 0 50 0", "0 0")]
+    [InlineData("overflow-x: clip; overflow-y: hidden", 150, 40, 200, "0 0 0 0", "0 0 0 0", "0 60")]
+    public void ABoxThatClipsScrollsByNothing(string overflow, int left, int top, int width, string focused, string shown, string set)
+    {
+        var document = Make("""<div id="around"><div id="box"><div class="far"></div><button id="b" type="button">x</button></div><div class="far"></div></div>""", $$"""
+            #around { overflow: hidden; width: 300px; height: 200px; position: relative; }
+            #box { {{overflow}}; width: 200px; height: 100px; position: relative; }
+            #b { position: absolute; left: {{left}}px; top: {{top}}px; width: {{width}}px; height: 20px; }
+            .far { width: 900px; height: 900px; }
+            """);
+        var (around, box, button) = (Get(document, "around"), Get(document, "box"), Get(document, "b"));
+        string At() => $"{box.ScrollLeft} {box.ScrollTop} {around.ScrollLeft} {around.ScrollTop}";
+        new UiInput(document).KeyDown("Tab", "Tab");
+        Assert.Same(button, document.FocusedElement);
+        Assert.Equal(focused, At());
+        void Back() => (box.ScrollLeft, box.ScrollTop, around.ScrollLeft, around.ScrollTop) = (0, 0, 0, 0);
+        Back();
+        button.ScrollIntoView(ScrollAlign.Nearest);
+        Assert.Equal(shown, At());
+        Back();
+        (box.ScrollLeft, box.ScrollTop) = (50, 60);
+        Assert.Equal(set, $"{box.ScrollLeft} {box.ScrollTop}");
+    }
+
     [Fact]
     public void StickyBoxesFollowScrollingWithinTheirContainingBlock()
     {

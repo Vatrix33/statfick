@@ -877,6 +877,8 @@ what needs the user's machines):**
     .equipment-slot-item-name` (the workaround of Q108), then `make-ui-pack.sh` and the doll's fixtures.
   - Beside it: the engine counts `overflow: clip` as a scroll container (`ComputedStyle.IsScrollContainer`), which css-
     overflow-3 doesn't (a box that clips is no scroll container; its automatic minimum stays its content's).
+    2026-12-25: at least nothing scrolls along an axis that clips any more, by the focus, scrollIntoView or its own
+    position; what is around the box scrolls instead (`UiScrollingTests.ABoxThatClipsScrollsByNothing`, Chromium's numbers).
 - Rounded dashed borders dashed side by side (found 2026-12-12 by GM3 step 16; the user's Q111: the engine's step 24).
   - *What happens:* Blink strokes a dashed border with rounded corners as one closed path along the border's middle
     (`BoxBorderPainter::DrawCurvedDashedDottedBoxSide`: dash and gap from `StyledStrokeData`, 3 and 2 × the width under
@@ -5945,6 +5947,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   prices over names in medium windows. The engine's Tab scrolls as Chromium's now. Four short games stay in the suite. GM6-140 and GM6-141 are asked for the morning.
   In the afternoon 393 more games on a trial copy with the battle's looks and the shops' things: in a small window no name in the pack could be read (the pictures took their room; GM6-142), and a double click on the
   rewards' button also pressed what lay below (GM5-189). Both mended, both asked.
+  Then 355 with the painted rooms too: HP above the sheet's maximum after a battle left in the middle, the battle's stage pushed aside by the Tab key just after the window changed its size (the engine let a box scroll that
+  only clips), the rewards' buttons below the edge of a low window (GM5-190). All mended.
+- **The game's whole suite (2026-12-25, the same cloud session, on lavapipe, at `104c396e`):** 4,134 tests ran, five failed: two of this machine's known ones, and three that clicked the same place twice within 0.4 s, which the new
+  rule of the double click took for one (the rule made more exact at `765920e7`; they pass). After the later mends 903 of the battles, sessions and screens and 2,528 of the engine's interface and editor, one failed, a known one.
+  Not run on a GPU or on Windows.
 - **Both whole suites with the night's rules in (2026-12-25, the same cloud session, on lavapipe, at `8948eb63`: GM5's A7, A11 and E1's first half, GM6's A7 and A8):** the game's 4,087 tests, two failed; the engine's 11,909, four failed. All six
   are this machine's known ones: three that need a file root can't write (`PickerScreenTests`, `SavingViewTests`, `ApplicationCrashTests`), `SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, two pixels of
   `GarmentReferenceTests`' `shield-buckler-roundtable`. Run in parts made from the assemblies' own lists of tests; every class ran. Not run on a GPU or on Windows.
