@@ -5959,6 +5959,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   (GM6-110 to GM6-119, GM6-150 to GM6-163), whose work waits on the branch `claude/eloquent-planck-snimdz-wip` and comes in as the user chooses. New on the page: a lighter version of the bodies for battles (GM5-191,
   recommended: together with the reworked bodies on the PC), and for GM6-157 a suggestion which regions are the dark lands: Cinder Isle, Crimson Divide, Bloodstone Coast, Duskpine Forest. GM4's open questions
   (GM4-19 to GM4-47) belong to the session that works on it and are not on the page.
+- **Both whole suites again (2026-12-25, the same cloud session, on lavapipe, at `da13302a`):** the engine's 11,965 tests, four failed, this machine's known ones; the game's 4,153, five failed: two known ones, and three that clicked the same place
+  twice within half a second. Those three wait as long as a player does since `e310a514`, where the 593 tests they and their helpers belong to pass. The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of
+  `e310a514`: 114 of 114. Not run on a GPU or on Windows, nor the packaged program.
 - **The game's whole suite (2026-12-25, the same cloud session, on lavapipe, at `104c396e`):** 4,134 tests ran, five failed: two of this machine's known ones, and three that clicked the same place twice within 0.4 s, which the new
   rule of the double click took for one (the rule made more exact at `765920e7`; they pass). After the later mends 903 of the battles, sessions and screens and 2,528 of the engine's interface and editor, one failed, a known one.
   Not run on a GPU or on Windows.
