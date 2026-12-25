@@ -5,6 +5,7 @@
     "race.passive": 1,
     "effect": 4,
     "effect.defense-flat-per-enemy": 1,
+    "effect.unarmed-name": 2,
     "race.swatch": 1
   },
   "name": "Lizardman",
@@ -29,6 +30,11 @@
         "$type": "effect.defense-flat-per-enemy",
         "target": "evasion",
         "amount": 2
+      },
+      {
+        "$type": "effect.unarmed-name",
+        "name": "",
+        "strikes": "claws"
       }
     ]
   },

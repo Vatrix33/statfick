@@ -4,7 +4,7 @@
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 4,
-    "effect.unarmed-name": 1,
+    "effect.unarmed-name": 2,
     "effect.unarmed-power-per-levels": 1,
     "race.swatch": 1
   },
@@ -28,7 +28,8 @@
     "effects": [
       {
         "$type": "effect.unarmed-name",
-        "name": "Claws"
+        "name": "Claws",
+        "strikes": "claws"
       },
       {
         "$type": "effect.unarmed-power-per-levels",

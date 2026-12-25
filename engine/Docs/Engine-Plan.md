@@ -82,6 +82,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   hour of the day (GM6-164; the user sees every picture first, so none is in the repo) and what moves in them (GM6-115). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
   anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
   B5 …").
+- **GM7** (`Docs/Game/Magic.md`, being written): started on 2026-12-25; GM7-1 to GM7-3 are answered ("User decisions").
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -1746,6 +1747,10 @@ the design and the tests):
   of day. Here, day scene stays. Also, the womans neck is too long”; GM6-131 c “Scene changes with time of day. Here, day scene stays”; GM6-132 c “Scene changes with time of day. Here, dusk scene stays”; GM6-133 “Scene changes with time
   of day. Here, night scene stays”; GM6-160 b." The regions' rooms as suggested (GM6-157). Asked right after it (the question tool), both the recommendation: the 14 scenes (GM6-164) and the setting "Shop animations" (GM6-165). What each
   letter means, with the options not taken, and what is built: `Docs/Game/Combat.md` (GM5-139 to GM5-191) and `Docs/Game/Towns.md` (GM6-15, GM6-45, GM6-80 to GM6-165), "Decisions".
+- **GM7 started (2026-12-25, late in the evening, the question tool): "Yes, start GM7 (Recommended)".** In the cloud session, at night, up to 3 agents: the old game's spells read, the design written, then rules that need no choice of the
+  user's; looks and sounds wait for them. Its three open questions, all the recommendation: **GM7-1** the spells' effects "One per element and kind" (attack, support, summoning; growing with tier and targets; not one for each of the 549
+  spells); **GM7-2** the 12 Tier 10 animations "Short 3D scenes" (about 2 s over the battle, which goes on; not full cutscenes); **GM7-3** the sounds "Per element and kind" (a casting and an impact sound, fuller at higher tiers; not one
+  for every spell).
 - **CLOUD-1, Blender in the cloud sessions' setup (2026-12-25, the same page): yes (recommended).** `Tools/Scripts/cloud-setup.sh` gets it (some 400 MB more to download at a session's start), so that every new session can make models and
   rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). Since the evening of that day the
   user has an environment "statfick" of their own (made from the session, approved by them: package managers and MCP servers, no other host) that runs the script as it is in the checkout, so a change to it holds from the next session on;
