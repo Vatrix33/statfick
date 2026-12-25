@@ -5,8 +5,8 @@
 body.in-combat-view { padding-left: 0; }
 
 /* The weather beside the header (GM5-154), left of how the battle goes, as the map's header has it beside the light's word; what it does drops under it,
-   the leather tooltip's look (controls.css), over the stage, at the pointer's and at the keyboard's word. */
-.battle-weather { position: relative; z-index: 60; margin-right: 6px; padding: 2px 4px; color: var(--ink); font: 600 .875rem/1.4 var(--font-ui); cursor: help; }
+   the leather tooltip's look (controls.css), over the stage and under every window (.modal-layer: 40), at the pointer's and at the keyboard's word. */
+.battle-weather { position: relative; z-index: 30; margin-right: 6px; padding: 2px 4px; color: var(--ink); font: 600 .875rem/1.4 var(--font-ui); cursor: help; }
 .battle-weather-name { border-bottom: 1px dotted currentColor; }
 .battle-weather:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .battle-weather-does { position: absolute; top: calc(100% + 8px); right: 0; display: none; width: max-content; max-width: min(330px, calc(100vw - 32px)); padding: 11px 13px; border: 1px solid #6e5538; border-radius: 2px; color: var(--leather-text); background: linear-gradient(180deg, var(--leather-hi), var(--leather-lo)); box-shadow: 0 10px 30px #000000b0; font: 400 .875rem/1.6 var(--font-ui); }
