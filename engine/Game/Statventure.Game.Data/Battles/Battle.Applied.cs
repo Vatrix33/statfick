@@ -161,7 +161,8 @@ public sealed partial class Battle
             }
             var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
             var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
-            Wash(fighter, Pick(among), cause);
+            // In which order everything goes is only told: no way of its own where every way is tried (eight harms had 336).
+            Wash(fighter, _ways is not null && most - cured >= harmful.Count ? harmful[0] : Pick(among), cause);
         }
     }
 
