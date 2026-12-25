@@ -27,7 +27,7 @@ static class TestWeatherInBattle
         ["fog"] = Spells(("dark", 10)) with { Effects = [Ranged(-20)] },
         ["gale"] = Spells(("wind", 15)) with { Effects = [Ranged(-20)] },
         ["snowfall"] = Spells(("ice", 10), ("fire", -5)),
-        ["blizzard"] = Spells(("ice", 25), ("fire", -15)) with { Effects = [new StatPercent { Target = "speed", Amount = -10 }, new StatPercent { Target = "dexterity", Amount = -10 }] },
+        ["blizzard"] = Spells(("ice", 25), ("fire", -15)) with { Effects = [new StatPercent { Target = "speed", Amount = -5 }, new StatPercent { Target = "dexterity", Amount = -5 }] },
         ["drought"] = Spells(("fire", 15), ("earth", 10), ("ice", -15), ("water", -15)),
         ["sandstorm"] = Spells(("earth", 15), ("wind", 10)) with { Effects = [Accuracy(-15)] },
         ["hail"] = Spells(("ice", 10), ("earth", 10)) with { Effects = [Ranged(-10)] },
@@ -37,7 +37,7 @@ static class TestWeatherInBattle
         ["abyssal-gloom"] = Spells(("dark", 10), ("death", 10), ("blood", 10), ("holy", -10)),
         ["spore-bloom"] = Spells(("nature", 15)) with { Effects = [Healing(15)] },
         ["marsh-miasma"] = Spells(("death", 15), ("nature", 10)) with { Effects = [Healing(-15)] },
-        ["mana-storm"] = new() { EverySpellDamage = 20, Effects = [CostLess(20), new IncomingSpellMissChance { Amount = 10 }] },
+        ["mana-storm"] = new() { EverySpellDamage = 30, Effects = [CostLess(20), new IncomingSpellMissChance { Amount = 5 }] },
         ["aurora"] = Spells(("holy", 15), ("ice", 10)) with { Effects = [CostLess(10)] },
         ["blood-moon"] = Spells(("blood", 20), ("dark", 15), ("holy", -15)),
         ["starfall"] = new() { EverySpellDamage = 10 },
@@ -49,6 +49,6 @@ static class TestWeatherInBattle
     /// <summary>As a battle's rules look a kind up (<see cref="BattleRules.Weather"/>).</summary>
     public static BattleWeather? Find(string kind) => Kinds.ContainsKey(kind) ? Of(kind) : null;
 
-    /// <summary>A kind as a battle's weather.</summary>
-    public static BattleWeather Of(string kind) => new(kind, TestWeather.Kinds.Single(one => one.Id == kind).Name, Kinds[kind]);
+    /// <summary>A kind as a battle's weather. Of the 23 only "Clear" names no thing that could pass.</summary>
+    public static BattleWeather Of(string kind) => new(kind, TestWeather.Kinds.Single(one => one.Id == kind).Name, Kinds[kind]) { Called = kind == "clear" ? "the Clear Weather" : null };
 }

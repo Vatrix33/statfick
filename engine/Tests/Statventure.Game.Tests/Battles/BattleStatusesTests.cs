@@ -350,7 +350,7 @@ public class BattleStatusesTests
     }
 
     [Theory, InlineData(false), InlineData(true)]
-    public void ShockedCostsAnActionPoint(bool hero)
+    public void ShockedCostsTwoActionPoints(bool hero)
     {
         var (table, caster, bearer) = Against(hero);
         Assert.Equal(5, table.Battle.ActionPoints);
@@ -359,7 +359,7 @@ public class BattleStatusesTests
         Assert.Empty(table.Lay(caster, bearer, "shocked"));
         Assert.Null(On(bearer, "shocked")!.Ends);
         var turn = table.UntilNextTurnOf(bearer);
-        Assert.Equal([new ActionPointsLost("bearer", 1, ActionPointLoss.Shock), new TurnBegan("bearer", 4)], turn.TakeLast(2));
+        Assert.Equal([new ActionPointsLost("bearer", 2, ActionPointLoss.Shock), new TurnBegan("bearer", 3)], turn.TakeLast(2));
         Assert.Equal("Shocked", Assert.Single(turn.OfType<EffectEnded>()).Effect.Name);
         Assert.Empty(bearer.Effects);
         Assert.Contains(new TurnBegan("bearer", 5), table.UntilNextTurnOf(bearer));
@@ -369,17 +369,17 @@ public class BattleStatusesTests
         Bear(bearer, For(bearer.Turns + 1, new BattleEffect.Stun()));
         Assert.Contains(new TurnLost("bearer"), table.UntilNextTurnOf(bearer));
         Assert.Equal("shocked", Borne(bearer));
-        Assert.Contains(new TurnBegan("bearer", 4), table.UntilNextTurnOf(bearer));
+        Assert.Contains(new TurnBegan("bearer", 3), table.UntilNextTurnOf(bearer));
 
         // Whole Action Points, one at the least, and beside those roots take.
-        foreach (var (strength, lost) in new[] { (0.5, 1), (1.9, 1), (2, 2) })
+        foreach (var (strength, lost) in new[] { (0.4, 1), (0.9, 1), (1.4, 2), (1.5, 3), (2, 4) })
         {
             table.Lay(caster, bearer, Sure("shocked") with { Strength = strength });
             Assert.Contains(new TurnBegan("bearer", 5 - lost), table.UntilNextTurnOf(bearer));
         }
         table.Lay(caster, bearer, "shocked");
         bearer.Waiting = new(Roots: 2);
-        Assert.Equal([new ActionPointsLost("bearer", 2, ActionPointLoss.Roots), new ActionPointsLost("bearer", 1, ActionPointLoss.Shock), new TurnBegan("bearer", 2)], table.UntilNextTurnOf(bearer).TakeLast(3));
+        Assert.Equal([new ActionPointsLost("bearer", 2, ActionPointLoss.Roots), new ActionPointsLost("bearer", 2, ActionPointLoss.Shock), new TurnBegan("bearer", 1)], table.UntilNextTurnOf(bearer).TakeLast(3));
     }
 
     [Fact]

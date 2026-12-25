@@ -218,7 +218,7 @@ public class BattleStateCorrectedTests
         static ClassPassive Gives(string whom) => new() { Id = "a", Name = "A", Effects = [new() { Recipient = whom, Effect = new OutgoingAttackDamagePercent { Amount = 5 } }] };
     }
 
-    /// <summary>The weather goes by its kind's id: one the data hasn't is none, and one somebody set is over when nobody stands who counts its turns.</summary>
+    /// <summary>The weather goes by its kind's id: one the data hasn't is none, and one somebody set is over when nobody counts its turns.</summary>
     [Fact]
     public void AWeatherIsOneTheDataHasAndSomebodyCountsItsTurns()
     {
@@ -231,6 +231,12 @@ public class BattleStateCorrectedTests
         Assert.Equal(Is("fog", null), Of("fog", gale with { Kind = "no-such-weather" }));
         Assert.Equal(Is("fog", null), Of("fog", gale with { By = "gone" }));
         Assert.Equal(Is("fog", null), Of("fog", gale, one => one with { Sheet = one.Sheet! with { Hp = 0 } }));
+        // (As the last of its side it is the battle that is over, or as good as that: then it stays what it was.)
+        var last = new SetWeather("gale", Good.Fighters.Single(one => one.Side == BattleSide.Enemies).Id, 3);
+        Assert.Equal(Is("fog", last), Right(Good with
+        {
+            Outcome = BattleOutcome.Victory, Weather = Is("fog", last), Fighters = [.. Good.Fighters.Select(one => one.Side == BattleSide.Party ? one : one with { Sheet = one.Sheet! with { Hp = 0 } })],
+        }).Weather);
         Assert.Null(Of("no-such-weather", null));
         Assert.Null(Of(null, gale with { By = "" }));
         Assert.Null(Of(null, null));

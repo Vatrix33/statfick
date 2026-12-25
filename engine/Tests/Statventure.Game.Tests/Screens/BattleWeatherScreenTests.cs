@@ -57,7 +57,8 @@ public class BattleWeatherScreenTests
         Assert.Equal("Fog", Name(s));
         s.Press(s.Action("guard"));
         Assert.Equal("Heavy Rain", Name(s));
-        Assert.Equal(["For everyone in the battle", "Water spells deal 10% more damage", "Fire spells deal 10% less damage"], Lines(s));
+        // What it does and, as somebody made it, for how long (GM5-177), but not who. It was one turn, this one.
+        Assert.Equal(["For everyone in the battle", "Water spells deal 10% more damage", "Fire spells deal 10% less damage", "1 turn left"], Lines(s));
         for (var turn = 0; turn < 3 && Name(s) != "Fog"; turn++)
         {
             Assert.Equal("Heavy Rain", s.Battle.Weather!.Name);
@@ -65,6 +66,7 @@ public class BattleWeatherScreenTests
             s.Until("player");
         }
         Assert.Equal(("Fog", "Fog"), (Name(s), s.Battle.Weather!.Name));
+        Assert.Equal(["For everyone in the battle", "Dark spells deal 10% more damage", "−20% Accuracy with ranged weapons"], Lines(s));
         // The next battle is in a house.
         s.Session.LeaveBattle();
         s.H.Frame();
@@ -177,6 +179,35 @@ public class BattleWeatherScreenTests
         }
     }
 
+    /// <summary>GM5-177: how long a weather somebody made still lasts, as whole turns of whoever counts them (GM5-153: another of the side once its maker has fallen).</summary>
+    [Fact]
+    public void ItSaysForHowLongIfSomebodyMadeIt()
+    {
+        var (maker, foe) = (ElementScenes.Hero(), ElementScenes.Foe());
+        var table = new ElementScenes.Table(ElementScenes.Rules, TestWeatherInBattle.Of("fog"), maker, ElementScenes.Friend(), foe);
+        string? Lasts() => BattleTexts.WeatherLasts(table.Battle);
+        Assert.Null(Lasts());
+        table.Do(battle => battle.Happened(() => battle.SetWeather(maker, TestWeatherInBattle.Of("gale"), 3, ControlWeather)));
+        List<string?> said = [Lasts()];
+        while (table.Battle.Weather!.Id == "gale")
+        {
+            table.Do(battle => battle.EndTurn());
+            if (said[^1] != Lasts())
+                said.Add(Lasts());
+        }
+        Assert.Equal(["3 turns left", "2 turns left", "1 turn left", "Less than 1 turn left", null], said);
+        Assert.Equal((4, maker), (maker.Turns, table.Battle.Current));
+        // Its maker's fall changes nothing in the words.
+        table.Do(battle => battle.Happened(() => battle.SetWeather(maker, TestWeatherInBattle.Of("gale"), 3, ControlWeather)));
+        table.UntilNextTurnOf(foe);
+        Assert.Equal("2 turns left", Lasts());
+        ElementScenes.Hurt(maker, 1);
+        table.Strike(ElementScenes.HitOf(foe, "fire"), maker);
+        Assert.Equal((false, "2 turns left"), (maker.Alive, Lasts()));
+        Assert.EndsWith("<span>2 turns left</span></span>", BattleMarkup.WeatherSays(table.Battle.Weather!, table.Battle), StringComparison.Ordinal);
+        Assert.DoesNotContain("hero", BattleMarkup.WeatherSays(table.Battle.Weather!, table.Battle), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void EveryKindIsSaidInPlainWords()
     {
@@ -191,7 +222,7 @@ public class BattleWeatherScreenTests
             ["fog"] = ["Dark spells deal 10% more damage", "−20% Accuracy with ranged weapons"],
             ["gale"] = ["Wind spells deal 15% more damage", "−20% Accuracy with ranged weapons"],
             ["snowfall"] = ["Ice spells deal 10% more damage", "Fire spells deal 5% less damage"],
-            ["blizzard"] = ["Ice spells deal 25% more damage", "Fire spells deal 15% less damage", "−10% Speed", "−10% Dexterity"],
+            ["blizzard"] = ["Ice spells deal 25% more damage", "Fire spells deal 15% less damage", "−5% Speed", "−5% Dexterity"],
             ["drought"] = ["Fire spells deal 15% more damage", "Earth spells deal 10% more damage", "Ice and Water spells deal 15% less damage"],
             ["sandstorm"] = ["Earth spells deal 15% more damage", "Wind spells deal 10% more damage", "−15% Accuracy"],
             ["hail"] = ["Ice and Earth spells deal 10% more damage", "−10% Accuracy with ranged weapons"],
@@ -201,7 +232,7 @@ public class BattleWeatherScreenTests
             ["abyssal-gloom"] = ["Dark, Death and Blood spells deal 10% more damage", "Holy spells deal 10% less damage"],
             ["spore-bloom"] = ["Nature spells deal 15% more damage", "+15% healing received"],
             ["marsh-miasma"] = ["Death spells deal 15% more damage", "Nature spells deal 10% more damage", "−15% healing received"],
-            ["mana-storm"] = ["Spells deal 20% more damage", "Spells cost 20% less Mana", "Spells miss 10% of the time"],
+            ["mana-storm"] = ["Spells deal 30% more damage", "Spells cost 20% less Mana", "Spells miss 5% of the time"],
             ["aurora"] = ["Holy spells deal 15% more damage", "Ice spells deal 10% more damage", "Spells cost 10% less Mana"],
             ["blood-moon"] = ["Blood spells deal 20% more damage", "Dark spells deal 15% more damage", "Holy spells deal 15% less damage"],
             ["starfall"] = ["Spells deal 10% more damage"],

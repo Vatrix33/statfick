@@ -436,7 +436,7 @@ public sealed partial class BattleScreen : IGameScreen
             _weather ??= Markup.Element(BattleMarkup.Weather);
             if (_weather.Parent is null)
                 Q(".combat-header").InsertBefore(_weather, Q("#combat-outcome"));
-            Write(_weather, BattleMarkup.WeatherSays(weather, battle.Rules));
+            Write(_weather, BattleMarkup.WeatherSays(weather, battle));
         }
         else if (_weather?.Parent is not null)
         {

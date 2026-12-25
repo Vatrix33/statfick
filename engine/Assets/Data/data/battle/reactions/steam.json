@@ -25,7 +25,7 @@
   "moreStacks": 0,
   "spreads": false,
   "othersPercent": 0,
-  "dealsRest": false,
+  "dealsRest": true,
   "casterHealPercent": 0,
   "order": 30
 }

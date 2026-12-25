@@ -11,7 +11,7 @@
   "damagePer": "hit",
   "ends": true,
   "endsOnAllies": false,
-  "actionPoints": 1,
+  "actionPoints": 2,
   "effects": [],
   "turns": 1,
   "moreStacks": 0,
