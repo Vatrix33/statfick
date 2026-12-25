@@ -49,7 +49,7 @@ def main():
         if name.endswith(".npy") and not os.path.exists(os.path.join(given.out, name)):
             os.symlink(os.path.join(os.path.abspath(given.after), name), os.path.join(given.out, name))
     with open(os.path.join(given.out, "facts.json"), "w") as file:
-        json.dump(room.facts(given.hour) | {"hour": given.hour, "size": given.size, "region": given.region}, file, indent=1)
+        json.dump(room.facts(given.hour) | {"hour": given.hour, "size": given.size, "region": given.region, "burning": stage.burning()}, file, indent=1)
     print(f"wrote {given.out} in {time.time() - begun:.0f} s; "
         f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB of memory at the most")
 

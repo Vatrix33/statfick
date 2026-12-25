@@ -192,7 +192,8 @@ def material(name, lit, shade, kind="plain", mark=None, mark_shade=None, figure=
     numbers = n.nodes.new("ShaderNodeCombineXYZ")
     n.put(numbers, "i0", n.nodes.new("ShaderNodeObjectInfo").outputs["Object Index"])
     n.put(numbers, "i1", part)
-    n.put(numbers, "i2", float(number if number is not None else len(bpy.data.materials)))
+    made["number"] = number if number is not None else len(bpy.data.materials)
+    n.put(numbers, "i2", float(made["number"]))
     out = n.nodes.new("ShaderNodeOutputAOV")
     out.aov_name = "numbers"
     n.put(out, "i0", numbers.outputs[0])
@@ -352,3 +353,16 @@ def render(folder, size, samples, parts=("light", "lines")):
         layer.aovs.remove(layer.aovs[name])
     shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], round(WIDTH * size) * 2, round(HEIGHT * size) * 2, 1,
         True)
+
+
+def burning():
+    """What burns, as (thing's number, material's number): the parts painted "flame-..." or "fire. ...", but for those of a thing that only glows
+    (named "...glow" or "embers"). moves.py cuts these out of the picture and lets them lick."""
+    found = set()
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.name.split(".")[0].endswith(("glow", "embers")):
+            continue
+        for slot, made in enumerate(obj.data.materials):
+            if made.name.startswith(("flame-", "fire.")) and any(p.material_index == slot for p in obj.data.polygons):
+                found.add((obj.pass_index, made["number"]))
+    return sorted(found)

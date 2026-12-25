@@ -8,7 +8,7 @@ namespace Statventure.Render3D;
 /// </summary>
 public interface ISurfacePicture
 {
-    /// <summary>The bindless index of its picture now (straight colours, sRGB-encoded, as the canvas takes images); null: none yet, the surface shows its own ground.</summary>
+    /// <summary>The bindless index of its picture now (sRGB-encoded, straight colours unless <see cref="Premultiplied"/>); null: none yet, the surface shows its own ground.</summary>
     int? Texture { get; }
 
     /// <summary>
@@ -17,6 +17,12 @@ public interface ISurfacePicture
     /// is in view (<see cref="UI.SurfaceViews.InView"/>).
     /// </summary>
     void Update(Frame frame, int width, int height, float scale, bool inView);
+
+    /// <summary>Whether its colours are premultiplied, not straight: then a pixel may add light to what is under it.</summary>
+    bool Premultiplied => false;
+
+    /// <summary>Whether it belongs to the ground it lies on, as an image does: else it is a layer of its own, as a canvas is, and the text over it loses its LCD smoothing.</summary>
+    bool PartOfGround => false;
 }
 
 /// <summary>
