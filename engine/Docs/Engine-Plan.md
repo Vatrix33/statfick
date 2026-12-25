@@ -5940,6 +5940,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **GM5 step E1, first half (2026-12-25, the same cloud session, at night).** What weathers, statuses and reactions are worth, measured in fights the game plays against itself, and `battle-study.sh` to measure it again in GM7, GM8 and
+  GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing; no number is changed before the user has answered (GM5-156 to GM5-159, GM5-170 to GM5-172).
 - **GM5 steps A7 and A11, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** The weather in battle as rules (`WeatherInBattle`, `BattleWeather`); a battle as a save holds it (`battle.state`),
   opened again in the middle, weather and all. Looked over by a second helper, who mended three more things. What GM4's B3 and B10 have to do is in `Docs/Game/Combat.md`, "Step A7" and "Step A11". Merged with GM6's step
   below: 818 tests of the battles, saves and records on lavapipe, all passed. GM5-145 to GM5-160 are asked for the morning.

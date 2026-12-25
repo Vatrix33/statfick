@@ -254,3 +254,11 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `WonAlone` | You earns a victory with no living ally remaining. | You earn a victory with no living ally remaining. |
 | `WonUnhurt` | You finishes combat without taking damage. | You finish combat without taking damage. |
 | `WonUnhurt` | the same | Mira Fenwick finishes combat without taking damage. |
+
+**The weather** (step A7; nobody sets one before GM7)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `WeatherSet` | You changes the weather to Heavy Rain with Control Weather. | You change the weather to Heavy Rain with Control Weather. |
+| `WeatherSet` | Enemy 1 changes the weather to Blizzard with Control Weather. | Bandit Captain changes the weather to Blizzard with Control Weather. |
+| `WeatherOver` | none | none (GM5-155) |
