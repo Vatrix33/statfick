@@ -1,0 +1,6 @@
+battle.class-state.skill 1
+  1 running: bool = false
+  2 ends: int32? = null
+  3 attacksLeft: int32? = null
+  4 uses: int32 = 0
+  5 usedInTurn: int32 = 0

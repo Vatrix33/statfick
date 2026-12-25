@@ -1,0 +1,3 @@
+battle.effect.status-ward 1
+  1 statuses: list<string> (required)
+  2 lostTurnsDontCount: bool = false

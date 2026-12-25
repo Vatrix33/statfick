@@ -1,0 +1,5 @@
+battle.spoils 1
+  1 experience: float64 = 0
+  2 learned: map<string, float64> = {}
+  3 silver: float64 = 0
+  4 loot: list<battle.loot> = []

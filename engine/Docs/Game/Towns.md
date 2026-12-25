@@ -240,6 +240,16 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 - GM6-15, how many pictures of each room: asked with samples before the rooms are begun. GM6-46 to GM6-73 were answered on 2026-12-24 ("Decisions").
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
+- **Asked for the morning of 2026-12-25, built for now as the first answer** (steps A7 and A8, below):
+
+  | # | Question | Answers (first: recommended) |
+  |---|---|---|
+  | GM6-95 | What a rest says when nothing heals somebody | "HP and Mana fully restored, but nothing heals you and Alda." / that only of the hero / always the old words |
+  | GM6-96 | Rest while too poor | faint, the reason in its tooltip, and in the status line when pressed / the reason on the button, as GM6-43 / it can't be pressed |
+  | GM6-97 | The arrival's sentence while too poor | "Arrived in X. You need 25 Silver to rest here." / always "You can rest here." / only "Arrived in X." |
+  | GM6-98 | A saved shelf with something broken or no longer sold on it | only that goes / the whole stock is made anew, as in the old game / it stays |
+  | GM6-99 | Do the clock's hours heal an undead companion? (not built; GM4's clock) | no, the hero's rule for all, as GM6-16 / yes, but not during a rest or camp / always, as in the old game |
+
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
 
@@ -270,8 +280,8 @@ do all of it.
 | **A4** | **Done 2026-12-23.** Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
 | **A5** | **Done 2026-12-23.** The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
 | **A6** | **Done 2026-12-23.** The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
-| A7 | Rest and camp | S | GM4's C1 | yes |
-| A8 | Shops, recipes and counts in the save | S | A3, A6; GM4's B3 | yes |
+| **A7** | **The rules: done 2026-12-24.** Rest and camp; their place on the map comes with B5 | S | GM4's C1 | yes |
+| **A8** | **The record: done 2026-12-24.** Shops, recipes and counts in the save; the field in `save.game` with GM4's B3 | S | A3, A6; GM4's B3 | yes |
 
 ### Wave B: the windows
 
@@ -281,7 +291,7 @@ do all of it.
 | **B2** | **Done 2026-12-23.** The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
 | **B3** | **Done 2026-12-24.** The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
 | **B4** | **Done 2026-12-24.** The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
-| B5 | **Use in the pack: done 2026-12-24.** Then the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
+| B5 | **Use in the pack: done 2026-12-24. The map's buttons and the arrival's words as functions: done 2026-12-24.** Then their place on the map, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
 ### Wave C: looks and sounds (each a sample first, approved, then the rest)
 
@@ -402,15 +412,15 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
   A6 (`IngredientSources.ByRegion`).
 - **`ShopOffers.In`** reads a settlement's own offers from both kinds of record that can have one, `forge.masterwork` and
   `item.artifact`. The game has one: Bloody Mary in Ravenwatch.
-- **`ShopStocks`** (`shop.stocks`, with `shop.settlement`, `shop.apothecary`, `shop.entry`) is what a save will hold (GM6-P10). The
-  save's own record doesn't have it yet (A8).
+- **`ShopStocks`** (`shop.stocks`, with `shop.settlement`, `shop.apothecary`, `shop.entry`) is what a save will hold (GM6-P10), inside
+  `town.state` (step A8).
 - **What goes in:** `ShopGoods`, the lists the shops draw from, in the old game's order (the order decides which good a draw hits),
   made by `ShopGoods.Of(catalogue)` from step A2's records but for the spells (GM7);
   and `ShopSettlement` (region, castle city or town, whether Vampiric pieces are sold), until GM4's settlements fill it. `StockSettings` has the window's length and what every General Store has; the comparison with the old game
   sets 360 minutes and nothing.
 
-**Left out, each where it belongs:** buying and selling (A4), the anvil and paying (A5), brewing (A6), correcting a
-damaged stock in a save and leaving out goods whose time is over (A8).
+**Left out, each where it belongs:** buying and selling (A4), the anvil and paying (A5), brewing (A6); a damaged stock in a
+save and goods whose time is over came with A8.
 
 **Checked** against the old game's results, draw by draw, the same goods, counts and number of draws: the odds and the sampler
 (`StockRulesTests`), 107 settlements' stocks and 109 Apothecaries' at every band's ends (`OldStockTests`). Of 42 saved
@@ -444,7 +454,7 @@ the paying. No screen: the window is B3's.
 - **Exactly the chosen copy changes** (fault T 6): its slot, both for a two-handed weapon, and one copy in the pack, the new piece in
   its place. A favourite's mark goes over to the new piece and leaves the old with its last copy (fault T 12).
 - **`ReforgeCounts`** goes up with every paid reforge, companions' gear included, and apart for bows and crossbows (GM6-11). They are
-  handed in and given back; the save's fields are step A8's.
+  handed in and given back; the save's fields are `town.state`'s.
 - **Companions are handed in** as `GearOwner` (id, name, gear) until GM11 makes them.
 
 **Room for later, nothing built:** Hearth Home's 15 % (GM13) and the Smith's 20 % (GM8) are the discount; the Mastersmith's finer parts
@@ -781,8 +791,7 @@ show what a sale really pays (`TradeRules.SalePriceOf`). Without a Treasure Seek
 catalogue is another. A smith's own offer names its place in the shop ("5 × Blood Crystal · Ravenwatch blacksmith").
 
 **The seams** (all on `TownShops`): `Place`, `Minutes` and `Busy` for GM4 and GM5; `Carriage` (`ICarriage`: `Owned`, `Own()`) for GM4's B3, until then
-its row says "Not sold yet"; the goods live as long as the character is open until A8 saves them, and the count of what was sold is
-there in `Sale.Count`; the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
+its row says "Not sold yet"; the goods live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
 **Without a map** Dev Mode opens the shops in a made-up castle city, "Nowhere", at 08:00.
 
 **Left out, each where it belongs:** the "Reforge" tab (B3), the room and the pictures of traps, supplies and the carriage (C1 to C6), the coins'
@@ -826,7 +835,7 @@ shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 we
 `ShopMarkup.Row` without a price.
 
 **The seams** (on `TownShops`): `Companions` (`ICompanionGear`: `Now`, `Keep`) for GM11, and until then only the hero's own pieces are listed;
-`Reforged`, the counts (GM6-11), which last as long as the character is open until A8 saves them. A reforge changes purse, gear, counts
+`Reforged`, the counts (GM6-11), in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3). A reforge changes purse, gear, counts
 and companions in one save.
 
 **Left out, each where it belongs:** the anvil and its sparks (C3: a plain dark box, `.reforge-anvil-art`, has its place), the sounds (C7: a piece placed, a
@@ -879,8 +888,8 @@ grey buttons).
 pot needs; the drawing is as high as its row, at most the old 210 px; the panel scrolls to the ingredients. So boxes, pot, Brew and Clear show
 at 820 × 600 without scrolling, with all 56 ingredients too.
 
-**The seams:** `Learned` and her stock live as long as the character is open until A8 saves them, and A8's counts are one potion for each
-`Brewing.Product` in `ApothecaryScreen.Brew` and `Sale.Count` in `Sell`. The room's place is `#apothecary-scene` (C1, C2). The pot is the old drawing
+**The seams:** `Learned` and her stock live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the counts
+go up in `ApothecaryScreen.Brew` (one potion) and `Sell` (`Sale.Count`). The room's place is `#apothecary-scene` (C1, C2). The pot is the old drawing
 in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the moment it bubbles, and the potion over it. The potions' and ingredients' pictures
 are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
 show their ground with the rarity's glow.
@@ -959,7 +968,7 @@ with an anvil (the Institute, Hearth Home) has them. The pack asks for its own i
 `TownSoundsTests` (6): what is heard at each moment in the three windows, once, and the refusal's sound when it is refused; `PackPotionTests`: the potion's in the pack; `SoundNamesTests`, `GameSoundsTests`: the names, the weight, each alone over its click.
 For the three of the second page 20 places broken on purpose, all noticed.
 
-**Worth knowing.** A window closed while the pot bubbles doesn't stop the sound; it runs out within 1.2 s (an effect can't be stopped). `coins` could serve the inn's 25 Silver (A7) too.
+**Worth knowing.** A window closed while the pot bubbles doesn't stop the sound; it runs out within 1.2 s (an effect can't be stopped). `coins` could serve the inn's 25 Silver (B5) too.
 
 ### Step D1, first part: the towns checked and played (2026-12-24)
 
@@ -982,7 +991,7 @@ their own, in Dev Mode's "Nowhere". A hero made, 99 Platinum, a longsword and a 
 and then made, the worn sword reforged; a purchase at the Tailor's and the General Store's; at the Apothecary's a potion, three ingredients and a recipe bought
 and a potion brewed; that potion drunk from the pack; a battle begun over an open shop; and the hero opened again with the same purse and pack. Every coin is reckoned
 after from shop to shop: for that a shop's first line in the log ends with the purse (`TownShops.PurseSaid`). Goods, learnt recipes and counts aren't looked for
-after a start until A8 saves them; the recipe learnt is brewed in `ApothecaryScreenTests.ARecipeBoughtIsTheHerosForGood`.
+after a start until `save.game` has the field (GM4's B3); the recipe learnt is brewed in `ApothecaryScreenTests.ARecipeBoughtIsTheHerosForGood`.
 
 **One way to keep the focus in a list.** `ShopFrame.ShowList` uses `FocusKept.OverRows` now. A row that can have the focus itself has it when its button can't any more (in the
 shops), else its first control has it (in the pack, as before).
@@ -1046,6 +1055,71 @@ on purpose: 25 places (13 in the rules, 12 in the windows), every one noticed.
 **Checked (GM6-77 to GM6-79).** 2026-12-24, lavapipe only: the tests of the item texts, the pack, the catalogue, the shops and the Apothecary, and every painted screen (626 of 628 passed; the two others
 were wrong expectations of the new test, mended; then 373 of 373 with the final test and pictures); five rules broken on purpose, all noticed. Not run: a graphics card, Windows.
 
+### Step A7: rest and camp (2026-12-24)
+
+Rules and words only; the map isn't there yet (B5's rest).
+
+- **`RestRules`** (`Shops/`): `Rest(place, hero, companions, busy)` and `Camp(hero, companions, keepChance, random, busy)` give back a `Rested`: the hero, the companions, the words for the status
+  line, the minutes to pass (600, 480) and why not (`RestRefusal`, then the very same party and 0 minutes). `WhyNoRest` and `WhyNoCamp` ask the same without doing it.
+- **Who may.** Rest: in a settlement with 15 Silver (town) or 25 (castle city), whoever travels along. Camp: with Camping Supplies in the pack, anywhere, in a settlement too. Neither during a battle, a
+  waiting encounter or a journey (the shops' one lock, `TownShops.Busy`). At full strength both work: they pass the time.
+- **What it gives.** Everybody all HP and Mana, but no HP to whom nothing heals, hero or companion (GM6-16). The words say so: "HP and Mana fully restored, but nothing heals you and Alda.", and
+  "Mana fully restored" when nobody can be healed (fault T 16). The buttons' tooltips promise the same (`GivesBack`).
+- **Camping Supplies:** one set goes, the first in the pack, a favourite's star with the last (T 12). `keepChance` is the classes' (GM8); the draw is always taken, as in the old game (GM6-P2).
+- **`TownButtons`** (`Game/Statventure.Game/Screens/Shops/`), pure: `Shown` gives the bar's buttons in the old order with ids, keys (C R B G O U), words, tooltips and commands (`rest`, `camp`, `open-shop …`,
+  `open-apothecary`); `Html` writes one; `Arrived` is the arrival's sentence (GM4-P2). Too poor, Rest stays, faint, with "You need 25 Silver to rest here" as its tooltip; pressed, it says so (GM6-9, as GM6-47).
+
+**Checked.** `OldRestTests`: the old game's cases of `town-rest`, step by step: 25 rests, 87 camps, 55 refused; 101 with the same words. Otherwise on purpose: 22 too poor (GM6-9: the old button was
+gone), 9 undead companions (GM6-16), 11 wordings (T 16), 1 star (T 12), 33 refusals that were silent. `RestRulesTests`; `TownButtonsTests`: the 17 looks at the old map, 4 of them too poor.
+
+### Step A8: what a save keeps of the towns (2026-12-24)
+
+- **`town.state`** (`TownState`, version 1): the goods (`shop.stocks`), the recipes bought, and four counts: items sold, potions brewed, items reforged, bows and crossbows among them (GM6-P10, GM6-11).
+  What lies in the cauldron's boxes isn't saved, as in the old game (A6).
+- **`TownShops` holds one** (`State`); its `Stocks`, `Learned` and `Reforged` are views of it. A sale counts `Sale.Count` items, a brew one potion, before the hero is written, so that one save has both.
+- **Only the goods of now are kept.** Every shop's goods change at the same moment (GM6-P3), so when new ones are made, those of past windows go, in all settlements (`ShopStocks.Current`). The save
+  doesn't grow with each settlement seen (a castle city's shelves are about 2.5 KB, a town's 1.4).
+- **On opening** (`Corrected`, silently, the very same when nothing is wrong): counts not below 0, no more bows than items reforged, each recipe once (one whose mod is gone stays and works again
+  when it is back). A shelf loses what can't lie on it: something unknown, another shop's goods, an artifact in the General Store, another settlement's own offer, and what no shop sells: a masterwork nobody
+  offers (any more), an Outlaw's piece, an offer that costs nothing (GM6-41). Nothing lies there twice. The rest stays; the old game made the whole stock anew for one bad piece.
+
+**Checked.** `TownStateTests`: written and read back; each field changed alone is another state and comes back changed (a field added later is found by itself, 29 changes now); two parties with the same draws,
+one of which closes the game after everything it does, see and buy the same to the last draw (fault T 1); of the old game's 42 saved shelves the 23 it refused (13 mended, 10 left as they are), the others untouched; whatever a shop can have, at every level, is left
+alone. `ModFaultTests.ASavedShelfHasOnlyWhatIsStillSoldThere`: shelves opened with other mods than they were made with. `TownShopsTests`: the counts through the real windows. The layout and a fixture are kept as every record's (`LibraryRecordLayoutTests`).
+
+**Looked over a second time** by another helper the same night: a saved shelf kept what no shop sells any more (a masterwork whose offer went with its mod, an Outlaw's piece, an offer that costs nothing);
+mended, with two tests that failed before. 132 rules broken on purpose in both rounds, all noticed but one, a variant of the check for an offer without a price that wasn't run against `ModFaultTests`, the class that holds it. All of the shops' and towns' test classes, the pack's potions, the consumables' texts and the record layouts together on lavapipe: 421 passed.
+
+### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
+
+**B3, the save.**
+1. `save.game`'s next version gets one field beside `world`: `[Field(n)] public TownState? Towns` (null in every upgraded save: `new()`). `SaveGame.Corrected` calls `Towns?.Corrected(items)`: with the item rules, else it checks counts and doubles alone. **`GameSession.Corrected` returns before the item rules when the hero has no
+   gear** (`Hero.Gear is null`): the towns need them all the same. Its two lines in the log speak of numbers and of worn items only.
+2. `TownShops`, in `Attach`: `Session.Opened += () => State = Session.Current?.Towns ?? new();` (now `new()`).
+3. `TownShops.Keep(ActorSheet)` writes hero and towns in one change: `save with { Hero = hero, Towns = State }`. All callers change `State` first already.
+4. **New goods must be written too**, else a save closed after looking has none and they are drawn anew (T 1). `StockUp` and `StockUpApothecary` return true exactly then. They run while a window is drawn, and `Session.Changed` draws it again: write after the drawing, or let C1's next write (every idle minute, on leaving) take `State` along.
+5. `lastRestKm`, a nullable field of `world.state` (`World.md`, "The save"), set by a rest **and by a camp**, as in the old game (`map.js` 986, 1028; the oracle's `restedAt`, after 9 rests and 19 camps):
+   the Pilgrim's Blessing (GM8) counts the 60 km from it.
+6. Tests to add: closing and opening the real program keeps goods, recipes and counts (`town_runs` can ask for them then); `SaveGame`'s own "no field forgotten".
+
+**C1, the clock.**
+1. `Rested.Minutes` passes in one go on the `WorldClock`, only when `Refusal` is null. **Write the party first, then let the minutes pass:** what the hours and a new day change in the hero (the daily skills, GM8) would be undone by a
+   party made before them. (The old game's order was the other one, but it changed the hero in place.) The hours' 5 % then finds everybody full.
+   **The hours mustn't heal an undead companion either (GM6-99, the recommended answer for now):** the old ones did (only the hero was left out: `app.js` 5554–5560, `World.md`, "The clock."), and ten of them would give back half of what GM6-16 withholds.
+2. `TownShops.Minutes` follows the clock, `Place` the settlement (null in Nocturne Keep for who isn't a Vampire), `Busy` is battle, waiting encounter or journey. New goods, the open window's message and the pruning then come by themselves.
+3. A rest over midnight raises DayChanged once.
+
+**D1 and B5's rest, the map.**
+1. Draw `TownButtons.Shown(shops.Place, hero, companions, sheets, busy)` with `Html`. In Dev Mode `shops.Place` is the made-up "Nowhere" on the way: use the world's own place here.
+2. Commands: `open-shop` and `open-apothecary` exist; register `TownButtons.RestCommand` and `CampCommand`. Keys: `data-map-hotkey`. Both work on a button that is off too: it says why.
+3. After a rest, and after a camp just the same: write hero and companions, clear destination and route, set `lastRestKm`, pass the minutes, show `Rested.Message`. A refusal shows the message with `ui-refused`; `coins` could serve the inn (no decision on that yet).
+4. `TownButtons.Arrived(place, hero)` when a journey ends in a settlement.
+5. `styles/map.css`, from the old `styles.css` 737–738, 1136 (narrow: no margin) and 2730–2736 (the keys): `#map-camp { margin-left: auto; color: var(--ember-dark); border-color: var(--ember) }`, `#map-rest { color: var(--sage); border-color: var(--sage) }`, `[data-map-hotkey]::after` as there; off as the pack's Use: `[aria-disabled="true"] { cursor: not-allowed; opacity: .45 }`.
+
+**Later.** GM8: `keepChance`, the sum of the hero's classes (as remade: Traveler 50 at level 1, Pilgrim 25 at 2, Camp Cook 20 at 3, Cartographer 20 at 4; the old game's Traveler had it at 2), and Keen Harvest's count (`town.state` field 7).
+GM10: Forage stands between Rest and Blacksmith; its count is the next field. Each new field is a new version of `town.state` once saves have it. GM7 and GM13: the Institute's and the Storm Reliquary's own masterworks
+(Doctor's Orders, Stormhide Cuirass) have a `SoldAt` but no offer; on a shelf of `shop.stocks` `Corrected` would take them away, so it needs a word about them then. GM11: the companions, as `Drinker`s (id, name, sheet).
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1086,3 +1160,4 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, C7 done** (the same cloud session; the user heard the sounds on two pages, nobody in the game yet; not run on Windows or the user's PC): eight sounds, one of them the pack's.
 - **2026-12-24, the answers in the windows and the pack** (the same cloud session; not run on Windows or the user's PC): GM6-48, 52, 55, 62, 64 to 67 built. Merged with GM5's answers of the same day: 1,252 tests of both on lavapipe, all passed.
 - **2026-12-24, two of the fifteen answers** (the same cloud session; not run on Windows or the user's PC): GM6-74 and GM6-75 built.
+- **2026-12-24, the parts of A7 and A8 that don't wait for GM4 done** (the same cloud session, at night; not run on Windows or the user's PC): rest and camp as rules, the map's buttons and words, the towns' record. GM6-95 to GM6-99 asked.

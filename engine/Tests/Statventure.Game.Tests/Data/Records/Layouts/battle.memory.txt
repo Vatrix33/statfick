@@ -1,0 +1,4 @@
+battle.memory 1
+  1 focus: string? = null
+  2 plan: string? = null
+  3 history: list<battle.memory.deed> = []

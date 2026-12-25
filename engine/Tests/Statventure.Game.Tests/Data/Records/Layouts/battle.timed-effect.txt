@@ -1,0 +1,11 @@
+battle.timed-effect 1
+  1 key: string (required)
+  2 name: string (required)
+  3 effect: battle.effect (required)
+  4 ends: int32? = null
+  5 begins: int32 = 0
+  6 by: string? = null
+  7 untilTurnOf: string? = null
+  8 unpreventable: bool = false
+  9 incurable: bool = false
+  10 aftermath: list<battle.aftermath> = []

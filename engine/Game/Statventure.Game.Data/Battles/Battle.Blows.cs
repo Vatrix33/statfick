@@ -151,9 +151,8 @@ public sealed partial class Battle
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
             Consoled(attacker);
-        attacker.Classes = attacker.Classes with { StruckThisTurn = attacker.Classes.StruckThisTurn.Add(target.Id) };
+        attacker.Classes = attacker.Classes.Strike(target.Id);
         Aftermath(attacker, ranForIt);
-        Began(null);
     });
 
     /// <summary>What each strike of an attack by <paramref name="attacker"/> on <paramref name="target"/> would do, as both are now.</summary>

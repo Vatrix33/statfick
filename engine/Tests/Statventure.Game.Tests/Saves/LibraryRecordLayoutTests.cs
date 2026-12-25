@@ -16,6 +16,9 @@ public class LibraryRecordLayoutTests
     static List<string> Blocks(string text) =>
         [.. text.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries).Select(b => b.TrimEnd('\n'))];
 
+    static IEnumerable<string> LastingEffects => typeof(Data.Battles.BattleEffect).GetCustomAttributes<SubtypeAttribute>()
+        .Select(subtype => subtype.Type.GetCustomAttribute<RecordAttribute>()!.Name).Order(StringComparer.Ordinal);
+
     static int CurrentVersion(Type type) => type.GetCustomAttribute<RecordAttribute>()!.Version;
 
     /// <summary>
@@ -25,23 +28,29 @@ public class LibraryRecordLayoutTests
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
     /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body);
-    /// since GM6 step A3 the shops' goods;
+    /// since GM6 step A3 the shops' goods, since its step A8 what a save keeps of the towns;
     /// since GM6 step A2 the union's 27 kinds of the consumables (153), the applied effect with its aftermath, the consumable,
     /// the ingredient and the recipe;
     /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
-    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing.
+    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
+    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
+    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
     {
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet", "alchemy.recipe",
-             "battle.reaction", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
+             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cause",
+             "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
+             "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
+             "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
              "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
-             "battle.stage-shape", "battle.status", "battle.status.respite",
+             "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
+             "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
@@ -51,9 +60,11 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
+             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "town.state"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);
+        Assert.Equal(46, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);
@@ -125,6 +136,10 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("ser-alrik-geared", Played with { Hero = ActorSheetTests.Geared with { Race = "human" } });
         // GM6 step A3's: a castle city's and a town's goods and an Apothecary's.
         LibraryRecords.Ensure("two-settlements", StockMakerTests.Stocked);
+        // GM6 step A8's: those with recipes learned and every count.
+        LibraryRecords.Ensure("two-settlements-visited", TownStateTests.Visited);
+        // GM5 step A11's: a battle with something in every field, and every kind of what lasts on a fighter.
+        LibraryRecords.Ensure("every-part", BattleStateTests.Every);
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {

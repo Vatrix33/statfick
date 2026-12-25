@@ -1,0 +1,5 @@
+battle.effect.status 1
+  1 id: string (required)
+  2 stacks: int32 (required)
+  3 strength: float64 (required)
+  4 amount: float64 (required)

@@ -1,0 +1,5 @@
+battle.plume 1
+  1 fallen: string (required)
+  2 percent: float64 (required)
+  3 cause: battle.cause (required)
+  4 waits: bool (required)

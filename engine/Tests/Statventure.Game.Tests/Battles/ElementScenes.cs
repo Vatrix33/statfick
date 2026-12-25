@@ -11,7 +11,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 static class ElementScenes
 {
-    public static BattleRules Rules { get; } = new(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Elements = BattleElementsRecordTests.Game };
+    public static BattleRules Rules { get; } = new(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Elements = BattleElementsRecordTests.Game, Weather = TestWeatherInBattle.Find };
 
     /// <summary>A fighter without a race and without anything worn, so without Armor, resistances or bonuses: what a spell's power is, it does.</summary>
     public static Fighter One(string id, BattleSide side, int speed, FighterTraits? traits = null, string? race = null, ActorEquipment? worn = null)
@@ -63,11 +63,13 @@ static class ElementScenes
     {
         readonly Queue<double> _draws = new();
 
-        public Table(params Fighter[] fighters) : this(Rules, fighters) { }
+        public Table(params Fighter[] fighters) : this(Rules, null, fighters) { }
 
-        public Table(BattleRules rules, params Fighter[] fighters)
+        public Table(BattleRules rules, params Fighter[] fighters) : this(rules, null, fighters) { }
+
+        public Table(BattleRules rules, BattleWeather? weather, params Fighter[] fighters)
         {
-            Battle = new(rules, fighters, () => _draws.Dequeue());
+            Battle = new(rules, fighters, () => _draws.Dequeue(), weather);
             Battle.Start();
         }
 

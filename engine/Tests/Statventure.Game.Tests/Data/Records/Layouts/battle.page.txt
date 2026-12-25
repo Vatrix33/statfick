@@ -1,0 +1,5 @@
+battle.page 1
+  1 target: string? = null
+  2 escapeChance: float64? = null
+  3 log: list<battle.log-line> = []
+  4 endedIn: string? = null
