@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Closed broadleaf forest",
   "shapes": [
@@ -12,5 +13,17 @@
         "models/map/trees/crown-broad-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 1.8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 4.3,
+    "covers": true
+  }
 }

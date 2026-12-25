@@ -1,11 +1,12 @@
 {
   "$types": {
-    "world.model": 1,
+    "world.model": 2,
     "world.model-shape": 1,
     "world.opening": 1,
     "world.opening-chasm": 1,
     "world.chasm-point": 1,
-    "world.point": 1
+    "world.point": 1,
+    "world.stance": 1
   },
   "name": "Abyssal Rift",
   "shapes": [
@@ -322,5 +323,17 @@
       2,
       4
     ]
+  },
+  "stance": {
+    "room": 0,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 11.7,
+    "covers": false
   }
 }

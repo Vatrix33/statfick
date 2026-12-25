@@ -18,8 +18,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "The Sunward Coast",
   "order": 60,
@@ -565,7 +565,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "reeds",
@@ -576,7 +587,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -588,7 +610,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-broad",
@@ -601,10 +634,21 @@
       "smallest": 0.55,
       "largest": 1.5,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-sunward-coast",
       "density": {
         "grass": 0.0001146,
         "farmland": 0.0009263
@@ -613,18 +657,40 @@
       "smallest": 0.7,
       "largest": 1.19,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "boat",
       "density": {
-        "beach": 0.0001507
+        "beach": 0.0077
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 5,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "farmfield",
@@ -636,7 +702,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 5,
-      "fromPlaces": 35
+      "fromPlaces": 35,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -646,8 +723,9 @@
         "x": 1286,
         "y": 684
       },
-      "size": 4.25,
-      "turn": 0
+      "size": 1,
+      "turn": 0,
+      "pieces": 8
     },
     {
       "feature": "pier",
@@ -655,8 +733,9 @@
         "x": 1288,
         "y": 700
       },
-      "size": 3.25,
-      "turn": 8.59
+      "size": 1,
+      "turn": 8.59,
+      "pieces": 6
     },
     {
       "feature": "boat",
@@ -665,7 +744,8 @@
         "y": 678
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "boat",
@@ -674,7 +754,8 @@
         "y": 700
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "boat",
@@ -683,7 +764,8 @@
         "y": 678
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "boat",
@@ -692,7 +774,8 @@
         "y": 700
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "lighthouse",
@@ -701,7 +784,8 @@
         "y": 372
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "wreck",
@@ -710,7 +794,8 @@
         "y": 905
       },
       "size": 1,
-      "turn": -28.65
+      "turn": -28.65,
+      "pieces": 1
     },
     {
       "feature": "wreck",
@@ -719,7 +804,8 @@
         "y": 140
       },
       "size": 0.8,
-      "turn": 17.19
+      "turn": 17.19,
+      "pieces": 1
     },
     {
       "feature": "windmill",
@@ -728,7 +814,8 @@
         "y": 320
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "windmill",
@@ -737,7 +824,8 @@
         "y": 640
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -746,7 +834,8 @@
         "y": 90
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -755,7 +844,8 @@
         "y": 470
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": []

@@ -16,8 +16,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "Stormwake Hills",
   "order": 80,
@@ -395,8 +395,16 @@
         "colour": "#859d66"
       },
       {
+        "name": "forest.1",
+        "colour": "#7d9561"
+      },
+      {
+        "name": "forest.2",
+        "colour": "#849d66"
+      },
+      {
         "name": "woodland.1",
-        "colour": "#7a8a5d"
+        "colour": "#79875e"
       },
       {
         "name": "woodland.2",
@@ -424,11 +432,7 @@
       },
       {
         "name": "bracken.2",
-        "colour": "#827950"
-      },
-      {
-        "name": "bracken.3",
-        "colour": "#817e53"
+        "colour": "#827b51"
       },
       {
         "name": "grass.1",
@@ -436,11 +440,11 @@
       },
       {
         "name": "grass.2",
-        "colour": "#707760"
+        "colour": "#717a60"
       },
       {
         "name": "grass.3",
-        "colour": "#73805f"
+        "colour": "#758560"
       },
       {
         "name": "grass.4",
@@ -448,7 +452,7 @@
       },
       {
         "name": "grass.5",
-        "colour": "#768860"
+        "colour": "#778e5e"
       },
       {
         "name": "grass.6",
@@ -456,34 +460,30 @@
       },
       {
         "name": "grass.7",
-        "colour": "#778f5e"
+        "colour": "#7a925f"
       },
       {
         "name": "grass.8",
-        "colour": "#7a9260"
+        "colour": "#7d9562"
       },
       {
         "name": "grass.9",
-        "colour": "#7d9561"
-      },
-      {
-        "name": "grass.10",
         "colour": "#7d9862"
       },
       {
-        "name": "grass.11",
+        "name": "grass.10",
         "colour": "#7f9963"
       },
       {
-        "name": "grass.12",
+        "name": "grass.11",
         "colour": "#819b64"
       },
       {
-        "name": "grass.13",
-        "colour": "#849d66"
+        "name": "grass.12",
+        "colour": "#849d67"
       },
       {
-        "name": "grass.14",
+        "name": "grass.13",
         "colour": "#879f68"
       },
       {
@@ -570,7 +570,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -583,21 +594,46 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-pine",
       "density": {
-        "woodland": 0.272,
+        "forest": 0.18,
+        "woodland": 0.2497,
         "open-woodland": 0.09204,
         "marsh": 0.01326,
-        "farmland": 0.00343
+        "farmland": 0.00343,
+        "grass": 0,
+        "bracken": 0
       },
       "spacing": 0,
       "smallest": 0.85,
       "largest": 1.52,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 18,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "reeds",
@@ -608,19 +644,42 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-broad",
       "density": {
-        "woodland": 0.06239,
+        "forest": 0.05,
+        "woodland": 0.004874,
         "farmland": 0.001361
       },
       "spacing": 0,
       "smallest": 0.55,
       "largest": 1.52,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -631,29 +690,52 @@
       "smallest": 1.18,
       "largest": 1.2,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "hedge",
+      "feature": "stone-wall",
       "density": {
         "grass": 0.0003051,
         "farmland": 0.0006044,
         "bracken": 0.0006609,
-        "woodland": 0.000432,
+        "forest": 0.0005831,
         "marsh": 0.0003195,
-        "open-woodland": 0.0002156
+        "open-woodland": 0.0002156,
+        "woodland": 0.0002622
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 6,
-      "fromPlaces": 31
+      "fromPlaces": 31,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 3,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dead",
       "density": {
         "rock": 0.003643,
-        "woodland": 0.001233,
+        "woodland": 0.002619,
         "open-woodland": 0.0009332,
         "grass": 1.781E-05,
         "bracken": 0.0003286
@@ -662,10 +744,21 @@
       "smallest": 0.87,
       "largest": 1.45,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-stormwake-hills",
       "density": {
         "grass": 3.219E-05,
         "marsh": 0.0005375,
@@ -675,10 +768,21 @@
       "smallest": 0.7,
       "largest": 1.2,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "density": {
         "grass": 1.246E-05,
         "rock": 0.0003395,
@@ -688,7 +792,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "farmfield",
@@ -701,18 +816,53 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 5,
-      "fromPlaces": 35
+      "fromPlaces": 35,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-pine",
+      "density": {
+        "forest": 1,
+        "woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
         "x": 1370,
         "y": 230
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -721,7 +871,8 @@
         "y": 760
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -730,16 +881,18 @@
         "y": 480
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "windmill",
       "at": {
-        "x": 1000,
-        "y": 700
+        "x": 1013,
+        "y": 701
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": []

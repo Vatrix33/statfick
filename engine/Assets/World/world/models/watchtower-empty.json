@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Empty watchtower",
   "shapes": [
@@ -12,5 +13,17 @@
         "models/map/buildings/watchtower-empty-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 2.2,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.2,
+    "shadow": true,
+    "lies": false,
+    "tall": 4.5,
+    "covers": false
+  }
 }

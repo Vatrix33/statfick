@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Deep duskpine forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/crown-dusk-near",
+        "models/map/trees/crown-dusk-mid",
+        "models/map/trees/crown-dusk-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 1.8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 5,
+    "covers": true
+  }
+}

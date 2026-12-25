@@ -14,7 +14,7 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
+    "world.scatter": 2,
     "world.bank": 1
   },
   "name": "Stoneveil Summit",
@@ -412,7 +412,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -423,7 +434,18 @@
       "smallest": 0.8,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "crevasse",
@@ -436,7 +458,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "cliff",
@@ -449,7 +482,18 @@
       "smallest": 0.8,
       "largest": 1.5,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "spire",
@@ -462,7 +506,18 @@
       "smallest": 0.93,
       "largest": 1.37,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "bones",
@@ -475,7 +530,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [],

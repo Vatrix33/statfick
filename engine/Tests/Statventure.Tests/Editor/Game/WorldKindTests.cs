@@ -29,9 +29,10 @@ public class WorldKindTests
         ("world.climate", "Climate", "world/climates", 20),
         ("world.weather", "Weather", "world/weather", 23),
         ("world.season", "Season", "world/seasons", 4),
-        ("world.cover", "Ground cover", "world/covers", 56),
+        ("world.cover", "Ground cover", "world/covers", 58),
         ("world.look", "Map look", "world/looks", 34),
-        ("world.model", "Map model", "world/models", 121),
+        ("world.model", "Map model", "world/models", 125),
+        ("world.placed", "Placed things", "world/placed", 20),
         ("world.tile", "Map tile", "world/tiles", 246),
     ];
 
@@ -190,7 +191,7 @@ public class WorldKindTests
     {
         var types = GameLibraryLoader.Run.Kinds(GameLibrary.Read(GameTesting.BuiltLibrary)).Types;
         var world = types.ByName.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).Select(t => RecordShape.Of(t.Value)).ToList();
-        Assert.Equal(49 + 10 + 3 + 2 + 2, world.Count);
+        Assert.Equal(49 + 10 + 3 + 2 + 2 + 3, world.Count);
         foreach (var shape in world)
             foreach (var field in shape.Fields)
                 Assert.False(string.IsNullOrEmpty(field.Help), $"{shape.Name}.{field.Name} has no help");
@@ -200,6 +201,11 @@ public class WorldKindTests
         Assert.Equal("world/land", Reference("world.region", "land"));
         Assert.Equal("audio/themes", Reference("world.region", "theme"));
         Assert.Equal("audio/themes", Reference("world.region", "battleTheme"));
+        Assert.Equal("world/models", Reference("world.scatter", "feature"));
+        Assert.Equal("world/models", Reference("world.scatter", "round"));
+        Assert.Equal("world/models", Reference("world.feature", "feature"));
+        Assert.Equal("world/models", Reference("world.placed-thing", "thing"));
+        Assert.Equal("world/seasons", Reference("world.stance", "seasons"));
         Assert.Equal("world/regions", Reference("world.boat", "region"));
         Assert.Equal("world/regions", Reference("world.link-end", "region"));
         Assert.Equal("world/regions", Reference("world.guide", "region"));

@@ -1872,7 +1872,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
     on a region's look, which seasons change that region (not set: all).
   - `world.model`, "Map model", `world/models/<id>` (GM4 step C7): a thing that stands on the map: its shapes, each a list of
     models from near to far (the last is used from there on, so one alone will do), how far apart its copies are laid if it is
-    a piece (`tile`), and where the ground is open under it (`opening`: round, or along a chasm's line). A thing named
+    a piece (`tile`), where the ground is open under it (`opening`: round, or along a chasm's line), and how it stands (`stance`, step D4). A thing named
     `<thing>-<region>` (`town-alder-vale`, `house-low-city`) is that region's own (`WorldTables.ModelIn`); a region without one has
     `<thing>`.
 - **Units.** Local: a region's own map (1600 × 1000 for the game's), y south. Continent: origin + local × `scale` (1.4);
@@ -1933,6 +1933,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
   | Land farther from every region than a region's ground reaches; a picture with the wrong number of points | `cells` |
   | Two looks of one step that colour one part, say what one region follows, or give some of one model colours, in one region and season; `like` that leads round; `follows` on a look that names no region or some seasons only | `tones`, `follows`, `some`, `like` |
   | A colour that isn't one; a part without a name; `some` without a model or a colour, or with a model twice | the field |
+  | Something strewn or set down that is no map model; the largest smaller than the smallest; a zone the region hasn't; things to lie about without a distance, or the other way round; pieces of a thing that isn't laid piece by piece; a single thing turned farther than it may be; all of a thing seen from farther off than the first (step D4) | the field |
   | A map model without a shape or a shape without a model; a model there isn't; a chasm that doesn't go from west to east, or whose level leaves its last point out | the field |
 
   A check that needs the rest of the world reads it from the data as it is asked (nothing is kept between two states of the
@@ -1945,7 +1946,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
   `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
   with the entry and the field; a mod with a tree of its own, its looks and a season loads, six wrong ones don't. `WorldLookTests`: the rules of the looks
   and their and the map models' checks. `MapModelTests`: the looks against the approved builders' tables, the user's lists, `models-map.pak`. `WorldKindTests`: the kinds in the editor.
-- **Size and time.** `world.pak` is 250 KB (304 entries). Measured at step A5, with 81 of them: the game's load
+- **Size and time.** `world.pak` is 262 KB (310 entries). Measured at step A5, with 81 of them: the game's load
   (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
   ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
   over 29 packs, 17.5 over 28).
@@ -1972,7 +1973,7 @@ functions that fill them. The bake (step B5) reads these sources; the game reads
   without touching a picture. A person can open the pictures, change them with a paint program that keeps exact colours,
   and a tool can compare them.
 - **Covers are records** (`world.cover`, "Ground cover", `world/covers/<id>` in `world.pak`; GM4-11: a mod can add one):
-  a name, the kinds of pattern drawn on it, how strongly it glows, whether it is water. 56 of them. No code names one.
+  a name, the kinds of pattern drawn on it, how strongly it glows, whether it is water. 58 of them (two came with step D4). No code names one.
   How a cover looks is each region's: its tones, and the numbers of its patterns.
 - **The covers' rules** (`Tools/OldGround/covers.cjs`), by the old grid's channels; the first that holds has the cell. A
   limit is one the old painter or its strewing changes at, or the middle of a step it eases over:
@@ -1981,11 +1982,11 @@ functions that fill them. The bake (step B5) reads these sources; the game reads
   |---|---|
   | all | `water` where the region's own water is above .5 |
   | Alder Vale | forest > .7: `old-forest` (pine > .5), `forest`; `farmland` (farm > .525); `woodland` (forest > .3); `open-woodland` (forest > .04); `riverbank` (wet > .5); `grass` |
-  | the three Stoneveil regions | `ice` (snow > .9 and blue more than 4 above red); `snow` (> .6); `rock` (> .45); `pine-woodland` (forest > .04, in the Foothills with pine > .5); in the Foothills `farmland`, `woodland`, `open-woodland`, `riverbank` as above; `scree` (above 2,750 m); `alpine-meadow` (above 1,700 m); `grass` |
+  | the three Stoneveil regions | `ice` (snow > .9 and blue more than 4 above red); `snow` (> .6); `rock` (> .45); by the forest, in the Foothills with pine > .5: `pine-forest` (> .55), `pine-woodland` (> .3), `open-pine-woodland` (> .04); in the Foothills `farmland`, `forest` (> .55), `woodland`, `open-woodland`, `riverbank` as above; `scree` (above 2,750 m); `alpine-meadow` (above 1,700 m); `grass` |
   | Verdant Reach | as the Alder Vale without the riverbank, its closed forest from .64 |
   | Sunward Coast | `salt-marsh` (wet > .5); `beach` (sand > .95 and blue > 160); `dunes` (sand > .3); `farmland`; the woodlands; `grass` |
   | Cinder Isle | `lava-lake` (glow > .86); `lava` (glow > .5); `lava-field` (rock > .6); `black-sand` (sand > .5); `ash` (rock > .25); the woodlands; `scrub` |
-  | Stormwake Hills | `rock` (> .4); `marsh` (wet > .4); `farmland`; the woodlands; `bracken` (red above green); `grass` |
+  | Stormwake Hills | `rock` (> .4); `marsh` (wet > .4); `farmland`; `forest` (> .55); the woodlands; `bracken` (red above green); `grass` |
   | Gloamfen Marsh | `rift` (the old field's area of that name); `rock` (> .4); `heath` (wet < .15); `reedbed` (wet > .6); `mire` (pine > .4); the woodlands; `peat` |
   | Verdigris Jungle | forest > .6: `old-jungle` (pine > .5), `high-jungle` (rock > .5), `jungle`; the woodlands; `grass` |
   | Mirrormere Basin | `marsh` (wet > .5); `rock` (> .4); `sand` (> .5); `farmland`; the woodlands; `steppe` (red more than 12 above green); `stony-ground` (red above green); `grass` |
@@ -1993,7 +1994,7 @@ functions that fill them. The bake (step B5) reads these sources; the game reads
   | Deep Desert | `obsidian` (pine > .5); `paving` (wet > .5); `gravel` (rock > .35); `sand` (> .5); `buried-ground` |
   | Crimson Divide | `bloodglass` (pine > .5); `rock` (> .5); `mesa` (sand < .5); `red-sand` (snow > .5); `sand` |
   | Bloodstone Coast | `rock` (> .4); `red-shore` (wet > .5); `stony-ground` (sand < .5); `red-sand` |
-  | Ancient Battlefield | `bone-pit` (pine > .4); `trenches` (wet > .5); `graves` (snow > .5); `battleground` (rock > .175); the woodlands; `grass` |
+  | Ancient Battlefield | `bone-pit` (pine > .4); `trenches` (wet > .5); `graves` (snow > .5); the woodlands (its dead groves); `battleground` (rock > .175); `grass` |
   | Duskpine Forest | `frozen-bog` (wet > .5); forest > .6: `frosted-forest` (snow > .5), `old-forest` (pine > .5), `forest`; `hollow` (rock > .5); `frosted-woodland` (snow > .5); the woodlands; `grass` |
 
 - **Tones:** at most 32 a region, each a cover's own (`<cover>.<number>`, dark to light), found by dividing the cover's
@@ -2012,7 +2013,7 @@ functions that fill them. The bake (step B5) reads these sources; the game reads
     `ripples`. `closer` is from how many pixels a unit the old map drew it.
   - **A name with a cover** ("plates.salt", "tuft.dunes") holds on that cover alone, before the plain name. A name with
     a number is one of several shades. So no layout of step A5 had to change.
-  - `scatter`: 430,423 things of 43 kinds as densities. A density is the share of a cover's free cells (2 × 2 units)
+  - `scatter`: 430,423 things of 43 kinds as densities (step D4 closed the woods and added rules: "Where things stand"). A density is the share of a cover's free cells (2 × 2 units)
     with one on it; free are the cells on the region's side of the painted line that keep `fromRoads` from the roads
     (from a river half its width more) and `fromPlaces` from the settlements and sites. The old trees kept 3.2 and 23,
     the small things 2.5 and 22. What the old random numbers put into the sea (but boats and wrecks), past the picture
@@ -2089,6 +2090,46 @@ the bake does and how a sample's grounds are mixed: `Docs/Game/World.md`, "How i
 - **Tests:** `WorldTileTests`, `ContinentPaintingTests`, `ContinentBakeTests` (against the sources and a second, slow
   reckoning, `OnePieceGround`), `ShoreLinesTests`, `ContinentTilesTests` (edges, levels, slopes), `LandGrowthTests`,
   `GroundPackerTests` (the commands), `GroundPackTests` (the committed pack).
+
+### Where things stand (GM4 step D4, 2026-12-25; GM4-35, GM4-135 to GM4-139)
+
+The map's trees, rocks, ruins and houses: rules in the regions' records, and the places worked out from them and packed. How they are
+worked out and why the woods look as they do: `Docs/Game/World.md`, "How it works", "D4".
+
+- **How a thing stands, wherever it does** (`world.stance`, new, in `world.model` version 2, field `stance`): the room it takes
+  (`room`; a settlement's or site's also `behind` and `before`), how high its top is over the ground (`tall`), which way it may turn (`turnWest`, `turnEast`), how even its
+  ground must be (`even`), its `seasons`, from how near the first and all are seen (`seenFrom`, `allFrom`, in pixels for one of the
+  continent's units), whether it casts a `shadow`, `lies` on the ground, or `covers` it (then those left from afar are drawn larger).
+- **A region's rules** (`world.scatter` version 2; 172 in the 20 regions). To the old thing, densities by cover, `spacing`, sizes, `fromRoads` and
+  `fromPlaces` come:
+
+  | Field | What it does |
+  |---|---|
+  | `fromWater`, `withinWater` | how far from the water's edge they keep, and how far from it they still stand (boats on the beach) |
+  | `fromEdge`, `withinEdge` | the same for the edge of the covers the rule names, taken as one ground |
+  | `bare`, `zones` | the density on ground without a cover, and the region's zones it holds in (the three new regions) |
+  | `pieces` | how many pieces a row of a thing has at most that is laid piece by piece (a wall) |
+  | `strays` | how far two of the rule's covers go over into each other; a cover listed with 0 is one they only stray onto |
+  | `ragged` | how much more than their distances they keep here and there, so that a closed wood ends unevenly |
+  | `round`, `withinRound` | the things they lie about, and how far (weapons round banners and carts) |
+
+- **Single things** (`world.feature` version 2; 535 in 600 pieces) have `pieces` too: a pier, a causeway. A thing in either is asked for by
+  reference: a rule that names a model there isn't is refused by the mod check.
+- **`scatter.pak`:** 20 entries `world/placed/<region>`, 4.6 MB, 589,904 things, in a pack of its own between `ground.pak` and `data.pak`
+  (bakes come in batches, as the ground's do).
+- **`world.placed`** ("Placed things"): the region's kinds (`world.placed-thing`: thing, smallest and largest size, whether single), the
+  buckets of 44.8 C, and 8 bytes a thing: place in the bucket (12 bits each way, about 0.8 m), kind, size, turn, rank, tone. `from` is the mark of all it
+  was worked out from. It is worked out, never made by hand.
+- **At load** `ContinentThings.Load` reads them and works out anew each region whose mark no longer fits, so a mod needs no pack and no tool. An
+  out-of-date `scatter.pak` does no harm but to the time to load.
+- **Commands** (`Tools/Packer`): `packer strew <packs> <file.pak>`; `packer strew --check <packs>`, which names the regions whose things stand elsewhere
+  now. **Script:** `Tools/Scripts/make-scatter-pack.sh [--check]` (10 s, 0.8 GB; then `make-data-pack.sh`), after `make-world-pack.sh` when a region's rules, zones, roads or
+  places or a thing's stance changed, and after `make-ground-pack.sh`.
+- **Covers.** Two are new, 58 in all: `pine-forest` and `open-pine-woodland`, beside `pine-woodland`; the Foothills and the Stormwake Hills
+  have `forest` (the table above).
+- **Tests:** `ThingPlacerTests` (every rule in a small made-up world), `ContinentThingsTests` (the reader), `ScatterPackTests` (the
+  committed pack against the rules, the old map's numbers and the ground), `StrewingTests` (the commands), `WorldRecordTests` and `WorldModTests` (the
+  checks, a mod's changed rule).
 
 ### The mod check and the mods' filter (GM1 step 6; `Docs/Game/Foundation.md`, "How it works", step 6)
 

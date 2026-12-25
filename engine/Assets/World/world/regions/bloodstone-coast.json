@@ -16,7 +16,7 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1
+    "world.scatter": 2
   },
   "name": "Bloodstone Coast",
   "order": 150,
@@ -464,7 +464,18 @@
       "smallest": 1.36,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "pool",
@@ -475,7 +486,18 @@
       "smallest": 0.99,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "spire",
@@ -487,7 +509,18 @@
       "smallest": 0.76,
       "largest": 3.19,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "bones",
@@ -501,7 +534,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "cliff",
@@ -512,7 +556,18 @@
       "smallest": 0.82,
       "largest": 1.3,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "grave",
@@ -523,7 +578,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dead",
@@ -537,7 +603,18 @@
       "smallest": 0.9,
       "largest": 1.29,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "wreck",
@@ -549,7 +626,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [],

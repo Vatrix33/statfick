@@ -114,6 +114,29 @@
           "strength": 1
         }
       }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-broad-deep"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#79bc5b",
+          "shadow": "#4b913d",
+          "strength": 1
+        },
+        "leaf2": {
+          "lit": "#69b04d",
+          "shadow": "#3e8238",
+          "strength": 1
+        },
+        "leaf3": {
+          "lit": "#86c162",
+          "shadow": "#5a9c43",
+          "strength": 1
+        }
+      }
     }
   ]
 }

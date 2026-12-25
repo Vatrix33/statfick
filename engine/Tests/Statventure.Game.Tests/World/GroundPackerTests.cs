@@ -14,7 +14,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class GroundPackerTests
 {
-    static (int Code, string Told, string Problems) Packer(ScratchFolder folder, params string[] arguments)
+    internal static (int Code, string Told, string Problems) Packer(ScratchFolder folder, params string[] arguments)
     {
         var configuration = Path.GetFileName(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory))!);
         var packer = Path.Combine(RaceOracle.Engine, "Tools", "Packer", "bin", configuration, Path.GetFileName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)), "Packer.dll");
@@ -27,7 +27,7 @@ public class GroundPackerTests
         return (process.ExitCode, told, problems.Result.Trim());
     }
 
-    static string Packed(ScratchFolder folder, string from, string pak)
+    internal static string Packed(ScratchFolder folder, string from, string pak)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(folder[pak])!);
         var (code, _, problems) = Packer(folder, "pack", folder[from], folder[pak]);

@@ -87,6 +87,9 @@ public sealed class ContinentTiles
             }
     }
 
+    /// <summary>A tile's own samples as they were baked, by its number in <see cref="Places"/> (the smaller levels only add grounds after the tile's own).</summary>
+    internal (IReadOnlyList<WorldTileGround> Grounds, float[] Heights, sbyte[] Shore, GroundMixes Mixes) SamplesOf(int tile) => (_grounds[tile], _levels[0][tile].Heights, _levels[0][tile].Shore, _levels[0][tile].Mixes);
+
     /// <summary>Where there are tiles, from north to south.</summary>
     public IReadOnlyList<TilePlace> Places => _places;
 

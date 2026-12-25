@@ -1,8 +1,9 @@
 {
   "$types": {
-    "world.model": 1,
+    "world.model": 2,
     "world.model-shape": 1,
-    "world.model-tile": 1
+    "world.model-tile": 1,
+    "world.stance": 1
   },
   "name": "Pier",
   "shapes": [
@@ -16,5 +17,17 @@
   ],
   "tile": {
     "across": 4
+  },
+  "stance": {
+    "room": 1.6,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.25,
+    "shadow": true,
+    "lies": false,
+    "tall": 1,
+    "covers": false
   }
 }

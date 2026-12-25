@@ -15,8 +15,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
     "world.bank": 1
   },
   "name": "Ancient Battlefield",
@@ -335,26 +335,22 @@
       },
       {
         "name": "bone-pit.1",
-        "colour": "#595141"
+        "colour": "#5b5140"
       },
       {
         "name": "bone-pit.2",
-        "colour": "#684f3c"
-      },
-      {
-        "name": "bone-pit.3",
         "colour": "#625943"
       },
       {
-        "name": "bone-pit.4",
+        "name": "bone-pit.3",
         "colour": "#675f47"
       },
       {
-        "name": "bone-pit.5",
+        "name": "bone-pit.4",
         "colour": "#6d664b"
       },
       {
-        "name": "bone-pit.6",
+        "name": "bone-pit.5",
         "colour": "#777152"
       },
       {
@@ -394,56 +390,60 @@
         "colour": "#7d7557"
       },
       {
-        "name": "battleground.1",
-        "colour": "#645e4d"
-      },
-      {
-        "name": "battleground.2",
-        "colour": "#6a6550"
-      },
-      {
-        "name": "battleground.3",
-        "colour": "#716b52"
-      },
-      {
-        "name": "battleground.4",
-        "colour": "#777053"
-      },
-      {
-        "name": "battleground.5",
-        "colour": "#7c7455"
-      },
-      {
-        "name": "battleground.6",
-        "colour": "#7f7857"
-      },
-      {
-        "name": "battleground.7",
-        "colour": "#827c59"
-      },
-      {
-        "name": "battleground.8",
-        "colour": "#86805c"
-      },
-      {
-        "name": "battleground.9",
-        "colour": "#8a855f"
-      },
-      {
-        "name": "battleground.10",
-        "colour": "#8e8a62"
-      },
-      {
         "name": "woodland.1",
-        "colour": "#827b59"
+        "colour": "#7a7455"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#89845e"
       },
       {
         "name": "open-woodland.1",
-        "colour": "#7f7756"
+        "colour": "#6c6751"
       },
       {
         "name": "open-woodland.2",
-        "colour": "#8b865f"
+        "colour": "#7e7757"
+      },
+      {
+        "name": "open-woodland.3",
+        "colour": "#8a865f"
+      },
+      {
+        "name": "battleground.1",
+        "colour": "#645f4e"
+      },
+      {
+        "name": "battleground.2",
+        "colour": "#6c6650"
+      },
+      {
+        "name": "battleground.3",
+        "colour": "#746d53"
+      },
+      {
+        "name": "battleground.4",
+        "colour": "#7b7354"
+      },
+      {
+        "name": "battleground.5",
+        "colour": "#7e7756"
+      },
+      {
+        "name": "battleground.6",
+        "colour": "#817b59"
+      },
+      {
+        "name": "battleground.7",
+        "colour": "#86805c"
+      },
+      {
+        "name": "battleground.8",
+        "colour": "#8a855f"
+      },
+      {
+        "name": "battleground.9",
+        "colour": "#8e8a62"
       },
       {
         "name": "grass.1",
@@ -532,14 +532,24 @@
     {
       "feature": "weapon",
       "density": {
-        "battleground": 0.03888,
-        "trenches": 0.03917
+        "trenches": 0.024
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "bones",
@@ -550,7 +560,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "grave",
@@ -561,37 +582,71 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tuft",
       "density": {
         "grass": 0.03926,
-        "battleground": 0.0007709,
-        "open-woodland": 0.03385,
-        "woodland": 0.04501
+        "battleground": 0.0007142,
+        "open-woodland": 0.01107,
+        "woodland": 0.01897
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dead",
       "density": {
-        "battleground": 0.003429,
+        "open-woodland": 0.09711,
+        "woodland": 0.2144,
         "graves": 0.006103,
-        "woodland": 0.2137,
-        "open-woodland": 0.1018,
         "trenches": 0.0005936,
-        "bone-pit": 0.0003696
+        "bone-pit": 0.0003696,
+        "battleground": 0,
+        "grass": 0
       },
       "spacing": 0,
       "smallest": 0.97,
       "largest": 1.4,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 22,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "mound",
@@ -602,39 +657,72 @@
       "smallest": 0.8,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
       "density": {
-        "battleground": 0.0002744,
+        "battleground": 0.0002774,
         "grass": 5.744E-05,
-        "open-woodland": 0.0005893
+        "open-woodland": 0.0003251
       },
       "spacing": 0,
       "smallest": 0.5,
       "largest": 0.98,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "banner",
       "density": {
-        "battleground": 7.189E-05,
+        "battleground": 7.392E-05,
         "grass": 0.000111,
         "trenches": 0.0001669,
         "graves": 0.0001339,
-        "open-woodland": 0.001012,
+        "open-woodland": 0.0002791,
         "bone-pit": 2.758E-05
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "crater",
+      "feature": "crater-small",
       "density": {
         "bone-pit": 0.001054
       },
@@ -642,12 +730,23 @@
       "smallest": 1.52,
       "largest": 3.44,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "cart",
       "density": {
-        "battleground": 2.799E-05,
+        "battleground": 2.878E-05,
         "bone-pit": 0.0001104,
         "graves": 8.935E-05,
         "trenches": 9.549E-05,
@@ -657,12 +756,23 @@
       "smallest": 1.02,
       "largest": 1.59,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "ribcage",
       "density": {
-        "battleground": 2.617E-05,
+        "battleground": 2.691E-05,
         "grass": 6.733E-05,
         "bone-pit": 9.035E-05
       },
@@ -670,18 +780,58 @@
       "smallest": 1.03,
       "largest": 1.91,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "weapon",
+      "density": {
+        "bone-pit": 0.15,
+        "graves": 0.15,
+        "battleground": 0.15,
+        "grass": 0.15
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [
+        "banner",
+        "cart"
+      ],
+      "withinRound": 40
     }
   ],
   "features": [
     {
-      "feature": "tower",
+      "feature": "watchtower-empty",
       "at": {
         "x": 1400,
         "y": 760
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -690,7 +840,8 @@
         "y": 420
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -699,7 +850,8 @@
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": [

@@ -118,6 +118,16 @@ public sealed record WorldRegion
             check.Report(RecordPath.Root.Field(nameof(Places)), $"{count} settlements and sites, at most {WorldNames.MostDestinations}: the map numbers a region's destinations for the keys 1 to 9");
     }
 
+    /// <summary>What is strewn in some zones only names zones the region has: in one it hasn't nothing would ever stand.</summary>
+    [Check]
+    static void StrewnInItsOwnZones(WorldRegion region, CheckContext check)
+    {
+        for (var i = 0; i < region.Scatter.Count; i++)
+            for (var j = 0; j < region.Scatter[i].Zones.Count; j++)
+                if (region.Zones.All(z => z.Id != region.Scatter[i].Zones[j]))
+                    check.Report(RecordPath.Root.Field(nameof(Scatter)).Index(i).Field(nameof(WorldScatter.Zones)).Index(j), $"the region has no zone \"{region.Scatter[i].Zones[j]}\"");
+    }
+
     /// <summary>An uncharted region is shown as blank parchment, so it holds nothing that would be hidden there.</summary>
     [Check]
     static void UnchartedIsEmpty(WorldRegion region, CheckContext check)

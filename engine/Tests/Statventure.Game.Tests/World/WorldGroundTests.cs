@@ -142,6 +142,9 @@ public class WorldGroundTests
 
     static bool Trees(Cell c) => c.Forest > 0.04;
     static bool Wood(Cell c) => c.Forest > 0.3;
+    /// <summary>(The old grid's 0.55 is a little more than that, and the samples have seven digits.)</summary>
+    static bool Thick(Cell c) => c.Forest >= 0.55;
+    static string Pines(Cell c) => Thick(c) ? "pine-forest" : Wood(c) ? "pine-woodland" : "open-pine-woodland";
     static bool Field(Cell c) => c.Farm > 0.525;
 
     /// <summary>The Stoneveil's: ice is the bluest snow; past the rock and the pines the height decides.</summary>
@@ -154,13 +157,13 @@ public class WorldGroundTests
     static readonly Dictionary<string, Func<Cell, string>> Rules = new()
     {
         ["alder-vale"] = c => c.Forest > 0.7 ? c.Pine > 0.5 ? "old-forest" : "forest" : Field(c) ? "farmland" : Dry(c, () => c.Wet > 0.5 ? "riverbank" : "grass"),
-        ["stoneveil-foothills"] = c => Mountain(c, c => Trees(c) && c.Pine > 0.5 ? "pine-woodland" : Field(c) ? "farmland" : Wood(c) ? "woodland" : Trees(c) ? "open-woodland" : c.Wet > 0.5 ? "riverbank" : null),
-        ["high-stoneveil"] = c => Mountain(c, c => Trees(c) ? "pine-woodland" : null),
-        ["stoneveil-summit"] = c => Mountain(c, c => Trees(c) ? "pine-woodland" : null),
+        ["stoneveil-foothills"] = c => Mountain(c, c => Trees(c) && c.Pine > 0.5 ? Pines(c) : Field(c) ? "farmland" : Thick(c) ? "forest" : Wood(c) ? "woodland" : Trees(c) ? "open-woodland" : c.Wet > 0.5 ? "riverbank" : null),
+        ["high-stoneveil"] = c => Mountain(c, c => Trees(c) ? Pines(c) : null),
+        ["stoneveil-summit"] = c => Mountain(c, c => Trees(c) ? Pines(c) : null),
         ["verdant-reach"] = c => c.Forest > 0.64 ? c.Pine > 0.5 ? "old-forest" : "forest" : Field(c) ? "farmland" : Dry(c, () => "grass"),
         ["sunward-coast"] = c => c.Wet > 0.5 ? "salt-marsh" : c.Sand > 0.95 && c.B > 160 ? "beach" : c.Sand > 0.3 ? "dunes" : Field(c) ? "farmland" : Dry(c, () => "grass"),
         ["cinder-isle"] = c => c.Glow > 0.86 ? "lava-lake" : c.Glow > 0.5 ? "lava" : c.Rock > 0.6 ? "lava-field" : c.Sand > 0.5 ? "black-sand" : c.Rock > 0.25 ? "ash" : Dry(c, () => "scrub"),
-        ["stormwake-hills"] = c => c.Rock > 0.4 ? "rock" : c.Wet > 0.4 ? "marsh" : Field(c) ? "farmland" : Dry(c, () => c.R > c.G ? "bracken" : "grass"),
+        ["stormwake-hills"] = c => c.Rock > 0.4 ? "rock" : c.Wet > 0.4 ? "marsh" : Field(c) ? "farmland" : Thick(c) ? "forest" : Dry(c, () => c.R > c.G ? "bracken" : "grass"),
         ["gloamfen-marsh"] = c => c.Area > 0.5 ? "rift" : c.Rock > 0.4 ? "rock" : c.Wet < 0.15 ? "heath" : c.Wet > 0.6 ? "reedbed" : c.Pine > 0.4 ? "mire" : Dry(c, () => "peat"),
         ["verdigris-jungle"] = c => c.Forest > 0.6 ? c.Pine > 0.5 ? "old-jungle" : c.Rock > 0.5 ? "high-jungle" : "jungle" : Dry(c, () => "grass"),
         ["mirrormere-basin"] = c => c.Wet > 0.5 ? "marsh" : c.Rock > 0.4 ? "rock" : c.Sand > 0.5 ? "sand" : Field(c) ? "farmland" : Dry(c, () => c.R - c.G > 12 ? "steppe" : c.R > c.G ? "stony-ground" : "grass"),
@@ -168,7 +171,7 @@ public class WorldGroundTests
         ["deep-desert"] = c => c.Pine > 0.5 ? "obsidian" : c.Wet > 0.5 ? "paving" : c.Rock > 0.35 ? "gravel" : c.Sand > 0.5 ? "sand" : "buried-ground",
         ["crimson-divide"] = c => c.Pine > 0.5 ? "bloodglass" : c.Rock > 0.5 ? "rock" : c.Sand < 0.5 ? "mesa" : c.Snow > 0.5 ? "red-sand" : "sand",
         ["bloodstone-coast"] = c => c.Rock > 0.4 ? "rock" : c.Wet > 0.5 ? "red-shore" : c.Sand < 0.5 ? "stony-ground" : "red-sand",
-        ["ancient-battlefield"] = c => c.Pine > 0.4 ? "bone-pit" : c.Wet > 0.5 ? "trenches" : c.Snow > 0.5 ? "graves" : c.Rock > 0.175 ? "battleground" : Dry(c, () => "grass"),
+        ["ancient-battlefield"] = c => c.Pine > 0.4 ? "bone-pit" : c.Wet > 0.5 ? "trenches" : c.Snow > 0.5 ? "graves" : Dry(c, () => c.Rock > 0.175 ? "battleground" : "grass"),
         ["duskpine-forest"] = c => c.Wet > 0.5 ? "frozen-bog" : c.Forest > 0.6 ? c.Snow > 0.5 ? "frosted-forest" : c.Pine > 0.5 ? "old-forest" : "forest" : c.Rock > 0.5 ? "hollow" :
             c.Snow > 0.5 ? "frosted-woodland" : Dry(c, () => "grass"),
     };
@@ -252,7 +255,7 @@ public class WorldGroundTests
     [Fact]
     public void TheSourcesNameCoversAndTonesThatExist()
     {
-        Assert.Equal(56, Game.Covers.Count);
+        Assert.Equal(58, Game.Covers.Count);
         var used = new HashSet<string> { "sea" };
         foreach (var region in OldGround.Regions.Keys)
         {
@@ -331,18 +334,26 @@ public class WorldGroundTests
         List<(string, string)> expected = [.. Tones(look.GetProperty("tones")), .. OldGround.Load(region).Kinds.Where(k => k.Cover != "water").Select(k => (k.Tone, k.Colour)), .. Tones(old.GetProperty("featureTones"))];
         Assert.Equal(expected, ground.Tones.Select(t => (t.Name, t.Colour)));
         Assert.Equal(look.GetProperty("patterns").EnumerateArray().Select(p => p.GetProperty("kind").GetString()), ground.Patterns.Select(p => p.Kind));
-        foreach (var (was, now) in look.GetProperty("patterns").EnumerateArray().Zip(ground.Patterns))
+        foreach (var (was, pattern) in look.GetProperty("patterns").EnumerateArray().Zip(ground.Patterns))
         {
-            Assert.Equal(was.GetProperty("tones").EnumerateArray().Select(t => t.GetString()), now.Tones);
-            Assert.Equal(was.GetProperty("numbers").EnumerateObject().Select(n => (n.Name, n.Value.GetDouble())).Order(), now.Numbers.Select(n => (n.Key, n.Value)).Order());
+            Assert.Equal(was.GetProperty("tones").EnumerateArray().Select(t => t.GetString()), pattern.Tones);
+            Assert.Equal(was.GetProperty("numbers").EnumerateObject().Select(n => (n.Name, n.Value.GetDouble())).Order(), pattern.Numbers.Select(n => (n.Key, n.Value)).Order());
         }
         Assert.Equal((look.GetProperty("roadWidth").GetDouble(), look.GetProperty("riverWidth").GetDouble(), 1.0), (ground.RoadWidth, ground.RiverWidth, ground.Relief));
         Assert.Equal(look.GetProperty("banks").EnumerateArray().Select(b => (b.GetProperty("x").GetDouble(), b.GetProperty("y").GetDouble(), b.GetProperty("radius").GetDouble(), b.GetProperty("colour").GetString()!, b.GetProperty("strength").GetDouble())),
             record.Banks.Select(b => (b.At.X, b.At.Y, b.Radius, b.Colour, b.Strength)));
+        // The single things stand where the old map had them, by the names of their models, the pyramid and the piers by their own sizes; the ones this map adds come after them.
         var single = old.GetProperty("single").EnumerateArray().ToList();
-        Assert.Equal(single.Select(f => (f.GetProperty("feature").GetString()!, f.GetProperty("x").GetDouble(), f.GetProperty("y").GetDouble())), record.Features.Select(f => (f.Feature, f.At.X, f.At.Y)));
-        foreach (var (was, now) in single.Zip(record.Features))
-            Assert.True(Math.Abs(was.GetProperty("size").GetDouble() - now.Size) < 0.006 && Math.Abs(was.GetProperty("turn").GetDouble() - now.Turn) < 0.006, $"{region}: {now}");
+        var now = record.Features.Take(single.Count).ToList();
+        Assert.Equal(single.Select(f => (OldThings.NameOf(f.GetProperty("feature").GetString()!, region), OldThings.PlaceOf(region, f.GetProperty("feature").GetString()!, new(f.GetProperty("x").GetDouble(), f.GetProperty("y").GetDouble())))),
+            now.Select(f => (f.Feature, f.At)));
+        foreach (var (was, feature) in single.Zip(now))
+        {
+            var size = was.GetProperty("size").GetDouble();
+            Assert.Equal(feature.Feature == "pier" ? (int)Math.Round(size * 2) : 1, feature.Pieces);
+            Assert.True(Math.Abs((feature.Feature is "pier" or "pyramid" ? 1 : size) - feature.Size) < 0.006 && Math.Abs(was.GetProperty("turn").GetDouble() - feature.Turn) < 0.006, $"{region}: {feature}");
+        }
+        Assert.Equal(OldThings.Added.GetValueOrDefault(region) ?? [], record.Features.Skip(single.Count).Select(f => f.Feature));
     }
 
     /// <summary>What tells the regions' ground apart, read by hand in the old files: the numbers and colours a mistake in reading them out would change with the oracle's.</summary>
@@ -361,7 +372,8 @@ public class WorldGroundTests
         Assert.Equal(["high-stoneveil", "stoneveil-summit", "cinder-isle", "gloamfen-marsh", "ancient-battlefield", "duskpine-forest"], Game.Regions.Where(r => r.Value.Banks.Count > 0).Select(r => r.Key));
         Assert.Equal([new(1158, 262), new(330, 905)], R("alder-vale").Features.Where(f => f.Feature == "windmill").Select(f => f.At));
         Assert.Equal(2, R("alder-vale").Features.Count(f => f.Feature == "bridge"));
-        Assert.Equal((new WorldPoint(820, 530), 2.4), R("deep-desert").Features.Where(f => f.Feature == "pyramid").Select(f => (f.At, f.Size)).Single());
+        // (The model is as large as the old map drew it at 2.4 times its size.)
+        Assert.Equal((new WorldPoint(820, 530), 1), R("deep-desert").Features.Where(f => f.Feature == "pyramid").Select(f => (f.At, f.Size)).Single());
         // Lava glows, and nothing else does.
         Assert.Equal(["lava", "lava-lake"], Game.Covers.Where(c => c.Value.Glow > 0).Select(c => c.Key));
     }
@@ -389,38 +401,50 @@ public class WorldGroundTests
 
     /// <summary>
     /// The densities give the old map's numbers: over the cells of each cover that are the region's and free of roads, rivers,
-    /// settlements and sites by the record's distances, counted here from the sources, as many of each thing as the old map had.
+    /// settlements and sites by the record's distances, counted here from the sources, as many of each thing as the old map had. But for what
+    /// <see cref="OldThings"/> names: where a wood is closed now (GM4-35) single trees only fill what its crowns leave free, and rules for the crowns follow the old ones.
     /// </summary>
     [Theory]
     [MemberData(nameof(Regions))]
     public void TheScatterGivesTheOldNumbers(string region)
     {
-        var old = OldGround.Regions[region].GetProperty("scatter").EnumerateArray().ToList();
+        var old = OldGround.Regions[region].GetProperty("scatter").EnumerateArray().Where(o => !OldThings.IsLeftOut(o.GetProperty("feature").GetString()!, region)).ToList();
         // Today's densities on the old game's roads: four regions have one more now, and so a little less strewn (step C8).
         var record = Game.Regions[region] with { Roads = OldWorldConverter.World.Regions[region].Roads };
         var grid = new Grid(region);
-        Assert.Equal(old.Select(o => o.GetProperty("feature").GetString()), record.Scatter.Select(s => s.Feature));
+        var rules = record.Scatter.Take(old.Count).ToList();
+        Assert.Equal(old.Select(o => OldThings.NameOf(o.GetProperty("feature").GetString()!, region)), rules.Select(s => s.Feature));
+        var (closed, added) = OldThings.Woods.GetValueOrDefault(region, ([], []));
+        Assert.Equal(added, record.Scatter.Skip(old.Count).Select(s => s.Feature));
+        Assert.Equal(closed.Order(), record.Scatter.Where(s => s.Feature.StartsWith("crown-", StringComparison.Ordinal)).SelectMany(s => s.Density).Where(d => d.Value == 1).Select(d => d.Key).Order());
         var free = new Dictionary<(double, double), (Dictionary<string, int> Inside, Dictionary<string, int> All)>();
         double all = 0, expected = 0;
-        foreach (var (was, now) in old.Zip(record.Scatter))
+        foreach (var (was, now) in old.Zip(rules))
         {
+            if (OldThings.IsLaidOtherwise(region, now.Feature))
+                continue;
             if (!free.TryGetValue((now.FromRoads, now.FromPlaces), out var counted))
                 free[(now.FromRoads, now.FromPlaces)] = counted = Free(grid, record, now.FromRoads, now.FromPlaces);
             var (inside, cells) = counted;
-            double count = was.GetProperty("count").GetInt32();
-            double Given(Dictionary<string, int> on) => now.Density.Sum(d => d.Value * on.GetValueOrDefault(d.Key));
+            // Cover by cover, for what the old map had there.
+            double count = 0, on = was.GetProperty("on").EnumerateArray().Sum(o => o.GetProperty("count").GetDouble());
+            foreach (var part in was.GetProperty("on").EnumerateArray())
+            {
+                var cover = part.GetProperty("cover").GetString()!;
+                Assert.Equal((cover, part.GetProperty("cells").GetInt32()), (cover, inside.GetValueOrDefault(cover)));
+                if (OldThings.IsInClosedWood(region, now.Feature, cover))
+                    continue;
+                if (now.Density.ContainsKey(cover))
+                    count += part.GetProperty("count").GetDouble() * was.GetProperty("count").GetDouble() / on;
+                else
+                    Assert.True(closed.Contains(cover) && now.Feature == "tuft", $"{region}: no {now.Feature} on {cover}");
+            }
+            double Given(Dictionary<string, int> on) => now.Density.Where(d => !OldThings.IsInClosedWood(region, now.Feature, d.Key)).Sum(d => d.Value * on.GetValueOrDefault(d.Key));
             // Where the old map's covers count, the old number to the densities' four digits; with the rim's cells too, whose ground the
             // old map had wrong at the mountains' foot, within 2 % or, of few things, within what chance alone makes of so many.
             Assert.True(Math.Abs(Given(inside) - count) <= 0.001 * count, $"{region}: {Given(inside):0.0} of {now.Feature} inside, not {count}");
             var given = Given(cells);
             Assert.True(Math.Abs(given - count) <= Math.Max(0.02 * count, Math.Sqrt(count)), $"{region}: {given:0.0} of {now.Feature}, not {count}");
-            // Cover by cover too, for what the old map had there.
-            foreach (var on in was.GetProperty("on").EnumerateArray())
-            {
-                var cover = on.GetProperty("cover").GetString()!;
-                Assert.Equal((cover, on.GetProperty("cells").GetInt32()), (cover, inside.GetValueOrDefault(cover)));
-                Assert.True(now.Density.ContainsKey(cover), $"{region}: no {now.Feature} on {cover}");
-            }
             Assert.True(Math.Abs(now.Smallest - was.GetProperty("smallest").GetDouble()) < 0.006 && Math.Abs(now.Largest - was.GetProperty("largest").GetDouble()) < 0.006, $"{region}: {now.Feature} from {now.Smallest} to {now.Largest}");
             (all, expected) = (all + given, expected + count);
         }

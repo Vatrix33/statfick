@@ -7,11 +7,12 @@ namespace Statventure.Game.Data.World;
 /// A thing that stands on the map (record <c>world.model</c>, the kind at <c>world/models</c>; GM4 step C7), by the name the
 /// regions' scatter, features and places say (tree-broad, lighthouse, castle-city): the models of its shapes, each at its
 /// levels from near to far, and what the ground has to know of it. A model stands upright, its foot at its origin and its
-/// front to the south, in a region's units (1.4 of the continent's); how it is leaned and drawn is the map's.
+/// front to the south, in a region's units (1.4 of the continent's); how it is leaned and drawn is the map's. Version 2
+/// (GM4 step D4) adds how it stands.
 /// </summary>
 [Kind("Map model", WorldNames.ModelsFolder)]
 [Help("A thing that stands on the map: a tree, a town, a lighthouse. A region names it where it is strewn or set down.")]
-[Record("world.model", 1)]
+[Record("world.model", 2)]
 public sealed record WorldModel
 {
     [Field(1)] [Help("Its name, for the makers of the world.")] public required string Name { get; init; }
@@ -22,6 +23,21 @@ public sealed record WorldModel
 
     /// <summary>How far apart its copies stand where it is a piece laid again and again (a causeway's, a drowned quarter's); null: it isn't one.</summary>
     [Field(4)] [Help("For a piece that is laid again and again, such as a causeway: how far apart its copies stand (not set: it stands alone).")] public WorldModelTile? Tile { get; init; }
+
+    /// <summary>How it stands on the map; null: anywhere, any way round, all year, seen from however far (<see cref="WorldStance.Plain"/>).</summary>
+    [Field(5)] [Help("How it stands on the map: how much room it takes, which way it may turn, in which seasons it is there, from how near it is seen (not set: in no way of its own).")] public WorldStance? Stance { get; init; }
+
+    /// <summary>Version 1 (GM4 step C7): nothing of how it stands.</summary>
+    [Record("world.model", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required string Name { get; init; }
+        [Field(2)] public required IReadOnlyList<WorldModelShape> Shapes { get; init; }
+        [Field(3)] public WorldOpening? Opening { get; init; }
+        [Field(4)] public WorldModelTile? Tile { get; init; }
+
+        public WorldModel Upgrade() => new() { Name = Name, Shapes = Shapes, Opening = Opening, Tile = Tile };
+    }
 
     [Check]
     static void HasShapes(WorldModel model, CheckContext check)

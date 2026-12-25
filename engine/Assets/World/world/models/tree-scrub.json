@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Scrub",
   "shapes": [
@@ -26,5 +27,17 @@
         "models/map/trees/scrub-3-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 0.9,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 1.7,
+    "covers": false
+  }
 }

@@ -137,13 +137,13 @@ public class LandGrowthTests
 
     static string Refusal(WorldTables world, string region = "trial-shelf") => Assert.Throws<InvalidOperationException>(() => LandGrowth.For(world, region, 1)).Message;
 
-    /// <summary>Between Seabridge and Emberhaven the boat sails: land there is refused, with the way and the place named; a good way off it isn't, though the water rises as far as the way.</summary>
+    /// <summary>Between Seabridge and Emberhaven the boat sails: land there is refused, with the way and the place named (and the harbour's pier, in the water since step D4); a good way off it isn't, though the water rises as far as the way.</summary>
     [Fact]
     public void ABoatsWayKeepsItsWater()
     {
         var refusal = Refusal(With(5500, 0));
         const string Place = @" at x \d+, y -?\d+ of the continent \(x -?\d+, y -?\d+ of (sunward-coast|cinder-isle)\)";
-        Assert.Matches($"^the land for \"trial-shelf\" would cover water that is needed: the boat's way from Seabridge to Emberhaven,{Place}; the harbour of Emberhaven,{Place}; the boat's way from Emberhaven to Seabridge,{Place}\\. Move the region, or try another seed$", refusal);
+        Assert.Matches($"^the land for \"trial-shelf\" would cover water that is needed: the boat's way from Seabridge to Emberhaven,{Place}; the harbour of Emberhaven,{Place}; the boat's way from Emberhaven to Seabridge,{Place}; a pier in Cinder Isle,{Place}\\. Move the region, or try another seed$", refusal);
         var aside = LandGrowth.For(With(5500, 2400), "trial-shelf", 1);
         Assert.Empty(aside.LostShores);
     }

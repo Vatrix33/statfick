@@ -3818,3 +3818,11 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   "What a view leaves out"). The design's estimate of what trees cost held: 16,000 of 60 triangles 1.2 ms and 2.5 ms of shadows, of
   150 triangles 1.7 and 7.1. Nothing in the game uses it yet, and no picture changed. Next in B6: the continent's ground. The
   full runs' counts follow (B6-COUNTS).
+- **2026-12-25, GM4 step D4 done: where trees, rocks and ruins stand (the branch `gm4-scatter` on steps C8 and C7):** 589,904
+  things on the 20 regions, worked out by a tool from rules in the regions' records into a pack of their own (`scatter.pak`,
+  4.6 MB), the same on every machine; a mod changes a rule and the game works its region out while it loads. As thick as on
+  the old map, the woods closed. The user's answers of the day: the look approved, with the deepest forest in winter's own
+  colours (GM4-135), white where it is broadleaf and green where it is pines (GM4-139); the Battlefield's weapons where the
+  fighting was, 4,096 instead of 11,906 (GM4-136); the deepest forest darker and larger (GM4-137); the sea gets a bay up to
+  Seabridge, made with step D2 (GM4-138). The full runs' counts follow (D4-COUNTS). `Docs/Game/World.md`, "How it works",
+  "D4".

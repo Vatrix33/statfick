@@ -6227,6 +6227,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   the PC's GPU (the bare ground 0.5) and 0.1 ms of the CPU's. No picture of the game changed. 24 new tests, 55 breaks, 54 caught (the last can't
   change a picture); the full runs' counts follow (B6-COUNTS). Part 2 is the continent's ground. `Docs/Renderer-3D.md`,
   "Instances".
+- **GM4 step D4: where the map's things stand (2026-12-25, on the branch `gm4-scatter`, on step C8's `e3ed2c4b` with step C7's three
+  commits):** `world.scatter` and `world.feature` version 2 (what is strewn is asked for by reference; distances from water and the ground's edge, zones, rows
+  of pieces, woods that thin out and go over into each other, things that lie about others), `world.model` version 2 with how a thing stands (`world.stance`), and
+  `world.placed`, the places worked out from them (`ThingPlacer`) in the new area pack `scatter.pak` (`make-scatter-pack.sh [--check]`), 8 bytes a thing.
+  `ContinentThings` gives a view's things by buckets, zoom and season, and works out anew at load what a mod changed. No drawing yet (B6, D5). Two covers
+  more, the four regions' grounds made again with them. The user's GM4-135 to GM4-139. `Docs/Assets.md`, "Where things stand"; `Docs/Game/World.md`, "How it
+  works", "D4". 37 new tests, 73 mutations and 15 breaks in the data, all caught; the full runs' counts follow (D4-COUNTS).
 
 ## Milestones
 

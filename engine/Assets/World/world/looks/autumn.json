@@ -1,7 +1,8 @@
 {
   "$types": {
     "world.look": 1,
-    "world.look-tone": 1
+    "world.look-tone": 1,
+    "world.look-some": 1
   },
   "name": "Autumn",
   "regions": [],
@@ -105,5 +106,29 @@
       "strength": 1
     }
   },
-  "some": []
+  "some": [
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-broad-deep"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#cb7629",
+          "shadow": "#9a481e",
+          "strength": 1
+        },
+        "leaf2": {
+          "lit": "#bd4729",
+          "shadow": "#832722",
+          "strength": 1
+        },
+        "leaf3": {
+          "lit": "#cc9235",
+          "shadow": "#a06321",
+          "strength": 1
+        }
+      }
+    }
+  ]
 }

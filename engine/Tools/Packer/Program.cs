@@ -47,6 +47,10 @@ const string Usage = """
                                            a mod's map baked over the game's: the tiles that come out otherwise than the
                                            game's are put into <mod.pak>, whose regions' ground is looked for in the
                                            folder <mod's ground> first
+      packer strew <packs> <file.pak>      where the trees, rocks and ruins of the map stand, anew into <file.pak>: by the
+                                           regions' rules and the baked ground in the game's packs in <packs>. (A mod needs
+                                           none: the game works a changed region out while it loads.)
+      packer strew --check <packs>         whether the packs' places are the ones the rules give now; exit code 1 when not
     """;
 
 var gameData = Assembly.Load("Statventure.Game.Data");
@@ -149,6 +153,10 @@ try
             return GroundBake.BakeMod(mod, modGround, packs, ground);
         case ["bake", var packs, var ground, var pak]:
             return GroundBake.Bake(packs, ground, pak);
+        case ["strew", "--check", var packs]:
+            return Strewing.Check(packs);
+        case ["strew", var packs, var pak]:
+            return Strewing.Strew(packs, pak);
         default:
             Console.Error.WriteLine(Usage);
             return 2;

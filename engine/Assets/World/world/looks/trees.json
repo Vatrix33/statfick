@@ -1,7 +1,8 @@
 {
   "$types": {
     "world.look": 1,
-    "world.look-tone": 1
+    "world.look-tone": 1,
+    "world.look-some": 1
   },
   "name": "Trees",
   "regions": [],
@@ -144,5 +145,98 @@
       "strength": 1.6
     }
   },
-  "some": []
+  "some": [
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-broad-deep"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#66ad49",
+          "shadow": "#3e8134",
+          "strength": 1
+        },
+        "leaf2": {
+          "lit": "#57a041",
+          "shadow": "#327331",
+          "strength": 1
+        },
+        "leaf3": {
+          "lit": "#77b34f",
+          "shadow": "#4d8d38",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-pine-deep"
+      ],
+      "tones": {
+        "pine1": {
+          "lit": "#2d865c",
+          "shadow": "#185940",
+          "strength": 1
+        },
+        "pine2": {
+          "lit": "#267851",
+          "shadow": "#144e3a",
+          "strength": 1
+        },
+        "pine3": {
+          "lit": "#389262",
+          "shadow": "#1e6244",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-dusk-deep"
+      ],
+      "tones": {
+        "dusk1": {
+          "lit": "#2b5a67",
+          "shadow": "#163449",
+          "strength": 1
+        },
+        "dusk2": {
+          "lit": "#35666e",
+          "shadow": "#1c3d4f",
+          "strength": 1
+        },
+        "dusk3": {
+          "lit": "#3d577a",
+          "shadow": "#223457",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-jungle-deep"
+      ],
+      "tones": {
+        "jungle1": {
+          "lit": "#2d8d3b",
+          "shadow": "#165f30",
+          "strength": 1
+        },
+        "jungle2": {
+          "lit": "#429d3b",
+          "shadow": "#216e30",
+          "strength": 1
+        },
+        "jungle3": {
+          "lit": "#217e44",
+          "shadow": "#115337",
+          "strength": 1
+        }
+      }
+    }
+  ]
 }

@@ -19,8 +19,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "Mirrormere Basin",
   "order": 110,
@@ -779,7 +779,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "reeds",
@@ -794,7 +805,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -808,7 +830,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -819,7 +852,18 @@
       "smallest": 1.08,
       "largest": 1.1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-pine",
@@ -834,7 +878,18 @@
       "smallest": 0.83,
       "largest": 1.47,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-broad",
@@ -846,7 +901,18 @@
       "smallest": 0.55,
       "largest": 1.48,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "cliff",
@@ -857,7 +923,18 @@
       "smallest": 0.8,
       "largest": 1.29,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "dune",
@@ -868,10 +945,21 @@
       "smallest": 0.82,
       "largest": 1.59,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-mirrormere-basin",
       "density": {
         "steppe": 0.0002716,
         "grass": 0.0001045,
@@ -881,7 +969,18 @@
       "smallest": 0.7,
       "largest": 1.12,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "boat",
@@ -892,30 +991,30 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
-    },
-    {
-      "feature": "pier",
-      "density": {
-        "steppe": 8.952E-05,
-        "grass": 3.465E-05
-      },
-      "spacing": 0,
-      "smallest": 1.5,
-      "largest": 1.5,
-      "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
     {
       "feature": "pier",
       "at": {
-        "x": 1236,
+        "x": 1219,
         "y": 448
       },
-      "size": 3.25,
-      "turn": 180
+      "size": 1,
+      "turn": 180,
+      "pieces": 6
     },
     {
       "feature": "boat",
@@ -924,7 +1023,8 @@
         "y": 440
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "boat",
@@ -933,25 +1033,28 @@
         "y": 462
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "at": {
         "x": 210,
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
         "x": 160,
         "y": 520
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -960,7 +1063,88 @@
         "y": 860
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 845.3,
+        "y": 722
+      },
+      "size": 1,
+      "turn": -103,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 540.1,
+        "y": 137
+      },
+      "size": 1,
+      "turn": 66,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 606.9,
+        "y": 123.5
+      },
+      "size": 1,
+      "turn": 74,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 749.5,
+        "y": 730.3
+      },
+      "size": 1,
+      "turn": -91,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 877.5,
+        "y": 715.7
+      },
+      "size": 1,
+      "turn": -106,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 912.2,
+        "y": 711.4
+      },
+      "size": 1,
+      "turn": -111,
+      "pieces": 3
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 776.4,
+        "y": 110.5
+      },
+      "size": 1,
+      "turn": 94,
+      "pieces": 3
+    },
+    {
+      "feature": "causeway",
+      "at": {
+        "x": 1242,
+        "y": 420.5
+      },
+      "size": 1,
+      "turn": 180,
+      "pieces": 28
     }
   ],
   "banks": []

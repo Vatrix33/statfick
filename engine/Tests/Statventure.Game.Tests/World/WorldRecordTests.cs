@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(148 + 34 + 121 + 1, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(148 + 34 + 121 + 1 + 6, world.Data.List(WorldNames.Folder).Count); // (the last six step D4's: two covers, four crowns)
     }
 
     // ---------------- A region alone ----------------
@@ -265,8 +265,8 @@ public class WorldRecordTests
         Assert.Equal(["the region is uncharted and has settlements, sites or roads: the map would show none of them (at $.uncharted)"],
             Region(Game.Regions["verdigris-jungle"] with { Uncharted = true }, "verdigris-jungle"));
         // Any one of the three is content.
-        // The Low City as the old game had it: a name and a retreat.
-        var empty = OldWorldConverter.World.Regions["low-city"];
+        // The Low City as the old game had it: a name and a retreat. (The converter takes what is strewn from the file, and that stands in today's zones.)
+        var empty = OldWorldConverter.World.Regions["low-city"] with { Scatter = [], Features = [] };
         Assert.Empty(Region(empty, "low-city"));
         Assert.All(new[] { empty with { Places = [NewRegion.Places[0]] }, empty with { Sites = [Basin.Sites[0]] }, empty with { Roads = [Alder.Roads[0]] } },
             region => Assert.Contains(Region(region, "low-city"), p => p.StartsWith("the region is uncharted and has settlements, sites or roads", StringComparison.Ordinal)));
@@ -822,15 +822,22 @@ public class WorldRecordTests
             Tones = [new() { Name = "grass", Colour = "#7a9a52" }], Patterns = [new() { Kind = "crops", Tones = ["grass"], Numbers = new Dictionary<string, double> { ["size"] = 11 } }],
             Relief = 1.2, ContourStep = 150, ContourMajor = 4, RoadWidth = 3, RiverWidth = 8,
         },
-        Scatter = [new() { Feature = "pine", Density = new Dictionary<string, double> { ["forest"] = 0.5 }, Spacing = 9, Smallest = 0.8, Largest = 1.3, FromRoads = 14, FromPlaces = 40 }],
-        Features = [new() { Feature = "windmill", At = new(700, 200), Size = 1.1, Turn = 45 }], Banks = [new() { At = new(200, 700), Radius = 160, Colour = "#969fa0", Strength = 0.18 }],
+        Scatter =
+        [
+            new()
+            {
+                Feature = "stone-wall", Density = new Dictionary<string, double> { ["forest"] = 0.5 }, Spacing = 9, Smallest = 0.8, Largest = 1.3, FromRoads = 14, FromPlaces = 40, FromWater = 3, FromEdge = 2.5, WithinEdge = 8, Bare = 0.25,
+                Zones = ["wood"], Pieces = 3, Strays = 16, Ragged = 5, WithinWater = 6, Round = ["banner"], WithinRound = 40,
+            },
+        ],
+        Features = [new() { Feature = "pier", At = new(700, 200), Size = 1.1, Turn = 45, Pieces = 4 }], Banks = [new() { At = new(200, 700), Radius = 160, Colour = "#969fa0", Strength = 0.18 }],
     };
 
     /// <summary>A fixture of each kind with everything set (Docs/Assets.md, "Guarding layouts"): the layouts are frozen from GM4 step A5 on.</summary>
     [Fact]
     public void EachKindHasAFixtureWithEveryFieldSet()
     {
-        LibraryRecords.Ensure("every-field", Full);
+        LibraryRecords.Ensure("every-field-strewn", Full); // ("every-field" has step A5's scatter and features, version 1 of each)
         LibraryRecords.Ensure("every-field", new WorldLink
         {
             Order = 7, From = new() { Region = "alder-vale", Id = "east-road", Name = "East Road", At = new(1580, 500), Arrival = new(1532, 500) }, To = new() { Region = "sunward-coast", Id = "west-road", Name = "West Road", At = new(20, 500) },
@@ -886,6 +893,17 @@ public class WorldRecordTests
             Name = "Every Field", Shapes = [new() { Levels = ["models/map/landmarks/rift-near"] }],
             Opening = new WorldOpening.Chasm { Points = [new() { At = new(-10, 1), North = 2, South = 1.5 }, new() { At = new(0, -1), North = 6, South = 5 }, new() { At = new(12, 0), North = 1, South = 0.5 }], Every = [1, 2] },
         });
+        // GM4 step D4's: how a thing stands (world.model 2), a settlement's room, and where a region's things are.
+        LibraryRecords.Ensure("every-field-standing", new WorldModel
+        {
+            Name = "Every Field", Shapes = [new() { Levels = ["models/map/landmarks/rift-near"] }],
+            Stance = new() { Room = 3.5, TurnWest = 90, TurnEast = 15, Even = 8, Seasons = ["spring", "summer"], SeenFrom = 0.25, AllFrom = 0.9, Shadow = false, Lies = true, Tall = 4.5, Behind = 21.5, Before = 24, Covers = true },
+        });
+        LibraryRecords.Ensure("every-field", new WorldPlaced
+        {
+            From = "0123456789abcdef", Things = [new() { Thing = "tree-broad", Smallest = 0.7, Largest = 1.3 }, new() { Thing = "windmill", Smallest = 1.1, Largest = 1.1, Single = true }],
+            Buckets = [255, 255, 255, 255, 2, 0, 0, 0, 1, 0, 0, 0], Places = [1, 2, 3, 0, 5, 6, 7, 8],
+        });
         // Every field of the region's fixture differs from its default, so a field left out of a form shows.
         var defaults = new WorldRegion { Name = "", Origin = default, Start = default };
         Assert.All(typeof(WorldRegion).GetProperties().Where(p => p.Name is not ("EqualityContract" or nameof(WorldRegion.Uncharted))), p => Assert.NotEqual(p.GetValue(defaults), p.GetValue(Full)));
@@ -899,8 +917,8 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        // The world's 59, the bake's three (step B5) the save's two (step B3) and a region's guide with its free place (step C8), whose own fields begin as nothing too.
-        Assert.Equal(49 + 10 + 3 + 2 + 2, world.Count);
+        // The world's 59, the bake's three (step B5) the save's two (step B3), a region's guide with its free place (step C8), whose own fields begin as nothing too, and step D4's three.
+        Assert.Equal(49 + 10 + 3 + 2 + 2 + 3, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

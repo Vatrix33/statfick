@@ -36,6 +36,9 @@ public static class WorldNames
     /// <summary>The map's baked ground (<see cref="WorldTile"/>), in a pack of its own (<c>ground.pak</c>).</summary>
     public const string TilesFolder = Folder + "/tiles";
 
+    /// <summary>Where the regions' things stand (<see cref="WorldPlaced"/>), in a pack of its own (<c>scatter.pak</c>).</summary>
+    public const string PlacedFolder = Folder + "/placed";
+
     /// <summary>The one entry with the continent's numbers (<see cref="WorldContinent"/>).</summary>
     public const string Continent = Folder + "/continent";
 
@@ -45,6 +48,9 @@ public static class WorldNames
     /// <summary>A settlement's kinds: a town, and a castle city (a caravan stop, more ground kept round it).</summary>
     public const string Town = "town", CastleCity = "castle-city";
 
+    /// <summary>The covers of water (<see cref="WorldCover.Water"/>): what joins the sea, and every other.</summary>
+    public const string Sea = "sea", Lake = "water";
+
     /// <summary>The landing stage among the features (<see cref="WorldFeature.Feature"/>): the water beside it stays water when land grows (<see cref="LandGrowth"/>).</summary>
     public const string Pier = "pier";
 
@@ -53,6 +59,9 @@ public static class WorldNames
 
     /// <summary>The entry path of the region <paramref name="id"/>.</summary>
     public static string RegionPath(string id) => NameRule.Plain.PathOf(RegionsFolder, id) ?? throw new ArgumentException($"\"{id}\" can't be a region's id", nameof(id));
+
+    /// <summary>The entry path of where the things of the region <paramref name="id"/> stand.</summary>
+    public static string PlacedPath(string id) => NameRule.Plain.PathOf(PlacedFolder, id) ?? throw new ArgumentException($"\"{id}\" can't be a region's id", nameof(id));
 
     /// <summary>The entry path of the tile at <paramref name="place"/>.</summary>
     public static string TilePath(TilePlace place) => TileNameRule.Instance.PathOf(TilesFolder, place.Name) ?? throw new ArgumentException($"no tile can lie at {place}", nameof(place));

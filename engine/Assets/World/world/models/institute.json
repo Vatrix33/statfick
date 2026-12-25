@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Institute of Magic",
   "shapes": [
@@ -12,5 +13,17 @@
         "models/map/buildings/institute-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 10,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 12.1,
+    "covers": false
+  }
 }

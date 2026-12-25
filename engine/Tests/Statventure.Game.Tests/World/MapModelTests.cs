@@ -491,7 +491,8 @@ public class MapModelTests
                         some["split-ground"] = (1, new(expected, StringComparer.Ordinal));
                         Lay(some["split-ground"].Tones, ToneTable("PAVEMENT"));
                     }
-                    if (!AllYear.Contains(region) && (season != "winter" || White.Contains(region)))
+                    var turned = !AllYear.Contains(region) && (season != "winter" || White.Contains(region));
+                    if (turned)
                     {
                         var over = seasons[season].Concat(Gardens.Where(g => seasons[season].ContainsKey(g.Slot)).Select(g => KeyValuePair.Create(g.Garden, seasons[season][g.Slot]))).ToList();
                         foreach (var tones in some.Values.Select(s => s.Tones).Prepend(expected))
@@ -503,6 +504,14 @@ public class MapModelTests
                             Lay(some["tree-broad"].Tones, Tones(Between(Builder("maptrees"), "BLOSSOM")));
                         }
                     }
+                    // The deepest part of a wood (GM4-137): its crowns' own colours, as the season has them, darker; but where winter turns the crowns white, these are as white as the others (GM4-135).
+                    foreach (var (crown, slot) in Deep)
+                    {
+                        some[crown] = (1, new(expected, StringComparer.Ordinal));
+                        if (turned && seasons["winter"].ContainsKey(slot + "1") && season == "winter")
+                            continue;
+                        Lay(some[crown].Tones, Enumerable.Range(1, 3).Select(i => KeyValuePair.Create($"{slot}{i}", expected[$"{slot}{i}"] with { Lit = Deeper(expected[$"{slot}{i}"].Lit, slot == "leaf" && turned && season == "autumn"), Shadow = Deeper(expected[$"{slot}{i}"].Shadow!, slot == "leaf" && turned && season == "autumn") })));
+                    }
                     var colours = worldLooks.In(region, season);
                     Assert.Equal(expected.AsEnumerable(), colours.Tones);
                     Assert.All(used, slot => Assert.True(colours.Tones.ContainsKey(slot), $"{slot} has no colour in {region} in {season}"));
@@ -513,6 +522,12 @@ public class MapModelTests
         // No slot is coloured that no model has: a misspelt one would show nowhere.
         Assert.Empty(World.Looks.Values.SelectMany(l => l.Tones.Keys.Concat(l.Some.SelectMany(s => s.Tones.Keys))).Except(used, StringComparer.Ordinal));
     }
+
+    /// <summary>The crowns of a wood's deepest part (step D4), and the slots of their leaves.</summary>
+    static readonly (string Crown, string Slot)[] Deep = [("crown-broad-deep", "leaf"), ("crown-pine-deep", "pine"), ("crown-dusk-deep", "dusk"), ("crown-jungle-deep", "jungle")];
+
+    // (Greens a little cooler; the broadleaf's autumn redder, or its yellows would go olive.)
+    static string Deeper(string colour, bool red) => "#" + string.Concat((red ? new[] { 84, 74, 72 } : [72, 84, 86]).Select((share, i) => (Convert.ToInt32(colour.Substring(1 + 2 * i, 2), 16) * share / 100).ToString("x2")));
 
     /// <summary>The regions' looks are the user's lists word for word, a record each, and which regions stay green in winter is data of its own.</summary>
     [Fact]
@@ -575,7 +590,7 @@ public class MapModelTests
     static readonly (string Id, string[] Shapes)[] Things =
     [
         .. new[] { "broad", "dead", "dusk", "ember", "frost", "jungle", "palm", "pine", "scrub" }.Select(k => ($"tree-{k}", new[] { $"trees/{k}-1", $"trees/{k}-2", $"trees/{k}-3" })),
-        .. new[] { "broad", "dusk", "jungle", "pine" }.Select(k => ($"crown-{k}", new[] { $"trees/crown-{k}" })),
+        .. new[] { "broad", "dusk", "jungle", "pine" }.SelectMany(k => new[] { "", "-deep" }.Select(deep => ($"crown-{k}{deep}", new[] { $"trees/crown-{k}" }))),
         ("castle-city", ["buildings/castle"]), ("town", ["buildings/town"]), ("church", ["buildings/church"]), ("institute", ["buildings/institute"]), ("forge", ["buildings/hearth"]),
         ("ferry", ["buildings/ferry"]), ("wagon", ["buildings/wagon"]), ("lighthouse", ["landmarks/lighthouse"]), ("pyramid", ["landmarks/pyramid"]), ("wreck", ["landmarks/wreck"]),
         ("bridge", ["landmarks/bridge"]), ("causeway", ["landmarks/causeway"]), ("bell-tower", ["landmarks/belltower"]), ("sea-gate", ["landmarks/seagate"]), ("milestone", ["landmarks/milestone"]),
@@ -680,12 +695,12 @@ public class MapModelTests
     [Fact]
     public void TheRecordsNameEachModelOnceFromNearToFar()
     {
-        Assert.Equal(37 + 56 + 28, Things.Length);
+        Assert.Equal(37 + 56 + 28 + 4, Things.Length);
         Assert.Equal(Things.Select(t => t.Id).Order(StringComparer.Ordinal), World.Models.Keys.Order(StringComparer.Ordinal));
         foreach (var (id, shapes) in Things)
             Assert.Equal(shapes.Select(s => string.Join(" ", Levels.Select(l => $"models/map/{s}-{l}"))), World.Models[id].Shapes.Select(s => string.Join(" ", s.Levels)));
-        Assert.Equal(Table.Select(t => t.Name).Order(StringComparer.Ordinal), Things.SelectMany(t => t.Shapes).Order(StringComparer.Ordinal));
-        Assert.Equal(37 + 56 + 28, World.Models.Values.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(Table.Select(t => t.Name).Order(StringComparer.Ordinal), Things.SelectMany(t => t.Shapes).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)); // (a deep crown has its light one's shape)
+        Assert.Equal(37 + 56 + 28 + 4, World.Models.Values.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
         // Past the last level the last holds on.
         var shape = World.Models["town"].Shapes.Single();
         Assert.Equal(["near", "mid", "far", "far"], new[] { 0, 1, 2, 3 }.Select(l => shape.At(l).Split('-')[^1]));
@@ -699,6 +714,37 @@ public class MapModelTests
             // A copy ends where the next begins.
             Assert.All(Levels, level => Assert.True(Bounds(Model($"buildings/{id}", level)) is var (min, max) && MathF.Abs(min.X + (float)across / 2) < 0.001f && MathF.Abs(max.X - (float)across / 2) < 0.001f, $"{id}-{level}"));
         }
+    }
+
+    /// <summary>
+    /// How each thing stands (step D4), as its model was found right in the pictures ("What the next steps need" of step C7 in Docs/Game/World.md): how far it may be turned before its lit side is lost or
+    /// its shadow falls the wrong way, when it is there, what lies on the ground, how high it is and how much room a settlement's oval takes. The ferry and the wagon move and are never set down.
+    /// </summary>
+    [Fact]
+    public void EachThingStandsAsItsModelAllows()
+    {
+        var stands = World.Models.Where(m => m.Value.Stance is not null).OrderBy(m => m.Key, StringComparer.Ordinal).ToDictionary(m => m.Key, m => m.Value.Stance!);
+        string[] Those(Func<WorldStance, bool> that) => [.. stands.Where(s => that(s.Value)).Select(s => s.Key)];
+        Assert.Equal(["ferry", "wagon"], World.Models.Keys.Except(stands.Keys).Order(StringComparer.Ordinal));
+        Assert.Equal([("dune", 15.0, 15.0), ("grave", 180, 10), ("reeds", 60, 60), ("snowdrift", 20, 20), ("tuft", 20, 20)], stands.Where(s => s.Value.TurnWest + s.Value.TurnEast < 360).Select(s => (s.Key, s.Value.TurnWest, s.Value.TurnEast)));
+        Assert.Equal(["flowers"], Those(s => s.Seasons.Count > 0));
+        Assert.Equal(["spring", "summer"], stands["flowers"].Seasons);
+        Assert.Equal(["flowers", "tuft"], Those(s => !s.Shadow));
+        Assert.Equal(["crater-small", "crevasse", "dune", "farmfield", "pool", "snowdrift", "split-ground", "stone-wall"], Those(s => s.Lies));
+        // (The crevasses' two regions have hardly any level ground: they lie on the slope, but on none that is steep.)
+        Assert.Equal([("crevasse", 90.0), ("pool", 8), ("split-ground", 8)], stands.Where(s => s.Value.Even is not null).Select(s => (s.Key, s.Value.Even!.Value)));
+        Assert.Equal(Deep.SelectMany(d => new[] { d.Crown[..^"-deep".Length], d.Crown }).Order(StringComparer.Ordinal), Those(s => s.Covers));
+        var heights = new List<string>();
+        foreach (var (thing, stance) in stands)
+        {
+            var (town, castle) = (thing == "town" || thing.StartsWith("town-", StringComparison.Ordinal), thing.StartsWith("castle-city", StringComparison.Ordinal));
+            Assert.Equal((thing, castle ? 24.6 : town ? 15 : null, castle ? 21.2 : town ? 13.7 : (double?)null), (thing, stance.Behind, stance.Before));
+            Assert.True(castle ? stance.Room == 24 : town ? stance.Room == 16.4 : stance.Room > 0 || thing == "abyssal-rift", $"{thing}: {stance.Room}");
+            var tall = World.Models[thing].Shapes.Max(s => Bounds(Models[s.At(0)]).Max.Y);
+            if (Math.Abs(stance.Tall - (town || castle || stance.Lies ? 0 : tall)) > 0.06)
+                heights.Add($"{thing}: {stance.Tall}, its model {tall:0.0}");
+        }
+        Assert.True(heights.Count == 0, string.Join("; ", heights));
     }
 
     /// <summary>

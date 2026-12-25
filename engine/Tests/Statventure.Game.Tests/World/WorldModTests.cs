@@ -116,7 +116,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-isles.pak", "The Ember Isles", "A Modder", "1.0", "Isles in the south.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((21, 21, 24, 21, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+            Assert.Equal((21, 21, 24, 21, 5, 59, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
             Assert.Equal("Ember Ground", world.Covers[world.Regions["ember-isles"].Scatter[0].Density.Keys.First()].Name);
             Assert.Equal("ember-isles", world.Regions.Keys.Last());
             Assert.Equal(29, world.Regions["ember-isles"].Roads.Single().Points().Count);
@@ -162,8 +162,8 @@ public class WorldModTests
             Write(ModInfo.Path, Info);
             Write(WorldNames.RegionPath("hollow-tors"), changed);
             Write($"{WorldNames.GuidesFolder}/hollow-tors", new WorldGuide { Region = "hollow-tors", Settlements = new Dictionary<string, string> { ["gullrest"] = "Two huts and a mast." } });
-            // The Low City one marsh where no carriage goes: its guide's ways and words stay as they are, and nobody minds.
-            Write(WorldNames.RegionPath("low-city"), city with { Zones = [city.Zones[^1] with { Id = "marsh", Name = "Marsh", Carriage = false }] });
+            // The Low City one marsh where no carriage goes, with nothing strewn, as its rules name its old zones: its guide's ways and words stay as they are, and nobody minds.
+            Write(WorldNames.RegionPath("low-city"), city with { Zones = [city.Zones[^1] with { Id = "marsh", Name = "Marsh", Carriage = false }], Scatter = [] });
             var pack = new PackWriter();
             pack.AddFolder(writer["mod"], GameMods.GameKinds, Importers.Find(typeof(RecordTypes).Assembly, typeof(WorldRegion).Assembly));
             pack.Write(scratch["player/mods/hollow-hills.pak"]);
@@ -293,7 +293,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-caps.pak", "Ember Caps", "A Modder", "1.0", "Glowing caps.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((122, 37, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
+            Assert.Equal((126, 37, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
             // Its one model at every level, all its slots coloured in every region and season.
             var shape = world.Models["tree-glowcap"].Shapes.Single();
             Assert.Equal([CapModel, CapModel], [shape.At(0), shape.At(2)]);
@@ -308,7 +308,7 @@ public class WorldModTests
             Assert.Equal(["#a03040", "#ff6020", "#30a060", "#ff6020", "#30a060", "#a03040"],
                 [Main("alder-vale", "summer"), Main("alder-vale", "embertide"), Main("verdant-reach", "summer"), Main("verdant-reach", "embertide"), Main("verdigris-jungle", "embertide"), Main("gloamfen-marsh", "embertide")]);
             Assert.Equal(("#e08030", "#8fce55"), (looks.In("alder-vale", "embertide").Tones["leaf1"].Lit, looks.In("alder-vale", "summer").Tones["leaf1"].Lit));
-            Assert.Equal(["banner", "tree-glowcap", "tree-pine"], looks.In("alder-vale", "embertide").Some.Keys.Order(StringComparer.Ordinal));
+            Assert.Equal(["banner", "crown-broad-deep", "crown-dusk-deep", "crown-jungle-deep", "crown-pine-deep", "tree-glowcap", "tree-pine"], looks.In("alder-vale", "embertide").Some.Keys.Order(StringComparer.Ordinal));
             var gem = MapPalettes.Of(looks.In("alder-vale", "summer").Tones).Slots["gem"];
             var glow = Colors.LinearFromHex("#ff9020");
             Assert.True(Vector3.Distance(new Vector3(glow.X, glow.Y, glow.Z) * 1.5f, gem.Glow!.Value) < 1e-6f);
@@ -346,7 +346,7 @@ public class WorldModTests
         var mods = new GameMods();
         var (data, _) = scratch.Mount(mods);
         using (data)
-            Assert.Equal((121, 34), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
+            Assert.Equal((125, 34), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
         var entry = Assert.Single(mods.Entries);
         Assert.Equal((ModState.LeftOut, problem), (entry.State, entry.Problem));
     }

@@ -40,9 +40,9 @@ static class GameTesting
     /// a status's icon, and a drawing with its pictures and shapes (GM5 step D1); the world's 48 (GM4 step A5); the ground's
     /// cover (its step B4) 10 more (its step C7: the map's looks and models); the map's tile, its ground
     /// and the bake's numbers (its step B5); the world in a save and its carriage (its step B3);
-    /// a region's guide and its free place (its step C8).
+    /// a region's guide and its free place (its step C8); how a thing stands and where they do, 3 (its step D4).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 48 + 1 + 10 + 3 + 2 + 2;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 48 + 1 + 10 + 3 + 2 + 2 + 3;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

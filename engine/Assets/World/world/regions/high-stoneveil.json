@@ -15,8 +15,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
     "world.bank": 1
   },
   "name": "The High Stoneveil",
@@ -353,20 +353,28 @@
         "colour": "#cdcbc3"
       },
       {
+        "name": "pine-forest.1",
+        "colour": "#a0a283"
+      },
+      {
+        "name": "pine-forest.2",
+        "colour": "#a2a979"
+      },
+      {
         "name": "pine-woodland.1",
-        "colour": "#a0a184"
+        "colour": "#a0a284"
       },
       {
         "name": "pine-woodland.2",
-        "colour": "#a1a480"
+        "colour": "#a2a97a"
       },
       {
-        "name": "pine-woodland.3",
-        "colour": "#a2a87b"
+        "name": "open-pine-woodland.1",
+        "colour": "#a0a285"
       },
       {
-        "name": "pine-woodland.4",
-        "colour": "#a3aa77"
+        "name": "open-pine-woodland.2",
+        "colour": "#a3a978"
       },
       {
         "name": "scree.1",
@@ -374,11 +382,7 @@
       },
       {
         "name": "scree.2",
-        "colour": "#a8a493"
-      },
-      {
-        "name": "scree.3",
-        "colour": "#a9a595"
+        "colour": "#a9a494"
       },
       {
         "name": "alpine-meadow.1",
@@ -390,11 +394,7 @@
       },
       {
         "name": "alpine-meadow.3",
-        "colour": "#a2a288"
-      },
-      {
-        "name": "alpine-meadow.4",
-        "colour": "#a4a38b"
+        "colour": "#a3a28a"
       },
       {
         "name": "grass.1",
@@ -435,13 +435,29 @@
     {
       "feature": "tree-pine",
       "density": {
-        "pine-woodland": 0.3101
+        "pine-forest": 0.2,
+        "pine-woodland": 0.2582,
+        "open-pine-woodland": 0.09126,
+        "grass": 0,
+        "alpine-meadow": 0,
+        "scree": 0
       },
       "spacing": 0,
       "smallest": 0.81,
       "largest": 1.6,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 18,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "snowdrift",
@@ -453,7 +469,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tuft",
@@ -461,13 +488,24 @@
         "alpine-meadow": 0.02943,
         "scree": 0.02941,
         "grass": 0.02942,
-        "pine-woodland": 0.0008914
+        "open-pine-woodland": 0.002515
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -475,13 +513,24 @@
         "alpine-meadow": 0.01531,
         "scree": 0.01499,
         "grass": 0.01537,
-        "pine-woodland": 0.0004263
+        "open-pine-woodland": 0.001203
       },
       "spacing": 0,
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -492,7 +541,18 @@
       "smallest": 0.8,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "crevasse",
@@ -504,7 +564,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "cliff",
@@ -516,7 +587,41 @@
       "smallest": 0.92,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-pine",
+      "density": {
+        "pine-forest": 1,
+        "pine-woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -527,7 +632,8 @@
         "y": 820
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -536,7 +642,8 @@
         "y": 640
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": [

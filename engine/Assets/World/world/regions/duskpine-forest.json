@@ -17,8 +17,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
     "world.bank": 1
   },
   "name": "Duskpine Forest",
@@ -578,10 +578,7 @@
     {
       "feature": "tuft",
       "density": {
-        "forest": 0.03005,
         "frozen-bog": 0.1468,
-        "old-forest": 0.03098,
-        "frosted-forest": 0.02838,
         "woodland": 0.02954,
         "open-woodland": 0.02529
       },
@@ -589,52 +586,99 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dead",
       "density": {
         "hollow": 0.2222,
         "woodland": 0.05076,
-        "forest": 0.001434,
+        "forest": 0.015,
         "frozen-bog": 0.01083,
         "open-woodland": 0.0571,
-        "frosted-forest": 0.002932
+        "frosted-forest": 0.015
       },
       "spacing": 0,
       "smallest": 0.9,
       "largest": 1.51,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-frost",
       "density": {
         "hollow": 0.156,
         "frozen-bog": 0.07672,
-        "frosted-forest": 0.006523,
-        "frosted-woodland": 0.09179
+        "frosted-forest": 0.13,
+        "frosted-woodland": 0.09179,
+        "grass": 0
       },
       "spacing": 0,
       "smallest": 0.92,
       "largest": 1.5,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dusk",
       "density": {
         "woodland": 0.2578,
         "frozen-bog": 0.04328,
-        "forest": 0.002761,
+        "forest": 0.13,
         "open-woodland": 0.03883,
-        "old-forest": 0.0002763
+        "old-forest": 0.0002763,
+        "grass": 0,
+        "hollow": 0
       },
       "spacing": 0,
       "smallest": 0.92,
       "largest": 1.51,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "bones",
@@ -645,10 +689,21 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "density": {
         "forest": 3.526E-05,
         "old-forest": 0.0001023,
@@ -659,7 +714,67 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-dusk",
+      "density": {
+        "forest": 1,
+        "frosted-forest": 1,
+        "old-forest": 0,
+        "woodland": 0,
+        "frosted-woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-dusk-deep",
+      "density": {
+        "old-forest": 1,
+        "forest": 0
+      },
+      "spacing": 5.9,
+      "smallest": 1.3,
+      "largest": 1.55,
+      "fromRoads": 7,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -670,7 +785,8 @@
         "y": 230
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -679,25 +795,28 @@
         "y": 470
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "house",
+      "feature": "house-duskpine-forest",
       "at": {
         "x": 1010,
         "y": 520
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
-        "x": 360,
+        "x": 364.5,
         "y": 640
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": [

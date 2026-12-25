@@ -15,8 +15,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "The Verdant Reach",
   "order": 50,
@@ -584,28 +584,51 @@
       "feature": "tree-broad",
       "density": {
         "woodland": 0.2091,
-        "forest": 0.02141,
-        "open-woodland": 0.0302
+        "forest": 0.12,
+        "open-woodland": 0.0302,
+        "grass": 0
       },
       "spacing": 0,
       "smallest": 0.84,
       "largest": 1.53,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-pine",
       "density": {
         "woodland": 0.07959,
         "open-woodland": 0.06854,
-        "forest": 0.003851,
+        "forest": 0.03,
         "farmland": 0.01081
       },
       "spacing": 0,
       "smallest": 0.81,
       "largest": 1.52,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tuft",
@@ -618,7 +641,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -631,7 +665,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "pool",
@@ -644,10 +689,21 @@
       "smallest": 0.8,
       "largest": 2.17,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-verdant-reach",
       "density": {
         "farmland": 0.0008449,
         "grass": 2.08E-05
@@ -656,10 +712,21 @@
       "smallest": 0.84,
       "largest": 1.14,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "density": {
         "old-forest": 0.0003259
       },
@@ -667,7 +734,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "farmfield",
@@ -679,18 +757,77 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 5,
-      "fromPlaces": 35
+      "fromPlaces": 35,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-broad",
+      "density": {
+        "forest": 1,
+        "old-forest": 0,
+        "woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-broad-deep",
+      "density": {
+        "old-forest": 1,
+        "forest": 0
+      },
+      "spacing": 5.9,
+      "smallest": 1.3,
+      "largest": 1.55,
+      "fromRoads": 7,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "at": {
         "x": 455,
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -699,16 +836,18 @@
         "y": 245
       },
       "size": 1.3,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
         "x": 1180,
         "y": 760
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -717,7 +856,8 @@
         "y": 640
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "windmill",
@@ -726,7 +866,8 @@
         "y": 620
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "windmill",
@@ -735,7 +876,8 @@
         "y": 900
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": []

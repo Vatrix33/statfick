@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Field",
   "shapes": [
@@ -19,5 +20,17 @@
         "models/map/buildings/field-2-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 4.6,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
 }

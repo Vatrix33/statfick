@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Reeds",
   "shapes": [
@@ -19,5 +20,17 @@
         "models/map/ground/reeds-2-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 0.8,
+    "turnWest": 60,
+    "turnEast": 60,
+    "seasons": [],
+    "seenFrom": 0.5,
+    "allFrom": 1,
+    "shadow": true,
+    "lies": false,
+    "tall": 3.3,
+    "covers": false
+  }
 }

@@ -11,7 +11,9 @@
     "world.zone": 1,
     "world.shape": 1,
     "world.ellipse": 1,
-    "world.lettering": 1
+    "world.lettering": 1,
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "The Hollow Tors",
   "order": 180,
@@ -374,7 +376,892 @@
   "theme": "hollow-tors",
   "battleTheme": "combat@hollow-tors",
   "climate": "hollow-tors",
-  "scatter": [],
-  "features": [],
+  "scatter": [
+    {
+      "feature": "tor",
+      "density": {},
+      "spacing": 7,
+      "smallest": 0.7,
+      "largest": 1.5,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.02,
+      "zones": [
+        "tor-field"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tor",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.6,
+      "largest": 1.1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.0006,
+      "zones": [
+        "stone-pavement",
+        "sea-caves"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "rock",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.6,
+      "largest": 1.3,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.022,
+      "zones": [
+        "tor-field"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "rock",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.6,
+      "largest": 1.2,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.004,
+      "zones": [
+        "stone-pavement",
+        "sea-caves",
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "split-ground",
+      "density": {},
+      "spacing": 11,
+      "smallest": 0.8,
+      "largest": 1.25,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.005,
+      "zones": [
+        "stone-pavement"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-scrub",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.4,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.02,
+      "zones": [
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-broad",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.55,
+      "largest": 1,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.006,
+      "zones": [
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-scrub",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.7,
+      "largest": 1.2,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.002,
+      "zones": [
+        "stone-pavement",
+        "sea-caves"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tuft",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.03,
+      "zones": [
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tuft",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.012,
+      "zones": [
+        "stone-pavement",
+        "sea-caves",
+        "tor-field"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "flowers",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.012,
+      "zones": [
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "flowers",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.004,
+      "zones": [
+        "stone-pavement"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "house-hollow-tors",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.15,
+      "fromRoads": 4,
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.00015,
+      "zones": [
+        "stone-pavement",
+        "the-swallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [
+    {
+      "feature": "sinkhole-water",
+      "at": {
+        "x": 716,
+        "y": 731
+      },
+      "size": 1.5,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-water",
+      "at": {
+        "x": 806,
+        "y": 868
+      },
+      "size": 1.5,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-water",
+      "at": {
+        "x": 919,
+        "y": 838
+      },
+      "size": 2,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-gulp",
+      "at": {
+        "x": 868,
+        "y": 622
+      },
+      "size": 1.2,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 812,
+        "y": 750
+      },
+      "size": 1.15,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 552,
+        "y": 559
+      },
+      "size": 0.8,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 862,
+        "y": 732
+      },
+      "size": 0.8,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1045,
+        "y": 863
+      },
+      "size": 1.05,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 462,
+        "y": 826
+      },
+      "size": 0.85,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 453,
+        "y": 656
+      },
+      "size": 1.35,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1148,
+        "y": 646
+      },
+      "size": 1.35,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 681,
+        "y": 428
+      },
+      "size": 1.1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 881,
+        "y": 472
+      },
+      "size": 1.3,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 699,
+        "y": 939
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 800,
+        "y": 459
+      },
+      "size": 1.2,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 880,
+        "y": 909
+      },
+      "size": 1.2,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 473,
+        "y": 565
+      },
+      "size": 1.35,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 580,
+        "y": 465
+      },
+      "size": 1.5,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 953,
+        "y": 732
+      },
+      "size": 1.35,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1039,
+        "y": 556
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1102,
+        "y": 589
+      },
+      "size": 1.55,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 516,
+        "y": 525
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1014,
+        "y": 671
+      },
+      "size": 0.85,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 650,
+        "y": 757
+      },
+      "size": 1.1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 529,
+        "y": 768
+      },
+      "size": 1.1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1070,
+        "y": 814
+      },
+      "size": 1.1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 578,
+        "y": 728
+      },
+      "size": 1.05,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1098,
+        "y": 686
+      },
+      "size": 1.1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 999,
+        "y": 790
+      },
+      "size": 0.8,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 596,
+        "y": 547
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 947,
+        "y": 673
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 878,
+        "y": 418
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 579,
+        "y": 915
+      },
+      "size": 0.8,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 997,
+        "y": 924
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 898,
+        "y": 766
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 807,
+        "y": 583
+      },
+      "size": 0.8,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 630,
+        "y": 938
+      },
+      "size": 0.9,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 655,
+        "y": 702
+      },
+      "size": 0.75,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 393,
+        "y": -26
+      },
+      "size": 0.95,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 263,
+        "y": 888
+      },
+      "size": 0.85,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 488,
+        "y": 265
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 371,
+        "y": 360
+      },
+      "size": 0.65,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 493,
+        "y": 360
+      },
+      "size": 0.65,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1040,
+        "y": -38
+      },
+      "size": 0.6,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 1180,
+        "y": 28
+      },
+      "size": 0.6,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 345,
+        "y": 430
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sinkhole-garden",
+      "at": {
+        "x": 288,
+        "y": 322
+      },
+      "size": 0.65,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1795,
+        "y": 430
+      },
+      "size": 1.34,
+      "turn": -13,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1775,
+        "y": 875
+      },
+      "size": 0.94,
+      "turn": -6,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1345,
+        "y": 1155
+      },
+      "size": 1.22,
+      "turn": 17,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1605,
+        "y": -195
+      },
+      "size": 1.07,
+      "turn": 9,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 660,
+        "y": 1040
+      },
+      "size": 1.23,
+      "turn": -21,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1600,
+        "y": -10
+      },
+      "size": 1.3,
+      "turn": 13,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1470,
+        "y": 180
+      },
+      "size": 0.84,
+      "turn": -10,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1610,
+        "y": 1070
+      },
+      "size": 0.94,
+      "turn": -11,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 910,
+        "y": 1215
+      },
+      "size": 1.03,
+      "turn": 5,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1145,
+        "y": 1060
+      },
+      "size": 1.08,
+      "turn": 22,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-arch",
+      "at": {
+        "x": 1730,
+        "y": 650
+      },
+      "size": 1.14,
+      "turn": 16,
+      "pieces": 1
+    },
+    {
+      "feature": "bridge",
+      "at": {
+        "x": 903.4,
+        "y": 518.2
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    }
+  ],
   "banks": []
 }

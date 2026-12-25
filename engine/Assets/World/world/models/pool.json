@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Pool",
   "shapes": [
@@ -12,5 +13,18 @@
         "models/map/ground/pool-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 3.2,
+    "turnWest": 180,
+    "turnEast": 180,
+    "even": 8,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
 }

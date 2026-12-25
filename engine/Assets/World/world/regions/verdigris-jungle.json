@@ -16,8 +16,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "Verdigris Jungle",
   "order": 100,
@@ -600,14 +600,25 @@
       "density": {
         "woodland": 0.277,
         "open-woodland": 0.09881,
-        "jungle": 0.01401,
-        "high-jungle": 0.004783
+        "jungle": 0.15,
+        "high-jungle": 0.15
       },
       "spacing": 0,
       "smallest": 0.92,
       "largest": 1.51,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tuft",
@@ -619,7 +630,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "reeds",
@@ -631,10 +653,21 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "statue",
+      "feature": "statue-bowl",
       "density": {
         "old-jungle": 0.0001083,
         "jungle": 2.263E-05,
@@ -645,7 +678,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "obelisk",
@@ -658,7 +702,68 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-jungle",
+      "density": {
+        "jungle": 1,
+        "high-jungle": 1,
+        "old-jungle": 0,
+        "woodland": 0,
+        "open-woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-jungle-deep",
+      "density": {
+        "old-jungle": 1,
+        "jungle": 0,
+        "high-jungle": 0
+      },
+      "spacing": 5.9,
+      "smallest": 1.3,
+      "largest": 1.55,
+      "fromRoads": 7,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -669,7 +774,8 @@
         "y": 300
       },
       "size": 2.2,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -678,7 +784,8 @@
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -687,7 +794,8 @@
         "y": 305.2900672706323
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -696,7 +804,8 @@
         "y": 308.55950864665635
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -705,7 +814,8 @@
         "y": 308.55950864665635
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -714,7 +824,8 @@
         "y": 305.2900672706323
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -723,7 +834,8 @@
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -732,7 +844,8 @@
         "y": 294.7099327293677
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -741,7 +854,8 @@
         "y": 291.44049135334365
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -750,7 +864,8 @@
         "y": 291.44049135334365
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "column",
@@ -759,16 +874,18 @@
         "y": 294.7099327293677
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-bowl",
       "at": {
         "x": 470,
         "y": 316
       },
       "size": 1.6,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -777,16 +894,18 @@
         "y": 700
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tower",
+      "feature": "watchtower-empty",
       "at": {
         "x": 1300,
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": []

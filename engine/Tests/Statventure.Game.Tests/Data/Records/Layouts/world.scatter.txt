@@ -6,3 +6,23 @@ world.scatter 1
   5 largest: float64 = 1
   6 fromRoads: float64 = 0
   7 fromPlaces: float64 = 0
+
+world.scatter 2
+  1 feature: string (required)
+  2 density: map<string, float64> = {}
+  3 spacing: float64 = 0
+  4 smallest: float64 = 1
+  5 largest: float64 = 1
+  6 fromRoads: float64 = 0
+  7 fromPlaces: float64 = 0
+  8 fromWater: float64 = 0
+  9 fromEdge: float64 = 0
+  10 withinEdge: float64 = 0
+  11 bare: float64 = 0
+  12 zones: list<string> = []
+  13 pieces: int32 = 1
+  14 strays: float64 = 0
+  15 ragged: float64 = 0
+  16 withinWater: float64 = 0
+  17 round: list<string> = []
+  18 withinRound: float64 = 0

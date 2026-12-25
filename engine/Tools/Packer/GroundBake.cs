@@ -83,7 +83,7 @@ static class GroundBake
     static bool Holds(VirtualFileSystem data, string path, WorldTile tile) =>
         data.Exists(path) && RecordSerializer.ToBinary(typeof(WorldTile), data.Load<WorldTile>(path)).AsSpan().SequenceEqual(RecordSerializer.ToBinary(typeof(WorldTile), tile));
 
-    static int Written(PackWriter writer, string pak)
+    internal static int Written(PackWriter writer, string pak)
     {
         var result = writer.Write(pak);
         Console.WriteLine($"{Path.GetFullPath(pak)}: {result.Entries} entries, {new FileInfo(pak).Length:N0} bytes, {result.Reused} kept from the old pack");

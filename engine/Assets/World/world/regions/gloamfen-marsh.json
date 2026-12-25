@@ -15,8 +15,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
     "world.bank": 1
   },
   "name": "Gloamfen Marsh",
@@ -527,7 +527,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "reeds",
@@ -544,7 +555,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-dead",
@@ -560,7 +582,18 @@
       "smallest": 0.97,
       "largest": 1.42,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-scrub",
@@ -574,7 +607,18 @@
       "smallest": 1.11,
       "largest": 1.42,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -586,23 +630,21 @@
       "smallest": 1.08,
       "largest": 1.1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "wisp",
-      "density": {
-        "mire": 0.0007703,
-        "rock": 0.0005759,
-        "heath": 0.0002448
-      },
-      "spacing": 0,
-      "smallest": 1,
-      "largest": 1,
-      "fromRoads": 2.5,
-      "fromPlaces": 22
-    },
-    {
-      "feature": "stones",
+      "feature": "standing-stones",
       "density": {
         "heath": 0.0004406,
         "rock": 0.0002592
@@ -611,10 +653,21 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-gloamfen-marsh",
       "density": {
         "mire": 0.0004818
       },
@@ -622,7 +675,18 @@
       "smallest": 0.9,
       "largest": 0.9,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "ruin",
@@ -633,18 +697,30 @@
       "smallest": 0.8,
       "largest": 0.8,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
         "x": 300,
         "y": 520
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
@@ -653,7 +729,18 @@
         "y": 600
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "abyssal-rift",
+      "at": {
+        "x": 380,
+        "y": 885
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": [

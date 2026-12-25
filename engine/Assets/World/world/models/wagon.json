@@ -1,6 +1,6 @@
 {
   "$types": {
-    "world.model": 1,
+    "world.model": 2,
     "world.model-shape": 1
   },
   "name": "Caravan wagon",

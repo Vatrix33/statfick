@@ -3,3 +3,10 @@ world.feature 1
   2 at: world.point (required)
   3 size: float64 = 1
   4 turn: float64 = 0
+
+world.feature 2
+  1 feature: string (required)
+  2 at: world.point (required)
+  3 size: float64 = 1
+  4 turn: float64 = 0
+  5 pieces: int32 = 1

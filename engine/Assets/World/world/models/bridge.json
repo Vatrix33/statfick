@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Bridge",
   "shapes": [
@@ -12,5 +13,17 @@
         "models/map/landmarks/bridge-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 7.5,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.15,
+    "allFrom": 0.15,
+    "shadow": true,
+    "lies": false,
+    "tall": 3.9,
+    "covers": false
+  }
 }

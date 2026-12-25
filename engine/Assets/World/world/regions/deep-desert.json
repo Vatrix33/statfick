@@ -15,8 +15,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "Deep Desert",
   "order": 130,
@@ -498,7 +498,18 @@
       "smallest": 1.16,
       "largest": 1.2,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "rock",
@@ -509,7 +520,18 @@
       "smallest": 0.99,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "bones",
@@ -524,7 +546,18 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "ruin",
@@ -537,10 +570,21 @@
       "smallest": 0.82,
       "largest": 1.39,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "density": {
         "sand": 5.106E-05,
         "buried-ground": 0.0001568
@@ -549,7 +593,18 @@
       "smallest": 0.8,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "column",
@@ -561,7 +616,18 @@
       "smallest": 0.82,
       "largest": 1.4,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "mound",
@@ -573,7 +639,18 @@
       "smallest": 0.82,
       "largest": 1.33,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "ribcage",
@@ -585,7 +662,18 @@
       "smallest": 1.25,
       "largest": 1.93,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -595,8 +683,9 @@
         "x": 820,
         "y": 530
       },
-      "size": 2.4,
-      "turn": 0
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -605,7 +694,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -614,25 +704,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 962,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 962,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -641,7 +734,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -650,25 +744,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1006,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1006,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -677,7 +774,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -686,25 +784,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1050,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1050,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -713,7 +814,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -722,25 +824,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1094,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 1094,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -749,7 +854,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -758,7 +864,8 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -767,7 +874,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -776,25 +884,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 678,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 678,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -803,7 +914,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -812,25 +924,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 634,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 634,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -839,7 +954,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -848,25 +964,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 590,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 590,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -875,7 +994,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -884,25 +1004,28 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 546,
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 546,
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -911,7 +1034,8 @@
         "y": 521
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -920,7 +1044,8 @@
         "y": 539
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -929,7 +1054,8 @@
         "y": 628.4
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -938,25 +1064,28 @@
         "y": 628.4
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 646.44
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 646.44
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -965,7 +1094,8 @@
         "y": 664.48
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -974,25 +1104,28 @@
         "y": 664.48
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 682.52
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 682.52
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1001,7 +1134,8 @@
         "y": 700.56
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1010,25 +1144,28 @@
         "y": 700.56
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 718.6
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 718.6
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1037,7 +1174,8 @@
         "y": 736.64
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1046,25 +1184,28 @@
         "y": 736.64
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 754.68
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 754.68
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1073,7 +1214,8 @@
         "y": 772.72
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1082,7 +1224,8 @@
         "y": 772.72
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1091,7 +1234,8 @@
         "y": 431.6
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1100,25 +1244,28 @@
         "y": 431.6
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 413.56
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 413.56
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1127,7 +1274,8 @@
         "y": 395.52
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1136,25 +1284,28 @@
         "y": 395.52
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 377.48
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 377.48
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1163,7 +1314,8 @@
         "y": 359.44
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1172,25 +1324,28 @@
         "y": 359.44
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 341.4
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 341.4
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1199,7 +1354,8 @@
         "y": 323.36
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1208,25 +1364,28 @@
         "y": 323.36
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 811,
         "y": 305.32000000000005
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 829,
         "y": 305.32000000000005
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1235,7 +1394,8 @@
         "y": 287.28
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "obelisk",
@@ -1244,16 +1404,18 @@
         "y": 287.28
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "statue",
+      "feature": "statue-seated",
       "at": {
         "x": 560,
         "y": 760
       },
       "size": 3,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "tree-palm",
@@ -1262,7 +1424,8 @@
         "y": 248
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "tree-palm",
@@ -1271,7 +1434,8 @@
         "y": 252
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "tree-palm",
@@ -1280,16 +1444,18 @@
         "y": 292
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tent",
+      "feature": "tent-deep-desert",
       "at": {
         "x": 362,
         "y": 288
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     }
   ],
   "banks": []

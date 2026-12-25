@@ -179,7 +179,7 @@ public abstract class Application : IDisposable
     /// The area packs in <c>packs/</c>, in the order they mount (S3-4); each mounts only if it is there. After
     /// <c>models</c> come the models packs of its own (<see cref="ModelsPackPrefix"/>, Q77).
     /// </summary>
-    public static IReadOnlyList<string> AreaPacks { get; } = ["models", "audio", "ui", "world", "ground", "data"];
+    public static IReadOnlyList<string> AreaPacks { get; } = ["models", "audio", "ui", "world", "ground", "scatter", "data"];
 
     /// <summary>
     /// How a models pack beside <c>models.pak</c> is named (the user's Q77 of GM2, 2026-11-22: a pack per race):

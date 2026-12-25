@@ -60,6 +60,8 @@ cover packs/audio.pak -
 cover packs/data.pak -
 # The map's ground (GM4 step B5): baked from the game's own records and pictures.
 cover packs/ground.pak -
+# Where the map's trees, rocks and ruins stand (GM4 step D4): worked out from the game's own records.
+cover packs/scatter.pak -
 # The humanoid family's models and clips (GM2 step 4a): made in Blender from the repo's scripts, ours.
 cover packs/models.pak -
 # The races' own models beside them, a pack per race (GM2, the user's Q77): made the same way, ours.

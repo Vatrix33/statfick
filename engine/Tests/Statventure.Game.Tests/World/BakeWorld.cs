@@ -71,7 +71,7 @@ static class BakeWorld
     {
         using var data = new Packs.VirtualFileSystem(mounts);
         var world = WorldTables.Load(data);
-        _ = (world.Regions, world.Links, world.Land, world.Continent, world.Tiling, world.Covers);
+        _ = (world.Regions, world.Links, world.Land, world.Continent, world.Tiling, world.Covers, world.Guides, world.Models);
         return world;
     }
 

@@ -257,6 +257,14 @@ Eight came with C2, asked on 2026-12-24, the last one on 2026-12-25 (with pictur
   road into The Verdant Reach to Greenwatch": "Small "the" there too (Recommended)"** (2026-12-25). One rule for every
   sentence of the map; where a name begins one or stands alone it keeps its capital.
 
+Five came with where things stand (D4), answered on 2026-12-25 from pictures; the whole of each in "How it works", "D4":
+- **GM4-135 Where trees, rocks and ruins stand: "Approve (Recommended)"**, with one change: in winter the deepest forest has no colour of
+  its own.
+- **GM4-139 The Alder Vale's deepest forest, which is of pines, in winter: "Pines stay green (Recommended)"**, as all pines do.
+- **GM4-136 How many weapons lie on the Ancient Battlefield: "B: Where the fighting was (Recommended)".** (Not A, as many as on the old map.)
+- **GM4-137 Whether the deepest part of a forest looks different: "A: Darker and larger (Recommended)".** (Not B, larger only; not C, the same.)
+- **GM4-138 Seabridge, whose harbour lies almost 30 km from the sea: "A: A bay (Recommended)".** D2 makes it.
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -1506,7 +1514,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   08:00". *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map button. *Checked by:* tests that
   drive it by hand: hidden, battle, speeds, saves.
 - **D2 Boat, the caravan's list, the carriage's switch** (a worker, M). *After:* D1. *Checked by:* the old checks' rules
-  ("The old checks").
+  ("The old checks"). Since GM4-138 (2026-12-25) also Seabridge's bay ("How it works", "D2").
 - **D3 Which theme plays, the settings' line, the audio warm-up** (a worker, S). *After:* A2, A8, B3. The start
   screen gets a title theme of its own (GM4-45), calm, then grand (GM4-59): two or three drafts are made first, with B9's
   pieces, and the user hears them and chooses.
@@ -2568,8 +2576,8 @@ are in `Docs/Assets.md`, "The regions' ground"; here is what the next steps need
   Foothills 98 rocks instead of 90), not the old places. Trees are strewn only where the old map drew single ones;
   closed forests have the pattern `crowns` with its `from` and `to`. GM4-35 wants closed crowns with single trees at the
   edge everywhere, so D4 sets the edge from these numbers.
-- **D4, open:** the old map's hamlets are rows and rings of houses; here they are single houses strewn by cover, in the
-  old number. A kind of scatter that sets groups would be a version 2 of `world.scatter`.
+- **D4** (done): the old map's hamlets are rows and rings of houses; here they are single houses strewn by cover, in the
+  old number.
 - **B6, C4:** the patterns' numbers are the old painter's, `closer` the zoom from which it drew one. The tones are the
   old map's too, to be brightened by the new look (GM4-33). `hillshade` is kept as a number a region: the relief's
   measure is C4's.
@@ -2682,7 +2690,8 @@ heights, and nothing flickers.
   nothing is built for it.
 - **C3:** between the River Aster's end in the Foothills and its beginning in the Alder Vale lie 216 C without a river, as in the
   old game.
-- **C3, C6:** Seabridge's harbour lies about 390 C from the nearest water, in the old game as well.
+- **C3, C6:** Seabridge's harbour lies about 390 C from the nearest water, in the old game as well. Decided since: the sea gets a
+  bay up to it (GM4-138), which D2 makes.
 - The straight edge of the dunes in the Saffron Expanse is in the old game's own picture (D9 or D10, if it disturbs).
 
 **Tests** (74 new of the game; the editor's take the two new kinds and the pack in): `ContinentBakeTests` holds a dozen tiles
@@ -3145,7 +3154,7 @@ other army's blue (GM4-89).
 - **Two looks at odds** (the same step, region and season, the same slot) are reported by the check in both files' words, and
   the drawing takes the later by its entry's name, so a mod never makes it depend on chance.
 
-**What stands on the map** (`world.model`, `Assets/World/world/models/`, 121): a thing by the name a region gives it
+**What stands on the map** (`world.model`, `Assets/World/world/models/`, 121; 125 since D4): a thing by the name a region gives it
 (`tree-broad`, `castle-city`, `lighthouse`, `house-alder-vale`, `town-low-city`), its shapes, each shape's models from near to far, how far apart
 copies are laid where it is a piece (the causeway every 16, the drowned quarter every 30 by 30, a dry-stone wall every 8, a pier
 every 4), and where the ground opens under it.
@@ -3233,7 +3242,7 @@ region, and then holds in its town and its castle city.
   farther east its face lies in shadow); snowdrifts at most about 20°, the dune 15°, long grass 20° (their shaded side stays in the
   east); plumed reeds 60° either way; everything else freely.
 - **D4, where a thing may stand:** a crevasse, split ground and a pool only on level, even ground (their floors lie 0.03 to 0.05
-  over it, and the ground isn't opened for them); a pier runs from the shore along its own x, a piece every 4, a wall likewise, a
+  over it, and the ground isn't opened for them; D4 has them follow the ground instead, so a crevasse may lie on a slope); a pier runs from the shore along its own x, a piece every 4, a wall likewise, a
   piece every 8 (the Stormwake Hills' `hedge` of the old map); flowers in spring and summer only (GM4-58).
 - **D4, what must stay clear round a town.** Numbers in a region's units from the settlement's middle, x east; a height h covers
   0.85 h of the ground north of it on the map (GM4-32's lean).
@@ -3425,7 +3434,22 @@ every bed is started twice. `Docs/Audio.md`, "The map's and the weather's sounds
 
 ### D2: boat, caravan, carriage
 
-*Not done yet.*
+*Not done yet.* One more thing is D2's since 2026-12-25:
+
+- **Seabridge's bay** (GM4-138, "A: A bay (Recommended)"; the user saw it as a painted preview on D4's page). Today the town at
+  local (1270, 690) lies almost 30 km from the sea, with two piers and four boats on dry ground. The land's picture gets a bay that ends
+  at the town's east side; the piers and boats lie in it, and the crossing to Cinder Isle starts there.
+  - *The preview's outline:* rounds along a line, in the continent's units (x, y, radius), each going over evenly into the next:
+    (4320, −729, 25), (4346, −731, 41), (4385, −730, 49), (4450, −733, 54), (4560, −752, 66), (4700, −780, 97). In the Sunward Coast's own units
+    (x − 2484 and y + 1700, over 1.4) the first is (1311, 694, 18).
+  - *Its shore* wanders by 5 · sin(x / 23 + 1.3 · sin(y / 31)) + 4 · sin(y / 17 + x / 47) C, up to 9.
+  - *Its width* is so about 50 C at its head and 195 C where it opens into the sea.
+  - *Its depth was never shown:* the preview had only the distance from the shore and painted the water by it, as the sea's.
+  - *What hangs on it:* the land's picture (`Assets/World/world/land/continent.png`; `grow-land.sh` only adds land, so a bay needs a script of its own), the ground's tiles and the things
+    (`make-ground-pack.sh`, `make-scatter-pack.sh`), the way and the time of the crossing, the roads into the town, which must stay dry, and the tests
+    that hold the old land (`TheLandsPictureIsTheOldLandCellForCell`, the oracle's land).
+  - *D2 removes `AwaitingTheBay`* in `ScatterPackTests`. The list names the two piers and four boats as standing on wrong ground; as soon as
+    one of them lies right, the test fails until it is off the list. The piers and boats themselves stay where they are.
 
 ### D3: which theme plays
 
@@ -3433,7 +3457,131 @@ every bed is started twice. `Docs/Audio.md`, "The map's and the weather's sounds
 
 ### D4: where trees, rocks and ruins stand
 
-*Not done yet.*
+Done on 2026-12-25 (the branch `gm4-scatter`, on C8 with C7's models). The records' fields, the pack and the commands are in
+`Docs/Assets.md`, "Where things stand"; here is what the user chose, how the places are found and what the next steps need.
+
+**The user's answers** (2026-12-25, the question tool, from a page with ten places beside the old map):
+
+- **GM4-135 Where trees, rocks and ruins stand: "Approve (Recommended)"**, with what the page named: nine single things moved a
+  little (below), some counts up to about a sixth off the old map's, the Foothills' 90 rocks gone. **One change came with it: in
+  winter the deepest forest has no colour of its own** and turns white like the forest round it; its larger crowns stay. In autumn it
+  is deep orange and red.
+- **GM4-139 The Alder Vale's deepest forest in winter: "Pines stay green (Recommended)"** (the same day, from a picture of it). It is made of
+  pines, as on the old map, and stands green in the white forest round it. So GM4-135's "white like the rest" holds for broadleaf; every
+  pine on the map keeps its winter green.
+- **GM4-136 How many weapons lie on the Ancient Battlefield: "B: Where the fighting was (Recommended)".** 4,096 in the trenches and
+  round the banners and carts, with open ground between. (Not A, as many as on the old map and all over: 11,542 here, 11,906 there.)
+- **GM4-137 Whether the deepest part of a forest looks different: "A: Darker and larger (Recommended)"**, in the Verdant Reach, the
+  Alder Vale, Duskpine and the Jungle. (Not B, larger only; not C, no difference.)
+- **GM4-138 Seabridge, whose harbour lies almost 30 km from the sea: "A: A bay (Recommended)".** The sea reaches the town, its
+  piers and boats lie in the water, and the crossing to Cinder Isle starts there. **D2 makes it** (see there).
+
+**Where:** `Game/Statventure.Game.Data/World/`: `ThingPlacer` (works out where a region's things stand), `Placement` (8 bytes a
+thing, in buckets of 44.8 C), `WorldPlaced` (the record of a region's), `ContinentThings` (what the map asks: which are seen in a
+view, at a zoom, in a season), `WorldStance` (how a thing stands, wherever it does), `WorldScatter` and `WorldFeature` (the
+regions' rules and single things). The command is the packer's (`strew`), the script `make-scatter-pack.sh`.
+
+**How the places are found,** region by region, from its rules and the baked tiles alone:
+
+- *Whose a place is* at a border: by the weights (B5), one number for a patch some ten units across. So one region's wood ends in
+  groups of trees among the other's, not at a line. A thing's whole room lies in its own region's patches, so no region has to know its
+  neighbour's things.
+- *How many:* the density times the cover's free places of 2 × 2 units. Free is what keeps the rule's distances from roads,
+  rivers, settlements, water and the ground's edge.
+- *Which:* the places are tried in an order of chance that hangs on the place alone. First a sixteenth of the things is set with wide
+  room between them, then an eighth, a quarter, a half and all: the first are the ones seen from afar, evenly spread. That order is a
+  thing's rank.
+- *What needs the most room goes first;* single things before all, what lies round others (the weapons) last.
+- *What keeps clear:* nothing stands on a road or in a river, in a town's or castle city's oval, on another's room or over an opening,
+  and nothing tall before a road or a town, whose picture it would cover (C7's list). Split ground and pools lie on even ground only, crevasses
+  on slopes that aren't steep.
+- *The same bytes* on every machine, in any order, with any number of threads: whole numbers, sums, products and roots.
+
+**The woods** (GM4-35, GM4-137). Crowns stand 4.2 units apart where the wood is closed, in its deepest part 5.9, there a third to a half
+larger and darker. Closed are the covers `forest`, `old-forest`, `frosted-forest`, the three jungles, and `pine-forest`.
+- *At a wood's edge* the crowns end unevenly (`ragged`, up to 5 units), and single trees go on into the meadow, fewer the farther out
+  (`strays`, 16 to 18 units).
+- *Two woods go over into each other* over 100 units, in groups of a few crowns and not tree by tree: by single trees the kind that is
+  strewn first finds a place nearly everywhere, and the edge is a line again.
+- *From afar* a thinned wood stays closed: the crowns left are drawn larger (`covers`, `WorldStance.SizeAt`), and none jumps up or away.
+- *Pines* are closed only where the old map had one on every third place or more (`pine-forest`); round that they stand singly
+  (`pine-woodland`, `open-pine-woodland`). In the Foothills that is 40 % of the old pine woodland. The Stormwake Hills' and the Foothills'
+  thickest broadleaf woods became `forest` by the same measure.
+- *Colours:* the deep crowns are things of their own (`crown-<kind>-deep`) with the light ones' shapes; their darker tones are records
+  (`some` in the looks `trees`, `spring` and `autumn`). `winter` has none, so they take the winter's colours of their kind: broadleaf
+  white, Duskpine's frosted, the Alder Vale's pines green as all pines (GM4-139). The Jungle, which no season changes (GM4-72), keeps its darker green all year.
+
+**Against the old map** (589,904 things in all). Each thing stands on each cover as thick as the old map had it (within 2 %, or chance
+where they are few). Their number differs where there is more or less of the cover, and that is named one by one in `ScatterPackTests`:
+- *The land is another:* borders wander, shores and roads are the new land's. Up to 17 % (High Stoneveil's rocks, 1,518 for 1,293);
+  the Foothills' 90 rocks are gone, as their rocky ground is High Stoneveil's now, which has 225 more.
+- *Closed woods* replace the old single trees and what grew between them: crowns and more single trees round them.
+- *The Battlefield's weapons* (GM4-136), a wall's pieces (354 for 204 walls), 12 wrecks for 7 (all the sea round Cinder Isle is its
+  ground), nothing on the lake of fire, which is a thing of its own (GM4-69).
+- *Nine single things moved,* as they stood in what is water now, or piers and boats on what is land: the Alder Vale's tower (1480, 300)
+  and camp (1290, 470), Cinder Isle's pier and two boats, the Stormwake's windmill, a ruin of the Crimson Divide, Duskpine's tower, one
+  pier of the Mirrormere (`OldThings.Moved` has the places).
+- *New* in old regions: the Mirrormere's seven piers one by one and the causeway to its isle, the Abyssal Rift, the lake of fire.
+- *Hamlets* stay single houses by cover, in the old number, each region's own house (GM4-95).
+
+**The three new regions** have rules by zone on ground without a cover, until D9 paints it: the Hollow Tors' tors, split ground,
+sinkholes and arches; the Starpit Plain's pits, claims and splinters; the Low City's 163 drowned quarters, each turned a little,
+missing toward the edge, with streets and squares, and its bells, milestones, gate and bridges. The First Pit lies 15 units east and 11
+south of the draft's point, so that its rim is beside Ironfall's walls and not under them.
+
+**A mod.** A region's entry keeps a mark of all it was worked out from. While the game loads it compares the marks and works out anew,
+in memory, only the regions whose rules, things, roads, settlements or ground a mod changed: 0.2 to 1.3 s a region on one core of the PC,
+several at a time. A mod brings no places of its own and needs no tool. A changed rule moves nothing in another region.
+
+**What it costs** (the budget of "The 3D map"), counted at 1390 × 552 CSS px and a display scale of 1.65, by the levels of detail that a
+thing's size on the screen gives:
+
+  | Zoom (CSS px a C) | Things | Triangles | Where |
+  |---|---|---|---|
+  | .0325, the whole continent | 283 | 50,000 | the Low City's quarters |
+  | .355, a region | 12,700 | 650,000 | the Jungle |
+  | .9, the most anywhere | 32,400 | 1,810,000 | the Jungle |
+  | 1.065, as the map opens | 24,900 | 1,620,000 | the Jungle |
+  | 3.55, the closest | 3,800 | 1,060,000 | the Verdant Reach |
+
+  That lies between the plan's two estimates for the RX 9070 XT (1 and 2.4 million triangles), so about 1.6 ms and 5.4 ms of shadows at the
+  most (*estimate*; nothing is drawn by the game's renderer yet). Nearly all of it casts a shadow, crowns first: closed crowns that throw none
+  from afar are the first thing to save (B6, E3).
+
+**Tests** (37 new of the game; the editor's take the new kinds, the folder and the pack in): `ThingPlacerTests` holds the
+placer against small worlds of its own (`ThingWorld`): numbers, distances, rooms, edges, turns, rows, ranks, the same bytes
+with any number of threads and in any order, and that a change moves only what it is about. `ContinentThingsTests` holds
+what a view is given, a wood seen from afar, and the marks: a changed rule works out its own region and no other.
+`ScatterPackTests` holds the committed pack against the rules, the ground and the old map's numbers, and what the user chose
+(GM4-135 to GM4-139); its list `AwaitingTheBay` names Seabridge's two piers and four boats until D2, and it fails as well
+when one of them needs it no more. `WorldGroundTests` has a rule's mistakes, `MapModelTests` each model's stance,
+`StrewingTests` the commands. 73 mutations of the placer and the reader and 15 breaks in the data, packed as the scripts
+pack them; all caught, five of them only after a test was mended or added. Two more changed nothing at all, and what they
+were about is out of the code: a second look at the water where woods stray, and a rule of its own for how single things are
+seen (their rank is 0, so they are there with the first). `make-scatter-pack.sh --check`: every region stands as its rules
+put it.
+
+**What the next steps need to know:**
+
+- **B6, drawing:**
+  - `ContinentThings.In(view, zoom, season)` gives runs: one kind in one bucket, a slice of the region's placements, already culled and
+    thinned. A copy's size is `Placement.SizeOf` times `WorldStance.SizeAt(zoom, rank)`; the second is 0 for one that isn't seen.
+  - The level of detail goes by a copy's size on the screen, `SizeAt` included, not by the zoom: a crown drawn larger from afar needs a finer one.
+  - What `Lies` goes with the ground's rise and fall as a road does and isn't set upright: small craters, crevasses, dunes, fields, pools,
+    snowdrifts, split ground, walls. **The crevasses need it:** their two regions have hardly any level ground, so they stand on slopes of up to
+    90 m across their room (C7 asked for level ground; pools and split ground keep to 8 m). Drawn upright half of one would be under the snow.
+  - `Shadow` is off for grass and flowers. `Tone` picks the shape, one tree in seven that blossoms, a banner's side.
+- **C4:** the pattern `crowns` on the ground lies under the closed woods still. Where they are thinned it shows between the crowns, so its
+  tones have to be near theirs.
+- **D5:** smoke over Cinder Isle (29 on the old map) and the Gloamfen's wisps (25) aren't strewn: they move, and are D5's.
+- **D9:**
+  - With covers on the three regions' ground, turn the rules' `bare` and `zones` into densities by cover.
+  - A drowned quarter is a square plate of water with an inked edge, which shows as a thin square until the ground there is water of the
+    same tone and the plate loses its ink (C7's piece).
+  - "Sunk" quarters would need a height in the placement; there is none.
+  - The draft's largest sinkhole, 148 units across with Deepgarden in it (`city`), isn't set: no model is that wide, it is the ground's to make.
+- **C7:** `ferry` and `wagon` have no stance: they move and are never strewn. At the middle level the pyramid's temple has a blue roof, near a
+  golden one.
 
 ### D5: the real 3D map in the window
 
@@ -3579,3 +3727,7 @@ What only a person at a real window can check, gathered by the steps as they lan
   the three gauntlets are the mouse's pictures. The user's answers GM4-127 to GM4-134 are built in.
 - **2026-12-25, B6 part 1 done** (`gm4-renderer`): instances in every pass, culling, the shadow maps' bounds; no picture
   of the game changed. B6-COUNTS
+- **2026-12-25, D4 done (the branch `gm4-scatter` on C8 and C7):** where the 589,904 trees, rocks, ruins and houses of the map stand is worked out
+  from the regions' rules by a tool and packed (`scatter.pak`, 4.6 MB), the game works a mod's changed region out while it loads. Closed woods that go over
+  into each other in groups and stay closed from afar, the Battlefield's weapons where the fighting was; GM4-135 to GM4-139 answered.
+  The game's renderer draws them with B6 and D5; Seabridge's bay is D2's. D4-COUNTS

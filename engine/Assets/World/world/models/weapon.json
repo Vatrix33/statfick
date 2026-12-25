@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Old weapon",
   "shapes": [
@@ -26,5 +27,17 @@
         "models/map/relics/weapon-3-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 1.2,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.6,
+    "allFrom": 1,
+    "shadow": true,
+    "lies": false,
+    "tall": 4.5,
+    "covers": false
+  }
 }

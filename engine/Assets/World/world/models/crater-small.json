@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.model": 1,
-    "world.model-shape": 1
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
   },
   "name": "Small crater",
   "shapes": [
@@ -12,5 +13,17 @@
         "models/map/rocks/crater-far"
       ]
     }
-  ]
+  ],
+  "stance": {
+    "room": 3,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
 }

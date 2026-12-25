@@ -88,7 +88,7 @@ public class WorldDataTests
     [Fact]
     public void TheFilesThatAreTheirOwnSourceAreInTheRecordsForm()
     {
-        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 20), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56), (WorldNames.LooksFolder, typeof(WorldLook), 34), (WorldNames.ModelsFolder, typeof(WorldModel), 121) })
+        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 20), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 58), (WorldNames.LooksFolder, typeof(WorldLook), 34), (WorldNames.ModelsFolder, typeof(WorldModel), 125) })
         {
             var files = Directory.GetFiles(Path.Combine(OldWorldConverter.SourceFolder, folder));
             Assert.Equal(count, files.Length);
@@ -518,7 +518,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 20 + 23 + 20 + 4 + 56 + 3 + 1 + 1 + 34 + 121 + 1, pack.Entries.Count);
+        Assert.Equal(20 + 20 + 23 + 20 + 4 + 58 + 3 + 1 + 1 + 34 + 125 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>
@@ -532,8 +532,8 @@ public class WorldDataTests
         using var data = new VirtualFileSystem(Application.DataMounts(new ApplicationOptions(), folder["game"], _ => null));
         Assert.Equal(folder["game/packs/world.pak"], data.Origin(WorldNames.Continent));
         var world = WorldTables.Load(data);
-        Assert.Equal((20, 20, 23, 20, 4, 56, 3, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Guides.Count, world.Land.Count));
-        Assert.Equal((34, 121), (world.Looks.Count, world.Models.Count));
+        Assert.Equal((20, 20, 23, 20, 4, 58, 3, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Guides.Count, world.Land.Count));
+        Assert.Equal((34, 125), (world.Looks.Count, world.Models.Count));
         // The kinds of what the world's records name: its own, the music's themes and the map's models.
         var lookup = new ModCheck.KindLookup(data.List(WorldNames.Folder).Concat(data.List(MusicNames.Themes)).Concat(data.List("models/map")).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(GameMods.GameKinds, p).GetType()), StringComparer.Ordinal));
         foreach (var path in data.List(WorldNames.Folder))

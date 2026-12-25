@@ -35,7 +35,8 @@ public class LibraryRecordLayoutTests
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts),
     /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
-    /// and since its step B3 the save's own two (a hero's world and carriage), and since its step C8 a region's guide with the places it keeps free.
+    /// and since its step B3 the save's own two (a hero's world and carriage), since its step C8 a region's guide with the places it keeps free,
+    /// and since its step D4 how a thing stands and where a region's stand (3).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -59,8 +60,8 @@ public class LibraryRecordLayoutTests
              "world.feature", "world.free-place", "world.front", "world.ground", "world.guide", "world.keep", "world.lake", "world.land", "world.lasts", "world.lettering", "world.levels", "world.link",
              "world.link-end", "world.look", "world.look-some", "world.look-tone", "world.model", "world.model-shape", "world.model-tile", "world.near-town", "world.on-river",
              "world.opening", "world.opening-chasm", "world.opening-round", "world.oval", "world.path", "world.path-cubic", "world.path-line", "world.path-piece",
-             "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.point", "world.region", "world.scatter",
-             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.standing", "world.state", "world.tile", "world.tile-ground", "world.tiling", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
+             "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.placed", "world.placed-thing", "world.point", "world.region", "world.scatter",
+             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.stance", "world.standing", "world.state", "world.tile", "world.tile-ground", "world.tiling", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
              "world.wind", "world.zone"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);

@@ -18,8 +18,8 @@
     "world.ground": 1,
     "world.tone": 1,
     "world.pattern": 1,
-    "world.scatter": 1,
-    "world.feature": 1
+    "world.scatter": 2,
+    "world.feature": 2
   },
   "name": "The Alder Vale",
   "order": 10,
@@ -791,21 +791,44 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "tree-broad",
       "density": {
         "woodland": 0.2992,
         "open-woodland": 0.09401,
-        "forest": 0.05967,
-        "farmland": 0.002314
+        "forest": 0.15,
+        "farmland": 0.002314,
+        "grass": 0
       },
       "spacing": 0,
       "smallest": 0.55,
       "largest": 1.54,
       "fromRoads": 3.2,
-      "fromPlaces": 23
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 16,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "flowers",
@@ -818,10 +841,21 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 2.5,
-      "fromPlaces": 22
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
-      "feature": "house",
+      "feature": "house-alder-vale",
       "density": {
         "farmland": 0.0008609,
         "grass": 1.188E-05,
@@ -832,7 +866,18 @@
       "smallest": 0.7,
       "largest": 1.19,
       "fromRoads": 4,
-      "fromPlaces": 29
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     },
     {
       "feature": "farmfield",
@@ -845,7 +890,65 @@
       "smallest": 1,
       "largest": 1,
       "fromRoads": 5,
-      "fromPlaces": 35
+      "fromPlaces": 35,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-broad",
+      "density": {
+        "forest": 1,
+        "old-forest": 0,
+        "woodland": 0
+      },
+      "spacing": 4.2,
+      "smallest": 0.9,
+      "largest": 1.1,
+      "fromRoads": 6,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crown-pine-deep",
+      "density": {
+        "old-forest": 1,
+        "forest": 0
+      },
+      "spacing": 5.9,
+      "smallest": 1.3,
+      "largest": 1.55,
+      "fromRoads": 7,
+      "fromPlaces": 28,
+      "fromWater": 4,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 100,
+      "ragged": 5,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
     }
   ],
   "features": [
@@ -856,7 +959,8 @@
         "y": 262
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "windmill",
@@ -865,16 +969,18 @@
         "y": 905
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "stones",
+      "feature": "standing-stones",
       "at": {
         "x": 640,
         "y": 610
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "ruin",
@@ -883,25 +989,28 @@
         "y": 160
       },
       "size": 1.2,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
-      "feature": "tower",
+      "feature": "watchtower",
       "at": {
-        "x": 1480,
+        "x": 1463,
         "y": 300
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "camp",
       "at": {
         "x": 1290,
-        "y": 470
+        "y": 477
       },
       "size": 1,
-      "turn": 0
+      "turn": 0,
+      "pieces": 1
     },
     {
       "feature": "bridge",
@@ -910,7 +1019,8 @@
         "y": 347.8301826241168
       },
       "size": 1,
-      "turn": 7.19
+      "turn": 7.19,
+      "pieces": 1
     },
     {
       "feature": "bridge",
@@ -919,7 +1029,8 @@
         "y": 765.2998199191455
       },
       "size": 1,
-      "turn": 15.49
+      "turn": 15.49,
+      "pieces": 1
     }
   ],
   "banks": []
