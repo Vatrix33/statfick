@@ -1,7 +1,7 @@
 namespace Statventure.UI.Dom;
 
-/// <summary>How a selection change scrolls the caret into view: not at all (script), the least that shows it, or to the top (a page move).</summary>
-internal enum SelectionReveal { None, IfNeeded, Top }
+/// <summary>How a selection change scrolls the caret into view: not at all (script), the least that shows it, to the top (a page move), or to the middle when it was out of sight (the field got the focus).</summary>
+internal enum SelectionReveal { None, IfNeeded, Top, Focus }
 
 /// <summary>
 /// A text control's selection, as Blink's TextControlElement keeps it: UTF-16 offsets into the

@@ -704,7 +704,26 @@ public class AnvilTabTests
         static UiElement RowOrButton(ShopWindow w) => w.Document.FocusedElement!;
     }
 
-    /// <summary>What the keyboard reaches is in view: the engine's focus scrolls nothing, a browser's does.</summary>
+    /// <summary>What the window itself moves the keyboard's focus to is in view too: a piece placed from the list hands it to its first part.</summary>
+    [Fact]
+    public void APlacedPiecesFirstPartIsInView()
+    {
+        using var w = Smith();
+        w.Document.SetViewport(960, 440);
+        w.H.Frame();
+        w.Q(Slot).Focus();
+        Key(w, "Enter");
+        ButtonOf(w.Rows.First(row => row.GetAttribute("data-shop-entry")!.Split('|')[1] == ShopWindow.Bow)).Focus();
+        var detail = w.Q("#shop-detail");
+        Assert.Equal(0, detail.ScrollTop);
+        Key(w, "Enter");
+        Focuses(w, Part(1));
+        var (at, view) = (w.Q(Part(1)).GetBoundingClientRect(), detail.GetBoundingClientRect());
+        Assert.True(detail.ScrollTop > 0);
+        Assert.True(at.Top >= view.Top && at.Bottom <= view.Bottom, $"{at} in {view}");
+    }
+
+    /// <summary>What the keyboard reaches in the list is in view, and what is written again or pressed with the mouse stays where it is.</summary>
     [Fact]
     public void TheListFollowsTheKeyboard()
     {
