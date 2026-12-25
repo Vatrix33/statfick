@@ -1747,8 +1747,9 @@ the design and the tests):
   of day. Here, night scene stays”; GM6-160 b." The regions' rooms as suggested (GM6-157). Asked right after it (the question tool), both the recommendation: the 14 scenes (GM6-164) and the setting "Shop animations" (GM6-165). What each
   letter means, with the options not taken, and what is built: `Docs/Game/Combat.md` (GM5-139 to GM5-191) and `Docs/Game/Towns.md` (GM6-15, GM6-45, GM6-80 to GM6-165), "Decisions".
 - **CLOUD-1, Blender in the cloud sessions' setup (2026-12-25, the same page): yes (recommended).** `Tools/Scripts/cloud-setup.sh` gets it (some 400 MB more to download at a session's start), so that every new session can make models and
-  rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). The environment runs the copy of the script pasted into its settings, so it takes effect
-  once that is pasted anew.
+  rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). Since the evening of that day the
+  user has an environment "statfick" of their own (made from the session, approved by them: package managers and MCP servers, no other host) that runs the script as it is in the checkout, so a change to it holds from the next session on;
+  a new session gets it when "statfick" is chosen in the environment menu, the "Default" one still installs nothing.
 - **A mark "casts no shadow" stands on the palette's tone, not in the model's file (2026-12-25, the session's own decision; no player sees it):** a flag in the glTF would need `model.material` version 2 and every pack made anew
   (`Docs/Renderer-3D.md`, "Glass").
 - **The mod check and names (2026-12-23, the question tool): "Yes, for all kinds (Recommended)".** An entry whose name its kind can't hold (a weapon
