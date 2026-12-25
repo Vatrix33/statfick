@@ -73,14 +73,16 @@ mannequins since step 18's batch 2a), and step 4's samples and steps 9's and 13'
 machine without a GPU can make; every design doc has its steps with what each needs, its open questions and a Status.
 - **GM4** (`Docs/Game/World.md`): the weather's rules (step A3) and the three new regions' designs (A6) are there. Open:
   GM4-19 to GM4-47.
-- **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
-  battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
-  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the enemies' judgement (A10), the battle's screen (C2), its stage with the figures (C4), the log (C3), its settings (C5), the first
-  samples of looks (D1) and all the sounds' candidates (D5), both chosen on 2026-12-24 (the drawn looks; the first sound each) and on. **Next:** what the user's answers change ("Decisions", GM5-57 to GM5-121), then the other looks (D2 to D4).
-- **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
-  Apothecary's window (B4), Use in the pack (B5's first part), all of it checked against the old checks, faults and decisions and played end to end (D1's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. The chosen sounds are in (C7). **Next:** what the user's answers change ("Decisions", GM6-46 to GM6-73).
-  Open: GM6-15.
+- **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
+  screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). Every question is answered (GM5-1 to
+  GM5-191, the last on 2026-12-25). **Being built since 2026-12-25:** the answers on the weather and the numbers. **Next:** what stands under 10 to 13 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
+- **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
+  (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. Every question is answered (GM6-1 to GM6-165, the last on 2026-12-25). **Being built or painted since 2026-12-25:** 14 new room scenes, one for each
+  hour of the day (GM6-164; the user sees every picture first, so none is in the repo), the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the anvil, images up to 16 million pixels. **Next:** the
+  dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
+  B5 …").
+- Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -1737,7 +1739,18 @@ the design and the tests):
   GM5-92 b; GM5-93 b; GM5-95 b; GM5-69 b; GM5-74 b; GM5-102 b; GM5-78 b; GM5-61 b; GM5-62 b; GM5-116 b; GM5-117 b; GM6-65 b; GM6-66 b; GM6-67 b; GM6-48 b; GM6-52 b; GM6-55 c; GM6-62 b; GM6-63 b;
   C7-2 b; C7-3 b; C7-4 b; C7-5 b", and for the pages with the battle's looks, its sounds and the towns' sounds: "take recommended" (`a` everywhere). What each letter means, with the options not
   taken: `Docs/Game/Combat.md` and `Docs/Game/Towns.md`, "Decisions" (C7-1 to C7-5 are GM6-69 to GM6-73 there). Of the changed ones only GM5-97 and GM6-64 to GM6-67 were what the session
-  recommended. **Decided, not built yet:** both documents list what the answers change, in the order it is built.
+  recommended. Built the same day but for two of GM5's (done or keyed by 2026-12-25): both documents list what the answers change.
+- **Everything that was still open of GM5 and GM6 (2026-12-25, one page with 108 questions, the answer line pasted into the chat):** "All as recommended, except: GM5-177 b; GM5-153 b; GM5-155 b; GM5-147 “The last 20 lines”; GM5-150 b;
+  GM6-95 c; GM6-97 c; GM6-122 b; GM6-125 b; GM6-123 c; GM6-110 b “A different scene for each time of day. The dusk scene can stay, the other two need to be changed accordingly”; GM6-116 “Changes according to the time of day”; GM6-117 c
+  “Same as Blacksmith, scene changes according to time of day. With the general store, the day scene can stay, the others change”; GM6-118 “Scene changes with daytime. Here, the day scene stays”; GM6-130 c “Scene changes with time
+  of day. Here, day scene stays. Also, the womans neck is too long”; GM6-131 c “Scene changes with time of day. Here, day scene stays”; GM6-132 c “Scene changes with time of day. Here, dusk scene stays”; GM6-133 “Scene changes with time
+  of day. Here, night scene stays”; GM6-160 b." The regions' rooms as suggested (GM6-157). Asked right after it (the question tool), both the recommendation: the 14 scenes (GM6-164) and the setting "Shop animations" (GM6-165). What each
+  letter means, with the options not taken, and what is built: `Docs/Game/Combat.md` (GM5-139 to GM5-191) and `Docs/Game/Towns.md` (GM6-15, GM6-45, GM6-80 to GM6-165), "Decisions".
+- **CLOUD-1, Blender in the cloud sessions' setup (2026-12-25, the same page): yes (recommended).** `Tools/Scripts/cloud-setup.sh` gets it (some 400 MB more to download at a session's start), so that every new session can make models and
+  rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). The environment runs the copy of the script pasted into its settings, so it takes effect
+  once that is pasted anew.
+- **A mark "casts no shadow" stands on the palette's tone, not in the model's file (2026-12-25, the session's own decision; no player sees it):** a flag in the glTF would need `model.material` version 2 and every pack made anew
+  (`Docs/Renderer-3D.md`, "Glass").
 - **The mod check and names (2026-12-23, the question tool): "Yes, for all kinds (Recommended)".** An entry whose name its kind can't hold (a weapon
   type "war-scythe") is reported by the mod check too, at the start and in the editor, with the name and the rule; until now it was silently left
   out. (Not only the forge's kinds, nor only the editor's rule.) Built the same day (`ModCheck.PathRules`, `NameRule.Names`;
@@ -1752,8 +1765,7 @@ the design and the tests):
   more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes.
   Eighteen from step B1 and the review of the rules (GM6-25 to GM6-42), all the recommendations but one: the shop's header counts down in
   whole hours (GM6-26). And three from step B2 (GM6-43 to GM6-45, the recommendations): the button "Sell all non-favorites" says itself why it is
-  off, the shops' lines for one or no goods left, the room above a shop in a tiny window decided with its pictures. Open: GM6-15, how many
-  pictures of each room.
+  off, the shops' lines for one or no goods left, the room above a shop in a tiny window decided with its pictures (2026-12-25, with GM6-15).
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -5944,9 +5956,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
 - **The random player (2026-12-25, the same cloud session, at night).** A test plays battles, shops, Apothecary and pack with random clicks, keys, sizes and settings and looks after every step whether twelve rules hold (`Docs/Game/Combat.md`,
   "The random player"). About 1,000 games found ten faults, all mended: HP above the maximum after gear is taken off, the Tab key's focus out of sight or behind a window, the battle's log flickering under the mouse, a star that outlived its last copy,
-  prices over names in medium windows. The engine's Tab scrolls as Chromium's now. Four short games stay in the suite. GM6-140 and GM6-141 are asked for the morning.
+  prices over names in medium windows. The engine's Tab scrolls as Chromium's now. Four short games stay in the suite. (GM6-140 and GM6-141, answered as built.)
   In the afternoon 393 more games on a trial copy with the battle's looks and the shops' things: in a small window no name in the pack could be read (the pictures took their room; GM6-142), and a double click on the
-  rewards' button also pressed what lay below (GM5-189). Both mended, both asked.
+  rewards' button also pressed what lay below (GM5-189). Both mended, both answered as built.
   Then 355 with the painted rooms too: HP above the sheet's maximum after a battle left in the middle, the battle's stage pushed aside by the Tab key just after the window changed its size (the engine let a box scroll that
   only clips), the rewards' buttons below the edge of a low window (GM5-190). All mended.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build at `b4f51ca0`, all of it mended: 114 of 114. The packaged program not.
@@ -5956,9 +5968,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   one sentence in `Towns.md` was out of date.
 - **What the user is asked, on one page (2026-12-25, the same cloud session, at the user's word "place all open questions into a single .html file"):** the 108 open questions of GM5 and GM6 with their pictures and films, the recommended
   answer marked. Beside those of the tables in `Combat.md` and `Towns.md`: the looks and moves of GM5's D2 (GM5-139 to GM5-144, GM5-173 to GM5-188), the things' pictures (GM6-80 to GM6-94, GM6-120 to GM6-136) and the painted shops
-  (GM6-110 to GM6-119, GM6-150 to GM6-163), whose work waits on the branch `claude/eloquent-planck-snimdz-wip` and comes in as the user chooses. New on the page: a lighter version of the bodies for battles (GM5-191,
+  (GM6-110 to GM6-119, GM6-130 to GM6-134, GM6-150 to GM6-163). New on the page: a lighter version of the bodies for battles (GM5-191,
   recommended: together with the reworked bodies on the PC), and for GM6-157 a suggestion which regions are the dark lands: Cinder Isle, Crimson Divide, Bloodstone Coast, Duskpine Forest. GM4's open questions
-  (GM4-19 to GM4-47) belong to the session that works on it and are not on the page.
+  (GM4-19 to GM4-47) belong to the session that works on it and are not on the page. All answered the same day ("User decisions").
+- **The approved work of GM5 and GM6 joined (2026-12-25, the same cloud session).** GM5: what else a battle shows (D2) with numbers over the body, claws, the fallen where they fell and the weather's place, the clips of the raised and of the
+  thrust (keyed, off until the PC has packed them), the combat test's enemies armed, a battle shown end to end. GM6: 139 models of all goods, the cauldron and the anvil (C3 to C6), the painted rooms behind the windows without their pictures
+  (C1, C2). In the engine JPEG images, large pictures decoded beside the frame, glass that casts no shadow, two Blender references of a masked layer. `Docs/Game/Combat.md`, "Step D2" and after it; `Docs/Game/Towns.md`, "Steps C3 to C6" and after it.
 - **The game's whole suite (2026-12-25, the same cloud session, on lavapipe, at `104c396e`):** 4,134 tests ran, five failed: two of this machine's known ones, and three that clicked the same place twice within 0.4 s, which the new
   rule of the double click took for one (the rule made more exact at `765920e7`; they pass). After the later mends 903 of the battles, sessions and screens and 2,528 of the engine's interface and editor, one failed, a known one.
   Not run on a GPU or on Windows.
@@ -5967,15 +5982,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `GarmentReferenceTests`' `shield-buckler-roundtable`. Run in parts made from the assemblies' own lists of tests; every class ran. Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: 114 of 114. The packaged program not.
 - **GM5's weather rules looked at again, and slow choices mended (2026-12-25, the same cloud session, at night).** The rules held, their tests had holes (13 of 16 broken rules unnoticed, now none). With an elixir that takes everything
-  away in the pack a choice took 0.3 to 1.2 s; now 20 ms on average, the same choices in 31,345 moments (`Docs/Game/Combat.md`, "Time for a choice"). GM5-161 is asked for the morning.
+  away in the pack a choice took 0.3 to 1.2 s; now 20 ms on average, the same choices in 31,345 moments (`Docs/Game/Combat.md`, "Time for a choice"). GM5-161: no limit until GM9.
 - **GM5 step E1, first half (2026-12-25, the same cloud session, at night).** What weathers, statuses and reactions are worth, measured in fights the game plays against itself, and `battle-study.sh` to measure it again in GM7, GM8 and
-  GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing; no number is changed before the user has answered (GM5-156 to GM5-159, GM5-170 to GM5-172).
+  GM9. Shocked and Topple take nothing from an attacker, Steam costs whoever sets it off, a Mana Storm is worth nothing (GM5-156 to GM5-159, GM5-170 to GM5-172, answered on 2026-12-25).
 - **GM5 steps A7 and A11, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** The weather in battle as rules (`WeatherInBattle`, `BattleWeather`); a battle as a save holds it (`battle.state`),
   opened again in the middle, weather and all. Looked over by a second helper, who mended three more things. What GM4's B3 and B10 have to do is in `Docs/Game/Combat.md`, "Step A7" and "Step A11". Merged with GM6's step
-  below: 818 tests of the battles, saves and records on lavapipe, all passed. GM5-145 to GM5-160 are asked for the morning.
+  below: 818 tests of the battles, saves and records on lavapipe, all passed. GM5-145 to GM5-160 answered on 2026-12-25.
 - **GM6 steps A7 and A8, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** Rest and camp as rules (`RestRules`), the map's town buttons and the arrival's words as functions
   (`TownButtons`), what a save keeps of the towns (`town.state`). Looked over by a second helper, who found one fault and mended it. What GM4's side has to do is in `Docs/Game/Towns.md`, "What is left of A7, A8
-  and B5 once GM4 has the save, the clock and the map". GM6-95 to GM6-99 are asked for the morning.
+  and B5 once GM4 has the save, the clock and the map". GM6-95 to GM6-99 answered on 2026-12-25.
 - **Both whole suites with the user's answers in (2026-12-24, the same cloud session, on lavapipe):** the engine's 11,832 tests at `23067a00`, five failed: four of this machine's known ones, and `WindowDropTests`
   once ("GLFW could not start": Xvfb started itself anew, `Docs/Notes.md`; three of three passed after it). The game's 3,925 at `2fb2f1d5` (the list has 3,913: one line of it is 13 cases), two failed, both known. After
   them, on their own: the engine's tests that read the packs and show the game in the editor (402), and those of GM6-77 to GM6-79 (373), all passed. The battles', the towns' and the game's parts of `end-to-end.sh` on a
@@ -5992,7 +6007,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `StrikeLanded.Guarded` says where a guard took something. `Docs/Game/Combat.md`, "Step D5"; `Docs/Game/Towns.md`, "Step C7".
 - **What the user's answers change, built (2026-12-24, the same cloud session).** GM5: the log with the enemies' names and every number, the button words, two rules, the stage in a pure side view with
   mannequins (`Docs/Game/Combat.md`, "The answers in the log, the words and the rules", "The answers for the stage"). GM6: texts, a faint Use that says why, tooltips after a move, the potion over the pot
-  (`Docs/Game/Towns.md`, "The answers of 2026-12-24 in the windows and the pack"). Left of them: a Sparkling enemy's glow (GM5-93, with D2) and the raised fighter's clip (GM5-92, on the PC).
+  (`Docs/Game/Towns.md`, "The answers of 2026-12-24 in the windows and the pack"). Left of them then: a Sparkling enemy's glow (GM5-93, built with D2) and the raised fighter's clip (GM5-92, on the PC).
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user answered it, all of them on 2026-12-24.
 

@@ -627,7 +627,7 @@ step 4, running beside it, asked Q38 on):
 - **S3-4. The game's packs** in `Application.Data` are the five area packs by name, in the order
   `models`, `audio`, `ui`, `world`, `data`, each mounted if it is in `packs/`; other files there are
   ignored, and no `packs/` folder (the engine's tests, the sandbox) means no packs. Then `classes/`, the
-  mods (step 9) and the development folder. (Not every `.pak` in `packs/`.)
+  mods (step 9) and the development folder. (Not every `.pak` in `packs/`.) Since GM6 step C2 (2026-12-25) a sixth, `rooms`, after `ui`.
   **Changed by the user's Q77 of GM2 (2026-11-22, "A pack per race"; `Docs/Game/Hero.md`, "Questions from the steps"):**
   the five area packs by name, and right after `models.pak` every `models-*.pak` in `packs/` (a name after the dash, lower
   case, the ending `.pak`) in the ordinal order of the names; other files there are still ignored. `models.pak` keeps the
@@ -1043,7 +1043,7 @@ the records are step 2's test types).
   opens and before the window, the GPU, the sound and `Load()` (a damaged pack stops the start, logged,
   before a window opens), each mount logged ("Data" category); disposed last. `Application.DataMounts`
   (internal, tested without a window): the area packs `Application.AreaPacks` (`models`, `audio`, `ui`,
-  `world`, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
+  `rooms` since GM6 step C2, `world`, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
   there at `classes` if it is a folder; then the development folder, `ApplicationOptions.DevelopmentFolder`
   else `$STATVENTURE_DEV_FOLDER` (`Application.DevelopmentFolderVariable`; empty means none), made a full
   path from the current folder; missing, the mount fails ("No folder …"). Mods come between the classes
@@ -1299,7 +1299,10 @@ No pack is committed (Q1).
   each garment a `forge.garment` record listing its pieces' models), and the shields, `models-shields.pak`
   (`models/shields/…`), by the same script; and the fit bodies the armour is made on, `models-mannequins.pak`
   (`models/anime/mannequins/…`), by `make-models-pack.sh` from `Assets/Models/anime/mannequins/`, a humanoid share as
-  `HumanoidPackTests` holds it. Their sizes: `Docs/Game/Arms.md`, "How it works", step 18, batch 2a.
+  `HumanoidPackTests` holds it. Their sizes: `Docs/Game/Arms.md`, "How it works", step 18, batch 2a. **Since GM6 steps C3
+  to C6** (2026-12-25): what a town sells and works with, a family of its own, `models-things.pak`
+  (`models/things/<name>/model` and beside each its look, a `thing.look` record), by the same script (`make-parts.sh build |
+  check things`), its `.glb` files only in scratch; 139 models, 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
@@ -1634,6 +1637,21 @@ parsing leaves out), `UI/Css/FontFaceDescriptors.cs`, `UI/Style/Stylesheet.cs` (
   `data:image/svg+xml` url, which the painter decodes itself) isn't an image to decode. A url that isn't a
   data path, isn't there, is a record, isn't a PNG, doesn't decode or isn't UTF-8, or another `data:` url,
   gives nothing and is logged once per url (Warning, "UI"); a damaged pack entry stays an error (Q6).
+  *Since GM6 step C2 (2026-12-25) also JPEG* (which of the two it is, its first bytes say). The pixels are Chromium's (fixture
+  `image-jpeg`: baseline, progressive with halved colours, grey). One the engine would show otherwise than Chromium is refused with
+  its reason: cut off or damaged, turned by its EXIF orientation, in four inks, 12 bits, lossless or arithmetic
+  (`Imaging/JpegFile.cs`); so is one with a second frame, with more scans than colours, or, progressive, with more than a
+  hundred. Colour profiles aren't looked at, as with a PNG. **The largest image:** 16 million pixels (4096 × 4096, GM6-160) and
+  16,384 on a side; a larger one isn't decoded (`UiResources.MostPixels`, `MostOnASide`). The editor's import doesn't offer
+  `.jpg` yet.
+- **Large pictures** (GM6 step C2, 2026-12-25; `UI/UiPictures.cs`, `UiHost.Pictures`): `Load(url, told)` reads and decodes beside
+  the frame, straight into memory the graphics card copies from, and the frame that shows it first only records the copy;
+  `LetGo(url)` gives the memory back, all of it: textures and the pixels on their way have memory of their own
+  (`ImageDesc.OwnMemory`), and one thread decodes all that wait, and ends. A url a style names is then this picture. It is kept
+  with one copy of half its size, from which it is drawn at half its size and less; past a quarter that is finer than Chromium
+  draws it.
+- **The rooms' pack** (GM6 step C2): `rooms.pak`, the shops' painted rooms as JPEGs (`ui/images/rooms/<room>-<family>-<hour>.jpg`), made by
+  `Tools/Scripts/make-rooms-pack.sh <folder>`. Not in the repo yet; everything does without it (`Docs/Game/Towns.md`, "What is left of the rooms").
 - **The pack** (Q1, S7-5, S7-6): `make-ui-pack.sh` empties `$STATVENTURE_CACHE/ui-data/`, copies the five
   faces and the two licence texts there under `ui/fonts/` (`lato-regular.ttf`, `lato-semibold.ttf`,
   `lato-bold.ttf`, `stixtwotext-regular.otf`, `stixtwotext-italic.otf`, `lato-ofl.txt`, `stix-ofl.txt`) and

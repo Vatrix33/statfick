@@ -327,12 +327,12 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), GM5-1 to GM5-56 answered the same day, GM5-57 to GM5-121 the next ("Decisions for GM5").
+    wait for neither GM3 nor GM4), GM5-1 to GM5-191 answered by 2026-12-25 ("Decisions for GM5"); what is done and what is left: there, "Steps".
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
-  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 and GM6-16 to GM6-45 answered the same day,
-    GM6-46 to GM6-73 the next ("Decisions for GM6").
+  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-165 answered by 2026-12-25
+    ("Decisions for GM6"); what is done and what is left: there, "Steps".
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
     brewing and recipes, resting and camping; the 71 consumables, 56 ingredients and 62 recipes; the new regions'
     towns' shops with the rest (GP-9).
@@ -1710,8 +1710,13 @@ from the steps, the same day).
   the class or skill (GM5-74); enemies without spells never drink Mana (GM5-78); World Saver's shield ends with its hero (GM5-61); a running skill can be stopped, free (GM5-62); a guard's
   knock (GM5-116) and the traps by kind (GM5-117) are heard.
 - GM5-105 **A battle's looks: A, drawn.** GM5-112 **Its 33 sounds: the recommended one each.**
+- GM5-122 to GM5-138 **From what the answers changed and the statuses' looks (2026-12-24):** as built, except that both sides' faces in the turn list look as they stand on the stage (GM5-124) and everybody of one name is numbered (GM5-133).
+- GM5-139 to GM5-191 **Everything still open, answered on 2026-12-25:** all looks of blows, shots, traps and masterworks as shown; who is raised gets up with a clip and a golden light, a spear in both hands thrusts once the real weapons are in the hands;
+  Shocked and Topple take 2 Action Points (GM5-156), Steam deals the fire's rest at once (GM5-157), a Mana Storm +30 % with one spell in twenty failing (GM5-158), a Blizzard 5 % of Speed and Dexterity (GM5-170). Not the recommendation: called-up
+  weather lasts for the turns it has left when its caller falls (GM5-153), and the log tells its end (GM5-155); the save keeps the log's last 20 lines (GM5-147); what a gone mod had given is taken away (GM5-150); the weather's tooltip says for how
+  long, not who (GM5-177).
 
-**Open questions for the user.** None. What the answers change is built next (`Docs/Game/Combat.md`, "Decisions").
+**Open questions for the user.** None. What the answers change: `Docs/Game/Combat.md`, "Decisions".
 
 ## GM6 Towns: the shops, the Apothecary and resting
 
@@ -1783,7 +1788,7 @@ item models from a few script families.
 and start with GM6 while GM5 works").** This plan's two questions and a detail round on the old towns' faults. In full, with
 the options not taken, in `Docs/Game/Towns.md`, "Decisions". Of the forty-four all but four are the recommended option (GM6-16 to GM6-45
 came from the steps and a review, the same day).
-- GM6-1 **The rooms, not the recommendation: finished pictures** per room and time of day, without motion.
+- GM6-1 **The rooms, not the recommendation: finished pictures** per room and time of day, without motion (since GM6-115 fire, steam and light are to move).
 - GM6-2 **Town sounds:** the full set (coins, anvil, cauldron, door).
 - GM6-3 **New goods, the user's own answer: every 12 hours, not 6, and an open shop changes at once with a message.**
 - GM6-4 **A brewed potion, not the recommendation: straight into the pack.**
@@ -1819,9 +1824,13 @@ came from the steps and a review, the same day).
   has a cork and a gulp (GM6-63).
 - GM6-68 to GM6-73 **The towns' sounds:** the recommended ones; the door on entering and leaving; two sounds for buying and selling; the forge's sound for a reforge; a page for a recipe learnt
   (the last four not the recommendation).
+- GM6-74 to GM6-79 **Words in rows and details (2026-12-24):** a word is said once (GM6-74), "Trap" and "Supplies" (GM6-75), the same words in the shops as in the pack.
+- GM6-15, GM6-45, GM6-80 to GM6-165 **Everything still open, answered on 2026-12-25:** all flasks, ingredients and traps as shown; three pictures of each room (GM6-15) in four families of materials (GM6-111; which region has which: GM6-157); list and details
+  side by side in the smallest window (GM6-45); fire, sparks, steam and lanterns move (GM6-115). Not the recommendation: **each time of day has a scene of its own in every room** (GM6-110, GM6-116 to GM6-118, GM6-130 to GM6-133; the scenes: GM6-164); the
+  cauldron simmers all the time (GM6-122), armour stands on a stand beside the anvil (GM6-125), "Shop animations" is a setting of its own (GM6-123, GM6-165); a rest always says "HP and Mana fully restored." (GM6-95), the arrival nothing of the
+  price (GM6-97); a mod's picture has at most 16 million pixels (GM6-160).
 
-**Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun. What the
-answers of 2026-12-24 change is built next (`Docs/Game/Towns.md`, "Decisions").
+**Open questions for the user.** None. What the answers change: `Docs/Game/Towns.md`, "Decisions".
 
 ## GM7 Spells and magic: the spell book, Spell Augmentation and the Magic Towers
 
@@ -3036,10 +3045,10 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
 - GM5-4 Battle sounds. Answered: the full set.
-- GM5-5 to GM5-121 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
+- GM5-5 to GM5-191 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
 - GM6-1 The rooms. Answered: finished pictures per room and time of day.
 - GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
-- GM6-3 to GM6-14 and GM6-16 to GM6-73 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
+- GM6-3 to GM6-165 GM6's detail round and the steps' questions, answered: "Decisions for GM6".
 - GM7-1 Spell effects: per element and kind / per spell.
 - GM7-2 Tier 10 animations: short 3D vignettes / full cutscenes.
 - GM7-3 Spell sounds: per element and kind / per spell.

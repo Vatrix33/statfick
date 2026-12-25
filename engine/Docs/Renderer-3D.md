@@ -219,7 +219,7 @@ come up.
   - Needs 4× MSAA R32G32_UINT colour attachments that can be sampled (checked: RADV, lavapipe;
     Vulkan 1.3 desktop GPUs have it).
 - **Shadows, how they're made** (`Renderer3D.FitShadow`, `mesh_lighting.glsl`):
-  - Draw items carry `CastsShadow` (models: all) and `ReceivesShadows` (`Model.Draw(..., scenery)`).
+  - Draw items carry `CastsShadow` (models: all but the slots marked `CastsNoShadow`, "Glass" below) and `ReceivesShadows` (`Model.Draw(..., scenery)`).
   - The sun's view: orthographic along the light, fitted to the receivers the camera sees (the
     frustum between the nearest and farthest the scene reaches, in the light's view), widened by
     the largest shear, deep enough for every caster; reversed depth.
@@ -267,6 +267,12 @@ come up.
     glow (colour times strength, linear). `Model.Draw` makes its items `NewStyle` and `OwnShadows`, with the slot's
     `Band`, `Shine` and glow (the material's emission when the slot has none); the hatching stays the material's flag.
     An old-style palette (GM2's models) draws as before.
+  - **Glass** (GM6 step C4, 2026-12-25): a slot marked `CastsNoShadow` (`PaletteTone`; off unless a palette says so, in either
+    style) lets the sun through: its faces cast no shadow, on nothing, and still receive. Cel materials are opaque, so glass is a
+    shell turned inward and culled from behind, of which the far side shows round what is inside. The mark stands on the tone, as
+    `Band`, `Shine` and the glow do, not in the model's file: a flag in the glTF would need `model.material` version 2 and every
+    pack made anew. Held to Blender by `new-style-glass` and `new-style-glass-ortho` and by `NewStyleTests`
+    (`OnlyAMarkedSlotCastsNoShadow`, `WhatCastsNoShadowShadesNeitherTheGroundNorItself`).
   - **The band per draw:** each draw's `DrawData.Band` (the item's, else the view's band edge) is the edge the
     fragment's ramp and the corners' lit flags (`mesh.vert`, "Cel shading, the band's ramp") use.
   - **The hard highlight** (`shineLight`): what a white glossy surface of the slot's roughness reflects of the sun toward
@@ -759,7 +765,9 @@ second time), and top-level objects without a mesh.)
   a head with four flanges that cast shadows on the grip and the head. `new-style-blade.glb` (GM3 step 6c): a sword in
   the slots `main` (the bevels), `dark` (the flat faces, dark as step 9's fullers under their runes), `main.trim` (pommel
   and guard), `wrap` (the grip) and `rune`, a hexagon-sectioned blade with three glyphs of 4 × 1 mm strokes on each flat
-  face, 0.7 mm off it: a glowing part inside its model's outline, in front of the model's other parts. The new-style
+  face, 0.7 mm off it: a glowing part inside its model's outline, in front of the model's other parts. `new-style-glass.glb`
+  (GM6 step C4): a ball of which only the far side is drawn (`glass`), half full of a liquid (`main`), with a rod standing in
+  it, a stopper and a foot (`main.trim`), all unhatched. The new-style
   scenes (`NewStyle` in `Scenes3D.cs`: the item in three views and beside GM2's shapes, the fit woman with her long hair
   from the front and from behind, the blade's glow in perspective, partly hidden by an old-style sword of its group
   crossing a glyph in front, and orthographic) give their models `tones` and the study's sun and line widths; the fit

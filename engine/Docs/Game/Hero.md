@@ -985,8 +985,8 @@ Nothing of GM2 yet: the game's character page is GM1's top bar over an empty par
   | Dark Elf | −1 | −2 | +2 | +2 | +1 | +1 | +1 | −3 | Sylvan Heritage (the same) |
   | Dwarf | +2 | +3 | −2 | 0 | −2 | −1 | −1 | +1 | Mountainborn: Armor +8 % (`defense-permanent-percent` armor 8) |
   | Hobbit | −3 | −2 | 0 | +2 | 0 | 0 | +1 | +2 | Nimble Stature: Evasion +15 %, no Heavy Armor (`defense-permanent-percent` evasion 15; `equipment-restriction` armor, heavy) |
-  | Lizardman | +1 | 0 | −1 | +2 | −2 | −1 | +3 | 0 | Mud Runner: +2 Evasion per enemy in combat (`defense-flat-per-enemy` evasion 2) |
-  | Half-Beast | +1 | +1 | −1 | +1 | −2 | +1 | +1 | −2 | Natural Claws: unarmed attacks are "Claws", +1 base power every 10 levels (`unarmed-name`; `unarmed-power-per-levels` 1, interval 10) |
+  | Lizardman | +1 | 0 | −1 | +2 | −2 | −1 | +3 | 0 | Mud Runner: +2 Evasion per enemy in combat (`defense-flat-per-enemy` evasion 2); bare hands seen and heard as claws, called "Unarmed" (`unarmed-name` without a name, GM5-175) |
+  | Half-Beast | +1 | +1 | −1 | +1 | −2 | +1 | +1 | −2 | Natural Claws: unarmed attacks are "Claws", +1 base power every 10 levels (`unarmed-name`, seen and heard as claws since GM5-174; `unarmed-power-per-levels` 1, interval 10) |
   | Goliath | +3 | +3 | −2 | −2 | −1 | 0 | −2 | +1 | Giant's Blood: max HP +10 %, Armor +5 %, Evasion −10 % (`max-hp-percent` 10; `defense-permanent-percent` armor 5, evasion −10) |
   | Merfolk | +1 | +3 | +1 | +2 | −2 | 0 | −1 | −2 | Fishman Physiology: 20 % less Water and 10 % more Fire spell damage (`incoming-spell-damage-percent` water −20, fire +10) |
 
@@ -999,7 +999,7 @@ Nothing of GM2 yet: the game's character page is GM1's top bar over an empty par
   `spell-power-percent`. **The sheet's side** (`calculateRaceEffectsUncached`, `app.js` 1101–1164, into the totals of
   `emptyRaceEffects`, 1058–1078) reads 14 of them and `trap-limit-flat`, which no race uses: `max-hp-per-levels` and
   `max-mana-per-levels` (`floor(level / interval) × amount`), `max-hp-percent`, `unarmed-power-per-levels`,
-  `unarmed-name`, `spell-cost-percent` (with or without a `namePrefix` or `element`), `trap-limit-flat`,
+  `unarmed-name` (version 2 since GM5-174: also what they strike like), `spell-cost-percent` (with or without a `namePrefix` or `element`), `trap-limit-flat`,
   `healing-disabled`, `spellcasting-disabled`, `debuff-immunity`, `stat-permanent-percent`, `defense-permanent-percent`,
   `defense-flat-per-enemy` (times `enemyCount`), `defense-cap` (the lowest wins), `equipment-restriction` (category and
   type); `all-stats-flat-per-level-up` is read by `raceStatModifier` (1088): 15 of the 22 on the sheet. **The battle's
@@ -2808,7 +2808,7 @@ The seven of Q38 as effect patches of the engine's existing nodes and rules (not
   the design's "sheet side for … `trap-limit-flat`" needs it as a type). `equipment-restriction` keeps `typeName` and
   `target` (the old code reads either). Display names are the type strings in words ("Max HP per levels").
 - **The sheet side** (`RaceTotals.Of(race, level, enemyCount)`, the old `calculateRaceEffectsUncached` with every field of
-  `emptyRaceEffects`: `MaxHpFlat`, `MaxHpPercent`, `MaxManaFlat`, `UnarmedPowerFlat`, `UnarmedName`, `SpellCostPercent`,
+  `emptyRaceEffects`: `MaxHpFlat`, `MaxHpPercent`, `MaxManaFlat`, `UnarmedPowerFlat`, `UnarmedName`, `UnarmedStrikes` (GM5-174; the old game hasn't it), `SpellCostPercent`,
   `SpellCostPercentModifiers`, `StatPermanentPercent` (`AttributeValues`), `DefensePermanentPercent`, `DefenseFlat`,
   `DefenseCap` (`DefenseValues`, infinite when uncapped), `EquipmentRestrictions`, `TrapLimitFlat`, `HealingDisabled`,
   `SpellcastingDisabled`, `DebuffImmune`; not its `passives`, which is the race's one passive) and the attributes' race
@@ -5595,7 +5595,7 @@ elf's hair are not the human's under any linear map (1–5 mm off, other triangl
 smaller encodings measured on 276 models are GM2-P46's (`Docs/Game-Plan.md`, "Engine items the port will meet").
 
 **The mounts (Q77; S3-4 as it reads since, `Docs/Assets.md`).** `Application.GamePackFiles(packsFolder)`: the area packs
-by name in their order (`Application.AreaPacks`: `models`, `audio`, `ui`, `world`, `data`), and right after `models.pak`
+by name in their order (`Application.AreaPacks`: `models`, `audio`, `ui`, `rooms` since GM6, `world`, `data`), and right after `models.pak`
 every file in `packs/` whose name is a models pack's (`Application.IsModelsPackName`: `ModelsPackPrefix` `models-`, a
 name after it, the ending `.pak`, compared ordinally, so lower case on every system; a folder is none) in the ordinal order
 of the names; other files there aren't the game's; no folder, no packs. Without `models.pak` the models packs still come
@@ -5686,7 +5686,8 @@ sees it are its tools, with the bounds the 34 meet today. No engine or game code
   `idle.py`, and the clip modules by the clip table's families: `standing.py` (idle, stunned, stand, the five stance
   loops), `moving.py` (advance, return, flee, guard, guard-hold, evade, evade-hold), `reacting.py` (hurt, critical-hurt,
   stumble, death), `melee.py` (the seven attacks), `acting.py` (bow, crossbow, cast, skill, item, drink, meditate,
-  victory); each module's `sources()` gives its clips' sources. `sources.py` writes them and keeps `keyed.json`.
+  victory); each module's `sources()` gives its clips' sources. `sources.py` writes them and keeps `keyed.json`. Since 2026-12-25 also
+  `rising.py` (`rise`), and a module's `samples()`: clips keyed but not packed yet (`sources.py`; `Docs/Game/Combat.md`, "The moves that waited for Blender").
 - *The figure and the bake* (Blender 5.2, headless, 8 threads): `figure.py` (the keying figure), `solver.py` (an arm solved
   for a grip), `bake.py` (`Keyer`: a source posed key by key on the figure and read back as the clip's data; the clip keyed
   on the figure as `library.py` keys it and played against the ground; `held`, a stance loop laid over a clip for a

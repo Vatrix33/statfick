@@ -179,8 +179,8 @@ but for what is still open in "What the answers change", below the table:
 | GM5-89 | Two blows in one attack (two weapons) | struck one after the other at the foe | home between them, as in the old game | `BeatTimes.Attack` | as built |
 | GM5-90 | Whoever drinks a potion | drinks, whatever the potion | drinks only Health and Mana potions, as in the old game; others: the item's pose | `BattleBeats`, `Drunk` | as built |
 | GM5-91 | "Victory" and "Defeat" on the stage | 2.4 s, as the old style sheet has them (its script took them away after 1.4 s) | 1.4 s | `BeatTimes.Banner` | **changed:** 1.4 s |
-| GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` | **changed:** a clip of its own (Blender, on the PC); until then at once |
-| GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` | **changed:** a golden glow as well (in the drawn manner, seen on a sample first) |
+| GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` | **changed:** a clip of its own (keyed 2026-12-25: GM5-180); until it is in, at once |
+| GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` | **changed:** a golden glow as well (built 2026-12-24, step D2: GM5-143) |
 | GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks.Of` | **changed:** mannequins |
 | GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way; since GM5-124 both sides swapped |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` | as built |
@@ -241,6 +241,78 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 | GM5-137 | Fire and lightning that reach others (Wildfire, Electrocute) | fly to both sides from the one it happens to | a stroke from them to each one reached: a new kind of part, "to another fighter" (small) | `StagePart` | as built |
 | GM5-138 | A frozen fighter | goes on breathing in the ice | stands still until it breaks: a part that holds a figure (small) | `StagePart` | as built |
 
+**The questions that had gathered until the morning of 2026-12-25, answered the same day,** together with the towns' (`Towns.md`), on one page: "All as recommended, except: GM5-177 b; GM5-153 b; GM5-155 b; GM5-147 'The last 20 lines';
+GM5-150 b" (and those of GM6). No look of step D2 was named, so all are approved. "As built": it had been built so already. What had to be built after the answer is in "What the answers change", 9 to 13.
+
+*What else a battle shows* (step D2, and the clips keyed for it):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-139 | When a masterwork's own look is seen | at every hit with it, over the blow | only when its power counts, as in the old game · never at a common hit, only what it does by itself | `StageEffects.Cued`, `StrikeLanded` | as built |
+| GM5-140 | A trap that waits | lies before its bearer's feet as long as it waits | seen for a moment as it is laid, as in the old game, then only its icon · the icon alone | `trap-<kind>`'s `repeats` | as built |
+| GM5-141 | A thrown poison | flies .16 to .38 s before it works, so such a turn takes as much longer | works at once, as before | `BattleBeat.Thrown` | as built |
+| GM5-142 | What flies from one to another | a small rule of the player, no new field of the data; GM7's spells can use it | shots and flasks that only leave and land | `StageEffects.Way` | as built |
+| GM5-143 | A Sparkling enemy's light | a rim round the body | the whole space behind the body filled with light | `sparkling` | as built |
+| GM5-180 | How whoever is raised gets up | the clip as shown: over the right hand and the left foot into the stance, 1.1 s | slower and heavier, 1.5 s · quicker, .8 s · no clip, as now | `rise` | as recommended; 11 |
+| GM5-181 | A golden light on whoever is raised | as shown: a shaft of light, a golden body for a moment, motes that rise | only the motes · none | the look `rises` | as recommended; 12 |
+| GM5-182 | A spear or a lance in both hands (this was GM5-144) | thrusts, together with the real weapon models; the sword now in every hand is too short for it | at once, with the sword too · a spear alone · both swung, as now | `thrust-two-handed`, `BattleStage.ReachOf` | as recommended; 11 |
+| GM5-183 | Whoever the Phoenix Tonic saves in the moment of the deadly blow | flinches and stays standing: a second blow often follows at once | falls and gets up | `BattleBeats` | as built |
+| GM5-184 | While somebody gets up | the next turn waits until they stand | begins at once | `BattleShow.Rising` | as built |
+| GM5-185 | Somebody fell while stepping aside from a blow, and is raised | gets up where they lie, then comes back to their place | gets up at their place at once | `BattleFigure.Rise` | as built |
+
+*Numbers, claws, the fallen and the weather's place:*
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-173 | Where a number floats when a trap or an answering blow hurts whoever struck | over their body, wherever it is just then | over their empty place, as in the old game | `BattleStage.Float` | as built |
+| GM5-174 | A Half-Beast's bare hands, called "Claws" | look and sound like claws; the damage is the same | look like claws, sound like a fist · a fist, as before | `effect.unarmed-name` | as built |
+| GM5-175 | A Lizardman's | look and sound like claws, still called "Unarmed" | called "Claws" as well · a fist, as before | the same | as built |
+| GM5-176 | Somebody felled while beside their foe, by a trap for example | falls and lies there; raised, gets up and goes home | flies back to their place while falling, as before · goes home first and falls there | `StageFigures.LieAt`, `BattlePlaces.SpotOf` | as built |
+| GM5-188 | A summon called later makes its side stand closer, and somebody may stand on a hero who lies there (about one body in seven after an enemy's call for help) | leave it: it is rare, and they stand over the fallen | the fallen moves aside · goes to their own place | `BattlePlaces` | as built |
+| GM5-178 | A floating number as the fighter moves on | stays where it began | goes along | `BattleStage.Float` | as built |
+| GM5-179 | Plate, bars and status icons while a fighter strikes beside the foe | stay at the fighter's own place | go along | `BattleStage` | as built |
+| GM5-154 | Where the battle shows its weather | beside the header, as on the map: "Dusk · Light Rain"; pointed at, it says what it does | an icon at the turn list · the log's first line | `#battle-weather` | as built |
+| GM5-177 | What that says of a weather a spell made (from GM7 on) | what it does, who made it and for how long | what it does and for how long · only what it does | `BattleTexts.Weather` | **changed:** what it does and for how long |
+
+*What weather, statuses and reactions are worth* (in brackets: HP points for the party, out of step E1's simulated fights):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-156 | Shocked and Topple: one lost AP takes nothing from an enemy, and from a hero the potion | both take 2 AP (+8.9 on enemies, −13.9 on heroes) | attacks cost 1 AP more in the next turn (+7.0, −13.6) · as it was (0, −9.4) | `statuses/shocked`, `reactions/topple` | as recommended |
+| GM5-157 | Steam harms whoever sets it off (−3.6) | what the fire still had to do is dealt at once (+0.6) | the fire burns on (+0.3) · Accuracy −30 % for 2 turns (−3.4) · as it was | `reactions/steam` | as recommended |
+| GM5-158 | A Mana Storm is worth nothing (+0.4) | every spell +30 %, and one in twenty fails (+4.0) | +30 % alone (+2.2) · 5 % fail alone (+2.0) · +40 % (+4.8) · as it was | GM5-13's table | as recommended |
+| GM5-159 | Weathers that change healing touch almost only the player | they stay as they are (+4.4, −5.3) | 10 % instead of 15 (+3.3, −3.3) · enemies feel them five times as much | the same | as recommended: nothing changes |
+| GM5-170 | Torrential Rain and Blizzard are common somewhere, yet as strong as the rare ones | the Blizzard's Speed and Dexterity −5 %; the rain waits for GM7's real spells | that, and Torrential Rain ±15 · both as they are until GM7 | the same | as recommended |
+| GM5-171 | With Shocked at 2 AP, Electrocute is the strongest reaction (+5.8; the next, Topple, +3.8) | as it is, looked at again with the real spells | leaps with 25 % instead of 50 (+5.5) · shocks nobody (+0.5) | `reactions/electrocute` | as recommended: nothing changes until GM7 |
+| GM5-172 | Devour, Exsanguinate, Blood Harvest and Flash Freeze are hardly worth setting off (−0.1 to +0.4) | as they are until the real spells are in, then played again | a little stronger now · they may stay so for good | `reactions/*` | as recommended: nothing changes until GM7 |
+| GM5-153 | A weather somebody called up, as they fall | ends with them | lasts for the turns it has left · stays to the battle's end | `Battle.Weather.cs` | **changed:** lasts for the turns it has left |
+| GM5-155 | Does the log tell its end? | no, as with everything that runs out (GM5-103) | "The Heavy Rain passes." | `BattleStory` | **changed:** "The Heavy Rain passes." |
+
+*A battle in the save* (step A11; it counts once the save holds the battle, GM4 B3):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-145 | The hero's sheet of a saved battle | only once, in the save itself | in the battle's record too | `Battle.ToState` | as built |
+| GM5-146 | A mod changed since the battle was saved | its new rules count at once | the battle goes on with the old ones | `Battle.Open` | as built |
+| GM5-147 | How much of the log is saved | the last 200 lines | a few lines · none | `battle.page` | **changed:** the last 20 lines |
+| GM5-148 | A game opened that was saved in a battle | the battle is on the screen at once | the character sheet first, with "Return to combat", as in the old game | `BattleScreen.Reopen` | as built |
+| GM5-149 | The chosen target | saved with the next action and on leaving | at every choice, as in the old game · never | `battle.page` | as built |
+| GM5-152 | When a battle is saved | after every action, as rewards are taken or left, on leaving and closing | at every choice of a target too | `GameSession.SaveBattle` | as built |
+| GM5-150 | Loot and items of a mod that is gone | stay and do nothing until the mod is back | are taken away | `BattleState.Corrected` | **changed:** taken away |
+| GM5-151 | A battle that can't go on, for example because the mod with its enemies is gone | is gone without a word, and you are back on the map, as in the old game | the same, and the game tells why | `BattleScreen.Reopen` | as built |
+| GM5-160 | A saved battle's weather of a mod that is gone | none from then on | kept, does nothing until the mod is back | `BattleState.Corrected` | as built |
+
+*Enemies, windows, and how we work:*
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-186 | Five of the six enemies of Dev Mode's combat test did no damage | they get real weapons and armour for their level as the test begins | a fixed strength for their weapons · left until GM9 | `TestEnemies.Fighters` | as built |
+| GM5-161 | How long an enemy may think (a crowd of ten on each side with two rare elixirs in the packs: .75 s of standstill) | no limit; measured again when GM9 gives enemies items to use | during the pause before they act · fewer possibilities in very big fights | `Mind` | as built |
+| GM5-190 | The rewards window where not everything has room | it scrolls, and its two buttons stay in sight | it scrolls, the buttons at the end | `battle.css` | as built |
+| GM5-189 | A double click on a button that closes or opens a window | the second press does nothing | presses what lies there then, as in the old game | `GameUi.IsStray` | as built |
+| GM5-187 | How the end-to-end run checks looks that later steps bring (statuses, reactions, weather, companions) | each step adds its line as it brings them | a check command that opens a battle from a file, now | `end_to_end.py`, `battle_shown` | as recommended |
+| GM5-191 | The lighter bodies for battles with many fighters (step B3, some 70 % fewer triangles) | made by the session on the user's PC, with its reworked bodies | made in a cloud session from today's bodies, and again after the rework | step B3 | as recommended |
+
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
@@ -248,9 +320,16 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95; since GM5-124 both sides').
 4. **Done (2026-12-24). Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
 5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
-6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
-7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
+6. **Done (2026-12-24).** A guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122), a Sparkling enemy's golden light (GM5-93; step D2).
+7. **On the PC:** the clip of somebody raised (GM5-92): 11 has it.
 8. **Done (2026-12-24). Of the fifteen:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133): "Everybody's name and face".
+9. **Done (2026-12-25). The save:** the log's last 20 lines (GM5-147), what a mod that is gone had given is taken away (GM5-150): "Step A11".
+10. **Being built (2026-12-25): the weather and the numbers** (GM5-153, GM5-155 to GM5-158, GM5-170, GM5-177).
+11. **On the PC:** the clips `rise` (GM5-180) and `thrust-two-handed` (GM5-182) go into the clips' file: "The moves that waited for Blender" says how. The first is switched on then, the second once the stage's hands hold the
+    real weapons. The lighter bodies there too (GM5-191, step B3).
+12. **Done (2026-12-25). The golden light on whoever is raised** (GM5-181): "The moves that waited for Blender".
+13. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
+    the end-to-end run from each step that brings a look (GM5-187).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -312,7 +391,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   repeats, three draws (its old shuffle took 24 to 27, depending on the browser).
 - **GM5-P14 A battle is a part of the save** (`battle` in `save.game`), one step, after GM4's B3, which makes version 3.
 - **GM5-P15 Stand-ins until their milestone:** a plain stage (GM10 brings the regions'), enemies and summons as
-  mannequins without classes (GM9; GM5-94), one made-up test spell per element (GM7), flasks and traps as plain shapes (GM6).
+  mannequins without classes (GM9; GM5-94), one made-up test spell per element (GM7), flasks and traps as drawings (step D2).
 - **GM5-P16 The old code runs beside the port's tests.** `Tools/OldGameOracle/shared/battle/` loads the old scripts
   unchanged in Node, about a second a start. The oracle's battle modules use it, so a cloud session can make and check
   them. Only screens, waits and real saves still need the headless client.
@@ -331,37 +410,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-138 were answered on 2026-12-24 ("Decisions"). What a step finds is asked then and added above. **Asked for the morning of 2026-12-25, built for now as the first answer:**
-
-| # | Question | Answers (first: recommended) |
-|---|---|---|
-| GM5-145 | The hero's sheet of a battle that is saved | in the save alone / in the battle's record too |
-| GM5-146 | Classes' kits and statuses' rules on opening | asked of the data again, so a changed mod counts at once / kept as they were |
-| GM5-147 | The log in the save | the last 200 lines (16 KB) / fewer / none |
-| GM5-148 | A game opened with a battle in it | the battle's page at once / the character sheet with "Return to combat", as in the old game |
-| GM5-149 | The chosen target | saved with the next action and on leaving / at every choice, as in the old game / never |
-| GM5-150 | Loot and items of a mod that is gone | kept, they do nothing / taken away |
-| GM5-151 | A battle that can't go on | it is gone, only the program's log says so, as in the old game / the player is told |
-| GM5-152 | When a battle is saved | after every action, as rewards are taken or left, on leaving and closing / at every choice of target too |
-| GM5-153 | A weather somebody set, as they fall | it ends with them / it runs out its turns / it stays to the battle's end |
-| GM5-155 | The end of a set weather in the log | not told, as GM5-103 / "The Heavy Rain passes." |
-| GM5-160 | A saved battle's weather whose mod is gone | none from then on, as with statuses / its id stays and does nothing until the mod is back |
-| GM5-190 | The rewards window where not everything has room | it scrolls and its buttons stay in sight / it scrolls, the buttons at the end |
-| GM5-189 | A double click on a button that closes or opens a window | the second press does nothing / it presses what lies there then, as in the old game and in every browser |
-| GM5-161 | How long an enemy may think, once GM9 gives enemies things to carry (two elixirs in a crowd of ten on each side: 0.75 s of standstill) | no limit, GM9 measures it / in the pause before the action, beside the picture / an immunity judged by the three likeliest strikers / no more than some uses a choice |
-
-**The numbers (step E1), nothing of them built or changed:**
-
-| # | Question | Answers (first: recommended), HP points in brackets | Where |
-|---|---|---|---|
-| GM5-154 | **Where the battle shows its weather** (nothing built: rules only) | **Beside the header, as on the map: "Dusk · Light Rain", with what it does as a tooltip** / an icon at the turn list / a first line in the log | the battle's screen (C2) |
-| GM5-156 | **Shocked and Topple: one lost AP takes nothing from an enemy** (a hero loses the potion) | **2 AP both** (+8.9 on enemies, −13.9 on heroes) / its attacks cost 1 AP more in its next turn (+7.0, −13.6; a rule to build) / as it is (0, −9.4) | `data/battle/statuses/shocked`, `reactions/topple`; `Element-Statuses.md` |
-| GM5-157 | **Steam harms who sets it off** (−3.6) | **What the Burning still had to do is dealt at once** (+0.6; `dealsRest`) / the Burning stays (+0.3; `ends`) / Accuracy −30 % for 2 turns (−3.4) / as it is | `reactions/steam` |
-| GM5-158 | **Mana Storm is worth nothing** (+0.4) | **Every spell +30 % and 5 % fail** (+4.0; was: +30 % alone) / +30 % (+2.2) / 5 % fail (+2.0) / +40 % (+4.8) / as it is until GM7 | GM5-13's table, `TestWeatherInBattle.cs` |
-| GM5-159 | **Healing weathers touch almost only the player** | **As they are** (+4.4, −5.3) / ±10 % (+3.3, −3.3) / enemies' part five times as large (no difference before enemies heal; a rule to build) | the same |
-| GM5-170 | **Torrential Rain and Blizzard are common somewhere and as strong as rare ones** | **Blizzard's Speed and Dexterity −5 %, the rain as it is until GM7** (was: both as they are) / that and Torrential Rain ±15 / both as they are until GM7 | the same |
-| GM5-171 | **If Shocked takes 2 AP, Electrocute is the strongest reaction** (+5.8 to +6.2; next Topple +3.8) | **As it is, looked at again with real spells** / the leap 25 % instead of 50 (+5.5) / it shocks nobody (+0.5) | `reactions/electrocute` |
-| GM5-172 | **Devour, Exsanguinate, Blood Harvest and Flash Freeze are hardly worth setting off** (−0.1 to +0.4) | **As they are until GM7, then played again** / a little stronger now (+20 % damage; Exsanguinate +100 %; Flash Freeze 2 stacks) / not every reaction has to pay | `reactions/*` |
+None: GM5-1 to GM5-191 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -399,7 +448,7 @@ Against the old Control Weather these are far milder. Its Torrential Rain took 8
 ranged hits, which was fair for a spell someone paid for but not for the sky over a whole region. How strong the cast
 version is stays GM7's question.
 
-Played in simulated fights on 2026-12-25 ("Step E1, first half"); nothing is changed yet (GM5-158, GM5-159, GM5-170 below).
+Played in simulated fights on 2026-12-25 ("Step E1, first half"). The user's answers change two rows: Mana Storm (GM5-158) and Blizzard (GM5-170).
 
 ## What exists (checked against the code, 2026-12-23)
 
@@ -561,7 +610,7 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **B1** | **Done 2026-12-23.** Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
 | B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC | M | | in part: its times need the PC |
-| B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
+| B3 | The bodies' "battle" detail level (GM2-P20), by the session on the user's PC with its reworked bodies (GM5-191) | M | | no: Blender on the PC |
 
 ### Wave C: the screen
 
@@ -578,7 +627,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | **D1** | **Built 2026-12-24; chosen the same day: A, drawn (GM5-105), and on.** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
-| D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
+| **D2** | **Done 2026-12-24, approved 2026-12-25.** Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, the masterworks (five wait for GM7 and GM9); numbers over the body, claws, the fallen where they fell | L | D1 | yes; two clips and the look of the raised are open ("What the answers change", 11 and 12) |
 | **D3** | **Done 2026-12-24, approved the same day.** The twelve statuses on the figures and their icons | L | D1 | yes |
 | **D4** | **Done 2026-12-24, approved the same day.** The twelve reactions | L | D1 | yes |
 | **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game; four more the same day (GM5-116, GM5-117), 37** | L | C4 | made here, approved by ear on a real device |
@@ -586,7 +635,8 @@ but for the GPU run.
 ### Wave E: the end
 
 E1 the weather's and the statuses' numbers played through in many simulated fights (**first half done 2026-12-25**, with made-up spells; again with GM7's); E2 the costs, on the PC and a weak
-card; E3 the end-to-end run with a battle in it (two battles since C5; the looks and sounds of wave D are still to come); E4 the close.
+card; E3 the end-to-end run with a battle in it (two battles since C5, the looks and sounds of wave D since 2026-12-25; statuses, reactions, the weather and the raised companion with the steps that
+bring them, GM5-187); E4 the close.
 
 **At once:** A3, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
 
@@ -620,7 +670,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | `small-changes` | `runTargetHighlightChecks` | C4 ✓ (marker, ring and plate); its checks of the classic view fell away (GM5-1) |
 | | `runDragonbloodDropChecks` | GM9; the others done in GM1 to GM3 |
 | `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4, A10 ✓; the shop GM6 |
-| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 ✓ (the old motes and the golden name; a glow around the figure: D1) |
+| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 ✓ (the old motes and the golden name); the golden light: D2 ✓ |
 | | `checkMoneyshot`, `checkNobleHero`, `checkHexbaneCoat` | A4; a spell's reflection with GM7 |
 | | `checkSparklingChance`, `checkSparklingEncounterScreen` | GM4, GM9 |
 | | `checkLament`, `checkShadowCrystal` | GM7, GM9 |
@@ -957,7 +1007,7 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 
 | For | What |
 | --- | --- |
-| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). How strong the weather is just then isn't used: GM5-13 has one number a kind |
+| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test B10 hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind is in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
 | A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what |
 
@@ -1253,7 +1303,7 @@ with its 46 kinds, `FighterTally`, `ClassState`, `MindMemory`, `Reaction`, `Batt
 | banners, Phoenix Plumes, answers not decided yet, the counters behind ids | `Banners`, `Plumes`, `Answers`, `Summoned`, `ArmorBreaks` |
 | how it ended and what it brought (loot not taken stays, fault 21) | `Outcome`, `Spoils` |
 | the weather (A7): the kind the place had as the battle began, and the one somebody set over it with who and until which of their turns, both by the kind's id | `Weather` (`battle.weather-state`) |
-| the target chosen, the last escape's chance, the log's last 200 lines as they were told, those still to be shown too, whose turn a finished battle ended in (the turn order still shows it) | `Page` (`battle.page`) |
+| the target chosen, the last escape's chance, the log's last 20 lines as they were told (GM5-147; the page itself holds 200), those still to be shown too, whose turn a finished battle ended in (the turn order still shows it) | `Page` (`battle.page`) |
 
 Not in it, on purpose: the draws (every opening draws afresh, GM1-5: `Battle.Open` is handed its random numbers); what the data says (a status is
 kept as id, stacks, strength and amount, what a kind of weather does is asked of `BattleRules.Weather`, the classes' kit of the sheet again), so a changed mod counts at once; what holds only within an action.
@@ -1268,10 +1318,10 @@ starts a second time, and it pays. None if there is no going on.
 - *No battle*: no hero or no enemy, more than 100, an id twice or empty, no name, no sheet, called by somebody who isn't there, nobody's turn though it has begun, the turn of one who
   fell (unless a hero is being asked about it), of a stranger or of what never acts, a number that is none or beyond 10^15.
 - *Put right*: Action Points 0 to 100, meters 0 to 1,001, turns 0 to a million, what lasts at most 1,000 turns more; counters at least 0; the others' sheets by `SheetCorrection` (cap 200, as old), HP and Mana no
-  more than the battle's maxima, a race the data hasn't none, what is worn but not carried off; a maximum that can't be worked out anew, and HP and Mana then no more than it; the last 30 damages, 16 deeds, 200 lines, 32 answers.
+  more than the battle's maxima, a race the data hasn't none, what is worn but not carried off; a maximum that can't be worked out anew, and HP and Mana then no more than it; the last 30 damages, 16 deeds, 20 lines, 32 answers.
 - *Gone*: statuses and weathers the data hasn't, a weather set by somebody who isn't standing (nobody would count its turns: the place's own is back), a class's effect or a Standard's passive with a word a save's
-  checks refuse (they would refuse the whole character), a stun without an end, what was used up, plumes and answers of nobody, answers at the front no hero can give, a target that isn't there, loot of a battle not won.
-- *Kept though unknown*: items (worn, carried, loot), creatures, skills: they do nothing, and their mod may come back.
+  checks refuse (they would refuse the whole character), a stun without an end, what was used up, plumes and answers of nobody, answers at the front no hero can give, a target that isn't there, loot of a battle not won, items the data hasn't (GM5-150): among the loot, and worn or carried by those whose sheets the battle keeps.
+- *Kept though unknown*: creatures, skills: they do nothing, and their mod may come back. The hero's sheet is the save's: an item of a mod that is gone stays in the pack as "Unavailable" (Q11 of `Arms.md`).
 
 **The page**: `BattleScreen.State()` gives it, `BattleScreen.Reopen(state)` opens it on the open character: the battle's page comes at once, the log has its lines without toasts, the target is the one
 chosen, bars, icons and the fallen stand as they stood; an enemy's turn goes on, a question is asked again, rewards not taken are offered again, a result is shown again. A battle that can't go on leaves the sheet, and a line in the
@@ -1388,14 +1438,14 @@ longsword, is held and swung as one.
 frame of every clip a hold lies over, and of the fades between them, the arms are the hold's alone and every other bone is
 what the same figure shows without a hold, to the bit; each action is its clip's alone while it is fully in; each move's
 markers and end at their frames; the leap at even, uneven and very long frames; what breaks into what. Not checked: how any
-of it looks (the fades, a hold over a guard, a flight's turn), and Blender's own picture of a masked layer.
+of it looks (the fades, a hold over a guard, a flight's turn). Since 2026-12-25 two scenes hold a masked layer to Blender (`nla-mask`, `nla-mask-transition`; `Docs/Animation.md`, "Bone masks").
 Broken rules tried: 41 of the figure's and the weapons' (all noticed but one that could change nothing, whose line is gone), 11 of
 the masks' (10; a fade's sides blended without the mask can't show, the mix after it is masked), and each of the 48 transitions of
 `battle.json` left out (all noticed, three of them by tests written for them: an evade that ends goes straight into the way
 forward, a weapon's hold goes with the weapon).
 
 **For later steps.** *C4:* a figure told a stance in the middle of something else goes straight into the held one, so tell `Evade`
-and `Guard` when it stands idle; no clip gets a fallen figure up again; `flee` turns the figure about by itself (160° at the
+and `Guard` when it stands idle; `flee` turns the figure about by itself (160° at the
 hips); figures made in the same frame idle in step until their clocks are set apart. *D1:* the fades, and the weapons the clip
 table doesn't name.
 
@@ -1558,7 +1608,7 @@ that the pointer and the focus keep what they are on while the enemies act; what
 (`Ui/FocusKept.cs`). No shop can be used in a battle: `StatFickGame` gives `TownShops.Busy` the session's `InBattle`.
 
 **Dev Mode's combat test** (`open-battle-setup`, the rail's Combat tool): the old window. Six enemies with the old files' attributes and
-gear as far as the port's data has them (`TestEnemies`), 1 to 50.
+gear as far as the port's data has them (`TestEnemies`), 1 to 50; their gear is forged as the battle begins (GM5-186, "The combat test's enemies are armed").
 
 **Seams:**
 
@@ -1572,7 +1622,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 | GM7, D | a status's stacks aren't shown (only its name and turns: "Chilled · 2 turns"), and each harmful one has the plain debuff icon, a stunning one (Frozen) the stun's; their own icons are GM5-3's (`BattleMarkup.Kind`, `BattleTexts.Effect`). The screen gives the rules the game's statuses and reactions (`BattleElements.Read`: a mod's bad entry costs itself only); nothing puts one on before spells exist |
 | GM7 | `FillPicker` with `_items` false: the spells. A foe behind its summon ("Protected by summon", old `protectedByOwnedSummon`) isn't in the rules yet; as a `Refusal` it shows by itself |
 | GM8 | the skills' row (`#combat-skills`: "No skills unlocked.") |
-| GM9 | replaces `TestEnemies` by the bestiary in `OpenSetup` |
+| GM9 | replaces `TestEnemies` by the bestiary in `OpenSetup`, and arms its enemies by `ItemRules.Armed`, with a vampire's parts and the marks of what is never left behind |
 
 **Changed in the engine**, each after Blink's source and held to Chromium by a fixture of its own:
 
@@ -1675,11 +1725,11 @@ A stage of another size shows the same height of the world; a wider one more at 
 
 **Beats.** An action and everything that came of it is one beat: a turn's beginning, an attack with its blows, an item, a drink, a skill, a stance,
 meditation, a flight or a failed one, the end; what nobody did (poison, a trap) is a loose one. An answer to a blow is an attack of its own. A beat has *cues*
-(`CueKind`): it begins, a blow is struck, a shot flies, what came of it is seen, the fighter goes home. The clips' own markers say when
+(`CueKind`): it begins, a blow is struck, a shot or a flask flies, what came of it is seen, the fighter goes home. The clips' own markers say when
 (read from the library; `BeatTimes.Frames` are the game's), and what the old stage waited afterwards follows.
 
 - An attack from near: the dash (18 frames), the blow, .3 s; the way back goes on under the next beat. Two blows of one attack are struck without
-  going home between them. From afar: the shot's flight as in the old stage (.16 to .38 s by the way).
+  going home between them. From afar: the shot's flight as in the old stage (.16 to .38 s by the way); a thrown poison flies as long after the clip's `use` (GM5-141).
 - The bars, the numbers, who fell and who came follow the beats; everything else on the page is written at once. When nothing is left
   (`Idle`, `Rested`), the stage is what the battle is.
 - **At any moment** the rest may be shown at once (`BattleShow.Skip`) or dropped (`Clear`: the page is hidden). Speed up, no animations and the system's reduced
@@ -1691,7 +1741,7 @@ meditation, a flight or a failed one, the end; what nobody did (poison, a trap) 
 **The figures** are `BattleFigure`s (step B1) of the fighter's look and gear. Until GM9 has enemies' own, `StageLooks` gives them
 mannequins as large as their race (GM5-94; "The answers for the stage" below). They stand along the stage (GM5-86), turn to their foe, stop where their
 weapon reaches it (`BattleStage.ReachOf`: a hand .75 m, a stab 1 m, a swing 1.35 m), step aside from a miss, are dazed while stunned. Each breathes at a
-time of its own. **A fallen enemy** (GM5-55) falls with its clip, lies .9 s and fades in .6 s; heroes stay; one who is raised stands again.
+time of its own. **A fallen enemy** (GM5-55) falls with its clip, lies .9 s and fades in .6 s; heroes stay; one who is raised stands again (gets up, once the clip `rise` is in: GM5-180).
 A summon that goes home fades at once.
 
 - *Fading:* a figure can't be drawn half through. While somebody fades, the stage is drawn twice: without them, and over it with them, that picture fading.
@@ -1706,7 +1756,7 @@ A summon that goes home fades at once.
 | --- | --- |
 | C3 | done: the log shows each part's lines at `CueKind.Shows` |
 | C5 | done: `BattleStage.Pace` (`Slow`, `Still`: "Combat animations" off, `Fast`: "Speed up") is the settings' |
-| D2–D4 | `StageEffects` (step D1) is where they hang. D3 and D4 only add entries (`status-<id>`, `reaction-<id>`) and drawings. D2 adds entries for blows (`hit-<attack>`), and a name in `Moments` with a line in `Cued` for each moment the player doesn't know yet: arrows and flasks in the air, Guard, Evade, Meditate, fleeing, traps, the masterworks |
+| D2–D4 | done: `StageEffects` (step D1) is where they hang. A status's, a reaction's, a blow's, a trap's or a masterwork's look is a file more; a moment of another kind a name in `Moments` and a line in `Cued` |
 | GM7, GM8 | a spell's or a skill's sound, healing, a summon: a line in `BattleSounds.Of` (step D5) |
 | GM9 | the enemies' looks: `StageLooks.Of`. A figure of another skeleton needs its own machine beside `battle.json` |
 | GM10 | the regions' stages: `StageGround` (now one plain green) and `.battle-scenery`'s sky in `battle.css` |
@@ -1823,6 +1873,19 @@ and money of the first battle and nothing of the second. It was played here on t
 window's new line, About, the crashes, a second start). There one old check failed that had never run under Xvfb: About's window leaves 49.97 % of the 1440 × 950 picture dark
 where more than half was asked; 45 % is asked now.
 
+**A battle shown, end to end** (step E3's part for the looks, 2026-12-25): `battle_runs` has a third part, `battle_shown`: two more starts of the game on the battles' hero, now weak (Strength, Dexterity, Vitality 1) and with Speed 25,
+with a bow, two Spring Traps, a Toxic Vial and a Phoenix Tonic from Dev Mode's catalogue, against four Adult Wolves, at the battle's own pace ("Speed up" off).
+
+1. *A trap laid:* the picture is judged (the stage's grass; before the hero's feet .38 to .54 of the patch are the trap's iron, .04 without it).
+2. *All of a battle:* tonic, trap, flask at a wolf, an arrow, "End turn"; a wolf's blow springs the trap, the tonic raises the hero once, a later blow fells them; the result's window, the sheet. By the rules it goes so in 19,999 of 20,000
+   battles (in one all eight blows missed); three blows are enough in 70 %, eight are the most. From "End turn" to the result 3.5 to 10 s pass on the game's clock, whether a frame takes 1/30 s or 1 s (280 battles); a click waits up to
+   15 s, so a slow machine doesn't fail it. The lines: the looks in order (trap, flask, its breaking, arrow, the trap's springing and catching), "rises again" once before "falls" once and the hero lying, eight sounds, the battle's own
+   words, no warning.
+
+*What it reads* is in the game's log, category `[Stage]`: `seen: <stage effect>` and `heard: <sound>`, each the first time only, and `falls: <name>`, `rises again: <name>` each time (`WhatIsSeenAndHeardIsInTheLogTheFirstTime`). *Each line
+can fail:* a build with the trap drawn too small, no arrow, no rise and a silent fall failed the picture, the order, the rise and the sounds, and nothing else. *Not in it, since nothing in the game brings it yet* (each of these steps adds
+its line, GM5-187): an element's status and a reaction (only spells set them, GM7), the weather (GM4 B10), a companion who falls beside a foe and is raised (GM11).
+
 Not run: the packaged game (`end-to-end.sh` whole), Windows, the user's PC, a GPU.
 
 ### Step D1: the first looks (2026-12-24; chosen the same day: A, drawn)
@@ -1840,13 +1903,14 @@ Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Stea
 
 **One more is a file more.** The player goes by the entry's name: `hit`, `critical`, `miss`, `fall`, `fades` (an enemy goes), `lies` (a hero lies there),
 `status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts, heals, or goes with what it cost), `status-<id>-<n>` (what the n-th stack adds), `reaction-<id>` (its name floats besides).
-`hit-<attack>` (`hit-stab`, `hit-swing`: the clip's name) goes before `hit`, for critical ones as well. Without an entry nothing is seen.
+`hit-<weapon kind>` and `hit-<what it strikes like>` go before `hit`, and so with `critical-…` and `miss-…` (step D2 has the table). Without an entry nothing is seen.
 
 **Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
 *Sparks* (the engine's particles, their two colours written as `#rrggbb`), *Tint* (the figure's colours lean toward one: `Actor.Tint`, with everything it wears), *Shake*
 (the stage's camera, px), *Hold* (the stage's clock stands). What lasts goes through its parts again and again (`repeats`), after a beginning that is seen once
 (`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
-it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened.
+it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened (but for
+what a trap or a masterwork does to whoever struck: step D2).
 
 **Without movement** (the setting, reduced motion) each shows its one moment `stillAt` for `stillFor`, a status's as long as it lasts; no shake, no hold. Sped up,
 with or without movement: only what lasts. When the page is left, what is seen once is over; what lasts is there when it opens again.
@@ -1870,6 +1934,162 @@ noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of 
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
 warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch couldn't show before there was one; its test came with the sounds.
+
+### Step D2: what else a battle shows (2026-12-24, approved 2026-12-25)
+
+Blows by weapon, shots and flasks, stances, meditation, a flight, the eight traps, the masterworks' own looks and a Sparkling enemy's golden light, all in the manner chosen (GM5-105, drawn). The user saw them all as films
+from the game and named none to be made again (GM5-139 to GM5-143). A change is a change of a file: 69 entries and 54 drawings (`acts()` in `Tools/Models/stage-drawings/draw.py`).
+
+**Which entry a moment goes by** (`StageEffects.Moments`). Of several names the first there is an entry for is seen:
+
+| Moment | Entries, the most particular first |
+| --- | --- |
+| A blow that hits, a critical one, a miss | `hit-<weapon kind>` (`hit-mace`), `hit-<what it strikes like>` (`blunt`, `point`, `claws`, `shot`, `fist`, `blade`), `hit`; so also `critical-…`, `miss-…` |
+| A shot on its way, a thrown flask | `flies-<weapon kind>`, `flies-shot`; `flies-<item id>`, `flies-flask` |
+| The flask breaks, on everyone it strikes | `breaks-<item id>`, `breaks` |
+| What a weapon does to another one beside its foe | `cleaved` |
+| Guard, a blow it took; Evade, a miss it made; Meditate; Run, and its failing | `guard`, `guarded`, `evade`, `evaded`, `meditates`, `flees` (everyone of the side who stands), `stumbles` |
+| A trap: as long as it waits; going off; on each it does something to; the net while it holds | `trap-<kind>`, `-springs`, `-catches`, `-holds` (the kind in small letters: `trap-spell-rune`) |
+| A masterwork: each blow with it that hits, over the blow's own | `masterwork-<key>`, `masterwork` |
+| A masterwork: a blow its wearer took; what it does by itself or lays on somebody; a charge gathered; all of them let go | `masterwork-<key>-struck`, `-acts`, `-gathers`, `-lets-go` |
+| A Sparkling enemy, from the moment it comes until it falls | `sparkling` |
+| Whoever is raised | `rises` (GM5-181) |
+
+**What a weapon strikes like** (`Blows.Of(weapon)`) is one list for the eye and the ear (`BattleSounds.HitOf`): the clip's name says too little, a mace swings as a sword does. A mod's kind nobody knows cuts, or is a shot if it is a
+bow. Gear that isn't forged yet (`ForgePlaceholderItem`) strikes as the first kind it may become, as it is held (`WeaponMoves`).
+
+**What the player does besides** (`StageEffects`; no field of the data is new):
+
+- *Something flies from one to another* (`Way`): an entry named `flies-…` moves from the hand of whoever shoots or throws to right before its foe, for as long as the cue `Flies` lasts, never past it however long a frame takes, and is
+  gone in the frame in which the blow is seen. An arrow points along its way as it is seen, and sticks as it flew; a flask flies in an arc; it is as large as whoever stands that far away. So the parts' places are read from what
+  flies. Sped up nothing flies.
+- *A poison is thrown* (`BattleBeat.Thrown`, `BeatTimes.Throw`): the hand lets go at the clip's `use`, it flies as long as a shot, then it works. One for all enemies flies to the middle one (`BattleBeat.Aim`) and breaks on each, and
+  on whom it was thrown at though it does nothing to them (a mod's, whose every chance may fail). It is heard as it breaks.
+- *What is done to whoever struck goes home with them* (`Along`: `trap-…-catches`, `masterwork-…-acts`): the bolt of the Sentry Trap, Hellish Rebuke's fire; so does the dust of a fall with the body. Everything else that is seen once
+  stays where it happened.
+- *A body that has leapt back* (Evade) is not at its place: what strikes it and what lasts on it is seen on the body; a trap, a miss and the empty outline stay at the place (`Stays`). A trap stays there also while its bearer
+  dashes to a foe, steps aside or flees: it hangs on the figure's place (`StageFigure.Home`), not on the figure.
+
+**Shape first, colour second.** *Point* a narrow stroke straight in; *blunt* a dent with cracks and dust; *fist* short strokes, a small star; *claws* four cuts; *arrow* and *bolt* stick for a moment. *Traps* lie before their
+bearer's feet while they wait: jaws, a rune in a circle, a bow on a stand, a cord with a bell, a pot with a fuse, a flake, a net with stones, a whirl. *A Sparkling enemy* has a rim of light round the whole body, behind it, and stars
+that come and go; Blessed has a sun behind the head and lights that rise.
+
+**With a status on the same body** a Sparkling enemy who is Blessed has the sun over the rim's top, the rim down both sides, and both kinds of stars, those with ink the blessing's; one who is Frozen has the rim above the ice. A guard's
+shield stands before the flames of whoever burns, a blow it took over both. The net over somebody Frozen shows the ice through its slanting, thin cords.
+
+**The masterworks.** With their own look of the old game, drawn: Anvil Hammer, Giantslayer, Stunted Sword, Keening, Sunder, Jackhammer, Heartless Enricher, Bloody Mary, Golden Apex at each hit; Claw of Beowulf's mark, Royal Trident's
+and Hellish Rebuke's answer, Seventh Cycle's gathering and release, Godforged Plate's ring. The others share `masterwork`, a golden star. **They wait:** Staff of the Guild, Transformer, Soulbound Barrier, Stormhide Cuirass (spells,
+GM7), Impshield (GM9).
+
+**Nothing to see yet** (the design doesn't ask for it): healing that no status gives, a potion, Mana that comes back but by Meditate, a barrier, a summon (its clip alone), a level gained, a skill (GM8), a spell (GM7), bites (no weapon
+of the data bites; `Blows` has a line for them when GM9 brings one).
+
+**Limits:** every weapon in a figure's hand is still the stand-in sword (`WornGear`), so an arrow leaves a sword. What flies goes past whoever stands between, before the figures.
+
+**For whoever draws the next ones:** the ink is as thick on a small drawing as on a large one, so thin or small shapes (stars, drops, cords, runes) go without (`ink: false`) with a dark edge of their own.
+
+**Cost** (Release, CPU Vulkan, 1440 × 950, 16 fighters: a trap before each of the eight heroes' side, gold round each of the eight enemies, beside nobody with anything): the player .02 ms a frame and .4 to .5 KB of garbage; the scene
+no more than its noise; drawing up to 3 % more. The worst moment that can be made up (16 fighters with four statuses and all eight traps each, a bomb breaking on eight): 208 effects, 1,400 draw items against 782 and 5,241 scene nodes
+against 1,513 without the traps and the bomb; the player .28 to .31 ms a frame against .08 to .12, the scene 4.6 against 4.3 ms, 3.5 MB more memory (Debug). Nothing of it stays: 40 battles of up to 60 actions left no effect, node or
+drawing held. Not measured on a graphics card.
+
+**Checked:** `StageEffectsTests` (11 new), its file `StageEffectsTests.Together.cs` (what the looks do beside one another, and when what they hang on moves or is gone), `StageEffectRecordTests` (which entries there must be),
+`BattleStageNumbersTests`, `BattleSoundsTests`. 119 rules broken: 118 noticed, 16 of them only after the tests were made stricter; the last couldn't show and is gone with its rule. Every film was looked at in single frames, twenty a
+second. `BattleLooksFilms.Acts` takes them again (`STATVENTURE_BATTLE_LOOKS=<folder>`, `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern>`): `h-`, `k-`, `m-<weapon>` (hit, critical, miss), `f-` (flasks), `a-` (stances, flight), `t-<trap>`,
+`w-<masterwork>`, `g-` (gold), `x-` (with a status). Not on a graphics card, Windows or the user's PC.
+
+### Step D2, second part: the number, the claws, the fallen, the weather's place (2026-12-25)
+
+**A number floats over the body** (GM5-173; on the old stage over the place): `BattleStage.Float` begins a number, a word ("Miss", "Risen", "Stunned") and a reaction's name over the head where the body is seen just then
+(`StageFigure.Feet`: at its foe, on the way, aside from a miss, behind its place after a leap). It stays where it began (GM5-178). Skipped (sped up, no animations), over the place, where the body is in the next frame. *At the place
+stay* (GM5-179) the plate with the bars and the name, the statuses' icons, the ring and the arrow over the target: there a fighter is clicked and comes back to, and plates that went along would slide over a foe's. Without figures all
+is as before.
+
+**What bare hands strike like** (GM5-174, GM5-175): `effect.unarmed-name` version 2 has `strikes` (`claws`, `blunt`, `point`, `blade`; empty: fists; the last one named counts; a choice in the editor's form). Its `name` may be empty: then
+the hands keep being called "Unarmed". It goes `RaceTotals.UnarmedStrikes` → `Weapon.Strikes` → `Blows.Of`, so the blow is seen and heard by it; no rule reads it. Version 1 reads as fists.
+
+| Who, with nothing in hand | Strikes like |
+| --- | --- |
+| Half-Beast | claws, called "Claws" |
+| Lizardman (claws and a tail in its look) | claws, still "Unarmed" |
+| The other 26 races | fists, "Unarmed" |
+| Whoever has the class Beast (`natural-weapon` "beast-claws") | claws, as a weapon of 2 AP |
+| 56 of the old game's 174 enemies, by their `naturalWeapon`: 55 "beast-claws" (dragons, wolves, bears, griffons, harpies, treants, trolls, demons …), Anatemis "stardragon-claws" | claws |
+| Sunhorn Stag "sunhorn-antlers", Vulcanic Ram "vulcanic-ram-horns" | a point; something blunt |
+| 28 enemies with nothing in hand and no natural weapon: 17 elementals and spirits, 4 dryads, 4 undead, Tide Siren, Abyss Witch, Ur-Mat | fists; for GM9, with each one's figure and moves |
+
+Nothing bites or strikes with its tail in the data. Claws sound as blades (`SoundNames.BladeHits`), a wolf's too.
+
+**Whoever falls beside its foe lies there** (GM5-176; the old stage: thrown back to its place while falling). A trap or an answer fells it more than half a metre from its place (`StageFigure.Away`): it lies down beside the foe
+(`LieAt`), dead or, a hero, lying. Where: `BattlePlaces.SpotOf` tries spots .6 to 2.4 m up and down the stage from where it was struck, or 2.2 m further back, and takes the nearest that keeps .8 m from the bodies and .5 m from every
+pair of feet: the others' places, the foe's, and where each of its side that still stands would come to strike that foe. The spot is kept as a share of the stage, so a resize or places formed anew don't move the body.
+
+- *At the place stay* the plate (`is-fallen`, not to be clicked), the bars, the ring, a trap that waits: the plate says who, the body lies elsewhere.
+- *Raised* (`Raise`): it gets up where it lies (until the clip is in: stands there), then goes home with the way back's move (`ComeHome`); the next beat waits for both (`ReadyIn`). Without a sound of its step.
+- *An enemy or a summon* fades where it lies. *A victory:* the living cheer, the fallen lie on.
+- *The page hidden, "Speed up" pressed:* in mid-fall it lies at its spot, while it goes home it is home. *A battle left and entered again, or opened from a save:* it lies at its own place, since the battle doesn't know where it fell.
+- *Measured* over all formations of 2 to 8 against 1 to 8, each foe, three sizes of the stage: of the first three to fall at one foe (648) nobody lies in another or under somebody's feet, three lie 2.2 m further back; from the fourth
+  on (360) at most one touches another. Six in the smallest window are crowded but side by side.
+- *Left so* (GM5-188): a summon that comes later forms the places of its side anew. Measured over parties of 2 to 6 against 1 to 7, the first two to fall at each foe, three sizes of the stage (252 bodies each): an enemy's summon brings
+  somebody's feet to within .3 m of 14 to 16 % of the bodies (within .15 m, so into it: 8 to 10 %), a party's summon to none. It looks like standing over the fallen, the feet beside or behind the body, the plate over it. Whoever
+  strikes the *next* foe comes that near to 4 to 6 %, an enemy on its way to a hero to 5 to 13 %, each for the second of its blow.
+
+**The weather beside the header** (GM5-154): `#battle-weather`, left of "Combat active", as the map's header has "Dusk · Light Rain"; the light's word comes with GM4's time of day. There only while `Battle.Weather` is one
+(`BattleScreen.RenderWeather`, with everything else the page writes): nothing in a cave, the new one as somebody changes it, the place's own again as that ends. Pointed at or with the focus (it is the next after the header's button; the
+focus goes back there if the weather ends under it) it says "For everyone in the battle" and a line for each thing it does, from the kind's numbers (`BattleTexts.Weather`):
+
+- the elements' spells, those with the same on one line, the best first: "Dark, Death and Blood spells deal 10% more damage"; what every spell has is added to each, and the rest are "All other spells";
+- what else it changes, in the words consumables have (`EffectWords`): "−20% Accuracy with ranged weapons", "+15% healing received", "Spells cost 20% less Mana"; in its own words "Spells miss 10% of the time" (a potion says "spells
+  aimed at you") and a damage for every attack; "Changes nothing in battle" for a kind that has nothing (Overcast).
+
+`EffectWords` learned what only weathers have: a kind of weapon or attack, one element's power, cost or damage taken, a cost that rises, the permanent percentages. No consumable's words changed. In a window up to 650 wide it stands in
+the first line, and what it says hangs under the title from the window's edge. A window over the battle (to choose an item, what was won, the settings) covers it and its words, as it does the whole page: `z-index` 30, over the stage's 0
+and under the windows' 40.
+
+**Checked.** `BattleWeatherScreenTests` (every one of the 23 kinds' lines, a mod's kind with every effect a weather may hold, five window sizes in both themes, pointer and keyboard, a window over it),
+`StageFiguresTests.WhatFloatsIsOverTheBodyWhereverItIs`, `.WhoeverFallsBesideItsFoeLiesThereAndGoesHomeOnceRaised`, `StageEffectsTests.BareHandsAreSeenAndHeardAsWhatTheirRaceStrikesWith`, `RaceRecordTests`, `RaceTotalsTests`,
+`BattleShowTests`. 44 rules broken one by one, all noticed. *A second look* the same day: up to 45 made-up actions in each of eight battles of up to 14 (falls at foes, risings, summons of both sides, the pace, the page and the window's
+size changed in the middle): at rest everybody who lives stood at their place, every fallen hero lay on the stage, nobody struck while lying. 19 further rules broken: 13 noticed, 5 of them only by tests added for it; of the other six
+five change nothing in a battle, and one has no test: from half a man's metre on, not half its own, a small fighter counts as away from its place.
+
+### The moves that waited for Blender (2026-12-25)
+
+**Whoever is raised gets up** (GM5-92, GM5-180); **a spear or a lance in both hands thrusts** (GM5-182). Both clips are keyed and approved; they aren't in the pack, and both moves are off, until the PC has done its part (below).
+
+- *The clips* are samples of the keying kit (`Tools/Models/humanoid/clips/kit/`): `rise` (`rising.py`, 78 frames, marker `stands` at 64) from `death`'s last pose over the right hand, the left foot planted, the right leg drawn through under
+  the hips, the right knee and up into the ready stance; `thrust-two-handed` (`melee.py`, 46 frames, `step` 14, `hit` 16): the left hand lets go as the haft is drawn back, takes it .44 m ahead of the right and lets it slide through to
+  .13 m while the right arm drives it home. A clip in a module's `samples()` can be written, baked, measured and shown by its name; `list`, `check` and `keyed.json` don't know it.
+- *The machine* (`battle.json`, in the pack): `death` → `rise` once it isn't `dead` and the fall is over (exit 1, .1 s), `rise` → `none` from .83 (`stands`) in .25 s, so that the arms ease into the weapon's hold; `thrust-two-handed`, a
+  trigger as `swing-two-handed`. A state's clip is looked up when it is entered, so a library without the two is as good as before.
+- *The switch:* `StageFigures.Newer`, empty. `BattleFigure.GetsUp` and `WeaponMoves.BothHandsThrust` in it turn a move on, played only if the library has its clip (`Plays`). Off: whoever is raised stands at once in a new body, a spear in
+  both hands swings while its blow is drawn as a thrust.
+- *Raised* (`BattleFigure.Rise`): as soon as they lie there (raised in the middle of the fall they fall on first), where they lie; nothing they were before is left but the place an evade had taken them to (GM5-185). What comes next on the
+  stage waits until they stand (GM5-184; `BattleShow.Rising`, `StageFigures.RisesIn`: what is left of the fall, and `stands`, 1.07 s). A foe raised while it fades is whole again. Sped up, still, or the page opened again, they stand at once.
+  Whoever is saved in the moment of the blow (the Phoenix Tonic) never fell: they flinch (GM5-183).
+- *The thrust's reach* (`BattleStage.ReachOf`): 2.1 m, a spear's point at the hit; a sword's 1.35. A lance's is .5 m farther (its point comes out behind the foe), the stand-in sword's .8 m nearer: it is to come from the weapon's model once
+  the stage's hands hold them.
+- *Where the moves and the looks meet:* a trap the rules keep for whoever is raised is gone while they lie and waits at their place again once they stand; a blow at whoever is getting up waits until they stand, and sets the trap off then.
+- *The look of whoever is raised* (GM5-181, in since 2026-12-25): a shaft of light, a golden body for .7 s, motes that rise, light dust as they stand. The moment is `Moments.Rises`, the drawings `shaft`, `motes`, `dust`, the entry
+  `Assets/Data/data/battle/stage-effects/rises.json`. Until the move is packed it is seen on whoever stands there at once:
+
+  | Part | From | Values |
+  | --- | --- | --- |
+  | `drawn`, `shaft` | 0 | `every` .14, `size` 3, `place` −.5, 1.5, −1.15; `gold` `#e9b52f`, `light` `#fff3c4` |
+  | `tint` | 0 | `lasts` .7, `colour` `#ffe9a0`, `share` .7, `eases` .45 |
+  | `drawn`, `motes` | .12 | `every` .14, `size` 1.5, `place` −.45, .75, .95; `light` `#fff3c4` |
+  | `drawn`, `dust` | .5 | `every` .08, `size` 1, `place` −.3, .36, .5; `dust` `#fbf3df` |
+
+- *Found on the way:* `bake.py`'s `solve_leg` turns a thigh over by 180° when the foot comes nearer than about .19 m to the hip; neither the kit's measure nor the committed clips' tests see it (`rising.py` refuses such a pose itself).
+- *Tests' stand-ins:* `NewerClips` (game tests) gives the library with both clips, as long and with the same markers, until they are in the committed one; `HumanoidClipList.Awaited` (engine tests) names them for the machine's tests.
+- *Checked:* the sources are what the kit writes now, the get-up begins where `death` ends (.03° at most), the thrust begins and ends within 1.3° of its hold; films made anew are those the user saw.
+
+**On the PC:**
+
+1. `melee.py`, `rising.py`: both clips from `samples()` to `sources()`; `make-humanoid.sh keys rise thrust-two-handed`; `make-humanoid.sh measure --record`.
+2. `HumanoidClipTests.cs`: `HumanoidClipList.Awaited`'s entries into `All` (34 → 36, in `TheLibraryHoldsEveryClipOfTheList` too); `SecondHandGripTests`' `Held`: `thrust-two-handed`.
+3. `make-humanoid.sh build clips` (all clips are one file, `Assets/Models/humanoid/clips.glb`; made on a cloud machine 28 of the 34 others come out up to .001° apart, one .07°, so it wasn't), `make-models-pack.sh`, the clips' scenes for
+   Blender (`make-blender-references.sh`), the two test projects.
+4. `StageFigures.Newer`: `BattleFigure.GetsUp`. `WeaponMoves.BothHandsThrust` only with the real weapon models in the stage's hands (GM5-182).
 
 ### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
 
@@ -1935,7 +2155,7 @@ lasts); 18 mutations of the player, all noticed. Every film was looked at in sin
 | Guard, Evade | `guard`, `evade` | Guard as the arm is up (.15 s), Evade from the leap on, its landing in the sound |
 | Somebody falls | `fall` | .43 s after it is seen, as the clip's body reaches the ground |
 | A potion drunk or handed to an ally | `potion-drunk` | |
-| A poison, flask or powder on an enemy | `flask-broken` | |
+| A poison, flask or powder on an enemy | `flask-broken` | As it breaks, after its flight (step D2) |
 | A trap laid; it goes off | `trap-laid`; `trap-sprung`, `trap-sprung-cord`, `trap-sprung-rune`, `trap-sprung-smoke` | It goes off .12 s after the blow that set it off, so that both are heard. By what it is made of (GM5-117, GM5-122): iron jaws for Spring Trap, Sentry Trap and any kind added later; a cord for Tripwire and Weighted Net; a rune for Spell Rune Trap, Frost Glyph and Gravity Well; smoke for Smoke Trap |
 | An attack from near | `step`, twice | The dash's last step, which carries the blow, and the landing back (softer). Also the stumble of a failed flight. Whoever fell of its own blow (a trap, spikes) doesn't land. Very soft (−39.5 dB); "none" is a good answer |
 | Meditate | `meditate` | As the kneel begins; the Mana comes at .7 s |
@@ -1951,7 +2171,7 @@ lasts); 18 mutations of the player, all noticed. Every film was looked at in sin
 **Nothing sounds twice:** all of it comes from the show alone (`BattleShow.Cued`), nothing from a figure. The clips' markers are where the show has its times from (`BeatTimes`), so the
 sounds fall on the figures' moves; an `Actor`'s own sound table (`Actor.Sounds`, the clips' effect marks) stays empty for the battle's figures. So it also sounds without figures, and at any pace.
 
-**The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon (a
+**The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon by `Blows.Of` (step D2), which the looks go by too (a
 mod's unknown one cuts, or pierces if it is a bow), `SprungOf(kind)` a trap's (a mod's trap has the effect of one of the eight and sounds as that one), the rest is when and how loud. `SoundNames.Battle` lists the thirty-seven in the page's order, the four of the second page beside those they go with; `SoundNames.BattleSilent` those the user
 wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. A sound of `Battle` without a patch in
 `All` is left out without a word in the log (`SoundNames.BattleUnheard`): none today. `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
@@ -2237,6 +2457,55 @@ prints each row twice, as the game is and with the changed entries over it (as a
   Points. Held against the first study fight by fight: 3,801 of 3,822 the same to the last HP; the other 21 are of the two enemies whose loot draws differently. The whole study by the tool (85,640 fights, 10 seeds) finds the same: Shocked 0.0 on enemies, Steam −3.8, Miasma −4.4, Bloom +3.7.
 - For it the rules open two things to it alone (`InternalsVisibleTo("BattleStudy")`): `Battle.Pay` is internal instead of private, `BattleElements.Without(reaction)` is new.
 
+### The combat test's enemies are armed (GM5-186, 2026-12-25)
+
+Until then five of the six did no damage and had no armour: their gear is `ForgePlaceholderItem` (power 0), and nothing forged it. Now `BattleScreen.StartTest` gives each enemy its own as the battle begins:
+`TestEnemies.Fighters(enemy, count, items, random)` → `ItemRules.Armed(sheet, random)` → the ported `ForgeRules.ArmCharacter` at the enemy's level. The draws come from the game's chance, which the battle goes on drawing from, so the same
+chance makes the same test. What a mod's forge can't make stays the placeholder, and the battle begins.
+
+- *As the old game's test battle* (`armEnemy`, 1386), the same as in every other battle: weapon, shield and armour, each of a kind its placeholder names, from one level below to three above the enemy's, as loot (runes in 30 % of the slots),
+  then HP and Mana filled with the gear on.
+- *Not as there yet:* no classes (GM8), so no vampiric parts; no spells (GM7); no drop table (GM9; of the six only the wolf has one, 2 % for a masterwork) and no marks of what is never left behind (none of the six has any); nothing scaled for
+  Limitless. What a player summons isn't armed (the old game does: GM7 and GM9 call `Armed` for them).
+- *Goes with it, as in the old game:* a forged piece can be left behind (40 % each), a placeholder couldn't. Dev Mode's test gives real loot now.
+- *The picture* is what it was (`WornGear`: the stand-in sword and shield for all of them); only the move and the look of a blow follow the kind.
+
+**Checked:** `TheTestsEnemiesComeWithForgedGear`, `TheCombatTestCanBeRepeated`, `EveryTestEnemyIsMadeOfWhatTheDataHas`, `ModFaultTests.AnEnemyWhoseWeaponNobodyMakesKeepsItsPlaceholder`; 10 of 10 mutations noticed.
+
+**What a fight is like** (for GM9; 100 fights each, both sides led by `Mind`; a number is right to about 10). Fights won of 100 by a lone hero of Level 1 / 5 / 10 / 20. "Geared": a shop's sword, axe or mace, kite shield and full plate of
+the hero's level and two potions; "bare": as a new hero begins. An enemy brought to another level keeps its file's way of spending points.
+
+*Geared, enemies of the hero's level:*
+
+| Enemy | One | Two | Three | Four |
+| --- | --- | --- | --- | --- |
+| Goblin | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 99 | 100 / 100 / 92 / 75 | 100 / 87 / 23 / 8 |
+| Highway Bandit | 100 / 100 / 100 / 100 | 68 / 65 / 43 / 31 | 1 / 0 / 2 / 0 | 0 |
+| Bandit Archer | 100 / 100 / 99 / 98 | 88 / 70 / 57 / 18 | 12 / 1 / 0 / 0 | 0 |
+| Bandit | 99 / 98 / 100 / 100 | 26 / 23 / 27 / 27 | 0 | 0 |
+| Bandit Captain | 99 / 98 / 100 / 97 | 44 / 14 / 19 / 11 | 0 | 0 |
+| Adult Wolf | 100 / 100 / 100 / 100 | 100 / 99 / 95 / 79 | 100 / 16 / 21 / 0 | 99 / 0 / 0 / 0 |
+
+*Geared, enemies at their own level, as the combat test gives them* (Goblin 1, Bandits and Archer 4, Wolf 5, Highway Bandit 10, Captain 15):
+
+| Enemy | One | Two | Three | Four |
+| --- | --- | --- | --- | --- |
+| Goblin | 100 | 100 | 100 | 100 |
+| Highway Bandit | 0 / 3 / 99 / 100 | 0 / 0 / 35 / 100 | 0 / 0 / 0 / 100 | 0 / 0 / 0 / 99 |
+| Bandit Archer | 38 / 100 / 100 / 100 | 0 / 93 / 100 / 100 | 0 / 43 / 100 / 100 | 0 / 0 / 100 / 100 |
+| Bandit | 2 / 100 / 100 / 100 | 0 / 79 / 100 / 100 | 0 / 3 / 100 / 100 | 0 / 0 / 100 / 100 |
+| Bandit Captain | 0 / 0 / 11 / 100 | 0 / 0 / 0 / 99 | 0 / 0 / 0 / 36 | 0 |
+| Adult Wolf | 56 / 100 / 100 / 100 | 0 / 99 / 100 / 100 | 0 / 16 / 100 / 100 | 0 / 0 / 100 / 100 |
+
+*Bare, enemies of the hero's level:* one Goblin 99 / 20 / 3 / 0, two 20 / 0 / 0 / 0, one Adult Wolf 25 / 0 / 0 / 0; everything else 0.
+
+- *A crowd decides, not the enemy:* against one of any kind a hero in gear of their level wins, against three of any but the Goblin next to never from Level 5 on. Groups of three and four of the hero's level are for a party (GM11), or for enemies
+  some levels below.
+- *It gets harder with the levels* against two that spend a good part on Dexterity and Speed (Highway Bandits, Archers, Wolves); the Bandit, almost all on Strength and Vitality, stays at 23 to 27.
+- *Dead before the first turn:* against four Wolves or Archers at Level 20 a geared hero has 0.6 to 0.8 turns on average; a bare one from Level 5 on next to none.
+- *A new hero has bare hands:* the first fights must be single Goblins, or come after a first weapon.
+- *The Goblin is far below the rest* at the same level: its race takes 4 to 9 from every attribute and its club is weak (power 7 where a longsword has 10).
+
 ### The random player (GM5 and GM6, 2026-12-25)
 
 `Tests/Statventure.Game.Tests/RandomPlay/`. `PlaySetup.Of(seed)` gives a beginning (hero, race,
@@ -2283,9 +2552,10 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 - The battle's log with a line or two shut and opened again with every frame while the pointer rested on its lower part (`battle.css`: open, it is at least as high as closed).
 - GM5-73's focus that a grey button of the bar gets back waits until no window is open (`BattleScreen.GiveFocusBack`): it went behind the open one, where Enter pressed it unseen.
 - "Reset", "−" and "+" of the settings' UI scale hand the keyboard's focus on when they go off by being pressed (`SettingsScreen.ShowZoom`).
-- Between 821 and 1240 px a shop's row has its price and buttons under its name where the whole name has no room beside them (`shop.css`, `.shop-row-end`; GM6-140): a price of
+- Up to 1240 px a shop's row has its price and buttons under its name where the whole name has no room beside them (`shop.css`, `.shop-row-end`; GM6-140): a price of
   three coins ran over the words. (Built first as always under it, which showed three rows instead of four at 1200 px.)
-- In a window of up to 820 px the two panels of a shop keep 240 px and the window scrolls (`shop.css`; GM6-141): with a UI scale of 120 % at 820 × 600 the list was 20 px high.
+- In a window of up to 820 px the two panels of a shop kept 240 px and the window scrolled (`shop.css`; GM6-141): with a UI scale of 120 % at 820 × 600 the list was 20 px high. With the rooms GM6-155 has taken its place
+  (`Towns.md`, "Step C2").
 - **The pack in a small window** (`inventory.css`; GM6-142): the item pictures (Q6) and two buttons left the names of a pack at 820 × 600 no room at all, so no item could be told from another, and with a
   UI scale of 144 % the list was 0 px high. Up to 1120 px the buttons go under the name where it has no room beside them; with less than 560 px of height the list keeps a row's words and the window
   scrolls; up to 650 px of width, where list and details stand one under the other, the list is 150 px high. (Found by chance: the checker took a box without width for one meant for screen readers.
@@ -2331,6 +2601,9 @@ Each step that shows or sounds something adds its part here.
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
 - **Names and faces:** the Combat tool, three goblins: "Goblin 1" to "Goblin 3" on plates, turn list and log, the log's first line "Goblin ×3". In the turn list and on the cards your side
   looks to the right, theirs to the left.
+- **D2, what else a battle shows:** the same tool with a mace, a bow, bare hands and a masterwork (Dev Mode's catalogue): each blow looks like what strikes, the arrow flies and sticks. Throw a Toxic Vial; lay a trap: it lies before your
+  feet until somebody springs it. Let yourself be felled beside a goblin by its trap or with a Phoenix Tonic: you lie where you fell, and go home once raised.
+- **The armed enemies:** one Bandit at Level 5: it hurts now, and may leave its weapon behind.
 
 ## Status
 
@@ -2372,9 +2645,13 @@ Each step that shows or sounds something adds its part here.
   after; 37 broken rules to try ("Step B2").
 - **2026-12-24, B2's broken rules all tried** (the same cloud session, on lavapipe): only its times on the PC are owed.
 - **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
-  machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
+  machine, `evade`'s leap. The Blender reference of a masked layer came on 2026-12-25 (`Docs/Animation.md`, "Bone masks").
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
   Three places where the engine laid text out differently mended with it ("Step C1"). 
 - **2026-12-24, names and faces, the statuses' and the reactions' looks** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-124, GM5-133, D3, D4.
-- **2026-12-24, A7 and A11 but for GM4's part** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): the weather in battle as rules, a battle as a save holds it with its weather in it. GM5-145 to GM5-160 asked.
-- **2026-12-25, E1's first half done** (the same cloud session, at night; not run on Windows or the user's PC): weathers, statuses and reactions measured in simulated fights, `battle-study.sh` to play them again. No number changed; GM5-154, 156 to 159, 170 to 172 asked.
+- **2026-12-24, A7 and A11 but for GM4's part** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): the weather in battle as rules, a battle as a save holds it with its weather in it. GM5-145 to GM5-160 asked, answered on 2026-12-25.
+- **2026-12-25, E1's first half done** (the same cloud session, at night; not run on Windows or the user's PC): weathers, statuses and reactions measured in simulated fights, `battle-study.sh` to play them again. No number changed; GM5-154, 156 to 159, 170 to 172 asked, answered the same day.
+- **2026-12-24, D2 made** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): what else a battle shows. GM5-139 to GM5-143 built for now, answered the next day as built.
+- **2026-12-25, D2's second part, the clips of the raised and of the thrust, the combat test's armed enemies, a battle shown end to end** (the same cloud session; not run on a graphics card, Windows or the user's PC).
+- **2026-12-25, everything open answered** (GM5-139 to GM5-191, on one page with the towns'): GM5-147, 150, 153, 155 and 177 not the recommendation. D2 is approved. What is left of GM5: "What the answers change", 10 to 13; B2's times and B3 on the
+  user's PC; what waits for GM4 (the save's field, B3; the weather's kinds, B10); E1 again with GM7's spells, E2, E4.

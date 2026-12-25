@@ -1,7 +1,8 @@
 # The shops' rooms (GM6 steps C1 and C2, 2026-12-24 and 25)
 
-The rooms behind the shops' windows (GM6-1: finished pictures from Blender, by day, dusk and night) in the game's anime style (GP-11). **Samples
-until the user has chosen (GM6-15):** no picture is in the repo, nothing is wired into the game. All seven rooms of the old game are here:
+The rooms behind the shops' windows (GM6-1: finished pictures from Blender, by day, dusk and night) in the game's anime style (GP-11). The
+rooms are approved (2026-12-25), but each hour gets a scene of its own (GM6-164, `Docs/Game/Towns.md`); no picture is in the repo until the user has
+seen them all. The game shows them from `rooms.pak` (`Tools/Scripts/make-rooms-pack.sh`). All seven rooms of the old game are here:
 
 | Room | The shop | The old room (`SceneBanners`) |
 | --- | --- | --- |

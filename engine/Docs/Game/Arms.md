@@ -4326,7 +4326,11 @@ against Blender".
 - **The mannequin** (Q8, `ItemPictures.MannequinOf`): the fit body of the hero's sex and build
   (`models/anime/mannequins/human-<sex>-<build>`, the look's body's build; average when the data hasn't the body; the
   average man's without a hero).
-- **Not wired yet** (the manager's Q2 at the first stop): step 20 writes `IItemViews` for `GameItem` (which picture an
+- **On the window since GM6 step C3** (2026-12-25, `Figures/ScreenPictures.cs`): one `ItemPictures`, `ItemPictureViews` and
+  `LiveItemViews` for the pack, the catalogue, the sheet, the shops and the Apothecary; `ItemPictureKind.Thing` is a flask, an
+  ingredient, a trap (`ItemPictureRules.PoseOf(ItemPicture, size)` tilts it by its `FromAbove`). **Left to step 20:**
+  `LiveItemViews.PictureOf` for forged items, artifacts, key items and runes, and what `ShowLarge` does with the wearer.
+- **Not wired by step 14** (the manager's Q2 at the first stop): step 20 writes `IItemViews` for `GameItem` (which picture an
   item has: its kind, its `FigureItem` from `ItemFigures`, an armour piece's garments, the hero's mannequin) and wires
   `ItemPictureViews` into the inventory's, the doll's and the catalogue's surfaces. The fit bodies are read from the
   data at `models/anime/mannequins/`, where step 18 puts them (GM3-P50); the tests mount them from
