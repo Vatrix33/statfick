@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plays many whole battles by the game's rules and tells what a weather, a status or a reaction is worth
+       (Tools/Scripts/battle-study.sh; Docs/Game/Combat.md, "The balance study"). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Statventure.Tools.BattleStudy</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Game/Statventure.Game.Data/Statventure.Game.Data.csproj" />
+  </ItemGroup>
+  <!-- The 23 kinds of weather with their numbers in a battle, the tests' until the kinds' own records ship (GM4's step B10):
+       then StudyRules reads them from the data, as it does the statuses, and these two go. -->
+  <ItemGroup>
+    <Compile Include="../../Tests/Statventure.Game.Tests/Battles/TestWeatherInBattle.cs" Link="TestWeatherInBattle.cs" />
+    <Compile Include="../../Tests/Statventure.Game.Tests/World/TestWeather.cs" Link="TestWeather.cs" />
+  </ItemGroup>
+</Project>
