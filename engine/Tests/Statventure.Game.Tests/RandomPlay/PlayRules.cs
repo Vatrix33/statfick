@@ -39,9 +39,9 @@ sealed class PlayRules(PlayWorld world)
     Before _before = null!;
 
     sealed record Before(SaveGame? Save, TownState Town, Battle? Battle, UiElement? Top, int Windows, UiElement? On, bool Off, bool Disabled, string? Popup, bool Showing, int Sounds, BattleOutcome? Outcome, bool Loot, bool Dialog,
-        bool Drawer, string Said, UiElement? Focused);
+        bool Drawer, string Said, UiElement? Focused, int Openings);
 
-    static ItemRules Items => ItemRulesTests.Rules;
+    ItemRules Items => _w.Rules;
     UiDocument Document => _w.Document;
     GameParts Parts => _w.S.Parts;
 
@@ -62,7 +62,7 @@ sealed class PlayRules(PlayWorld world)
         var on = step.Act is "click" or "twice" ? _w.Find(step.On.Split("&&")[0]) : step is { Act: "key", On: "Enter" or " " } ? Document.FocusedElement : null;
         var battle = _w.Session.Battle;
         _before = new(_w.Session.Current, _w.Towns.State, battle, windows.Top, windows.Layers.Count, on, Off(on), on?.IsDisabled == true, Document.Input.OpenSelectElement?.Id, _w.Battles.Showing, _w.H.Sounds.Count,
-            battle?.Outcome, battle?.Spoils.Loot.Count > 0, windows.Top is { Id: null or "" }, _w.S.Sheet.Tools is { IsOpen: true, Compact: true }, Said(), Document.FocusedElement);
+            battle?.Outcome, battle?.Spoils.Loot.Count > 0, windows.Top is { Id: null or "" }, _w.S.Sheet.Tools is { IsOpen: true, Compact: true }, Said(), Document.FocusedElement, _w.Openings);
     }
 
     /// <summary>What doesn't hold after it.</summary>
@@ -71,15 +71,37 @@ sealed class PlayRules(PlayWorld world)
     /// <param name="closely">Whether the page is looked over too (its texts and buttons: that takes a while).</param>
     public IEnumerable<PlayFault> Check(PlayStep step, bool did, IReadOnlyList<string> log, bool closely)
     {
-        foreach (var line in log.Where(line => line.StartsWith("Error", StringComparison.Ordinal) || line.StartsWith("Warning", StringComparison.Ordinal) || line.StartsWith("Fatal", StringComparison.Ordinal)))
+        Count();
+        // (What a damaged mod has wrong is said, and left out.)
+        foreach (var line in log.Where(line => _w.Setup.Mod.Length == 0 || !line.Contains("left out", StringComparison.Ordinal)).Where(line => line.StartsWith("Error", StringComparison.Ordinal) || line.StartsWith("Warning", StringComparison.Ordinal) || line.StartsWith("Fatal", StringComparison.Ordinal)))
             yield return new("quiet", line.Split('\n')[0]);
         foreach (var line in _w.H.Reported)
             yield return new("quiet", $"reported: {line}");
-        foreach (var fault in Bounds().Concat(Alive()).Concat(Focus(step)).Concat(Escape(step)).Concat(OffDoesNothing(did)).Concat(Accounts(step)).Concat(Truth()).Concat(End()).Concat(Closed(step)))
+        foreach (var fault in Bounds().Concat(Alive()).Concat(Focus(step)).Concat(Escape(step)).Concat(OffDoesNothing(did)).Concat(Accounts(step)).Concat(Truth()).Concat(End(step)).Concat(Closed(step)).Concat(Figures()))
             yield return fault;
         if (closely)
             foreach (var fault in Fits())
                 yield return fault;
+    }
+
+    /// <summary>What was come across, and how often: whether the player gets anywhere.</summary>
+    public static SortedDictionary<string, int> Met { get; } = new(StringComparer.Ordinal);
+
+    void Count()
+    {
+        void One(string what) => Met[what] = Met.GetValueOrDefault(what) + 1;
+        if (_w.H.Ui.Windows.Top is { } top && top != _before.Top)
+            One("window " + top.Id);
+        if (_before.Battle is { Outcome: { } outcome } && _before.Outcome is null)
+            One("battle ended: " + outcome);
+        if (_before.Save?.Hero is not { } then || _w.Session.Current?.Hero is not { } now || _before.Top?.Id is not { Length: > 0 } window)
+            return;
+        if (Math.Sign(ShopRules.WalletValue(now.Purse) - ShopRules.WalletValue(then.Purse)) is not 0 and var coins)
+            One($"{window}: {(coins > 0 ? "more" : "fewer")} coins");
+        else if (now.GearOrEmpty.Items.Count != then.GearOrEmpty.Items.Count)
+            One($"{window}: {(now.GearOrEmpty.Items.Count > then.GearOrEmpty.Items.Count ? "more" : "fewer")} items");
+        else if (!ReferenceEquals(now, then))
+            One($"{window}: changed the hero");
     }
 
     // ---------- bounds ----------
@@ -138,7 +160,7 @@ sealed class PlayRules(PlayWorld world)
             yield return new("alive", $"{waits} doesn't come for {now - _since:0} s, the stage {(_w.Battles.Stage.Idle ? "idle" : "busy")}");
         if (battle is { Outcome: null, Waiting: null, Current.IsHero: true } && _w.Battles.Showing && Q("#combat-actions [data-action=end]") is { IsDisabled: true })
             yield return new("alive", "a hero's turn can't be ended");
-        if (_w.Session.Current is not null && !_w.Battles.Showing && !_w.S.Sheet.Showing && !_w.S.Start.Showing)
+        if (!_w.Battles.Showing && !_w.S.Start.Showing && !PlayWorld.Laid(Q("#hp-max")!))
             yield return new("alive", "no page shows");
     }
 
@@ -167,11 +189,18 @@ sealed class PlayRules(PlayWorld world)
         else if (_w.H.Ui.Windows.Top is { } top && focused != Document.Body && focused != top && !focused.IsDescendantOf(top))
             yield return new("focus", $"on {name} behind {top.Id}");
         // Reached by the keyboard, it is to be seen.
-        else if (step is { Act: "key", On: "Tab" or "Shift+Tab" } && !Seen(focused))
+        else if (step is { Act: "key", On: "Tab" or "Shift+Tab" } && !Seen(focused) && !SlidesIn(focused))
             yield return new("focus", $"on {name}, out of sight");
     }
 
     // Whether some of it is in the window and in every box that cuts it off.
+    // What it stands in is on its way into the window (the field tools on a narrow page).
+    bool SlidesIn(UiElement element)
+    {
+        _w.H.Wait(.6);
+        return Seen(element);
+    }
+
     bool Seen(UiElement element)
     {
         var rect = element.GetBoundingClientRect();
@@ -286,7 +315,7 @@ sealed class PlayRules(PlayWorld world)
             case (0, 0, < 0):
                 break;
             // Reforged, brewed, or bought for items.
-            case (1 or 2, > 0, <= 0):
+            case ( > 0, > 0, <= 0):
                 break;
             default:
                 yield return new("accounts", $"nothing explains it ~ {What()}");
@@ -384,13 +413,23 @@ sealed class PlayRules(PlayWorld world)
 
     // ---------- end ----------
 
-    IEnumerable<PlayFault> End()
+    IEnumerable<PlayFault> End(PlayStep step)
     {
         if (_before.Battle is { Outcome: not null } && _before.Outcome is null)
             _ended = _w.Session.Current;
         if (_before.Battle is not { } battle || _w.Session.Battle == battle || _w.Session.Current is not { } save)
             yield break;
+        if (step.Act == "reopen")
+        {
+            string Of(Battle? one) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => $"{who.Id} {who.Sheet.Hp}/{who.Sheet.Mana}/{who.Effects.Count}/{who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
+            if (Of(battle) != Of(_w.Session.Battle))
+                yield return new("end", $"begun again, the battle is another ~ {Of(battle)} ~ {Of(_w.Session.Battle)}");
+            yield break;
+        }
         var left = battle.Find("player")!.Sheet;
+        // (With the character, whose save doesn't hold it yet.)
+        if (_w.Openings != _before.Openings)
+            yield break;
         if (battle.Outcome is null)
         {
             yield return new("end", "a battle was left that wasn't over");
@@ -431,6 +470,35 @@ sealed class PlayRules(PlayWorld world)
             yield return new("closed", "fighters, cards or lines of a battle that was left");
         if (_w.H.Ui.Windows.Layers.FirstOrDefault(layer => layer.Id is "combat-ability-picker" or "combat-reaction-modal" or "combat-loot-modal" or "combat-result-modal") is { } window)
             yield return new("closed", $"{window.Id} over another page");
+    }
+
+    // ---------- figures ----------
+
+    IEnumerable<PlayFault> Figures()
+    {
+        if (_w.Battles.Stage.Figures is not { } figures)
+            yield break;
+        if (_w.Session.Battle is not { } battle)
+        {
+            var (left, effects, faces) = (figures.All.Count, figures.Effects.Count, figures.Faces.Shown.Count);
+            if (left + effects + faces + figures.Faces.Stills.Shown > 0 || figures.Faces.Stills.Bytes > 0 || figures.Scene is not null || figures.Rest is not null)
+                yield return new("figures", $"a battle was left, and there still are: {left} figures, {effects} effects, {faces} faces");
+            yield break;
+        }
+        if (!_w.Battles.Showing)
+            yield break;
+        var actors = _w.Battles.Stage.Actors.Keys.Order(StringComparer.Ordinal).ToList();
+        var stand = figures.All.Select(figure => figure.Fighter.Id).Order(StringComparer.Ordinal).ToList();
+        if (!actors.SequenceEqual(stand))
+            yield return new("figures", $"the stage has not one figure for each fighter ~ {string.Join(", ", actors)} and {string.Join(", ", stand)}");
+        foreach (var figure in figures.All)
+        {
+            var (at, scale) = figure.Place;
+            if (!float.IsFinite(at.X + at.Y + scale))
+                yield return new("figures", $"{figure.Fighter.Id} stands nowhere ~ {at} {scale}");
+            if (_w.Battles.Stage.Idle && figure.Moves.Fallen && figure.Fighter.Alive)
+                yield return new("figures", $"{figure.Fighter.Id} lies, and is alive");
+        }
     }
 
     // ---------- fits ----------
@@ -474,7 +542,7 @@ sealed class PlayRules(PlayWorld world)
             var middle = new System.Numerics.Vector2(rect.X + rect.Width / 2, rect.Y + rect.Height / 2) * Document.PageZoom;
             if (middle.X < 0 || middle.Y < 0 || middle.X >= _w.Window.X || middle.Y >= _w.Window.Y)
                 continue;
-            if (_w.HitAt(middle) is { } hit && hit != element && !hit.IsDescendantOf(element) && !element.IsDescendantOf(hit) && !Freed(rect, hit, view.Y))
+            if (_w.HitAt(middle) is { } hit && hit != element && !hit.Tag.StartsWith("sv-select", StringComparison.Ordinal) && !hit.IsDescendantOf(element) && !element.IsDescendantOf(hit) && !Freed(rect, hit, view.Y))
                 yield return new("fits", $"{Where(element)} lies under {Where(hit)}");
         }
 

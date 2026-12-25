@@ -204,6 +204,37 @@ public class GameWindowsTests
         Assert.Same(after, h.Document.FocusedElement);
     }
 
+    /// <summary>What can have the focus and is no control of the trap's: the backdrop (pressed and let go elsewhere), the dialog, a list at its end. Tab stays in the window from there too.</summary>
+    [Fact]
+    public void TabStaysInTheWindowFromWhatIsNoControl()
+    {
+        using var h = new GameUiHarness();
+        h.Document.Body.Append("button", "before", "Before").SetAttribute("type", "button");
+        var layer = h.Layer("trap");
+        h.Document.Body.Append("button", "after", "After").SetAttribute("type", "button");
+        h.Ui.Windows.Open(layer);
+        UiElement Control(string name) => layer.Descendants().Single(e => e.HasClass(name));
+        var (first, last) = (Control("modal-close"), Control("two"));
+        var dialog = first.Ancestors().First(e => e.GetAttribute("role") == "dialog");
+        dialog.SetAttribute("tabindex", "-1");
+        var list = dialog.Append("div", "list", "A list");
+        list.SetAttribute("tabindex", "0");
+        h.Frame();
+        UiElement? From(UiElement from, KeyModifiers modifiers)
+        {
+            from.Focus();
+            Assert.Same(from, h.Document.FocusedElement);
+            h.Key("Tab", "Tab", modifiers);
+            return h.Document.FocusedElement;
+        }
+        Assert.Same(last, From(Control("modal-backdrop"), KeyModifiers.Shift));
+        Assert.Same(last, From(dialog, KeyModifiers.Shift));
+        Assert.Same(first, From(list, KeyModifiers.None));
+        // Where something of the window comes next, Tab goes there.
+        Assert.Same(first, From(Control("modal-backdrop"), KeyModifiers.None));
+        Assert.Same(last, From(list, KeyModifiers.Shift));
+    }
+
     /// <summary>In a window that scrolls the trap shows where it leads, as Tab does elsewhere.</summary>
     [Fact]
     public void TabBringsTheControlItLeadsRoundToIntoView()

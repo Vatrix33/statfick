@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Statventure.Game.Settings;
+using Statventure.Graphics;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -19,6 +20,12 @@ static class RandomPlayer
 {
     /// <summary>Kinds of faults that are known and passed over (a long run would only find the first again).</summary>
     public static HashSet<string> Passed { get; } = [];
+
+    /// <summary>The GPU and the data the battle's figures are played with; none: the page alone.</summary>
+    public static (GpuDevice Device, LiveViewData Data)? Drawn { get; set; }
+
+    /// <summary>Told each step before it is done: where a game stands that doesn't come to an end.</summary>
+    public static Action<int, int, PlayStep>? Doing { get; set; }
 
     /// <summary>How often each kind of step was done, and how long all of them took, seconds; "checks" the looking on.</summary>
     public static SortedDictionary<string, (int Times, double Seconds)> Took { get; } = [];
@@ -45,7 +52,7 @@ static class RandomPlayer
         {
             fault = Guarded(() =>
             {
-                world = new PlayWorld(setup);
+                world = new PlayWorld(setup, Drawn);
                 rules = new PlayRules(world);
                 return true;
             }, new PlayStep("open"), () => rules, closely: true);
@@ -54,6 +61,7 @@ static class RandomPlayer
                 var step = i < steps ? Next(random, world!) : new("end");
                 var did = false;
                 var closely = random.Next(6) == 0;
+                Doing?.Invoke(setup.Seed, i, step);
                 rules!.Look(step);
                 fault = Guarded(() => did = world!.Do(step), step, () => rules, closely);
                 if (did || fault is not null)
@@ -98,7 +106,7 @@ static class RandomPlayer
         {
             if (Guarded(() =>
                 {
-                    world = new PlayWorld(setup);
+                    world = new PlayWorld(setup, Drawn);
                     rules = new PlayRules(world);
                     return true;
                 }, new("open"), () => rules, closely: false) is { } early && (kind is null || early.Kind == kind))
@@ -172,30 +180,36 @@ static class RandomPlayer
     {
         var dice = random.Next(1000);
         var top = world.H.Ui.Windows.Top;
+        // Every other player means to win: one who only tries things out flees before long.
+        var fights = world.Setup.Seed % 2 == 0;
+        if (fights && top is null && world.Battles.Showing && random.Next(3) == 0)
+            return new("click", "#combat-actions button[data-action=\"attack\"]");
         if (dice < 560)
         {
             // Something that can be pressed: of the topmost window, or the page.
             var scope = top ?? world.Document.Body;
             var there = scope.Descendants().Where(one => one.Tag is "button" or "input" or "select" or "summary" or "a" or "option" || one.HasAttribute("tabindex"))
-                .Where(one => PlayWorld.Laid(one) && one.Style is { IsInert: false } && !NotPressed.Contains(one.Id) && (top is not null || !one.Ancestors().Any(up => up.HasClass("modal-layer")))).ToList();
+                .Where(one => PlayWorld.Laid(one) && one.Style is { IsInert: false } && !NotPressed.Contains(one.Id) && !(fights && one.GetAttribute("data-action") == "run" && dice % 9 > 0) && (top is not null || !one.Ancestors().Any(up => up.HasClass("modal-layer")))).ToList();
             // What closes the window is one of many, so that something else is done in it; what it is there for comes more often.
             var wanted = there.Where(one => one.HasAttribute("data-action") || one.HasAttribute("data-combat-ability") || one.HasAttribute("data-buy-item") || one.HasAttribute("data-sell-item") || one.HasAttribute("data-reforge-piece")
                 || one.HasAttribute("data-reforge-choose") || one.HasAttribute("data-use-recipe") || one.HasAttribute("data-cauldron-brew") || one.HasClass("item-use-button") || one.Id is "reforge-button" or "combat-item-button").ToList();
             var from = wanted.Count > 0 && random.Next(3) == 0 ? wanted : there;
             if (from.Count > 0 && world.Name(from[random.Next(from.Count)]) is { } name)
-                return random.Next(12) switch
+                return random.Next(13) switch
                 {
                     0 => new("twice", name),
                     1 => new("click-key", $"{name}&&{Pick(random, "Enter", "Escape", " ", "Tab")}"),
                     2 => new("hover", name),
                     3 => new("focus", name),
+                    // Pressed, and let go somewhere else; or with the other button.
+                    5 => random.Next(2) == 0 ? new("drag", name, random.NextDouble(), random.NextDouble()) : new("right", name),
                     4 when world.Find(name) is { Tag: "input" } => new("value", $"{name}&&{Pick(random, "0", "1", "7", "50", "51", "-3", "", "1e9", "999999999", "abc", "2.5")}"),
                     4 when world.Find(name) is { Tag: "select" } select => new("value", $"{name}&&{random.Next(Math.Max(1, select.Descendants().Count(one => one.Tag == "option")))}"),
                     _ => new("click", name),
                 };
         }
         if (dice < 760)
-            return random.Next(8) == 0 ? new("keys", $"{Pick(random, Keys)}&&{Pick(random, Keys)}") : new("key", Pick(random, Keys));
+            return random.Next(8) == 0 ? new("keys", $"{Pick(random, Keys)}&&{Pick(random, Keys)}") : new(random.Next(10) == 0 ? "hold" : "key", Pick(random, Keys));
         if (dice < 860)
             return new("wait", X: Pick(random, .05, .2, .5, 1, 1, 2, 4, 12));
         if (dice < 880)
@@ -223,6 +237,8 @@ static class RandomPlayer
             return new("type", Pick(random, "7", "12", "abc", "-1"));
         if (dice < 970)
             return new("reopen");
+        if (Drawn is not null && random.Next(20) == 0)
+            return new("draw");
         if (dice < 973)
             return new("drag", "#battle-stage", random.NextDouble(), random.NextDouble());
         // (Nothing on a window opens these: a key or a button of the page does.)

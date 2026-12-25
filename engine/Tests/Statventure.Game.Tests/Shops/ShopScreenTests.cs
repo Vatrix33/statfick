@@ -580,16 +580,19 @@ public class ShopScreenTests
 
     /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
     [Theory]
-    [InlineData(821)]
-    [InlineData(900)]
-    [InlineData(1240)]
-    [InlineData(1241)]
-    public void ARowsWordsHaveRoomBesideItsPrice(int width)
+    [InlineData("blacksmith", 821)]
+    [InlineData("blacksmith", 900)]
+    [InlineData("blacksmith", 1240)]
+    [InlineData("blacksmith", 1241)]
+    [InlineData("apothecary", 821)]
+    [InlineData("apothecary", 1240)]
+    [InlineData("apothecary", 1241)]
+    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width)
     {
-        using var w = new ShopWindow(width, 900, hero: ShopWindow.Hero([ShopWindow.Forged("longsword", 11), Trap]));
-        w.Open("blacksmith");
+        using var w = new ShopWindow(width, 900);
+        _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
         // The longest price there is, as a dear piece at a high Level has it.
-        foreach (var price in w.Q("#shop-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
+        foreach (var price in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
             price.TextContent = "12 Platinum · 88 Gold · 88 Silver";
         w.H.Frame();
         var rows = w.Rows.ToList();

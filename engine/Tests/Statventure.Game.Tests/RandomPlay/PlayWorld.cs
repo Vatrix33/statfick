@@ -16,8 +16,10 @@ using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Shops;
 using Statventure.Game.Session;
 using Statventure.Game.Settings;
+using Statventure.Graphics;
 using Statventure.Platform;
 using Statventure.Records;
+using Statventure.UI;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -62,10 +64,14 @@ sealed record PlaySetup(int Seed)
     public string Place { get; init; } = "";
     public bool Carriage { get; init; }
 
+    /// <summary>One of <see cref="DamagedMod.Kinds"/> over the game's data; "": the game's data alone.</summary>
+    public string Mod { get; init; } = "";
+
     static T Pick<T>(System.Random random, params T[] of) => of[random.Next(of.Length)];
 
     /// <summary>The setup a seed gives.</summary>
-    public static PlaySetup Of(int seed, string? first = null)
+    /// <param name="modded">With a damaged mod.</param>
+    public static PlaySetup Of(int seed, string? first = null, bool modded = false)
     {
         var random = new System.Random(seed);
         var (width, height) = Pick(random, (1440f, 950f), (1440, 950), (820, 600), (820, 600), (1120, 700), (900, 1200), (1920, 1080), (2560, 1440));
@@ -88,6 +94,7 @@ sealed record PlaySetup(int Seed)
             LongNames = random.Next(6) == 0,
             Place = Pick(random, "", "alderkeep", "millhaven", "ravenwatch"),
             Carriage = random.Next(2) == 0,
+            Mod = modded ? Pick(random, DamagedMod.Kinds) : "",
         };
     }
 }
@@ -98,16 +105,23 @@ sealed record PlaySetup(int Seed)
 /// </summary>
 sealed class PlayWorld : IDisposable
 {
+    readonly ScratchFolder _folder = new();
     readonly BattleRules _rules;
+    readonly (GpuDevice Device, LiveViewData Data)? _drawn;
     readonly System.Random _random;
     readonly Lazy<IReadOnlyList<(string Name, JsonElement Scene)>> _scenes = new(() => [.. SeededPlay.Scenes(7)]);
     int _fights;
 
-    public PlayWorld(PlaySetup setup)
+    /// <param name="drawn">With the battle's figures: the test's GPU, and the game's own data.</param>
+    public PlayWorld(PlaySetup setup, (GpuDevice Device, LiveViewData Data)? drawn = null)
     {
         Setup = setup;
+        _drawn = drawn;
         _random = new(setup.Seed * 31 + 7);
-        H = new GameUiHarness(setup.Width, setup.Height, setup.Scale, setup.Theme, before: settings =>
+        var mod = _folder["mod.pak"];
+        if (setup.Mod.Length > 0)
+            DamagedMod.Write(mod, setup.Mod, setup.Seed);
+        H = new GameUiHarness(setup.Width, setup.Height, setup.Scale, setup.Theme, extra: setup.Mod.Length > 0 ? mod : null, before: settings =>
         {
             settings.DevMode = setup.Dev;
             settings.ZoomLevel = setup.Zoom;
@@ -122,6 +136,15 @@ sealed class PlayWorld : IDisposable
         Apothecary = new ApothecaryScreen(Towns);
         foreach (var screen in new IGameScreen[] { Inventory, Catalogue, Shops, Apothecary, Battles })
             screen.Attach(S.Parts);
+        // The race's seal leads to the carousel, which isn't here.
+        var seal = S.Q("#race-select-button");
+        seal.SetAttribute("tabindex", "-1");
+        seal.SetStyle("pointer-events", "none");
+        if (drawn is { } with)
+        {
+            Views = new SurfaceViews(Document);
+            Battles.Stage.Figures = new(with.Device, Views, Document, () => with.Data.Data, Battles.Stage.Pace);
+        }
         Towns.Busy = () => Session.InBattle;
         Towns.Place = PlaceOf(setup.Place);
         if (setup.Carriage)
@@ -132,6 +155,7 @@ sealed class PlayWorld : IDisposable
             HappenedAt = Now;
         };
         Session.Saved += () => Saves.Add(Session.Current!);
+        Session.Opened += () => Openings++;
         _rules = Battles.Rules()!;
         H.Wait(1);
         Alive = Lives();
@@ -165,8 +189,17 @@ sealed class PlayWorld : IDisposable
     public ApothecaryScreen Apothecary { get; }
     public BattleScreen Battles { get; } = new();
 
+    /// <summary>What the battle's figures are drawn in; none without them.</summary>
+    public SurfaceViews? Views { get; }
+
+    /// <summary>The rules of the items there are here.</summary>
+    public ItemRules Rules => _rules.Items;
+
     public GameSession Session => S.Session;
     public UiDocument Document => H.Document;
+
+    /// <summary>How often a character was opened (a battle isn't kept over that yet).</summary>
+    public int Openings { get; private set; }
 
     /// <summary>The document's clock, seconds.</summary>
     public double Now => Document.EventLoop.Time;
@@ -364,11 +397,16 @@ sealed class PlayWorld : IDisposable
         H.Input.PointerUp(at, MouseButton.Left);
     }
 
-    void Key(string on)
+    void Key(string on, int repeats = 0)
     {
         var parts = on.Split('+', on == "+" ? 1 : int.MaxValue);
         var modifiers = parts[..^1].Aggregate(KeyModifiers.None, (held, one) => held | (one == "Shift" ? KeyModifiers.Shift : KeyModifiers.Control));
         H.Input.KeyDown(parts[^1], CodeOf(parts[^1]), modifiers);
+        for (var i = 0; i < repeats; i++)
+        {
+            H.Wait(.03);
+            H.Input.KeyDown(parts[^1], CodeOf(parts[^1]), modifiers, repeat: true);
+        }
         H.Input.KeyUp(parts[^1], CodeOf(parts[^1]), modifiers);
     }
 
@@ -419,6 +457,16 @@ sealed class PlayWorld : IDisposable
                 break;
             case "key":
                 Key(step.On);
+                break;
+            case "hold":
+                Key(step.On, repeats: 12);
+                break;
+            case "right":
+                if (Reach(step.On) is not { } there)
+                    return false;
+                H.Input.PointerMove(there);
+                H.Input.PointerDown(there, MouseButton.Right);
+                H.Input.PointerUp(there, MouseButton.Right);
                 break;
             case "keys":
                 // Two keys in one frame.
@@ -486,6 +534,13 @@ sealed class PlayWorld : IDisposable
                 if (!Fight())
                     return false;
                 break;
+            case "draw":
+                if (_drawn is not { } drawn)
+                    return false;
+                var frame = drawn.Device.BeginFrame();
+                Views!.Update(frame);
+                drawn.Device.EndFrame(frame);
+                break;
             case "reopen":
                 // The game ended in the middle of the battle, and begun again.
                 if (Setup.Fight == "scene" || Battles.State() is not { } state)
@@ -505,7 +560,8 @@ sealed class PlayWorld : IDisposable
                 break;
             case "end":
                 // The game is left, by the menu's way: the start screen.
-                while (H.Ui.Windows.CloseTop())
+                // (A battle's question or result comes again as long as it isn't answered.)
+                for (var i = 0; i < 9 && H.Ui.Windows.CloseTop(); i++)
                 {
                 }
                 H.Ui.Commands.Run(StatFickGame.StartCommand);
@@ -552,7 +608,13 @@ sealed class PlayWorld : IDisposable
 
     public void Dispose()
     {
+        Battles.Stage.Figures?.Dispose();
         S.Dispose();
         H.Dispose();
+        _folder.Dispose();
+        if (_drawn is not { Device: var device })
+            return;
+        device.WaitIdle();
+        device.Collect();
     }
 }
