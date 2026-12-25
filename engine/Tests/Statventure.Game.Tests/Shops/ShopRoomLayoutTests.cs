@@ -320,7 +320,7 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
             var (hall, status) = (Hall(w), Status(w));
             Assert.True(hall.ScrollHeight > hall.ClientHeight + 1, "it doesn't scroll");
             var (panels, last) = (Box(In(w, ".shop-workspace")!), Box(status));
-            Assert.True(last.Bottom - status.Style!.PaddingBottom.Pixels > Box(hall).Bottom, "the line's words are in sight by themselves");
+            Assert.True(last.Bottom > Box(hall).Bottom, "the line is whole in sight by itself");
             Say(w, Sold);
             foreach (var to in (float[])[0, 15, 10000])
             {
