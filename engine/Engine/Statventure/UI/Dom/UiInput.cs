@@ -62,6 +62,8 @@ public sealed partial class UiInput
     /// <summary>Two presses closer than this (seconds, GTK's default) and <see cref="DoubleClickDistance"/> make a double click.</summary>
     public double DoubleClickTime { get; set; } = 0.4;
     public float DoubleClickDistance { get; set; } = 5;
+    /// <summary>How many presses in a row the last one makes: 1, 2 for a double click's second; already counted at its pointerdown, which doesn't say (its detail is 0).</summary>
+    public int ClickCount => _clickCount;
 
     double Now => _document.Animations.Time;
 

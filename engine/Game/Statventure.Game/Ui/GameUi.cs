@@ -64,7 +64,8 @@ public sealed class GameUi : IDisposable
     readonly FontLibrary _fonts;
     readonly GameSettings _settings;
     readonly GameSounds _sounds;
-    UiElement? _clickedIn;
+    UiElement? _pressedIn;
+    bool _windowsChanged;
     readonly List<string> _sheets = [];
 
     GameUi(FontLibrary fonts, UiDocument document, UiHost? host, GameSettings settings, Audio.SoundEffects? effects)
@@ -76,6 +77,8 @@ public sealed class GameUi : IDisposable
         _sounds = new GameSounds(document, effects);
         _sounds.Played += name => SoundPlayed?.Invoke(name);
         Windows = new GameWindows(document, Sound);
+        Windows.Opened += _ => _windowsChanged = true;
+        Windows.Closed += _ => _windowsChanged = true;
         Commands = new GameCommands();
         Dialogs = new GameDialogs(document, Windows, Sound);
     }
@@ -262,12 +265,15 @@ public sealed class GameUi : IDisposable
     {
         Document.AddEventListener<UiKeyboardEvent>("keydown", _ =>
         {
-            _clickedIn = null;
+            _pressedIn = null;
             _sounds.BeginAction();
         }, capture: true);
         Document.AddEventListener<UiKeyboardEvent>("keydown", TrapTab, capture: true);
         Document.AddEventListener<UiKeyboardEvent>("keydown", KeyDown);
+        Document.AddEventListener("pointerdown", Pressed, capture: true);
+        Document.AddEventListener("mousedown", e => StopIfStray(e), capture: true);
         Document.AddEventListener("click", Clicked, capture: true);
+        Document.AddEventListener("dblclick", e => StopIfStray(e), capture: true);
         Document.AddEventListener("change", Changed, capture: true);
     }
 
@@ -303,32 +309,46 @@ public sealed class GameUi : IDisposable
     }
 
     /// <summary>
-    /// The second press of a double click counts only in the window or page it began in: where the first closed or opened one, it would press
-    /// whatever lies there now, "Level up" below the rewards or a ware's "Buy" in the shop just opened (GM5-189). A key in between ends the
-    /// series; a click that is no mouse's (Enter, the program's) is none of it.
+    /// Presses in a row begin here, on a button that is greyed too: a click there never comes, but the next one counts on from it. A key in
+    /// between begins a new row.
     /// </summary>
-    bool IsStray(UiEvent e)
+    void Pressed(UiEvent e)
     {
-        if (e is not UiMouseEvent { Detail: > 0 } mouse)
-            return false;
+        if (Document.Input.ClickCount == 1 || _pressedIn is null)
+            (_pressedIn, _windowsChanged) = (PlaceOf(e), false);
+    }
+
+    /// <summary>The window or page an event is in.</summary>
+    UiElement? PlaceOf(UiEvent e)
+    {
         var place = e.Target;
         while (place?.Parent is { } parent && parent != Document.Body)
             place = parent;
-        if (mouse.Detail > 1 && _clickedIn is not null)
-            return place != _clickedIn;
-        _clickedIn = place;
-        return false;
+        return place;
+    }
+
+    /// <summary>
+    /// The second press of a double click counts only where it began, and only while no window opened or closed since: it would press whatever lies
+    /// there now, "Level up" below the rewards, a ware's "Buy" in the shop just opened or the next question's answer (GM5-189). A click that is no
+    /// mouse's (Enter, the program's) is none of it.
+    /// </summary>
+    bool IsStray(UiEvent e) => e is UiMouseEvent { Detail: > 1 } && _pressedIn is not null && (_windowsChanged || PlaceOf(e) != _pressedIn);
+
+    /// <summary>Such a press moves no slider and chooses no file either.</summary>
+    bool StopIfStray(UiEvent e)
+    {
+        if (!IsStray(e))
+            return false;
+        e.StopImmediatePropagation();
+        e.PreventDefault();
+        return true;
     }
 
     /// <summary>A click begins an action; on an enabled button it asks for <c>ui-press</c> (a switch's for <c>ui-toggle</c>), which a window opening or closing, or an event, outweighs.</summary>
     void Clicked(UiEvent e)
     {
-        if (IsStray(e))
-        {
-            e.StopImmediatePropagation();
-            e.PreventDefault();
+        if (StopIfStray(e))
             return;
-        }
         _sounds.BeginAction();
         for (var element = e.Target; element is not null; element = element.Parent)
         {

@@ -162,6 +162,17 @@ public class BattleStateCorrectedTests
     {
         var battle = Battle.Open(ElementScenes.Rules, With(1, one => one with { MaxHp = 0, MaxMana = -1 }))!;
         Assert.Equal((Good.Fighters[1].MaxHp, Good.Fighters[1].MaxMana), (battle.Fighters[1].MaxHp, battle.Fighters[1].MaxMana));
+        // And nobody has more than that then, but the sheet that is handed in.
+        foreach (var (hp, mana) in new (double?, double?)[] { (0, -1), (null, null) })
+        {
+            var full = Battle.Open(ElementScenes.Rules, With(1, one => one with { MaxHp = hp, MaxMana = mana, Sheet = one.Sheet! with { Hp = 9999, Mana = 9999 } }))!.Fighters[1];
+            Assert.Equal((Good.Fighters[1].MaxHp, Good.Fighters[1].MaxMana), (full.Sheet.Hp, full.Sheet.Mana));
+        }
+        var handed = Good.Fighters[0].Sheet! with { Hp = 9999, Mana = 9999 };
+        Assert.Same(handed, Battle.Open(ElementScenes.Rules, With(0, one => one with { MaxHp = null, MaxMana = null }), new Dictionary<string, ActorSheet> { ["hero"] = handed })!.Fighters[0].Sheet);
+        // One without attributes has a maximum of 0, and stands all the same.
+        var weak = Battle.Open(ElementScenes.Rules, With(1, one => one with { MaxHp = null, Sheet = new ActorSheet { Hp = 9, Attributes = AttributeSet.All(0) } }))!.Fighters[1];
+        Assert.Equal((0, 1, true), (weak.MaxHp, weak.Sheet.Hp, weak.Alive));
         Assert.Equal((777, 0), (Battle.Open(ElementScenes.Rules, With(1, one => one with { MaxHp = 777, MaxMana = 0 }))!.Fighters[1] is var other ? (other.MaxHp, other.MaxMana) : default));
     }
 

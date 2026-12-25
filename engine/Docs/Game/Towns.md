@@ -1096,8 +1096,8 @@ mended, with two tests that failed before. 132 rules broken on purpose in both r
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
 
 **B3, the save.**
-1. `save.game`'s next version gets one field beside `world`: `[Field(n)] public TownState? Towns` (null in every upgraded save: `new()`). `SaveGame.Corrected` calls `Towns?.Corrected(items)`: with the item rules, else it checks counts and doubles alone. **`GameSession.Corrected` returns before the item rules when the hero has no
-   gear** (`Hero.Gear is null`): the towns need them all the same. Its two lines in the log speak of numbers and of worn items only.
+1. `save.game`'s next version gets one field beside `world`: `[Field(n)] public TownState? Towns` (null in every upgraded save: `new()`). `SaveGame.Corrected` calls `Towns?.Corrected(items)`: with the item rules, else it checks counts and doubles alone. `GameSession.Corrected` hands them on for a hero
+   without gear too (it stops at the numbers only where the races or the items can't be read). Its three lines in the log speak of numbers, of worn items and of HP and Mana: the towns need one of their own.
 2. `TownShops`, in `Attach`: `Session.Opened += () => State = Session.Current?.Towns ?? new();` (now `new()`).
 3. `TownShops.Keep(ActorSheet)` writes hero and towns in one change: `save with { Hero = hero, Towns = State }`. All callers change `State` first already.
 4. **New goods must be written too**, else a save closed after looking has none and they are drawn anew (T 1). `StockUp` and `StockUpApothecary` return true exactly then. They run while a window is drawn, and `Session.Changed` draws it again: write after the drawing, or let C1's next write (every idle minute, on leaving) take `State` along.

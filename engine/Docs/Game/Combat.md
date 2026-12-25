@@ -1268,7 +1268,7 @@ starts a second time, and it pays. None if there is no going on.
 - *No battle*: no hero or no enemy, more than 100, an id twice or empty, no name, no sheet, called by somebody who isn't there, nobody's turn though it has begun, the turn of one who
   fell (unless a hero is being asked about it), of a stranger or of what never acts, a number that is none or beyond 10^15.
 - *Put right*: Action Points 0 to 100, meters 0 to 1,001, turns 0 to a million, what lasts at most 1,000 turns more; counters at least 0; the others' sheets by `SheetCorrection` (cap 200, as old), HP and Mana no
-  more than the battle's maxima, a race the data hasn't none, what is worn but not carried off; a maximum that can't be worked out anew; the last 30 damages, 16 deeds, 200 lines, 32 answers.
+  more than the battle's maxima, a race the data hasn't none, what is worn but not carried off; a maximum that can't be worked out anew, and HP and Mana then no more than it; the last 30 damages, 16 deeds, 200 lines, 32 answers.
 - *Gone*: statuses and weathers the data hasn't, a weather set by somebody who isn't standing (nobody would count its turns: the place's own is back), a class's effect or a Standard's passive with a word a save's
   checks refuse (they would refuse the whole character), a stun without an end, what was used up, plumes and answers of nobody, answers at the front no hero can give, a target that isn't there, loot of a battle not won.
 - *Kept though unknown*: items (worn, carried, loot), creatures, skills: they do nothing, and their mod may come back.
@@ -2291,7 +2291,9 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
   scrolls; up to 650 px of width, where list and details stand one under the other, the list is 150 px high. (Found by chance: the checker took a box without width for one meant for screen readers.
   It looks for words without room now.) The rules of the pack's and the shops' rows broken on purpose: 14, four unnoticed at first, none now.
 - A double click counts in the window or page it began in (`GameUi.IsStray`; GM5-189): the second press on the rewards' "Keep" levelled the hero up on the sheet below, one on "Shop" could buy what then lay
-  under the pointer. Held for every window: a click of a series (0.4 s, 5 px) whose first press was in another child of the body does nothing and sounds nothing.
+  under the pointer. Held for every window: a press of a series (0.4 s, 5 px) does nothing and sounds nothing once a window opened or closed since its first, or in another child of the body than that
+  (`Foundation.md`, "A double click"). A reading by fresh eyes the same day found three gaps in the first form: presses on a greyed "Attack" through an enemy's turn were held to the window closed before them, a slider and
+  the file picker's rows took the second press, and a double click on "Decline" answered the next question too.
 - HP and Mana above the sheet's maximum are held to it as a character is opened (`GameSession.Corrected`; the old game did it whenever it showed the sheet): a battle's maximum may be higher than the sheet's, and the game left in the
   middle of one had saved 924 of 907 HP, with which the next battle began.
 - The battle's stage scrolls by nothing (`battle.css`, `overflow: clip`): the window made smaller and the Tab key pressed at once, the focus went to a fighter still on the way to their new place, beyond the stage's edge, and pushed the

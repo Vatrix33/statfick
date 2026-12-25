@@ -32,8 +32,24 @@ public sealed partial class Battle
     /// </summary>
     /// <param name="sheets">The sheets the state doesn't have itself, by the fighters' ids.</param>
     /// <param name="random">Every draw from now on: the state holds none (GM1-5).</param>
-    public static Battle? Open(BattleRules rules, BattleState state, IReadOnlyDictionary<string, ActorSheet>? sheets = null, Func<double>? random = null) =>
-        state.Corrected(rules, sheets) is { } good ? new(rules, good, random) : null;
+    public static Battle? Open(BattleRules rules, BattleState state, IReadOnlyDictionary<string, ActorSheet>? sheets = null, Func<double>? random = null)
+    {
+        if (state.Corrected(rules, sheets) is not { } good)
+            return null;
+        var battle = new Battle(rules, good, random);
+        // Known only now where the state had no maximum; a sheet handed in stays as it is.
+        foreach (var fighter in battle._fighters.Where(fighter => sheets?.ContainsKey(fighter.Id) != true))
+            HoldToMaxima(fighter);
+        return battle;
+    }
+
+    // Who stands goes on standing: a sheet without attributes has a maximum of 0.
+    static void HoldToMaxima(Fighter fighter)
+    {
+        var (hp, mana) = MaximaOf(fighter);
+        if (fighter.Sheet.Hp > hp || fighter.Sheet.Mana > mana)
+            fighter.Sheet = fighter.Sheet with { Hp = JsNumbers.ToInt(Math.Min(fighter.Sheet.Hp, Math.Max(1, hp))), Mana = JsNumbers.ToInt(Math.Min(fighter.Sheet.Mana, mana)) };
+    }
 
     // Of a state with nothing wrong in it and a sheet for everybody.
     internal Battle(BattleRules rules, BattleState state, Func<double>? random)

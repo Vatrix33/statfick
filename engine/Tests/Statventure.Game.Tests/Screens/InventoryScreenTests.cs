@@ -412,6 +412,7 @@ public class InventoryScreenTests
     [InlineData(820, 600, 1, false)]
     [InlineData(1000, 640, 0, false)]
     [InlineData(1000, 640, 2, true)]
+    [InlineData(937, 600, 2, true)] // 650.7 px wide in the page
     [InlineData(1280, 720, 3, true)]
     [InlineData(820, 600, 3, true)]
     [InlineData(1120, 700, 0, false)]

@@ -1109,6 +1109,36 @@ public class BattleScreenTests
         Assert.True(s.Events.Count > before);
     }
 
+    /// <summary>With "Speed up" the next question comes a frame after the answer: a double click on "Decline" answers only the one it was meant for (GM5-189).</summary>
+    [Fact]
+    public void ADoubleClickAnswersOneQuestion()
+    {
+        using var s = new BattleScenes();
+        s.H.Settings.BattleSpeed = Settings.BattleSpeed.Instant;
+        s.Open(s.Hero(weapon: Rebuke, vitality: 200));
+        s.Fight([Enemy(1, "Bandit Captain", strength: 60, speed: 200)]);
+        for (var i = 0; i < 60 && s.Battle.Waiting is null; i++)
+            if (s.Battle.Current!.IsHero)
+                s.Press(s.Action("end"));
+            else
+                s.H.Frame();
+        var first = s.Battle.Waiting!;
+        s.H.Frame();
+        var at = s.H.Middle(s.Q("#combat-reaction-decline"));
+        s.H.Click(at);
+        // (Well within the 0.4 s of a double click.)
+        for (var i = 0; i < 15 && !Open(s, "combat-reaction-modal"); i++)
+            s.H.Frame();
+        var second = s.Battle.Waiting;
+        // (It may be the very same: as much damage once more.)
+        Assert.True(second is not null && !ReferenceEquals(second, first) && Open(s, "combat-reaction-modal"), "no second question in the same moment");
+        s.H.Click(at);
+        Assert.Same(second, s.Battle.Waiting);
+        s.H.Wait(.6);
+        s.H.Click(at);
+        Assert.NotSame(second, s.Battle.Waiting);
+    }
+
     [Fact]
     public void AQuestionInTheHerosOwnTurnComesBeforeEverythingElse()
     {

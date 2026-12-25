@@ -654,9 +654,14 @@ public class ShopScreenTests
     [InlineData("apothecary", 821)]
     [InlineData("apothecary", 1240)]
     [InlineData("apothecary", 1241)]
-    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width)
+    [InlineData("blacksmith", 985, 1)] // 820.8 px in the page with a UI scale of 120 %
+    [InlineData("blacksmith", 1181, 2)] // 820.1 with 144 %
+    [InlineData("apothecary", 985, 1)]
+    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width, double zoom = 0)
     {
         using var w = new ShopWindow(width, 900);
+        w.H.Settings.ZoomLevel = zoom;
+        w.H.Frame();
         _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
         // The longest price there is, as a dear piece at a high Level has it, and what its button says then.
         foreach (var price in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
@@ -675,7 +680,8 @@ public class ShopScreenTests
             Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
             Assert.Equal(Part("shop-row-art").GetBoundingClientRect().Right + 10, main.GetBoundingClientRect().X, 0.1);
             Assert.True(price.Height < 30, $"{row.TextContent}: a price {price.Height} px high");
-            Assert.True(price.X >= main.GetBoundingClientRect().X, $"{row.TextContent}: {price} below the picture");
+            // Not in the picture's column; where two narrow lists stand beside each other the longest price is wider than the words' and begins under the picture.
+            Assert.True(price.X >= main.GetBoundingClientRect().X || width < 820 && price.Y >= Part("shop-row-art").GetBoundingClientRect().Bottom, $"{row.TextContent}: {price} beside the picture");
             Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
         }
     }
