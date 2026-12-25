@@ -640,12 +640,17 @@ public class ShopScreenTests
         Assert.Equal(scrolls, hall.ScrollHeight > hall.ClientHeight);
     }
 
-    /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
+    /// <summary>In every window a row's words stay in their column beside its picture, whatever the price beside them is.</summary>
     [Theory]
+    [InlineData("blacksmith", 560)]
+    [InlineData("blacksmith", 610)]
+    [InlineData("blacksmith", 700)]
+    [InlineData("blacksmith", 820)]
     [InlineData("blacksmith", 821)]
     [InlineData("blacksmith", 900)]
     [InlineData("blacksmith", 1240)]
     [InlineData("blacksmith", 1241)]
+    [InlineData("apothecary", 820)]
     [InlineData("apothecary", 821)]
     [InlineData("apothecary", 1240)]
     [InlineData("apothecary", 1241)]
@@ -666,7 +671,41 @@ public class ShopScreenTests
             var words = main.Descendants().First(one => one.Tag == "small");
             Assert.True(words.ScrollWidth <= words.ClientWidth, $"{row.TextContent}: {words.ScrollWidth} in {words.ClientWidth}");
             Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
+            Assert.Equal(Part("shop-row-art").GetBoundingClientRect().Right + 10, main.GetBoundingClientRect().X, 0.1);
             Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
+        }
+    }
+
+    /// <summary>There price and buttons stand beside the name while the whole name fits, and else under it, always together; the same for a row without a price (GM6-140).</summary>
+    [Theory]
+    [InlineData(1240, "10 Gold", true)]
+    [InlineData(1240, "12 Platinum · 88 Gold · 88 Silver", false)]
+    [InlineData(960, "10 Gold", false)]
+    [InlineData(820, "10 Gold", false)]
+    [InlineData(1240, null, true)]
+    public void ARowsPriceGoesUnderTheNameOnlyWhereItMust(int width, string? price, bool beside)
+    {
+        using var w = new ShopWindow(width, 900);
+        w.Open("blacksmith");
+        foreach (var shown in w.Rows.Select(row => row.Descendants().First(one => one.HasClass("shop-row-price"))).ToList())
+            if (price is null)
+                shown.Remove();
+            else
+                shown.TextContent = price;
+        w.H.Frame();
+        Assert.NotEmpty(w.Rows);
+        foreach (var row in w.Rows)
+        {
+            UiElement Part(string name) => row.Descendants().First(one => one.HasClass(name));
+            var (main, actions) = (Part("shop-row-main"), Part("shop-row-actions").GetBoundingClientRect());
+            var (name, words) = (main.ElementChildren.First(), main.GetBoundingClientRect());
+            Assert.True(name.ScrollWidth <= name.ClientWidth, $"{name.TextContent}: {name.ScrollWidth} in {name.ClientWidth}");
+            Assert.Equal(beside, actions.X >= words.Right);
+            Assert.Equal(beside, actions.Y < words.Bottom);
+            if (price is null)
+                continue;
+            var coins = Part("shop-row-price").GetBoundingClientRect();
+            Assert.True(coins.Right <= actions.X && MathF.Abs(coins.Center.Y - actions.Center.Y) < 2, $"{name.TextContent}: {coins} {actions}");
         }
     }
 

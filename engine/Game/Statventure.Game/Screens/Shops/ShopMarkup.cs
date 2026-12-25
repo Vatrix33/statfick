@@ -68,7 +68,8 @@ static class ShopMarkup
     static string RowInside(string name, string meta, string? price, string buttons) =>
         "<span class=\"shop-row-art\" aria-hidden=\"true\"><surface class=\"shop-row-view\"></surface></span>" +
         $"<span class=\"shop-row-main\"><strong>{E(name)}</strong><small>{meta}</small></span>" +
-        (price is null ? "" : $"<b class=\"shop-row-price\">{E(price)}</b>") + $"<span class=\"shop-row-actions\">{buttons}</span>";
+        // Together, so that both go under the name where it has no room beside them (shop.css, GM6-140).
+        "<span class=\"shop-row-end\">" + (price is null ? "" : $"<b class=\"shop-row-price\">{E(price)}</b>") + $"<span class=\"shop-row-actions\">{buttons}</span></span>";
 
     /// <summary>A row's button: <paramref name="attribute"/> says what it does, with <paramref name="value"/> to which entry.</summary>
     public static string Button(string attribute, string value, string text, bool off = false) => $"<button type=\"button\" {attribute}=\"{E(value)}\"{(off ? " disabled" : "")}>{E(text)}</button>";

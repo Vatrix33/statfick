@@ -109,48 +109,6 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
         }
     }
 
-    /// <summary>
-    /// In the small window, whose two lists stand side by side here, a ware's name has the row's whole width beside its picture; price and buttons
-    /// stand under it, the price at the left and the buttons at the right, on two lines only where they don't fit on one. Without a price all is one line.
-    /// </summary>
-    [Theory]
-    [InlineData(820, 600)]
-    [InlineData(560, 700)]
-    public void TheSmallWindowsRowsKeepTheirNames(int width, int height)
-    {
-        using var w = new ShopWindow(width, height, hero: ShopWindow.Hero(Pack), place: ShopWindow.Alderkeep);
-        var (together, apart, alone) = (0, 0, 0);
-        foreach (var tab in EveryTab(w))
-            foreach (var row in w.Rows.Where(row => !row.HasClass("reforge-option")))
-            {
-                RectF Of(string selector) => Box(row.Descendants().First(e => e.Matches(selector)));
-                // The row's inside: its edges, 4 px of them for the rarity, and its padding.
-                var (all, art, words) = (Box(row), Of(".shop-row-art"), Of(".shop-row-main"));
-                var (left, right) = (all.Left + 14, all.Right - 11);
-                var actions = Of(".shop-row-actions");
-                var price = row.Descendants().FirstOrDefault(e => e.HasClass("shop-row-price")) is { } said ? Box(said) : (RectF?)null;
-                Assert.Equal((left, 48f), (art.Left, art.Width));
-                Assert.Equal(art.Right + 10, words.Left, 0.1);
-                // A recipe the hero knows, a piece for the anvil: no price, so the button has room beside the words.
-                if (price is not { } it)
-                {
-                    Assert.True(right - actions.Right < 0.1 && words.Right <= actions.Left && Meet(words with { X = actions.Left }, actions), $"{tab}: buttons {F(actions)}, words {F(words)}");
-                    alone++;
-                    continue;
-                }
-                Assert.Equal(right, words.Right, 0.1);
-                Assert.Equal(right, actions.Right, 0.1);
-                Assert.True(actions.Top >= words.Bottom && it.Top >= words.Bottom, $"{tab}: price {F(it)}, buttons {F(actions)}, words {F(words)}");
-                Assert.Equal(words.Left, it.Left, 0.1);
-                var fits = 58 + it.Width + 10 + actions.Width <= right - left;
-                Assert.True(fits ? Meet(it with { X = actions.Left }, actions) : actions.Top >= it.Bottom, $"{tab}: price {F(it)}, buttons {F(actions)}, room for both: {fits}");
-                (together, apart) = fits ? (together + 1, apart) : (together, apart + 1);
-            }
-        Assert.True(together > 0 && alone > 0);
-        // The smallest window has rows of both kinds.
-        Assert.True(width != 820 || apart > 0);
-    }
-
     static bool Meet(RectF a, RectF b) => a.Left < b.Right - 0.5 && b.Left < a.Right - 0.5 && a.Top < b.Bottom - 0.5 && b.Top < a.Bottom - 0.5;
 
     /// <summary>GM6-113: the panels over the lower half, at least 400 px where the old 58 % gave as much, and never too low for two rows.</summary>

@@ -190,7 +190,11 @@ public partial class ApothecaryReferenceTests
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("freeze").GetString()!, "freeze");
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
         if (likeTheOld)
+        {
             w.WithoutTheRoomsLayout();
+            if (viewport[0].GetSingle() <= 1240)
+                w.Document.AddStylesheet(ShopReferenceTests.OldNarrowRows, "old narrow rows");
+        }
         if (scene.EveryRecipe)
             w.Towns.Learned = [.. w.Towns.Look()!.Items.Catalogue.Recipes.Keys];
         var goods = GoodsOf(Captured(scale, scene.Shelf ?? name)).Select(good => new ShopEntry { Item = good.Item1, Quantity = good.Item2 }).ToList();

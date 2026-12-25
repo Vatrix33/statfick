@@ -36,18 +36,7 @@
   :root .shop-hall .apothecary-workspace[data-mode="brewing"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 
-/* The small window's lists, side by side, are too narrow for a name beside a price: the name has the row's whole width, and price
-   and buttons stand under it, on two lines where one is too short. A row without a price stays one line. */
-@media (max-width: 820px) {
-  .shop-row-art { flex: none; }
-  :root .shop-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
-  .shop-row-actions { grid-column: auto; }
-  :root .shop-row:has(> .shop-row-price):not(.reforge-option) { display: flex; flex-wrap: wrap; }
-  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-main { flex: 1 0 calc(100% - 58px); }
-  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-price { margin-left: 58px; }
-  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-actions { margin-left: auto; }
-}
-/* So do a part's words on the anvil's narrower list. */
+/* A part's words have the row's whole width on the anvil's narrower list, and price and button stand under them. */
 @media (max-width: 1240px) {
   :root .shop-row.reforge-option { grid-template-columns: minmax(0, 1fr) auto; }
   .reforge-option .shop-row-main { grid-column: 1 / -1; }
