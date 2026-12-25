@@ -102,7 +102,9 @@ def good(family, name, glow=1.0, make=None):
     """A thing by its family's script and its name, taken over once."""
     key = (family, name, glow)
     if key not in _made:
-        _made[key] = Good(make(module(family)) if make else module(family).make(name), glow)
+        theirs = module(family)
+        making = make or (lambda script: script.make(name) if hasattr(script, "make") else script.MAKERS[name]())
+        _made[key] = Good(making(theirs), glow)
     return _made[key]
 
 
