@@ -37,7 +37,7 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
-    /// since GM5 step A7 what a kind of weather does in a battle.
+    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -49,7 +49,8 @@ public class LibraryRecordLayoutTests
              "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
              "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
-             "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather",
+             "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
+             "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",

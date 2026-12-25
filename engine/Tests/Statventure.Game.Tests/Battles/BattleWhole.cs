@@ -33,6 +33,7 @@ static class BattleWhole
         ["Battle._sharing"] = "holds only within an action",
         ["Battle._reflecting"] = "holds only within an action",
         ["Battle._reacting"] = "holds only within an action",
+        ["Battle._air"] = "worked out of the weather's kind as it comes",
         ["Fighter._timed"] = "worked out of its effects when asked",
     };
 

@@ -17,14 +17,22 @@ public class BattleStateTests
     /// <summary>A kit the filled fighters' sheets are said to have.</summary>
     static readonly ClassKit SomeKit = Kit(new ArmorPercent { Amount = 5 });
 
-    static BattleRules RulesOf(ClassKit kit) => new(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Classes = _ => kit, Elements = BattleElementsRecordTests.Game };
+    static BattleRules RulesOf(ClassKit kit, params BattleWeather[] kinds) => new(OldScenes.Rules.Items, OldScenes.Rules.Sheets)
+    {
+        Classes = _ => kit, Elements = BattleElementsRecordTests.Game,
+        // What the data says of a kind and no more: whatever else a battle's weather gets has to be kept.
+        Weather = id => kinds.FirstOrDefault(kind => kind.Id == id) is { } known ? new(known.Id, known.Name, known.Does) : null,
+    };
 
     /// <summary>A battle with a value of its own in every field, two fighters in it.</summary>
     static Battle Filled(ClassKit kit)
     {
-        var battle = new Battle(RulesOf(kit), [Hero(), Foe()], () => 0.5);
         var filler = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = kit } };
+        // The place's own is nobody's.
+        var (sky, set) = ((BattleWeather)filler.Make(typeof(BattleWeather)) with { By = null, Ends = null }, (BattleWeather)filler.Make(typeof(BattleWeather)));
+        var battle = new Battle(RulesOf(kit, sky, set), [Hero(), Foe()], () => 0.5);
         filler.Fill(battle);
+        battle.TakeWeather(sky, set);
         foreach (var fighter in battle.Fighters)
             filler.Fill(fighter);
         return battle;
@@ -59,7 +67,7 @@ public class BattleStateTests
     }
 
     static IEnumerable<Type> Parts => LibraryRecords.Types.Where(one => one.Key.StartsWith("battle.", StringComparison.Ordinal) && !one.Value.IsAbstract
-        && !one.Key.StartsWith("battle.stage", StringComparison.Ordinal) && one.Key is not ("battle.status" or "battle.status.respite" or "battle.reaction")).Select(one => one.Value);
+        && !one.Key.StartsWith("battle.stage", StringComparison.Ordinal) && one.Key is not ("battle.status" or "battle.status.respite" or "battle.reaction" or "battle.weather")).Select(one => one.Value);
 
     /// <summary>Every part of a saved battle keeps every field it has: one without a <c>[Field]</c> is found here, of a lasting effect too.</summary>
     [Fact]

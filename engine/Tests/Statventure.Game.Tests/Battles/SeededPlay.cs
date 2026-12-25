@@ -35,7 +35,10 @@ static class SeededPlay
     public static BattleRules RulesOf(JsonElement scene)
     {
         var rules = OldScenes.RulesWith(scene, Beasts.Value);
-        return new(rules.Items, rules.Sheets) { Classes = rules.Classes, Creature = rules.Creature, Creatures = rules.Creatures, World = rules.World, Elements = BattleElementsRecordTests.Game };
+        return new(rules.Items, rules.Sheets)
+        {
+            Classes = rules.Classes, Creature = rules.Creature, Creatures = rules.Creatures, World = rules.World, Elements = BattleElementsRecordTests.Game, Weather = TestWeatherInBattle.Find,
+        };
     }
 
     static readonly Lazy<IReadOnlyList<string>> Worn = new(() => [.. ItemRulesTests.Rules.Catalogue.Artifacts.Keys.Order(StringComparer.Ordinal)]);
@@ -47,9 +50,9 @@ static class SeededPlay
     /// The scene's battle, begun, its enemies of one name where it gives them none, everybody with four things to use in its pack; the party
     /// wears some artifacts more, and may hold a weapon that does something by itself.
     /// </summary>
-    public static Battle Start(JsonElement scene, BattleRules rules, System.Random seed, Func<double> draws)
+    public static Battle Start(JsonElement scene, BattleRules rules, System.Random seed, Func<double> draws, BattleWeather? weather = null)
     {
-        var (battle, _) = OldScenes.Start(scene, draws, rules, _ => "Bandit");
+        var (battle, _) = OldScenes.Start(scene, draws, rules, _ => "Bandit", weather);
         foreach (var fighter in battle.Fighters)
         {
             var gear = fighter.Sheet.GearOrEmpty;
@@ -75,11 +78,17 @@ static class SeededPlay
     }
 
     /// <summary>Something that can be done now, to do to this battle or another that stands the same; with what it is called.</summary>
-    public static (string Name, Func<Battle, IReadOnlyList<BattleEvent>> Do) Choose(Battle battle, System.Random seed)
+    /// <param name="weathers">Whether somebody changes the weather now and then, as GM7's Control Weather will.</param>
+    public static (string Name, Func<Battle, IReadOnlyList<BattleEvent>> Do) Choose(Battle battle, System.Random seed, bool weathers = false)
     {
         if (battle.Waiting is not null)
             return seed.Next(3) > 0 ? ("answer", on => on.Answer(true)) : ("decline", on => on.Answer(false));
         var actor = battle.Current!;
+        if (weathers && seed.Next(100) < 8)
+        {
+            var (kind, turns) = (TestWeatherInBattle.Kinds.Keys.ElementAt(seed.Next(TestWeatherInBattle.Kinds.Count)), 1 + seed.Next(4));
+            return ("weather", on => on.Happened(() => on.SetWeather(on.Current!, TestWeatherInBattle.Of(kind), turns, ElementScenes.Spell)));
+        }
         if (seed.Next(100) < 12)
             return ("end", on => on.EndTurn());
         if (Mind.Leads(actor) && seed.Next(100) < 8)

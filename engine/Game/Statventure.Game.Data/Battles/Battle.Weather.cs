@@ -37,7 +37,7 @@ public sealed partial class Battle
     /// <summary>The weather there is now: what somebody set, else the place's own; none: there is none here (a cave, a house; WX17).</summary>
     public BattleWeather? Weather => _set ?? _sky;
 
-    void TakeWeather(BattleWeather? sky, BattleWeather? set)
+    internal void TakeWeather(BattleWeather? sky, BattleWeather? set)
     {
         (_sky, _set) = (sky, set);
         BattleEffect[] parts = [.. ChangesIn(Weather?.Does.Effects ?? [], null, new("weather", new(CauseKind.Nature, "weather", "")))];

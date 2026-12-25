@@ -82,6 +82,8 @@
     "battle.answer": 1,
     "battle.spoils": 1,
     "battle.loot": 1,
+    "battle.weather-state": 1,
+    "battle.weather-state.set": 1,
     "battle.page": 1,
     "battle.log-line": 1
   },
@@ -1628,6 +1630,14 @@
         "from": "text 700"
       }
     ]
+  },
+  "weather": {
+    "place": "text 704",
+    "set": {
+      "kind": "text 707",
+      "by": "text 705",
+      "ends": 806
+    }
   },
   "page": {
     "target": "text 682",

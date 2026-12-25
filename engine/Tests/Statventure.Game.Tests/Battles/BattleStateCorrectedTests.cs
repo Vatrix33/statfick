@@ -207,6 +207,28 @@ public class BattleStateCorrectedTests
         static ClassPassive Gives(string whom) => new() { Id = "a", Name = "A", Effects = [new() { Recipient = whom, Effect = new OutgoingAttackDamagePercent { Amount = 5 } }] };
     }
 
+    /// <summary>The weather goes by its kind's id: one the data hasn't is none, and one somebody set is over when nobody stands who counts its turns.</summary>
+    [Fact]
+    public void AWeatherIsOneTheDataHasAndSomebodyCountsItsTurns()
+    {
+        static WeatherState Is(string? place, SetWeather? set) => new() { Place = place, Set = set };
+        static WeatherState? Of(string? place, SetWeather? set, Func<FighterState, FighterState>? friend = null) => Right(With(1, friend ?? (one => one)) with { Weather = Is(place, set) }).Weather;
+        var gale = new SetWeather("gale", "friend", 3);
+        Assert.Equal(Is("fog", gale), Of("fog", gale));
+        Assert.Equal(Is(null, gale), Of(null, gale));
+        Assert.Equal(Is(null, gale), Of("no-such-weather", gale));
+        Assert.Equal(Is("fog", null), Of("fog", gale with { Kind = "no-such-weather" }));
+        Assert.Equal(Is("fog", null), Of("fog", gale with { By = "gone" }));
+        Assert.Equal(Is("fog", null), Of("fog", gale, one => one with { Sheet = one.Sheet! with { Hp = 0 } }));
+        Assert.Null(Of("no-such-weather", null));
+        Assert.Null(Of(null, gale with { By = "" }));
+        Assert.Null(Of(null, null));
+        // At most a thousand turns more, as whatever lasts.
+        Assert.Equal(1004, Of(null, gale with { Ends = int.MaxValue }, one => one with { Turns = 4 })!.Set!.Ends);
+        // Without any kinds, as the data has none yet, a battle has no weather.
+        Assert.Null((Good with { Weather = Is("fog", gale) }).Corrected(OldScenes.Rules)!.Weather);
+    }
+
     [Fact]
     public void ASkillsEndIsHeldAsAnEffects() =>
         Assert.Equal(1003, Right(1, one => one with { Turns = 3, Classes = one.Classes with { Skills = new Dictionary<string, SkillState> { ["x"] = new(true, int.MaxValue) } } }).Classes.Skills["x"].Ends);
@@ -294,10 +316,10 @@ public class BattleStateCorrectedTests
         foreach (var ((name, scene), number) in SeededPlay.Scenes(70).Select((one, i) => (one, i)))
         {
             var (rules, seed) = (SeededPlay.RulesOf(scene), new System.Random(number));
-            var battle = SeededPlay.Start(scene, rules, seed, seed.NextDouble);
+            var battle = SeededPlay.Start(scene, rules, seed, seed.NextDouble, TestWeatherInBattle.Of(TestWeatherInBattle.Kinds.Keys.ElementAt(number % TestWeatherInBattle.Kinds.Count)));
             for (var step = 0; step < 25 && battle.Outcome is null; step++)
             {
-                SeededPlay.Choose(battle, seed).Do(battle);
+                SeededPlay.Choose(battle, seed, weathers: true).Do(battle);
                 if (step % 4 > 0)
                     continue;
                 var json = RecordSerializer.ToJson(battle.ToState());
@@ -345,7 +367,7 @@ public class BattleStateCorrectedTests
     }
 
     static readonly double[] OddNumbers = [-1, 0, 1, 2, 7, 99, 1000, 123456, int.MaxValue, int.MinValue, 0.5, -0.5, 1e14, -1e14, 1e300];
-    static readonly string[] OddTexts = ["", " ", "player", "enemy-1", "nobody", "summon-1"];
+    static readonly string[] OddTexts = ["", " ", "player", "enemy-1", "nobody", "summon-1", "gale"];
 
     // One to three values of the state, wherever they are, replaced or taken out.
     static (string Json, string What) Broken(string json, System.Random seed)

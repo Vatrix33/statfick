@@ -22,6 +22,7 @@ public sealed partial class Battle
         ArmorBreaks = _armorBreaks,
         Outcome = Outcome,
         Spoils = Spoils,
+        Weather = _sky is null && _set is null ? null : new() { Place = _sky?.Id, Set = _set is { } set ? new(set.Id, set.By!, set.Ends!.Value) : null },
         Page = page ?? BattlePage.Empty,
     };
 
@@ -46,6 +47,8 @@ public sealed partial class Battle
         (_current, ActionPoints) = (state.Current, state.ActionPoints);
         (_summoned, _armorBreaks) = (state.Summoned, state.ArmorBreaks);
         (Outcome, Spoils) = (state.Outcome, state.Spoils);
+        if (state.Weather is { } weather)
+            TakeWeather(weather.Place is { } place ? rules.Weather(place) : null, weather.Set is { } set ? rules.Weather(set.Kind)! with { By = set.By, Ends = set.Ends } : null);
         // Statuses last: what one changes may go by its bearer.
         foreach (var (fighter, kept) in _fighters.Zip(state.Fighters))
             fighter.Effects = [.. kept.Effects.Select(timed => timed.Effect is BattleEffect.SavedStatus saved ? timed with { Effect = StatusOf(saved, fighter) } : timed)];

@@ -43,6 +43,12 @@ static class TestWeatherInBattle
         ["starfall"] = new() { EverySpellDamage = 10 },
     };
 
+    /// <summary>Those that change something in a battle.</summary>
+    public static IEnumerable<string> ThatDoSomething => Kinds.Where(kind => kind.Value.EverySpellDamage != 0 || kind.Value.SpellDamage.Count > 0 || kind.Value.Effects.Count > 0).Select(kind => kind.Key);
+
+    /// <summary>As a battle's rules look a kind up (<see cref="BattleRules.Weather"/>).</summary>
+    public static BattleWeather? Find(string kind) => Kinds.ContainsKey(kind) ? Of(kind) : null;
+
     /// <summary>A kind as a battle's weather.</summary>
     public static BattleWeather Of(string kind) => new(kind, TestWeather.Kinds.Single(one => one.Id == kind).Name, Kinds[kind]);
 }

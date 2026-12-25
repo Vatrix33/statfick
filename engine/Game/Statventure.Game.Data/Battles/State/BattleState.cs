@@ -52,11 +52,31 @@ public sealed partial record BattleState
     [Field(10)] [Help("What the battle has brought so far.")]
     public BattleSpoils Spoils { get; init; } = BattleSpoils.None;
 
-    // 11: the battle's weather (step A7, GM5-P9: its kind, who set it and until when).
+    /// <summary>The weather it is fought in (GM5-P9), by the ids of its kinds: what they do is the data's; none: there is none (a cave, a house).</summary>
+    [Field(11)] [Help("The weather the battle is fought in (none: indoors, or none was there).")]
+    public WeatherState? Weather { get; init; }
 
     [Field(12)] [Help("What the battle's page shows beside the fighters.")]
     public BattlePage Page { get; init; } = BattlePage.Empty;
 }
+
+/// <summary>A battle's weather, by the ids of its kinds. One of the two is there, or there is none of it.</summary>
+[NotAPackKind]
+[Help("The weather a battle is fought in.")]
+[Record("battle.weather-state", 1)]
+public sealed record WeatherState
+{
+    [Field(1)] [Help("The kind that was there as the battle began (none: there was no weather).")]
+    public string? Place { get; init; }
+
+    [Field(2)] [Help("The one somebody set over it (none: nobody has).")]
+    public SetWeather? Set { get; init; }
+}
+
+/// <summary>A weather somebody set (Control Weather): its kind, whose it is and the number of that one's own turn at whose start it is over.</summary>
+[NotAPackKind]
+[Record("battle.weather-state.set", 1)]
+public sealed record SetWeather([property: Field(1)] string Kind, [property: Field(2)] string By, [property: Field(3)] int Ends);
 
 /// <summary>What Banners of Kings give a side for the battle, in percent.</summary>
 [NotAPackKind]

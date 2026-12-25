@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
@@ -24,72 +25,104 @@ public class BattleStatePlayTests
         "foretell-skill", "foretell-defend", "masterwork-claw-of-beowulf", "uses-consumable-wraithstep-elixir", "run-from-120-6", "mixed-56", "mixed-32", "mixed-69", "mixed-78", "loses", "roster-11", "fight-36", "carries-2",
     ];
 
+    /// <summary>What the battles that were followed had in them.</summary>
+    sealed class Tried
+    {
+        public List<string> Wrong { get; } = [];
+        public int Actions { get; set; }
+        public HashSet<BattleOutcome> Outcomes { get; } = [];
+        public HashSet<Type> Events { get; } = [];
+        public HashSet<Type> Effects { get; } = [];
+        public HashSet<string> Done { get; } = [];
+        public SortedSet<string> Held { get; } = new(StringComparer.Ordinal);
+        public HashSet<WeatherState?> Weathers { get; } = [];
+    }
+
     [Fact]
     public void ABattleWrittenAndOpenedAtEveryPointGoesAsOneThatWasNot()
     {
-        var (wrong, actions, outcomes) = (new List<string>(), 0, new HashSet<BattleOutcome>());
-        var (events, effects, done, held) = (new HashSet<Type>(), new HashSet<Type>(), new HashSet<string>(), new SortedSet<string>(StringComparer.Ordinal));
+        var tried = new Tried();
         foreach (var (name, scene) in SeededPlay.Scenes(17).Concat(SeededPlay.Scenes(1).Where(one => Rare.Contains(one.Name[(one.Name.IndexOf(' ') + 1)..]))).DistinctBy(one => one.Name))
-        {
-            var (seed, draws, drawn, rules) = (new System.Random(SeededPlay.SeedOf(name)), new System.Random(SeededPlay.SeedOf(name) + 1), new List<double>(), SeededPlay.RulesOf(scene));
-            var kept = SeededPlay.Start(scene, rules, seed, () =>
-            {
-                drawn.Add(draws.NextDouble());
-                return drawn[^1];
-            });
-            var (state, whole) = (Written(kept, binary: true), BattleWhole.Of(kept));
-            for (var step = 0; step < Longest; step++)
-            {
-                effects.UnionWith(state.State.Fighters.SelectMany(fighter => fighter.Effects).Select(timed => timed.Effect.GetType()));
-                held.UnionWith(Kept(state.State).Where(one => one.Is).Select(one => one.What));
-                if (NotAsItWas(state, rules) is { } changed)
-                    wrong.Add($"{name}, step {step}: {changed}");
-                var again = new Queue<double>();
-                if (Battle.Open(rules, state.State, state.Sheets, () => again.Count > 0 ? again.Dequeue() : throw new InvalidOperationException("the battle opened again takes more draws")) is not { } opened)
-                {
-                    wrong.Add($"{name}, step {step}: it can't be opened");
-                    break;
-                }
-                if (BattleWhole.Difference(whole, BattleWhole.Of(opened)) is { } atOnce)
-                    wrong.Add($"{name}, step {step}, as it is opened: {atOnce}");
-                if (kept.Outcome is { } outcome)
-                {
-                    outcomes.Add(outcome);
-                    break;
-                }
-                var (what, act) = SeededPlay.Choose(kept, seed);
-                drawn.Clear();
-                var happened = act(kept);
-                foreach (var draw in drawn)
-                    again.Enqueue(draw);
-                var other = act(opened);
-                actions++;
-                done.Add(what);
-                events.UnionWith(happened.Select(one => one.GetType()));
-                if (again.Count > 0)
-                    wrong.Add($"{name}, step {step}, {what}: {again.Count} draws fewer");
-                if (BattleWhole.Difference(happened, other) is { } told)
-                    wrong.Add($"{name}, step {step}, {what}, what happened: {told}");
-                whole = BattleWhole.Of(kept);
-                if (BattleWhole.Difference(whole, BattleWhole.Of(opened)) is { } after)
-                    wrong.Add($"{name}, step {step}, after {what}: {after}");
-                if (wrong.Count > 0)
-                    break;
-                state = Written(opened, step % 2 == 0);
-            }
-            if (wrong.Count > 20)
-                break;
-        }
-        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+            if (tried.Wrong.Count <= 20)
+                Follow(name, scene, tried);
+        Assert.True(tried.Wrong.Count == 0, string.Join("\n", tried.Wrong));
         // What came along: were the play to change, this says what it no longer tries.
-        Assert.Equal(Enum.GetValues<BattleOutcome>().Order(), outcomes.Order());
-        Assert.InRange(actions, 3000, 20_000);
-        Assert.InRange(events.Count, 50, 200);
-        Assert.InRange(done.Count, 100, 1000);
-        Assert.Equal(Kept(new()).Select(one => one.What).Order(StringComparer.Ordinal), held);
+        Assert.Equal(Enum.GetValues<BattleOutcome>().Order(), tried.Outcomes.Order());
+        Assert.InRange(tried.Actions, 3000, 20_000);
+        Assert.InRange(tried.Events.Count, 50, 200);
+        Assert.InRange(tried.Done.Count, 100, 1000);
+        Assert.Equal(Kept(new()).Select(one => one.What).Order(StringComparer.Ordinal), tried.Held);
         // (No item, class or spell of these scenes brings those; as records they are BattleStateTests'.)
         Assert.Equal(["MeleeRetaliation", "PermanentAttributePercent", "PermanentDefensePercent", "RaceDamageTakenPercent", "SpellDamagePercent", "WeaponDamageTakenPercent"],
-            typeof(BattleEffect).GetCustomAttributes<SubtypeAttribute>().Select(subtype => subtype.Type).Except(effects).Select(type => type.Name).Order(StringComparer.Ordinal));
+            typeof(BattleEffect).GetCustomAttributes<SubtypeAttribute>().Select(subtype => subtype.Type).Except(tried.Effects).Select(type => type.Name).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The same under each kind of weather that changes something (step A7), somebody setting another over it now and then.</summary>
+    [Fact]
+    public void SoItGoesUnderEveryWeather()
+    {
+        var (tried, kinds) = (new Tried(), TestWeatherInBattle.ThatDoSomething.ToList());
+        Assert.Equal(21, kinds.Count);
+        foreach (var (at, (name, scene)) in SeededPlay.Scenes(17).Index())
+            if (tried.Wrong.Count <= 20)
+                Follow($"{name} in {kinds[at % kinds.Count]}", scene, tried, kinds[at % kinds.Count]);
+        Assert.True(tried.Wrong.Count == 0, string.Join("\n", tried.Wrong));
+        // Each was the place's own while nobody had set one, and one that was set.
+        Assert.Equal(kinds.Order(StringComparer.Ordinal), tried.Weathers.Where(weather => weather is { Set: null }).Select(weather => weather!.Place!).Order(StringComparer.Ordinal));
+        Assert.Empty(kinds.Except(tried.Weathers.Select(weather => weather?.Set?.Kind).OfType<string>()));
+        Assert.Superset(new HashSet<Type> { typeof(WeatherSet), typeof(WeatherOver) }, tried.Events);
+    }
+
+    /// <summary>Plays a scene twice, once written and opened again before every action, and compares the two.</summary>
+    static void Follow(string name, JsonElement scene, Tried tried, string? weather = null)
+    {
+        var (seed, draws, drawn, rules) = (new System.Random(SeededPlay.SeedOf(name)), new System.Random(SeededPlay.SeedOf(name) + 1), new List<double>(), SeededPlay.RulesOf(scene));
+        var kept = SeededPlay.Start(scene, rules, seed, () =>
+        {
+            drawn.Add(draws.NextDouble());
+            return drawn[^1];
+        }, weather is null ? null : TestWeatherInBattle.Of(weather));
+        var (state, whole, before) = (Written(kept, binary: true), BattleWhole.Of(kept), tried.Wrong.Count);
+        for (var step = 0; step < Longest; step++)
+        {
+            tried.Effects.UnionWith(state.State.Fighters.SelectMany(fighter => fighter.Effects).Select(timed => timed.Effect.GetType()));
+            tried.Held.UnionWith(Kept(state.State).Where(one => one.Is).Select(one => one.What));
+            tried.Weathers.Add(state.State.Weather);
+            if (NotAsItWas(state, rules) is { } changed)
+                tried.Wrong.Add($"{name}, step {step}: {changed}");
+            var again = new Queue<double>();
+            if (Battle.Open(rules, state.State, state.Sheets, () => again.Count > 0 ? again.Dequeue() : throw new InvalidOperationException("the battle opened again takes more draws")) is not { } opened)
+            {
+                tried.Wrong.Add($"{name}, step {step}: it can't be opened");
+                return;
+            }
+            if (BattleWhole.Difference(whole, BattleWhole.Of(opened)) is { } atOnce)
+                tried.Wrong.Add($"{name}, step {step}, as it is opened: {atOnce}");
+            if (kept.Outcome is { } outcome)
+            {
+                tried.Outcomes.Add(outcome);
+                return;
+            }
+            var (what, act) = SeededPlay.Choose(kept, seed, weathers: weather is not null);
+            drawn.Clear();
+            var happened = act(kept);
+            foreach (var draw in drawn)
+                again.Enqueue(draw);
+            var other = act(opened);
+            tried.Actions++;
+            tried.Done.Add(what);
+            tried.Events.UnionWith(happened.Select(one => one.GetType()));
+            if (again.Count > 0)
+                tried.Wrong.Add($"{name}, step {step}, {what}: {again.Count} draws fewer");
+            if (BattleWhole.Difference(happened, other) is { } told)
+                tried.Wrong.Add($"{name}, step {step}, {what}, what happened: {told}");
+            whole = BattleWhole.Of(kept);
+            if (BattleWhole.Difference(whole, BattleWhole.Of(opened)) is { } after)
+                tried.Wrong.Add($"{name}, step {step}, after {what}: {after}");
+            if (tried.Wrong.Count > before)
+                return;
+            state = Written(opened, step % 2 == 0);
+        }
     }
 
     // What of a state is there to be forgotten.

@@ -23,7 +23,7 @@ public sealed partial record BattleState
     /// <para>No battle: without a hero or without an enemy, with somebody who has no name, no sheet or an id another has, called by
     /// nobody who is there; when it is nobody's turn, or that of one who can't have it; with a number that is none.</para>
     /// <para>Put right: numbers out of their range (the sheets' by <see cref="SheetCorrection"/>); gone are statuses the data no
-    /// longer has, what never ends and would hold the battle up, answers nobody can give any more and lines without words. An item, a creature or a
+    /// longer has, weathers too, what never ends and would hold the battle up, answers nobody can give any more and lines without words. An item, a creature or a
     /// skill the data doesn't know stays and does nothing, loot too: its mod may come back.</para>
     /// </summary>
     /// <param name="sheets">The sheets of those the save has elsewhere, by their ids: taken as they are, in place of the state's own.</param>
@@ -42,6 +42,14 @@ public sealed partial record BattleState
                 fighters.Add(fighter.Id, fighter.Corrected(rules));
             else
                 return null;
+
+        // One that was set needs somebody standing who counts its turns; without, the place's own is back, as in the battle.
+        WeatherState? Known(WeatherState weather)
+        {
+            var place = weather.Place is { } own && rules.Weather(own) is not null ? own : null;
+            var set = weather.Set is { } over && rules.Weather(over.Kind) is not null && Stands(over.By) ? over with { Ends = Turn(over.Ends, fighters[over.By].Turns) } : null;
+            return place is null && set is null ? null : new() { Place = place, Set = set };
+        }
 
         bool Stands(string id) => fighters.GetValueOrDefault(id) is { Sheet.Hp: > 0 };
         // The one that is asked about is a hero's, and can be given.
@@ -66,6 +74,7 @@ public sealed partial record BattleState
                 Learned = new Dictionary<string, double>(Spoils.Learned.Where(one => ids.Contains(one.Key) && one.Value >= 0)),
                 Loot = Outcome is null or BattleOutcome.Victory ? [.. Spoils.Loot.Where(loot => loot.Item.Length > 0)] : [],
             },
+            Weather = Weather is { } weather ? Known(weather) : null,
             Page = new()
             {
                 Target = Page.Target is { } target && ids.Contains(target) ? target : null,
