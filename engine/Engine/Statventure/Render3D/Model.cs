@@ -362,6 +362,41 @@ public sealed class Model : IDisposable
         }
     }
 
+    /// <summary>
+    /// Adds the draw items of the model at all of <paramref name="instances"/>' places (Docs/Renderer-3D.md, "Instances"): one
+    /// for each primitive of every node, however many places there are, each drawn in one call. They are one model to the ink
+    /// (<paramref name="owner"/>): an outline round them all where they stand together, a thin line where one stands in front of
+    /// another. An instance wears the tones of the palette its <see cref="Placement.Tone"/> counts to; what else a palette says
+    /// (band edges, highlights, glows, the style) is the first one's for all. <paramref name="shown"/> and
+    /// <paramref name="fade"/>: how far they are thinned (<see cref="DrawItem.Shown"/>, <see cref="DrawItem.Fade"/>).
+    /// </summary>
+    public void Draw(List<DrawItem> items, InstanceBatch instances, IReadOnlyList<Palette>? palettes = null, CelStyle? style = null, bool scenery = false,
+        float shown = 1, float fade = 0, ModelPose? pose = null, object? owner = null)
+    {
+        owner ??= new object();
+        var first = items.Count;
+        Draw(items, Matrix4x4.Identity, palettes is { Count: > 0 } ? palettes[0] : null, style, scenery, pose, owner);
+        var others = new List<DrawItem>[Math.Max((palettes?.Count ?? 0) - 1, 0)];
+        for (var p = 0; p < others.Length; p++)
+            Draw(others[p] = [], Matrix4x4.Identity, palettes![p + 1], style, scenery, pose, owner);
+        // The primitives of one mesh by one box, so that they are drawn from one list and cast as one.
+        var bounds = new Dictionary<(SurfaceIslands?, int), (Vector3 Min, Vector3 Max)>();
+        foreach (var item in items.Skip(first))
+        {
+            var (min, max) = item.Bounds;
+            bounds[(item.Islands, item.Part)] = bounds.TryGetValue((item.Islands, item.Part), out var known) ? (Vector3.Min(known.Min, min), Vector3.Max(known.Max, max)) : (min, max);
+        }
+        for (var i = first; i < items.Count; i++)
+        {
+            var item = items[i];
+            items[i] = item with
+            {
+                Instances = instances, Shown = shown, Fade = fade, PosedBounds = bounds[(item.Islands, item.Part)],
+                Tones = others.Length == 0 ? null : [(item.Color, item.Shadow), .. others.Select(other => (other[i - first].Color, other[i - first].Shadow))],
+            };
+        }
+    }
+
     /// <summary>A skinned primitive's bounds in a pose (model space): its rest bounds' corners through every joint's matrix.</summary>
     static (Vector3 Min, Vector3 Max) PosedBounds(Mesh mesh, Matrix4x4[] joints)
     {

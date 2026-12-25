@@ -6221,6 +6221,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   now and then, because .NET counts the rest of a thread's allocation block as taken when another thread starts a
   background collection; it now takes the smallest of up to ten goes, still against 0. The full runs' counts follow
   (C2-COUNTS).
+- **GM4 step B6, part 1: instances and culling (2026-12-25, on the branch `gm4-renderer`).** The 3D renderer draws one thing at
+  thousands of places in one call a material, in every pass, each in its own tone, place, turn and size, thinned by rank; what
+  the camera can't see is left out of the view, but still throws its shadow into it. 16,000 trees with shadows take 4.3 ms on
+  the PC's GPU (the bare ground 0.5) and 0.1 ms of the CPU's. No picture of the game changed. 24 new tests, 55 breaks, 54 caught (the last can't
+  change a picture); the full runs' counts follow (B6-COUNTS). Part 2 is the continent's ground. `Docs/Renderer-3D.md`,
+  "Instances".
 
 ## Milestones
 

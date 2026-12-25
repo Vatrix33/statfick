@@ -1685,6 +1685,17 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     from few triangles read as gems, dark boxes as coffins, a loose bush as a diamond.
   - A triangle budget is met by leaving out what the map's camera never sees (the backs of rims, floors under cloth), not by
     fewer houses.
+- 2026-12-24 and 25 (the PC, a worker on the branch `gm4-renderer`, 24 new tests): **GM4 step B6, part 1, instances and
+  culling** (`Docs/Renderer-3D.md`, "Instances"). Gotchas:
+  - To show that a renderer's change leaves every picture as it was, log a hash of each picture the tests read back
+    (`GpuImage.ReadPixels`), before and after, and compare the sorted lists: a reference within its limit doesn't tell. Take the
+    "before" first; its built tests refuse to run once a shader's source in the tree differs (the shaders' guard).
+  - Thousands of instances listed square by square cost the shadow maps 1.6 to 2 times what the same ones cost with one of
+    each square in turn.
+  - Where two surfaces lie at the very same depth, the one drawn first stays: a comparison of two ways to draw one scene has to
+    draw it in one order. A sheet's number is a hash of 16 bits, so among thousands two can share one.
+  - A test that two pictures are equal needs one that the thing it is about can be seen in them: a new-style model's own shadow
+    map fitted to the wrong place passed, as the camera from above saw none of its shadows.
 
 ## Found elsewhere (not fixed)
 

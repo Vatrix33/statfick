@@ -3813,3 +3813,8 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   fingertip clicks (GM4-131), landscapes in capitals (GM4-132), "Crossing the Lostwater" (GM4-133); of 2026-12-25:
   "Entered the Verdant Reach." with a small "the" too, in every sentence of the map (GM4-134). The full runs' counts
   follow (C2-COUNTS). `Docs/Game/World.md`, "How it works", "C2".
+- **2026-12-25, GM4 step B6, part 1 done (the branch `gm4-renderer` from `33d0a11d`):** the engine draws a region's thousands of
+  trees, rocks and houses in one call for each material, and leaves out what the camera can't see (`Docs/Renderer-3D.md`, "Instances",
+  "What a view leaves out"). The design's estimate of what trees cost held: 16,000 of 60 triangles 1.2 ms and 2.5 ms of shadows, of
+  150 triangles 1.7 and 7.1. Nothing in the game uses it yet, and no picture changed. Next in B6: the continent's ground. The
+  full runs' counts follow (B6-COUNTS).

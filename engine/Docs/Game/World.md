@@ -1208,8 +1208,9 @@ exaggeration is fixed before the camera's depth, the shadow fit and the mountain
 - **Features** are placed by data: scatter rules (kind, density by cover, spacing, size, distance from roads and towns)
   and single items, baked into 8-byte placements (place, kind, size, turn, thinning rank, tone). For the old regions the
   rules give today's densities, not each old position. Drawn as instances, culled in buckets of 45 C, thinned by zoom
-  with a fade instead of the old jump, two or three levels a model. About 90 models make 60–100 draws. *Estimate* on the
-  RX 9070 XT: 16,000 trees of 60 triangles 0.9 ms and 2.8 ms of shadows; of 150 triangles 2.1 and 7.1 ms. So far levels
+  with a fade instead of the old jump, two or three levels a model. About 90 models make 60–100 draws. Measured on the
+  RX 9070 XT at 1400 × 800 (B6): 16,000 trees of 60 triangles 1.2 ms and 2.5 ms of shadows; of 150 triangles 1.7 and
+  7.1 ms. At a display scale of 1.65: 2.6 and 2.6, 3.3 and 7.2. So far levels
   stay at 60 triangles or fewer and small features cast no shadow far out.
 - **Outlines:** one model id a batch gives a tree its thick outline against the ground and a thin line where it stands
   clearly in front of its neighbour; two trees touching at the same depth have none. The bare ground needs another id.
@@ -2696,7 +2697,26 @@ beside `ContinentTilesTests` and `LandGrowthTests`; by itself it needs up to 2,8
 
 ### B6: instances, culling, the continent's ground
 
-*Not done yet.*
+**Part 1 done (2026-12-25, the branch `gm4-renderer`): G1, G2 and G13, in the engine alone.** `Docs/Renderer-3D.md`, "Instances",
+"What a view leaves out" and "Instances, what they cost", says how it works; for the steps that build on it:
+
+- **C3, D4, C4: things that stand in many places** are an `InstanceBatch` a thing, made once from the baked placements
+  (place, turn, size, tone, rank), and `Model.Draw(items, batch, palettes, shown:, fade:)` each frame: one draw a material. The
+  tones a batch's instances count to are whole palettes (`MapPalettes.Of` for each of the region's looks), so one tree stands
+  there in seven blossoms. A batch is one region's: its palettes are.
+- **The levels** of a model are drawn from one batch, by the level's own `Model`: the placements are the same.
+- **Buckets** hold about 32 instances, not a fixed 45 C: that follows the density. Between 16 and 256 a bucket it makes no
+  difference worth naming.
+- **Thinning by zoom** is `shown` (the share drawn, by rank) and `fade`: a tree grows from nothing while the share passes over its
+  rank. It can't be blended in: the ink would line every sample of it. (To be shown to the user with C4 or D4.)
+- **What a turning part needs** (a mill's sails): the same batch with the sails' node turned; its boxes are worked out anew each
+  frame, for every mill, so sails go in a batch of mills alone.
+- **The ground's patches (part 2)** must be given the bounds of their displaced ground (`DrawItem.PosedBounds`); the shadow maps' fit, the
+  casters and the camera's culling go by them.
+- **The estimate held:** 16,000 trees of 60 triangles take 1.2 ms and 2.5 ms of shadows at 1400 × 800, of 150 triangles 1.7 and 7.1 (estimated: 0.9 and 2.8,
+  2.1 and 7.1); at a display scale of 1.65 2.6 and 2.6, 3.3 and 7.2.
+
+*Part 2, the ground (G3), not done yet.*
 
 ### B7: the window's pictures
 
@@ -3557,3 +3577,5 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-25, C2 done (the branch `gm4-camera`):** the view moves: zoom, dragging, clicks that set out, steering, the
   view that follows the hero. Names, marks, the flag and the hero's marker lie over the land, still a flat stand-in, and
   the three gauntlets are the mouse's pictures. The user's answers GM4-127 to GM4-134 are built in.
+- **2026-12-25, B6 part 1 done** (`gm4-renderer`): instances in every pass, culling, the shadow maps' bounds; no picture
+  of the game changed. B6-COUNTS
