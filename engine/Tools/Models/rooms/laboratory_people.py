@@ -165,8 +165,7 @@ def novice(left="grip", right="grip"):
     p.creases(chest, 72, body_folds(0.12, 1.0, 0.010), robe_)
     skirt = p.hang(robe, 1.000, 0.10, lambda t: 0.014 + 0.110 * t ** 0.8, folds=8, depth=0.020, rows=30, count=104)
     p.creases(skirt, 104, people.skirt_folds(8, 0.018), robe_)
-    front = p.hang(apron, 1.015, 0.40, lambda t: 0.032 + 0.080 * t ** 0.7, reach=76, folds=4, depth=0.010, edge=edge)
-    del front
+    p.hang(apron, 1.015, 0.40, lambda t: 0.032 + 0.096 * t ** 0.6, reach=76, folds=4, depth=0.010, edge=edge)
     people.bib(p, apron, edge, 1.026, 1.240, 0.030, (58, 42))
     p.trunk(edge, 0.992, 1.020, 0.038, 4, "band")
     p.add(people.woman_head.cap_mesh(), brown, "head")
@@ -271,7 +270,8 @@ def messenger(room):
     him = Actor(p, (0.22, 6.42, 0), 20, short=0.008)
     turn_ = him.matrix.to_3x3()
     letter = Vector((0.485, 6.045, 1.245))
-    him.body(hips=(-0.022, 0, -0.006), hip=(0, 0, 4), trunk=(0, 0, -5), chest=(-1, 0, -1), collar_L=(2, 10), collar_R=(2, 6))
+    him.body(hips=(0.010, 0, -0.008), hip=(0, 0, -3), trunk=(0, 0, 2), chest=(-1, 0, 0), collar_L=(2, 10), collar_R=(2, 6))
+    him.foot("R", (0.128, 6.490, 0.150 + p.joints["ankleR"].z * p.size), turn_ @ Vector((-0.25, -1, 0)), -6)          # on the hearth's lowest step
     him.grip("L", letter + Vector((-0.012, 0.012, -0.082)), (0.7, 0.4, -0.9), (-0.85, -0.40, 0.25), (0.16, -0.10, 1.0))
     a, b = lifted(strapped(170)) * p.size, lifted(strapped(176)) * p.size
     him.grip("R", him.matrix @ (a.lerp(b, 0.5) + Vector((0, -0.012, 0))), turn_ @ Vector((-0.8, 0.3, -0.9)), turn_ @ Vector((0.70, 0.10, 0.70)),

@@ -251,8 +251,8 @@ def furniture(room, hour):
     if hour == "night":
         s = Shape("candlestick", 1)
         lathe(s, [(0.0, 0.0), (0.075, 0.0), (0.078, 0.012), (0.040, 0.024), (0.018, 0.045), (0.015, 0.080), (0.026, 0.095), (0.015, 0.112),
-            (0.012, 0.230), (0.024, 0.250), (0.013, 0.270), (0.013, 0.350), (0.030, 0.385), (0.048, 0.398), (0.0, 0.398)], place(*CANDLE), 24, M.brass,
-            tint=0.0)
+            (0.012, 0.230), (0.024, 0.250), (0.013, 0.270), (0.013, 0.350), (0.030, 0.385), (0.048, 0.398), (0.0, 0.398)], place(*CANDLE), 24,
+            M.brass, tint=0.0)
         room.put(s)
     # The customer's own things on a chair by the glass, while she is there: a cloak over its back, a sword in its sheath, a pair of gloves.
     at = spot(270, 640, 5.0)

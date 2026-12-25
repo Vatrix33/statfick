@@ -266,7 +266,8 @@ def battered_shield(name, seed, dents, claws=(), bent=(), arrow=None, high=0.68)
     half = lambda v: wide / 2 * (1 - max(0.0, (v - 0.34) / 0.66) ** 2.1)                                                                # noqa: E731
 
     def plain(u, v):
-        return Vector((u * half(v), 0.085 * (u * half(v) / (wide / 2)) ** 2 + 0.030 * (2 * v - 1) ** 2, high * (0.5 - v) + 0.035 * (1 - u * u) * (1 - v)))
+        x = u * half(v)
+        return Vector((x, 0.085 * (x / (wide / 2)) ** 2 + 0.030 * (2 * v - 1) ** 2, high * (0.5 - v) + 0.035 * (1 - u * u) * (1 - v)))
     hits = [(plain(u, v), r, d) for u, v, r, d in dents]
     pushed = [(plain(u, v), r, d) for u, v, r, d in bent]
     middle = plain(0, 0.40)
@@ -434,10 +435,19 @@ def tired_guard(room):
     black, linen = add("guard-hair", "#4b3d4c", "#28202f", figure=1.0), add("guard-bandage", "#f7f0e2", "#b3a3ae", figure=1.0)
     p.add(people.woman_head.cap_mesh(), black, "head")
     p.add(hair.bob(0.012, 1), black, "head")
+    collar, rows = kit2.MB("collar"), []                                       # quilted, over the mail's edge and up to the neck, for she has no coif
+    for i in range(10):
+        z = 1.300 + 0.064 * i / 9
+        rows.append(collar.add(body.torso_ring(z, 0.050 - 0.042 * (i / 9) ** 1.4, 72)))
+    for a, b in zip(rows, rows[1:]):
+        collar.bridge(a, b)
+    quilt = add("guard-collar", "#7e879c", "#4c5068", figure=1.0)
+    p.add(collar, quilt, weights.trunk_weights)
+    p.along_arm(quilt, 0.0, 0.30, 0.010)
     H = people.woman_head.H
     band = kit2.MB("bandage")
-    rows = [band.add([H(5 * k, 0.150 + 0.036 * (i / 5) - 0.030 * smoothstep(40, 170, abs((5 * k + 180) % 360 - 180)) + 0.006 * math.sin(math.radians(5 * k)),
-        0.028 + 0.004 * math.sin(math.pi * i / 5))[0] for k in range(72)]) for i in range(6)]
+    edge = lambda a: 0.150 - 0.030 * smoothstep(40, 170, abs((a + 180) % 360 - 180)) + 0.006 * math.sin(math.radians(a))               # noqa: E731
+    rows = [band.add([H(5 * k, edge(5 * k) + 0.036 * (i / 5), 0.028 + 0.004 * math.sin(math.pi * i / 5))[0] for k in range(72)]) for i in range(6)]
     for a, b in zip(rows, rows[1:]):
         band.bridge(a, b)
     p.add(band, linen, "head")
@@ -499,7 +509,7 @@ def quenching(room):
     dip = tub + Vector((0.02, -0.02, 0.70))                                                  # where the blade goes into the water
     way = Vector((-0.42, -0.10, -0.90)).normalized()                                         # down into it
     her = Actor(p, at, -62)
-    first, second = dip - way * 0.60, dip - way * 0.80
+    first, second = dip - way * 0.58, dip - way * 0.71
     her.body(hips=(0.0, 0.0, -0.020), hip=(5, 0, 0), trunk=(17, -4, 0), chest=(8, -4, 0), collar_L=(4, 16), collar_R=(6, 14))
     her.grip("L", first, (0.6, -0.6, -0.6), (-0.80, -0.10, -0.10), way)
     her.grip("R", second, (0.3, 0.8, 0.0), (-0.80, -0.20, -0.10), way, -1)
@@ -509,7 +519,7 @@ def quenching(room):
     tongs = Shape("held-tongs", 1)
     side = way.cross(Y).normalized()
     for s in (1, -1):
-        tube(tongs, [second - way * 0.14 + side * (0.016 * s), first + side * (0.013 * s), first + way * 0.16 + side * (0.005 * s),
+        tube(tongs, [second - way * 0.07 + side * (0.016 * s), first + side * (0.013 * s), first + way * 0.16 + side * (0.005 * s),
             first + way * 0.20 - side * (0.008 * s), first + way * 0.30 - side * (0.010 * s)], 0.0085, 8, M["iron"], 20)
     room.put(tongs)
     blade = Shape("work", 1)

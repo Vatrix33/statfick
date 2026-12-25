@@ -58,8 +58,9 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `people.py`: the approved bodies of `Tools/Models/anime/` dressed and posed (trunk leaning, arms and legs reaching a place, hands closed, open or
   pointing, a child's build, folds painted on the cloth), the study's heads; `hair.py` their hair and beards; `faces.py` draws their faces (Pillow),
   bolder than the study's, for a head forty points high.
-- `acting.py`: what a scene's people do, said in the room's places: `Actor` puts a person somewhere, brings a hand to a place, closes it round a stick,
-  turns the head toward what they look at; `LowHead` is a pose with a shorter neck.
+- `acting.py`: what a scene's people do, said in the room's places: `Actor` puts a person somewhere, brings a hand to a place, closes it round a
+  stick, turns the head toward what they look at, brings an eye to a spyglass; `settle` lays a cloth over what is under it; `LowHead` is a pose with
+  a shorter neck.
 - The rooms, each with its `..._people.py`.
 
 ## A scene for each hour (GM6-164, 2026-12-25)
@@ -78,10 +79,10 @@ other hours, or last. The house's people are the same persons at every hour: one
 
 ## For the next room
 
-A script with `build(region, people, hour)` and `facts(hour)` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
-title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a light lies
-in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture and come out
-as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
+A script with `build(region, people, hour)` and `facts(hour)` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350
+down, its title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a
+light lies in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture
+and come out as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
 wall round a bend goes in short steps everywhere, under its openings too: a long flat piece stands before its stones.
 
 `facts(hour)` is what the painter must know besides the passes:

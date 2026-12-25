@@ -1,6 +1,7 @@
 # Who is at the Tailor's (GM6 step C2). In the old picture there was only the tailor, with his moustache, his glasses and his tape: he is here,
 # pinning a sleeve. On the stool before him stands a swordswoman in a gown half made, in her own boots, her sword and cloak on the chair; and
 # on the cutters' table sits the apprentice, legs crossed as tailors sit, a crimson cloak over his knees and the thread drawn out high.
+import bisect
 import math
 
 from mathutils import Matrix, Vector
@@ -133,7 +134,7 @@ def fitted(room):
     breast = body.torso_shell("breast", 1.200, 1.360, 0.0, 20, caps=True, count=72)
     breast.quiet = True                                                              # one skin with neck and arms: no line where they meet
     p.add(breast, p.skin, weights.trunk_weights)
-    slope = kit2.MB("slope")                                                         # from the neck to the shoulder, where the raised arm left a notch
+    slope = kit2.MB("slope")                                                     # from the neck to the shoulder, where the raised arm left a notch
     ellipsoid(slope, Vector((0.084, 0.014, 1.317)), Vector((0.048, 0, -0.012)), Y * 0.030, Vector((0.006, 0, 0.029)), 0, 22, 12)
     slope.quiet = True
     p.add(slope, p.skin, "shoulder.L", both=True)
@@ -329,18 +330,18 @@ def shared_cloak(room, peak, under):
     rows, cols = 52, 84
     front = tailor.TABLE.y - 0.700
     top = tailor.TOP
-    lying, over = [], []
-    # Two courses for its threads, from the back to the hem: across his lap, and over the crimson bolt and down before it.
-    course = lambda points: [Vector((0, y, z)) for y, z in points]                                                                     # noqa: E731
-    lap = course([(5.22, 0.080), (5.08, 0.075), (4.90, 0.050), (4.70, 0.030), (4.50, 0.026), (front, 0.012), (front - 0.055, -0.10),
-        (front - 0.075, -0.30), (front - 0.085, -0.50)])
-    bolt = course([(5.60, 0.250), (5.50, 0.310), (5.37, 0.325), (5.24, 0.270), (5.17, 0.120), (5.06, 0.034), (4.80, 0.028), (4.62, 0.026),
-        (4.52, 0.024)])
-    for line, kept in ((lap, lying), (bolt, over)):
-        path, share = spline_path(line, 200)
-        for j in range(rows + 1):
-            k = min(range(200), key=lambda i: abs(share[i] - j / rows))
-            kept.append(path[k])
+    # Two courses for its threads, from the back to the table's edge: across his lap, and over the crimson bolt and down before it. Then both hang
+    # down over the edge, less and less far to the right, where the hem lies on the table.
+    down = [(4.50, 0.030), (front, 0.028), (front - 0.062, -0.09), (front - 0.080, -0.30), (front - 0.090, -0.50)]
+    lap = [(5.22, 0.080), (5.08, 0.075), (4.90, 0.050), (4.70, 0.032)]
+    bolt = [(5.60, 0.250), (5.50, 0.310), (5.37, 0.325), (5.24, 0.270), (5.17, 0.120), (5.06, 0.034), (4.80, 0.030), (4.62, 0.029)]
+    courses = []
+    for line in (lap + down, bolt + down):
+        path = spline_path([Vector((0, y, z)) for y, z in line], 400)[0]
+        run = [0.0]
+        for a, b in zip(path, path[1:]):
+            run.append(run[-1] + (b - a).length)
+        courses.append((path, run, next(r for p, r in zip(path, run) if p.y <= front)))
     grid = []
     for j in range(rows + 1):
         t = j / rows
@@ -348,21 +349,36 @@ def shared_cloak(room, peak, under):
         for i in range(cols + 1):
             u = i / cols
             x = 0.13 + 1.80 * u + 0.025 * math.sin(3.5 * t + 5 * u)
-            q = lying[j].lerp(over[j], smoothstep(1.08, 1.36, x))
+            places, short = [], smoothstep(1.24, 1.60, 0.13 + 1.80 * u)
+            for path, run, edge in courses:
+                far = t * (edge + (run[-1] - edge) * (1 - short) - 0.10 * short)
+                k = min(bisect.bisect_left(run, far), len(run) - 1)
+                places.append(path[k])
+            q = places[0].lerp(places[1], smoothstep(1.08, 1.36, x))
             y, z = q.y, q.z
             hanging = smoothstep(0.0, -0.10, z)
-            y -= 0.026 * hanging * math.cos(26 * x)
-            z += 0.007 * math.sin(17 * x + 5 * t) * (1 - hanging)
+            y -= 0.026 * hanging * math.cos(26 * x) + 0.052 * (x - tailor.TABLE.x) * smoothstep(4.90, 4.50, y)      # the table stands a little askew
+            z += (0.007 * math.sin(17 * x + 5 * t) + 0.013 * smoothstep(4.66, 4.46, q.y)) * (1 - hanging)
             row.append(Vector((x, y, top + z)))
         grid.append(row)
     settle(grid, Ground(under), 0.012, 0.040, 7, lambda p: p.z > top)
     for row in grid:
         for p in row:
             if p.y > 5.02:                                                          # it runs down smoothly off the crimson bolt beside the blue one
-                p.z += (top + 0.040 - p.z) * smoothstep(0.80, 0.95, p.x) * (1 - smoothstep(0.92, 1.20, p.x + 0.10 * (p.y - 5.02)))
+                p.z += (top + 0.040 - p.z) * smoothstep(0.80, 0.93, p.x) * (1 - smoothstep(0.91, 1.17, p.x + 0.10 * (p.y - 5.02)))
             far = math.hypot((p.x - peak.x) / 0.13, (p.y - peak.y - 0.02) / 0.12)
             if far < 2.5 and p.z > top:
                 p.z = max(p.z, top + (peak.z - top + 0.012) * math.exp(-far ** 1.15 * 1.35) + 0.02)
+    for _ in range(5):                                                                    # its edge beside the bolt without steps
+        for row in grid:
+            now = [p.z for p in row]
+            for i in range(1, cols):
+                if row[i].y > 5.02 and 0.92 < row[i].x < 1.34:
+                    row[i].z = (now[i - 1] + 2 * now[i] + now[i + 1]) / 4
+    for row in grid:
+        for p in row:
+            if p.y > 5.02:
+                p.z += 0.008 * smoothstep(1.02, 1.12, p.x) * (1 - smoothstep(1.26, 1.38, p.x))
     s.part(0.0, smooth=True)
     ids = [s.add(r) for r in grid]
     for j, (a, b) in enumerate(zip(ids, ids[1:])):
