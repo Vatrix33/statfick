@@ -16,6 +16,7 @@ import copy
 import json
 import math
 import os
+import sys
 import time
 
 import numpy as np
@@ -380,6 +381,8 @@ def main():
     given = parser.parse_args()
     os.makedirs(given.out, exist_ok=True)
     room = paint.Room(given.passes)
+    if "burning" not in room.facts:
+        print(f"{given.passes} was measured before make.py wrote down what burns: no flame is cut out; measure the room again", file=sys.stderr)
     for hour in given.hours.split(","):
         begun = time.time()
         stem = os.path.join(given.out, f"{given.name}-{hour}-moves")
