@@ -18,6 +18,10 @@
 /* The purse on the same dark, so that it can be read over a bright window; and before the × in a narrow window too. */
 :root .shop-header .shop-purse { order: 0; background: #0d0907c0; }
 
+/* The keyboard's ring round what stands over the room: the title's cream on a dark ground of its own, for no one colour can be seen
+   beside every picture (GM6-161). What stands on a panel keeps the ring it has everywhere. */
+:root .shop-dialog.shop-hall > :is(.dialog-header, .shop-toolbar) button:focus-visible { outline: 3px solid var(--leather-text); outline-offset: 3px; box-shadow: 0 0 0 8px #0d0907c0; }
+
 /* The room stays where it is while the window scrolls: as high as the window's inside, and taking no room of its own. */
 :root .shop-hall { --room: calc(min(900px, 100dvh - 32px) - 2px); overflow-y: auto; }
 .shop-hall > .shop-scene { position: sticky; top: 0; flex: none; height: var(--room); margin-bottom: calc(-1 * var(--room)); }

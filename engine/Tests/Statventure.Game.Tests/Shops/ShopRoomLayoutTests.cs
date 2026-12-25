@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Numerics;
 using Statventure.Core;
+using Statventure.Game.Settings;
+using Statventure.Imaging;
 using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
 
@@ -194,5 +196,102 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
         }
         // The line's strip is as long as its words, not as the window.
         Assert.True(Box(In(w, ".shop-meta")!).Width < width * 0.75f);
+    }
+
+    /// <summary>The window over a room of one colour, white by day and black by night, scrolled to its top.</summary>
+    static ShopWindow Over(int width, int height, float scale, string hour, GameTheme theme = GameTheme.Dark, string shop = "blacksmith", string tab = "sell", bool castle = false)
+    {
+        var w = new ShopWindow(width / scale, height / scale, scale, theme, ShopWindow.Hero(Pack), castle ? ShopWindow.Alderkeep : ShopWindow.Millhaven, TownRoomsTests.Painted);
+        w.Rooms.AtOnce = true;
+        w.Towns.Minutes = hour switch { "day" => 10, "dusk" => 19, _ => 23 } * 60;
+        w.Towns.Rooms.Pictures = null;
+        w.Towns.Rooms.Pictures = w.Rooms;
+        if (shop == "apothecary")
+            w.OpenApothecary(tab);
+        else
+            w.Open(shop, tab);
+        w.H.Move(new(2, 2));
+        w.H.Wait(0.3);
+        return w;
+    }
+
+    static double Luminance(RgbaImage picture, double x, double y)
+    {
+        var at = ((int)y * picture.Width + (int)x) * 4;
+        static double Linear(double c) => (c /= 255) <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        return 0.2126 * Linear(picture.Pixels[at]) + 0.7152 * Linear(picture.Pixels[at + 1]) + 0.0722 * Linear(picture.Pixels[at + 2]);
+    }
+
+    /// <summary>
+    /// GM6-161: the keyboard's ring round a tab, "sell all" and the × is 3 : 1 against what is beside it on both its sides, whatever room is behind
+    /// it: over the brightest there can be, the darkest and one between, in both themes; with the pointer on the button too.
+    /// </summary>
+    [Theory]
+    [InlineData("day", GameTheme.Dark)]
+    [InlineData("day", GameTheme.Light)]
+    [InlineData("dusk", GameTheme.Light)]
+    [InlineData("night", GameTheme.Dark)]
+    [InlineData("night", GameTheme.Light)]
+    public void TheKeyboardsRingCanBeSeenOverEveryRoom(string hour, GameTheme theme)
+    {
+        const int scale = 2;
+        using var w = Over(1000 * scale, 700 * scale, scale, hour, theme);
+        var over = Hall(w).ElementChildren.Where(part => part.HasClass("shop-header") || part.HasClass("shop-toolbar")).SelectMany(part => part.Descendants())
+            .Where(e => e.Tag == "button" && Box(e).Width > 0).ToList();
+        Assert.Equal(["", "shop-buy-mode", "shop-sell-mode", "shop-reforge-mode", "shop-sell-unfavorited"], over.Select(e => e.Id ?? ""));
+        foreach (var focused in over)
+        {
+            Keyboard(w, focused);
+            foreach (var pointed in (bool[])[false, true])
+            {
+                w.H.Move(pointed ? w.H.Middle(focused) : new(2, 2));
+                w.H.Wait(0.4);
+                var picture = GameScreenTests.Render(gpu.Device, w.H, 1000 * scale, 700 * scale);
+                var box = Box(focused);
+                var middle = new Vector2((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+                // The ring is 3 px wide, 3 px from the button.
+                foreach (var (from, way) in ((Vector2, Vector2)[])[(new(box.Left, middle.Y), new(-1, 0)), (new(box.Right, middle.Y), new(1, 0)), (new(middle.X, box.Top), new(0, -1)), (new(middle.X, box.Bottom), new(0, 1))])
+                {
+                    double At(float distance) => Luminance(picture, (from.X + way.X * distance) * scale, (from.Y + way.Y * distance) * scale);
+                    foreach (var beside in (float[])[1.5f, 7])
+                    {
+                        var (light, dark) = (Math.Max(At(4.5f), At(beside)), Math.Min(At(4.5f), At(beside)));
+                        Assert.True((light + 0.05) / (dark + 0.05) >= 3, $"{focused.Id} {(pointed ? "pointed at " : "")}{way}, {beside} px from it: {(light + 0.05) / (dark + 0.05):0.00}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Gives an element the focus as the keyboard does: the last key pressed says whether a ring shows.</summary>
+    static void Keyboard(ShopWindow w, UiElement e)
+    {
+        w.H.Key("Shift", "ShiftLeft");
+        e.Focus();
+        w.H.Frame();
+        Assert.True(e.Matches(":focus-visible"));
+    }
+
+    /// <summary>What stands on a panel, and every other window, keeps the ring it had.</summary>
+    [Fact]
+    public void OnlyWhatStandsOverTheRoomHasItsRing()
+    {
+        using var w = Over(1440, 950, 1, "day");
+        static (Color?, float) Ring(UiElement e) => (e.Style!.OutlineColor, e.Style.OutlineOffset);
+        var tab = w.Q("#shop-buy-mode");
+        Keyboard(w, tab);
+        var cream = Ring(tab);
+        var row = w.Rows[0].Descendants().First(e => e.Tag == "button");
+        Keyboard(w, row);
+        Assert.NotEqual(cream.Item1, Ring(row).Item1);
+        w.Screen.Frame.Close();
+        var other = w.H.Layer("other");
+        w.Document.Body.Append(other);
+        w.H.Ui.Windows.Open(other);
+        w.H.Frame();
+        var close = other.Descendants().First(e => e.HasClass("modal-close"));
+        Keyboard(w, close);
+        Assert.NotEqual(cream.Item1, Ring(close).Item1);
+        Assert.Equal(2, Ring(close).Item2);
     }
 }
