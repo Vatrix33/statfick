@@ -12,6 +12,7 @@ using Statventure.Game.Session;
 using Statventure.Game.Sounds;
 using Statventure.Packs;
 using Statventure.UI.Dom;
+using Statventure.UI.Style;
 using static Statventure.Game.Tests.BattleScenes;
 
 namespace Statventure.Game.Tests;
@@ -270,6 +271,31 @@ public class BattleScreenTests
         wolf.Sheet = wolf.Sheet with { Hp = 0 };
         s.Press(s.Actor("player"));
         Assert.Empty(s.H.Document.QuerySelectorAll("[data-combat-target=\"summon-1\"]"));
+    }
+
+    /// <summary>The window made smaller and the Tab key pressed at once: the focus goes to a fighter who is still where the wider stage had them, and the stage stays where it is.</summary>
+    [Fact]
+    public void TheStageStaysInItsPlaceWhereverTheFocusGoes()
+    {
+        using var b = new BattleScenes(1120, 700, played: true);
+        b.Open(b.Hero());
+        b.Fight(Enumerable.Range(1, 30).Select(number => BattleScenes.Enemy(number, $"Bandit {number}")));
+        b.H.Wait(1);
+        b.Actor("enemy-29").Focus();
+        // (The stage hears of its new size a frame later, and the fighters take 0.4 s.)
+        b.H.Document.SetViewport(820, 600);
+        b.H.Frame();
+        b.H.Frame();
+        var beyond = 0;
+        foreach (var number in Enumerable.Range(1, 10))
+        {
+            b.H.Key("Tab", "Tab");
+            var (stage, actor, log) = (b.Q("#battle-stage"), b.H.Document.FocusedElement!.GetBoundingClientRect(), b.Q("#battle-log").GetBoundingClientRect());
+            beyond += actor.X > stage.GetBoundingClientRect().Right ? 1 : 0;
+            Assert.Equal((0, 0), (stage.ScrollLeft, stage.ScrollTop));
+            Assert.Equal(stage.GetBoundingClientRect().X + 1, log.X, 1f);
+        }
+        Assert.True(beyond > 0);
     }
 
     /// <summary>
@@ -1113,6 +1139,43 @@ public class BattleScreenTests
         s.Press(s.Action("attack"));
         Assert.Equal(BattleOutcome.Victory, s.Battle.Outcome);
         return s;
+    }
+
+    /// <summary>In a low window the rewards' buttons stay in sight, whatever stands above them; the loot has the room of one row at least, and all of it can be scrolled to (Escape doesn't close this window).</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, true)]
+    [InlineData(2, false)]
+    public void TheRewardsButtonsStayInSightInALowWindow(int zoom, bool items)
+    {
+        using var s = new BattleScenes(820, 600);
+        s.Open(s.Hero());
+        s.H.Settings.ZoomLevel = zoom;
+        s.Fight([s.Mira(), s.Torvald, s.Companion("ally-3", "Anneliese of the Long Marches", "elf"), Enemy(1, "Bandit", pack: items ? [Sword, Staff, Plate] : [], speed: 1)], draw: 0.01);
+        s.Until("player");
+        s.Battle.Find("enemy-1")!.Sheet = s.Battle.Find("enemy-1")!.Sheet with { Hp = 1 };
+        s.Action("attack").Click();
+        s.H.Wait(1);
+        Assert.True(Open(s, "combat-loot-modal"));
+        var (dialog, list, keep) = (s.Q("#combat-loot-modal section"), s.Q("#combat-loot-list"), s.Q("#combat-loot-keep"));
+        // (By the player's wheel too, not by the program alone.)
+        foreach (var scrolls in new[] { dialog, list }.Where(box => box.ScrollHeight > box.ClientHeight))
+            Assert.Equal(Overflow.Auto, scrolls.Style!.OverflowY);
+        foreach (var end in new[] { false, true })
+        {
+            if (end)
+                (dialog.ScrollTop, list.ScrollTop) = (dialog.ScrollHeight, list.ScrollHeight);
+            s.H.Frame();
+            var (box, button) = (dialog.GetBoundingClientRect(), keep.GetBoundingClientRect());
+            Assert.True(box.Bottom <= 600 / s.H.Document.Zoom && button.Bottom < box.Bottom - 8 && button.Y > box.Y, $"{button} in {box}");
+        }
+        // At its end the last of the loot stands whole above the buttons.
+        var last = list.ElementChildren.Last().GetBoundingClientRect();
+        Assert.True(last.Height > 20 && last.Bottom <= s.Q("#combat-loot-modal .combat-loot-actions").GetBoundingClientRect().Y + 1 && last.Y >= dialog.GetBoundingClientRect().Y && last.Y >= list.GetBoundingClientRect().Y, $"{last.Y} to {last.Bottom}, the list {list.GetBoundingClientRect().Y} to {list.GetBoundingClientRect().Bottom}, the buttons from {s.Q("#combat-loot-modal .combat-loot-actions").GetBoundingClientRect().Y}, scrolled {list.ScrollTop} of {list.ScrollHeight - list.ClientHeight}, {dialog.ScrollTop} of {dialog.ScrollHeight - dialog.ClientHeight}");
+        s.Press(keep);
+        Assert.Null(s.Session.Battle);
     }
 
     [Theory]

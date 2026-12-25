@@ -428,8 +428,13 @@ public class InventoryScreenTests
             var (picture, words, name, buttons) = (Part("item-row-view").GetBoundingClientRect(), Part("item-select-button").GetBoundingClientRect(), Part("spell-entry-name").ElementChildren.First(), Part("item-equip-actions").GetBoundingClientRect());
             Assert.True(name.OffsetWidth >= Math.Min(90, name.TextContent.Length * 6), $"{name.TextContent}: {name.OffsetWidth} px");
             Assert.True(words.X >= picture.Right && (buttons.X >= words.Right || buttons.Y >= words.Bottom) && buttons.Right <= row.GetBoundingClientRect().Right, $"{name.TextContent}: {picture} {words} {buttons}");
-            Assert.True(picture.Y > row.GetBoundingClientRect().Y + 2, $"{name.TextContent}: {picture}");
+            Assert.True(words.Width >= Math.Min(165, row.OffsetWidth - 90), $"{name.TextContent}: its words have {words.Width} px");
+            Assert.True(picture.Y > row.GetBoundingClientRect().Y + 6, $"{name.TextContent}: {picture}");
         }
+        // The buttons stay beside a name that has room beside them, however long the words below it are.
+        if (width == 1120)
+            Assert.Equal((true, false), (Beside(InventoryItems.Caster), Beside(InventoryItems.LongName)));
+        bool Beside(string id) => t.Row(id).Descendants().First(one => one.HasClass("item-equip-actions")).GetBoundingClientRect().Y < t.Row(id).Descendants().First(one => one.HasClass("item-select-button")).GetBoundingClientRect().Bottom;
         var box = t.List.Ancestors().FirstOrDefault(one => one.Style!.OverflowY is UI.Style.Overflow.Auto && one.ScrollHeight > one.ClientHeight);
         Assert.Equal(scrolls, box is not null);
         // The status line isn't covered, wherever it is.

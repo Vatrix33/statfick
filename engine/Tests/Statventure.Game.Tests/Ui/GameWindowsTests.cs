@@ -263,11 +263,13 @@ public class GameWindowsTests
         Assert.True(Seen(first));
     }
 
-    /// <summary>A double click whose first press closes or opens a window presses nothing in what lies there then; one that stays where it began counts twice (GM5-189).</summary>
+    /// <summary>A double click whose first press closes or opens a window presses nothing in what lies there then; one that stays where it began counts twice, and so does one with a key in between; a click of the program's own is none of the two (GM5-189).</summary>
     [Theory]
     [InlineData("closes")]
     [InlineData("opens")]
     [InlineData("stays")]
+    [InlineData("a key")]
+    [InlineData("the program")]
     public void ADoubleClickCountsWhereItBegan(string what)
     {
         using var h = new GameUiHarness();
@@ -300,6 +302,19 @@ public class GameWindowsTests
             h.Frame();
         }
         Press();
+        if (what is "a key" or "the program")
+        {
+            if (what == "a key")
+            {
+                h.Key("Escape", "Escape");
+                Assert.Null(h.Ui.Windows.Top);
+            }
+            else
+                h.Document.Body.Descendants().First(e => e.HasClass("below")).DispatchEvent(new UiEvent("click"));
+            Press();
+            Assert.Equal(what == "a key" ? ["above", "below"] : ["above", "below", "above"], pressed);
+            return;
+        }
         Press();
         var (first, other) = what == "opens" ? ("below", "above") : ("above", "below");
         Assert.Equal(what == "stays" ? [first, first] : [first], pressed);
