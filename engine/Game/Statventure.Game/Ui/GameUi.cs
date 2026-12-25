@@ -260,7 +260,11 @@ public sealed class GameUi : IDisposable
     /// <summary>The document's listeners: the keys, Tab in a window, and the presses and switches that sound.</summary>
     void Listen()
     {
-        Document.AddEventListener<UiKeyboardEvent>("keydown", _ => _sounds.BeginAction(), capture: true);
+        Document.AddEventListener<UiKeyboardEvent>("keydown", _ =>
+        {
+            _clickedIn = null;
+            _sounds.BeginAction();
+        }, capture: true);
         Document.AddEventListener<UiKeyboardEvent>("keydown", TrapTab, capture: true);
         Document.AddEventListener<UiKeyboardEvent>("keydown", KeyDown);
         Document.AddEventListener("click", Clicked, capture: true);
@@ -300,14 +304,17 @@ public sealed class GameUi : IDisposable
 
     /// <summary>
     /// The second press of a double click counts only in the window or page it began in: where the first closed or opened one, it would press
-    /// whatever lies there now, "Level up" below the rewards or a ware's "Buy" in the shop just opened (GM5-189).
+    /// whatever lies there now, "Level up" below the rewards or a ware's "Buy" in the shop just opened (GM5-189). A key in between ends the
+    /// series; a click that is no mouse's (Enter, the program's) is none of it.
     /// </summary>
     bool IsStray(UiEvent e)
     {
+        if (e is not UiMouseEvent { Detail: > 0 } mouse)
+            return false;
         var place = e.Target;
         while (place?.Parent is { } parent && parent != Document.Body)
             place = parent;
-        if (e is UiMouseEvent { Detail: > 1 })
+        if (mouse.Detail > 1 && _clickedIn is not null)
             return place != _clickedIn;
         _clickedIn = place;
         return false;
