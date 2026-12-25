@@ -312,6 +312,8 @@ public partial class ShopReferenceTests
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
         if (likeTheOld)
             w.Document.AddStylesheet(OldOptions, "old options");
+        if (likeTheOld && name == "smith-sell-narrow")
+            w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
         w.Towns.Carriage = new ShopWindow.Horse();
         w.Towns.Bonuses = new(SalePercent: scene.Salesman);
         w.Towns.Companions = new ShopWindow.Party(scene.Companions);
@@ -384,7 +386,15 @@ public partial class ShopReferenceTests
     private static partial Regex Used();
 
     /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
-    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; }";
+    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-option .shop-row-main { overflow-wrap: normal; }";
+
+    /// <summary>In a window hardly wide enough for two lists the price stood beside the words, which had no room (GM6-140).</summary>
+    const string OldNarrowRows = """
+        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) { display: grid; }
+        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-main { max-width: none; }
+        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-price { margin-left: 0; text-align: right; }
+        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-actions { margin-left: 0; }
+        """;
 
     [GeneratedRegex("<p class=\"reforge-result\">(.+?)</p>")]
     private static partial Regex Result();

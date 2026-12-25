@@ -152,6 +152,21 @@ public class AnvilTabTests
         Assert.Equal(default, w.Towns.Reforged);
     }
 
+    /// <summary>A worn piece reforged without the part that gave HP: the hero has no more than the maximum it leaves them.</summary>
+    [Fact]
+    public void TheHerosHpGoWithThePartThatGaveThem()
+    {
+        var plate = ShopWindow.Forged("full-plate", 4);
+        using var w = new ShopWindow(hero: ShopWindow.Hero() with { Hp = 259, Gear = new() { Items = [plate], Equipment = new() { Armor = plate } } });
+        Assert.Equal("259", w.S.Q("#hp-max").TextContent);
+        w.Open("blacksmith").Press("#shop-reforge-mode");
+        w.Lay(plate, slot: "Armor");
+        w.Choose(1, "Linen", "Roundtable");
+        w.Press(Commit);
+        Assert.Equal("240", w.S.Q("#hp-max").TextContent);
+        Assert.Equal(240, w.Now.Hp);
+    }
+
     /// <summary>GM6-10: of the worn one and its spare, the row says which is reforged.</summary>
     [Fact]
     public void TheWornOneAndTheSpareAreTwo()

@@ -578,6 +578,55 @@ public class ShopScreenTests
         Assert.Equal(before, Places());
     }
 
+    /// <summary>The smallest window with a larger UI scale: the goods keep a height in which one can be seen, and the window scrolls to what is below.</summary>
+    [Theory]
+    [InlineData("blacksmith", 0, false)]
+    [InlineData("blacksmith", 1, true)]
+    [InlineData("apothecary", 1, true)]
+    [InlineData("apothecary", 2, true)]
+    public void TheGoodsKeepTheirRoomInTheSmallestWindow(string shop, double zoom, bool scrolls)
+    {
+        using var w = new ShopWindow(820, 600);
+        w.H.Settings.ZoomLevel = zoom;
+        w.H.Frame();
+        _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
+        var list = w.Q($"#{w.Prefix}-stock-list");
+        Assert.True(list.ClientHeight >= 60, $"{list.ClientHeight}");
+        Assert.True(list.GetBoundingClientRect().Bottom <= w.Q($"#{w.Prefix}-status").GetBoundingClientRect().Y);
+        var hall = list.Ancestors().First(one => one.HasClass("shop-hall"));
+        Assert.Equal(scrolls, hall.ScrollHeight > hall.ClientHeight);
+    }
+
+    /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
+    [Theory]
+    [InlineData("blacksmith", 821)]
+    [InlineData("blacksmith", 900)]
+    [InlineData("blacksmith", 1240)]
+    [InlineData("blacksmith", 1241)]
+    [InlineData("apothecary", 821)]
+    [InlineData("apothecary", 1240)]
+    [InlineData("apothecary", 1241)]
+    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width)
+    {
+        using var w = new ShopWindow(width, 900);
+        _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
+        // The longest price there is, as a dear piece at a high Level has it.
+        foreach (var price in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
+            price.TextContent = "12 Platinum · 88 Gold · 88 Silver";
+        w.H.Frame();
+        var rows = w.Rows.ToList();
+        Assert.NotEmpty(rows);
+        foreach (var row in rows)
+        {
+            UiElement Part(string name) => row.Descendants().First(one => one.HasClass(name));
+            var (main, price, actions) = (Part("shop-row-main"), Part("shop-row-price").GetBoundingClientRect(), Part("shop-row-actions").GetBoundingClientRect());
+            var words = main.Descendants().First(one => one.Tag == "small");
+            Assert.True(words.ScrollWidth <= words.ClientWidth, $"{row.TextContent}: {words.ScrollWidth} in {words.ClientWidth}");
+            Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
+            Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
+        }
+    }
+
     [Fact]
     public void TheNextGoodsCanBeReadOnTheDarkRoom()
     {
