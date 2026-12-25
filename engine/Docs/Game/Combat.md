@@ -2279,7 +2279,8 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 - The battle's log with a line or two shut and opened again with every frame while the pointer rested on its lower part (`battle.css`: open, it is at least as high as closed).
 - GM5-73's focus that a grey button of the bar gets back waits until no window is open (`BattleScreen.GiveFocusBack`): it went behind the open one, where Enter pressed it unseen.
 - "Reset", "−" and "+" of the settings' UI scale hand the keyboard's focus on when they go off by being pressed (`SettingsScreen.ShowZoom`).
-- Between 821 and 1240 px a shop's row has its price and buttons under its words (`shop.css`; GM6-140): a price of three coins ran over them.
+- Between 821 and 1240 px a shop's row has its price and buttons under its name where the whole name has no room beside them (`shop.css`, `.shop-row-end`; GM6-140): a price of
+  three coins ran over the words. (Built first as always under it, which showed three rows instead of four at 1200 px.)
 - In a window of up to 820 px the two panels of a shop keep 240 px and the window scrolls (`shop.css`; GM6-141): with a UI scale of 120 % at 820 × 600 the list was 20 px high.
 - A mod's word longer than its line goes on in the next, on the battle's page and in every window (`battle.css`, `overflow-wrap`), widens no shop's row, no box of the
   cauldron and not the one column of a narrow window (`shop.css`), and is cut off in the pot's field as in a row, where it covered Brew (`apothecary.css`).
