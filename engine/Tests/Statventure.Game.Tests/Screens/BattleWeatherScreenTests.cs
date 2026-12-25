@@ -110,6 +110,35 @@ public class BattleWeatherScreenTests
         Assert.True(s.Q("#combat-sheet-button").IsFocused);
     }
 
+    /// <summary>A window over the battle, to choose an item or with what was won, covers the weather as it does all of the page.</summary>
+    [Fact]
+    public void AWindowCoversIt()
+    {
+        using var s = In(TestWeatherInBattle.Of("fog"));
+        void Covered(string window, bool covers)
+        {
+            var at = s.H.Middle(s.Q(".battle-weather-name"));
+            var top = s.H.Document.HitTest(at)!.Value.Element;
+            Assert.Equal((!covers, covers), (top.IsDescendantOf(Weather(s)!), top.IsDescendantOf(s.Q(window))));
+            s.H.Move(new(5, 900));
+            s.H.Move(at);
+            Assert.Equal(!covers, Told(s));
+        }
+        Covered("#combat-ability-picker", covers: false);
+        s.Press("#combat-item-button");
+        Covered("#combat-ability-picker", covers: true);
+        s.H.Key("Escape", "Escape");
+        s.H.Frame();
+        Covered("#combat-ability-picker", covers: false);
+        foreach (var enemy in s.Battle.Fighters.Where(fighter => fighter.Side == BattleSide.Enemies))
+            enemy.Sheet = enemy.Sheet with { Hp = 0 };
+        s.Battle.Find("enemy-1")!.Sheet = s.Battle.Find("enemy-1")!.Sheet with { Hp = 1 };
+        s.Press(s.Action("attack"));
+        s.H.Wait(1);
+        Assert.Equal(BattleOutcome.Victory, s.Battle.Outcome);
+        Covered("#combat-loot-modal", covers: true);
+    }
+
     /// <summary>In every size of the window, in both themes: the header is no higher for it, and all it says is in the window and over the stage.</summary>
     [Theory]
     [InlineData(1920, 1080)]

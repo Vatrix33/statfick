@@ -517,6 +517,17 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal(("victory", "victory", "none"), (Playing(b, "player", "action"), Playing(b, "ally-1", "action"), Playing(b, "enemy-1", "action")));
     }
 
+    // A sign began over the head of whoever stands with their feet there: less where the head is over them, and a number's own step aside.
+    static void FloatsOver(StagedBattle b, string id, string text, Vector2 feet)
+    {
+        var sign = b.S.Q("#battle-fx").ElementChildren.Last(each => each.TextContent == text);
+        float Px(string name) => float.Parse(sign.GetStyle(name)!.Replace("px", "", StringComparison.Ordinal), CultureInfo.InvariantCulture);
+        var place = b.Stage.Actors[id].Place!.Value;
+        var head = new Vector2((id == "enemy-1" ? 1 : -1) * (31.5f - 31.72f), 6 - 110.6f) * place.Scale;
+        var off = new Vector2(Px("left"), Px("top")) + new Vector2(0, 6) - head - feet;
+        Assert.True(MathF.Abs(off.X) <= 13.1f && MathF.Abs(off.Y) < .1f, $"{text} is {off} beside {id}'s head");
+    }
+
     /// <summary>
     /// A number, a word and a reaction's name float over the body, wherever it is (GM5-173; the old stage had them over the place).
     /// Skipped, over where the body is then: nobody is on the way any more.
@@ -528,16 +539,7 @@ public class StageFiguresTests(GpuFixture gpu)
         b.S.Until("player");
         Rest(b);
         b.H.Wait(3);
-        // How far from the place its sign began, less where the head is over the feet and a number's own step aside.
-        void Over(string id, string text, Vector2 feet)
-        {
-            var sign = b.S.Q("#battle-fx").ElementChildren.Last(each => each.TextContent == text);
-            float Px(string name) => float.Parse(sign.GetStyle(name)!.Replace("px", "", StringComparison.Ordinal), CultureInfo.InvariantCulture);
-            var place = b.Stage.Actors[id].Place!.Value;
-            var head = new Vector2((id == "enemy-1" ? 1 : -1) * (31.5f - 31.72f), 6 - 110.6f) * place.Scale;
-            var off = new Vector2(Px("left"), Px("top")) + new Vector2(0, 6) - head - feet;
-            Assert.True(MathF.Abs(off.X) <= 13.1f && MathF.Abs(off.Y) < .1f, $"{text} is {off} beside {id}'s head");
-        }
+        void Over(string id, string text, Vector2 feet) => FloatsOver(b, id, text, feet);
         bool Shows(string text) => b.S.Q("#battle-fx").ElementChildren.Any(each => each.TextContent == text);
         void Wait(string text)
         {
@@ -612,9 +614,10 @@ public class StageFiguresTests(GpuFixture gpu)
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
-        var home = Place(b, "ally-1");
+        var (home, along) = (Place(b, "ally-1"), Looks(b, "ally-1"));
         var struck = FallenAt(b, "ally-1", "enemy-1");
         var looks = Looks(b, "ally-1");
+        Assert.True(Vector3.Dot(along, looks) < .999f, $"at its foe it looks {looks}, at its place {along}");
         Assert.True(struck.X > home.X + 200);
         Rest(b);
         b.H.Wait(1);
@@ -665,6 +668,7 @@ public class StageFiguresTests(GpuFixture gpu)
             Assert.False(figure.Moves.Fallen);
             // (Without the clip it is on its way at once.)
             Near(lies, At(b, "ally-1"), gets ? .05f : 5);
+            FloatsOver(b, "ally-1", "Risen", lies);
             for (var i = 0; gets && i < 60; i++, b.H.Frame())
                 Near(lies, At(b, "ally-1"));
             var steps = 0;
@@ -678,6 +682,7 @@ public class StageFiguresTests(GpuFixture gpu)
             Near(home, At(b, "ally-1"));
             Assert.Equal(0, b.Figures.ReadyIn("ally-1"));
             Assert.Equal(("idle", "none"), (Playing(b, "ally-1"), Playing(b, "ally-1", "action")));
+            Assert.True(Vector3.Dot(along, Looks(b, "ally-1")) > .9999f, $"home it looks {Looks(b, "ally-1")}, before {along}");
         }
         // Skipped while it gets up, it is home and has nowhere to go.
         FallenAt(b, "ally-1", "enemy-1");
@@ -818,6 +823,36 @@ public class StageFiguresTests(GpuFixture gpu)
             Assert.True(Apart(one, "player") > .4f, $"{one} lies {Apart(one, "player")} m beside whoever strikes");
             foreach (var other in fallen.Skip(i + 1))
                 Assert.True(Apart(one, other) > .6f || MathF.Abs(At(b, one).X - At(b, other).X) > 150, $"{one} lies {Apart(one, other)} m beside {other}");
+        }
+    }
+
+    /// <summary>
+    /// Where it lies follows from who has a place or lies there and who may come to that foe next: whoever still stands of its own side,
+    /// not the fallen, nor the foe's side. (Either counted too, the second here would lie 52 px from there.)
+    /// </summary>
+    [Fact]
+    public void WhoeverFallsBesideAFoeLeavesRoomForThoseWhoMayComeNext()
+    {
+        using var b = Fought(2, 4);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        var places = b.Stage.Actors.Values.Select(actor => actor.Place!.Value.Ground).ToList();
+        BattlePlaces.Body Struck(string id)
+        {
+            var place = b.Stage.Actors[id].Place!.Value;
+            return new(BattleStage.StandsAt(place.Ground, place.Scale, Place(b, "enemy-1"), 1.35f), 1, BattleView.Metre * place.Scale);
+        }
+        List<BattlePlaces.Body> lying = [];
+        foreach (var (id, next) in new[] { ("ally-1", new[] { "player", "ally-2" }), ("ally-2", ["player"]) })
+        {
+            var falls = Struck(id);
+            var spot = BattlePlaces.SpotOf(falls, lying, [.. places, .. next.Select(who => Struck(who).At)], Size(b).Height);
+            FallenAt(b, id, "enemy-1");
+            Rest(b);
+            b.H.Wait(1);
+            Near(spot, At(b, id), 1);
+            lying.Add(falls with { At = spot });
         }
     }
 
