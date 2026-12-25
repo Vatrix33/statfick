@@ -38,3 +38,6 @@
 /* And the other way round: how many of a recipe's ingredients the pack has stands on parchment in the light theme. */
 :root:not(.dark-mode) .recipe-have { color: var(--sage); }
 :root:not(.dark-mode) .recipe-missing { color: var(--blood); }
+
+/* In a small window the cauldron stands beside the recipes too, as the other tabs' panels do (shop.css). */
+@media (max-width: 820px) and (min-width: 600px) { :root .apothecary-workspace[data-mode="brewing"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }

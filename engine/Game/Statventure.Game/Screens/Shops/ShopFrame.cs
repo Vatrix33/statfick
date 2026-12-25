@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
@@ -35,7 +36,8 @@ sealed class ShopFrame
     /// <param name="prefix">What the window's ids begin with: "shop" gives <c>shop-modal</c>, <c>shop-title</c> …</param>
     /// <param name="closeLabel">What closing it is called to a screen reader.</param>
     /// <param name="tabsLabel">What the tabs are called to a screen reader.</param>
-    public ShopFrame(GameUi ui, string prefix, string closeLabel, string tabsLabel, IReadOnlyList<ShopTab> tabs)
+    /// <param name="rooms">The settlement's painted rooms, one of which stands behind the window.</param>
+    public ShopFrame(GameUi ui, TownRooms rooms, string prefix, string closeLabel, string tabsLabel, IReadOnlyList<ShopTab> tabs)
     {
         (_ui, _tabs) = (ui, tabs);
         Layer = Markup.Element(MarkupOf(prefix, closeLabel, tabsLabel, tabs));
@@ -44,6 +46,7 @@ sealed class ShopFrame
         (_description, _refresh, _listTitle, _status) = (Find("description"), Find("refresh"), Find("list-title"), Find("status"));
         (Hall, Toolbar) = (Layer.Descendants().First(e => e.HasClass("shop-hall")), Layer.Descendants().First(e => e.HasClass("shop-toolbar")));
         (Workspace, Detail, List) = (Find("workspace"), Find("detail"), Find("stock-list"));
+        Room = rooms.SceneIn(Find("scene"));
         foreach (var close in Layer.Descendants().Where(e => e.HasAttribute("data-shop-close")))
             close.AddEventListener("click", _ => Close());
         foreach (var tab in tabs)
@@ -69,6 +72,7 @@ sealed class ShopFrame
                 return;
             ui.Sound(SoundNames.ShopDoor);
             LetPicturesGo(Layer);
+            Room.Close();
             List.ClearChildren();
             Detail.ClearChildren();
         };
@@ -106,6 +110,9 @@ sealed class ShopFrame
     /// <summary>The dialog itself, for what lies over all of it.</summary>
     public UiElement Hall { get; }
 
+    /// <summary>The room behind it all.</summary>
+    public RoomScene Room { get; }
+
     /// <summary>The line of the tabs; a shop's own button is added at its end.</summary>
     public UiElement Toolbar { get; }
 
@@ -141,10 +148,14 @@ sealed class ShopFrame
 
     public UiElement TabOf(string key) => Toolbar.Descendants().First(e => e.GetAttribute("data-shop-tab") == key);
 
-    /// <summary>Opens the window on its first tab, without a message; <paramref name="write"/> fills it before it is seen.</summary>
-    public void Open(Action write)
+    /// <summary>
+    /// Opens the window on its first tab, without a message; <paramref name="write"/> fills it before it is seen. Behind it stands the
+    /// room of <paramref name="shop"/>, none where null.
+    /// </summary>
+    public void Open(ShopKind? shop, Action write)
     {
         Say("");
+        Room.Open(shop);
         ShowTab(_tabs[0].Key);
         write();
         _ui.Windows.Open(Layer, escape: () =>

@@ -69,7 +69,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         // The details are the inventory's, their pictures' boxes too.
         parts.Ui.UseStylesheet(InventoryScreen.Stylesheet);
         parts.Ui.UseStylesheet(Stylesheet);
-        var frame = _frame = new ShopFrame(parts.Ui, "shop", "Close shop", "Choose whether to buy or sell", [new(BuyTab, "Buy"), new(SellTab, "Sell"), new(ReforgeTab, "Reforge")]);
+        var frame = _frame = new ShopFrame(parts.Ui, towns.Rooms, "shop", "Close shop", "Choose whether to buy or sell", [new(BuyTab, "Buy"), new(SellTab, "Sell"), new(ReforgeTab, "Reforge")]);
         _anvil = new AnvilTab(parts.Ui, frame, towns, (message, done) => Answer(message, done));
         _bulk = Markup.Element("""<button class="shop-bulk-sell" id="shop-sell-unfavorited" type="button" hidden></button>""");
         frame.Toolbar.Append(_bulk);
@@ -111,7 +111,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         Frame.TabOf(ReforgeTab).Hidden = kind == ShopKind.General;
         _anvil!.Kind = kind == ShopKind.Tailor ? ForgeAnvil.Tailor : ForgeAnvil.Smith;
         _anvil.Empty();
-        Frame.Open(Render);
+        Frame.Open(kind, Render);
         _parts!.Ui.Sound(SoundNames.ShopDoor);
         Log.Info("Shops", $"{TradeRules.NameOf(kind)} in {_place!.Name}: {Shown()}; {towns.PurseSaid}");
     }

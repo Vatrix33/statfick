@@ -59,7 +59,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         parts.Ui.UseStylesheet(ShopScreen.Stylesheet);
         parts.Ui.UseStylesheet(Stylesheet);
         // The two panels lie as in a shop's Buy, in Sell as in its Sell.
-        var frame = _frame = new ShopFrame(parts.Ui, "apothecary", "Close the Apothecary", "Apothecary menus",
+        var frame = _frame = new ShopFrame(parts.Ui, towns.Rooms, "apothecary", "Close the Apothecary", "Apothecary menus",
             [new(PotionsTab, "Potions", "buy"), new(IngredientsTab, "Ingredients", "buy"), new(BrewingTab, "Brewing"), new(RecipesTab, "Recipes", "buy"), new(SellTab, "Sell")]);
         frame.Workspace.AddClass("apothecary-workspace");
         _pot = new CauldronPanel(frame);
@@ -94,7 +94,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         if (!towns.MayTrade)
             return;
         _place = towns.Place;
-        Frame.Open(Render);
+        Frame.Open(ShopKind.Apothecary, Render);
         _parts!.Ui.Sound(SoundNames.ShopDoor);
         Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons; {towns.PurseSaid}");
     }

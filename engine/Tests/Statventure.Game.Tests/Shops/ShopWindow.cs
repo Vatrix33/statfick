@@ -54,6 +54,54 @@ sealed class ShopWindow : IDisposable
         public void Hide(UiElement surface) => Shown.Remove(surface);
     }
 
+    /// <summary>What the windows asked for of the rooms' pictures; a test says when one is there (<see cref="Come"/>).</summary>
+    public sealed class RecordingRooms : IRoomPictures
+    {
+        readonly Dictionary<string, Action<bool>> _waiting = [];
+
+        /// <summary>Whether a picture is there as soon as it is asked for.</summary>
+        public bool AtOnce { get; set; }
+
+        /// <summary>In order: "+ smithy-oak-day" asked for, "- smithy-oak-day" let go.</summary>
+        public List<string> Told { get; } = [];
+
+        static string Name(string path)
+        {
+            Assert.StartsWith("ui/images/rooms/", path);
+            Assert.EndsWith(".jpg", path);
+            return Path.GetFileNameWithoutExtension(path);
+        }
+
+        public void Load(string path, Action<bool> there)
+        {
+            Told.Add("+ " + Name(path));
+            if (AtOnce)
+                there(true);
+            else
+                Assert.True(_waiting.TryAdd(path, there), $"{path} asked for twice");
+        }
+
+        public void LetGo(string path)
+        {
+            Told.Add("- " + Name(path));
+            _waiting.Remove(path);
+        }
+
+        public void Come(string name, bool there = true)
+        {
+            Assert.True(_waiting.Remove($"ui/images/rooms/{name}.jpg", out var told), $"nobody waits for {name}");
+            told!(there);
+        }
+
+        /// <summary>What was told since the last look.</summary>
+        public string Since()
+        {
+            var said = string.Join(", ", Told);
+            Told.Clear();
+            return said;
+        }
+    }
+
     public sealed class Horse : ICarriage
     {
         public bool Owned { get; set; }
@@ -67,9 +115,9 @@ sealed class ShopWindow : IDisposable
         public void Keep(IReadOnlyList<GearOwner> companions) => Now = companions;
     }
 
-    public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null)
+    public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null, string? extra = null)
     {
-        S = new ScreensHarness(width, height, scale, theme);
+        S = new ScreensHarness(width, height, scale, theme, extra: extra);
         Screen = new ShopScreen(Towns);
         Screen.Attach(S.Parts);
         (Screen.Views, Screen.Fixtures) = (Views, Fixtures);
@@ -79,6 +127,7 @@ sealed class ShopWindow : IDisposable
         SheetHeroes.Open(S, "Ser Alrik", hero ?? Hero(), SheetHeroes.Look("human"));
         Towns.Place = place ?? Alderkeep;
         Towns.Minutes = 600;
+        Towns.Rooms.Pictures = Rooms;
     }
 
     public ScreensHarness S { get; }
@@ -91,6 +140,7 @@ sealed class ShopWindow : IDisposable
     public string Prefix { get; private set; } = "shop";
     public RecordingViews Views { get; } = new();
     public RecordingFixtures Fixtures { get; } = new();
+    public RecordingRooms Rooms { get; } = new();
     public UiDocument Document => S.Document;
 
     static ItemRules Rules => ItemRulesTests.Rules;
@@ -120,7 +170,7 @@ sealed class ShopWindow : IDisposable
     /// <summary>The Bloody Mary that Ravenwatch's smith gives for Blood Crystals.</summary>
     public const string Offer = "weapon-masterwork-bloody-mary-30-bbmyt-bbmyt-hmmyt-s0";
 
-    static IEnumerable<string> Some(int count, string id) => Enumerable.Repeat(id, count);
+    internal static IEnumerable<string> Some(int count, string id) => Enumerable.Repeat(id, count);
 
     /// <summary>The captures' packs: arms (a second of the sword that is worn, three daggers alike, a robe no smith takes), clothes, and wares for the road.</summary>
     public static IReadOnlyList<string> Arms => [Forged("longsword", 11), Bow, .. Some(3, Dagger), Forged("staff", 1), Forged("greathammer", 4), Shield, Robe];

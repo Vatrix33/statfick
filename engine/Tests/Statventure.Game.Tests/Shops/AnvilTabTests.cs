@@ -517,9 +517,9 @@ public class AnvilTabTests
     static ShopWindow Institute(string staff, out ShopFrame frame, out Action<string> press)
     {
         var w = new ShopWindow(hero: ShopWindow.Hero([staff]));
-        var window = frame = new ShopFrame(w.S.Parts.Ui, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
+        var window = frame = new ShopFrame(w.S.Parts.Ui, w.Towns.Rooms, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
         var tab = new AnvilTab(w.S.Parts.Ui, frame, w.Towns, (_, _) => { }) { Kind = ForgeAnvil.Institute };
-        frame.Open(() => tab.Render());
+        frame.Open(null, () => tab.Render());
         press = selector =>
         {
             In(window.Layer, selector).Click();
