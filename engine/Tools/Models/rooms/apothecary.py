@@ -487,20 +487,29 @@ def floor_things(room):
         tube(s, [(RIGHT - 0.03, y, 1.92), (RIGHT - 0.14, y, 1.95)], 0.011, 8, M.wood, 4)
     room.put(s)
     s = Shape("cloak", 1)
-    mat = add("cloak-wine", "#8c3f4a", "#53263c")
-    rows = []
-    for i in range(19):
-        t = i / 18
+    wine, fold, hem = add("cloak-wine", "#9c4552", "#5b2840"), add("cloak-fold", "#743041", "#451f35"), add("cloak-hem", "#d8a549", "#8a5c45")
+    rows, count = [], 64
+    pleat = lambda u, t: math.cos(17 * u + 0.9 * math.sin(2.1 * u) + 0.5 * t)                                 # noqa: E731
+    for i in range(23):
+        t = i / 22
         row = []
-        for k in range(29):
-            u = k / 28 * 2 - 1
-            wide = 0.05 + 0.21 * min(1.0, t * 2.2) ** 0.6 + 0.05 * t
-            row.append(Vector((RIGHT - 0.050 - 0.11 * (1 - u * u) - 0.045 * t ** 0.5 * math.cos(u * 10 + 0.5), 6.95 + u * wide,
-                1.93 - 0.90 * t - 0.09 * abs(u) * (1 - t) - 0.03 * math.cos(u * 10) * t)))
+        for k in range(count + 1):                                        # gathered at the peg, falling apart into pleats
+            u = k / count * 2 - 1
+            wide = 0.045 + 0.17 * min(1.0, t * 1.9) ** 0.7 + 0.085 * t
+            out = 0.055 + 0.075 * (1 - u * u) + (0.010 + 0.042 * t ** 0.6) * pleat(u, t)
+            low = 0.93 * t + 0.10 * u * u * (1 - t) + 0.012 * pleat(u, 1) * t
+            row.append(Vector((RIGHT - out, 6.95 + u * wide + 0.012 * t * math.sin(17 * u), 1.93 - low)))
         rows.append(s.add(row))
     s.part(0.0, smooth=True)
-    for a, b in zip(rows, rows[1:]):
-        s.bridge(a, b, mat, closed=False)
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
+        for k in range(count):
+            u, t = (k + 0.5) / count * 2 - 1, (i + 0.5) / 22
+            deep = pleat(u, t) < -0.86 + 0.75 * min(1.0, max(0.0, t - 0.10) * 1.8)
+            s.face([a[k], b[k], b[k + 1], a[k + 1]], hem if i in (19, 20) else fold if deep else wine)
+    s.part(0.0, smooth=True)                                              # its hood, fallen forward over the peg
+    ellipsoid(s, (RIGHT - 0.150, 6.95, 1.840), X * 0.055, Y * 0.082, Z * 0.105, wine, 22, 14)
+    s.part(0.0, smooth=True)
+    ellipsoid(s, (RIGHT - 0.182, 6.935, 1.800), X * 0.034, Y * 0.052, Z * 0.062, fold, 20, 12)
     room.put(s)
     room.put(things.round_shield(0.50, 2), Matrix.Translation((RIGHT - 0.12, 6.62, 0.26)) @ Matrix.Rotation(math.radians(78), 4,
         "Z") @ Matrix.Rotation(math.radians(-12), 4, "X"))
@@ -533,8 +542,17 @@ def outside(room):
         country.garden_bed(room, x0, x1, y0, y1, i, kinds, 0.30, z, bloom)
         s = Shape("bed-walls", i)                                         # on the slope its boards go down to the ground
         for a, b in (((x0, y0 - 0.02), (x1, y0 - 0.02)), ((x0 - 0.02, y0), (x0 - 0.02, y1)), ((x1 + 0.02, y0), (x1 + 0.02, y1))):
-            timber(s, (*a, z - 0.03), (*b, z - 0.03), 0.05, 0.34, mat=add("bed-side", "#c09a70", "#ab8465", figure=0.5), bevel=0.01, tint=0.0)
+            timber(s, (*a, z - 0.03), (*b, z - 0.03), 0.05, 0.34, mat=M.fence, bevel=0.01, tint=-0.04)
         room.put(s, ink=False)
+        if x1 > -2:                                                       # only the beds left of the path show an end
+            continue
+        s, x = Shape("bed-ends", i), x1 + 0.062                           # turned to the sun, or it would be black among the flowers
+        s.part(0.0, smooth=True, line=False)
+        ids = s.add([(x, y0 - 0.04, z - 0.20), (x, y1, z - 0.20), (x, y1, z + 0.14), (x, y0 - 0.04, z + 0.14)])
+        for q in ids:
+            s.normals[q] = Vector((-0.62, -0.42, 0.66)).normalized()
+        s.face(ids, add("bed-end", "#a27c57", "#7c5b52", figure=0.5))
+        room.put(s, shadow=False, ink=False)
     country.hive(room, (-3.05, 22.3, level(0, 22.3)), 0.62, 1)
     country.fence(room, [(-9.0, 23.4), (-2.05, 23.4)], 0.85, 0.24, level, 1)
     country.fence(room, [(-1.15, 23.4), (5.0, 23.4)], 0.85, 0.24, level, 2)
