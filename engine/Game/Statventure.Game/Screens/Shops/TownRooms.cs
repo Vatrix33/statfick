@@ -126,7 +126,7 @@ sealed class TownRooms(TownShops towns)
 
 /// <summary>
 /// The room behind one shop's window: at once when the window opens, or as soon as its picture is there; another hour's comes over the last one's
-/// within a second (<c>shop.css</c>; with "Reduce motion" at once, as every animation then). Nothing stays when the window closes.
+/// within a second (<c>shop.css</c>), with "Reduce motion" at once. Nothing stays when the window closes.
 /// </summary>
 sealed class RoomScene(TownRooms rooms, UiElement element)
 {
@@ -163,10 +163,12 @@ sealed class RoomScene(TownRooms rooms, UiElement element)
         element.Append(picture);
         _pictures.Add((path, picture));
         Log.Info("Shops", $"the room behind the window: {Path.GetFileNameWithoutExtension(path)}");
-        if (softly)
+        if (softly && !element.Document!.Styles.Environment.ReducedMotion)
         {
             picture.AddClass("is-coming");
             picture.AddEventListener("animationend", _ => LeaveOnly(picture));
+            // The setting came on meanwhile: the picture stands there at once.
+            picture.AddEventListener("animationcancel", _ => LeaveOnly(picture));
         }
         else
             LeaveOnly(picture);

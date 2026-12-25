@@ -5,7 +5,7 @@
 /* ---- The painted room behind the window (step C2) ---- */
 
 /* The room fills the window from its top; what a lower or wider window cuts off is its floor or its sides. Another hour's comes over
-   the last one's; "Reduce motion" makes that no time at all (game.css), as it does every animation. */
+   the last one's; with "Reduce motion" it is there at once (RoomScene). */
 .shop-room { position: absolute; inset: 0; background-position: center top; background-size: cover; background-repeat: no-repeat; }
 .shop-room.is-coming { animation: shop-room-in 1s ease-in-out; }
 @keyframes shop-room-in { from { opacity: 0; } }
