@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# What each weather, status and reaction is worth in a battle: plays the same even fights with it and without it by the game's
+# rules, both sides led by the AI, and prints the tables (Release build; Docs/Game/Combat.md, "The balance study", says how to
+# read them).
+#   Tools/Scripts/battle-study.sh [weathers|statuses|reactions ...] [name ...] [--seeds N] [--threads N] [--with <folder>]
+# With no table all three, about 100,000 fights: --seeds 4 for a first look (20 by default, how often each fight is
+# played). Names are ids of the data (steam, shocked, torrential-rain): only their rows. --with lays a folder of changed
+# entries over the game's, as a mod does (<folder>/data/battle/statuses/shocked.json), and prints each row again with them:
+# a proposal is tried by copying the entry there and changing it. The fights are made of the old game's encounters by
+# Tools/BattleStudy/cases.cjs, into the cache.
+set -euo pipefail
+source "$(dirname "$0")/env.sh"
+arguments=()
+while [ $# -gt 0 ]; do
+  if [ "$1" = --with ] && [ $# -ge 2 ]; then
+    [ -d "$2" ] || { echo "--with takes a folder of changed entries: $2 isn't one" >&2; exit 1; }
+    arguments+=(--with "$(realpath -- "$2")")
+    shift 2
+  else
+    arguments+=("$1")
+    shift
+  fi
+done
+cd "$STATVENTURE_SOURCE"
+cases="$STATVENTURE_CACHE/battle-study"
+mkdir -p "$cases"
+node Tools/BattleStudy/cases.cjs "$STATVENTURE_OLD_GAME" "$cases/cases.json"
+dotnet build Tools/BattleStudy -c Release -v quiet -nologo -clp:ErrorsOnly
+dotnet Tools/BattleStudy/bin/Release/net10.0/BattleStudy.dll --data Assets/Data --cases "$cases/cases.json" "${arguments[@]}"

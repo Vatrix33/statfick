@@ -44,6 +44,12 @@
     <Compile Include="../Statventure.Tests/Canvas/TestFonts.cs" Link="Infrastructure/TestFonts.cs" />
   </ItemGroup>
 
+  <!-- What the balance study counts (Battles/BattleStudyTests.cs; Tools/Scripts/battle-study.sh): the tool's own files but its
+       program. The study itself isn't a test: it takes minutes and has no right answer. -->
+  <ItemGroup>
+    <Compile Include="../../Tools/BattleStudy/*.cs" Exclude="../../Tools/BattleStudy/Program.cs" LinkBase="Battles/Study" />
+  </ItemGroup>
+
   <!-- For the figures built from looks against Blender's assembly of them (GM2 step 5, Figures/): the comparisons of a
        render with Blender's and their limits, as the engine's 3D tests hold them, and the sandbox's figure mode's look
        file and framing (render.py's views, number for number). -->
