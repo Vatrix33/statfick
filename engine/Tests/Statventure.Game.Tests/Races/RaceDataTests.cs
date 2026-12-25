@@ -53,20 +53,23 @@ public class RaceDataTests
         // What a race's bare hands look and sound like (GM5-174), in its effect.
         Passive = converted.Passive with
         {
-            Effects = [.. converted.Passive.Effects.Select(effect => effect is UnarmedName name ? name with { Strikes = file.Passive.Effects.OfType<UnarmedName>().Single().Strikes } : effect)],
+            Effects = [.. converted.Passive.Effects.Select(effect => effect is UnarmedName name ? name with { Strikes = file.Passive.Effects.OfType<UnarmedName>().Single().Strikes } : effect),
+                // One without a name, whose hands the old game has nothing of (GM5-175).
+                .. file.Passive.Effects.OfType<UnarmedName>().Where(name => name.Name.Length == 0)],
         },
     };
 
     /// <summary>
-    /// Whose bare hands are more than fists (GM5-174): of the 28 races the Half-Beast's alone, which strike as claws. The beasts
-    /// among the others have their claws and horns from their enemy (<c>FighterTraits.NaturalWeapon</c>), a Beast from its class.
+    /// Whose bare hands are more than fists (GM5-174): of the 28 races the Half-Beast's and the Lizardman's, which strike as claws; the
+    /// Lizardman's are called "Unarmed" all the same (GM5-175). The beasts among the others have their claws and horns from their enemy (<c>FighterTraits.NaturalWeapon</c>), a Beast from its class.
     /// </summary>
     [Fact]
-    public void OfTheRacesTheHalfBeastStrikesWithClaws()
+    public void OfTheRacesTheHalfBeastAndTheLizardmanStrikeWithClaws()
     {
-        var strikes = Directory.EnumerateFiles(RacesFolder, "*.json").Select(file => (Id: Path.GetFileNameWithoutExtension(file), RaceTotals.Of(RecordSerializer.FromJson<Race>(File.ReadAllBytes(file)), 1, 0).UnarmedStrikes)).ToList();
+        var strikes = Directory.EnumerateFiles(RacesFolder, "*.json").Select(file => (Id: Path.GetFileNameWithoutExtension(file), Totals: RaceTotals.Of(RecordSerializer.FromJson<Race>(File.ReadAllBytes(file)), 1, 0)))
+            .Select(race => (race.Id, race.Totals.UnarmedStrikes, race.Totals.UnarmedName)).OrderBy(race => race.Id, StringComparer.Ordinal).ToList();
         Assert.Equal(28, strikes.Count);
-        Assert.Equal([("half-beast", UnarmedName.Claws)], strikes.Where(race => race.UnarmedStrikes is not null));
+        Assert.Equal([("half-beast", UnarmedName.Claws, "Claws"), ("lizardman", UnarmedName.Claws, null)], strikes.Where(race => race.UnarmedStrikes is not null));
     }
 
     /// <summary>
