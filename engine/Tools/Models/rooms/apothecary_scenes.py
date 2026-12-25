@@ -34,7 +34,7 @@ def bunches(room):
     for at in CORD:
         ellipsoid(s, at, X * 0.016, Y * 0.016, Z * 0.016, M.rope, 10, 6)
     room.put(s)
-    for t, kind, long_, seed, wide in ((0.10, "herb", 0.30, 31, 0.085), (0.235, "herb-flower", 0.27, 32, 0.075), (0.365, "fresh", 0.27, 33, 0.085),
+    for t, kind, long_, seed, wide in ((0.10, "herb-dry", 0.26, 4, 0.080), (0.235, "herb-flower", 0.27, 32, 0.075), (0.365, "fresh", 0.27, 33, 0.085),
             (0.495, "herb", 0.29, 34, 0.085)):
         room.put(things.bundle(kind, long_, seed, wide), Matrix.Translation(on_cord(t) - Z * 0.030) @ place(turn=30 * seed))
 
@@ -165,12 +165,17 @@ def she_by_night(room):
     clear, light = wares.glass()
     red = add("pour", "#ff8f6a", "#d8534f", glow=0.45)
     s = Shape("pouring-flask", 1)
-    round_ = lambda a, r=0.0600: (r * math.sin(math.radians(a)), 0.088 + r * math.cos(math.radians(a)))                                  # noqa: E731
-    lathe(s, [(0.0, 0.148)] + [round_(a) for a in range(10, 151, 10)] + [(0.0215, 0.032), (0.0165, 0.022), (0.0145, -0.030), (0.020, -0.040),
-        (0.014, -0.040), (0.0, -0.036)], None, 36, red, tint=0.0)
-    wares.glint(s, [round_(a, 0.0607) for a in range(35, 126, 10)][::-1], light)
+    lathe(s, [(0.0, 0.034), (0.0215, 0.032), (0.0165, 0.022), (0.0145, -0.030), (0.020, -0.040), (0.014, -0.040), (0.0, -0.036)], None, 30, red,
+        tint=0.0)
     lathe(s, [(0.0150, -0.022), (0.0195, -0.028), (0.0195, -0.036), (0.0150, -0.040)], None, 20, M.brass, tint=0.0)
     room.put(s, Matrix.Translation(pour) @ axes)
+    s = Shape("pouring-bulb", 1)                                  # its round body: what is left in it lies level, above is only glass
+    r, level = 0.0600, 72
+    ring = lambda a: (r * math.sin(math.radians(a)), r * math.cos(math.radians(a)))                                                      # noqa: E731
+    lathe(s, [ring(a) for a in range(level, 181, 9)], None, 36, red, tint=0.0)
+    lathe(s, [ring(a) for a in range(0, level + 1, 9)], None, 36, clear, tint=0.0)
+    wares.glint(s, [ring(a) for a in range(40, 131, 10)][::-1], light)
+    room.put(s, Matrix.Translation(pour - tip * 0.088))
     mouth = pour + tip * 0.044
     s = Shape("pouring", 1)
     tube(s, [mouth, mouth + Vector((-0.016, 0.0, -0.030)), Vector((mouth.x - 0.026, mouth.y, mouth.z - 0.120)), Vector((mouth.x - 0.030, mouth.y,
