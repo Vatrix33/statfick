@@ -270,7 +270,8 @@ public partial class StageEffectsTests
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         b.H.Frame();
         // What lasts goes with the body, a trap waits where it was laid.
-        var lasting = On(b, "enemy-1").Zip(Nodes(b)).ToDictionary(one => one.First, one => one.Second);
+        // (The nodes of the figure come before its place's.)
+        var lasting = On(b, "enemy-1").OrderBy(name => name == "trap-spring").Zip(Nodes(b)).ToDictionary(one => one.First, one => one.Second);
         Assert.Equal(["status-burning", "trap-spring", "trap-weighted-net-holds"], lasting.Keys.Order());
         Assert.All(lasting, one => Assert.Equal(one.Key == "trap-spring" ? place.X : place.X + back, one.Value.World.Translation.X, 3));
         // And back with it.

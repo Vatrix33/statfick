@@ -26,7 +26,7 @@ sealed class StageFigure
     const float Small = .6f;
     static readonly TimingFunction Grows = new(.2f, 1.4f, .4f, 1);
 
-    readonly SceneNode _place, _facing;
+    readonly SceneNode _home, _place, _facing;
     readonly Func<SceneNode, BattleFigure> _play;
     readonly float _side, _drawn;
     SceneNode? _own;
@@ -51,6 +51,7 @@ sealed class StageFigure
         _drawn = drawn;
         _side = fighter.Side == BattleSide.Party ? 1 : -1;
         _place = root.Add(fighter.Id);
+        _home = root.Add(fighter.Id);
         _facing = _place.Add("facing");
         _play = play;
         Moves = Begin();
@@ -85,11 +86,14 @@ sealed class StageFigure
     /// <summary>The node that stands at its feet, not turned, as large as a man's metre is there: the effects hang on it (<see cref="StageEffects"/>).</summary>
     public SceneNode Ground => _place;
 
+    /// <summary>The same on its place, wherever it dashes, dodges or flees: a trap lies there.</summary>
+    public SceneNode Home => _home;
+
     /// <summary>The way it looks along the stage: 1 to the right, -1 to the left.</summary>
     public int Side => (int)_side;
 
     /// <summary>Whether it is to be seen.</summary>
-    public bool Hidden { get => _place.Hidden; set => _place.Hidden = value; }
+    public bool Hidden { get => _place.Hidden; set => _place.Hidden = _home.Hidden = value; }
 
     /// <summary>Whether it has run away.</summary>
     public bool Fled { get; private set; }
@@ -200,13 +204,16 @@ sealed class StageFigure
         dodge = dodge < DodgeOut ? dodge / (float)DodgeOut : (1 - dodge) / (1 - (float)DodgeOut);
         _at = at + _away + new Vector2(-_side * DodgeStep.X, DodgeStep.Y) * dodge;
         var grown = _grown >= BeatTimes.Appear ? 1 : float.Lerp(Small, 1, (float)Grows.Evaluate(_grown / BeatTimes.Appear, false));
-        _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, new Vector3(BattleView.FigureScale(scale / Size, height) * grown));
+        var size = new Vector3(BattleView.FigureScale(scale / Size, height) * grown);
+        _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, size);
+        _home.SetLocal(BattleView.GroundAt(at, width, height), Quaternion.Identity, size);
         _facing.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180), new Vector3(_drawn));
     }
 
     public void Dispose()
     {
         _place.Remove();
+        _home.Remove();
         Built.Dispose();
     }
 }
