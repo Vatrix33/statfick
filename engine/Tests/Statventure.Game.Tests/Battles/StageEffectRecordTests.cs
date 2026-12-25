@@ -45,7 +45,7 @@ public partial class StageEffectRecordTests
         string[] of = [.. elements.Statuses.SelectMany(status => new[] { $"status-{status.Key}" }.Concat(Enumerable.Range(2, status.Value.MostStacks - 1).Select(stack => $"status-{status.Key}-{stack}"))
             .Concat(status.Value is { EachTurn: not BattleStatus.Nothing } or { MaxHpLossPercent: > 0 } or { ActionPoints: > 0 } or { Stuns: true } ? [$"status-{status.Key}-acts"] : [])),
             .. elements.Reactions.Keys.Select(id => $"reaction-{id}")];
-        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss"]).Concat(Acts).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss", "rises"]).Concat(Acts).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
         Assert.Equal((13, 12), (elements.Statuses.Count, elements.Reactions.Count));
         // No drawing lies there that nothing shows.
         Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));
