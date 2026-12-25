@@ -214,7 +214,7 @@ def hung_arms(room):
     room.put(s)
     cx = (x0 + x1) / 2
     y = WALL + NICHED - 0.10
-    put = lambda thing, x, z, roll=0.0, y_=y, **k: room.put(thing.shape(place(x, y_, z, roll=roll, **k)))                                    # noqa: E731
+    put = lambda thing, x, z, roll=0.0, y_=y, **k: room.put(thing.shape(place(x, y_, z, roll=roll, **k)))                                 # noqa: E731
     # Round the suit that stands here: a greatsword to either side, axe and mace beside them, a crown of daggers over its helm.
     for side, kind, tier, maker, roll in ((-1, "greatsword", 3, "elven", 14), (1, "zweihander", 3, "roundtable", -14)):
         put(arms.weapon(kind, tier, maker), cx + side * 0.40, 1.02, roll, y)

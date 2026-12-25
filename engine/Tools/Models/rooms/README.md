@@ -17,8 +17,8 @@ hall takes arms and armour from `Tools/Models/weapon-parts/` and `garments/`. A 
 
 For a look: `--size 0.75 --samples 12`, a minute in all. Finished: `--size 2 --samples 32`, on the four shared cores of the cloud machine a quarter
 of an hour for the room, then some 15 seconds an hour of the day; another region after it at the same size 4 minutes (its tones alone). The room's
-render needs about 5 GB of memory at size 2 (5.1 and 4.9 GB measured for the Apothecary and the store), 1.5 to 1.8 GB at 0.75, and 700 MB of disk
-for what is measured. The same machine gives the same passes byte for byte (tried at size 0.3).
+render needs about 5 GB of memory at size 2 (4.9 to 5.1 GB measured, the arms hall with its 1.6 million triangles 5.6 GB), 1.6 to 2.3 GB at 0.75,
+and 700 MB of disk for what is measured. The same machine gives the same passes byte for byte (tried at size 0.3).
 
 ## How a picture is made
 
