@@ -320,7 +320,7 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
             var (hall, status) = (Hall(w), Status(w));
             Assert.True(hall.ScrollHeight > hall.ClientHeight + 1, "it doesn't scroll");
             var (panels, last) = (Box(In(w, ".shop-workspace")!), Box(status));
-            Assert.True(last.Top + 18 > Box(hall).Bottom, "the line is in sight by itself");
+            Assert.True(last.Bottom - status.Style!.PaddingBottom > Box(hall).Bottom, "the line's words are in sight by themselves");
             Say(w, Sold);
             foreach (var to in (float[])[0, 15, 10000])
             {
@@ -348,12 +348,11 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
     [Theory]
     [InlineData(1440, 950, 1f, "general")]
     [InlineData(1280, 720, 1f, "general")]
-    // This one's parts are a pixel higher than it, by their rounding.
     [InlineData(820, 600, 1f, "blacksmith")]
     public void AMessageIsAsItWasWhereNothingScrolls(int width, int height, float scale, string shop)
     {
         using var w = Over(width, height, scale, "day", GameTheme.Light, shop, castle: shop == "blacksmith");
-        Assert.Equal(shop == "blacksmith" ? 1 : 0, Hall(w).ScrollHeight - Hall(w).ClientHeight);
+        Assert.Equal(Hall(w).ClientHeight, Hall(w).ScrollHeight);
         Say(w, Sold);
         Assert.False(Hall(w).HasClass("is-scrolling"));
         var with = GameScreenTests.Render(gpu.Device, w.H, width, height);
