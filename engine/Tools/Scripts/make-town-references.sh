@@ -14,5 +14,9 @@ set -euo pipefail
 # the rows with two buttons; the anvil with changed parts; a list in the dark; the cauldron; and three small windows. The
 # rest would only be large (every state's layout is in the archive at both scales).
 LARGE="smith-bought smith-small smith-sell-small anvil-options-dark anvil-poor brewing-known brewing-small"
-exec bash "$(dirname "$0")/capture-windows.sh" town \
-  "index.html styles.css scripts/shop.js scripts/reforge.js scripts/apothecary.js scripts/app.js" "$LARGE" "$@"
+# What the windows are made by, and what writes their words and numbers: the names, effects and prices of pieces and goods, the
+# herbs and recipes, the places' names.
+SOURCES="index.html styles.css scripts/shop.js scripts/shop-engine.js scripts/reforge.js scripts/forge-engine.js
+  scripts/apothecary.js scripts/alchemy-data.js scripts/alchemy-engine.js scripts/app.js scripts/world-engine.js
+  scripts/world-region-data.js objects/consumables.json objects/artifacts.json"
+exec bash "$(dirname "$0")/capture-windows.sh" town "$SOURCES" "$LARGE" "$@"

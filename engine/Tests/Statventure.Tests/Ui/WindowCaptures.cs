@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Statventure.Core;
 using Statventure.Imaging;
 using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
@@ -77,8 +78,9 @@ sealed class WindowCaptures
         Assert.Equal((MathF.Round(state.GetProperty("width").GetInt32() * scale), MathF.Round(state.GetProperty("height").GetInt32() * scale)), (picture.Width, picture.Height));
     }
 
-    /// <param name="misplaced">The symbols whose texts and boxes the engine is known to lay out otherwise, and still does.</param>
-    public void TheEngineLaysTheStateOutLikeTheBrowser(float scale, string name, params string[] misplaced)
+    /// <param name="known">Where the state is known to differ: each of these has to be found once, as it says to a tenth of a
+    /// pixel, or it is known no more.</param>
+    public void TheEngineLaysTheStateOutLikeTheBrowser(float scale, string name, params IEnumerable<KnownDifference> known)
     {
         var state = State(scale, name);
         var document = GameLayoutTests.Build(state, deviceScale: scale);
@@ -89,9 +91,28 @@ sealed class WindowCaptures
             document.Input.Focus(elements[focus[0].GetInt32()], focus[1].GetBoolean() ? FocusOrigin.Keyboard : FocusOrigin.Pointer);
             document.Update();
         }
-        var problems = LayoutReferenceTests.Compare(document, state);
-        if (misplaced.Length > 0)
-            Assert.True(problems.RemoveAll(problem => misplaced.Any(symbol => problem.Contains($"\"{symbol}\""))) > 0, $"{name}: the symbols are where the browser has them: take them off the known differences");
+        var left = known.Where(difference => difference.Scale == scale).ToList();
+        var problems = LayoutReferenceTests.Compare(document, state, known: (text, got, want) =>
+        {
+            var found = left.FindIndex(difference => difference.Symbol == text && difference.Is(got, want));
+            if (found >= 0)
+                left.RemoveAt(found);
+            return found >= 0;
+        });
         Assert.True(problems.Count == 0, $"{name}: {problems.Count} differences\n" + string.Join("\n", problems.Take(40)));
+        Assert.True(left.Count == 0, $"{name}: no longer so, take them off the known differences: " + string.Join(", ", left));
+    }
+}
+
+/// <summary>
+/// A symbol whose box or line of text the engine is known to lay out otherwise than the browser at one scale: how much lower it
+/// stands and how much taller it is (CSS px).
+/// </summary>
+readonly record struct KnownDifference(float Scale, string Symbol, float Lower, float Taller = 0)
+{
+    public bool Is(RectF got, RectF want)
+    {
+        return Near(got.X, want.X) && Near(got.Width, want.Width) && Near(got.Y, want.Y + Lower) && Near(got.Height, want.Height + Taller);
+        static bool Near(float a, float b) => MathF.Abs(a - b) <= 0.1f;
     }
 }

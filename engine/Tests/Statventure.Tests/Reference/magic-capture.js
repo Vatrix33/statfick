@@ -42,6 +42,11 @@ function book(character, { byKey = false } = {}) {
   opened(byKey);
 }
 const pointSpell = id => must(`${KNOWN} [data-spell-id="${id}"]`).dispatchEvent(new MouseEvent("mouseenter"));
+// "Use" of a row. Whoever reaches it shows the row's spell on the right: the pointer comes over the row, the keyboard to its name first.
+function useSpellOf(id) {
+  pointSpell(id);
+  press(`${KNOWN} .spell-use-button[data-spell-id="${id}"]`);
+}
 // Dev Mode's list of every spell, with a name typed into its search.
 function catalogue(search, more) {
   book(hero({ editingEnabled: true, knownSpells: ["fire-bolt-fire-damage"], ...more }));
@@ -50,7 +55,7 @@ function catalogue(search, more) {
   must("#spell-catalogue-search").value = search;
   must("#spell-catalogue-search").dispatchEvent(new Event("input", { bubbles: true }));
 }
-// A companion's sheet, its part "Training & abilities" unfolded and its spells in view.
+// A companion's sheet, its part "Training & abilities" unfolded and scrolled to its end, where its spells are.
 function companionSpells() {
   // The game keeps the classes in the order their files arrived, which isn't the same in every run, and the sheet shows the first:
   // here they stand as the game lists the files.
@@ -61,7 +66,9 @@ function companionSpells() {
   press('[data-companion-select="companion-mira"]');
   opened(false);
   must("#companion-section-training > summary").click();
-  must("#companion-spell-choice").parentElement.scrollIntoView({ block: "end" });
+  must("#companion-section-training").scrollIntoView({ block: "end" });
+  const left = must("#companion-section-training").getBoundingClientRect().bottom - must("#companion-sheet").getBoundingClientRect().bottom;
+  if (Math.abs(left) > 1) throw new Error(`the part's end is ${left} px below the sheet's`);
 }
 // The game's own play, with the timer that ends it left out, and every animation of the scene held at one moment. The page
 // behind has no scrollbar here, as under an open window: the scene alone has none either, and would lie 5 px further right.
@@ -177,8 +184,8 @@ const STATES = {
   "book-dark": () => { book(mage({ darkMode: true }), { byKey: true }); pointSpell("spellstop-dark-support"); },
   "book-damage": () => { book(mage()); press('[data-spell-filter="damage"]'); if (document.querySelectorAll(KNOWN + " .spell-entry").length !== 7) throw new Error("not 7 spells"); },
   "book-none": () => { book(hero({ knownSpells: ["lesser-heal-holy-support"] })); press('[data-spell-filter="damage"]'); says(KNOWN, "No damage spells known."); },
-  "book-used": () => { book(mage()); press(`${KNOWN} .spell-use-button[data-spell-id="fire-bolt-fire-damage"]`); says("#spellbook-status", "Fire Bolt used · "); },
-  "book-refused": () => { book(mage()); press(`${KNOWN} .spell-use-button[data-spell-id="lesser-heal-holy-support"]`); says("#spellbook-status", "Lesser Heal can only be cast during combat"); },
+  "book-used": () => { book(mage()); useSpellOf("fire-bolt-fire-damage"); says("#spellbook-status", "Fire Bolt used · "); says("#spell-detail-panel", "Fire Bolt"); },
+  "book-refused": () => { book(mage()); useSpellOf("lesser-heal-holy-support"); says("#spellbook-status", "Lesser Heal can only be cast during combat"); says("#spell-detail-panel", "Lesser Heal"); },
   "book-unlearned": () => { book(mage()); pointSpell("fire-bolt-fire-damage"); press('[data-unlearn-spell="fire-bolt-fire-damage"]'); asks("Unlearn Fire Bolt? You will need to learn or purchase it again."); says("#spellbook-status", "Fire Bolt unlearned"); says("#spell-detail-panel", "Hover over a spell"); },
   "book-small": [() => { book(mage()); pointSpell("fire-bolt-fire-damage"); }, SMALL],
   "book-narrow": [() => { book(mage()); pointSpell("fire-bolt-fire-damage"); }, NARROW],

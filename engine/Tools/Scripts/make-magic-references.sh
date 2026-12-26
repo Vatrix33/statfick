@@ -14,5 +14,9 @@ set -euo pipefail
 # The states with a picture at 1.65 as well, to see edges between pixels: a list with a faded row and a message, the rune
 # circle with a golden slot, and the spell book, large and small.
 LARGE="tower-spells-learned fitting-narrow book-details book-small"
-exec bash "$(dirname "$0")/capture-windows.sh" magic \
-  "index.html styles.css scripts/magic-tower.js scripts/shop.js scripts/reforge.js scripts/companions.js scripts/companion-sheet-details.js scripts/tier10-cinematics.js scripts/forge-art.js scripts/app.js objects/spells.json" "$LARGE" "$@"
+# What the windows are made by, and what writes their words and numbers: the names, effects and prices of pieces, runes and
+# spells, the places' names, and on a companion's sheet the reckoned power, the kin and the class shown first.
+SOURCES="index.html styles.css scripts/magic-tower.js scripts/shop.js scripts/shop-engine.js scripts/reforge.js
+  scripts/forge-engine.js scripts/forge-art.js scripts/companions.js scripts/companion-sheet-details.js scripts/combat.js
+  scripts/tier10-cinematics.js scripts/app.js scripts/world-engine.js objects/spells.json objects/races.json classes/Warrior.json"
+exec bash "$(dirname "$0")/capture-windows.sh" magic "$SOURCES" "$LARGE" "$@"
