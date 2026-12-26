@@ -48,6 +48,7 @@ the user and wait for their go-ahead before starting the next one.
   by `Tools/Scripts/make-emblem-pictures.sh`: `Docs/Game/Hero.md`, "How it works", step 10).
   `Tools/Scripts/make-rooms-pack.sh [--moves] <folder>` makes `Assets/Packs/rooms.pak` (the shops' painted rooms, GM6 step C2;
   `--moves`: with what moves in them, GM6-115; without `--fresh` the pack's other pictures stay).
+  `Tools/Scripts/make-spells.sh` writes the new and reworked spells from their approved drafts (`Tools/Spells/README.md`; `--check` says what isn't as it writes it; GM7 steps A4 to A6), then `make-data-pack.sh`;
   `Tools/Scripts/make-data-pack.sh` makes `Assets/Packs/data.pak` afresh from `Assets/Data/` (the game's records as JSON
   forms at their paths: the 28 races, `data/races/<id>.json`, written from the old `races.json` by the game's tests'
   converter with `STATVENTURE_RACE_DATA=write`, each race's swatches, colour titles and size in the hand (`itemSize`, GM3 step

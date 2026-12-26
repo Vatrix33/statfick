@@ -169,6 +169,18 @@ The sanctum: a round chamber of dark stone, books up to the ceiling, an orrery, 
 - **GM7-25.** The Stone Giant has 1,518 HP and 381 Strength with its old classes, 675 and 231 without; its HP are approved (SP31). The first answer writes the numbers that came out into its sheet; the classes'
   skills and passives fall away either way, until GM9 gives enemies the new classes.
 
+### The user's answers (2026-12-26, the question tool, on what step A4 found)
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-44 | 16 new spells are "offensive" in their drafts and deal nothing when cast: Flame Blade, Burning Ground, Immolate, Seismic Charge, Whistling Wind, Static Charge, Static Field, Supercharge, Frost Weapon, Frozen Ground, Bless Weapon, Grasping Weeds, Wail, Sanguine Aura, Crimson Fury and Ball Lightning. Damage or support (filter, symbol, id)? | **the first 15 support, Ball Lightning damage, since its orb strikes enemies itself (built so)** · all 16 support · all 16 damage · each one decided | as recommended | A17, C2 |
+| GM7-45 | What do ranks do in an attribute the spell no longer offers, since a mod or a new version changed it? | **they stay and do nothing until the spell offers it again** · they still work · they are taken off, half of what they cost comes back | **changed:** "Removed, no refund" | A7, A17 |
+| GM7-46 | What does Burning take when Prismatic Bolt strikes as Fire? The draft doesn't say | **15 % of the hit each turn, as N1 gives the Fire spells** · 15 % of the spell's power each turn · a share of the target's maximum HP | as recommended | A5 |
+| GM7-47 | Eight reworked spells that don't cost 3 AP don't say so in their text, as all others do: Manastrike, Arcane Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw (2 each), Overcharge Cannon (5) | **the sentence comes in ("This spell costs 2 AP.")** · the texts stay as they are | as recommended | A5, A6 |
+
+*GM7-45:* the ranks go as the character opens, and with them their part of the money paid (GM7-P15), so that unlearning later gives nothing back for them either. A spell whose mod is gone altogether keeps its ranks (GM7-P14): it
+comes back with the mod.
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -294,7 +306,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-43 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
+GM7-1 to GM7-47 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -350,7 +362,7 @@ GM7-1 to GM7-43 are answered ("Decisions", the last on 2026-12-26). None is open
 | W 6 | the Tier 10 scenes are never seen in the default view (run) | GM7-2 | D5 |
 | W 7, 8 | two prices for one thing at the Institute (run) | one price, the one paid, everywhere (T 8 of the shops) | C5, C6, C8 |
 | W 9, 10 | the Institute's texts are the Tower's; its clothing doesn't say when it changes (run) | texts of its own; every shelf counts down | C8 |
-| W 11 | a favourite rune is fitted without a question (run) | kept; its star goes with it; selling one asks (GM6-27) | C5, C6 |
+| W 11 | a favourite rune is fitted without a question (run) | kept; its star goes with it; selling one or all asks in every shop's words (GM6-27, GM7-26) | C5, C6 |
 | W 12 | a rune placed in the circle can be sold underneath it (run) | it counts as used, as in the cauldron (A 17 of the towns) | C6 |
 | W 13 | fixed runes aren't shown, and nothing says why a rune isn't offered (run) | they stand on the ring, marked fixed; runes that can't go are there, faint, with the reason | C6 |
 | W 14 | a rune placed in the second slot moves to the first when fitted (read) | they are placed in order from the first | C6 |
@@ -549,7 +561,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A1 | the old game's results: a spell's numbers; casting | M | | done 2026-12-26 |
 | A2 | the old game's results: runes; Tower and Institute | M | | done 2026-12-26 |
 | A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | done 2026-12-26 |
-| A4 | the script that reads the drafts; the 549 files without their parts | M | A3 | here |
+| A4 | the script that reads the drafts; the 549 spells' heads, without their parts | M | A3 | done 2026-12-26 |
 | A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | here |
@@ -1140,7 +1152,7 @@ by its own test; those that shared a build with another that the same test could
 - What the battle puts on somebody for some turns today passes over a few fields (`Battle.Applied`): of `spell-power-percent` and `spell-cost-percent` the tiers, categories, the beginning of the name, "summons only"
   and the element left out; of `turn-start-restore-percent` "unless damaged by"; and `weapon-hit-percent` only tells ranged weapons from others, so the check takes no other type. A7 and A24 bring them.
 - Frozen for 2 turns (Frozen Tomb) needs `FixedTurns` to give way to a spell's turns (A8, A9, A13).
-- Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: a question to the user before A5 or A6 writes the file.
+- Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: 15 % of the hit each turn (GM7-46).
 
 **Not checked, and for later steps:** nothing does what a part says. Whether a text's words fit its numbers is A5's and A6's to see. Sudden Heart Attack's
 "[X] in 1000" is a tenth of the caster's Luck: `{perThousand}` can only show it once A7 works the numbers out for a caster, as it does
@@ -1172,6 +1184,52 @@ test that holds it; two of them (how two spells are compared) only after the tes
 **Not settled** (for A7 and A17): what ranks do in something the spell no longer offers, because a mod or a new version of the game changed its `augments`. They stay in the file.
 
 **Not there:** learning, prices and buying (A17), who asks for a spell's ranks (A7).
+
+### Step A4: the 549 spells' numbers from the drafts (2026-12-26)
+
+- **`Tools/Spells/`** (Python, nothing but its standard library; its `README.md`) reads the 24 approved drafts and writes what the records take from them: `drafts.py` reads, `settled.py` has what the
+  user's answers changed in the numbers (so far N10: Mudslide offers a duration, Dark Slumber no chance), `make.py` writes. `Tools/Scripts/make-spells.sh` runs it; `--check` says which committed file isn't what it
+  writes; `--self-test` breaks a copy of the drafts in one place at a time.
+- **A head** is a spell's whole record without its parts and its text: name, element, tier, kind, target, Action Points, Mana, the price in HP, the Mana of a cast in a row, the fallen enemy it uses, silver, power,
+  Dragonbreath, attributes, order. With it stand the draft's words the record doesn't have yet: the bracket behind the power, the rest of the rule line, the text, what a Dragonbreath weakens (21 of the 23), and
+  a later decision that stands under a spell in its draft (`changed`: Control Weather's note of port task 15, the only one in the 24 files).
+- **The heads wait in `Tools/Spells/heads/<element>.json`**, by id, in the game's order, not in the game's data: a spell without parts does nothing, and the checks refuse it. A5 and A6 write a spell with its parts into
+  `Assets/Data/data/spells/` and take it out of its element's file. A test holds that each of the 549 is in one of the two places, and that the game's folder has only whole spells.
+- **It stops** with the file, the line and what is wrong. A heading, a table line and the attributes are used up to the last word, a rule line as far as the bracket of its power: a number nothing uses, or a word it doesn't
+  know, stops it there. So do two places that don't say the same (the table and the spell below it, a Dragonbreath's weakening by its words and its number, the Action Points and the Mana wherever they are named
+  again), and a power that isn't the stated share of its tier's reference. **Behind the power's bracket** the numbers are the parts' and are not understood yet: a number too many there stops nothing. They are kept
+  word for word, and A5 has to use each up. Only what else belongs to the head is looked for there (a price in HP, casts in a row, a fallen enemy that is used up); a share of the caster's maximum HP or casts in a row
+  in words it doesn't know stop it, so none gets lost without a word.
+- **The kind of a new spell**, which is part of its id: a summon by its heading; damage if the heading calls it offensive and names enemies as those it is for ("one target", "all enemies", "random enemies"),
+  without "(no damage)"; support otherwise. Whether anything is dealt as it is cast is not looked at (see "Found").
+- **Two more sources** beside the drafts: the old game's `spells.json` for the ids, kinds, prices and places of the 381, and `Spell-Augmentation.md` for the reference spells.
+- **Ids** (GM7-P2): a reworked spell keeps its old one; a new one is its name, its element and its kind, an apostrophe left out (`oceans-embrace-water-support`), as four of the seven old names with one have it.
+- **Order**: ten times its place in the old game's list; the new ones stand after the last old one of their element and tier, in their draft's order (51, 52 between 50 and 60).
+
+**Checked** (`SpellDraftTests`, ten tests; `SpellDrafts` reads the drafts by code of its own): each of the 549 spell by spell. The beginning of its rule line is written again from the record and is the draft's to the letter, and
+what waits is the rest of it, and the later decision with it; table, text, element, tier, target, attributes, HP price, Dragonbreath and weakening (what, and by how much) are the draft's; kind, price and id of the 381 old ones are the old game's; the new ones' ids and places; the
+counts by element, kind, tier and Action Points as the survey found them with other scripts. The **904 values of [X]** in the approved tables follow from the power alone, a half going to the even number: 28 lie just half-way, and
+rounding them up would miss 14. A head is as the engine writes a record. 42 places in the written heads broken one at a time, each noticed by the test meant for it; the script's own 37 stops and 9 of its rules broken one at a
+time, each noticed by its self-test (60 cases), one of them by `--check`. After the critic: 10 more broken copies of the heads and the drafts, each noticed. The state in which A5 and A6 end was tried on copies too, no head left
+and all 556 spells whole: the ten tests pass there, and one that comes in without its parts, or Control Weather with the text that no longer holds, is noticed.
+
+**Made anew:** `Tools/Scripts/make-spells.sh`, after any change in the drafts or in `Tools/Spells/`. No pack holds a head: made anew after this step, all came out the same byte for byte.
+
+**Not checked:** `--check` and `--self-test` run by hand; nothing in `test.sh` starts Python for them. The tests hold the committed heads to the drafts all the same.
+
+**Changed against the design:** it says 549 files' heads; they are 12 files, one an element, outside the game's data, until the parts are there. It says too that the script stops at a line with a number it didn't use: that holds for
+what a head has; for the numbers of the parts A5 brings it.
+
+**Found:**
+- **The kind of 16 new spells** the drafts call "offensive" though they deal nothing when cast: 15 support, Ball Lightning damage (GM7-44: as built).
+- **Control Weather's rule line and text no longer hold** (WX4, WX10): five weathers there, 23 now, on the map too. Only its Action Points and Mana stand. The head says so in `changed`, and a test refuses the old text in the game's folder.
+- "An ally" in a draft is never the caster: where it may be, the drafts say "yourself or an ally".
+- Every one of the 452 powers is the share of its tier's reference its draft names, rounded as Python's `round` does with binary numbers (exact halves to the even number miss 59, halves up 43).
+
+**For A5 and A6:** Control Weather's part and text come from its `changed`, not from `rule` and `description`, with what was answered since (GM7-13: on the map 4 hours, 30 km around the place; GM7-19: as strong as the
+natural one); its new text is on the list the user approves. Seven reworked spells of 2 Action Points and Overcharge Cannon (5) don't name the cost in their text, as all others that don't cost 3 do ("This spell costs 2 AP."): Manastrike, Arcane
+Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw. The parts go beside the heads (for instance `parts/<element>.py`) and are joined in `make.py`, `files`; every number of `reference`, `rule` and `weakening` is to be used up by a part or named as left out. Numbers
+written as words ("half", "twice", "two enemies") no script finds: look at them by eye.
 
 ### Step C1: captures of the old windows of magic (2026-12-26)
 
@@ -1275,7 +1333,7 @@ over the bright window (fault 16).
   so it runs back along the first one and covers nothing: the old disc stays full. Whether the new scene shows the crescent
   that was meant is a question for D7.
 
-### Step D4: the Augmentation circles, samples (2026-12-26; not chosen yet: GM7-27 to GM7-37)
+### Step D4: the Augmentation circles, samples (2026-12-26; approved the same day: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
 them. `Tools/Models/magic-circles/` draws them by script as the stage's drawings are (its README says how), and makes six sheets, five mock-ups of the menu in the game's own stylesheets and three films:
@@ -1422,3 +1480,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, A3 and A23 done** (the same session): the `spell` record with its 40 kinds of parts, the seven old spells, the `effect` union's version 5, the known spells on `actor.sheet` version 3. A3 was read by somebody else and
   mended (17 points, all held); A23 is still to be read, with A4. D8's first samples are painted: both rooms by day (15 points of a second reader, all held and mended); GM7-40 to GM7-43 are asked. Being built: A4, A7, D1's samples.
 - **2026-12-26, everything open answered** (GM7-11, GM7-23 to GM7-43): three not the recommendation, GM7-26, GM7-35, GM7-41. The circles are approved, the two rooms by day too.
+- **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are answered the same day.
+  **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic, Fire, Water), A7, D1's samples.
