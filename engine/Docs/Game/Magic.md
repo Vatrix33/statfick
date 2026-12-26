@@ -248,7 +248,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 ## Open questions
 
 GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with the summoned creatures. The recommended answer stands first, the others after "·"; what each is about stands under the table.
-**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
+**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, GM7-27 to GM7-37 with the circles' samples (step D4 under "How it works"; the pictures are on the morning's page and are made by `samples.py`), and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
 
 | | Question | Recommended · the others | For |
 | --- | --- | --- | --- |
@@ -257,6 +257,17 @@ GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with th
 | GM7-24 | "Nothing can slow them": Chilled and Soaked lower Speed and do something else | **they take hold without the loss of Speed** · they don't take hold at all | A11 |
 | GM7-25 | The old summons owe a part of their strength to old classes, which don't come over | **HP and attributes as they came out in the old game** · HP as approved, weaker blows and spells | B3 |
 | GM7-26 | The words before a favourite rune is sold at the Tower | **"This rune is favorited." for one and for all its copies** · one: "This item is favorited.", as in every shop (GM6-27), all: "This rune is favorited.", as at the old Tower (built so) · "This item is favorited." in both | C5 |
+| GM7-27 | Basic's and Death's colours (circles, then the spells' looks) | **steel blue; mauve with bone, as their statuses and texts** · violet; bone and green, as their spells in the old game's battles · violet; mauve · steel blue; bone and green | C7, D1, D2 |
+| GM7-28 | How the circles are drawn | **ink and flat tones, as everything a battle shows** · lines of light only | C7 |
+| GM7-29 | The twelve | **all as drawn** · all but named ones · Death without its skulls | C7 |
+| GM7-30 | How a spot shows its ranks | **a filled gem and a bead a rank, a rim that grows** · gems only · beads only · a thicker outline only | C7 |
+| GM7-31 | What moves | **slow turning, breathing light, sparks, a flicker of the bolts** · only the light · nothing after the lighting up | C7 |
+| GM7-32 | The lighting up | **about a second: light, ring, crown, the spots one after another** · a plain fade of a third of a second | C7, D3 |
+| GM7-33 | How a spot says what it raises | **a small sign, its name beside the circle and under the pointer** · its name beside every spot too | C7 |
+| GM7-34 | The empty circle | **the twelve elements' signs on its ring** · a plain ring | C7 |
+| GM7-35 | The two lists | **one under the other at every size** · two tabs in a small window · always two tabs | C7 |
+| GM7-36 | A list's row in a small window | **without the element's word, which the seal and the edge show** · with it, on a second line | C7 |
+| GM7-37 | Sides | **lists left, circle right, as in Rune Fitting** · the circle left | C7 |
 
 - **GM7-11.** Fifteen kinds of enemy, vampires and wraiths among them, know spells and never cast, since no Undead can (R 21). The Pale Monarch, the dearest summon (250 Mana), knows 20.
 - **GM7-23.** The shares: Inferno Orb, Starfire Spear, Meteor Spire, Chain Lightning, Fireball, Inferno Strike, Tidal Lash; Flame Spiral's second strike; later strikes: Ball Lightning (it has no other), Arcane
@@ -644,7 +655,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
 | D2 | the other eleven elements, in three parts of four, four and three | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
-| D4 | the twelve circles, the three signs, the reinforced spots | M | | here; then the user |
+| D4 | the twelve circles, the three signs, the reinforced spots | M | | samples done 2026-12-26; the user (GM7-27 to 37) |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
 | D6 | one Tier 10 scene: The First Flame | M | D5; GM7-16, 17 | Blender; then the user |
 | D7 | the other eleven scenes | S each | D6 approved | Blender; then the user |
@@ -1026,6 +1037,87 @@ after it out. The window is C5 and C6.
 - **For the Rune Knight's "fit 10 runes"** (GM8) `RuneWork.Runes` says how many went in; the save has no count of it yet (A19,
   B3).
 
+### Step D4: the Augmentation circles, samples (2026-12-26; not chosen yet: GM7-27 to GM7-37)
+
+A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
+them. `Tools/Models/magic-circles/` draws them by script as the stage's drawings are (its README says how), and makes six sheets, five mock-ups of the menu in the game's own stylesheets and three films:
+`samples.py --out <folder>`.
+
+| Element | The crown outside of the ring | On the ring | In the heart |
+| --- | --- | --- | --- |
+| Basic | gems and fine ticks | runes | a star of seven points |
+| Fire | flames, sparks | marks like flames | a triangle, four flames |
+| Water | breakers with foam | a wave line | ripples |
+| Earth | blocks of stone | a meander | two squares, one turned |
+| Wind | long gusts | curls | three arms that curl up |
+| Lightning | bolts on a jagged ring | a zigzag | a jagged star |
+| Ice | clusters of crystals | flakes | a snowflake |
+| Holy | the sun's rays over scallops | stars and dots | a rose window |
+| Dark | the moon's phases before smoke | eyes, crescents | an eclipse, stars |
+| Nature | a vine, leaves, five blossoms | leaves | a rosette of leaves |
+| Death | skulls and ribs | tallies, hourglasses | three scythe blades |
+| Blood | hanging drops between thorns | drops, thorns | three heavy drops |
+
+**Shape before colour:** Fire and Blood, Dark and Death, Water and Ice, Holy and Lightning can be told apart in a picture without colours (looked at). The tones are near those of the battle's statuses
+(steps D3 and D4 of `Combat.md`). **Basic and Death are asked,** since the sources disagree: their statuses (Exposed, Withered) and the elements' colours in the texts are steel blue and mauve, their old
+spells on the battle's stage were violet and green. The sheets show steel blue, and mauve with bone; `circles-two-tones.png` shows both ways (`STAGE_TONES` has the other).
+
+**The signs** lie on a disc in the middle: a sword on a burst (damage), a shield with a heart (support), a paw that comes through a gate (summon).
+
+**The spots** lie on the ring, evenly, the first at the top. Each shows a small sign of what it raises (nine of them: the list of AUG 5) and:
+
+| State | What is seen |
+| --- | --- |
+| empty | a broken rim, five hollow gems along the lower edge (three for the duration) |
+| open: its next rank can be bought | a light round it and a small gold plus |
+| reinforced | a gem is filled for each rank, the rim closes and grows a little, a round bead a rank lies on the line to the middle |
+| all ranks | the rim closes in points; no plus |
+| chosen | a cream ring with four small arrows |
+| not to be had | dull, no light, no plus |
+
+The five beads end before the ring round a chosen spot, so they can be counted there too. The hollow gems, the rim and the sign stand at least 3 to 1 from their ground in every element, and 2.2 to 1 where a rank
+isn't to be had: Where an element's own tone is too dark for that (Dark and Blood above all), it is mixed with the next brighter one (`parts.lines`).
+
+**The lists in a small window** (820 × 600): the ranks stand beside the name ("3/10"), and the element's word is left out, since the seal and the edge show it. The line below stays one line.
+
+**The panel is dark in both themes,** as the rune circle's and the cauldron's are: the circles stand on one ground only.
+
+**How the interface should draw them (recommended).** Each circle is six to eight drawings that lie over each other, each with one motion for the whole of it. The engine can draw them in three ways. Measured
+with its own painter (Release, CPU Vulkan, a busy cloud machine; two runs; a circle of 434 px; four elements; the processor's work a frame, without the drawing):
+
+| Way | standing | moving, scale 1 | moving, scale 1.65 | garbage a frame, moving |
+| --- | --- | --- | --- | --- |
+| inline SVG | 0.4 to 0.7 ms | 3 to 16 ms | 11 to 54 ms | 2.6 to 34 MB |
+| each drawing painted once into a texture of its exact size | 0.2 to 0.5 ms | 0.3 to 0.6 ms | 0.4 to 0.6 ms | 0.13 to 0.17 MB |
+| a fragment shader | not built | | | |
+
+- **Recommended: the second.** SVG files, one a drawing, which a mod can replace; a small new kind of `ISurfacePicture` paints each once with the canvas at the surface's device size, `surface` elements show them,
+  CSS turns, scales and fades them. Sharp at every scale, since it is painted anew when the size changes. It costs 4 to 6 MB of textures at scale 1, 12 to 16 MB at 1.65, and 60 to 770 ms once
+  here for all the drawings of a circle (with a copy back to the processor that the real one doesn't need). It should be painted before the circle lights up, or a drawing a frame.
+- *Inline SVG* is right for what stands still (the spots, the seals in the lists). What turns is cut into its pixels anew every frame, each path: `CanvasPaths` keeps a path by its transform.
+- *A shader* would move for nothing, but twelve circles of shapes would be written as formulas, no mod could change one, and it needs a pass of its own. Not worth it here.
+- **All twelve in the engine's painter:** drawn inline at 434 px with six spots, they look as in Chromium. 2.2 to 3.4 % of the pixels differ by more than 32 of 255. In Dark's picture, looked at closely, they all lie along edges, most of them at the spots, whose
+  boxes lie on parts of a pixel (Chromium moves them to whole ones). The costs above were measured on the first drawings, before their last changes.
+- **For whoever builds it (C7):** the canvas gives premultiplied colours, `DrawImage` for a surface expects straight ones: the new kind has to turn them back, as the measurement did, or say so to the painter. The
+  drawing's document needs `BaseBackground` transparent. A layer drawn as a texture differed from the inline one by 2 of 255 at most.
+
+**What moves:** the crown turns once in one to five minutes (Wind's in 46 s), or sways or breathes a little; the ring goes round in two and a half to five; the light breathes in 6 s; Fire's sparks rise, the bolts
+flicker once in 5 s, the drops beat like a heart.
+**Lighting up** (about a second, once): the empty circle fades, the light comes, the ring turns in, the crown opens, the spots light one after another. With "Shop animations" off (a class at the circle) or "Reduce
+motion" every part stands as it is drawn, and the circle is there at once: in the engine's painter, for all twelve, 0 of 188,356 pixels differed after 0.7 and 2.3 s, against 40,000 to 102,000 while it moves.
+**The films** last 6 s, one breath of the light. The parts turn too slowly to come round in that time, so a film's end fades into its beginning; that fade is the film's, not the menu's.
+
+**What the drawings may hold:** paths, circles, groups, round gradients, dashes, an opacity as an attribute. No filter, mask, clip, pattern or text: the painter leaves them out. A glow is a gradient or three wide faint lines.
+`samples.py --check` holds all 252 drawings to that and to their boxes, and also the contrast of a spot's lines in every element, the beads' number and places, and the spells of the mock-ups, whose tier, kind and
+attributes must be those of their approved drafts. The camera stops if a mock-up's circle isn't as wide as the sheets say or a row's line breaks, and `samples.py` ends with a fault if a film jumps when it starts
+over. Broken in 21 ways on a copy, each was noticed.
+
+**A fault of the old game found on the way** (read in its drawing and seen in the samples' first pictures, not looked up in the old game itself): the sign of the Night rune fills nothing. Its crescent's inner arc has a
+radius of 7 for a chord of 18, so SVG widens it until it covers the outer one (`old-game/scripts/forge-art.js`, `night`); only a hair of an outline is left. The samples have a crescent of their own; the rune's picture will need one here.
+
+**Not done:** the sound of the lighting up (D3); the small changes when a rank is bought; the 36 circles of all elements and kinds side by side (C7); the tower's room behind the panels, which has no picture yet, so the mock-ups
+show a dark ground there. Not measured on a graphics card.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1036,4 +1128,5 @@ Each step that shows or sounds something adds its part here.
   came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked.
 - **2026-12-26, A1, A2 and A18 done** (a cloud session at night; not run on a graphics card, on Windows or on the user's PC): the old game's results for a spell's numbers, casting, runes and both magic places, and the runes' rules, each read by somebody else and
   mended (30 points, all held). Joined with GM5's and GM6's state and tested there: 1,191 tests of the runes, shops, forge, magic, inventory and looks, 1,190 passed; the other is this machine's known one, two pixels of `shield-buckler-roundtable`.
-  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1, D4.
+  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1.
+- **2026-12-26, D4's samples done:** the twelve circles, signs, spots, mock-ups and films, nothing in the game. GM7-27 to GM7-37 are asked.
