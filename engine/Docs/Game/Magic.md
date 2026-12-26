@@ -316,7 +316,19 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-52 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
+GM7-1 to GM7-52 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
+
+**Open since 2026-12-26, with D1's samples** (Fire's spells on the stage, 23 films; the user has them on a page; the recommendation stands first):
+
+| No. | Question | Options |
+|---|---|---|
+| GM7-53 | Fire's spells as a whole: the pattern for the other eleven elements | good · change something |
+| GM7-54 | the ground round the caster | a ring at low tiers, flames standing on it at high ones · standing flames at every tier · the ring alone |
+| GM7-55 | how high tiers differ | a shape of their own (a sun, a column of fire) · the low shape, larger |
+| GM7-56 | the light at the highest tiers | no change · sky and ground turn warm (a new part in the stage's player) |
+| GM7-57 | the caster's pose for help and calls | the hand or weapon raised overhead · the throw of an attack |
+| GM7-58 | from which tier a spell looks strong (10 has its own scene) | 6 · 7 · 4 |
+| GM7-59 | the other elements | the next four (Basic, Water, Earth, Wind) drawn from the session's table of shapes and shown as films · the table gone through with the user first |
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -1574,4 +1586,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, everything open answered** (GM7-11, GM7-23 to GM7-43): three not the recommendation, GM7-26, GM7-35, GM7-41. The circles are approved, the two rooms by day too.
 - **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are answered the same day.
   **A7 done:** a spell's numbers and its text, read by somebody else (8 points, all held and mended). GM7-48 to GM7-51 came of A5 and A7 and are answered.
-  **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic is done, Fire, Water), A8, D1's samples.
+  **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic and Fire are done, Water), A8, A17 with A19.
+- **2026-12-26, D1's samples of Fire are drawn** and shown to the user (GM7-53 to GM7-59, "Open questions"). They lie in the session's branch for it and come in here with the answers.
