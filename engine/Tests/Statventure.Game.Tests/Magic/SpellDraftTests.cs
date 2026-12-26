@@ -48,7 +48,8 @@ public partial class SpellDraftTests
 
     /// <summary>
     /// The beginning of the draft's rule line, written again from the record, is that line: Action Points, Mana, a new spell's silver, the power. What the head
-    /// keeps for its parts is the rest of the line, to the last letter, so that no number of it is lost on the way.
+    /// keeps for its parts is the rest of the line, to the last letter, so that no number of it is lost on the way. With it goes what the user decided later about the
+    /// spell, which overrules that rest: such a spell must not get into the game with its draft's text.
     /// </summary>
     [Fact]
     public void ItsCostAndItsPowerAreTheDrafts()
@@ -62,16 +63,23 @@ public partial class SpellDraftTests
             {
                 Assert.Equal(draft.Rule, line + (head.Reference is { } reference ? $"{reference}). " : "") + head.Rule);
                 Assert.Equal(draft.Description, head.Description);
-                Assert.Equal((draft.File, draft.Element + ".json"), (head.Draft, head.File));
+                Assert.Equal((draft.File, draft.Element + ".json", draft.Changed), (head.Draft, head.File, head.Changed));
             }
             else
+            {
                 Assert.StartsWith(line, draft.Rule);
+                Assert.True(draft.Changed is null || spell.Description != draft.Description, $"{id}: a later decision overrules its draft's text");
+            }
             // The table at the head of the draft says the same.
             Assert.Equal([$"{spell.Tier}", spell.Name, $"{spell.ActionPoints}", Number(spell.Mana)], [draft.Row[0], draft.Row[1], draft.Row[3], draft.Row[4]]);
         }
+        Assert.Equal(["Control Weather"], SpellDrafts.All.Where(draft => draft.Changed is not null).Select(draft => draft.Name));
     }
 
-    /// <summary>Its element, tier and kind, whom the caster picks, and that a tower teaches it. A reworked spell keeps the old game's kind and price; the drafts say neither.</summary>
+    /// <summary>
+    /// Its element, tier and kind, whom the caster picks, and that a tower teaches it. A reworked spell keeps the old game's kind and price; the drafts say neither. A new one is
+    /// damage if its heading calls it offensive and names enemies as those it is for, whether it strikes at the cast or, as Ball Lightning, only later.
+    /// </summary>
     [Fact]
     public void WhatItIsAndWhomItIsForAreTheDrafts()
     {
@@ -153,7 +161,10 @@ public partial class SpellDraftTests
         Assert.DoesNotContain(Spell.AugmentChance, ByName["Dark Slumber"].Spell.Augments);
     }
 
-    /// <summary>The 23 Dragonbreaths are marked, and 21 of them name what they weaken: the number is the one in the table at the head of the draft, where the script reads the rule line.</summary>
+    /// <summary>
+    /// The 23 Dragonbreaths are marked, and 21 of them name what they weaken: what and by how much is what the table at the head of the draft says, where the script takes it from the rule line. The table has
+    /// "15% stun" for "a 15% chance to stun", "all stats" for "all basic stats", and most of its lines leave out for how long.
+    /// </summary>
     [Fact]
     public void ADragonbreathNamesWhatItWeakens()
     {
@@ -168,8 +179,11 @@ public partial class SpellDraftTests
             if (head.Weakening is { } weakening)
             {
                 Assert.Contains($"Its weakening effect stays ({weakening}", draft.Rule);
-                Assert.Equal(named.Groups["n"].Value, Percentage().Match(weakening).Value);
-                Assert.Matches(@"\d+% .*for \d turns?( on every enemy)?$|\d+% for \d turns?$", weakening);
+                var what = named.Groups["what"].Value;
+                what = what.EndsWith("% stun", StringComparison.Ordinal) ? $"a {what.Replace(" stun", "", StringComparison.Ordinal)} chance to stun" : what.Replace("all stats", "all basic stats", StringComparison.Ordinal);
+                Assert.StartsWith(what, weakening, StringComparison.Ordinal);
+                Assert.Matches("^( each)?( for [0-9] turns?)?( on every enemy)?$", weakening[what.Length..]);
+                Assert.Matches("for [0-9] turns?", weakening);
             }
         }
         Assert.Equal(23, SpellDrafts.Made.Values.Count(spell => spell.Dragonbreath));
@@ -177,11 +191,8 @@ public partial class SpellDraftTests
             SpellDrafts.All.Where(draft => draft.Whom.Contains("Dragonbreath") && !KeptByTheDragonkin().IsMatch(draft.Row[5])).Select(draft => draft.Name).Order(StringComparer.Ordinal));
     }
 
-    [GeneratedRegex(@"(?<n>\d+%).* kept \(Dragonbreath\)")]
+    [GeneratedRegex(@"^(?<what>.*[0-9]%.*) kept \(Dragonbreath\)")]
     private static partial Regex KeptByTheDragonkin();
-
-    [GeneratedRegex(@"\d+%")]
-    private static partial Regex Percentage();
 
     /// <summary>
     /// The 904 values of [X] in the approved tables, by the drafts' formula alone: the base and a share of two attributes of the drafts' caster, at the level its tier is learned at and at Level 100. A half goes
@@ -260,14 +271,14 @@ public partial class SpellDraftTests
         Assert.All(game, spell => Assert.True(spell.Value.PartLists.Any(list => list.Parts.Count > 0) && spell.Value.Description.Length > 0, spell.Key));
         Assert.All(SpellDrafts.Heads, head => Assert.Equal(["it does nothing: give it a part (at $.parts)"], RecordChecks.Check(head.Value.Spell).Select(problem => problem.ToString()).Where(problem => problem.Contains("does nothing"))));
 
-        // One put among them all the same: the strict reader stops there, the other leaves it out.
-        var (id, one) = SpellDrafts.Heads.First();
+        // One without its parts put among them all the same (any of the 549, waiting or not): the strict reader stops there, the other leaves it out.
+        var (id, one) = SpellDrafts.Made.First();
         using var folder = new ScratchFolder();
         Directory.CreateDirectory(folder["data/spells"]);
-        File.WriteAllText(folder[$"data/spells/{id}.json"], one.Json.ToJsonString());
+        File.WriteAllText(folder[$"data/spells/{id}.json"], RecordSerializer.ToJson(one with { Parts = [] }));
         using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Folder(folder[""])]);
         Assert.Contains("it does nothing: give it a part", Assert.Throws<DataFileException>(() => SpellCatalogue.Load(data)).Message);
-        Assert.Equal(game.Keys, SpellCatalogue.Read(data).Spells.Keys);
+        Assert.Equal(game.Keys.Where(other => other != id), SpellCatalogue.Read(data).Spells.Keys);
     }
 
     /// <summary>A head's record is as the engine writes it, but for the two fields it waits for, so with them it is the game's file; and its file has them in the game's order.</summary>

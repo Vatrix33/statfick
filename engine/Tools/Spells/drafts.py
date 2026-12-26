@@ -1,12 +1,15 @@
 """Reads the approved drafts of the spells (Docs/Port-Tasks/12_Spell_Rework/: twelve Batch-*.md with the reworked spells, twelve New-*.md
 with the new ones), a Draft for each spell.
 
-A line is read whole, each number in it is used, or the reading stops with the file, the line and what is wrong (Stop). What this doesn't
-read, and nobody needs to: the text before "At a glance"; the last column of that table (a remark for the reader, but it names a
-Dragonbreath's weakening, which is compared); a spell's lines "Now" (the old game's numbers), "Why" and "Changed by port task 15".
-Its line "[X]", the power's values at two levels, is held by the game's tests (SpellDraftTests), as is all that is read here.
+A heading, a line of the table "At a glance" and the attributes are used to the last word, and a rule line up to its power's bracket: a number
+there that nothing uses stops the reading, with the file, the line and what is wrong (Stop). What a rule line says from there on is about the
+parts and is not understood here: it waits word by word in `reference` (the bracket) and `rule`, whatever numbers it has. Only what else
+belongs to the head is looked for in it: a price in HP, the Mana of casts in a row, a fallen enemy that is used up, the Action Points named
+again. A share of the caster's maximum HP, or casts in a row, in words that aren't known here stop it too.
 
-What a spell's line says beside the numbers of its head (its cost, its power) waits word by word in `reference` and `rule` for the parts.
+Not read: the parts of a file beside "At a glance" and "The spells", which sum up what the spells say themselves; the last column of the table, a
+remark (but what a Dragonbreath weakens is compared); a spell's lines "Now", the old game's numbers, and "Why". Its line "[X]", the power's
+values at two levels, is held by the game's tests (SpellDraftTests), as is all that is read here.
 """
 import re
 from dataclasses import dataclass
@@ -37,6 +40,10 @@ PICKED = {
 }
 # The marks a heading may have behind those words; its line in the table has none of them.
 MARKS = [" (new spell)", " (no damage)", " (Dragonbreath)", " (Dragonbreath, no damage)"]
+# The one line that a later decision of the user put under a spell (Control Weather). It overrules the lines above it, so its words go along.
+CHANGED = "Changed by port task 15 (the user, 2026-11-20, WX4 in `Engine-Plan.md`)"
+# A share of your maximum HP that isn't paid for the cast: it heals, it measures something, or it is taken at each of your turns (Immolate).
+NO_PRICE = r"(?:plus|regain|hit for) \d+% of your maximum HP|you lose \d+% of your maximum HP at the start of each"
 
 
 class Stop(Exception):
@@ -65,7 +72,7 @@ class Draft:
     new: bool
     side: str  # "offensive", "defensive", "summon" …
     target: str
-    strikes: bool  # it is offensive and aimed at enemies, to damage them
+    strikes: bool  # its heading calls it offensive and names enemies as those it is for, without "no damage"
     dragonbreath: bool
     action_points: int
     mana: int
@@ -79,6 +86,7 @@ class Draft:
     reference: str | None  # the bracket behind its power
     rule: str  # its rule line from there on
     description: str
+    changed: str | None  # a later decision, which overrules the rule line and the text where they differ
 
 
 def whole(text):
@@ -186,7 +194,7 @@ def read_spell(file, element, number, heading, labels, curve):
     values = "[X]" if new else "[X], now → reworked"
     said = {"The spell"} if new else {"Now", "Reworked"}
     said |= {"Description", "Augments", "Why"}
-    there = {label for label in labels if not label.startswith("Changed by port task 15")} - {values}
+    there = set(labels) - {values, CHANGED}
     if there != said:
         raise line.stop(f"{name} has the lines {', '.join(sorted(there))}; expected {', '.join(sorted(said))}")
 
@@ -215,15 +223,26 @@ def read_spell(file, element, number, heading, labels, curve):
     if "[X]" in description.replace("[X] in 1000", "") and power is None:
         raise Stop(file, labels["Description"][0], f"[X] is a spell's power, and {name} has none")
 
+    for again in re.finditer(r"This spell costs (\d) AP|whole turn \((\d) AP\)|\b[Aa] (?:\w+ )?(\d) AP \w", f"{rule.left} {description}"):
+        if int(again[1] or again[2] or again[3]) != action_points:
+            raise rule.stop(f"\"{again[0]}\", but it costs {action_points} AP")
+    changed = None
+    if CHANGED in labels:
+        at, decision = labels[CHANGED]
+        if found := re.search(r"\d (AP|Mana|silver)\b|×", decision):
+            raise Stop(file, at, f"\"{found[0]}\": a later decision about its head, and nothing reads it here")
+        changed = f"{CHANGED}: {decision}"
+
     dragonbreath = name.startswith("Dragonbreath - ")
     if dragonbreath != (line.left.endswith(MARKS[2]) or line.left.endswith(MARKS[3])):
         raise line.stop("a Dragonbreath says so in its name and behind whom it is for")
     draft = Draft(
         file=file, line=rule.number, name=name, element=element, tier=int(tier), new=new, side=side, target=target,
-        strikes=side == "offensive" and re.search("target|enem", words) is not None and "no damage" not in line.left, dragonbreath=dragonbreath, action_points=action_points, mana=mana, silver=silver, power=power,
-        hp_percent=read_hp_price(rule, mana), repeat_mana_percent=read_repeat(rule), uses_fallen=read_fallen(rule, side),
+        strikes=side == "offensive" and re.search("target|enem", words) is not None and "no damage" not in line.left,
+        dragonbreath=dragonbreath, action_points=action_points, mana=mana, silver=silver, power=power,
+        hp_percent=read_hp_price(rule, mana), repeat_mana_percent=read_repeat(rule), uses_fallen=read_fallen(rule, words),
         augments=[AUGMENTS[one] for one in offered], weakening=read_weakening(rule) if dragonbreath else None,
-        reference=reference, rule=rule.left, description=description)
+        reference=reference, rule=rule.left, description=description, changed=changed)
     return draft, whom
 
 
@@ -259,24 +278,33 @@ def read_power(rule, curve, tier, action_points):
 
 
 def read_hp_price(rule, mana):
-    """The share of the caster's maximum HP that is paid as it is cast ("Blood price", a transfusion, Soul Bargain); what a spell takes each turn is no price."""
-    if found := re.search(r"costs (\d+) Mana and (\d+)% of your maximum HP", rule.left):
-        if int(found[1]) != mana:
-            raise rule.stop(f"{found[1]} Mana here, {mana} at its start")
-        return int(found[2])
-    found = re.search(r"you lose (\d+)% of your maximum HP(?! at the start of each)", rule.left)
-    return int(found[1]) if found else None
+    """The share of the caster's maximum HP that is paid as it is cast ("Blood price", a transfusion, Soul Bargain)."""
+    left = re.sub(NO_PRICE, "", rule.left)
+    shares = re.findall(r"\d+% of your maximum HP", left)
+    if not shares:
+        return None
+    found = re.search(r"costs (?P<mana>\d+) Mana and (?P<n>\d+)% of your maximum HP|you lose (?P<lost>\d+)% of your maximum HP", left)
+    if found is None or len(shares) > 1:
+        raise rule.stop(f"\"{shares[-1]}\": is it a price? It is said in no way known here")
+    if found["mana"] and int(found["mana"]) != mana:
+        raise rule.stop(f"{found['mana']} Mana here, {mana} at its start")
+    return int(found["n"] or found["lost"])
 
 
 def read_repeat(rule):
     """Lesser Cascade: how much dearer each cast in a row is."""
     found = re.search(r"Each cast in a row \([^()]*\) adds \d+% damage and (\d+)% Mana", rule.left)
+    if found is None and "in a row" in rule.left:
+        raise rule.stop("casts in a row, said in no way known here")
     return int(found[1]) if found else None
 
 
-def read_fallen(rule, side):
-    """Corpse Burst uses up a fallen enemy; for a summon its part says so."""
-    return 1 if side != "summon" and rule.left.startswith("Uses up a fallen enemy") else None
+def read_fallen(rule, words):
+    """Corpse Burst uses up a fallen enemy, and its heading says that it needs one; for a summon its part says so."""
+    needs = "needs a fallen enemy" in words
+    if needs != rule.left.startswith("Uses up a fallen enemy"):
+        raise rule.stop("its heading says that it needs a fallen enemy, or its line that it uses one up, and the other doesn't")
+    return 1 if needs else None
 
 
 def read_weakening(rule):
@@ -285,6 +313,11 @@ def read_weakening(rule):
         raise rule.stop("a Dragonbreath names its weakening, or says that it has none")
     # "which Dragon's Breath lengthens" is said of all of them.
     return re.sub(r", which (the Dragonkin's )?Dragon's Breath lengthens$", "", found[1]) if found else None
+
+
+def in_the_tables_words(weakening):
+    """ "a 15% chance to stun for 1 turn" is "15% stun" in the table, and "all basic stats" are "all stats"."""
+    return re.sub(r"^a (\d+%) chance to stun( each)?", r"\1 stun", weakening).replace("all basic stats", "all stats")
 
 
 def compare_with_table(draft, whom, row):
@@ -296,5 +329,7 @@ def compare_with_table(draft, whom, row):
         if here != str(below):
             raise row.stop(f"{draft.name}: {what} {here} here, {below} below")
     named = re.match(r"(.+?) kept \(Dragonbreath\)", remark)
-    if (named is None) != (draft.weakening is None) or named and set(re.findall(r"\d+(?=%)", named[1])) != set(re.findall(r"\d+(?=%)", draft.weakening)):
+    # The table may leave out for how long.
+    if (named is None) != (draft.weakening is None) or named and not re.fullmatch(
+            re.escape(named[1]) + r"( for \d turns?)?( on every enemy)?", in_the_tables_words(draft.weakening)):
         raise row.stop(f"{draft.name} weakens by \"{named and named[1]}\" here, by \"{draft.weakening}\" below")

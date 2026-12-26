@@ -11,7 +11,8 @@ from pathlib import Path
 import make
 from drafts import FOLDER, Stop
 
-BASIC, BLOOD, NEW_FIRE, NEW_BLOOD = "Batch-01-Basic.md", "Batch-12-Blood.md", "New-02-Fire.md", "New-12-Blood.md"
+BASIC, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
+NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
 CURVE = "Spell-Augmentation.md"
 BOLT = "3 AP, 10 Mana; power 6 + Int ×0.33 + Wis ×0.1 (95% of the tier's reference). A 15%"  # Spell Bolt's rule line
 CANNON = "5 AP, 17 Mana; power 10 + Int ×0.56 + Wis ×0.16 (160% of the tier's reference, the 5 AP rule). Takes"  # Overcharge Cannon's
@@ -48,7 +49,13 @@ CASES = [
     ("the rule of other Action Points", BASIC, {CANNON: but(CANNON, "the 5 AP", "the 4 AP")}, "\"the 4 AP rule\", but it costs 5 AP"),
     ("another share for all enemies", BASIC, {CASCADE: but(CASCADE, "75%", "60%")}, "\"60% for all enemies\": it is 75% (SP18)"),
     ("another Mana in a blood price", BLOOD, {"costs 11 Mana and 5% of": "costs 12 Mana and 5% of"}, "12 Mana here, 11 at its start"),
+    ("other Action Points in the text", NEW_BASIC, {"chance to Expose it for 2 turns. This spell costs 2 AP": "chance to Expose it for 2 turns. This spell costs 4 AP"}, "\"This spell costs 4 AP\", but it costs 2 AP", "- **The spell:** 2 AP, 8 Mana"),
+    ("other Action Points behind the full stop", BASIC, {"Takes your whole turn (5 AP)": "Takes your whole turn (4 AP)"}, "\"whole turn (4 AP)\", but it costs 5 AP"),
+    ("other Action Points of a heavy spell", NEW_FIRE, {"A heavy 4 AP strike": "A heavy 3 AP strike"}, "\"A heavy 3 AP s\", but it costs 4 AP"),
+    ("a fallen enemy the heading doesn't name", NEW_DEATH, {"all enemies (needs a fallen enemy) (new spell)": "all enemies (new spell)"}, "the other doesn't", "- **The spell:** 3 AP, 35 Mana, 3,300 silver; power 10 + Wis ×0.62 + Mind"),
     ("another weakening in the table", BASIC, {"Evasion −15% kept": "Evasion −25% kept"}, "weakens by \"Evasion −25%\" here, by \"Evasion −15% for 2 turns\" below"),
+    ("a weakening of something else in the table", BASIC, {"Evasion −15% kept": "Armor −15% kept"}, "weakens by \"Armor −15%\" here, by \"Evasion −15% for 2 turns\" below"),
+    ("a stun in the table that is none below", WIND, {"10% stun kept": "10% sleep kept"}, "weakens by \"10% sleep\" here, by \"a 10% chance to stun each for 1 turn\" below"),
     ("a weakening the table doesn't name", BASIC, {"Evasion −15% kept (Dragonbreath)": "Evasion −15%"}, "weakens by \"None\" here"),
     ("a Dragonbreath that names no weakening", BASIC, {"Its weakening effect stays (Evasion": "It weakens (Evasion"}, "names its weakening, or says that it has none"),
     ("a Dragonbreath without its mark", BASIC, {"### Dragonbreath - Aether Storm: Tier 5, offensive, all enemies (Dragonbreath)": "### Dragonbreath - Aether Storm: Tier 5, offensive, all enemies"},
@@ -56,6 +63,13 @@ CASES = [
     ("a power without its values", BASIC, {"- **[X], now → reworked:** Level 1: 10 → 10; Level 100: 159 → 147.\n": ""}, "Spell Bolt has a power, but no line \"[X], now → reworked\"", BOLT),
     ("[X] without a power", BASIC, {"raising Strength and Dexterity by 8% for": "raising Strength and Dexterity by [X] for"}, "Reinforce has none"),
     ("attributes in another order", BASIC, {"- **Augments:** Power, Resistance penetration, Mana cost.\n- **Why:** With Mana as": "- **Augments:** Power, Mana cost, Resistance penetration.\n- **Why:** With Mana as"}, "not in the order of the list"),
+    # What belongs to the head behind the full stop, in words that aren't known; a later decision.
+    ("a price in HP turned round", BLOOD, {"costs 11 Mana and 5% of your maximum HP": "costs 5% of your maximum HP and 11 Mana"}, "\"5% of your maximum HP\": is it a price?"),
+    ("a price in HP in other words", BLOOD, {"you lose 5% of your maximum HP; the ally": "you pay 5% of your maximum HP; the ally"}, "\"5% of your maximum HP\": is it a price?"),
+    ("a second price in HP", BLOOD, {"you lose 5% of your maximum HP; the ally": "you lose 5% of your maximum HP, you pay 3% of your maximum HP; the ally"}, "\"3% of your maximum HP\": is it a price?"),
+    ("casts in a row in other words", WATER, {"adds 15% damage and 10% Mana (was": "adds 15% damage, and its Mana grows by 10% (was"}, "casts in a row, said in no way known here"),
+    ("another later decision", WIND, {"**Changed by port task 15 (": "**Changed by port task 16 ("}, "Control Weather has the lines Augments, Changed by port task 16", "### Control Weather: Tier 7"),
+    ("a later decision about a cost", WIND, {"Control Weather offers every event": "Control Weather costs 5 AP and offers every event"}, "\"5 AP\": a later decision about its head", "- **Changed by port task 15"),
     # Lines nobody knows; spells that are missing or there twice.
     ("a line nobody knows", BASIC, {NEEDLE + "\n": NEEDLE + "\n- **Range:** 7.\n"}, "Mana Needle has the lines Augments, Description, Now, Range", NEEDLE),
     ("a line of no spell", BASIC, {NEEDLE + "\n": NEEDLE + "\nIt has 3 needles.\n"}, "no line of a spell: \"It has 3 needles.\""),

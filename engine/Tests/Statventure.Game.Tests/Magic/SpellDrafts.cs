@@ -18,11 +18,12 @@ static partial class SpellDrafts
     /// <param name="Whom">Behind the tier in its heading: "offensive, one target (new spell)".</param>
     /// <param name="Rule">Its line "Reworked" or "The spell".</param>
     /// <param name="Values">Its line of [X] at two levels, if it has a power.</param>
+    /// <param name="Changed">A later decision under it, with its label: it overrules the rule line and the text where they differ.</param>
     /// <param name="Row">Its line in the table "At a glance": tier, name, whom, Action Points, Mana, a remark.</param>
-    internal sealed record Draft(string File, string Element, bool New, string Name, int Tier, string Whom, string Rule, string Description, string? Values, string Augments, string[] Row);
+    internal sealed record Draft(string File, string Element, bool New, string Name, int Tier, string Whom, string Rule, string Description, string? Values, string Augments, string? Changed, string[] Row);
 
     /// <summary>A spell that waits: the draft's words the head doesn't have yet, and its record, as it stands in the file and as the engine reads it.</summary>
-    internal sealed record Head(string File, string Draft, string? Reference, string Rule, string Description, string? Weakening, JsonObject Json, Spell Spell);
+    internal sealed record Head(string File, string Draft, string? Changed, string? Reference, string Rule, string Description, string? Weakening, JsonObject Json, Spell Spell);
 
     static string Folder => Path.Combine(RaceOracle.Engine, "Docs", "Port-Tasks", "12_Spell_Rework");
     static string HeadFolder => Path.Combine(RaceOracle.Engine, "Tools", "Spells", "heads");
@@ -42,9 +43,12 @@ static partial class SpellDrafts
             var heading = Heading().Match(lines[0]);
             Assert.True(heading.Success, $"{file}: {lines[0]}");
             string? Said(string label) => lines.SingleOrDefault(line => line.StartsWith($"- **{label}:** ", StringComparison.Ordinal))?[$"- **{label}:** ".Length..];
+            // The one entry that goes on over the next lines, which are set in by two spaces: "- **Changed by …:** …".
+            var changed = string.Join(' ', lines.SkipWhile(line => !line.StartsWith("- **Changed", StringComparison.Ordinal)).TakeWhile((line, i) => i == 0 || line.StartsWith("  ", StringComparison.Ordinal)).Select(line => line.Trim()));
             var name = heading.Groups["name"].Value;
             yield return new(file, Path.GetFileNameWithoutExtension(file).Split('-')[2].ToLowerInvariant(), Said("The spell") is not null, name, int.Parse(heading.Groups["tier"].Value), heading.Groups["whom"].Value,
-                (Said("Reworked") ?? Said("The spell"))!, Said("Description")!.Trim('"'), Said("[X], now → reworked") ?? Said("[X]"), Said("Augments")!, Assert.Single(rows[name]));
+                (Said("Reworked") ?? Said("The spell"))!, Said("Description")!.Trim('"'), Said("[X], now → reworked") ?? Said("[X]"), Said("Augments")!,
+                changed.Length > 0 ? changed["- **".Length..].Replace(":** ", ": ", StringComparison.Ordinal) : null, Assert.Single(rows[name]));
         }
     }
 
@@ -59,7 +63,7 @@ static partial class SpellDrafts
         from entry in JsonNode.Parse(File.ReadAllText(path))!.AsObject()
         let head = entry.Value!.AsObject()
         let record = head["spell"]!.AsObject()
-        select KeyValuePair.Create(entry.Key, new Head(Path.GetFileName(path), (string)head["draft"]!, (string?)head["reference"], (string)head["rule"]!, (string)head["description"]!, (string?)head["weakening"],
+        select KeyValuePair.Create(entry.Key, new Head(Path.GetFileName(path), (string)head["draft"]!, (string?)head["changed"], (string?)head["reference"], (string)head["rule"]!, (string)head["description"]!, (string?)head["weakening"],
             record, RecordSerializer.FromJson<Spell>(record.ToJsonString())))));
 
     /// <summary>All that is made from the drafts, by id: those that wait, then those of the game. The seven kept as they were aren't among them.</summary>

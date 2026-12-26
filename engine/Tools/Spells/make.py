@@ -30,8 +30,8 @@ def make(folder=FOLDER, old_file=OLD_SPELLS):
                 raise Stop(draft.file, draft.line, f"{draft.name} is no new spell: the old game has it")
             if where not in ends:
                 raise Stop(draft.file, draft.line, f"{draft.name} has no place: no reworked spell is of its element and tier")
-            # After the last old one of its element and tier: 51, 52 between 50 and 60.
             kind = "summon" if draft.side == "summon" else "damage" if draft.strikes else "support"
+            # After the last old one of its element and tier: 51, 52 between 50 and 60.
             ends[where] = order = ends[where] + 1
             id = f"{re.sub('[^a-z0-9]+', '-', draft.name.lower().replace(chr(39), ''))}-{draft.element}-{kind}"
             silver = draft.silver
@@ -66,7 +66,7 @@ def head(draft, kind, silver, order):
         "priceSilver": silver, "power": power, "dragonbreath": draft.dragonbreath, "augments": [one for one in AUGMENTS.values() if one in augments],
         "inShops": True, "inCatalogue": True, "order": order,
     }
-    waits = {"draft": draft.file, "reference": draft.reference, "rule": draft.rule, "description": draft.description, "weakening": draft.weakening}
+    waits = {"draft": draft.file, "changed": draft.changed, "reference": draft.reference, "rule": draft.rule, "description": draft.description, "weakening": draft.weakening}
     return without_nothing(waits) | {"spell": without_nothing(record)}
 
 
