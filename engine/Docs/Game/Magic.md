@@ -205,6 +205,20 @@ comes back with the mod.
 | GM7-58 | From which tier a spell looks strong (tier 10 has its own scene) | **6** · 7 · 4 | **changed:** "Tier 5 onward" | D1, D2, C4 |
 | GM7-59 | The other elements | **the next four (Basic, Water, Earth, Wind) drawn from the table in "Step D1" and shown as films** · the table gone through with the user first | as recommended | D2 |
 
+### The user's answers (2026-12-26 in the evening, the question tool, on what reading the Fire and Water spells brought up)
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-60 | Combustion: what does a rank in "Effect strength" raise? | **only the extra 50 %, at most to 75 %** · the whole 150 %, up to 225 % | as recommended | A5, A7 |
+| GM7-61 | Phoenix Mantle's "no Burning": does a burn end that is there already? | **yes, as Chill and Freeze** · only new ones are kept off | as recommended | A5 |
+| GM7-62 | Sunfire Brand: do the other enemies take 30 % of its own first hit too? | **no, only of the Fire damage after it** · yes | as recommended | A5, A9 |
+| GM7-63 | The First Flame: for how much does somebody burn whom the hit costs nothing (they resist Fire wholly)? | **25 % of what it would have cost without the resistance** · of the real hit, so nothing · of the spell's power | as recommended | A9 |
+| GM7-64 | Flame Blade: 15 % of what does its Burning take? | **the whole attack** · only the added Fire damage | as recommended | A10 |
+| GM7-65 | Immolate: can the 3 % of maximum HP at each turn's start defeat its caster? | **yes, as every other loss at a turn's start** · no, the last HP stays, and the text says so | **changed:** "No, 1 HP stays" | A5 |
+| GM7-66 | Tide Ward on an ally who burns and has another debuff | **the Burning is the one it takes** · the Burning goes as with any Water spell, and one more | as recommended | A9 |
+| GM7-67 | Wellspring: which healing gives Mana? | **the HP that came back by a spell, a skill or an item** · what was too much as well · only healing spells · everything, drains and HP each turn too | as recommended | A9 |
+| GM7-68 | From which tier do sky and ground change their light (GM7-56)? | **5, with the strong look; other elements tint the scene in their own colour** · 8 | as recommended | D1, D2, C4 |
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -330,7 +344,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-59 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
+GM7-1 to GM7-68 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -586,7 +600,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A2 | the old game's results: runes; Tower and Institute | M | | done 2026-12-26 |
 | A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | done 2026-12-26 |
 | A4 | the script that reads the drafts; the 549 spells' heads, without their parts | M | A3 | done 2026-12-26 |
-| A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
+| A5 | parts and descriptions: Basic, Fire, Water (done 2026-12-26); then Earth, Wind, Lightning | M each | A4 | here |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
 | A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | here |
@@ -1255,6 +1269,134 @@ natural one); its new text is on the list the user approves. Seven reworked spel
 Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw. The parts go beside the heads (for instance `parts/<element>.py`) and are joined in `make.py`, `files`; every number of `reference`, `rule` and `weakening` is to be used up by a part or named as left out. Numbers
 written as words ("half", "twice", "two enemies") no script finds: look at them by eye.
 
+### Step A5, first half: the spells' parts and texts, Basic, Fire and Water (2026-12-26)
+
+- **`Tools/Spells/parts/<element>.py`** makes a head a whole spell. Each entry has three things side by side: the draft's rule line quoted to the letter with a name for each number, the parts made of those
+  numbers, and the approved text with places. So no number is copied by hand; it goes from the draft through its name into the part. `words.py` has what the entries are written with (`hit`, `lasting`, `trigger` …),
+  `patterns.py` the phrases many rule lines share: a status with its chance, stacks, turns and share (`{status}`), a summon's growth (`{grows}`). To whom a status goes stands in the parts, never in the phrase.
+- **`whole.py`** joins them, **`records.py`** writes a record as the engine does (field order, usual values, `$types`), from the layouts the engine's tests keep. `make.py` writes the whole spells into
+  `Assets/Data/data/spells/`, takes them out of the heads, and removes a spell of its own that lost its parts. A file there that is nobody's it only names.
+- **Nothing gets lost, nothing is added.** It stops with file and line when
+  - the quoted rule, the bracket behind the power or the text isn't the draft's to the letter (left out only: "(was …)", "(new)", "(kept)");
+  - a number of the rule or the bracket, in digits or as a word (half, a quarter, twice, three …), gets into no part and neither follows from others (`follows`, worked out) nor is left out with a reason (`left_out`);
+  - a number of a part is from nowhere: it must be the rule's, or be said in words of the draft ("your next attack" is one), or be an answer's with its row;
+  - a number of the text stands where the part has another; or a word like "half" would stay where a rank the spell offers raises it.
+  "One" and "second" are not counted among the number words: they say whom and which.
+- **Basic is whole:** 47 spells; `heads/basic.json` is gone, 502 wait. The Mana Golem is called `mana-golem-level-18`, in the pattern of the old ids (nobody sees it); its HP and Level are GM9's.
+- **Left out** in Basic, each with its reason in the file: "never below 0" (Arcane Lance: so it is with every penetration), "about 200 HP" (the golem's own).
+- **Number words** stay in the texts ("five bolts", "twice over", "half of [X]") where no rank changes them (GM7-49): 11 of the 47. Two had to become digits ("Changed texts", below).
+- **From answers:** Glyph of Exposure's Exposed lasts 2 turns (N7); Prismatic Bolt's Burning takes 15% of the hit (GM7-46); "This spell costs … AP." stands at the end of Overcharge Cannon, Manastrike and Arcane Intercept
+  (GM7-47; `added` in the parts file).
+- **Prismatic Bolt as Holy** leaves Exposed (GM7-48), since Holy's own status would heal the enemy. `ofElement` means that: `SpellPart.PutStatus.StatusOfElement` has the status of each of the twelve elements, for A9 to use, and its text says
+  "(Exposed for Holy)". `AHitOfEachElementLeavesAStatusThatHarms` holds it.
+
+**What a part means** no script can see: a wave that strikes one enemy instead of all has the same numbers. A critic broke 15 of the 47 so, and only the comparison with `data.pak` failed. So the tests now hold it against the survey of the
+drafts (`Survey/magic-content.md`, 6.1 to 6.5 and 7), which other scripts and hands made:
+- `SpellSurvey` reads the tables whole (968 lines for the 549 spells, counted as the tables count themselves), `SpellFindings` says what a record does in the same words: "damage-later: 50 % of [X], start of caster's next turn,
+  1 ×, on every enemy". `ItDoesWhatTheSurveyFound` compares them line by line and names every line that is only on one side. Two lines differ by later answers (Glyph's 2 turns, Burning's 15%) and are named in the test.
+- What a part has and its line doesn't tell stands behind the line by the field's name; a part without words, or a known one in a new place, says "nobody here knows". `NothingInARecordGoesUnseen` changes each field of each part, set or
+  not, leaves out each part, puts the hit behind the rest (1,334 changes for the 47 spells) and fails if the words stay the same.
+
+**Checked** (`SpellPartsTests`, 11 tests, with a reading of the drafts of their own): each number of a rule line is one of the record's, each its own, and in the text, there too each its own; each number of a record is in the rule line; what isn't so stands in
+three short lists with reasons, and the lists are exact. The text filled for the drafts' caster at both levels is the approved text with the approved values, or one of the changed ones. A cost other than 3 AP is told, always in
+the same words and by its own place. A place whose number the spell has elsewhere too (a weakening's 2 turns, a Burning's 2 turns) leads to what its words are about: `APlaceLeadsToWhatItsWordsAreAbout` names the 36 such places by
+their clause and what they lead to, since the text would read right with the other one as well, until a rank or Dragon's Breath raises one of the two. The first part is for whom the heading names. What each part does, to whom, when, how likely, for how long, of which element, against which attacks and on which condition is the survey's.
+Shown able to fail: the critic's 15 spells and 12 more (a buff stolen instead of ended, a trigger at another moment, a status before its hit, a guard against arrows …), each lot written with `make-spells.sh`, which found nothing wrong,
+and one line of the survey: every one is named by `ItDoesWhatTheSurveyFound`, and no other spell is. Four rules of the comparison itself (what a stolen Mana is called, the hit's place, one entry of the survey, one field that isn't
+tried): each noticed by the test for it. Earlier, 16 single breaks of numbers, words, costs and marks.
+The breaks of the 37 stops of `whole.py`, `make.py` and `records.py` and of 9 of their rules, and of the list of what is asked, are noticed too (`--self-test`: 114 cases).
+
+**Not checked:** no rule plays these parts yet (A8 to A16), so nothing shows how they feel or whether a rule reads them as meant. Where the survey itself misread a draft, the tests would hold the record to the mistake; I read each of the
+47 records against its draft by hand and found none. Of the order of the parts only that the hit comes first. `make-spells.sh --check` and `--self-test` are run by hand, nothing in `test.sh` starts Python.
+
+**Fire is whole too:** its 45 drafts (31 and 14); `heads/fire.json` is gone, 457 spells wait. Vulcanic Charge is one of the seven kept as they were and had its record already.
+- **How some are written:**
+  - Phoenix Renewal heals and cures the ally first and raises the fallen one last, so whoever has just risen isn't healed as well.
+  - Sunfire Brand's link comes after its hit, as a spell's statuses do (Combat.md, "A spell strikes"), so the others take nothing of that one, but do of its Burning (GM7-62).
+  - Phoenix Mantle ends a Burning they have already, beside the Chill and the Freeze: its rule line only says "can't be set Burning", its text "no Burning" (GM7-61).
+  - Smoke Screen lies on the party (enemy weapons hit each ally 15% less often), not on the enemies: whoever comes later is no more accurate.
+  - Phoenix Mantle's 40% is of all Fire damage (spells, weapons, Burning), as its text says; the survey had it among the damage of spells and names it with eight more of that kind in 10.3. `SpellSurvey` reads that list.
+  - Burning Cloak and Phoenix Ward burn whoever strikes the bearer in melee.
+  - Combustion's record says what it adds to the rest of the burn, 50% (`morePercent` of `spell.spend-status`, which had 150 as a whole until now; the record is in no release, so its first version changed in place, layout and fixture made anew).
+    So a rank raises just that, and the text keeps the approved words but for "half".
+  - In the record and not in the approved text: Hellfire Pillar's 20%, for how long Hellfire Wave's Hex lasts, and for how long the Burning of Flame Blade, Fireball, Burning Ground, Searing Ray, Inferno Strike and the three summons.
+    The exact list in `ATextHasTheNumbersOfItsRule` names every such number. It counts them off one by one now, so a number that stands twice in the rule line must be there twice in the text.
+- **From answers:** what Burning takes is 15% of the hit for the Greater Fire Spirit, the Fire Elemental, Flame Blade and Fireball (N1), 15% of [X] for Phoenix Ward and Burning Ground (N2); the Greater Fire Spirit is a creature
+  of its own, `greater-fire-spirit-level-13` (N9); Fire Whip says its 2 AP (GM7-47).
+- **New in the scripts:** "halved"; a last sentence "Was …." is what the old game had (Flame Rebirth); a status without its stars or with "borrowed" and stacks in one bracket; a share the rule leaves open is given in the parts,
+  `status.on("other", sharePercent=…)`. The scripts no longer ask about number words (GM7-49).
+- **New in the tests:** words for what Fire does for the first time (retaliation, fields, links, splashes, second hits, rising, reviving, refunds, wards, renewed and spent statuses …), each from the survey's row. The three exact
+  lists tell every line that is only on one side.
+- **Asked and answered:** GM7-60 to GM7-65 ("Decisions"). All records but Immolate's are written as answered; Immolate still has to leave its caster 1 HP, in the record, the battle and the text.
+- **Shown able to fail:** 29 spells with another meaning and the same numbers (a cloak against arrows instead of blades, a link onto the caster, a splash on one instead of all, a cure of the wrong status …). `make-spells.sh` finds nothing wrong
+  with them; `ItDoesWhatTheSurveyFound` names all 29 and no other. (A Flame Blade for its caster alone is refused by the record's own check: the caster picks an ally, and no part is for one.) One number changed in each of the 45 records, twice with other numbers: all 45 named
+  each time, no other. After the critic: 14 Fire spells and 2 of Basic with a place led to another number that is as large (the Dragonbreaths' turns swapped, a Cinder Flick that "costs {turns} AP" …):
+  `make-spells.sh` finds nothing wrong, `APlaceLeadsToWhatItsWordsAreAbout` names 15 and `AnUnusualCostIsInTheText` the sixteenth, no other spell, and no other test fails. Sunfire Brand's link before its hit, a Combustion that
+  spends a Bleeding, a Mantle that leaves the Burning: `ItDoesWhatTheSurveyFound` names each. The counting off named six spells
+  whose lines the old test had let pass: Hellfire Wave, Flame Blade, Sunfire Brand, the Greater Fire Spirit, Null Star and Axiom Unbound.
+  Seven rules of the tests and the engine (Holy leaves Blessed, a share nobody says, the list of 10.3 not read, "Was …" not read, an entry less in a list, a changed text not named, the creature's id): each noticed by
+  a test. In the scripts: a "Was …" sentence that says more, "halved" left in the text, what is asked and that nothing is.
+- **Not checked:** as for Basic: no rule plays the parts yet. I read each of the 45 records against its draft by hand and found none wrong; a critic then found the Mantle's Burning. The order of the parts is held only for the hit (first); Phoenix Renewal's order isn't.
+
+**Water is whole too:** its 46 drafts (32 and 14); `heads/water.json` is gone, 411 spells wait, 138 are whole.
+- **How some are written:**
+  - Any Water spell ends an ally's Burning by itself (the element's reaction Steam, Element-Statuses.md). A spell has a part for it only where its rule line names it (Soothing Rain, Tidal Sanctuary, Reservoir Blessing).
+    Tsunami's "Burning ones are Steamed (the reaction)" is the ordinary reaction: no part, and the test names it (`ordinary`).
+  - Mending Spring heals, then the most wounded other ally gets all of what was too much (`surplusPercent`); Ocean's Embrace makes a barrier of that.
+  - The order of the parts is the rule line's: Purifying Spring cures, then heals; Ocean's Mercy the other way round.
+  - Water Prison: the hit, then `spell.hold` "held" for one turn with 50% less damage of every kind inside, then Soaked for 3 turns.
+  - Lesser Cascade: 15% more damage for each cast in a row before (`per: casts-in-a-row`); the 10% Mana were in its head already.
+  - Tidal Lash strikes the target and every other enemy that is Soaked. That is asked as it was before the spell, as for Undertow Spear, Drowning Depths, Pressure Wave and Abyssal Compression.
+  - In the record and not in the approved text: for how long Lesser Cascade, Abyssal Spear, Tsunami and the three summons Soak, and for how long Riptide and Tsunami put Off-Balance.
+- **From answers:** Seablade says its 2 AP (GM7-47); Undertow Spear and Drowning Depths take 1 AP (GM7-7).
+- **New in the engine and the scripts:** the place `{hpBelow}` also finds what the condition of a part's first "more" asks of the HP (Surging Cure: "if they are below 30% HP"), after the part's own condition (`SpellPlaces`, `whole.py`).
+  `ThePlacesInTheTextAreNumbersOfTheParts` holds it.
+- **New in the tests:** words for what Water does for the first time (holds, lost Action Points, no fleeing, healing that flows on, Mana, wards against debuffs, cures at each turn's start, casts in a row …), each from the survey's row.
+  `AnUnusualCostIsInTheText` now also refuses `{actionPoints}` anywhere else: "for {actionPoints} turns" read right in Splash (2 AP, 2 turns), and no test saw it.
+- **Asked and answered:** GM7-66 (Tide Ward) and GM7-67 (Wellspring), both for A9; the records are the same.
+- **Shown able to fail:** 46 spells with another meaning and the same numbers (one each: another target, moment, order, status, element …). `make-spells.sh` finds nothing wrong with them; `ItDoesWhatTheSurveyFound` names all 46 and no other.
+  One number changed in each of the 46, twice with other numbers, and Lesser Cascade's 10% Mana: all named each time, no other. Seven places led to another number that is as large: `APlaceLeadsToWhatItsWordsAreAbout` names six, `AnUnusualCostIsInTheText` the seventh
+  (Splash; not seen before the test was widened). `{hpBelow}` not found in a "more": `ThePlacesInTheTextAreNumbersOfTheParts` and the catalogue notice it. Twelve rules of the tests: eleven are noticed. The twelfth, a hold told as "held" whatever its record says,
+  isn't, since the line of what lies inside the hold says the same word again. In the scripts: another limit of HP in the rule than in the text.
+- **Not checked:** as for Basic and Fire: no rule plays the parts yet. I read each of the 46 records against its draft by hand and found none wrong. The order of the parts is held only for the hit (first).
+
+**Changed texts.** The approved words stay but where they would be untrue; five follow from GM7-49 (digits where a rank changes the number), one from GM7-48, five from GM7-47. The user gets them as one list with those of the other elements.
+
+| Spell | Approved | Now |
+| --- | --- | --- |
+| Mana Fracture | "it loses Mana equal to half of the damage" | "… 50% of the damage" |
+| Spellward Dome | "the next enemy spell aimed at each of them deals half damage" | "… deals 50% less damage" |
+| Prismatic Bolt | "a 30% chance to leave that element's status" | "… that element's status (Exposed for Holy)" |
+| Combustion | "the rest of its burn is dealt at once, half again as much" | "… 50% again as much" |
+| The First Flame | "their healing received is halved" | "… reduced by 50%" |
+| Wellspring | "returns a tenth of its healing" | "returns 10% of its healing" |
+| Overcharge Cannon; Manastrike, Arcane Intercept, Fire Whip, Seablade | | at the end: "This spell costs 5 AP."; "This spell costs 2 AP." |
+
+**As the step was joined with A7:** Combustion's ranks raise only what it adds (`SpellRanks`, GM7-60), and "a" or "an" right before a place goes by the number that stands there, as "turn" and "turns" do (`SpellPlaces.Fill`): Cinder Flood reads "a 70% chance" and with a
+rank "an 84% chance", Minor Firewall "an 80% chance" and "a 96% chance". 56 of the 138 texts have such a word. `AnArticleGoesByTheNumberBehindIt` holds it.
+**Run** on the joined state (2026-12-26, CPU Vulkan, Debug): the spells' numbers, ranks, texts, parts, drafts, records and kinds, the known spells, the races' data, the records' layouts, the mods and the mod check over the committed packs: 153 tests, all pass (one, `SpellRanksTests`, after its line for Combustion was brought up to date). Seven breaks of what the join changed: each noticed. Not run on it: the rest of `test.sh`.
+
+**For later steps**
+
+- "Half of [X]" in Prism Aegis' burst stays a word: no rank of Effect strength raises it; Duration raises the turns of Glyph's and Null Star's triggers.
+- A11: `hits: 1` on `incoming-attack-damage-percent` (Arcane Intercept, Spellward Dome) means the whole next enemy spell; three missiles are one spell.
+- A12: bosses can't be unmade (Axiom Lance): the record has no field for it.
+- GM9, B3: the golem's Level 18 and about 200 HP; the Fire Spirit's Level 8 and 68 HP, the Fire Elemental's 25 and 225, the Greater Fire Spirit's Level (about 13) and HP; the Water Spirit's 3 and 50, the Greater Water
+  Spirit's 13 and 133, the Water Elemental's 25 and 228. These HP are without what the old game's spells gave on top, and that falls away (Magic.md, "Told, not asked"): the Greater Water Spirit's +40% HP and +25% damage, and the Water Elemental's +25% HP,
+  which stands only in its draft's "Now" line; the reworked line doesn't mention it.
+- A8: only another spell breaks Lesser Cascade's row ("without another spell between"), so a blow or a potion doesn't.
+- A9: Water ends an ally's Burning also where only a barrier or a lasting part lies on them (Bubble Shield, Eternal Spring, Rainveil …). Tide Ward's cure counts that Burning as its one debuff (GM7-66).
+- A9: Wellspring's `healing-mana-percent` gives Mana for the HP that came back by a spell, a skill or an item, not for what was too much, for drains or for HP regained each turn (GM7-67); its help says "each time its bearer heals somebody".
+- A9: The First Flame burns whoever resists Fire wholly for a quarter of what the hit would have cost them without the resistance (GM7-63). A10: Flame Blade's Burning takes 15% of the whole attack (GM7-64).
+- A5's second half: Immolate's 3% each turn never takes the last HP (GM7-65).
+- A13: Water Prison's hold ends with the turn it takes, and the 50% with it. No rank lengthens it (Effect duration: "not stuns"), only its Soaked.
+- A9: `SpellPart.PutStatus.StatusOfElement` for a status "of the element".
+- A build in an overlay (`unshare -m`) must have `-p:UseSharedCompilation=false`: the shared compiler sees the files outside, and the breaks aren't built.
+- The next elements: a spell whose rule a later decision overrules (Control Weather) stops in `whole.py` until it has a way to say so. New headings go into the lists of `SpellPartsTests`, and so does each place whose number the spell has twice (read its clause and what it leads to first).
+  A kind of part that Basic and Fire don't have (holds, stuns, images …) needs its words in `SpellFindings`: take them from the survey's row, not from the record, or the test holds nothing. Creatures with old ids
+  ("fire-spirit-mage-level-8") need their names there. The `{status}`
+  phrase already reads 287 of the 288 status clauses of all drafts; Mudslide's "a Soaked one for certain" isn't one.
+
 ### Step A7: a spell's numbers and its text (2026-12-26)
 
 One function works out what a spell costs and does for whoever casts it, and one fills its text from the same numbers. Nothing asks for them yet: the cast (A8), the book, the tower, the
@@ -1704,3 +1846,4 @@ Each step that shows or sounds something adds its part here.
   **A7 done:** a spell's numbers and its text, read by somebody else (8 points, all held and mended). GM7-48 to GM7-51 came of A5 and A7 and are answered.
   **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic and Fire are done, Water), A8, A17 with A19.
 - **2026-12-26, D1's samples of Fire are drawn and approved** (GM7-53 to GM7-59) with two changes: strong from tier 5 on, and a warm light then. Being drawn next, as samples: that light, Basic, Water, Earth and Wind.
+- **2026-12-26, A5's first half done** (the same session): the Basic, Fire and Water spells are whole, 138 of the 549, each element read against its drafts by somebody else (2, 7 and 1 points, all held and mended). GM7-60 to GM7-68 came of it and of D1, and are answered the same day.
