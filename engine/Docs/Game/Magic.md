@@ -191,6 +191,20 @@ comes back with the mod.
 | GM7-51 | How does a spell's file say that its [X] rounds down (the seven kept spells)? | **by `inCatalogue: false`; a mod's hidden spell rounds down too** · a field of its own · the seven round to the nearest too, up to 1 more than in the old game | as recommended | A7 |
 | GM7-52 | The old game's Mana costs are 1 too low where the machine's binary fractions fall a hair short (a Dragon pays 4 for Erode, exactly 5; six of its spells) | **the exact number, as with the shops' prices (GM6-31)** · the old numbers | as recommended ("Use exact Mana costs") | A7, A8 |
 
+### The user's answers (2026-12-26, a page with 23 films, on the looks of Fire's spells)
+
+"All as recommended, except: GM7-56 b; GM7-58 “Tier 5 onward”."
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-53 | Fire's spells as a whole, the pattern for the other eleven elements | **good** · change something | as recommended | D1, D2 |
+| GM7-54 | The ground round the caster | **weak spells a ring, strong ones flames standing on it** · standing flames at every tier · the ring alone | as recommended | D1, D2 |
+| GM7-55 | How strong spells differ from weak ones | **a shape of their own (a sun, a column of fire)** · the same shape, larger | as recommended | D1, D2 |
+| GM7-56 | Does the light change with the strongest spells? | **no** · sky and ground turn warm while the spell lasts; the figures and the fire keep their colours (a new part in the stage's player) | **changed:** "b", they turn warm | D1, D2, C4 |
+| GM7-57 | The caster's pose for help and summoning | **the hand or weapon raised overhead** · the throw of an attack | as recommended | D1, C4 |
+| GM7-58 | From which tier a spell looks strong (tier 10 has its own scene) | **6** · 7 · 4 | **changed:** "Tier 5 onward" | D1, D2, C4 |
+| GM7-59 | The other elements | **the next four (Basic, Water, Earth, Wind) drawn from the table in "Step D1" and shown as films** · the table gone through with the user first | as recommended | D2 |
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -316,19 +330,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-52 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
-
-**Open since 2026-12-26, with D1's samples** (Fire's spells on the stage, 23 films; the user has them on a page; the recommendation stands first):
-
-| No. | Question | Options |
-|---|---|---|
-| GM7-53 | Fire's spells as a whole: the pattern for the other eleven elements | good · change something |
-| GM7-54 | the ground round the caster | a ring at low tiers, flames standing on it at high ones · standing flames at every tier · the ring alone |
-| GM7-55 | how high tiers differ | a shape of their own (a sun, a column of fire) · the low shape, larger |
-| GM7-56 | the light at the highest tiers | no change · sky and ground turn warm (a new part in the stage's player) |
-| GM7-57 | the caster's pose for help and calls | the hand or weapon raised overhead · the throw of an attack |
-| GM7-58 | from which tier a spell looks strong (10 has its own scene) | 6 · 7 · 4 |
-| GM7-59 | the other elements | the next four (Basic, Water, Earth, Wind) drawn from the session's table of shapes and shown as films · the table gone through with the user first |
+GM7-1 to GM7-59 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -1437,6 +1439,120 @@ over the bright window (fault 16).
   so it runs back along the first one and covers nothing: the old disc stays full. Whether the new scene shows the crescent
   that was meant is a question for D7.
 
+### Step D1, first part: Fire's spells in battle, samples (2026-12-26; approved the same day: GM7-53 to GM7-59)
+
+How Fire's spells look on the stage: the pattern for the other eleven elements. **The user's two changes** come with the next part: a spell looks strong from tier 5 on ("high" below), and then sky and ground turn warm while it lasts (GM7-56, GM7-58).
+**Samples only:** nothing is in the game's data or in a pack, and the battle has no spells to show yet.
+`Tools/Models/stage-drawings/spells.py` draws them beside `draw.py`, with its pen, and writes them into `samples/` beside itself (its README says how). That folder is laid out as the game's data is. The films lay it over the
+data exactly as a mod's folder is laid over it, so the game's own player shows it. A later step only moves the files. `BattleLooksFilms.Spells` takes the films, with a made-up cast.
+
+**A moment has a name:** `<moment>-<element>-<kind>[-many][-high]`. The moments are `cast`, `flies`, `falls`, `impact` (the sounds' word), `miss`. The particular name is looked for first, then the plainer ones:
+`impact-fire-support-many-high`, `-many`, `-high`, `impact-fire-support`. 24 entries and 27 drawings; five more entries show the other way for the questions. Harm has four forms (one or all, low or high) and can miss; help and calls have two (low or high),
+so help for the whole party is the same light on each.
+
+| Moment | Low tiers | High tiers |
+| --- | --- | --- |
+| the caster, harm | a ring of flames on the ground; flames are drawn in before the fist and grow to a small sun | the ring is larger, candles of flame stand on it, sparks rise; the sun is larger |
+| the caster, harm to all | the ball is thrown down before the feet and breaks there; the fire runs from that spot | the sun is thrown up and out of the picture |
+| the caster, help | the ring in gold; a small light before the breast, which goes up with the hand and opens over it: an upright flame in a halo | larger; lights rise beside the body |
+| the caster, a call | the ring; the same light becomes a hoop of fire that turns over the hand | larger, with the candles |
+| to one enemy | a narrow dart of flame, held by its tip: it begins at the hand and ends at the chest | a turning sun with a crown and a long tail, which grows on its way |
+| at one enemy | a flash at the chest; behind the body flames sweep on, away from the caster, and fly apart | the sun breaks over the body; behind it a column of fire in storeys shoots up, a ring of fire runs out over the ground, flames stand at the feet, the stage shakes a little |
+| at all | fire runs along the ground to each and shoots up round its legs | a sun falls on each: it breaks, a smaller column, the ring, flames at the feet |
+| a miss | the dart passes behind the neck, shrinks and goes out in a puff of smoke; the running fire passes behind the feet and dies there, with low smoke on the ground | the sun passes in the same way; the fallen one strikes the ground beside its target, a few flames, smoke |
+| help arrives | small upright flames light up in a round about the feet, rise and go out; a few lights beside the body | the same, and wings of golden fire open behind the body |
+| a call arrives | a dark gate with a rim of flames opens in the ground; flames stand up round it; the newcomer rises out of it; the gate shuts as it stands | the gate is larger, five tall flames close behind the newcomer |
+
+**What will miss is aimed beside its target from the first** (0.9 to 1.6 m on the stage). In the first films it flew to the body like a hit, and only the word said that it hadn't struck. The entry of the miss takes the drawing over
+where it is, in the same size.
+
+**What keeps it apart** (set beside each other in one picture). *Burning* hugs the body with upright tongues and stays. *Wildfire, Melt* have one great smooth flame. *Hellish Rebuke* has a star of straight spikes round the chest. A Fire spell's harm has a direction and no spikes to all sides:
+the dart's flames sweep back like a mane in the wind, all others stand up from the ground. (The first low hit was a blossom of flames round the chest; as small as on a phone it was the Rebuke.) There is no *Fire Bomb* in the game's data; the flasks' burst is glass. Fire's help is gold and cream, with no red and nothing jagged, and all of it goes upward; Blessed is a
+nimbus and a risen hero a shaft of light. Whoever stands in harmful fire leans toward a dark red-brown, so the body stands dark before the flames; whoever is helped leans toward cream.
+
+**Faces and numbers stay free:** what is before a body stays below the chest, or is gone within a seventh of a second. (The great sun hides its target's face for 0.1 s, as it arrives and as it breaks.) The column is red where the numbers float, and orange only below.
+
+**Times,** seconds at the full pace. The way is the films': 322 px to one enemy.
+
+| | leaves the hand | the number | the next beat | the fire is seen until | longest number / next beat |
+| --- | --- | --- | --- | --- | --- |
+| a one-handed blow | | 0.58 | 0.88 | | |
+| a flask | 0.38 | 0.64 | 0.86 | | 0.76 / 0.98 |
+| a crossbow | 0.43 | 0.69 | 0.91 | | 0.81 / 1.03 |
+| a bow | 0.60 | 0.86 | 1.08 | | 0.98 / 1.20 |
+| **low, one enemy** | 0.40 | 0.66 | 0.88 | 1.02 | 0.78 / 1.00 |
+| **high, one enemy** | 0.40 | 0.72 | 1.02 | 1.21 | 0.86 / 1.16 |
+| **low, all** (four) | 0.40 | 0.63 to 0.81 | 1.03 | 1.16 | 1.02 / 1.24 (eight) |
+| **high, all** (four) | 0.40 | 0.74 to 0.92 | 1.22 | 1.38 | 1.04 / 1.34 (eight) |
+| **help** (one; three) | 0.28 | 0.38; 0.38 to 0.50 | 0.62; 0.74 | 0.96; 1.08 | 0.56 / 0.80 (eight) |
+| **a call** | 0.28 | the newcomer from 0.52 to 0.88 | 1.00 | 1.00 | |
+
+- **The last of the fire is still seen as the next beat begins:** 0.13 to 0.19 s after harm, 0.34 s after help. What is left by then are the pieces that fly apart. The next beat doesn't wait for them. Only the gate must be shut: the
+  next beat may be the newcomer's own.
+
+- The bolt flies as an arrow does. The great sun is slower (0.20 s and 0.38 ms for each px, at most 0.46). It is to be seen coming, and it is still over sooner than a bow shot.
+- At one enemy every cast is over sooner than a bow shot over the same way.
+- At all, low: the ball is on the ground 0.07 s after the throw and the fire runs on from there. It arrives when an arrow would have.
+- At all: 60 ms from one to the next, but 0.24 s (low), 0.30 s (high) and 0.18 s (help) from the first to the last at most, so eight take hardly longer than five. The nearest is struck first. This is slower than a bow
+  shot: at the longest by 0.04 s (low) and 0.14 s (high). It shows up to eight numbers where the bow shows one.
+- A help's number comes 0.10 s after its light. The old game took 0.38 s.
+- What a spell lays takes hold 0.22 s after its hit. In the first films Burning began in the same moment, and both were one heap of flames.
+- The old game's cast lasted 0.62 s in its pose, and its effect came after 0.30 s.
+- `CastTimes` in `BattleLooksFilms.Spells.cs` holds them for C4.
+
+**The clip.** What is thrown at foes uses `cast` with a staff, a wand, a free hand and any other weapon: it was made for all of them, and what gathers does so before the fist, never on the staff's head, since an entry
+doesn't know what is held. Help and calls use `skill` in the samples, the weapon or hand raised overhead: nothing is thrown at the foe, and it lets go 0.12 s sooner. So it stays (GM7-57).
+
+**What C4 needs (found with the made-up cast).**
+- A `Shows` cue stops everything that flies. Where fire runs to each enemy, each hit must stop only its own.
+- What will miss must be known when it is let go: its way ends beside its target (`CastTimes.FliesPast`, `RunsPast`, `FallsBeside`). A miss's entry begins there.
+- The fire that runs begins 0.07 s after the throw, and not at the hand.
+- What falls must be as large as whoever cast it, as what flies is. The stage gives it the target's size: on a goblin a small sun appeared in the middle of the sky. (`AsLargeAsCast` in the films.)
+- What flies is turned as its way leads down or up. What runs along the ground must stay upright.
+- `Appear` lets a newcomer grow. To rise out of the ground its figure has to begin 2.1 m below its place and come up in 0.36 s, from 0.24 s after the gate opens; the ground hides the rest. The films move it so.
+- The marker `cast` (frame 24) isn't among the frames `BeatTimes` knows.
+- The caster's entries know the clip's times by themselves: the ball leaves the hand at 0.40 s, the light goes up with it from 0.21 to 0.27 s. If the clips change, `THROWN` and `lit()` in `spells.py` must follow.
+- An entry whose name begins with `miss` stays where it happened while the figure leaps back: the spells' names keep to that.
+
+**What carries over to the other elements.** All times, places and sizes; the caster's ring; what is drawn in before the fist; the ring on the ground at a high arrival; the gate; the halo, the hoop; the round of small lights; the
+dark or bright lean of the body; the last picture that flies apart. They need only a table for each element: three or four colours for harm, three for help, and the element's *tooth* (on every ring) and *bit* (what is drawn
+in, what flies apart, what stands round the feet). So `fire_moments()` can become one function for all.
+
+**What each must bring of its own,** nine drawings: the bolt, the great one and how it breaks, what runs along the ground, the arrival low (which has a direction) and high, what stands up from the ground at each, what stands round a
+gate, the high help. The shape that tells it apart (a proposal, to be judged as
+samples again; harm opens or strikes in its own way in each; spikes or petals to all sides round the chest are the Rebuke's, so every low hit has a direction):
+
+| Element | Its tooth and bit | Harm, low / high | At all, low / high | Help, high | Not to be taken for |
+| --- | --- | --- | --- | --- | --- |
+| Basic | a cut gem | a star of seven points that breaks and flies on / a lance of runes that bursts into shards | runes light up along the ground / stars fall | a dome of flat panes | Exposed's wedges |
+| Water | a breaker's crest | a jet with a curled head, a splash that is thrown on past the body / a wave that breaks over the body | a wave runs through / a column of water falls on each | a bell of clear water | Soaked's puddle, Steam |
+| Earth | a square block | a thrown rock that breaks / a slab that tilts up out of the ground | slabs tilt up in turn / boulders fall | a low wall rises round the feet | Cracked's cracks, Topple |
+| Wind | an open curl, never filled | a thin crescent / a whirl that narrows upward | long lines run through / a whirl goes over each | feathers that circle | Off balance's gust, a miss's swish |
+| Lightning | a zigzag | a zigzag from the hand / one from the sky | it leaps from one to the next / one from the sky on each | a cage of thin sparks that stands still | Shocked, Electrocute |
+| Ice | a six-sided crystal | an icicle, long splinters thrown on past the body / spikes grow from the ground and shatter | spikes run along the ground / hail of icicles | a great flake as a shield | Chilled's crystals, Flash Freeze |
+| Holy | a ray | a beam from above, a ring of rays / a pillar with a rose window | rays fan out over the ground / a beam on each | an arch of light; it comes **down**, Fire's goes up | Blessed's nimbus, `rises` |
+| Dark | a crescent | a crescent with a trail / a black sun that **closes** round the body | shadows creep along the ground / night falls on each | a cloak that closes | Hexed's eye |
+| Nature | a leaf | a thorn, a burst of leaves / vines shoot up and blossom | roots run along the ground / a storm of blossoms | a wreath of leaves | Rooted's roots, Overgrowth |
+| Death | a pale wisp | a wisp with a skull / a scythe's blade that sweeps through | mist runs along the ground / skulls sink on each | a pale lantern | Withered's leaves, Devour |
+| Blood | a heavy drop, a thorn | a long drop, a crown of drops / a crescent of drops with thorns | thorns run along the ground / red rain | drops that come back in a round | Bleeding's wound, Exsanguinate |
+
+Fire opens, Dark closes, Holy comes down, Lightning is there at once, Wind has only lines: so four at once can be told apart before their colours are seen. Lightning, Holy, Earth and Nature had no flight in the old game but came from the
+sky or the ground after 0.14 to 0.20 s; they need no `flies`, and are quicker for it.
+
+**Checked.** `spells.py --check` holds the files to the script and says what couldn't be seen well (README). Its first version missed a moment that wasn't there, flames the ground cut off, what stood too long before a face, and a flight that went through the body; it has a rule for each now. Broken in
+30 ways on a copy, it noticed each. `SpellSampleRecordTests` reads every sample with the game's own records, and holds: each form of a spell finds a look of its own, the gate is shut as the newcomer stands, a miss goes on where its flight passed. It
+failed for each of 16 samples broken on purpose. These tests, the films' and those of the stage's effects and drawings pass on the CPU Vulkan (78). The whole test run was not made for this step: nothing of the engine or the game changed, only tools, samples and tests.
+The films (CPU Vulkan, the interface at its usual size, 720 px high): every moment at both tiers is in one of them, the three that the first films left out among them. All were looked at in single pictures, twenty a second (`22-light-warm` ten a second); a second reader went over the first films, and
+what he found was mended. What was wrong and is mended: the great sun flew through its target and the hit was the weakest picture; flames behind a body stood on a cut edge; the low hit was the Rebuke's star; a miss flew into the body; the bolt jumped back as it was thrown; at all enemies nothing left the hand;
+the lamp hung in the air before the hand was up; the gate was still open in the next beat; the smallest pictures were knots of ink; two hits were critical, which a spell's never is (SP20); smoke was a dark stone; the smoke of the fire that missed stood close behind a crouching body; a small sun hung in the sky where one fell on a goblin.
+For the first 0.3 s of the great hit there is more flame in each picture than in the last one of the sun's flight (counted in the film).
+
+**A known fault, left as it is:** what breaks on a small body has the body's size, as every entry of the stage has. On a goblin the burst is therefore smaller than the sun that struck it.
+
+**Not done:** Tier 10's arrival after its scene (D6). Spells on oneself, on the fallen, over several turns, "one and the others" (splash): they have no look of their own yet. The sounds (D3).
+**Not checked:** a graphics card and Windows; the interface's other scales; larger and smaller bodies than a man's as the target of one spell (the sixteen have a hobbit and a goblin); a fight on narrower screens; "Reduce motion" (each entry says at which moment it stands; the test holds that something is drawn then, nobody has looked at
+it); what sixteen fighters cost a frame with a spell at all.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; approved the same day: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -1587,4 +1703,4 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are answered the same day.
   **A7 done:** a spell's numbers and its text, read by somebody else (8 points, all held and mended). GM7-48 to GM7-51 came of A5 and A7 and are answered.
   **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic and Fire are done, Water), A8, A17 with A19.
-- **2026-12-26, D1's samples of Fire are drawn** and shown to the user (GM7-53 to GM7-59, "Open questions"). They lie in the session's branch for it and come in here with the answers.
+- **2026-12-26, D1's samples of Fire are drawn and approved** (GM7-53 to GM7-59) with two changes: strong from tier 5 on, and a warm light then. Being drawn next, as samples: that light, Basic, Water, Earth and Wind.
