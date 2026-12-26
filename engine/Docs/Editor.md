@@ -765,7 +765,7 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   game puts together into items, not models a role can stand as, and so many would make the selects unusable; no role's
   model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
   `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). Since GM6 step C4
-  (2026-12-25) also the things of a town, `models/things/`, 139 more in `models-things.pak`. A clips
+  (2026-12-25) also the things of a town, `models/things/`, 140 more in `models-things.pak`. A clips
   select offers models with clips, which no part has. (Not: every model of the data offered, as before.) The manager's
   choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
   `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select

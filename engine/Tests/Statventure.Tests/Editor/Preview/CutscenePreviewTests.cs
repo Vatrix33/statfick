@@ -421,7 +421,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(14654 + 139, GameParts.Length);
+        Assert.Equal(14654 + 140, GameParts.Length);
         Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })

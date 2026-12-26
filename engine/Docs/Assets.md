@@ -1311,7 +1311,7 @@ No pack is committed (Q1).
   a garment's pieces can lie under another maker's folder and in another pack) and the body's pieces it hides.
   **Since GM6 steps C3 to C6** (2026-12-25): what a town sells and works with, a family of its own, `models-things.pak`
   (`models/things/<name>/model` and beside each its look, a `thing.look` record), by the same script (`make-parts.sh build |
-  check things`), its `.glb` files only in scratch; 139 models, 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
+  check things`), its `.glb` files only in scratch; 140 models (the armour's stand the last, GM6-125), 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
