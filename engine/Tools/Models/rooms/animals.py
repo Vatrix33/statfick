@@ -55,9 +55,10 @@ def eye(s, at, size, toward, iris, dark, light, slit=0.0):
             toward * size * 0.35, mat, 16, 8)
 
 
-def shepherd(seed=1):
+def shepherd(seed=1, asleep=False):
     """A shepherd's dog lying with its head up: black over white and tan, a white blaze and chest, a feathered tail. It lies along x, its head
-    to the right, turned a little to the viewer; its paws on z = 0."""
+    to the right, turned a little to the viewer; its paws on z = 0. `asleep`: the same dog with its head down on its paws, its eyes and mouth
+    shut, its ears hanging."""
     s = Shape("shepherd", seed)
     black = add("dog-black", "#5f5869", "#3c3654", kind="stone", mark="#686174", mark_shade="#443d5e", strength=0.4)
     white = add("dog-white", "#f7eddc", "#b5a3b2")
@@ -66,9 +67,10 @@ def shepherd(seed=1):
     tongue = add("dog-tongue", "#ea8583", "#ac5262")
     iris, light = add("dog-iris", "#8a5a30", "#5d3a2c"), add("ware-glint", "#ffffff", "#dfeef2")
     # The body from the haunch to the shoulder, then up the neck.
-    path, share = spline_path([Vector(q) for q in ((-0.40, 0.03, 0.12), (-0.33, 0.03, 0.155), (-0.12, 0.05, 0.165), (0.10, 0.03, 0.175),
-        (0.20, 0.00, 0.215), (0.265, -0.02, 0.33),
-        (0.29, -0.03, 0.40))], 40)
+    neck = ((0.20, 0.00, 0.215), (0.265, -0.02, 0.33), (0.29, -0.03, 0.40))
+    if asleep:
+        neck = ((0.20, 0.01, 0.170), (0.30, -0.01, 0.155), (0.40, -0.035, 0.125))
+    path, share = spline_path([Vector(q) for q in ((-0.40, 0.03, 0.12), (-0.33, 0.03, 0.155), (-0.12, 0.05, 0.165), (0.10, 0.03, 0.175)) + neck], 40)
     girth = Curve1([(0, 0.045), (0.07, 0.105), (0.22, 0.135), (0.45, 0.130), (0.62, 0.138), (0.76, 0.120), (0.90, 0.086), (1, 0.074)])
     s.part(0.0, smooth=True)
     sweep(s, path, Z, lambda i: oval(girth(share[i]), girth(share[i]) * 0.92, 30), mat=black)
@@ -76,14 +78,23 @@ def shepherd(seed=1):
     ellipsoid(s, (-0.27, -0.055, 0.125), X * 0.150, Y * 0.100, Z * 0.125, black, 28, 16)                    # the near haunch
     # The white chest and collar.
     s.part(0.0, smooth=True, line=False)
-    ellipsoid(s, (0.265, -0.045, 0.235), X * 0.092, Y * 0.092, Z * 0.130, white, 24, 14)
-    coat(s, [((0.235, -0.120, 0.33), (0.345, -0.075, 0.33), 6, (0.05, -0.15, -1), (0.35, -0.05, -1), 0.110, 0.050, (0.3, -1, 0.3)),
-             ((0.225, -0.130, 0.25), (0.350, -0.080, 0.25), 6, (0.05, -0.12, -1), (0.35, -0.05, -1), 0.110, 0.050, (0.3, -1, 0.2)),
-             ((0.235, -0.115, 0.18), (0.335, -0.085, 0.18), 5, (0.10, -0.10, -1), (0.30, -0.05, -1), 0.090, 0.046, (0.3, -1, 0.1))], white)
+    if asleep:                                                            # it lies on its chest: a white collar down to the forelegs is seen of it
+        ellipsoid(s, (0.255, -0.030, 0.105), X * 0.090, Y * 0.105, Z * 0.090, white, 24, 14)
+        coat(s, [((0.345, -0.100, 0.150), (0.215, -0.130, 0.125), 5, (-0.60, -0.20, -0.65), (-0.80, -0.20, -0.50), 0.095, 0.056, (-0.1, -1, 0.4)),
+                 ((0.225, -0.135, 0.100), (0.165, -0.135, 0.090), 3, (-0.85, -0.10, -0.40), (-0.90, -0.10, -0.35), 0.085, 0.050,
+                    (-0.1, -1, 0.2))], white)
+    else:
+        ellipsoid(s, (0.265, -0.045, 0.235), X * 0.092, Y * 0.092, Z * 0.130, white, 24, 14)
+        coat(s, [((0.235, -0.120, 0.33), (0.345, -0.075, 0.33), 6, (0.05, -0.15, -1), (0.35, -0.05, -1), 0.110, 0.050, (0.3, -1, 0.3)),
+                 ((0.225, -0.130, 0.25), (0.350, -0.080, 0.25), 6, (0.05, -0.12, -1), (0.35, -0.05, -1), 0.110, 0.050, (0.3, -1, 0.2)),
+                 ((0.235, -0.115, 0.18), (0.335, -0.085, 0.18), 5, (0.10, -0.10, -1), (0.30, -0.05, -1), 0.090, 0.046, (0.3, -1, 0.1))], white)
     # The longer hair: the ruff behind the neck, the fringe under the belly, the trousers of the haunch; on the flank only strokes.
+    ruff = ((0.215, -0.060, 0.42), (0.150, -0.085, 0.30), 5, (-0.75, -0.1, -0.70), (-0.75, -0.1, -0.70), 0.100, 0.052, (-0.4, -0.8, 0.4))
+    if asleep:
+        ruff = ((0.330, -0.095, 0.185), (0.185, -0.130, 0.170), 5, (-0.70, -0.20, -0.60), (-0.85, -0.15, -0.45), 0.100, 0.056, (-0.2, -0.9, 0.5))
     coat(s, [((0.14, -0.105, 0.075), (-0.10, -0.105, 0.070), 8, (-0.55, -0.05, -0.45), (-0.65, -0.05, -0.40), 0.080, 0.040, (0, -1, 0.15)),
              ((-0.33, -0.120, 0.21), (-0.42, -0.060, 0.10), 5, (-0.75, -0.05, -0.65), (-0.85, 0.0, -0.40), 0.085, 0.042, (-0.3, -1, 0.35)),
-             ((0.215, -0.060, 0.42), (0.150, -0.085, 0.30), 5, (-0.75, -0.1, -0.70), (-0.75, -0.1, -0.70), 0.100, 0.052, (-0.4, -0.8, 0.4))], black)
+             ruff], black)
     soft = add("dog-soft", "#7b7386", "#504968")
     for x, z, long_, wide, up in ((0.07, 0.262, 0.125, 0.0060, 1), (-0.03, 0.245, 0.110, 0.0055, 1), (0.02, 0.216, 0.095, 0.0050, 1),
         (0.09, 0.150, 0.105, 0.0065, 0),
@@ -92,8 +103,10 @@ def shepherd(seed=1):
         y = 0.04 - math.sqrt(max(0.0, 1 - ((z - 0.17) / 0.145) ** 2)) * 0.140 - (0.016 if x < -0.16 else 0.0)
         stroke(s, (x, y - 0.004, z), (-0.94, 0.0, -0.26), (0, -1, 0), long_, wide, soft if up else dark)
     # Forelegs stretched before it, a hind foot, each with toes.
-    paws = ((((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), 0.036),
-        (((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035)), 0.034),
+    fore = ((0.24, -0.09, 0.11), (0.38, -0.12, 0.045), (0.56, -0.13, 0.035)), ((0.27, 0.02, 0.11), (0.42, 0.02, 0.045), (0.61, 0.00, 0.035))
+    if asleep:                                                            # the chin lies on them
+        fore = ((0.22, -0.10, 0.09), (0.38, -0.130, 0.042), (0.60, -0.140, 0.035)), ((0.25, 0.04, 0.10), (0.43, 0.00, 0.042), (0.65, -0.055, 0.035))
+    paws = ((fore[0], 0.036), (fore[1], 0.034),
             (((-0.30, -0.13, 0.07), (-0.20, -0.165, 0.038), (-0.07, -0.170, 0.032)), 0.033))
     for i, (leg, r) in enumerate(paws):
         size = Curve1([(0, 1.35), (0.45, 0.92), (0.76, 0.90), (0.90, 1.10), (0.97, 0.80), (1, 0.2)])
@@ -114,6 +127,8 @@ def shepherd(seed=1):
             tuft(s, p + out * side * 0.018 + Z * 0.012, way + out * side * 0.45, 0.120, 0.074, mat, Z - Y * 0.5, tint=0.0, droop=0.08)
     # The head: skull, cheeks, muzzle; turned to the viewer's side.
     head = Matrix.Translation((0.315, -0.045, 0.475)) @ Matrix.Rotation(math.radians(-38), 4, "Z") @ Matrix.Rotation(math.radians(4), 4, "Y")
+    if asleep:
+        head = Matrix.Translation((0.420, -0.050, 0.135)) @ Matrix.Rotation(math.radians(-38), 4, "Z") @ Matrix.Rotation(math.radians(-10), 4, "X")
     h = Shape("head", seed)                                              # made looking along +x
     h.part(0.0, smooth=True)
     ellipsoid(h, (0, 0, 0), X * 0.092, Y * 0.082, Z * 0.080, black, 30, 18)
@@ -126,13 +141,24 @@ def shepherd(seed=1):
         ellipsoid(h, (0.034, side * 0.050, -0.030), X * 0.052, Y * 0.036, Z * 0.042, tan, 18, 10)
         h.part(0.0, smooth=True, line=False)
         ellipsoid(h, (0.070, side * 0.030, 0.046), X * 0.014, Y * 0.013, Z * 0.010, tan, 12, 7)
-        eye(h, (0.0745, side * 0.0365, 0.018), 0.0150, (0.80, side * 0.60, 0.12), iris, dark, light)
-        # Ears that stand and tip over.
+        if asleep:                                                        # shut: only the lashes' line, hanging, close on the skull
+            across = Vector((0.60, -side * 0.80, 0))
+            line = []
+            for k in range(11):
+                q = Vector((0.0745, side * 0.0365, 0.0205 - 0.0130 * math.sin(math.pi * k / 10))) + across * 0.0200 * math.cos(math.pi * k / 10)
+                line.append(q * (1.02 / math.sqrt((q.x / 0.092) ** 2 + (q.y / 0.082) ** 2 + (q.z / 0.080) ** 2)))
+            tube(h, line, 0.0036, 6, dark, 20, tint=0.0)
+        else:
+            eye(h, (0.0745, side * 0.0365, 0.018), 0.0150, (0.80, side * 0.60, 0.12), iris, dark, light)
+        # Ears that stand and tip over; asleep they lie back and hang.
         h.part(0.0, smooth=True)
-        path, share = spline_path([Vector((-0.014, side * 0.046, 0.050)), Vector((-0.020, side * 0.062, 0.096)),
-            Vector((-0.006, side * 0.070, 0.124)), Vector((0.020, side * 0.076, 0.112))], 14)
+        ear = (-0.014, 0.046, 0.050), (-0.020, 0.062, 0.096), (-0.006, 0.070, 0.124), (0.020, 0.076, 0.112)
+        if asleep:
+            ear = (0.000, 0.034, 0.048), (-0.040, 0.066, 0.074), (-0.080, 0.084, 0.066), (-0.118, 0.094, 0.034)
+        path, share = spline_path([Vector((x, side * y, z)) for x, y, z in ear], 14)
         ear = Curve1([(0, 0.036), (0.35, 0.034), (0.7, 0.022), (1, 0.003)])
-        sweep(h, path, Vector((1, -0.3, 0.2)) if side < 0 else Vector((0.45, 1, 0.2)), lambda i: oval(0.010, ear(share[i]), 14), mat=black)
+        thin = Vector((0.2, side, 0.55)) if asleep else Vector((1, -0.3, 0.2)) if side < 0 else Vector((0.45, 1, 0.2))
+        sweep(h, path, thin, lambda i: oval(0.010, ear(share[i]), 14), mat=black)
         for k in range(4):
             tuft(h, (-0.010 - 0.012 * k, side * 0.066, 0.012 - 0.024 * k), (-0.45, side * 0.55, -0.9), 0.070, 0.036, black if k < 2 else white,
                 (0.1, side, 0.2), droop=0.1)
@@ -143,9 +169,10 @@ def shepherd(seed=1):
     ellipsoid(h, (0.190, 0, -0.012), X * 0.017, Y * 0.021, Z * 0.015, dark, 16, 9)
     for side in (-1, 1):                                                  # the mouth's line, a little open
         tube(h, [(0.176, side * 0.010, -0.044), (0.140, side * 0.030, -0.056), (0.092, side * 0.043, -0.048)], 0.0024, 6, dark, 10, tint=0.0)
-    h.part(0.0, smooth=True)
-    path, share = spline_path([Vector((0.130, 0, -0.058)), Vector((0.166, 0, -0.074)), Vector((0.178, 0, -0.102))], 10)
-    sweep(h, path, X, lambda i: oval(0.017 * (1 - 0.35 * share[i] ** 3), 0.004, 12), mat=tongue)
+    if not asleep:
+        h.part(0.0, smooth=True)
+        path, share = spline_path([Vector((0.130, 0, -0.058)), Vector((0.166, 0, -0.074)), Vector((0.178, 0, -0.102))], 10)
+        sweep(h, path, X, lambda i: oval(0.017 * (1 - 0.35 * share[i] ** 3), 0.004, 12), mat=tongue)
     s.take(h, head)
     return s
 

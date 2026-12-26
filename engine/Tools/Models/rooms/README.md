@@ -50,7 +50,8 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `clothes.py`: bolts of cloth in all colours, garments on hangers, dress forms, a mirror, paper patterns, reels, shears, hat boxes.
 - `country.py`: what is seen through a door or a window: trees and bushes in leaf, timbered houses with windows that are lit by night (`panes`), a
   street lamp, beds of herbs, a hive, a picket fence, a wood, hills.
-- `animals.py`: the shepherd's dog, the black cat, and how a coat is drawn (tufts at the edge, strokes on the flank).
+- `animals.py`: the shepherd's dog (its head up, or `asleep` with it on its paws), the black cat, and how a coat is drawn (tufts at the edge,
+  strokes on the flank).
 - `room.py`: a room's shell (walls with their openings, joists, floor, flags) and putting things into it.
 - `tones.py`: every material's two tones; `REGIONS`: stone, mortar, brick, wood, beam, plaster, boards, paint, floor, cloth and trim by region.
 - `stage.py`: the camera all rooms share (1280 x 900 points, the eye at 1.42 m, the vanishing point at (690, 232)), the materials' nodes, the
@@ -69,7 +70,7 @@ follow the order of lamps, things and materials, so whatever is new comes only a
 | Room | Day | Dusk | Night |
 | --- | --- | --- | --- |
 | `smithy` | the smith sets a glowing iron ring on a farmer's cart wheel, the dog begs from the apprentice at the door | kept: the smith at the anvil, the apprentice at the bellows, a farmer's wife waits | the smith grinds a sword alone, the apprentice sleeps on the wood pile, the dog on the floor |
-| `store` | kept: the keeper shows a traveller a lantern, a girl and the cat | a wayfarer warms his hands at the stove, the keeper lights the lanterns on the counter | the keeper counts coins by one lantern, the cat sleeps on the blankets |
+| `store` | kept: the keeper shows a traveller a lantern, a girl and the cat | a wayfarer warms his hands at the stove, the keeper lights the lanterns on the counter | the keeper counts coins by one lantern, the cat sleeps on the blankets, the dog on the rug |
 | `apothecary` | kept: she stirs, the patient holds his flask | a child brings a basket of herbs, she hangs bundles on a cord before the window | she brews alone behind the cauldron, the patient sleeps in a wing chair |
 
 How the town's three are built: `<room>_people.py` dresses the house's people (`smith_dressed`, `keeper_dressed`, `apothecary_dressed`, ...: a face

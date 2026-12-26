@@ -277,7 +277,7 @@ def stove(room, hour):
     room.put(s)
 
 
-def floor_things(room):
+def floor_things(room, hour):
     # A game of draughts on a barrel, two stools: someone has just got up.
     at = spot(190, 556, 5.55)
     room.put(things.barrel(0.62, 0.25, False, 2), place(at.x, at.y, 0))
@@ -299,7 +299,10 @@ def floor_things(room):
     at = spot(716, 628, 5.35)
     room.put(wares.rug(2.05, 1.12), place(at.x, at.y, 0.0, turn=-4))
     at = spot(650, 640, 5.20)
-    room.put(animals.shepherd(), place(at.x, at.y, 0.014, turn=9, size=1.10))
+    if hour == "night":                                                    # further back, where the window's bars keep most of the moon off it
+        room.put(animals.shepherd(asleep=True), place(at.x - 0.10, at.y + 0.05, 0.014, turn=4, size=1.10))
+    else:
+        room.put(animals.shepherd(), place(at.x, at.y, 0.014, turn=9, size=1.10))
     # Open sacks and a barrel of apples by the shop front.
     at = spot(1120, 640, 5.00)
     room.put(wares.sack(0.50, 0.25, ("#a5673a", "#633b36"), 0.024, 1), place(at.x, at.y, 0))
@@ -395,7 +398,7 @@ def build(region="oak", people=True, hour="day"):
     lamps(room, hour)
     on_counter(room, hour)
     stove(room, hour)
-    floor_things(room)
+    floor_things(room, hour)
     outside(room)
     if people:
         import store_people
