@@ -28,12 +28,15 @@
    records of spells made up for the scene, in the old file's form. Its further actions:
      { "do": "cast", "key": spell, "target" (or "pick", "friend"), "extra": the second target of a Lament, "choice": a weather's id },
        with "any": n in place of a key the n-th of those it could pay, on a foe ("pick") or a friend ("friend") as the spell needs;
-     { "do": "sheet-cast", "key" }: the spell book's own button, on the hero's turn; an archived spell is an item, "consumable-archived-…";
-     { "do": "picker", "target" }: what the window "Choose a spell" says of each spell, and { "do": "notes" }: the Archivist's, after the battle;
+     { "do": "sheet-cast", "key" }: the spell book's own button ("said" in the step: what the book says then); an archived spell is an item,
+       "consumable-archived-…";
+     { "do": "picker", "marked" }: what the window "Choose a spell" says of each spell, with "key" the window that spell opens, "Choose the weather";
+     { "do": "notes" }: the Archivist's, after the battle;
      { "do": "until", "who": id, "times": n }: turns are ended until it is that fighter's (for the n-th time; "ok" says whether it came).
    Any action may have "next": the draws it begins with, and "marked": the target the page has chosen. "field" is laid on the battle as it begins (a season's index).
    An enemy's "creature" is an old enemy's id: that enemy with its own sheet, phases and all, "spells" and "hp" aside if given; its gear is forged as in
-   asked.cjs. A scene "outside" has no battle and no enemies, only { "do": "use", "key" }, the spell book's button there, each time with the Mana and HP of the start.
+   asked.cjs. A scene "outside" has no battle and no enemies, only { "do": "use", "key" }, the spell book's button there, each time with the Mana and HP of the start
+   and the skills in "active" just used ("skills" in the step: those of them still active then).
    Its steps also have "asked", what each draw was for (asked.cjs), "applied", each time a spell's effects were applied: [name, power, elements,
    target, who], and "battle", what changed of the weather, the season, the storm and the spells the enemies were seen to cast; its fighters MAGIC_FIELDS
    and how many summon spells they have cast.
@@ -200,16 +203,20 @@ function spellNumbers(id) {
     elements: Object.fromEntries(own.map(([key, element], index) => [key, columns[index][3], element]).filter(([, now, was]) => json(now) !== json(was)).map(([key, now]) => [key, now])) };
 }
 
-/** What the window "Choose a spell" says: its line of Action Points and Mana, then each spell's name, cost, button and Lament's button. */
-function picker() {
-  inBattle('pickerKind = "spell"; renderPicker()');
+/** What the window "Choose a spell" says: its line of Action Points and Mana, then each spell's name, cost, button and Lament's button; for a spell
+    that opens "Choose the weather", that window's title, line and choices. */
+function picker(weather) {
+  inBattle(weather ? `pickerKind = "weather"; weatherSpellId = ${json(weather)}; renderPicker()` : 'pickerKind = "spell"; renderPicker()');
   const text = id => context.document.getElementById(id), words = html => html.replace(/&amp;/g, "&").replace(/&#0?39;/g, "'").replace(/&quot;/g, '"');
+  if (weather) return { title: text("combat-ability-title").textContent, resources: text("combat-picker-resources").textContent,
+    choices: [...text("combat-ability-list").innerHTML.matchAll(/<strong>(.*?)<\/strong><p>(.*?)<\/p>.*?data-combat-weather="([^"]*)">(.*?)<\/button>/g)].map(([, name, says, id, button]) => [name, says, id, button].map(words)) };
   const entries = [...text("combat-ability-list").innerHTML.matchAll(/<strong>(.*?)<\/strong><small>(.*?)<\/small>.*?data-combat-ability="[^"]*" (disabled)?>(.*?)<\/button>(?:<button[^>]*data-combat-lament[^>]*>(.*?)<\/button>)?/g)];
   return { resources: text("combat-picker-resources").textContent, spells: entries.map(([, name, cost, , button, lament]) => [name, cost, button, ...(lament ? [lament] : [])].map(words)) };
 }
 
 function act({ do: name, target = null, key = null, pick, friend, option = null, any, extra, choice = null, who, times = 1, next, marked }) {
   if (next) battle.next(...next);
+  if (name === "sheet-cast") run('spellbookStatus.textContent = ""');
   if (marked !== undefined) inBattle(`battle.targetId = ${json(marked)}`);
   if (any !== undefined && name === "cast") {
     // The n-th of the spells it could pay now, on a foe or a friend as the spell needs; a weather by the same number.
@@ -246,14 +253,18 @@ function act({ do: name, target = null, key = null, pick, friend, option = null,
 const field = () => plain(inBattle(`({ weather: battle.weather?.id ?? null, season: battle.season && !battle.season.ended ? battle.season.index : null,
   storm: battle.storm && !battle.storm.ended ? battle.storm.intensity : null, seen: battle.observedSpells || [] })`));
 
-/** The spell book's "Use" where there is no battle: what it says, the Mana and HP left, the active skills. */
+/** The spell book's "Use" where there is no battle: what it says, the Mana and HP left, the skills still active of those the scene had. */
 function outside(scene) {
   const [{ hp, mana }] = scene.party, own = () => plain(run("[currentHp, currentMana]")), full = own();
   const begin = [Math.min(hp ?? full[0], full[0]), Math.min(mana ?? full[1], full[1])];
-  return { start: begin, steps: scene.actions.map(({ key }) => {
-    run(`[currentHp, currentMana] = ${json(begin)}; spellbookStatus.textContent = ""; useSpell(getSpell(${json(key)}))`);
-    return { said: run("spellbookStatus.textContent"), left: own(), draws: battle.draws() };
-  }) };
+  const active = Object.fromEntries((scene.active || []).map(key => [key, { active: true }]));
+  const steps = scene.actions.map(({ key }) => {
+    run(`activeSkills = ${json(active)}; [currentHp, currentMana] = ${json(begin)}; spellbookStatus.textContent = ""; useSpell(getSpell(${json(key)}))`);
+    return { said: run("spellbookStatus.textContent"), left: own(), draws: battle.draws(),
+      ...(scene.active ? { skills: plain(run("Object.keys(activeSkills).filter(key => activeSkills[key].active)")) } : {}) };
+  });
+  run("activeSkills = {}");
+  return { start: begin, steps };
 }
 
 /** After a battle: the Archivist's Field Notes, what they ask, and the item made (the first of the list is chosen). */
@@ -293,7 +304,7 @@ async function play(scene) {
   for (const action of scene.actions) {
     if (action.do === "notes") { output.steps.push(notes()); continue; }
     if (!inBattle("battle.active")) break;
-    if (action.do === "picker") { if (action.marked !== undefined) inBattle(`battle.targetId = ${json(action.marked)}`); output.steps.push({ picker: picker() }); continue; }
+    if (action.do === "picker") { if (action.marked !== undefined) inBattle(`battle.targetId = ${json(action.marked)}`); output.steps.push({ picker: picker(action.key) }); continue; }
     if (action.do === "values") { output.steps.push({ numbers: numbers(action.target) }); continue; }
     if (action.do === "forecast") { output.steps.push({ forecast: plain(inBattle("predict().map(turn => turn.id)")), draws: battle.draws() }); continue; }
     let done;
@@ -307,6 +318,7 @@ async function play(scene) {
     const [ok, used] = Array.isArray(done) ? done : [done];
     const step = look(used === undefined ? { ok } : { ok, used });
     if (action.do === "ai") step.chosen = context.__chosen ? plain(context.__chosen) : null;
+    if (action.do === "sheet-cast" && run("spellbookStatus.textContent")) step.said = run("spellbookStatus.textContent");
     output.steps.push(step);
   }
   return output;

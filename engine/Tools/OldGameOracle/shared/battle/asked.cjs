@@ -13,7 +13,7 @@ const path = require("node:path");
 const battle = require("./kit.cjs");
 const LINES = fs.readFileSync(path.resolve(__dirname, "../../../../../old-game/scripts/combat.js"), "utf8").split("\n");
 
-// By what the asking line says; the first that fits.
+// By what the asking line says; the first that fits. A line nobody has named yet gives "? " and its function, which MagicReferenceTests refuses.
 const NAMES = [
   [/spellMissChanceAgainst/, "miss"], [/"free-spell-chance"/, "echo bell"], [/countercast\.amount/, "countercast"], [/others\[Math\.floor/, "fork"],
   [/rules\.roll\(amount\) && !controlImmune/, "stun"], [/random\(\) \* 1000/, "death"], [/allies\[Math\.floor/, "which ally"],
@@ -35,9 +35,9 @@ function ask() {
   const frames = new Error().stack.split("\n").map(line => FRAME.exec(line.trim())).filter(Boolean).map(([, name, file, line]) => ({ name, file, line: Number(line) }));
   if (frames.some(frame => frame.name === "armEnemy" || frame.name === "forgeDrop")) return true;
   const at = frames.findIndex(frame => frame.file === "combat.js");
-  if (at < 0) { asked.push(frames[0]?.name || "?"); return false; }
-  const line = LINES[frames[at].line - 1] || "", within = frames.slice(at).find(frame => frame.file === "combat.js" && frame.name)?.name || "?";
-  asked.push(FUNCTIONS[within] || NAMES.find(([pattern]) => pattern.test(line))?.[1] || within);
+  if (at < 0) { asked.push("? " + (frames[0]?.name || "")); return false; }
+  const line = LINES[frames[at].line - 1] || "", within = frames.slice(at).find(frame => frame.file === "combat.js" && frame.name)?.name || "";
+  asked.push(FUNCTIONS[within] || NAMES.find(([pattern]) => pattern.test(line))?.[1] || "? " + within);
   return false;
 }
 

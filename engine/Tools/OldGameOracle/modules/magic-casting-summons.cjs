@@ -50,7 +50,7 @@ module.exports = {
     scene("staff-of-the-guild", [caster([wolf, "summon-golden-dragon-holy-summon"], { equipment: staff }), wall()], [wall()], [{ do: "picker", marked: "enemy-1" }, cast(wolf), one(first), until(first), blow("enemy-1"), until("player"), cast("summon-golden-dragon-holy-summon"), one("summon-2")]);
     for (const [name, classes] of [["class-summoner", { summoner: 7 }], ["class-pactkeeper", { pactkeeper: 2 }], ["class-necromancer", { necromancer: 5 }], ["class-summoner-and-staff", { summoner: 7, pactkeeper: 2 }]])
       scene(name, [caster([bear], { classes, ...(/staff/.test(name) ? { equipment: staff } : {}) }), wall()], [wall()], [{ do: "picker", marked: "enemy-1" }, cast(bear), one(first), until(first), blow("enemy-1")]);
-    scene("class-summoner-nobody-reaches-him", [caster([bear], { classes: { summoner: 7 } }), wall()], [wall({ spells: [bolt] }), strong()], [until("enemy-1"), blow("player"), until("player"), cast(bear), until("enemy-1"), blow("player"), cast(bolt, "player"), until("enemy-2"), blow(first), until("enemy-1"), blow("player")]);
+    scene("class-summoner-nobody-reaches-him", [caster([bear], { classes: { summoner: 7 } }), wall()], [wall({ spells: [bolt] }), strong()], [until("enemy-1"), blow("player"), until("player"), cast(bear), until("enemy-1"), { do: "attack", target: "player" }, cast(bolt, "player"), until("enemy-2"), blow(first), until("enemy-1"), blow("player")]);
     scene("class-summoner-double-summon", [hero([bear, wolf, bolt], { classes: { summoner: 7 } }), wall()], [wall()], [{ do: "skill", key: "summoner:double-summon" }, { do: "picker", marked: "enemy-1" }, cast(bolt, "enemy-1"), until("player"), { do: "picker", marked: "enemy-1" }, cast(bear), cast(wolf), until("player"), cast(wolf)]);
     scene("class-cultist-summon-ritual", [hero([bear, wolf], { classes: { cultist: 6 } }), wall()], [wall()], [{ do: "skill", key: "cultist:summon-ritual" }, until("player"), { do: "picker", marked: "enemy-1" }, cast(bear), one(first), until("player"), cast(wolf), one("summon-2")]);
     scene("class-pactkeeper-familiar", [caster([bear, wolf], { classes: { pactkeeper: 4 }, summonCasts: { [bear]: 3, [wolf]: 1 } }), wall()], [wall()], [one(first), cast(bear), cast(wolf), until("enemy-1"), blow(first), until("player"), { do: "skill", key: "pactkeeper:pact-renewal" }]);
@@ -76,8 +76,9 @@ module.exports = {
     scene("after-the-last-caller-of-the-enemies", [strong()], [caster([wolf], { hp: 1, attributes: { ...caster().attributes, speed: 50 } })], [until("enemy-1"), cast(wolf), until("player"), blow("enemy-1"), blow(first)]);
     scene("after-the-battle-is-won", [hero([wolf, bolt], { equipment: worn(sword) })], [other({ hp: 1 })], [cast(wolf), until(first), blow("enemy-1")]);
     // Healed, aimed at and forecast like anybody.
-    const dragon = "summon-golden-dragon-holy-summon";
-    scene("after-they-are-healed-and-struck-by-spells", [hero([dragon, "greater-heal-holy-support", "sanctuary-hymn-holy-support"])], [wall({ spells: [bolt, "minor-firewall-fire-damage"] })], [cast(dragon), { do: "forecast" }, until("enemy-1"), cast(bolt, first), until("enemy-1"), cast("minor-firewall-fire-damage"), until("player"), cast("greater-heal-holy-support", first), until("player"), cast("sanctuary-hymn-holy-support", first)]);
+    const giant = "summon-stone-giant-earth-summon", area = "minor-firewall-fire-damage", erode = "dragonbreath-erode-earth-damage", heals = ["greater-heal-holy-support", "sanctuary-hymn-holy-support"];
+    scene("after-they-are-healed-and-struck-by-spells", [hero([giant, ...heals])], [caster([area, erode], { attributes: { ...caster().attributes, speed: 50 } })],
+      [cast(giant), { do: "forecast" }, until("enemy-1"), cast(area), until("player"), cast(heals[0], first), until("enemy-1"), cast(erode, first), until("player"), cast(heals[1], first)]);
     return cases;
   },
   run: input => require("../shared/battle/scene.cjs").play(input),

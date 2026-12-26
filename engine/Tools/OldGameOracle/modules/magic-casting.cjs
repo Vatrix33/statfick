@@ -2,7 +2,7 @@
    with "magic", so each step also says what each draw was for and with what power, elements and target the effects were applied.
      kind-…-by-the-hero, -by-an-enemy    one spell for every form an effect has in the old catalogue ("shows"), cast twice, a blow and a spell each
                                          way in between, until it has run out
-     refused-…, cost-…, miss-…, damage-…, weather-…, lament-…, echo-bell-…, impshield-…, fork-…, gear-…, archived-…, outside-…
+     refused-…, cost-…, miss-…, damage-…, weather-…, lament-…, echo-bell-…, impshield-…, fork-…, gear-…, archived-…, mark-…, outside-…
      r-1-… to r-30-…                     the faults of the rules survey (Docs/Game/Survey/magic-rules.md, 17), each findable by its number: r-6, r-10,
                                          r-19, r-20, r-23 and r-28 are magic-casting-classes', r-14, r-25, r-26, r-29 and a second r-21
                                          magic-casting-summons', r-11 and r-14's numbers magic-numbers', r-27 magic-reliquary's, the rest here
@@ -10,9 +10,12 @@
    magic-casting-classes', whole fights with spells magic-casting-fights'. */
 const fighters = require("../shared/battle/fighters.cjs"), spells = require("../shared/battle/spells.cjs"), sources = require("../shared/battle/sources.cjs");
 
+const JIRUAN = "great-imp-jiruan-unique-level-18", NYGHEIR = "nygheir-the-wounded-unique-level-23";
+const CLASSES = ["avatar", "barbarian", "general", "great-mage", "pyromancer", "quartermaster", "strategist", "wizard"];
+
 module.exports = {
   where: "node",
-  sources: sources([...new Set([...sources.creatures(["great-imp-jiruan-unique-level-18", ...sources.called(["summon-lesser-imp-dark-summon", "summon-imp-retinue-dark-summon"])]), ...sources.of("classes", ["avatar", "barbarian"])])]),
+  sources: sources([...new Set([...sources.creatures([JIRUAN, NYGHEIR, ...sources.called(["summon-lesser-imp-dark-summon", "summon-imp-retinue-dark-summon"])]), ...sources.of("classes", CLASSES)])]),
   cases(old) {
     const kit = fighters(old), magic = spells(old, kit), { caster, other, cast, until, strikes, effects, spell, lasting, worn } = magic, cases = [];
     const add = (name, rest, more = {}) => cases.push(kit.scene(name, { magic: true, ...more, ...rest }));
@@ -27,17 +30,18 @@ module.exports = {
     const common = magic.catalogue.filter(one => !magic.casterOf(one) && !effects(one).some(effect => effect.requiresDefeatedEnemy));
     for (const [{ id }, shows] of magic.samples(common)) {
       const own = spell(id), kinds = effects(own).map(effect => effect.type).join(" "), needsEnemy = magic.needsEnemy(own), needsFriend = magic.needsFriend(own), reaches = new Set(effects(own).map(effect => effect.recipient)), d = lasting(own);
-      const race = effects(own).flatMap(effect => effect.raceIds || [])[0], bare = /unarmed/.test(kinds), sturdy = { ...other().attributes, vitality: 800 };
+      const race = effects(own).flatMap(effect => effect.raceIds || [])[0], bare = /unarmed/.test(kinds), stuns = effects(own).some(effect => effect.stunChance), sturdy = { ...other().attributes, vitality: 800 };
       const shoots = kit.weapon("longbow", 60), sword = kit.weapon("longsword", 60), foes = { attributes: sturdy, equipment: /ranged/.test(kinds) ? worn(shoots) : worn(sword), ...(race ? { race } : {}) };
       const hurt = { hp: 300, mana: Math.max(300, own.manaCost * 2 + 40), effects: [slowed, weakened, open], ...(bare ? {} : { equipment: worn(sword) }) };
       const me = caster([id, bolt, fire], { ...hurt, attributes: { ...caster().attributes, mind: own.manaCost > 200 ? 640 : 420 } }), friend = other({ ...hurt, mana: 60, attributes: sturdy });
       const looks = foe => [...new Set([reaches.has("self") && "me", (reaches.has("friendly-target") || reaches.has("all-allies") || reaches.has("random-ally")) && "friend", (reaches.has("target") || reaches.has("all-enemies") || reaches.has("all-combatants")) && "foe"].filter(Boolean))].map(who => one(foe[who]));
-      const course = (me, friend, foe) => {
+      // A blow that may stun does so for the hero and doesn't for the enemy.
+      const course = (me, friend, foe, stun) => {
         const go = cast(id, needsEnemy ? foe : needsFriend ? friend : null), ends = d > 1 ? [until(me, d - 1), until(me)] : [until(me)];
-        return [go, ...looks({ me, friend, foe }), blow(foe), until(foe), blow(me), cast(fire, me), until(me), go, ...ends];
+        return [go, ...looks({ me, friend, foe }), stuns ? { ...blow(foe), next: [...strikes, stun] } : blow(foe), until(foe), blow(me), cast(fire, me), until(me), go, ...ends];
       };
-      add("kind-" + id + "-by-the-hero", { shows, party: [me, friend], enemies: [other({ ...foes, spells: [fire] }), other(foes)], actions: course("player", "ally-1", "enemy-1") });
-      add("kind-" + id + "-by-an-enemy", { shows, party: [other({ ...foes, spells: [fire] }), other(foes)], enemies: [me, friend], actions: [until("enemy-1"), ...course("enemy-1", "enemy-2", "player")] });
+      add("kind-" + id + "-by-the-hero", { shows, party: [me, friend], enemies: [other({ ...foes, spells: [fire] }), other(foes)], actions: course("player", "ally-1", "enemy-1", 0) });
+      add("kind-" + id + "-by-an-enemy", { shows, party: [other({ ...foes, spells: [fire] }), other(foes)], enemies: [me, friend], actions: [until("enemy-1"), ...course("enemy-1", "enemy-2", "player", 0.99)] });
     }
 
     // Refusals: nothing is paid and nothing said, but a taunt is drawn first (R 12).
@@ -61,6 +65,7 @@ module.exports = {
     ];
     scene("r-18-one-wrong-effect", [hero(["made-wrong-effect", "made-empty-support"])], [other()], [{ do: "picker", marked: "enemy-1" }, cast("made-wrong-effect", "enemy-1"), cast("made-empty-support")], { spellbook: book });
     scene("r-17-damage-without-a-recipient", [hero(["made-without-effects"])], [other({ equipment: worn(kit.masterwork("impshield", 50)) })], [cast("made-without-effects", "enemy-1", { next: [0.99] })], { spellbook: book });
+    scene("refused-from-the-book-on-anothers-turn", [hero([bolt])], [other()], [until("enemy-1"), { do: "sheet-cast", key: bolt, target: "enemy-1" }, until("player"), { do: "sheet-cast", key: bolt, target: "enemy-1" }]);
     const taunting = timed("taunt-chance", 60, { name: "Taunting" });
     scene("r-12-a-refused-cast-draws-the-taunt", [hero([bolt, fire], { mana: 5 })], [other(), other({ effects: [taunting] })], [cast(bolt, "enemy-1", { next: [0.59] }), cast(bolt, "enemy-1", { next: [0.6] })]);
     scene("taunted", [hero([bolt, "minor-firewall-fire-damage"])], [other(), other({ effects: [taunting] })], [cast(bolt, "enemy-1", { next: [0.59, 0.5] }), until("player"), cast(bolt, "enemy-1", { next: [0.6, 0.5] }), until("player"), cast(bolt, "enemy-2")]);
@@ -71,7 +76,10 @@ module.exports = {
     scene("cost-a-cascade-that-misses", [hero([cascade], { effects: [timed("spell-miss-chance", 50)] })], [other()], [cast(cascade, "enemy-1", { next: [0.4] }), until("player"), cast(cascade, "enemy-1", { next: [0.6] }), ...again]);
     for (const [name, list] of [["less", [timed("spell-cost-percent", 25)]], ["more", [timed("spell-cost-percent", -50)]], ["of-one-element", [timed("spell-cost-percent", 25, { element: "fire" })]], ["all-but-one", [timed("spell-cost-percent", 25, { excludedElements: ["fire"] })]], ["nothing", [timed("spell-cost-percent", 60), timed("spell-cost-percent", 60, { name: "More" })]]])
       scene("cost-" + name, [hero([fire, water], { effects: list })], [other()], [{ do: "picker" }, cast(fire, "enemy-1"), until("player"), cast(water, "enemy-1")]);
-    scene("cost-marked-by-the-kugelblitz", [other({ equipment: worn(kit.masterwork("kugelblitz", 50)) })], [other({ spells: [fire] })], [blow("enemy-1"), until("enemy-1"), cast(fire, "player"), until("enemy-1"), cast(fire, "player")]);
+    // The Kugelblitz's mark lasts a turn and is gone when the marked one's begins, so nobody ever pays for it; the second enemy also has one that stands a turn longer.
+    const kugelblitz = kit.masterwork("kugelblitz", 50), mark = timed("spell-cost-percent", -50, { name: "Another Kugelblitz's Mark", expiresTurn: 2 });
+    scene("cost-the-kugelblitzs-mark-ends-too-early", [other({ equipment: worn(kugelblitz) })], [other({ spells: [fire] }), other({ spells: [fire], effects: [mark] })],
+      [blow("enemy-1"), until("enemy-1"), cast(fire, "player"), until("enemy-2"), cast(fire, "player"), until("enemy-2"), cast(fire, "player")]);
     scene("r-15-the-picker-asks-the-sheet", [hero([bolt], { mana: 11, effects: [timed("spell-cost-percent", -50)] })], [other()], [{ do: "picker", marked: "enemy-1" }, cast(bolt, "enemy-1")]);
     scene("r-15-the-picker-greys-out-what-could-be-paid", [hero([bolt], { mana: 9, effects: [timed("spell-cost-percent", 50)] })], [other()], [{ do: "picker", marked: "enemy-1" }, cast(bolt, "enemy-1")]);
 
@@ -93,7 +101,8 @@ module.exports = {
     met("armor-does-not-count", {}, { baseArmor: 500, equipment: { armor: kit.armour("full-plate", 60) } }, [fire]);
     met("the-element-it-resists-least", { classes: { avatar: 5 } }, { resistances: { fire: 60, water: 50, earth: 40, wind: 30, lightning: 20, ice: 10 } });
     met("one-element-taken-up", { state: { nextSpellElement: "ice" } }, { resistances: { fire: 60, ice: 10 } });
-    for (const race of ["elemental", "dragon", "demon", "devil", "impid", "treant", "dryad", "merfolk"]) met("on-the-race-" + race, {}, { race, attributes: { ...other().attributes, speed: 30 } }, [fire, "water-bolt-water-damage", "dark-bolt-dark-damage", "holy-bolt-holy-damage", "leaf-bolt-nature-damage"]);
+    const rays = [fire, "water-bolt-water-damage", "dark-bolt-dark-damage", "holy-bolt-holy-damage", "leaf-bolt-nature-damage"];
+    for (const race of ["elemental", "dragon", "demon", "devil", "impid", "treant", "dryad", "merfolk"]) scene("damage-on-the-race-" + race, [hero(rays)], [other({ race, attributes: { ...other().attributes, speed: 30 } })], rays.flatMap(id => [until("player"), cast(id, "enemy-1")]));
     met("less-from-its-target", {}, { effects: [timed("incoming-spell-damage-percent", -25), timed("incoming-spell-damage-percent", 10, { name: "Fire", element: "fire" })] });
     met("a-shield-of-a-few-spells", {}, { effects: [timed("incoming-spell-damage-percent", -50, { remainingHits: 1 })] }, [fire, bolt]);
     met("a-barrier-first", {}, { state: { barrierHp: 60 } });
@@ -112,9 +121,20 @@ module.exports = {
     scene("r-13-what-comes-after-the-fall", [hero(["frost-shard-ice-damage", "glacial-spear-ice-damage"])], [other({ hp: 5 }), other({ hp: 5 }), other()], [cast("frost-shard-ice-damage", "enemy-1"), until("player"), cast("glacial-spear-ice-damage", "enemy-2", { next: [0.9, 0] })]);
     scene("r-30-the-caster-falls-and-is-healed", [hero(["drain-blood-damage"], { hp: 1 })], [other({ equipment: worn(kit.masterwork("hexbane-coat", 50)) })], [cast("drain-blood-damage", "enemy-1")]);
     const silence = "silence-at-the-end-death-damage", death = "sudden-heart-attack-death-damage";
-    scene("death-drawn", [hero([silence, death])], [other(), other()], [cast(silence, "enemy-1", { next: [0.5, 0.999] }), until("player"), cast(silence, "enemy-1", { next: [0.5, 0] }), until("player"), cast(death, "enemy-2", { next: [0.5, 0] })]);
-    scene("r-8-an-instant-death-on-a-boss", [hero([silence])], [{ creature: "great-imp-jiruan-unique-level-18" }, other()], [cast(silence, "enemy-1", { next: [0.5, 0] }), until("player"), cast(silence, "enemy-1", { next: [0.5, 0] })]);
+    // Death drawn: Sudden Heart Attack has no damage of its own, Silence at the End strikes first; enemy-2 stands through that.
+    const sturdier = other({ attributes: { ...other().attributes, vitality: 800 } }), twice = { attributes: { ...caster().attributes, mind: 640 } };
+    scene("death-drawn", [hero([silence, death], twice)], [other(), sturdier, other()], [cast(death, "enemy-1", { next: [0.5, 0.999] }), until("player"), cast(death, "enemy-1", { next: [0.5, 0] }),
+      until("player"), cast(silence, "enemy-2", { next: [0.5, 0.999] }), until("player"), cast(silence, "enemy-2", { next: [0.5, 0] })]);
+    scene("r-8-an-instant-death-on-a-boss", [hero([death])], [{ creature: JIRUAN }, other()], [cast(death, "enemy-1", { next: [0.5, 0.999] }), until("player"), cast(death, "enemy-1", { next: [0.5, 0] })]);
+    // The last phase of Nygheir begins at a quarter of his HP and can't be skipped: the first death stops there, the second is one.
+    scene("r-8-an-instant-death-at-a-phases-floor", [hero([death])], [{ creature: NYGHEIR }, other()], [cast(death, "enemy-1", { next: [0.5, 0] }), one("enemy-1"), until("player"), cast(death, "enemy-1", { next: [0.5, 0] })]);
+    scene("r-13-death-is-drawn-for-one-the-spell-has-killed", [hero([silence], twice)], [other(), other(), other()], [cast(silence, "enemy-1", { next: [0.5, 0.999] }), until("player"), cast(silence, "enemy-2", { next: [0.5, 0] })]);
     scene("r-16-a-short-stun-ends-a-long-one", [hero(["storm-burst-lightning-damage"])], [other({ effects: [timed("stun", 1, { name: "Stunned", expiresTurn: 3 })] }), other({ effects: [timed("control-immune", 1)] })], [cast("storm-burst-lightning-damage", null, { next: [0.9, 0.9, 0, 0] }), until("player"), until("player")]);
+    // A charged blow's stun: it replaces the longer one, and is drawn on those it can't stun.
+    const knocked = "knocked-earth-damage";
+    scene("r-16-a-knock-ends-a-longer-stun-too", [hero([knocked], { equipment: worn(kit.weapon("longsword", 60)) })], [other({ effects: [timed("stun", 1, { name: "Stunned", expiresTurn: 4 })] }), other({ effects: [timed("debuff-immune", 1)] })],
+      ["enemy-1", "enemy-2"].flatMap(foe => [cast(knocked), { ...blow(foe), next: [...strikes, 0] }, until("player")]).concat(until("player")));
+    scene("a-stun-of-ones-own-resisted", [hero(["overcharge-cannon-basic-damage"], { effects: [timed("control-immune", 1)] })], [other()], [cast("overcharge-cannon-basic-damage", "enemy-1"), until("player")]);
     scene("r-22-gone-at-the-first-spell", [hero(["spellstop-dark-support", bolt])], [other({ spells: [bolt] })], [cast("spellstop-dark-support"), until("enemy-1"), cast(bolt, "player"), until("player"), until("enemy-1"), cast(bolt, "player")]);
 
     scene("death-an-undead-saves-itself", [hero([silence, death])], [other({ race: "undead" }), other({ race: "undead" })], [cast(death, "enemy-1", { next: [0.5, 0, 0] }), until("player"), cast(death, "enemy-1", { next: [0.5, 0, 0.9] }), until("player"), cast(silence, "enemy-2")]);
@@ -134,7 +154,7 @@ module.exports = {
       "class-poison", "healing-received-percent", "flee-disabled", "next-spell-penalty", "spell-cost-percent", "rooted", "taunt-chance"];
     const ill = type => timed(type, /^(all-stats|defense|weapon-hit|healing|spell-cost)/.test(type) ? -1 : 1, { name: type }), restore = "lesser-restoration-holy-support";
     scene("cure-what-it-can-take-away", [hero([restore]), other({ attributes: { ...other().attributes, speed: 1 }, effects: [...ills.map(ill), { ...ill("stun"), name: "unremovable", unremovable: true }] })], [other({ attributes: { ...other().attributes, speed: 1 } })],
-      Array.from({ length: 14 }, () => [cast(restore, "ally-1", { next: [0, 0] }), until("player")]).flat());
+      Array.from({ length: 14 }, (_, time) => [cast(restore, "ally-1", { next: time < 11 ? [0, 0] : [0] }), until("player")]).flat());
     scene("cure-drawn", [hero([restore, "soothing-rain-water-support", "divine-restoration-holy-support"], { effects: [slowed] }), hurt({ effects: [slowed, weakened, open] }), hurt()], [other()], [cast(restore, "ally-1", { next: [0, 0.99] }), until("player"), cast(restore, "ally-2"), until("player"), cast("soothing-rain-water-support", null, { next: [0.99, 0] }), until("player"), cast("soothing-rain-water-support", null, { next: [0, 0] }), until("player"),
       cast("soothing-rain-water-support", null, { next: [0.5, 0.5] }), until("player"), cast("soothing-rain-water-support")]);
 
@@ -142,6 +162,7 @@ module.exports = {
     const control = "control-weather-wind-support", choices = effects(spell(control))[0].choices.map(choice => choice.id);
     for (const choice of choices) scene("weather-" + choice, [hero([control, fire, "ice-bolt-ice-damage"]), other({ equipment: worn(kit.weapon("longbow", 60)) })], [other(), other({ equipment: worn(kit.weapon("longbow", 60)) })],
       [cast(control, null, { choice }), one("player"), one("enemy-1"), until("ally-1"), { do: "attack", target: "enemy-1" }, until("player"), { do: "picker", marked: "enemy-1" }, cast(fire, "enemy-1", { next: [0.0999] }), until("player"), cast("ice-bolt-ice-damage", "enemy-1", { next: [0.1] })]);
+    scene("weather-the-window-that-asks", [hero([control])], [other()], [{ do: "picker", key: control }, cast(control, null, { choice: "blizzard" })]);
     scene("weather-one-after-another", [hero([control])], [caster([control], { attributes: { ...caster().attributes, speed: 50 } })], [cast(control, null, { choice: "blizzard" }), until("enemy-1"), cast(control, null, { choice: "drought" }), until("player"), cast(control, null, { choice: "drought" }), until("player")]);
     scene("r-24-the-weather-is-over-and-still-noted", [hero([control])], [other()], [cast(control, null, { choice: "blizzard" }), until("player", 14), until("player"), until("player")]);
     scene("weather-newcomers-stand-outside", [hero([control, "summon-lesser-imp-dark-summon"])], [other()], [cast(control, null, { choice: "blizzard" }), until("player"), cast("summon-lesser-imp-dark-summon")]);
@@ -166,11 +187,11 @@ module.exports = {
     // Echo Bell: one spell in ten for nothing. What reads the cost afterwards still finds it (R 7; R 6 is the classes').
     const bell = { equipment: { artifact1: "artifact-echo-bell-artifact" } }, shield = { equipment: worn(kit.masterwork("impshield", 50)) };
     scene("echo-bell-rings", [hero([fire, heal], bell)], [other()], [cast(fire, "enemy-1", { next: [0.099, 0.5] }), until("player"), cast(fire, "enemy-1", { next: [0.1, 0.5] }), until("player"), cast(heal, "player", { next: [0.05] })]);
-    scene("echo-bell-asks-the-mana-first", [hero([fire], { mana: 5, ...bell })], [other()], [cast(fire, "enemy-1", { next: [0] })]);
+    scene("echo-bell-asks-the-mana-first", [hero([fire], { mana: 5, ...bell })], [other()], [cast(fire, "enemy-1")]);
     scene("echo-bell-has-nothing-to-save", [hero([fire], { ...bell, effects: [timed("spell-cost-percent", 100)], items: ["consumable-archived-" + water] })], [other()], [cast(fire, "enemy-1"), until("player"), { do: "item", target: "enemy-1", key: "consumable-archived-" + water }]);
     // The Impshield: a Dark spell in twenty drunk whole, with the Mana it cost.
     const drinker = (more = {}) => other({ mana: 40, ...shield, ...more });
-    scene("impshield-drinks", [hero([dark, fire])], [drinker()], [cast(dark, "enemy-1", { next: [0.049, 0.5] }), until("player"), cast(dark, "enemy-1", { next: [0.05, 0.5] }), until("player"), cast(fire, "enemy-1")]);
+    scene("impshield-drinks", [hero([dark, fire])], [drinker()], [cast(dark, "enemy-1", { next: [0.049] }), until("player"), cast(dark, "enemy-1", { next: [0.05, 0.5] }), until("player"), cast(fire, "enemy-1")]);
     scene("impshield-from-an-area", [hero(["event-horizon-dark-damage"])], [drinker(), other(), drinker()], [cast("event-horizon-dark-damage", null, { next: [0, 0.9] })]);
     scene("impshield-full-of-mana", [hero([dark])], [other(shield)], [cast(dark, "enemy-1", { next: [0] })]);
     scene("impshield-on-the-second-of-two", [hero([dark], { equipment: wand })], [other(), drinker()], [both(dark, "enemy-1", "enemy-2", { next: [0.5, 0] })]);
@@ -191,9 +212,18 @@ module.exports = {
     // An archived spell: an item, one Action Point, no Mana.
     const archived = id => "consumable-archived-" + id;
     scene("archived-used-up", [hero([], { mana: 0, items: [archived(fire), archived(fire), archived(heal)] })], [other()], [{ do: "item", target: "enemy-1", key: archived(fire) }, { do: "item", target: "enemy-1", key: archived(fire) }, { do: "item", target: "enemy-1", key: archived(fire) }, { do: "item", key: archived(heal) }, { do: "item", target: "player", key: archived(heal) }]);
+    // A Quartermaster keeps what they used 15 times in 100; a companion and an enemy use up their own bag's.
+    const uses = (key, target, next) => ({ do: "item", target, key: archived(key), ...(next ? { next } : {}) });
+    scene("archived-used-and-kept", [hero([], { classes: { quartermaster: 1 }, items: [archived(fire)] })], [other()], [uses(fire, "enemy-1", [0.5, 0.149]), uses(fire, "enemy-1", [0.5, 0.15]), uses(fire, "enemy-1")]);
+    scene("archived-by-a-companion-and-an-enemy", [hero([], { items: [archived(fire)] }), other({ classes: { quartermaster: 1 }, items: [archived(water)] })], [other({ items: [archived(dark)] })],
+      [uses(water, "enemy-1"), until("ally-1"), uses(water, "enemy-1", [0.5, 0.149]), uses(water, "enemy-1", [0.5, 0.15]), uses(water, "enemy-1"), uses(fire, "enemy-1"), until("enemy-1"), uses(dark, "ally-1", [0.5, 0]), uses(dark, "ally-1")]);
     scene("archived-counts-in-the-streak", [hero([cascade], { items: [archived(cascade)] })], [other()], [cast(cascade, "enemy-1"), { do: "item", target: "enemy-1", key: archived(cascade) }, until("player"), cast(cascade, "enemy-1")]);
     scene("archived-by-the-undead", [hero([], { race: "undead", items: [archived(fire)] })], [other()], [{ do: "item", target: "enemy-1", key: archived(fire) }]);
     scene("archived-another-creatures", [hero([], { items: [archived("war-horn-basic-unique")] })], [other()], [{ do: "item", key: archived("war-horn-basic-unique") }]);
+
+    // A General's Focus Fire: whoever damages the marked one with a spell or a weapon sends the others of the side ahead.
+    scene("mark-of-a-general", [hero([bolt, "minor-firewall-fire-damage"], { classes: { strategist: 7, general: 4 } }), other(), other({ hp: 1 })], [other({ attributes: { ...other().attributes, vitality: 900 } }), other()],
+      [cast(bolt, "enemy-1"), until("player"), { do: "skill", key: "strategist:focus-fire", target: "enemy-1" }, cast(bolt, "enemy-1"), until("player"), cast(bolt, "enemy-2"), until("ally-1"), blow("enemy-1"), until("player"), cast("minor-firewall-fire-damage")]);
 
     // Undead enemies that know spells (R 21): they only strike.
     scene("r-21-undead-with-spells", [other(), other()], [caster([fire, bolt, heal], { race: "undead" }), caster([fire, bolt, heal])], [until("enemy-1"), { do: "ai" }, { do: "ai" }, until("enemy-2"), { do: "ai" }, { do: "ai" }]);
@@ -201,7 +231,14 @@ module.exports = {
     // The spell book's "Use" where nobody fights (R 4): the Mana goes, nothing comes.
     add("outside-every-spell", { outside: true, party: [caster([], { hp: 700 })], actions: magic.catalogue.map(one => ({ do: "use", key: one.id })) });
     add("r-4-a-heal-that-heals-nobody", { outside: true, party: [caster([heal], { hp: 10 })], actions: [{ do: "use", key: heal }, { do: "use", key: "seraphic-shelter-holy-support" }] });
-    add("outside-without-the-mana", { outside: true, party: [caster([heal], { mana: 3 })], actions: [{ do: "use", key: heal }] });
+    const shelter = "seraphic-shelter-holy-support", cloak = "burning-cloak-fire-support", use = key => ({ do: "use", key });
+    add("outside-without-the-mana", { outside: true, party: [caster([heal, shelter], { mana: 3 })], actions: [use(shelter), use(heal)] });
+    // A skill that waits for a spell is over with one that fits it, and changes what it costs; a refused spell leaves it waiting.
+    const ready = (name, classes, active, more) => add("outside-with-" + name, { outside: true, party: [caster([shelter, cloak], { classes, ...more })], active, actions: [use(shelter), use(cloak), use(heal)] });
+    ready("a-skill-that-waits-for-any-spell", { "great-mage": 7 }, ["great-mage:magnum-opus"]);
+    ready("a-skill-that-waits-for-a-fire-spell", { pyromancer: 9 }, ["pyromancer:kindle"]);
+    ready("two-skills", { pyromancer: 9, wizard: 7 }, ["wizard:doubled-spell", "pyromancer:kindle"]);
+    ready("a-skill-and-too-little-mana", { "great-mage": 7 }, ["great-mage:magnum-opus"], { mana: 3 });
     return cases;
   },
   run: input => require("../shared/battle/scene.cjs").play(input),

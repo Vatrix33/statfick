@@ -12,12 +12,14 @@
 const fighters = require("../shared/battle/fighters.cjs"), spells = require("../shared/battle/spells.cjs"), sources = require("../shared/battle/sources.cjs");
 
 const CLASSES = ["wizard", "wise-man", "aquamancer", "hierophant", "archivist", "mirror-mage", "sorcerer", "stormcaller", "sunstrider", "spellbreaker", "nullblade", "element-siphon", "spellcaster", "scholar", "mage",
-  "great-mage", "electromancer", "pyromancer", "hemomancer", "warlock", "joker", "demon-lord", "hero", "monk", "sanguine-medic", "lifewarden", "guardian", "bulwark"];
-const ZIK_LUN = "zik-lun-armored-hulk-unique-level-24", GORTHOK = "thunder-boar-gorthok-level-40";
+  "great-mage", "electromancer", "pyromancer", "hemomancer", "warlock", "joker", "demon-lord", "hero", "monk", "sanguine-medic", "lifewarden", "guardian", "bulwark", "chaos-cultist"];
+const ZIK_LUN = "zik-lun-armored-hulk-unique-level-24", GORTHOK = "thunder-boar-gorthok-level-40", WOLF = "juvenile-wolf-beast-level-2";
+// Those Wild Thesis finds in its sixteen scenes.
+const DRAWN = ["ice-elemental-level-25", "fire-spirit-mage-level-8"];
 
 module.exports = {
   where: "node",
-  sources: sources([...new Set([...sources.creatures([ZIK_LUN, GORTHOK, ...sources.called(["summon-juvenile-bear-nature-summon", "war-horn-basic-unique"])]), ...sources.of("classes", CLASSES)])]),
+  sources: sources([...new Set([...sources.creatures([ZIK_LUN, GORTHOK, WOLF, ...DRAWN, ...sources.called(["summon-juvenile-bear-nature-summon", "war-horn-basic-unique"])]), ...sources.of("classes", CLASSES)])]),
   cases(old) {
     const kit = fighters(old), magic = spells(old, kit), { caster, other, cast, until, strikes, worn } = magic, cases = [];
     const scene = (name, party, enemies, actions, rest = {}) => cases.push(kit.scene(name, { magic: true, party, enemies, actions, ...rest }));
@@ -43,7 +45,7 @@ module.exports = {
     scene("repeat-against-the-impshield", [classed("wizard", ["dark-bolt-dark-damage"])], [wall({ mana: 40, equipment: worn(kit.masterwork("impshield", 50)) })], [doubled, cast("dark-bolt-dark-damage", foe, { next: [0.04] })]);
     scene("repeat-with-the-forked-rod", [classed("wizard", [fire], { equipment: { artifact1: "artifact-forked-lightning-rod-artifact" } })], [wall(), wall()], [doubled, cast(fire, foe)]);
     scene("repeat-death-is-drawn-twice", [classed("wizard", [silence], { attributes: { ...caster().attributes, mind: 640 } })], [wall()], [doubled, cast(silence, foe, { next: [0.5, 0.9, 0.5, 0] })]);
-    scene("repeat-an-archived-one-waits", [classed("wizard", [bolt], { items: ["consumable-archived-" + fire] })], [wall()], [doubled, { do: "item", target: foe, key: "consumable-archived-" + fire }, picker, cast(bolt, foe)]);
+    scene("repeat-an-archived-one-too", [classed("wizard", [bolt], { items: ["consumable-archived-" + fire] })], [wall()], [doubled, { do: "item", target: foe, key: "consumable-archived-" + fire }, picker, cast(bolt, foe)]);
     scene("repeat-three-times-weaker", [classed("wise-man", [bolt])], [wall()], [picker, skill("wise-man:arcane-chorus"), picker, cast(bolt, foe)]);
     scene("repeat-only-a-water-spell", [classed("aquamancer", [fire, water])], [wall()], [skill("aquamancer:sovereign-tide"), picker, cast(fire, foe), until(me), cast(water, foe), until(me), cast(water, foe)]);
     scene("repeat-an-echo-of-the-arcane", [classed("hierophant", [bolt, fire])], [wall()], [skill("hierophant:arcane-echo"), picker, cast(bolt, foe), picker, cast(bolt, foe)]);
@@ -108,7 +110,15 @@ module.exports = {
     const drawable = magic.catalogue.filter(spell => !magic.casterOf(spell) && !magic.effects(spell).some(effect => effect.requiresDefeatedEnemy)), drawn = (id, among = drawable) => Math.round((among.findIndex(spell => spell.id === id) + 0.5) / among.length * 10000) / 10000;
     for (const [name, id, more] of [["the-weather-is-torrential-rain", "control-weather-wind-support", []], ["a-friends-spell-goes-to-oneself", "mending-spring-water-support", []], ["everybodys-weakness", "world-s-weight-earth-damage", [0.5, 0]], ["a-miss", ice, [0.01]], ["the-first-flame", "the-first-flame-fire-damage", []]])
       scene("random-" + name, [classed("scholar", [bolt, silence], { hp: 500, effects: [timed("spell-miss-chance", 5)] }), wall({ hp: 900 })], [wall(), wall()], [{ ...wild("enemy-2"), next: [drawn(id), ...more] }]);
-    scene("random-a-summon-at-its-limit-is-left-out", [classed("scholar", [bear, silence]), wall()], [wall()], [cast(bear), { ...wild(foe), next: [drawn(silence, drawable.filter(spell => spell.id !== bear))] }]);
+    // The same draw without a bear and beside one: at its limit the summon isn't among those drawn from, so the next in the list comes.
+    scene("random-a-summon", [classed("scholar", [bear, silence]), wall()], [wall()], [{ ...wild(foe), next: [drawn(bear)] }]);
+    scene("random-a-summon-at-its-limit-is-left-out", [classed("scholar", [bear, silence]), wall()], [wall()], [cast(bear), { ...wild(foe), next: [drawn(bear)] }]);
+    // What other classes add: a Sorcerer's point, missed or not; a Chaos Cultist's second creature where the spell sets no limit (it stands last in the catalogue).
+    const scholarAnd = (id, known, more = {}) => classed("scholar", known, { classes: { scholar: 5, [id]: sources.data("classes", id).maxLevel }, ...more });
+    for (const [name, draw] of [["", 0.99], ["-though-it-misses", 0.49]]) scene("random-gives-a-sorcery-point" + name, [scholarAnd("sorcerer", [ice], blind(50)), wall()], [wall()], [{ ...wild(foe), next: [drawn(ice, drawable.filter(spell => spell.tier === 1)), draw] }, blast(foe)]);
+    const guest = { id: "made-guest-nature-summon", name: "Made Guest", element: "nature", tier: 1, type: "Summon", manaCost: 5, priceSilver: 1, basePower: 0, primary: null, secondary: null, description: "", effects: [{ type: "summon-friendly", enemyId: WOLF, recipient: "self" }] };
+    const grand = { do: "skill", key: "chaos-cultist:grand-demon-summoning" };
+    scene("random-brings-one-creature-more", [scholarAnd("chaos-cultist", [bolt]), wall()], [wall()], [grand, until(me, 2), { ...wild(foe), next: [0.9999] }, picker], { spellbook: [guest] });
     scene("random-without-a-spell", [classed("scholar", [])], [wall()], [wild(foe)]);
     scene("random-by-an-enemy", [wall(), wall()], [classed("scholar", [bolt, silence], { attributes: slow })], [until(foe), wild(me)]);
 
