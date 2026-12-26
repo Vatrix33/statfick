@@ -761,7 +761,7 @@ of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutatio
 
 `Tools/Scripts/make-town-references.sh` plays the old game, unchanged, in Chromium and captures the shop window (with its
 anvil), the Apothecary's and, since B5, the pack with its Use in 62 states (58 at first) at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
-`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`also_large` in the
+`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`LARGE` in the
 script): `smith-bought` (a list with its details, a faded row, a message), `smith-small`, `smith-sell-small` (rows with two
 buttons), `anvil-options-dark`, `anvil-poor` (changed parts), `brewing-known`, `brewing-small`. The others show nothing there
 that these don't, and all of them would be three times the size.
@@ -770,6 +770,9 @@ the window's own buttons; each state is a line in its `STATES` and checks that i
 afford it."). With a folder, and state names if wanted, the script writes there instead, all of them at both scales, and also
 the pictures as a player saw them (`town-<state>-whole.png`), which aren't committed.
 
+- **Shared with magic's captures since GM7's step C1 (2026-12-26, `Magic.md`):** the draws, the clock, the hero and the taking of a window are in `Reference/window-capture.js`, Chromium and the files in
+  `Tools/Scripts/capture-windows.sh`, the test's part in `WindowCaptures.cs`. The hashed files of the old game (`SOURCES`) then gained those that write a window's words and numbers: `shop-engine.js`, `forge-engine.js`,
+  `alchemy-data.js`, `alchemy-engine.js`, `world-engine.js`, `world-region-data.js`, `consumables.json`, `artifacts.json`.
 - **The same every run:** the draws are seeded for each state, the clock stands at 10:00 on day 1, animations and transitions
   are off. The order of the states doesn't matter either: each begins with the lists scrolled back, the window shut and no
   anvil listening (in the old game every anvil once opened works in every other's tab, T 3).
