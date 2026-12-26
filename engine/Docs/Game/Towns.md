@@ -402,6 +402,7 @@ GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 1
 | GM6-192 | The burning mountain before the dark lands' windows | seen in two rooms, the town's Blacksmith's and the castle city's General Store (made) | nowhere: only hills of ash and far fires |
 | GM6-193 | The floor of the dark lands' Apothecary | red and grey squares (made) | two greys, calmer |
 | GM6-194 | The Tailor in the mountains, which was too like the green lands' one | blue-white lime and grey boards (made) | the earlier cream |
+| GM6-195 to GM6-201 | How each room looks in the desert, the mountains and the dark lands: `smithy`, `store`, `apothecary`, `tailor`, `armshall`, `emporium`, `laboratory`, in this order | good | change it |
 
 What a step finds is asked then and added above.
 
@@ -1413,7 +1414,7 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 ### What is left of the rooms
 
 1. **Done: the 14 scenes** (GM6-164), the dark lands' family (`basalt`), the desert's and the mountains' own land, and the script that makes them all (`make-rooms.sh`). All 84 were looked at small.
-2. **The user's look at the families:** the green lands' 21 pictures are approved; how the other three look now (above all the dark lands) is asked on the morning of 2026-12-26 (GM6-191 to GM6-194).
+2. **The user's look at the families:** the green lands' 21 pictures are approved; how the other three look now (above all the dark lands) is asked on the morning of 2026-12-26 (GM6-191 to GM6-201).
 3. **The 84 finished pictures:** `make-rooms.sh`, some five hours of the cloud machine; about 53 MB together in the pack.
 4. **The scenes' kept hours** have no passes any more, and a picture gets what moves in it from its passes: so all 21 of the green lands are made again.
 5. **`rooms.pak` into the repo:** `make-rooms-pack.sh --moves <folder>`; `git add` it (a cloud session's checkout may name it in `.git/info/exclude`: take the line out); then `make-data-pack.sh`, since the mod check's results hash every pack (with the pack in
