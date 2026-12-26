@@ -7,7 +7,7 @@
   },
   "name": "Tripwire",
   "rarity": "common",
-  "description": "Triggers when an enemy uses a melee attack on you: it loses 1 AP on its next turn.",
+  "description": "Triggers when an enemy uses a melee attack on you: it loses 2 AP on its next turn.",
   "priceSilver": 250,
   "use": "trap",
   "resource": "none",
@@ -16,7 +16,7 @@
     {
       "effect": {
         "$type": "effect.trap-tripwire",
-        "amount": 1
+        "amount": 2
       },
       "recipient": "self",
       "aftermath": []

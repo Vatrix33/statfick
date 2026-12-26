@@ -61,7 +61,7 @@ public sealed partial class Battle
                 CureUpTo(fighter, Math.Max(1, JsValues.ToInteger(source.Of(cure.Amount), 1)), cure.PoisonFirst, source.Cause);
                 return;
             case RootAp root:
-                // Not halved for a boss: it was one Action Point, and there is no half.
+                // Not halved for a boss, as nothing that takes Action Points is (Shocked, Topple, the traps).
                 Root(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), source.Cause);
                 return;
             case StunChance stun:

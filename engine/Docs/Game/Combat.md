@@ -880,7 +880,7 @@ In the same folder. The one whose turn it is can now also use what it carries, g
   else: spells (GM7), class skills (A8) and the Assimilator (GM8) take the same way with their own `Source` (the key, the name
   shown, whether it does half). What lasts is keyed `item:<id>`, so the same potion again starts its turns anew and another one adds up.
 - **A poison** strikes one enemy, or every one who can act if any part of it is for all. A boss (`FighterTraits.Boss`) gets
-  half of every number, rounded up away from 0, for half the turns, 1 at the least; roots stay 1 AP. (The old game left a few
+  half of every number, rounded up away from 0, for half the turns, 1 at the least; the AP a toxin takes stay 2 (GM5-193). (The old game left a few
   numbers whole that no shipped poison has: a share of healing, of regeneration, what follows an effect. Here all are halved.)
 - **What harms is one question** (`BattleEffect.Harmful`): a cure, an immunity and Panacea ask it (faults 8, 9). Whoever can't have
   an effect says so (`EffectRefused`, `LossRefused`), Tripwire's and Gravity Well's loss too (GM5-24). What takes everything away
@@ -895,7 +895,7 @@ In the same folder. The one whose turn it is can now also use what it carries, g
 | --- | --- | --- |
 | Spring | melee on anyone of the side (the target's own first) | damage through Armor |
 | Sentry | any attack or spell on its bearer | damage through Armor |
-| Tripwire | melee on its bearer | 1 AP off the attacker's next turn |
+| Tripwire | melee on its bearer | 2 AP off the attacker's next turn (GM5-193; 1 before) |
 | Weighted Net | melee on its bearer | a stun of one turn |
 | Smoke | any attack or spell on its bearer | +20 % Evasion for the side until the bearer's next turn |
 | Gravity Well | any attack or spell on its bearer | 2 AP off every enemy's next turn |
@@ -2477,7 +2477,7 @@ with its own fights ("Before" is the first study's, so a difference is good to a
 So Steam costs nobody anything any more, and is worth nothing either: it is the way to put a fire out. Shocked is about as strong as Bleeding on an enemy and, with Burning, the hardest to bear for a hero. Mana Storm is where Blood Moon (+4.2)
 and Heavy Ash (+4.4) are; so is Blizzard still for an Ice caster, at half of what it was, and it no longer costs a party of fighters anything. Electrocute leads the reactions by 2 points.
 
-*For GM7:* whatever else takes **1 AP** has the fault Shocked and Topple had: nothing taken from an enemy with weapons (5 AP, two attacks of 2). Items: Tripwire, Paralytic Toxin (GM5-193 asks). Designs: Undertow Spear, Avalanche, Seismic Cathedral, Drowning Depths, Mudslide,
+*For GM7:* whatever else takes **1 AP** has the fault Shocked and Topple had: nothing taken from an enemy with weapons (5 AP, two attacks of 2). The two items that took 1, Tripwire and Paralytic Toxin, take 2 as well (GM5-193). Designs: Undertow Spear, Avalanche, Seismic Cathedral, Drowning Depths, Mudslide,
 Earthquake, Spore Cloud, Stampede, the classes' Chokehold. A Static Cage Shocks twice, so it now takes 2 AP of each of two turns.
 
 ### The balance study
@@ -2703,3 +2703,5 @@ Each step that shows or sounds something adds its part here.
   when a page reopened or a battle was sped up; six trap effects jumped where they repeat; whoever had leapt back struck beside the foe; a fall and a raising in one breath were one beat (seen only with the clip `rise`).
 - **2026-12-26, four older faults of the battle mended** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade taken right after one's own blow, or a foe's, was never leapt; whoever fled out of a guard, an evade
   or a drink slid away in that pose; Rootbark's season turned for its fallen wearer; what a mod gave the most turns ended at once. `battle.json` has nine ways more, and one goes elsewhere.
+- **2026-12-26, Tripwire and Paralytic Toxin take 2 AP** (GM5-193; the same cloud session; not run on a graphics card, Windows or the user's PC): their records and texts. A boss loses both points to a toxin too, as to a shock; its text says "Bosses take
+  it at half strength", which holds for the stun's chance alone (asked). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.

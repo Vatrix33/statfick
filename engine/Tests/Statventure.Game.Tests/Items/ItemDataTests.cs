@@ -116,7 +116,8 @@ public class ItemDataTests
 
     /// <summary>
     /// Each consumable is its entry of consumables.json, every field and every number of its effects, but the three cures' text
-    /// and use outside a battle, which are GM6-12's (<see cref="TheThreeCuresWorkOnlyInABattleAndSaySo"/>).
+    /// and use outside a battle, which are GM6-12's (<see cref="TheThreeCuresWorkOnlyInABattleAndSaySo"/>), and the Action Points
+    /// two of them take, which are GM5-193's (<see cref="WhatTakesActionPointsTakesTwoAndSaysSo"/>).
     /// </summary>
     [Fact]
     public void EachConsumableIsItsOldEntry()
@@ -131,6 +132,8 @@ public class ItemDataTests
             var record = items.Consumables[id];
             if (OldItemFiles.Cures.TryGetValue(id, out var text))
                 record = record with { Description = text, OutsideBattle = true };
+            if (OldItemFiles.Losses.Contains(id))
+                record = OldItemFiles.Taking(record, OldItemFiles.LostBefore);
             using var reworded = JsonDocument.Parse(OldGameReference.Reword(raw.GetRawText()));
             if (ForgeOldForms.Difference(OldEffects.ComparableApplied(reworded.RootElement), ItemOldForms.Consumable(id, record)) is { } difference)
                 Assert.Fail($"the consumable {id} isn't its old entry: {difference}");
@@ -154,6 +157,21 @@ public class ItemDataTests
         Assert.True(items.Consumables["consumable-panacea"].OutsideBattle);
         // The three only cure: whatever else heals or restores is used outside a battle as before.
         Assert.Equal(OldItemFiles.Cures.Keys, items.Consumables.Where(c => c.Value.Effects.Any(e => e.Effect is Cure) && c.Value.Effects.All(e => e.Effect is Cure or DebuffImmune)).Select(c => c.Key));
+    }
+
+    /// <summary>GM5-193: Tripwire and Paralytic Toxin take 2 Action Points where the old ones took 1, and say so; so does Gravity Well, as it always did, and nothing else takes any.</summary>
+    [Fact]
+    public void WhatTakesActionPointsTakesTwoAndSaysSo()
+    {
+        var items = Committed();
+        static double? Taken(Effect effect) => effect switch { RootAp root => root.Amount, TrapTripwire wire => wire.Amount, TrapGravityWell well => well.Amount, _ => null };
+        Assert.Equal([("consumable-tripwire", 2.0), ("consumable-gravity-well", 2.0), ("consumable-paralytic-toxin", 2.0)],
+            items.Consumables.SelectMany(one => one.Value.Effects.Select(applied => (one.Key, Amount: Taken(applied.Effect)))).Where(one => one.Amount is not null).Select(one => (one.Key, one.Amount!.Value)));
+        Assert.Equal("Triggers when an enemy uses a melee attack on you: it loses 2 AP on its next turn.", items.Consumables["consumable-tripwire"].Description);
+        Assert.Equal("Thrown at an enemy: 35% chance to stun it for 1 turn, and it loses 2 AP on its next turn. Lasts 1 turn. Bosses take it at half strength.",
+            items.Consumables["consumable-paralytic-toxin"].Description);
+        Assert.Equal("35% chance to stun, −2 AP next turn", string.Join(", ", items.Consumables["consumable-paralytic-toxin"].Effects.Select(applied => EffectWords.Of(applied.Effect))));
+        Assert.DoesNotContain(items.Consumables.Values, one => one.Description.Contains("1 AP on"));
     }
 
     /// <summary>Each ingredient is its entry of alchemy-data.js as the old game loaded it, each recipe its three ingredients in the old order, two of them known from the start.</summary>
