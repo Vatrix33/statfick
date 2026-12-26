@@ -5595,7 +5595,7 @@ elf's hair are not the human's under any linear map (1–5 mm off, other triangl
 smaller encodings measured on 276 models are GM2-P46's (`Docs/Game-Plan.md`, "Engine items the port will meet").
 
 **The mounts (Q77; S3-4 as it reads since, `Docs/Assets.md`).** `Application.GamePackFiles(packsFolder)`: the area packs
-by name in their order (`Application.AreaPacks`: `models`, `audio`, `ui`, `rooms` since GM6, `world`, `data`), and right after `models.pak`
+by name in their order (`Application.AreaPacks`: `models`, `audio`, `ui`, `rooms` since GM6, `world`, `ground` and `scatter` since GM4, `data`), and right after `models.pak`
 every file in `packs/` whose name is a models pack's (`Application.IsModelsPackName`: `ModelsPackPrefix` `models-`, a
 name after it, the ending `.pak`, compared ordinally, so lower case on every system; a folder is none) in the ordinal order
 of the names; other files there aren't the game's; no folder, no packs. Without `models.pak` the models packs still come

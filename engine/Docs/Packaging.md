@@ -1225,6 +1225,9 @@ Filled in as the steps are done.
   there; and run: the stand-in drawing nothing, drawing one colour, failing, writing into the (here a scratch) real
   game folder; the editor ending with 0, or with 2 but no usage. On the four `2026.11.8.1` archives (rebased on step
   2): 118 breaks, all caught (about 2 minutes).
+  *Since 2026-12-26* it first holds `check_packages.py`'s `AREA_PACKS` to `Application.AreaPacks`, names and order, read
+  out of `Application.cs`: `ground` (GM4 step B5) and `scatter` (D4) were missing there, so the check refused both game
+  packages. Without an archive it does only that, in a second: **run `check-packages.sh --self-test` when a pack is added.**
 - **The publish's rules shown able to fail** (left to the steps: `mutate.py` runs `dotnet test` only, so a runner of
   this step's own, `claude-work/m12/step3-mutate.py`, applies each change, runs `publish.sh` with its check and undoes
   it; the list `claude-work/m12/step3-mutations.json`, made by `step3-make-mutations.py`): 45 changes to `Publish.cs`
