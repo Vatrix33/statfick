@@ -1162,6 +1162,75 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.True(Ring(b, "turn").Hidden);
     }
 
+    /// <summary>They run whatever they were in: a guard, an evade (from where their leap took them), a drink that isn't over.</summary>
+    [Theory]
+    [InlineData(Stance.Guard, Stance.Evade)]
+    [InlineData(Stance.Evade, Stance.Guard)]
+    [InlineData(Stance.None, Stance.Evade)]
+    public void WhoeverFleesRunsWhateverTheyStoodIn(Stance player, Stance ally)
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        Stands(b, "player", player);
+        Takes(b, "ally-1", ally);
+        Report(b, player == Stance.None ? new ItemUsed("player", null, new(CauseKind.Item, Health, "Potion"), 3) : new StanceTaken("player", player, 2));
+        Rest(b);
+        if (player == Stance.None)
+            Assert.Equal("drink", Playing(b, "player", "action"));
+        var (from, other) = (BodyAt(b, "player"), BodyAt(b, "ally-1"));
+        Report(b, new EscapeTried("player", 50, true, 4), new BattleEnded(BattleOutcome.Escaped, 0, 0));
+        b.H.Wait(.1);
+        Assert.Equal(("flee", "none", "flee"), (Playing(b, "player"), Playing(b, "player", "action"), Playing(b, "ally-1")));
+        b.H.Wait(.4);
+        Assert.Equal(("flee", "flee"), (Playing(b, "player"), Playing(b, "ally-1")));
+        Assert.InRange(BodyAt(b, "player").X, from.X - Size(b).Width * .6f + 1, from.X - 20);
+        b.H.Wait(.5);
+        Near(from - new Vector2(Size(b).Width * .6f, 0), BodyAt(b, "player"));
+        Near(other - new Vector2(Size(b).Width * .6f, 0), BodyAt(b, "ally-1"));
+    }
+
+    /// <summary>An evade taken right after one's own blow, or a foe's, is leapt too, once that is over; and stands behind its place at once where the page was closed meanwhile.</summary>
+    [Fact]
+    public void AnEvadeRightAfterABlowIsLeapt()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        BattleEvent[] blow = [new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player")];
+        void Evades(string id, string amid)
+        {
+            Hp(b, "enemy-1", 5000);
+            Report(b, blow);
+            Rest(b);
+            Assert.Equal(amid, Playing(b, id));
+            Stands(b, id, Stance.Evade);
+            Report(b, new StanceTaken(id, Stance.Evade, 2));
+            b.H.Wait(1.5);
+            Only(b, id, "evade-hold");
+            Near(Place(b, id) + Leap(b, id), BodyAt(b, id));
+            Stands(b, id, Stance.None);
+            Report(b, new TurnBegan(id, 5));
+            b.H.Wait(1.5);
+            Near(Place(b, id), BodyAt(b, id));
+        }
+        Evades("player", "return");
+        Evades("enemy-1", "hurt");
+        Hp(b, "enemy-1", 5000);
+        Report(b, blow);
+        b.H.Wait(.1);
+        Assert.Equal("advance", Playing(b, "player"));
+        b.Stage.Close();
+        Stands(b, "player", Stance.Evade);
+        Report(b, new StanceTaken("player", Stance.Evade, 2));
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Only(b, "player", "evade-hold");
+        Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
+    }
+
     [Fact]
     public void WhoeverFledUnseenIsGone()
     {

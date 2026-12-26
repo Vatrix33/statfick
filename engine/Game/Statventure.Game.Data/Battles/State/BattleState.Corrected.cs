@@ -11,7 +11,10 @@ public sealed partial record BattleState
     const double Most = 1e15;
 
     // The most turns anybody has had, and the most an effect still lasts: so that no battle runs on for hours by itself.
-    const int MostTurns = 1_000_000, Longest = 1000;
+    const int MostTurns = 1_000_000;
+
+    /// <summary>The most turns from now anything lasts, as it is put on (<see cref="Battle.TurnIn"/>) and out of a save.</summary>
+    internal const int Longest = 1000;
 
     const double MostActionPoints = 100;
 

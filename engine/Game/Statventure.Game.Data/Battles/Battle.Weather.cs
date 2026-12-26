@@ -56,7 +56,7 @@ public sealed partial class Battle
     /// </summary>
     internal void SetWeather(Fighter by, BattleWeather weather, double turns, Cause cause)
     {
-        TakeWeather(_sky, weather with { By = by.Id, Ends = by.Turns + Math.Max(1, JsNumbers.ToInt(JsValues.ToInteger(turns))) + WholeTurns(by) });
+        TakeWeather(_sky, weather with { By = by.Id, Ends = TurnIn(by, Math.Max(1L, JsNumbers.ToInt(JsValues.ToInteger(turns))) + WholeTurns(by)) });
         Tell(new WeatherSet(by.Id, Weather!, cause));
     }
 
@@ -77,7 +77,7 @@ public sealed partial class Battle
         EndWeatherOf(gone);
         if (_set is { } weather && weather.By == gone.Id && WeatherTurnsLeft is { } left
             && _fighters.Where(other => other.Alive && other.Side == gone.Side).MinBy(other => other.Traits.Inert) is { } next)
-            _set = weather with { By = next.Id, Ends = next.Turns + left + WholeTurns(next) };
+            _set = weather with { By = next.Id, Ends = TurnIn(next, (long)left + WholeTurns(next)) };
     }
 
     /// <summary>

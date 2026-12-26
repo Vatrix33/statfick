@@ -801,7 +801,8 @@ In the same folder. A battle now goes from turn to turn by itself; what a fighte
   number of the bearer's own turn at whose start it ends. The data's effects are turned into these where they are applied
   (A5, GM7, GM8).
 - **How long it lasts (GM5-16): `Battle.EndsAfter`,** the one place that counts. A turn in which it is put on the bearer counts
-  as the first. What strikes, heals, stuns or gives AP as a turn starts does it that many times.
+  as the first. What strikes, heals, stuns or gives AP as a turn starts does it that many times. Nothing ends more than 1,000 turns
+  from now (`Battle.TurnIn`, as in a save; a skill's and a set weather's turns too), whatever a mod writes.
 - **`Put`** refuses what immunity refuses, keeps a longer stun, and asks one question for "is this harmful?" (fault 9).
 - **`Heal`, `RestoreMana`, `Lose`** are the only ways to change HP and Mana. Every healing takes the bonuses and penalties (fault
   10), nobody fallen is healed (3), whatever kills is the same fall (5). Each barrier has its own end, and the one that ends
@@ -840,7 +841,7 @@ In the same folder. The one whose turn it is can now attack, and everything a bl
   Chime and Soulharvest Sickle, a Phoenix Plume. Nothing strikes the fallen, and they strike nobody (faults 7, 20). Who
   falls in their own turn loses it at once: the next one's begins.
 - **What worn things do by themselves** (`Battle.Gear.cs`): Warden's Bell, Royal Trident, Avalanche, the Seventh Cycle's
-  charges, Titanfall's golem, Rootbark's seasons, and the Greater Hellish Rebuke. A hero's Rebuke asks first:
+  charges, Titanfall's golem, Rootbark's seasons (none turns for a fallen wearer), and the Greater Hellish Rebuke. A hero's Rebuke asks first:
   `ReactionOffered` is told, `Battle.Waiting` holds the question, and until `Answer(use)` nobody can act. Others decide by
   the old rule.
 - **`FighterTally`**: what a fighter counts from blow to blow, immutable, so a copy of the battle has its own.
@@ -1423,7 +1424,9 @@ figures' `figure`, on the same clips. Three layers, each replacing what is below
 - **A hold runs on under an action,** so the arms go straight back into it. With only two layers they would dip through the
   idle's one-handed arms at the end of each blow.
 - **After a clip played once** the figure is again what it is told to be: dazed, else fleeing, else evading, else on its way
-  back (`away`), else guarding, else idle. A guard or an evade is held then, not taken up from its beginning.
+  back (`away`), else guarding, else idle. A guard is held then, not taken up from its beginning, and so is an evade that has
+  leapt (`away`); one that hasn't leaps then.
+- **Whoever is told to flee runs at once,** out of a guard and an evade too, and an action still going on ends (since 2026-12-26).
 - **Dazed, the arms are the clip's own:** GM2-P21's list of what a hold lies over doesn't have `stunned`.
 - **The fades:** 0.05 s into a reaction, 0.1 s into an action, 0.15 s out of either, 0.2 s between ways of standing.
   Nobody has approved them; they are to be looked at with step D1's sample.
@@ -1461,8 +1464,8 @@ the masks' (10; a fade's sides blended without the mask can't show, the mix afte
 `battle.json` left out (all noticed, three of them by tests written for them: an evade that ends goes straight into the way
 forward, a weapon's hold goes with the weapon).
 
-**For later steps.** *C4:* a figure told a stance in the middle of something else goes straight into the held one, so tell `Evade`
-and `Guard` when it stands idle; `flee` turns the figure about by itself (160° at the
+**For later steps.** *C4:* a figure told a stance in the middle of something else takes it when that is over (a guard is held at once
+then, an evade leaps: since 2026-12-26, until then it stood in its place in the evade's pose); `flee` turns the figure about by itself (160° at the
 hips); figures made in the same frame idle in step until their clocks are set apart. *D1:* the fades, and the weapons the clip
 table doesn't name.
 
@@ -2698,3 +2701,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25, the answers to it and to the weather's questions built** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-153 to GM5-159, GM5-170 to GM5-172, GM5-177. GM5-192 and GM5-193 asked.
 - **2026-12-25, the stage read once more** (the same cloud session; not run on a graphics card, Windows or the user's PC): five faults, all mended. A guard, an evade's way back, a daze or a fall was still under way
   when a page reopened or a battle was sped up; six trap effects jumped where they repeat; whoever had leapt back struck beside the foe; a fall and a raising in one breath were one beat (seen only with the clip `rise`).
+- **2026-12-26, four older faults of the battle mended** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade taken right after one's own blow, or a foe's, was never leapt; whoever fled out of a guard, an evade
+  or a drink slid away in that pose; Rootbark's season turned for its fallen wearer; what a mod gave the most turns ended at once. `battle.json` has nine ways more, and one goes elsewhere.

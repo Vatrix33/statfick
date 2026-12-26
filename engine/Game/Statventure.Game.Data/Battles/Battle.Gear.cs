@@ -188,10 +188,13 @@ public sealed partial class Battle
 
     /// <summary>
     /// Rootbark's seasons, by its wearer's own turns, spring first: each lasts some of them and brings its effects, and some
-    /// heal as each of its turns starts.
+    /// heal as each of its turns starts. For whoever has fallen none turns (GM5-7): raised, they have the one it is by then as their
+    /// next turn starts.
     /// </summary>
     void TurnSeason(Fighter fighter)
     {
+        if (!fighter.Alive)
+            return;
         void Leave() => fighter.Effects = [.. fighter.Effects.Where(timed => !timed.Key.StartsWith(SeasonKey, StringComparison.Ordinal))];
         if (DefenseEffects<TurningSeasons>(fighter).FirstOrDefault() is not { Effect: { Seasons.Count: > 0 } cycle } worn)
         {
