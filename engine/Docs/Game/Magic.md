@@ -181,6 +181,15 @@ The sanctum: a round chamber of dark stone, books up to the ceiling, an orrery, 
 *GM7-45:* the ranks go as the character opens, and with them their part of the money paid (GM7-P15), so that unlearning later gives nothing back for them either. A spell whose mod is gone altogether keeps its ranks (GM7-P14): it
 comes back with the mod.
 
+### The user's answers (2026-12-26, the question tool, on what steps A5 and A7 found)
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-48 | Prismatic Bolt leaves the status of the element it strikes with (30 %). As Holy that is Blessed, which would heal the enemy | **no status as Holy** · Exposed instead · it blesses the enemy, as the draft says | **changed:** "Exposed instead" | A5, A9 |
+| GM7-49 | Number words in the approved texts ("five bolts", "half of the damage") | **words stay where no rank changes the number, digits where one can** · digits everywhere, about 120 of the 549 texts | as recommended | A5, A6 |
+| GM7-50 | Does what a spell does to its own caster for the worse grow too with ranks in "Effect strength" (Fortress of Stone, Stone Bastion, Crimson Fury, Immolate, Supercharge)? | **yes, the whole effect** · only the good part grows | **changed:** "Only the good part grows" | A7 |
+| GM7-51 | How does a spell's file say that its [X] rounds down (the seven kept spells)? | **by `inCatalogue: false`; a mod's hidden spell rounds down too** · a field of its own · the seven round to the nearest too, up to 1 more than in the old game | as recommended | A7 |
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -280,7 +289,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 | | In the port | Settled by |
 | --- | --- | --- |
 | A power's size | to the nearest whole, a half to the even number, shown and struck alike (the old game rounded down; the seven unchanged spells still do) | the approved tables ("magic-content" 9) |
-| Numbers in a description | always digits, with the caster's ranks in them; the drafts' other words stay | AUG 3; 10.3 |
+| Numbers in a description | digits, with the caster's ranks in them, wherever a rank can change the number; where none can, the draft's words stay, its number words too (GM7-49) | AUG 3; 10.3 |
 | The price in HP of six spells | the last HP is never paid; with too little the spell is off and says why | the rule of class skills |
 | Everfrost Spike, Frozen Tomb | Frozen for 2 turns, the only two; "Effect duration" doesn't lengthen it | their drafts, ES |
 | "No damage" of Ice Block and Cryostasis | none, Burning and Bleeding included | the draft's words, GM5-6 |
@@ -306,7 +315,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-47 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
+GM7-1 to GM7-51 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
