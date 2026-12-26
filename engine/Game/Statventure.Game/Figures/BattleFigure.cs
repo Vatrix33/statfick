@@ -37,7 +37,7 @@ public sealed class BattleFigure
     /// <summary>The clip whoever is raised gets up by (<see cref="Rise"/>), which not every library has.</summary>
     public const string GetsUp = "rise";
 
-    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeHold = "evade-hold", EvadeReturn = "evade-return", Death = "death";
+    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeHold = "evade-hold", EvadeReturn = "evade-return", Return = "return", Death = "death";
 
     /// <summary>Seconds: longer than any clip, and next to nothing.</summary>
     const double PastAll = 3, Blink = 1e-4;
@@ -155,7 +155,7 @@ public sealed class BattleFigure
     public Task Play(BattleMove move, Action<string>? marker = null) => move switch
     {
         BattleMove.Advance => Once(Base, "advance", marker),
-        BattleMove.Return => Once(Base, "return", marker),
+        BattleMove.Return => Once(Base, Return, marker),
         BattleMove.Hurt => Once(Base, "hurt", marker),
         BattleMove.CriticalHurt => Once(Base, "critical-hurt", marker),
         BattleMove.Stumble => Once(Base, "stumble", marker),
@@ -207,6 +207,10 @@ public sealed class BattleFigure
     /// <summary>How long it still falls, seconds: all of its clip as long as that hasn't begun; 0 once it lies there, and while it stands.</summary>
     public double Falls => _machine.StateOf(Action) == Death && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
         ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : Fallen ? _machine.ClipOf(Action, Death)!.Clip.Duration : 0;
+
+    /// <summary>How long it is still on its way back (<see cref="BattleMove.Return"/>), seconds: until its clip is over, nobody knows how long before that begins; 0 at any other time.</summary>
+    public double Returns => _playing is { State: Return, Start: null } ? double.PositiveInfinity
+        : _machine.StateOf(Base) == Return && _machine.FadesOf(Base).Entries[^1].Strip is { } strip ? strip.Start + strip.Clip.Clip.Duration - Animator.Time : 0;
 
     /// <summary>
     /// It gets up again (<see cref="GetsUp"/>), as soon as it lies there; the task completes when it is on
