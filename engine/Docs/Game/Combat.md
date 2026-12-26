@@ -420,7 +420,7 @@ GM5-1 to GM5-193 are answered ("Decisions", the last on 2026-12-25; GM5-162 to G
 | No. | Question | Recommended | Else |
 |---|---|---|---|
 | GM5-194 | Does a boss lose both AP to a Paralytic Toxin (GM5-193)? Its text says "Bosses take it at half strength", which so far holds for the stun's chance alone; the old game took its whole 1 AP from a boss too | both AP, as with Shocked and Topple (so it is built), and the text says that only the stun is halved | both AP, the text as it is · 1 AP from a boss, which takes nothing from one with weapons |
-| GM5-195 | Somebody evades or flees while they still walk back from their own blow: the sound and the dust come at once, the leap or the run up to some 0.37 s later | leave it | sound and dust wait until they stand · the way back is cut short |
+| GM5-195 | Somebody evades or flees while they still walk back from their own blow: the sound, the dust and the evade's dashed outline come at once, halfway back (seen on film), the leap or the run up to some 0.37 s later | they wait until the leap or the run begins | leave it · the way back is cut short |
 | GM5-196 | A stunned ally (a summoned creature; companions from GM11 on) as the party flees: it slides off in the dazed pose | it runs like the rest | slides off dazed, as now · stays behind |
 
 What a step finds is asked then and added above.
