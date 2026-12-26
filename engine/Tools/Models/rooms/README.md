@@ -51,7 +51,8 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `clothes.py`: bolts of cloth in all colours, garments on hangers, dress forms, a mirror, paper patterns, reels, shears, hat boxes.
 - `country.py`: what is seen through a door or a window: trees and bushes in leaf, timbered houses with windows that are lit by night (`panes`), a
   street lamp, beds of herbs, a hive, a picket fence, a wood, hills.
-- `animals.py`: the shepherd's dog, the black cat, and how a coat is drawn (tufts at the edge, strokes on the flank).
+- `animals.py`: the shepherd's dog (its head up, or `asleep` with it on its paws), the black cat, and how a coat is drawn (tufts at the edge,
+  strokes on the flank).
 - `room.py`: a room's shell (walls with their openings, joists, floor, flags) and putting things into it.
 - `tones.py`: every material's two tones; `REGIONS`: stone, mortar, brick, wood, beam, plaster, boards, paint, floor, cloth and trim by region.
 - `stage.py`: the camera all rooms share (1280 x 900 points, the eye at 1.42 m, the vanishing point at (690, 232)), the materials' nodes, the
@@ -62,21 +63,34 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `acting.py`: what a scene's people do, said in the room's places: `Actor` puts a person somewhere, brings a hand to a place, closes it round a
   stick, turns the head toward what they look at, brings an eye to a spyglass; `settle` lays a cloth over what is under it; `LowHead` is a pose with
   a shorter neck.
-- The rooms, each with its `..._people.py`.
+- The rooms, each with its `..._people.py` (who is who, the kept hour's scene) and, the town's three, `..._scenes.py` (the other two hours).
 
 ## A scene for each hour (GM6-164, 2026-12-25)
 
 Of each room one hour's picture stays as the user judged it, the other two hours show other people at other things in the same room. What hangs on the
 hour hangs on `hour` in `build(region, people, hour)`, `<room>_people.build(room, hour)` and `facts(hour)`. The kept hour must stay the same to the
 pixel: its lamps, things and materials keep their order (Cycles' sampling and the numbers of the ink follow it), so whatever is new comes only in the
-other hours, or last. The house's people are the same persons at every hour: one function dresses them, another says what they do.
+other hours, or last: compare its passes at size 0.3 byte for byte before and after a change. The house's people are the same persons at every hour:
+one function dresses them, another says what they do.
 
 | Room | Day | Dusk | Night |
 | --- | --- | --- | --- |
+| `smithy` | the smith sets a glowing iron ring on a farmer's cart wheel, the dog begs from the apprentice at the door | kept: the smith at the anvil, the apprentice at the bellows, a farmer's wife waits | the smith grinds a sword alone, the apprentice sleeps on the wood pile, the dog on the floor |
+| `store` | kept: the keeper shows a traveller a lantern, a girl and the cat | a wayfarer warms his hands at the stove, the keeper lights the lanterns on the counter | the keeper counts coins by one lantern, the cat sleeps on the blankets, the dog on the rug |
+| `apothecary` | kept: she stirs, the patient holds his flask | a child brings a basket of herbs, she hangs bundles on a cord before the window | she brews alone behind the cauldron, the patient sleeps in a wing chair |
 | `tailor` | kept: the fitting, the customer on the stool (her neck shorter than in the first picture) | the gown on a form, the master cuts cloth, the apprentice sweeps | the master sews by a candle, the apprentice sleeps over the crimson cloak |
 | `armshall` | kept: the knight buys, the smith strikes, the dwarf looks along a blade | two guards back from their watch with dented shields, the dwarf at a dent, the smith rests | the smith quenches a blade in steam, the dwarf polishes a helm |
 | `emporium` | a captain tries the spyglass, the porter brings crates, the merchant watches | kept: the merchant shows a wizard a well of gravity | the merchant writes in his ledger, the boy sleeps on the crates |
 | `laboratory` | the master teaches his apprentice at the mortar, a messenger waits | the master reads from a great book, the apprentice stirs the cauldron | kept: the master alone, one drop from a glass rod |
+
+How the town's three are built: `<room>_people.py` dresses the house's people (`smith_dressed`, `keeper_dressed`, `apothecary_dressed`, ...: a face
+and how the hands are, nothing else differs by the hour), `<room>_scenes.py` has one function for each hour's people and things, `lights(hour)` (lamps
+beside the room's: a face lamp for everybody who has a window or a fire behind them) and what the painter takes of the hour (`MORE` or `facts(hour)`).
+`people.Stand` puts a figure on a spot of the room and turns the room's places into its own: `stand.at(point)`, `stand.grip(side, point, axis,
+fingers, elbow)` closes a hand round a stick there, `stand.open(point, fingers, palm, elbow)` lays an open one there; `p.held(bones, side)` says
+where a closed hand really came to be (the scripts print how far it misses: 0 mm). Sleepers have a face with `closed=True`; `low` and `down` lower a
+lid and a look. Only one thing gives light where a scene is lit by it: at night the hanging lanterns of store and apothecary are out
+(`things.unlit`), so that the coins' lantern and the brew tell the hour. A scene at `--size 1.5 --samples 32` takes 4 to 8 minutes and 3.2 GB.
 
 ## For the next room
 

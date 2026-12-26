@@ -606,3 +606,85 @@ def spectacles(head, radius=0.0165, apart=0.0345, high=None):
         Vector(((apart - radius) * k, y + 0.009, up))], 9)
     sweep(s, path, Z, lambda i: oval(0.0014, 0.0014, 6))
     return s
+
+
+def neckerchief(p, mat, tones):
+    """A cloth round the neck, its corner on the breast."""
+    made = kit2.MB("neckerchief")
+    rows, n = 9, 40
+    lines = []
+    for i in range(rows + 1):
+        t = i / rows
+        row = []
+        for k in range(n + 1):
+            a = math.radians(-180 + 360 * k / n)
+            front = max(0.0, math.cos(a)) ** 1.6
+            z = 1.372 - t * (0.030 + 0.085 * front)
+            ring = body.torso_ring(min(z, 1.352), 0.016 + 0.010 * math.sin(math.pi * t) + 0.003 * math.cos(7 * a), 180)
+            row.append(Vector(ring[round(math.degrees(a) / 2) % 180]) + Z * max(0.0, z - 1.352))
+        lines.append(made.add(row))
+    for a, b in zip(lines[1:], lines):
+        made.bridge(a, b, 0, closed=False)
+    p.add(made, mat, "chest")
+    knot = kit2.MB("knot")
+    ellipsoid(knot, Vector(body.torso_ring(1.300, 0.034, 180)[0]), X * 0.014, Y * 0.011, Z * 0.012, 0, 14, 8)
+    p.add(knot, mat, "chest")
+
+
+# -- the scenes' (GM6-164) ---------------------------------------------------------------------------------------------------------------
+class Stand:
+    """Where a person stands (or sits, or lies) in the room and how they are turned: poses are given in the room's own metres through it.
+    `lie`: a turn put before the standing one (someone lying down)."""
+
+    def __init__(self, at, yaw, lie=None):
+        self.matrix = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ (lie or Matrix.Identity(4))
+        self.to = self.matrix.inverted()
+        self.flat = self.to.to_3x3()
+
+    def at(self, *point):
+        """A place of the room in the person's own metres."""
+        return self.to @ Vector(point[0] if len(point) == 1 else point)
+
+    def way(self, *direction):
+        """A direction of the room in the person's own."""
+        return self.flat @ Vector(direction[0] if len(direction) == 1 else direction)
+
+    def grip(self, side, point, axis, fingers, elbow):
+        """A closed hand round a stick through `point` that runs along `axis` (the thumb's side); `fingers`: the way the hand points,
+        `elbow`: where the elbow looks. For Pose; Person.grasp then brings the grip onto the point exactly."""
+        axis = Vector(axis).normalized()
+        along = Vector(fingers) - axis * Vector(fingers).dot(axis)
+        along.normalize()
+        palm = along.cross(axis) if side == "L" else axis.cross(along)
+        return self.at(Vector(point) - along * 0.075), self.way(elbow), self.way(along), self.way(palm)
+
+    def open(self, point, fingers, palm, elbow):
+        """An open hand whose wrist lies at `point`."""
+        return self.at(point), self.way(elbow), self.way(fingers), self.way(palm)
+
+
+def braces(p, mat, wide=0.013, out=0.014, spread=17):
+    """Two straps from the belt over the shoulders and down the back."""
+    for side in (1, -1):
+        strap = kit2.MB("braces")
+        front = [Vector(body.torso_ring(z, out, 180)[(side * spread) % 180]) for z in (1.005, 1.08, 1.17, 1.25, 1.300)]
+        back_ = [Vector(body.torso_ring(z, out, 180)[(90 - side * (spread - 4)) % 180]) for z in (1.290, 1.22, 1.12, 1.01)]
+        path, _ = spline_path(front + [Vector((side * 0.088, 0.010, 1.352))] + back_, 44)
+        away = [(q - Vector((q.x * 0.4, 0.01, 1.20))).normalized() for q in path]
+        sweep(strap, path, away, lambda i: oval(0.0035, wide, 10))
+        p.add(strap, mat, skeleton.trunk_weights)
+
+
+def cropped(p, mat, high=0.135, low=0.052, off=0.007):
+    """A man's short hair as a hat leaves it to be seen: the ground coat, tufts over the ears and round the nape."""
+    study_ = study("man_head")
+    p.add(study_.cap_mesh(), mat, "head")
+    mb = kit2.MB("cropped")
+    for row in range(2):
+        for i in range(13):
+            turn = 74 + 212 * (i + 0.5 * row) / 13
+            h1 = low + 0.018 * row + (0.022 if turn < 95 or turn > 265 else 0.0)
+            lean = 4 if i % 2 else -4
+            anchors = [study_.H(turn, high, 0.004), study_.H(turn + lean * 0.5, (high + h1) / 2, off + 0.004), study_.H(turn + lean, h1, off)]
+            woman_head.lock(mb, anchors, 0.036, 0.010, rings=16, taper=0.45, root=0.3)
+    p.add(mb, mat, "head")

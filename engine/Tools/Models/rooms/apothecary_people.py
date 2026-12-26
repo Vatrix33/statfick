@@ -13,35 +13,14 @@ import kit
 import people
 import wares
 from kit import Shape, X, Y, Z, ellipsoid, kit2, oval, place, smoothstep, spline_path, sweep, tube
-from people import SLEEVE, Person, Pose, bib, body_folds, skirt_folds
+from people import SLEEVE, Person, Pose, bib, body_folds, neckerchief, skirt_folds
 from tones import M, add
 
 
-def neckerchief(p, mat, tones):
-    """A cloth round the neck, its corner on the breast."""
-    made = kit2.MB("neckerchief")
-    rows, n = 9, 40
-    lines = []
-    for i in range(rows + 1):
-        t = i / rows
-        row = []
-        for k in range(n + 1):
-            a = math.radians(-180 + 360 * k / n)
-            front = max(0.0, math.cos(a)) ** 1.6
-            z = 1.372 - t * (0.030 + 0.085 * front)
-            ring = body.torso_ring(min(z, 1.352), 0.016 + 0.010 * math.sin(math.pi * t) + 0.003 * math.cos(7 * a), 180)
-            row.append(Vector(ring[round(math.degrees(a) / 2) % 180]) + Z * max(0.0, z - 1.352))
-        lines.append(made.add(row))
-    for a, b in zip(lines[1:], lines):
-        made.bridge(a, b, 0, closed=False)
-    p.add(made, mat, "chest")
-    knot = kit2.MB("knot")
-    ellipsoid(knot, Vector(body.torso_ring(1.300, 0.034, 180)[0]), X * 0.014, Y * 0.011, Z * 0.012, 0, 14, 8)
-    p.add(knot, mat, "chest")
-
-
-def apothecary_(room):
-    p = Person("woman", "average", ("#fbdcc6", "#db9f8e", "#eab3a4"), "apothecary", 0.99)
+def apothecary_dressed(face="apothecary", left="grip", right="grip", folds=True):
+    """She, at every hour the same: short-haired, in green with an apron, a sprig behind her ear. `face`: another of hers (faces.py); without
+    `folds` the bodice is smooth and the bib stands off it a little more: seen from the front, the one came through the other."""
+    p = Person("woman", "average", ("#fbdcc6", "#db9f8e", "#eab3a4"), face, 0.99)
     blouse, blouse_ = p.cloth("apo-blouse", "#f8f0de", "#b6a6b4")
     dress, dress_ = p.cloth("apo-dress", "#3f8462", "#27504f")
     apron, apron_ = p.cloth("apo-apron", "#efe0ba", "#a9948f")
@@ -50,18 +29,19 @@ def apothecary_(room):
     red, red_ = p.cloth("apo-kerchief", "#d86a3a", "#8c3a38")
     brown = add("apo-hair", "#a8503c", "#5e2c36", figure=1.0)
     shoe = add("apo-shoe", "#6b4636", "#3c2729", figure=1.0)
-    p.arms()
+    p.arms(left, right)
     p.trunk(blouse, 1.10, 1.342, 0.010, 30)
     sleeve = p.along_arm(blouse, 0.0, 0.56, 0.016, lambda t: 0.022 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8, closed=True, crumple=0.007)
     p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], blouse_, both=True)
     p.along_arm(blouse, 0.525, 0.595, 0.024, lambda t: 0.006 * math.sin(math.pi * t))                       # rolled up over the elbow
     chest = p.trunk(dress, 0.965, 1.235, 0.015, 26, "bodice")
-    p.creases(chest, 72, body_folds(0.12, 1.0, 0.010), dress_)
+    if folds:
+        p.creases(chest, 72, body_folds(0.12, 1.0, 0.010), dress_)
     p.boots(shoe, shoe, 0.16)
     skirt = p.hang(dress, 1.000, 0.13, lambda t: 0.005 + 0.120 * t ** 0.8, folds=11, depth=0.021, rows=30, edge=hem, count=110)
     p.creases(skirt, 110, skirt_folds(11, 0.018), dress_)
     p.hang(apron, 1.006, 0.32, lambda t: 0.020 + 0.120 * (0.78 * t) ** 0.8, reach=60, folds=11, depth=0.0160, rows=24, edge=strap)
-    bib(p, apron, strap, 1.022, 1.215, 0.021, (56, 46))
+    bib(p, apron, strap, 1.022, 1.215, 0.021 if folds else 0.025, (56, 46))
     p.trunk(strap, 0.988, 1.016, 0.026, 4, "apron-band")
     neckerchief(p, red, red_)
     p.add(people.woman_head.cap_mesh(), brown, "head")
@@ -75,6 +55,12 @@ def apothecary_(room):
     made = kit2.MB("sprig")
     made.v, made.f, made.m = list(sprig.v), list(sprig.f), [0] * len(sprig.f)
     p.add(made, add("sprig", "#8fbf52", "#4d7f4c", figure=1.0), "head")
+    return p
+
+
+def apothecary_(room):
+    """At the cauldron by day, both fists on the ladle."""
+    p = apothecary_dressed()
     at = Vector((0.345, 6.16, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-58), 4, "Z")
     to = room_matrix.inverted()
@@ -132,9 +118,9 @@ def bandage(p, mat, tones, study):
     p.add(knot, mat, "head")
 
 
-def patient(room):
-    """Young and fair, with a scratch and a brave smile; one arm lies in a sling, the other holds the flask he has just been given up to the light."""
-    p = Person("man", "slender", ("#f4cfae", "#cf907a", "#e0a88e"), "patient", 1.0)
+def patient_dressed(face="patient", left="open", right="grip"):
+    """The patient, at every hour the same: young and fair, a bandage round his head, an arm in a sling. `face`: another of his (faces.py)."""
+    p = Person("man", "slender", ("#f4cfae", "#cf907a", "#e0a88e"), face, 1.0)
     shirt, shirt_ = p.cloth("patient-shirt", "#f0e4cc", "#ad9aa4")
     tunic, tunic_ = p.cloth("patient-tunic", "#4a74b4", "#2c4478")
     hem = add("patient-hem", "#d9b45a", "#8f6a3c", figure=1.0)
@@ -142,7 +128,7 @@ def patient(room):
     trousers, trousers_ = p.cloth("patient-trousers", "#8c7a5c", "#544648")
     linen, linen_ = p.cloth("linen-band", "#fbf4e6", "#b9aabb")
     fair = add("patient-hair", "#dcae58", "#94683c", figure=1.0)
-    p.arms(left="open")
+    p.arms(left, right)
     p.trunk(shirt, 1.20, 1.356, 0.012, 20)
     sleeve = p.along_arm(shirt, 0.0, 0.88, 0.014, lambda t: 0.013 * math.sin(math.pi * min(1, t * 1.08)) ** 0.8, closed=True, crumple=0.0065)
     p.creases(sleeve, sleeve.round, SLEEVE, shirt_, both=True)
@@ -161,6 +147,12 @@ def patient(room):
     bandage(p, linen, linen_, study)
     sling = add("sling", "#c9583c", "#7c2f38", figure=1.0)
     p.along_arm(sling, 0.44, 0.94, 0.022, lambda t: 0.016 * math.sin(math.pi * min(1, t * 1.1)) ** 0.6, both=False, crumple=0.004)
+    return p, sling
+
+
+def patient(room):
+    """With a scratch and a brave smile he holds the flask he has just been given up to the light."""
+    p, sling = patient_dressed()
     seat = 0.65
     at = Vector((1.52, 5.70, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-24), 4, "Z")
@@ -175,7 +167,13 @@ def patient(room):
                    "hand.L": ((0.005, -0.200, 1.105 - down), (0.9, 0.2, -0.6), (-1.0, -0.12, 0.10), (0.05, 1.0, 0.0)),
                    "foot.L": ((0.150, -0.340, 0.098), (0.25, -1, 0.1), 16), "foot.R": ((-0.115, -0.170, 0.265), (-0.45, -1, 0.1), -14), "heel.R": 8})
     bones = p.put(room, pose, room_matrix, "patient")
+    sling_band(room, p, bones, room_matrix, sling)
+    goods.put(room, goods.good("flasks", "potion-of-health", 1.2), flask.x, flask.y, flask.z - 0.080, 0.178, 6)
+    high_stool(room, room_matrix, seat)
 
+
+def sling_band(room, p, bones, room_matrix, sling):
+    """The sling's two ends, from the arm that lies in it round the neck."""
     def on(bone, q):
         turn, start, now = bones[bone]
         return turn @ (people.lifted(Vector(q)) - start) + now
@@ -197,8 +195,6 @@ def patient(room):
     for i in range(len(s.v)):
         s.v[i] = tuple(Vector(s.v[i]) * p.size)
     room.put(s, room_matrix)
-    goods.put(room, goods.good("flasks", "potion-of-health", 1.2), flask.x, flask.y, flask.z - 0.080, 0.178, 6)
-    high_stool(room, room_matrix, seat)
 
 
 def high_stool(room, matrix, high):
@@ -217,5 +213,9 @@ def high_stool(room, matrix, high):
 
 
 def build(room, hour):
+    if hour != "day":                                             # the hours with a scene of their own (GM6-164)
+        import apothecary_scenes
+        getattr(apothecary_scenes, hour)(room)
+        return
     apothecary_(room)
     patient(room)
