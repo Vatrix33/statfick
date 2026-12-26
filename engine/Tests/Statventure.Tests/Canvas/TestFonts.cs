@@ -20,6 +20,17 @@ public static class TestFonts
 
     public static FontLibrary Library => Instance.Value;
 
+    static readonly Lazy<FontLibrary> TwoFamilies = new(() =>
+    {
+        var fonts = Create();
+        fonts.AddFallback("Lato");
+        fonts.AddFallback("STIX Two Text");
+        return fonts;
+    });
+
+    /// <summary>The game's fonts alone, each family standing in for the characters the other lacks.</summary>
+    public static FontLibrary LibraryOfTwoFamilies => TwoFamilies.Value;
+
     /// <summary>fontconfig's pick for a pattern, as on the PC the references come from (<see cref="SystemFonts"/>).</summary>
     static string FcMatch(string pattern) => SystemFonts.Match(pattern);
 
