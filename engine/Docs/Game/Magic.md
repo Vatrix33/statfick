@@ -248,7 +248,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 ## Open questions
 
 GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with the summoned creatures. The recommended answer stands first, the others after "·"; what each is about stands under the table.
-**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, GM7-27 to GM7-37 with the circles' samples (step D4 under "How it works"; the pictures are on the morning's page and are made by `samples.py`), and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
+**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, GM7-27 to GM7-37 with the circles' samples (step D4 under "How it works"; the pictures are on the morning's page and are made by `samples.py`), GM7-38 and GM7-39 with the captures of the old windows (step C1), and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9, GM7-39 with the first Tier 10 scene (D6).
 
 | | Question | Recommended · the others | For |
 | --- | --- | --- | --- |
@@ -268,6 +268,8 @@ GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with th
 | GM7-35 | The two lists | **one under the other at every size** · two tabs in a small window · always two tabs | C7 |
 | GM7-36 | A list's row in a small window | **without the element's word, which the seal and the edge show** · with it, on a second line | C7 |
 | GM7-37 | Sides | **lists left, circle right, as in Rune Fitting** · the circle left | C7 |
+| GM7-38 | A symbol deeper than its line stands up to 1.5 px lower than in Chromium (Engine-Plan.md, "a `line-height: normal` line …", found in GM1 step 7) | **mend the engine now, before windows with symbols in their lines are built** · with the companions' milestone, whose sheet is the only captured window that meets it · leave it, named in the test | C2, C5, C6 |
+| GM7-39 | The disc of Eventide Absolute's scene | **darkness closes over it until a crescent is left, as the old drawing meant** · it stays full, as the old game showed it · it is covered wholly, only its rim is left | D7 |
 
 - **GM7-11.** Fifteen kinds of enemy, vampires and wraiths among them, know spells and never cast, since no Undead can (R 21). The Pale Monarch, the dearest summon (250 Mana), knows 20.
 - **GM7-23.** The shares: Inferno Orb, Starfire Spear, Meteor Spire, Chain Lightning, Fireball, Inferno Strike, Tidal Lash; Flame Spiral's second strike; later strikes: Ball Lightning (it has no other), Arcane
@@ -628,7 +630,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
-| C1 | captures of the old spell book, Tower, Institute and vignettes | M | | here |
+| C1 | captures of the old spell book, Tower, Institute and vignettes | M | | done 2026-12-26 |
 | C2 | the spell book; Dev Mode's list | M | A17, B4, C1; GM7-14, 15 | here |
 | C3 | the battle's picker | M | A8, A12, A13, A15, A21, A23, C1; GM7-15 | here |
 | C4 | the battle's beats and the outlook; two casters in the combat test | M | A8, A16 | here |
@@ -1037,6 +1039,108 @@ after it out. The window is C5 and C6.
 - **For the Rune Knight's "fit 10 runes"** (GM8) `RuneWork.Runes` says how many went in; the save has no count of it yet (A19,
   B3).
 
+### Step C1: captures of the old windows of magic (2026-12-26)
+
+`Tools/Scripts/make-magic-references.sh` plays the old game, unchanged, in Chromium and captures the Magic Tower with its
+rune circle, the Institute of Magic with its anvil, the spell book with Dev Mode's catalogue, a companion's spells and the
+twelve Tier 10 scenes in 76 states at the scales 1 and 1.65: `Golden/magic-ui[@1.65].json.gz` (every state) and
+`Golden/magic-<state>[@1.65].png`, 13.3 MB together (the towns' 62 states: 11.0 MB). At 1.65 only four states have their
+picture (`LARGE` in the script): `tower-spells-learned` (a faded row, a message), `fitting-narrow` (the circle with a golden
+slot), `book-details`, `book-small`.
+`Reference/magic-capture.js` makes the hero, puts them in Alderkeep or on the Institute's island, opens the window as its
+button does and presses the window's own buttons; each state is a line in its `STATES` and checks that it got where it says.
+With a folder, and state names if wanted, the script writes there instead, all pictures at both scales, and also the pictures
+as a player saw them (`magic-<state>-whole.png`), which aren't committed.
+
+- **Shared with the towns' captures** (Towns.md, "Step B1", whose rules hold here too): what both need is in
+  `Reference/window-capture.js` (the seeded draws, the clock at 10:00 on day 1, the question answered and written down, the
+  hero, taking and measuring a window) and `Tools/Scripts/capture-windows.sh` (Chromium, the fonts, the files).
+  `town-capture.js` and `make-town-references.sh` keep only what is the towns'. Made anew with them, the 69 pictures of
+  the towns are byte for byte as they were, and so are their two data files but for the hashes added (next point).
+- **The hashed files of the old game** (`SOURCES` in each script) are those that make a window and those that write its words
+  and numbers: beside the window's own script the forge's and the shops' rules (`forge-engine.js`: every rune's and piece's
+  name, effect and price; `shop-engine.js`), `world-engine.js` (the places' names), and for the companion's sheet
+  `combat.js`, `races.json` and `Warrior.json`. The towns' list lacked such files too. It has gained `shop-engine.js`,
+  `forge-engine.js`, `alchemy-data.js`, `alchemy-engine.js`, `world-engine.js`, `world-region-data.js`, `consumables.json` and
+  `artifacts.json`. A sentence changed in one of them fails `TheCapturesAreOfTheOldGameAsItIsNow`.
+- **The same every run:** every state starts its own draws, so it doesn't depend on those before it. A second run gave every
+  committed file byte for byte, and the 76 states played backwards gave the same states and pictures at both scales. One
+  thing in the old page is drawn anew, by the order in which its class files arrive: the companion's sheet shows the first
+  class of that order (once in six runs the Archer instead of the Warrior). `magic-capture.js` puts the classes in the order
+  the game lists their files; with the files arriving the other way round every state is the same.
+- **What the states stand on:** Ser Alrik, a human of Level 30, with 1 Platinum 40 Gold 75 Silver. For the rune circle he is
+  of Level 85 with 12 Platinum, a longsword with three slots (a Rune of Cinder in the first) and a full plate with two empty
+  ones worn; in the pack two bows alike with two slots, a greataxe and a robe whose slots are full, a dagger and a staff
+  without any, and six kinds of rune. For `tower-spells-mythical-dark` he is of Level 90, and the draws are those of seed
+  163: about one shelf in seventy has a spell of tier 10. The book holds 14 spells of all twelve elements, a summon among
+  them; 40 of 94 Mana.
+- **Masked in the committed pictures:** the room, the anvil, every drawing of goods and the parchment's grain, as in the
+  towns'. The rune circle with its signs and the runes in its slots, the slots' small marks in a list and the Tier 10
+  drawings stay, since they are what C6, D6 and D7 build. In the markup their insides are out too.
+- **A Tier 10 scene** stands at 45 % of its 1.9 s (0.855 s), its six animations paused there; the timer that ends it is left
+  out. It is played over the character sheet, by the game's own `TierTenCinematics.play`. In the flat picture its ground is
+  `#080b17` without the page behind, which the old one lets through by a third.
+- **Not in the captures:** what only `:hover` shows. A row pointed at has its details and its small window, not the colour
+  under the pointer (as in the towns'). `book-refused` shows that colour, since a pressed button inside a row gives it too.
+  The circle's turning is stopped at its beginning. Spells on the battle's stage are left out (the survey marks them as
+  unsure).
+- **What they found in the engine, mended after Blink's source** (`length_utils.cc`, `absolute_utils.cc`, `block_node.cc`): a
+  box with an `aspect-ratio` keeps to the limits of its other side too. The rune circle (`height: 100%; max-height: 380px;
+  aspect-ratio: 1`) was as wide as its height before the limit, 383 px instead of 380. And a box whose size comes from the
+  ratio isn't smaller than its content, also where it is positioned: a slot of the circle with its rune is 0.53 px taller
+  than wide. The new layout fixture `aspect-limits` (71 boxes, measured in Chromium at 1, 1.65 and a page zoom) holds this;
+  every other layout fixture and capture is as it was.
+- **One known difference:** symbols of the companion's sheet in `companion-spells`. ▣ and ◈ stand up to 1.5 px lower than
+  Chromium's, and the box round the ▣ of a tab is 1 px less tall (2.4 px at 1.65). At 1.65 the box round ♟ is 0.6 px, one
+  pixel of the screen, taller and that round ✦ 0.6 px less tall. It is the gap "a `line-height: normal` line takes a
+  fallback run's ascent but not its descent or line gap" (Engine-Plan.md, found in GM1 step 7, waits for the user's go),
+  and the first captured line that meets it. The test names each of these nine boxes and lines with how far it is off, to a
+  tenth of a pixel (`KnownDifference`): one more, one less or one off by another amount fails it.
+
+`MagicWindowReferenceTests` (in `Statventure.Tests`) checks, as `TownReferenceTests` does (both through `WindowCaptures`),
+that both scales have every state, that the pictures are the ones the files name and have the state's size, that the captured
+files of the old game are today's, and that the engine lays out each state as Chromium did (but for the symbols named above).
+
+**The states.** What changes in every one of them isn't repeated: the room (GM7's own pictures), the message that pushes the
+panels up by 9.5 px, the focus lost after a press (survey, fault 1), the next goods as a time and not a countdown, the words
+over the bright window (fault 16).
+
+| State | What it shows | What the port does otherwise, or fault |
+| --- | --- | --- |
+| `tower-casters`, `-dark`, `-poor`, `-bought`, `-small` | six staffs and wands, one too dear; the same in the dark, opened with the key (the ring on "×"), the third pointed at; 5 Silver: "Cannot afford" on each; the first bought: "Sold out", the message; at 820 × 600 | |
+| `tower-spells`, `-end`, `-poor`, `-learned`, `-narrow` | twelve spells with their rings, a summon's details with four faded boxes; the list's end; 5 Silver; one learnt: "Known", "Already known"; at 900 × 700, names cut by "…" | what matters for choosing is missing (fault 21) |
+| `tower-spells-mythical-dark` | the survey's `-scale`: Worldheart Bastion, "Tier 10 · Mythical", 6 Platinum 50 Gold | |
+| `tower-runes`, `-details`, `-bought` | 24 runes, "×1 owned" and "×2 owned"; the details of the Rune of Crimson scrolled to their end, a rune too dear; one bought | |
+| `fitting-empty`, `fitting-none` | the empty circle and its hint; "None of your forged weapons or armor has a rune slot." | |
+| `fitting-pieces`, `fitting-pieces-dark` | five pieces with their slots' marks, "Equipped", "×2"; the small window of the sword and, in the dark, of the robe | |
+| `fitting-piece` | the sword in the middle, one rune and two empty slots, "Remove all runes" | an epic name in dark violet on dark blue (fault 16) |
+| `fitting-runes`, `fitting-runes-armor-dark`, `fitting-norune` | an empty slot chosen: the four kinds that fit the sword; the six that fit the armour; none | nothing says why a rune is missing (fault 13) |
+| `fitting-placed`, `fitting-placed-one`, `fitting-poor` | two runes placed, "Fit 2 runes · 60 Gold"; one placed and another slot chosen; 10 Silver: both buttons faint | |
+| `fitting-fitted`, `fitting-removed` | fitted: the message, the circle empty again; both runes removed, asked "Remove all 2 runes from the …": the piece stays | |
+| `fitting-small`, `fitting-narrow` | one rune placed at 820 × 600: the circle covers "Fit rune", its lower half is below the window; at 900 × 700 all of it is there | fault 15 |
+| `tower-sell`, `-empty`, `-small` | four kinds, a favourite's ★, "Sell all non-favorites · 3 Platinum · 30 Gold"; none; at 820 × 600 | |
+| `tower-sold`, `tower-sold-copies`, `tower-sold-rest` | the survey's `-sold` and `-question`: one sold, without a question; both copies of a favourite, asked; all but favourites, asked | |
+| `institute-casters`, `institute-spells` | the Institute's five tabs, 15 % and 20 % off | "Price 1 Gold · 62 Silver" over "Shop price 1 Gold · 90 Silver" (fault 8); "the tower's masters" (fault 9) |
+| `institute-clothing`, `institute-clothing-end-dark` | seven pieces; the last one, Doctor's Orders, 30 Platinum, too dear | no word of when they change (fault 10) |
+| `institute-fitting` | one rune placed, another slot chosen | "Fit 30 Gold" in the list, "Fit rune · 24 Gold" on the button (fault 7) |
+| `institute-anvil`, `-pieces`, `-options`, `-chosen`, `institute-reforged` | the free slot; a staff, two wands alike and a companion's worn one; 26 handles; a handle and an ink changed; reforged: a new name | as the shops' anvil (Towns.md) |
+| `book-empty`, `book-one`, `book-list`, `book-details`, `book-end` | no spell; one; fourteen; a spell's details; the list's end with a spell of tier 10, "Use" faint for want of Mana | |
+| `book-damage`, `book-none` | the filter Damage: seven; "No damage spells known." | |
+| `book-used`, `book-refused`, `book-unlearned` | Fire Bolt used: 12 Mana gone for nothing; Lesser Heal refused, "can only be cast during combat", both with the pressed spell's details, since "Use" can't be reached without them; Fire Bolt unlearnt, asked: its details are gone | fault 5 |
+| `book-dark`, `book-small`, `book-narrow` | in the dark, a spell without power (faded boxes); at 820 × 600; at 900 × 700 | |
+| `book-dev`, `book-catalogue`, `book-catalogue-search-dark` | Dev Mode: the "+"; the 380 spells not yet known; those with "bolt" in their name, in the dark | |
+| `companion-spells`, `companion-learn`, `companion-book` | Mira Fenwick's part "Training & abilities" at its end: three spells and "Browse available spells"; what the Tower teaches her; her book | "[X]" instead of the number (fault 19) |
+| `vignette-axiom`, `-flame`, `-ocean`, `-bastion`, `-sky`, `-winter`, `-storm`, `-dawn`, `-eclipse`, `-worldseed`, `-bloodsun`, `-silence` | the twelve scenes, for D6 and D7 | only in the classic battle view (fault 6); the aura stands beside the drawing (below) |
+
+**Found here, in no survey:**
+- The aura behind a Tier 10 drawing isn't round it. It grows from the picture's upper left corner, since its rule has no
+  `transform-box` (the drawing's own has one), so at this moment it stands about 33 px to the right and 13 px below.
+  Nothing for the port to keep: the scenes are new.
+- Eventide Absolute's disc never becomes a crescent, though the survey (7.3) says so. The drawing has a dark cover for it,
+  but the cover's second arc has a radius of 64 for a chord of 148. An arc too small for its chord is scaled up, here to 74,
+  so it runs back along the first one and covers nothing: the old disc stays full. Whether the new scene shows the crescent
+  that was meant is a question for D7.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; not chosen yet: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -1128,5 +1232,7 @@ Each step that shows or sounds something adds its part here.
   came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked.
 - **2026-12-26, A1, A2 and A18 done** (a cloud session at night; not run on a graphics card, on Windows or on the user's PC): the old game's results for a spell's numbers, casting, runes and both magic places, and the runes' rules, each read by somebody else and
   mended (30 points, all held). Joined with GM5's and GM6's state and tested there: 1,191 tests of the runes, shops, forge, magic, inventory and looks, 1,190 passed; the other is this machine's known one, two pixels of `shield-buckler-roundtable`.
-  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1.
+  The whole suites have not been run again on this state. GM7-26 is asked.
 - **2026-12-26, D4's samples done:** the twelve circles, signs, spots, mock-ups and films, nothing in the game. GM7-27 to GM7-37 are asked.
+- **2026-12-26, C1 done** (the same session): the old windows of magic in 76 states at two scales, read by somebody else and mended (6 points, all held). It brought a mend of the engine's layout (a box with an `aspect-ratio`) and a longer list
+  of hashed files for the towns' captures too. GM7-38 and GM7-39 came of it. Being built: A3 with A23 and A4, D8.

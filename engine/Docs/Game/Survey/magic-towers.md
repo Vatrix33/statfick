@@ -572,6 +572,8 @@ room and drawings taken out (FLAT); 1440 × 950, some at 820 × 600 and 900 × 7
 
 Without a reference: Augmentation, the port's rooms, the 3D scenes, effects and sounds. They need the user's eye and ear, and tests of the rules.
 
+**Corrected by step C1 (2026-12-26, `Magic.md`):** the list of sources to hash was too short (also `forge-engine.js`, `shop-engine.js`, `world-engine.js`, `combat.js`, `races.json`, `Warrior.json`), and 7.3 is wrong about Eventide Absolute: its disc never becomes a crescent, the cover that was meant to do it covers nothing.
+
 ---
 
 ## 14. Questions for the user
