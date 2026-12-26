@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1
+  },
+  "name": "Mana Ward",
+  "element": "basic",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 36,
+  "priceSilver": 3200,
+  "power": {
+    "base": 12,
+    "primary": "mind",
+    "primaryRatio": 0.69,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.2
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "percent": 100,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 990
+}

@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-element-damage-percent": 1
+  },
+  "name": "Elemental Screen",
+  "element": "basic",
+  "tier": 2,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 20,
+  "priceSilver": 1300,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -20,
+        "elements": [
+          "fire",
+          "water",
+          "earth",
+          "wind",
+          "lightning",
+          "ice",
+          "holy",
+          "dark",
+          "nature",
+          "death",
+          "blood"
+        ],
+        "attackKinds": [
+          "spell"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Screen yourself or an ally from elemental magic: {amount} less damage from Fire, Water, Earth, Wind, Lightning, Ice, Holy, Dark, Nature, Death and Blood spells for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 520
+}

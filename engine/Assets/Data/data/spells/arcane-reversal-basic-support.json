@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.spell-guard": 1
+  },
+  "name": "Arcane Reversal",
+  "element": "basic",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11500,
+  "parts": [
+    {
+      "$type": "spell.spell-guard",
+      "to": "self",
+      "turns": 3,
+      "reflectPercent": 60
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Weave a reversal around yourself: the next enemy spell aimed at you within {turns} turns rebounds on its caster with {reflect} of its power.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2530
+}

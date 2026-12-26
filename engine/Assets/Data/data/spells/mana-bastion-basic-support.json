@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.incoming-weapon-damage-percent": 1
+  },
+  "name": "Mana Bastion",
+  "element": "basic",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 72,
+  "priceSilver": 8500,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -25
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-weapon-damage-percent",
+        "amount": -10
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a bastion of Mana around the party: for {turns} turns every ally takes {amount} less spell damage and {2.amount} less weapon damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1990
+}

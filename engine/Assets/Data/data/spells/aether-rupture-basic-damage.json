@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Aether Rupture",
+  "element": "basic",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 5900,
+  "power": {
+    "base": 13,
+    "primary": "intelligence",
+    "primaryRatio": 0.75,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.22
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "exposed",
+      "stacks": 2,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Rupture the Mana around one enemy for {power} Basic damage and Expose it twice over for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1500
+}

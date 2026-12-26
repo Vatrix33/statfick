@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Aether Nova",
+  "element": "basic",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8880,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.79,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "exposed",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Detonate Mana across all enemies for {power} Basic damage and Expose every one of them for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2010
+}

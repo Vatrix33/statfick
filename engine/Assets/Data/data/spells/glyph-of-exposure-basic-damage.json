@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Glyph of Exposure",
+  "element": "basic",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3300,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.46,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.13
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "target",
+      "at": "turn-start",
+      "turns": 3,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "bearer",
+          "status": "exposed",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Burn a glyph into one enemy for {power} Basic damage; at the start of each of its next {turns} turns it is Exposed once more.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1011
+}

@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1
+  },
+  "name": "Aether Verdict",
+  "element": "basic",
+  "tier": 7,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 146,
+  "priceSilver": 18000,
+  "power": {
+    "base": 26,
+    "primary": "intelligence",
+    "primaryRatio": 1.55,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.44
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "reactionStrength": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Pass judgement on one enemy for {power} Basic damage; it deals 20% more for each different status the target carries, up to 60%.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2880
+}

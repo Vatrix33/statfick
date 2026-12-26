@@ -68,7 +68,8 @@ public class SpellKindsTests
 
     /// <summary>
     /// The creatures that spells call and the game doesn't have: 31 for the 34 summon spells (four of them call an Undead Thrall), and those of War
-    /// Horn and Imp Retinue. By the old enemies' ids; three are new and have none yet. Their files are GM9's (GM7-10), and from step
+    /// Horn and Imp Retinue. By the old enemies' ids; three are new, and each gets an id like
+    /// those with the spell that calls it (steps A5 and A6). Their files are GM9's (GM7-10), and from step
     /// B3 on a spell whose creature isn't there is refused: B3 empties the list.
     /// </summary>
     internal static IReadOnlyList<string> MissingCreatures { get; } =
@@ -82,7 +83,7 @@ public class SpellKindsTests
         // Two old enemies that no spell called before, for the Dryad and the Wraith.
         "dryad-matriarch-level-18", "duskpine-wraith-level-69",
         // New ones.
-        "Greater Fire Spirit", "Mana Golem", "Storm Roc",
+        "Greater Fire Spirit", "mana-golem-level-18", "Storm Roc",
     ];
 
     [Fact]

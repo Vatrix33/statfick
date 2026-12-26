@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.next-spell": 1
+  },
+  "name": "Mana Focus",
+  "element": "basic",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 6,
+  "priceSilver": 700,
+  "parts": [
+    {
+      "$type": "spell.next-spell",
+      "to": "self",
+      "turns": 2,
+      "manaPercent": -30
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Gather your Mana: your next spell within {turns} turns costs {mana} less Mana. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 52
+}

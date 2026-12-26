@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.all-stats-percent": 1
+  },
+  "name": "Axiom Unbound",
+  "element": "basic",
+  "tier": 10,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 350,
+  "priceSilver": 65000,
+  "power": {
+    "base": 48,
+    "primary": "intelligence",
+    "primaryRatio": 2.81,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.8
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "exposed",
+      "stacks": 3,
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": -15
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Unmake the laws governing all enemies for {power} Basic damage, reducing all their basic stats by {amount} and Exposing each three times over for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3710
+}

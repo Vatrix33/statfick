@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.trigger": 1
+  },
+  "name": "Arcane Cataclysm",
+  "element": "basic",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 96,
+  "priceSilver": 11200,
+  "power": {
+    "base": 15,
+    "primary": "intelligence",
+    "primaryRatio": 0.88,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.25
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "turn-start",
+      "turns": 1,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "all-enemies",
+          "percent": 50
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Unleash unstable Mana across all enemies for {power} Basic damage; it strikes them again at the start of your next turn for half of that.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2510
+}

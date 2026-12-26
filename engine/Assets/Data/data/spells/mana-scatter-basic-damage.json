@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Mana Scatter",
+  "element": "basic",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 6,
+    "primary": "intelligence",
+    "primaryRatio": 0.38,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.11
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 20,
+      "status": "exposed",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Scatter raw Mana over all enemies for {power} Basic damage; each has a {chance} chance to be Exposed for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 531
+}

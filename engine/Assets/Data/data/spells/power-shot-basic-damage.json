@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.next-spell": 1
+  },
+  "name": "Power Shot",
+  "element": "basic",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 20,
+  "priceSilver": 1350,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.49,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.next-spell",
+      "to": "self",
+      "turns": 2,
+      "powerPercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Fire a strengthening bolt of Mana for {power} Basic damage; your next spell within {turns} turns gains {2.power} power.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 500
+}

@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Prismatic Bolt",
+  "element": "basic",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "power": {
+    "base": 19,
+    "primary": "intelligence",
+    "primaryRatio": 1.1,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "element": "least-resisted"
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "turns": 2,
+      "sharePercent": 15,
+      "ofElement": true
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Split a bolt of Mana through a prism at one enemy for {power} damage of whichever element it resists least. It has a {chance} chance to leave that element's status for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2012
+}

@@ -1,7 +1,8 @@
-"""make-spells.sh --self-test: breaks a scratch copy of the drafts in one place at a time. Each time the script must stop, and name the
-file, the line and what is wrong there. Then it breaks the files it has written, which --check must see. Prints each case as ok or
-FAILED; ends with 1 if any failed."""
+"""make-spells.sh --self-test: breaks a scratch copy of the drafts in one place at a time, then the parts of a spell in one thing at a time.
+Each time the script must stop, and name the file, the line and what is wrong there. Then it breaks the files it has written, which --check
+must see. Prints each case as ok or FAILED; ends with 1 if any failed."""
 import contextlib
+import dataclasses
 import io
 import shutil
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import make
 from drafts import FOLDER, Stop
+from words import Whole, barrier, effect, hit, lasting, part, said
 
 BASIC, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
 NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
@@ -88,6 +90,63 @@ CASES = [
     ("a new spell with an old one's id", NEW_FIRE, {"| 1 | Cinder Flick |": "| 1 | Fire' Bolt |", "### Cinder Flick:": "### Fire' Bolt:"}, "the id fire-bolt-fire-damage is there already", "- **The spell:** 2 AP, 8 Mana"),
     ("a new spell of a tier no old one has", NEW_FIRE, {"| 5 | Immolate |": "| 11 | Immolate |", "### Immolate: Tier 5": "### Immolate: Tier 11"}, "Immolate has no place", "- **The spell:** 2 AP, 50 Mana"),
     ("a reworked spell of another tier", BASIC, {"| 1 | Reinforce |": "| 2 | Reinforce |", "### Reinforce: Tier 1": "### Reinforce: Tier 2"}, "Reinforce was basic, Tier 1, in the old game", "- **Reworked:** 3 AP, 12 Mana. Strength"),
+    # A draft that says something else than the parts of its spell.
+    ("other words in a rule", BASIC, {"Ignores all resistance and barriers": "Ignores all resistance and shields"}, "Absolute Aether: its rule goes on with \" all resistance and shields.\", the parts with \" all resistance and barriers.\" (parts/basic.py:"),
+    ("a rule that goes on", BASIC, {"Always **Exposes** every enemy struck (1 stack) for 2 turns (was": "Always **Exposes** every enemy struck (1 stack) for 2 turns. It takes 3 AP from each (was"},
+     "Aether Nova: its rule goes on with \" It takes 3 AP from each.\", and the parts don't"),
+    ("a phrase in other words", BASIC, {BOLT + " chance to **Expose** the target": BOLT + " chance of **Exposing** the target"}, "is no phrase that {status} knows"),
+    ("a number that is none any more", BASIC, {"+8% for 3 turns": "+8% for some turns"}, "Reinforce: a number is expected for {turns}, and its rule has \"some turns"),
+    ("another number in a rule than in its text", BASIC, {BOLT: but(BOLT, "A 15%", "A 25%")}, "Spell Bolt: its text has \"15\" where the parts have 25, {chance}", '- **Description:** "A bolt of raw Mana'),
+    ("another number word in a text", BASIC, {'"Rain five bolts': '"Rain six bolts'}, "its text has \"six\" where the parts have 5, {strikes}"),
+    ("half as a word where it is a third", BASIC, {"your next turn for half of [X]": "your next turn for a third of [X]"}, "a number is expected for {share}, and its rule has \"a third of [X]", "- **Reworked:** 3 AP, 96 Mana"),
+    ("a number the text leaves open", BASIC, {"it deals 20% more for each different": "it deals 25% more for each different"}, "its text has \"25% more"),
+    ("other words in a text", BASIC, {'"Rend all enemies for': '"Rend every enemy for'}, "Arcane Sundering: its text goes on with \"Rend every enemy"),
+    ("a text that goes on", BASIC, {"tear away each one's newest buff.": "tear away each one's newest buff. It costs 3 AP."}, "its text goes on with \" It costs 3 AP.\", and the parts' doesn't"),
+    ("a text without its power", BASIC, {"absorbs the next [X] damage you take": "absorbs the next 90 damage you take"}, "its text has \"90 damage you take within 2 tu\" where the parts have {power}"),
+    ("one number said in two ways", BASIC, {"per bolt; five bolts": "per bolt; four bolts"}, "{bolts} is 5 before, and four in"),
+    ("a number that doesn't follow", BASIC, {"five bolts, 110% in all": "five bolts, 100% in all"}, "{all} is 100, but 110 follows from tier_share 22, bolts 5"),
+    ("a number that doesn't follow from the game's data", BASIC, {"counts double: +20% for": "counts double: +25% for"}, "{each} is 25, but 20 follows from strength 2"),
+    ("a number in a bracket nobody quotes", BASIC, {BOLT: but(BOLT, "95% of the tier's reference", "95% of the tier's reference, 3 times")}, "its reference goes on with \", 3 times\", and the parts don't"),
+    ("other Action Points than the head's", NEW_BASIC, {"to Expose it for 2 turns. This spell costs 2 AP.": "to Expose it for 3 turns. This spell costs 2 AP."}, "its text has \"3\" where the parts have 2, {turns}"),
+]
+
+# What is broken; the spell and what of its Whole is something else; a part of what must be said, at the spell's line in its file.
+PARTS_CASES = [
+    # A number of the rule that gets lost.
+    ("a number quoted as it is", "Reinforce", {"rule": "Strength and Dexterity +8% for {turns} turns on yourself or an ally."}, "nothing uses the \"8\" of its rule"),
+    ("a number word quoted as it is", "Arcane Cataclysm", {"rule": "A second wave strikes every enemy at the start of your next turn for half of [X]."}, "nothing uses the \"half\" of its rule"),
+    ("a number in no part", "Reinforce", {"parts": lambda amount: [lasting("ally", effect("stat-percent", target="strength", amount=amount), said(3, "for 3 turns"))]},
+     "Batch-01-Basic.md: the 3 (turns) of its rule is in no part, and nothing says why"),
+    ("a number of a phrase in no part", "Spell Bolt", {"parts": lambda: [hit()]}, "Batch-01-Basic.md: the 15 (status.chance) of its rule is in no part"),
+    ("a stack in no part", "Null Star", {"parts": lambda times, share, turns: [hit(percent=share), barrier("self", times), barrier("self", turns)]}, "Batch-01-Basic.md: the 1 (stacks) of its rule is in no part"),
+    ("a number left out that is in a part", "Reinforce", {"left_out": {"turns": "why not"}}, "turns is more than one of: in a part, following from others, left out"),
+    ("a number left out that isn't there", "Reinforce", {"left_out": {"stacks": "why not"}}, "stacks is left out, and its rule doesn't name it"),
+    ("a number that follows and isn't there", "Reinforce", {"follows": {"stacks": lambda turns: turns}}, "stacks follows from others, and its rule doesn't name it"),
+    ("a bracket that isn't quoted", "Arcane Barrage", {"reference": "", "follows": {}}, "Batch-01-Basic.md: its reference goes on with \", per bolt; five bolts"),
+    ("a bracket of a spell without a power", "Reinforce", {"reference": ", per bolt"}, "a reference is quoted, and its draft has no power"),
+    # A number of a part that is from nowhere.
+    ("a number from nowhere", "Arcane Barrage", {"parts": lambda bolts, status: [hit("random-enemy", strikes=5), status.on("random-enemy")]}, "the 5 at parts[0].strikes is from nowhere"),
+    ("words the draft doesn't have", "Arcane Sundering", {"parts": lambda: [hit("all-enemies"), part("dispel", "all-enemies", amount=said(1, "the oldest buff"))]},
+     "Batch-01-Basic.md: the 1 at parts[1].amount is there for \"the oldest buff\", and its draft doesn't say that"),
+    ("a number its rule doesn't name", "Reinforce", {"parts": lambda amount, stacks: [hit()]}, "its parts ask for stacks, which its rule doesn't name"),
+    # Parts that are no records.
+    ("a field no part has", "Overcharge Cannon", {"parts": lambda: [hit(stun=True)]}, "spell.damage has no field \"stun\""),
+    ("a kind no part has", "Overcharge Cannon", {"parts": lambda: [part("cannon")]}, "\"spell.cannon\" is no spell.part"),
+    ("a lasting effect without its effect", "Overcharge Cannon", {"parts": lambda: [part("lasting", "target")]}, "spell.lasting needs \"effect\""),
+    # A text that doesn't go by the parts.
+    ("a number of a text as it is", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within 3 turns."}, "the \"3\" of its text"),
+    ("a number word of a text as it is", "Arcane Barrage", {"text": "Rain five bolts of Mana on random enemies, each dealing {power} Basic damage with a {chance} chance to Expose its target for {turns} turns."},
+     "the \"five\" of its text, \"Rain five bolts of Mana on random enemies, each dealing\", is no place"),
+    ("a place nothing fills", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {stacks} turns."}, "no part has a number for {stacks}"),
+    ("a place in no part", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {2.turns} turns."}, "no part of it is {2.turns}"),
+    ("a number in the text the rule doesn't name", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within <many> turns."}, "many is in its text, and its rule doesn't name it"),
+    ("a power in the text of a spell without one", "Reinforce", {"text": "{power}"}, "Batch-01-Basic.md: its text has"),
+    ("a word whose number ranks raise", "Mana Fracture", {"changed": {}, "text": "Fracture one enemy's Mana flow for {power} Basic damage; it loses Mana equal to <half|2.percent> of the damage."},
+     "\"half\" can't stay a word: ranks of strength raise its number (2.percent)"),
+    ("a word nobody says it stays for", "Prism Aegis", {"fixed": {}}, "\"half\" can't stay a word: ranks of strength raise its number (1.2.1.percent)"),
+    ("words to change that aren't there", "Mana Ward", {"changed": {"thirds": "{turns}"}}, "\"thirds\" is to be changed, and is 0 times in its text"),
+    ("an added sentence with a place nothing fills", "Overcharge Cannon", {"added": " This spell costs {turns} AP."}, "no part has a number for {turns}"),
+    ("changed words with a place nothing fills", "Mana Fracture", {"changed": {"half of the damage": "{3.percent} of the damage"}}, "no part of it is {3.percent}"),
 ]
 
 
@@ -119,6 +178,23 @@ def stops(folder, label, file, changes, message, *at):
     return said.startswith(f"{file}:{line}: ") and message in said, said
 
 
+def refuses(wholes, name, message, **other):
+    """Whether it stops at a spell whose parts say something else, and what it said. A message that begins with a draft's file is said of its line there."""
+    element, whole, where = wholes[name]
+    try:
+        make.make(wholes={**wholes, name: (element, dataclasses.replace(whole, **other), where)})
+        said = "nothing"
+    except Stop as stop:
+        said = str(stop)
+    at, problem = f"{where[0]}:{where[1]}", message
+    if message.startswith(BASIC):
+        text = (FOLDER / BASIC).read_text("utf-8").splitlines()
+        heading = next(i for i, line in enumerate(text) if line.startswith(f"### {name}: "))
+        lines = [i + 1 for i, line in enumerate(text) if i > heading and line.startswith(("- **Reworked:**", "- **Description:**"))][:2]
+        at, problem = tuple(f"{BASIC}:{line}" for line in lines), message.removeprefix(f"{BASIC}: ")
+    return said.startswith(at) and f"{name}: {problem}" in said, said
+
+
 def run(*arguments):
     """make.py as the script runs it: whether it was content, and what it printed."""
     out = io.StringIO()
@@ -143,6 +219,19 @@ def main():
         make.make(folder)  # the copy as it is reads through
         for label, *broken in CASES:
             case(label, *stops(folder, label, *broken))
+        wholes = make.read_parts()
+        for label, name, other, message in PARTS_CASES:
+            case(label, *refuses(wholes, name, message, **other))
+        where, some = ("parts/void.py", 7), Whole("", lambda: [], "")
+        for label, name, element, message in [
+                ("parts of a spell no draft has", "Mana Pin", "basic", "parts/void.py:7: Basic has no draft of a spell Mana Pin"),
+                ("parts among those of another element", "Fire Bolt", "basic", "parts/void.py:7: Basic has no draft of a spell Fire Bolt"),
+                ("parts of a spell a later decision changed", "Control Weather", "wind", "Control Weather: a later decision overrules its rule and its text")]:
+            try:
+                make.make(wholes={name: (element, some, where)})
+                case(label, False, "nothing")
+            except Stop as stop:
+                case(label, message in str(stop), str(stop))
         (folder / "New-13-Void.md").write_text("", "utf-8")
         try:
             make.make(folder)
@@ -169,9 +258,29 @@ def main():
         case("a file of heads too many", not ok and "heads/void.json isn't what this writes" in said, said)
         ok, said = run()
         case("written again without it", ok and not (make.HEADS / "void.json").exists(), said)
-        (make.DATA / "fire-bolt-fire-damage.json").write_text("{}")
+        bolt, spell = make.DATA / "spell-bolt-basic-damage.json", b'"chance": 15'
+        whole = bolt.read_bytes()
+        assert whole.count(spell) == 1
+        bolt.write_bytes(whole.replace(spell, b'"chance": 16'))
         ok, said = run("--check")
-        case("a spell in the game without its parts", not ok and "data/spells/fire-bolt-fire-damage.json is none of the 7 spells" in said, said)
+        case("a changed spell", not ok and "data/spells/spell-bolt-basic-damage.json isn't what this writes" in said, said)
+        bolt.unlink()
+        ok, said = run("--check")
+        case("a missing spell", not ok and "data/spells/spell-bolt-basic-damage.json isn't what this writes" in said, said)
+        ok, said = run()
+        case("the spell written again", ok and bolt.read_bytes() == whole, said)
+        for id in list(make.make()[0])[:1]:
+            waiting = make.DATA / f"{id}.json"
+            waiting.write_text("{}")
+            ok, said = run("--check")
+            case("a spell in the game that waits for its parts", not ok and f"data/spells/{waiting.name} isn't what this writes" in said, said)
+            ok, said = run()
+            case("written again without that one", ok and not waiting.exists(), said)
+        (make.DATA / "void-bolt.json").write_text("{}")
+        for arguments in ["--check"], []:
+            ok, said = run(*arguments)
+            case(f"a spell that is nobody's {arguments}", not ok and "data/spells/void-bolt.json is none of the 7 spells" in said, said)
+        case("and it is left there", (make.DATA / "void-bolt.json").exists(), "it is gone")
     print(f"{results.count(True)} of {len(results)} ok")
     sys.exit(0 if all(results) else 1)
 

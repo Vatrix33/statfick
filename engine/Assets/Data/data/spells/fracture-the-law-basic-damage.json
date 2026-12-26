@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.dispel": 1
+  },
+  "name": "Fracture the Law",
+  "element": "basic",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 240,
+  "priceSilver": 33000,
+  "power": {
+    "base": 27,
+    "primary": "intelligence",
+    "primaryRatio": 1.57,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "exposed",
+      "stacks": 3,
+      "turns": 2
+    },
+    {
+      "$type": "spell.dispel",
+      "to": "all-enemies",
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Unravel the laws that hold all enemies for {power} Basic damage, ending all of their buffs and Exposing each three times over for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3470
+}

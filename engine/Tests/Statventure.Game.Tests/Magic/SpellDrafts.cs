@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -86,4 +87,16 @@ static partial class SpellDrafts
         attributes[wisdomFirst ? "intelligence" : "wisdom"] = attributes["mind"] = each + (points + 2) / 4;
         return attributes;
     }
+
+    /// <summary>What a spell's power is for that caster, not rounded: the base and a share of two attributes.</summary>
+    public static decimal ExactPower(Spell spell, int level) =>
+        Caster(spell, level) is var caster && spell.Power is { } power ? (decimal)power.Base + (decimal)power.PrimaryRatio * caster[power.Primary] + (decimal)power.SecondaryRatio * caster[power.Secondary] : 0;
+
+    /// <summary>The approved values of [X], each with the level of the caster who has it.</summary>
+    public static IEnumerable<(int Level, int Value)> ValuesOf(Draft draft) =>
+        ValueAtLevel().Matches(draft.Values ?? "").Select(value => (int.Parse(value.Groups["level"].Value), int.Parse(value.Groups["value"].Value, NumberStyles.AllowThousands, CultureInfo.InvariantCulture)));
+
+    // "Level 1: 13 → 9" of a reworked spell, "Level 1: 9" of a new one.
+    [GeneratedRegex(@"Level (?<level>\d+): (\S+ → )?(?<value>[\d,]*\d)")]
+    private static partial Regex ValueAtLevel();
 }

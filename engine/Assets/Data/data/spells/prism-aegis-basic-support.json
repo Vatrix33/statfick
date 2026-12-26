@@ -1,0 +1,70 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-damage-percent": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1
+  },
+  "name": "Prism Aegis",
+  "element": "basic",
+  "tier": 7,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 31,
+    "primary": "mind",
+    "primaryRatio": 1.82,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.52
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "percent": 100,
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.incoming-spell-damage-percent",
+            "element": "",
+            "amount": -30
+          }
+        },
+        {
+          "$type": "spell.trigger",
+          "to": "bearer",
+          "at": "ends",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "all-enemies",
+              "percent": 50
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a prismatic aegis on yourself or an ally that absorbs the next {power} damage within {turns} turns and cuts spell damage by {amount} while it holds; when it ends, it bursts on all enemies for half of {power} Basic damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2890
+}

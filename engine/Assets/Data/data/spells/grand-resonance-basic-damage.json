@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1
+  },
+  "name": "Grand Resonance",
+  "element": "basic",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "power": {
+    "base": 25,
+    "primary": "intelligence",
+    "primaryRatio": 1.44,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.41
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "reactionStrength": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Ring every status on the enemy line into one grand resonance for {power} Basic damage to all, 30% more against each for every different status it carries (up to 90%).",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3481
+}

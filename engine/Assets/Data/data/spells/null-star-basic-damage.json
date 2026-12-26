@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Null Star",
+  "element": "basic",
+  "tier": 8,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 170,
+  "priceSilver": 23000,
+  "power": {
+    "base": 16,
+    "primary": "intelligence",
+    "primaryRatio": 0.95,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.27
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "turn-start",
+      "turns": 2,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "all-enemies",
+          "percent": 55
+        },
+        {
+          "$type": "spell.status",
+          "to": "all-enemies",
+          "status": "exposed",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a null star over all enemies for {power} Basic damage; at the start of each of your next {turns} turns it strikes them again for {2.1.percent} of that and Exposes them.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3230
+}

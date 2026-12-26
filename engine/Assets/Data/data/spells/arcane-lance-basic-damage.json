@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Arcane Lance",
+  "element": "basic",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3100,
+  "power": {
+    "base": 12,
+    "primary": "intelligence",
+    "primaryRatio": 0.73,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.21
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "penetration": 40
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "exposed",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Condense raw Mana into a piercing lance for {power} Basic damage that cuts through {penetration} points of resistance, with a {chance} chance to Expose the target for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 980
+}

@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.dispel": 1,
+    "spell.cure": 1
+  },
+  "name": "Dispel Magic",
+  "element": "basic",
+  "tier": 2,
+  "kind": "support",
+  "target": "enemy-or-ally",
+  "actionPoints": 2,
+  "mana": 16,
+  "priceSilver": 1450,
+  "parts": [
+    {
+      "$type": "spell.dispel",
+      "to": "target",
+      "amount": 1,
+      "steals": false
+    },
+    {
+      "$type": "spell.cure",
+      "to": "ally",
+      "amount": 1,
+      "newest": true
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana"
+  ],
+  "description": "Unravel one spell: an enemy loses its newest buff, or an ally is freed of their newest debuff. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 532
+}
