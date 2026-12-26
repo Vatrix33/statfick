@@ -1,0 +1,92 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.cone": 1,
+    "particle.effect": 1,
+    "particle.range": 1,
+    "particle.shape": 1,
+    "particle.shard": 1,
+    "particle.spawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "fire-run",
+      "every": 0.05,
+      "size": 1.1,
+      "place": [
+        0,
+        0.5,
+        0.5
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b"
+      },
+      "rounds": 4
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0.0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.55
+        },
+        "startColor": "#ffd45a",
+        "endColor": "#d8432f",
+        "life": {
+          "min": 0.25,
+          "max": 0.5
+        },
+        "size": {
+          "min": 0.06,
+          "max": 0.11
+        },
+        "speed": {
+          "min": 0.6,
+          "max": 1.6
+        },
+        "spawn": {
+          "$type": "particle.cone",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "halfAngle": 50
+        },
+        "outlineWidth": 1.2,
+        "gravity": [
+          0,
+          0.0,
+          0
+        ],
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -200,
+          "max": 200
+        },
+        "fadeOut": 0.4
+      },
+      "burst": 0,
+      "rate": 30,
+      "lasts": 0.4,
+      "place": [
+        0.3,
+        0.3,
+        0.5
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.15
+}

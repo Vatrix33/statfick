@@ -1,0 +1,83 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "fire-seal",
+      "every": 0.075,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "light": "#ffe9a0"
+      },
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "fire-rim",
+      "every": 0.07,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        0.75
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "fire-rim-behind",
+      "every": 0.07,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        -0.75
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.07,
+      "drawing": "fire-gather",
+      "every": 0.055,
+      "size": 0.85,
+      "place": [
+        0.72,
+        1.22,
+        0.55
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "moves": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

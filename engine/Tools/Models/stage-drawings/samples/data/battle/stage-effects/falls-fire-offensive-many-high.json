@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "fire-sun",
+      "every": 0.085,
+      "size": 1.6,
+      "place": [
+        2.5,
+        5.2,
+        0.6
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "moves": [
+        -7.058823529411764,
+        -12.058823529411763,
+        0
+      ],
+      "angle": 59.7
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.2,
+  "stillFor": 0.15
+}

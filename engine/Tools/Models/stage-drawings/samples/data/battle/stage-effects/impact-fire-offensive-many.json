@@ -1,0 +1,116 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.sparks": 1,
+    "battle.stage-part.tint": 1,
+    "particle.cone": 1,
+    "particle.effect": 1,
+    "particle.range": 1,
+    "particle.shape": 1,
+    "particle.shard": 1,
+    "particle.spawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "fire-surge",
+      "every": 0.07,
+      "size": 1.75,
+      "place": [
+        0,
+        0.8,
+        -0.6
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "fire-surge",
+      "every": 0.07,
+      "size": 0.85,
+      "place": [
+        0,
+        0.39,
+        0.65
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.0,
+      "lasts": 0.34,
+      "colour": "#7a2415",
+      "share": 0.65,
+      "eases": 0.25
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0.0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.55
+        },
+        "startColor": "#ffd45a",
+        "endColor": "#d8432f",
+        "life": {
+          "min": 0.25,
+          "max": 0.5
+        },
+        "size": {
+          "min": 0.06,
+          "max": 0.11
+        },
+        "speed": {
+          "min": 2,
+          "max": 3.6
+        },
+        "spawn": {
+          "$type": "particle.cone",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "halfAngle": 45
+        },
+        "outlineWidth": 1.2,
+        "gravity": [
+          0,
+          -3,
+          0
+        ],
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -200,
+          "max": 200
+        },
+        "fadeOut": 0.4
+      },
+      "burst": 6,
+      "rate": 0,
+      "lasts": 0.0,
+      "place": [
+        0,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.7
+}
