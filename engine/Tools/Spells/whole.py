@@ -256,5 +256,5 @@ def in_fields(record, name):
 def in_part(part, name):
     more = part.get("more") or [{}]
     return (in_fields(part, name) or in_fields(part.get("effect") or {}, name) or in_fields(part.get("when") or {}, name)
-            or in_fields(more[0], {"more": "percent", "most": "most"}.get(name, ""))
+            or in_fields(more[0], {"more": "percent", "most": "most"}.get(name, "")) or in_fields(more[0].get("when") or {}, name)
             or next(filter(None, (in_part(one, name) for one in inside(part))), None))

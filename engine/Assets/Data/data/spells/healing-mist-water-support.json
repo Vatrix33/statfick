@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1
+  },
+  "name": "Healing Mist",
+  "element": "water",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 14,
+  "priceSilver": 700,
+  "power": {
+    "base": 3,
+    "primary": "wisdom",
+    "primaryRatio": 0.16,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.05
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Spread a healing mist over the party: every ally regains {power} HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 132
+}

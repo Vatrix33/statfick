@@ -10,8 +10,8 @@ namespace Statventure.Game.Data.Magic;
 /// <c>…Percent</c> without that word (<c>{share}</c> is <c>sharePercent</c>; <c>{percent}</c> alone stays). A place names the first part that
 /// has such a number, those inside a part after the part itself; numbers before it lead to one part: <c>{2.turns}</c> the second part's,
 /// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
-/// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what its condition asks of the HP
-/// <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
+/// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what the part's condition asks of the
+/// HP, or else that "more"'s, <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
 /// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>.
 /// </summary>
 static partial class SpellPlaces
@@ -81,9 +81,9 @@ static partial class SpellPlaces
 
     static Found? InMore(SpellPart part, string name)
     {
-        if (name is not ("more" or "most") || SpellRules.MoreOf(part) is not { Count: > 0 } more)
+        if (SpellRules.MoreOf(part) is not [var more, ..])
             return null;
-        return InFields(more[0], name == "more" ? "percent" : "most");
+        return name is "more" or "most" ? InFields(more, name == "more" ? "percent" : "most") : more.When is { } when ? InFields(when, name) : null;
     }
 
     static Found? InFields(object record, string name)

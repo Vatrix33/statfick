@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.mana": 1,
+    "spell.cure": 1,
+    "spell.status": 1
+  },
+  "name": "Ocean Without Shores",
+  "element": "water",
+  "tier": 10,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 350,
+  "priceSilver": 65000,
+  "power": {
+    "base": 55,
+    "primary": "wisdom",
+    "primaryRatio": 3.22,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.92
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100,
+      "maxHpPercent": 25
+    },
+    {
+      "$type": "spell.mana",
+      "to": "all-allies",
+      "maxManaPercent": 10
+    },
+    {
+      "$type": "spell.cure",
+      "to": "all-allies"
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "soaked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Call an ocean without shores: every ally regains {power} HP plus {maxHp} of maximum HP and {maxMana} of maximum Mana and is cleansed of every debuff, and every enemy is Soaked for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3730
+}

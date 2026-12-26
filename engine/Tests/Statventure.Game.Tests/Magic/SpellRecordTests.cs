@@ -800,6 +800,10 @@ public class SpellRecordTests
         };
         // The first part that has it, by its field without "Percent"; what is less loses its sign.
         Assert.Equal("80% 3 15% 45% 20% 2 12.5% 30% 50% 2%", Filled(spell, "{percent} {strikes} {more} {most} {chance} {turns} {share} {amount} {hpBelow} {maxHp}"));
+        // The HP the part asks for go before those its "more" does.
+        SpellPart cure = new SpellPart.Heal { To = SpellPart.Ally, MaxHpPercent = 5, More = [new() { Percent = 50, When = new() { HpBelowPercent = 30 } }, new() { Percent = 9, When = new() { HpBelowPercent = 8 } }] };
+        Assert.Equal("50% 30%", Filled(With(cure), "{more} {hpBelow}"));
+        Assert.Equal("40% 30%", Filled(With(cure with { When = new() { HpBelowPercent = 40 } }, cure), "{hpBelow} {2.hpBelow}"));
         // One part, its own number before those inside it, and a part inside one.
         Assert.Equal("2 3 4 30% 6% 2% 9 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.2.turns} {4.1.amount}"));
         // The spell's own.

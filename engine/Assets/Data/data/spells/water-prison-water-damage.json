@@ -1,0 +1,70 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.hold": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1,
+    "spell.status": 1
+  },
+  "name": "Water Prison",
+  "element": "water",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "power": {
+    "base": 15,
+    "primary": "wisdom",
+    "primaryRatio": 0.85,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "as": "held",
+      "turns": 1,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.incoming-attack-damage-percent",
+            "amount": -50,
+            "attackKinds": [],
+            "hits": 0
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "soaked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Seal one enemy in a prison of water for {power} Water damage: it can't act on its next turn but takes half damage while held, and it is Soaked for {3.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2101
+}

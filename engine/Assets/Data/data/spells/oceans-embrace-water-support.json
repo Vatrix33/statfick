@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.barrier": 1
+  },
+  "name": "Ocean's Embrace",
+  "element": "water",
+  "tier": 7,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 26,
+    "primary": "wisdom",
+    "primaryRatio": 1.55,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.44
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 30
+    },
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "surplusPercent": 100,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Hold yourself or an ally in the ocean's embrace: {power} HP plus {maxHp} of maximum HP restored, and whatever goes past full becomes a barrier for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2951
+}

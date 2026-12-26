@@ -23,11 +23,12 @@ public partial class SpellPartsTests
     /// <summary>The approved texts that changed, as they read now: those that had to, to stay true, which the user approves as one list, and those an answer added to.</summary>
     static readonly IReadOnlyDictionary<string, string> Changed = new Dictionary<string, string>
     {
-        // Ranks of Effect strength raise all four numbers, and "half" and "halved" couldn't follow them.
+        // Ranks of Effect strength raise these numbers, and "half", "halved" and "a tenth" couldn't follow them.
         ["Mana Fracture"] = "Fracture one enemy's Mana flow for [X] Basic damage; it loses Mana equal to 50% of the damage.",
         ["Spellward Dome"] = "Raise a dome of wards over the party: for 3 turns, the next enemy spell aimed at each of them deals 50% less damage.",
         ["Combustion"] = "Make one enemy's fire combust for [X] Fire damage; if it is Burning, the rest of its burn is dealt at once, 50% again as much.",
         ["The First Flame"] = "Call down the first flame on all enemies for [X] Fire damage; they burn for 25% of that at the start of each of their next 3 turns, even those fire can't touch, and their healing received is reduced by 50% for 3 turns.",
+        ["Wellspring"] = "Open a wellspring under the party: for 3 turns, every heal also returns 10% of its healing to the healer as Mana.",
         // As Holy it leaves Exposed: Holy's own status would heal the enemy (GM7-48, answered 2026-12-26).
         ["Prismatic Bolt"] = "Split a bolt of Mana through a prism at one enemy for [X] damage of whichever element it resists least. It has a 30% chance to leave that element's status (Exposed for Holy) for 2 turns.",
         // They say what they cost, like every other spell that doesn't cost 3 (GM7-47, answered 2026-12-26).
@@ -35,6 +36,7 @@ public partial class SpellPartsTests
         ["Manastrike"] = "Charge your weapon with Mana: your next attack deals [X] more Basic damage, with a 50% chance to Expose the target for 2 turns. This spell costs 2 AP.",
         ["Arcane Intercept"] = "Set a Mana intercept on yourself or an ally: the next enemy spell aimed at them within 3 turns deals 50% less. This spell costs 2 AP.",
         ["Fire Whip"] = "Lash one enemy with a whip of flame for [X] Fire damage, with a 25% chance to set it Burning for 2 turns. This spell costs 2 AP.",
+        ["Seablade"] = "Shoot out a quick slice of seawater for [X] Water damage, with a 30% chance to Soak the target for 2 turns. This spell costs 2 AP.",
     };
 
     /// <summary>A number as a line or a record has it. The unit: "%", "turns", "stacks", "AP", "word" for a word alone, or nothing (points, attacks, bolts).</summary>
@@ -81,7 +83,7 @@ public partial class SpellPartsTests
             {
                 var number = Math.Abs(Convert.ToDouble(value, CultureInfo.InvariantCulture));
                 if (!value.Equals(field.Default) && !(field.JsonName == "percent" && number == 100))
-                    yield return (field.JsonName, new(number, field.Unit is "%" or "turns" ? field.Unit : ""));
+                    yield return (field.JsonName, new(number, field.Unit is "%" or "turns" or "AP" ? field.Unit : ""));
             }
             else if (value is not (null or string or bool))
                 foreach (var inside in value is System.Collections.IEnumerable list ? list.Cast<object>().Where(one => one is not string).SelectMany(NumbersOf) : NumbersOf(value))
@@ -122,8 +124,8 @@ public partial class SpellPartsTests
             var record = spell.PartLists.SelectMany(list => list.Parts).SelectMany(NumbersOf).ToList();
             if (record.Where(number => number.Number is not { Value: 1, Unit: "stacks" } && !rule.Any(number.Number.Says)).Select(number => $"{number.Field} {number.Number}").ToList() is { Count: > 0 } more)
                 added.Add(Line(spell.Name, more));
-            // What the head has: "your whole turn (5 AP)".
-            if (Without(rule, [.. record.Select(number => number.Number), new(spell.ActionPoints, "AP")]) is { Count: > 0 } lost)
+            // What the head has: "your whole turn (5 AP)", "each cast in a row adds 10% Mana".
+            if (Without(rule, [.. record.Select(number => number.Number), new(spell.ActionPoints, "AP"), .. spell.RepeatManaPercent is { } dearer ? [new Number(dearer, "%")] : new List<Number>()]) is { Count: > 0 } lost)
                 missing.Add(Line(spell.Name, lost));
         }
         AreThese(missing,
@@ -139,16 +141,20 @@ public partial class SpellPartsTests
             "Summon - Fire Elemental: 25, 225",
             "Flame Rebirth: once", "Wings of the Phoenix: once", // whoever has risen has lost it
             "Sunforge Lance: 25%", "The First Flame: 20%", // what the old ones took of Armor
+            "Summon - Water Spirit: 3, 50", "Summon - Greater Water Spirit: 13, 133, 25%, 40%", "Summon - Water Elemental: 25, 228", // the creatures' own, and what the old one had more
         ]);
         AreThese(added,
         [
-            // One of something, said without a number: the next attack, spell or turn, the newest buff.
+            // One of something, said without a number: the next attack, spell or turn, the newest buff, one debuff.
             "Manastrike: attacks 1", "Arcane Intercept: hits 1", "Spellbreaker Lance: amount 1", "Arcane Cataclysm: turns 1 turns", "Aether Severance: turns 1 turns", "Arcane Sundering: amount 1",
             "Dispel Magic: amount 1, amount 1",
+            "Tide Ward: amount 1", "Soothing Rain: amount 1", "Purifying Spring: amount 1", "Life Current: amount 1", "Ocean's Mercy: amount 1", "Summon - Water Elemental: amount 1", "Water Prison: turns 1 turns",
             "Glyph of Exposure: turns 2 turns", // N7 (GM7-8): the next one renews it
             "Mana Transfer: gainPercent 120%",
             "Prismatic Bolt: sharePercent 15%", // GM7-46
             "Spellward Dome: hits 1",
+            // All that is left of a healing.
+            "Mending Spring: surplusPercent 100%", "Ocean's Embrace: surplusPercent 100%",
             // What Burning takes each turn where the rule doesn't say it: N1 and N2 (GM7-8).
             "Summon - Greater Fire Spirit: sharePercent 15%", "Summon - Fire Elemental: sharePercent 15%", "Flame Blade: sharePercent 15%", "Fireball: sharePercent 15%",
             "Phoenix Ward: percent 15%", "Burning Ground: percent 15%",
@@ -199,6 +205,10 @@ public partial class SpellPartsTests
             "Summon - Fire Spirit: 8, 68, 2 turns, 15%", "Summon - Greater Fire Spirit: 8, 25%, 2 turns, half", "Summon - Fire Elemental: 25, 225, 2 turns",
             "Flame Rebirth: once", "Wings of the Phoenix: once",
             "Sunforge Lance: 25%", "The First Flame: 20%",
+            "Summon - Water Spirit: 3, 50, 2 turns", "Summon - Greater Water Spirit: 13, 133, 25%, 40%, 2 turns", "Summon - Water Elemental: 25, 228, 2 turns",
+            // For how long one is Soaked, or Off-Balance.
+            "Lesser Cascade: 2 turns", "Abyssal Spear: 2 turns", "Riptide: 2 turns", "Tsunami: 2 turns, 2 turns",
+            "Swirling Eddy: 2 turns", // one "for 2 turns" for two things
         ]);
     }
 
@@ -280,6 +290,14 @@ public partial class SpellPartsTests
             "Flame Blade: Wreathe the weapon of yourself or an ally in flame for {2} turns → weapon-charge",
             "Immolate: Set yourself alight for {3} turns → spell-power",
             "Sunfire Brand: for {3} turns it Burns → Burning",
+            "Dragonbreath - Drowning Torrent: reducing their Wisdom by 10% for {2} turns → wisdom",
+            "Dragonbreath - Drowning Torrent: with a 25% chance to Soak each for {2} turns. → Soaked",
+            "Dragonbreath - Tidal Maw: lowering their Speed by 20% for {2} turns → speed",
+            "Dragonbreath - Tidal Maw: with a 30% chance to Soak each for {2} turns. → Soaked",
+            "Abyssal Spear: lowering its Evasion by 30% for {2} turns → evasion",
+            "Riptide: Soaking it for {2} turns → Soaked",
+            "Swirling Eddy: every one of them is Soaked and can't flee for {2} turns. → no-flee",
+            "Eternal Spring: Let an eternal spring flow through the party for {3} turns → restore-over-turns",
         ]);
     }
 
@@ -295,10 +313,14 @@ public partial class SpellPartsTests
         _ => RecordShape.Of(value.GetType()).Fields.SelectMany(inside => NumbersAt(inside.Get(value), $"{at}.{inside.JsonName}", inside)),
     };
 
-    /// <summary>A spell that doesn't cost 3 Action Points says so, all in the same words, and its number is the cost, not another that is as large; one that does says nothing (GM7-47).</summary>
+    /// <summary>
+    /// A spell that doesn't cost 3 Action Points says so, all in the same words, and its number is the cost, not another that is as large; one that does says nothing (GM7-47). Nowhere else does a text tell the cost: "for 2
+    /// turns" would read right with it in a spell of 2 Action Points.
+    /// </summary>
     [Fact]
     public void AnUnusualCostIsInTheText() =>
-        Assert.All(Whole.Select(one => one.Spell), spell => Assert.Equal((spell.Name, spell.ActionPoints == 3 ? "" : "This spell costs {actionPoints} AP."), (spell.Name, ItsCost().Match(spell.Description).Value)));
+        Assert.All(Whole.Select(one => one.Spell), spell => Assert.Equal((spell.Name, spell.ActionPoints == 3 ? "" : "This spell costs {actionPoints} AP.", spell.ActionPoints == 3 ? 0 : 1),
+            (spell.Name, ItsCost().Match(spell.Description).Value, SpellPlaces.In(spell.Description).Count(place => place == "actionPoints"))));
 
     [GeneratedRegex(@"This spell costs [^ ]+ AP\.")]
     private static partial Regex ItsCost();
@@ -312,12 +334,14 @@ public partial class SpellPartsTests
             var whom = SideAndMarks().Replace(draft.Whom, "");
             Assert.Equal((spell.Name, whom switch
             {
-                "one target" or "one target and the others" or "an enemy or an ally" => SpellPart.Target,
+                "one target" or "one target and the others" or "one target and every Soaked enemy" or "an enemy or an ally" => SpellPart.Target,
                 "all enemies" => SpellPart.AllEnemies,
                 "random enemies" => SpellPart.RandomEnemy,
                 "yourself" or "yourself (your next weapon attack)" or "yourself (your next two weapon attacks)" => SpellPart.Self,
                 "yourself or an ally" or "yourself or an ally, fallen or not" or "an ally" or "an ally (not yourself)" => SpellPart.Ally,
-                "all allies" => SpellPart.AllAllies,
+                // What helps comes first where a spell is for both sides.
+                "all allies" or "all allies; offensive, all enemies" or "defensive and offensive, the whole field" => SpellPart.AllAllies,
+                "all allies but you" => SpellPart.OtherAllies,
                 "summon" or "the whole field" => null,
                 _ => $"nobody here knows \"{whom}\"",
             }), (spell.Name, spell.Parts[0].To));
@@ -353,15 +377,22 @@ public partial class SpellPartsTests
             // A creature of its own: N9.
             ["Summon - Greater Fire Spirit: summon: Greater Fire Spirit, Level 13"] = "Summon - Greater Fire Spirit: summon: Greater Fire Spirit, no level named",
         };
+        // What no part has to say.
+        string[] ordinary =
+        [
+            "Tsunami: reaction-changed: steam", // the reaction Water has with every Burning enemy
+        ];
         var records = Whole.SelectMany(one => SpellFindings.Of(one.Spell).Select(line => $"{one.Spell.Name}: {line}")).ToList();
         var unused = later.Keys.Except(records).ToList();
         records = [.. records.Select(line => later.GetValueOrDefault(line, line)).Order(StringComparer.Ordinal)];
-        var survey = Whole.SelectMany(one => SpellSurvey.Lines[one.Spell.Name].Concat(Struck(one.Draft) is { } whom ? [$"damage: {whom}"] : []).Select(line => $"{one.Spell.Name}: {line}")).Order(StringComparer.Ordinal).ToList();
+        var found = Whole.SelectMany(one => SpellSurvey.Lines[one.Spell.Name].Concat(Struck(one.Draft) is { } whom ? [$"damage: {whom}"] : []).Select(line => $"{one.Spell.Name}: {line}")).Order(StringComparer.Ordinal).ToList();
+        var survey = found.Where(line => !ordinary.Contains(line)).ToList();
         Assert.True(survey.SequenceEqual(records), $"The survey found:\n{string.Join('\n', survey.Except(records))}\nThe records say instead:\n{string.Join('\n', records.Except(survey))}");
         Assert.Empty(unused);
+        Assert.Empty(ordinary.Except(found));
 
         static string? Struck(SpellDrafts.Draft draft) => !draft.Whom.StartsWith("offensive, ", StringComparison.Ordinal) ? null
-            : SideAndMarks().Replace(draft.Whom, "") switch { "one target" or "one target and the others" => "the target", "all enemies" => "every enemy", "random enemies" => "a random enemy", _ => null };
+            : SideAndMarks().Replace(draft.Whom, "") switch { "one target" or "one target and the others" or "one target and every Soaked enemy" => "the target", "all enemies" => "every enemy", "random enemies" => "a random enemy", _ => null };
     }
 
     /// <summary>The survey is read to its last entry, and names the drafts' spells: 383 things that aren't in a table of their own, nine that strike more than once, 43 ways to do more damage, 44 heals, 34 summons, 318 statuses, 103 percentages.</summary>

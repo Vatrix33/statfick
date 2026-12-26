@@ -98,6 +98,8 @@ CASES = [
     ("a phrase in other words", BASIC, {BOLT + " chance to **Expose** the target": BOLT + " chance of **Exposing** the target"}, "is no phrase that {status} knows"),
     ("a number that is none any more", BASIC, {"+8% for 3 turns": "+8% for some turns"}, "Reinforce: a number is expected for {turns}, and its rule has \"some turns"),
     ("another number in a rule than in its text", BASIC, {BOLT: but(BOLT, "A 15%", "A 25%")}, "Spell Bolt: its text has \"15\" where the parts have 25, {chance}", '- **Description:** "A bolt of raw Mana'),
+    ("another limit of HP in a rule than in its text", WATER, {"more on a target below 30% of its HP": "more on a target below 35% of its HP"}, "Surging Cure: its text has \"30\" where the parts have 35, {hpBelow}",
+     '- **Description:** "Restore [X] HP plus 5%'),
     ("another number word in a text", BASIC, {'"Rain five bolts': '"Rain six bolts'}, "its text has \"six\" where the parts have 5, {strikes}"),
     ("half as a word where it is a third", BASIC, {"your next turn for half of [X]": "your next turn for a third of [X]"}, "a number is expected for {share}, and its rule has \"a third of [X]", "- **Reworked:** 3 AP, 96 Mana"),
     ("a number the text leaves open", BASIC, {"it deals 20% more for each different": "it deals 25% more for each different"}, "its text has \"25% more"),
