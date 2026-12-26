@@ -13,3 +13,4 @@ spell.status 1
   12 bossResistsPercent: float64? = null
   13 more: list<spell.more>? = null
   14 ofElement: bool? = null
+  15 while: list<spell.part>? = null

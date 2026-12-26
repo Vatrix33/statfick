@@ -6,11 +6,17 @@ namespace Statventure.Game.Data.Magic;
 
 /// <summary>
 /// When a part of a spell counts (record <c>spell.condition</c>; GM7 step A3): everything it names must hold, and what it doesn't
-/// name doesn't matter. It is asked of the one the part is for, one by one, as they were before the spell; a part that goes by
-/// the hit (<see cref="SpellPart.Drain"/>) asks the one struck. "Otherwise" is a second part with the opposite condition.
+/// name doesn't matter. It is asked of the one the part is for, one by one, as they were before the spell, and inside a part that waits
+/// for a moment as they are at that moment; a part that goes by the hit (<see cref="SpellPart.Drain"/>) asks the one struck. "Otherwise"
+/// is a second part with the opposite condition.
+/// <para>
+/// Two things only come of the spell itself, <see cref="Defeated"/> and <see cref="Resisted"/>: they ask the one the spell struck as it is now,
+/// after the parts before, whoever the part is for (an Action Point for the caster, a creature called). One who is among those struck is asked
+/// for itself; for anybody else it is enough if one of them was defeated, or resisted.
+/// </para>
 /// </summary>
 [Record("spell.condition", 1)]
-[Help("When a part of a spell counts: everything set here must hold for the one it is for, as they were before the spell.")]
+[Help("When a part of a spell counts: everything set here must hold for the one it is for, as it was before the spell; inside a part that waits for a moment, as it is at that moment. Only defeated and resisted ask what the spell has just done.")]
 public sealed record SpellCondition
 {
     [Field(1)] [Help("Has this status (not set: whatever it has).")] [References(typeof(BattleStatus))] public string? Status { get; init; }
@@ -18,14 +24,17 @@ public sealed record SpellCondition
     [Field(3)] [Help("Its HP are below this share of the maximum (not set: whatever they are).")] [Unit("%")] [Limits(0, 100, MinExclusive = true)] public double? HpBelowPercent { get; init; }
     [Field(4)] [Help("Is of one of these races, by id (not set: whoever it is).")] [References(typeof(Race))] public IReadOnlyList<string>? Races { get; init; }
     [Field(5)] [Help("Has no buff.")] public bool? NoBuff { get; init; }
-    [Field(6)] [Help("The spell defeated it.")] public bool? Defeated { get; init; }
-    [Field(7)] [Help("It is a boss that resisted the part before this one (bossResistsPercent).")] public bool? Resisted { get; init; }
+    [Field(6)] [Help("The spell has just defeated the one it struck, whoever this part is for (the caster gains something for it). A part before it must be able to defeat.")] public bool? Defeated { get; init; }
+    [Field(7)] [Help("The one the spell struck is a boss that has just resisted the last part before this one that says how likely a boss does (bossResistsPercent).")] public bool? Resisted { get; init; }
+    [Field(8)] [Help("The attack is of one of these kinds (not set: whatever it is). Only in a part that waits for one: a trigger at struck, missed or hits, or a weapon charge.")]
+    [Choices("melee", "ranged", "spell")]
+    public IReadOnlyList<string>? AttackKinds { get; init; }
 
     /// <summary>It asks something.</summary>
     [Check]
     static void Usable(SpellCondition condition, CheckContext check)
     {
-        if (condition is { Status: null, Without: null, HpBelowPercent: null, Races: null or { Count: 0 }, NoBuff: not true, Defeated: not true, Resisted: not true })
+        if (condition is { Status: null, Without: null, HpBelowPercent: null, Races: null or { Count: 0 }, NoBuff: not true, Defeated: not true, Resisted: not true, AttackKinds: null or { Count: 0 } })
             check.Report("the condition asks nothing: set something, or leave it out");
     }
 }

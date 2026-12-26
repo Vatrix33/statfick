@@ -6,3 +6,4 @@ spell.condition 1
   5 noBuff: bool? = null
   6 defeated: bool? = null
   7 resisted: bool? = null
+  8 attackKinds: list<string>? = null

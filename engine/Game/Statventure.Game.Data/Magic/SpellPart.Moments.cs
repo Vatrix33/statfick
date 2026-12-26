@@ -34,24 +34,22 @@ public abstract partial record SpellPart
         public const string Heals = "heals";
         /// <summary>The bearer puts <see cref="Status"/> on somebody (<see cref="Other"/>).</summary>
         public const string PutsStatus = "puts-status";
-        /// <summary><see cref="Status"/> ends on the bearer.</summary>
-        public const string StatusEnds = "status-ends";
         /// <summary>The bearer falls.</summary>
         public const string Falls = "falls";
         /// <summary>An enemy of the bearer's falls, whoever did it (<see cref="Other"/>: the fallen).</summary>
         public const string EnemyFalls = "enemy-falls";
-        /// <summary>The part this one is inside of ends on the bearer: its turns are over, or it is broken.</summary>
+        /// <summary>The part this one is inside of ends on the bearer: its turns are over, or it is broken or cured.</summary>
         public const string Ends = "ends";
 
         [Field(4)]
-        [Help("When: its bearer's turn starts (turn-start), an enemy's attack or spell strikes it (struck) or misses it (missed), it loses HP (hurt), it makes a weapon attack (attacks), its attack or spell strikes (hits), it has cast a spell (casts), it heals somebody (heals), it puts a status on somebody (puts-status), a status ends on it (status-ends), it falls (falls), an enemy of its falls (enemy-falls), the part this one is inside of ends (ends).")]
-        [Choices(TurnStart, Struck, Missed, Hurt, Attacks, Hits, Casts, Heals, PutsStatus, StatusEnds, Falls, EnemyFalls, Ends)]
+        [Help("When: its bearer's turn starts (turn-start), an enemy's attack or spell strikes it (struck) or misses it (missed), it loses HP (hurt), it makes a weapon attack (attacks), its attack or spell strikes (hits), it has cast a spell (casts), it heals somebody (heals), it puts a status on somebody (puts-status), it falls (falls), an enemy of its falls (enemy-falls), the part this one is inside of ends (ends).")]
+        [Choices(TurnStart, Struck, Missed, Hurt, Attacks, Hits, Casts, Heals, PutsStatus, Falls, EnemyFalls, Ends)]
         public string At { get; init; } = TurnStart;
         [Field(5)] [Help("Only attacks of these kinds (not set: any). For struck, missed and hits.")] [Choices("melee", "ranged", "spell")] public IReadOnlyList<string>? AttackKinds { get; init; }
         [Field(6)] [Help("Only spells of this element (not set: any). For casts.")]
         [Choices("basic", "fire", "water", "earth", "wind", "lightning", "ice", "holy", "dark", "nature", "death", "blood")]
         public string? Element { get; init; }
-        [Field(7)] [Help("Which status, by id. For puts-status and status-ends.")] [References(typeof(BattleStatus))] public string? Status { get; init; }
+        [Field(7)] [Help("Which status, by id. For puts-status.")] [References(typeof(BattleStatus))] public string? Status { get; init; }
         [Field(8)] [Help("How many of its bearer's turns it waits; at turn-start, how many turns' starts (not set only inside a part that holds).")] [Unit("turns")] [Limits(1, 1000)] public int? Turns { get; init; }
         [Field(9)] [Help("How many times it happens at most (not set: every time).")] [Limits(1, 1000)] public int? Uses { get; init; }
         [Field(10)] [Help("How many times in one of its bearer's turns at most (not set: every time).")] [Limits(1, 1000)] public int? UsesEachTurn { get; init; }
@@ -66,7 +64,7 @@ public abstract partial record SpellPart
         {
             if (Then.Count == 0)
                 yield return ("then", "nothing happens then: give it a part");
-            if (At is PutsStatus or StatusEnds != Status is not null)
+            if (At == PutsStatus != Status is not null)
                 yield return ("status", Status is null ? $"{At}: which status? Name it" : $"{At} has to do with no status");
             if (AttackKinds is not null && At is not (Struck or Missed or Hits))
                 yield return ("attackKinds", $"{At} has to do with no kind of attack");

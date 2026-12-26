@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Races;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -7,7 +8,7 @@ namespace Statventure.Game.Data.Magic;
 
 /// <summary>
 /// The game's spells (GM7 step A3): the entries of <see cref="Spell.Folder"/> by id, in their <c>order</c>. A spell that its checks refuse, or
-/// that names a status there isn't, would do something else than it says, so none gets in: <see cref="Read"/> leaves it out, and for
+/// that names a status or a race there isn't, would do something else than it says, so none gets in: <see cref="Read"/> leaves it out, and for
 /// <see cref="Load"/> it is the data's <see cref="DataFileException"/>. The mod check says the same to whoever makes the mod.
 /// <para>
 /// What a spell summons and who alone can cast it aren't asked: the creatures come with step B3, which is GM9's (from then on one that isn't there is
@@ -35,16 +36,19 @@ public sealed class SpellCatalogue
         var statuses = (strict ? BattleElements.Load(data) : BattleElements.Read(data)).Statuses;
         var spells = new OrderedDictionary<string, Spell>(StringComparer.Ordinal);
         foreach (var (id, spell) in ItemCatalogue.Entries<Spell>(data, Spell.Folder, NameRule.Plain, strict, spell => spell.Order))
-            if (Problem(spell, statuses) is not { } problem)
+            if (Problem(spell, statuses, data) is not { } problem)
                 spells.Add(id, spell);
             else if (strict)
                 throw data.Problem(NameRule.Plain.PathOf(Spell.Folder, id)!, problem);
         return new(spells);
     }
 
-    // The first thing wrong with it: by itself, then as its statuses are.
-    static string? Problem(Spell spell, IReadOnlyDictionary<string, BattleStatus> statuses) =>
+    // The first thing wrong with it: by itself, then in what it names, then as its statuses are.
+    static string? Problem(Spell spell, IReadOnlyDictionary<string, BattleStatus> statuses, VirtualFileSystem data) =>
         RecordChecks.Check(spell).FirstOrDefault()?.ToString()
-        ?? SpellRules.StatusesNamed(spell).Where(named => !statuses.ContainsKey(named.Status)).Select(named => new RecordProblem(named.At, $"no status \"{named.Status}\"").ToString()).FirstOrDefault()
-        ?? SpellRules.StatusesWithoutTurns(spell, id => statuses.GetValueOrDefault(id)).Select(found => new RecordProblem(found.At, found.Problem).ToString()).FirstOrDefault();
+        ?? First(SpellRules.Named<BattleStatus>(spell).Where(named => !statuses.ContainsKey(named.Id)).Select(named => (named.At, $"no status \"{named.Id}\"")))
+        ?? First(SpellRules.Named<Race>(spell).Where(named => !SpellRules.IsThere<Race>(data, named.Id)).Select(named => (named.At, $"no race \"{named.Id}\"")))
+        ?? First(SpellRules.OfItsStatuses(spell, id => statuses.GetValueOrDefault(id)));
+
+    static string? First(IEnumerable<(RecordPath At, string Problem)> found) => found.Select(one => new RecordProblem(one.At, one.Problem).ToString()).FirstOrDefault();
 }

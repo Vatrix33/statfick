@@ -105,7 +105,7 @@ public abstract partial record SpellPart
     [Choices(Target, Ally, FallenAlly, Self, AllEnemies, OtherEnemies, RandomEnemy, AnotherEnemy, AllAllies, OtherAllies, MostWoundedAlly, MostWoundedOtherAlly, MostAfflictedAlly, AllFallenAllies, Summoned, Bearer, Other)]
     public string? To { get; init; }
 
-    [Field(2)] [Help("Only if this holds for the one it is for (not set: always).")] public SpellCondition? When { get; init; }
+    [Field(2)] [Help("Only if this holds, asked of each one it is for (not set: always).")] public SpellCondition? When { get; init; }
 
     [Field(3)] [Help("How likely it is, drawn for each one it is for (not set: always).")] [Unit("%")] [Limits(0, 100, MinExclusive = true)] public double? Chance { get; init; }
 
@@ -120,6 +120,9 @@ public abstract partial record SpellPart
 
     /// <summary>The parts it holds.</summary>
     internal virtual IReadOnlyList<SpellPart> Parts => [];
+
+    /// <summary>Whether it can be so as long as a part around it stands; else it happens once, and there only a moment can say when.</summary>
+    internal virtual bool CanBeHeld => Lasts;
 
     /// <summary>Whether the parts it holds last as long as it does; else they happen at its moments.</summary>
     internal virtual bool HoldsWhileItStands => true;

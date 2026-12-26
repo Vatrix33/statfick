@@ -1,3 +1,4 @@
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Records;
 
@@ -22,7 +23,7 @@ public abstract partial record SpellPart
         public const string LeastResisted = "least-resisted";
 
         [Field(4)] [Help("The share of the spell's power it deals.")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? Percent { get; init; }
-        [Field(5)] [Help("Instead: a share of the damage of the blow it follows (only inside a part that waits for one).")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? DamagePercent { get; init; }
+        [Field(5)] [Help("Instead: a share of the damage the hits before it dealt, or without one inside a part that waits for a blow, of that blow's.")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? DamagePercent { get; init; }
         [Field(6)] [Help("How many times it strikes, each time with all of it (not set: once).")] [Limits(1, 100)] public int? Strikes { get; init; }
         [Field(7)] [Help("How many points of the target's resistance it doesn't meet; never below 0 (not set: none).")] [Limits(0, 100, MinExclusive = true)] public double? Penetration { get; init; }
         [Field(8)] [Help("What it passes by: all resistance (resistance), barriers (barriers).")] [Choices(Resistance, Barriers)] public IReadOnlyList<string>? Ignores { get; init; }
@@ -37,10 +38,13 @@ public abstract partial record SpellPart
         internal override IEnumerable<(string?, string)> Problems() => OneAmount("it deals no damage: say how much", (nameof(Percent), Percent), (nameof(DamagePercent), DamagePercent));
     }
 
-    /// <summary>What the caster regains by the damage the spell's hits before it dealt, or inside a part that waits for a blow, that blow's.</summary>
+    /// <summary>
+    /// What the caster regains by the damage the spell's hits before it dealt. Whatever goes by a hit means those in the same list before it (Crimson
+    /// Shroud heals by its answer, not by the blow it answers), and where there is none in a part that waits for a blow, that blow.
+    /// </summary>
     [Record("spell.drain", 1)]
     [Kind("Drain")]
-    [Help("The caster regains HP or Mana, a share of the damage dealt by the hit before it. Its condition asks the one struck.")]
+    [Help("The caster regains HP or Mana, a share of the damage dealt by the hits before it, or without one inside a part that waits for a blow, by that blow. Its condition asks the one struck.")]
     public sealed record Drain : SpellPart
     {
         [Field(4)] [Help("The share of the damage regained as HP.")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? Percent { get; init; }
@@ -149,9 +153,16 @@ public abstract partial record SpellPart
 
         internal override string? ShareOfPower => "percent";
         internal override bool Lasts => Attacks is null;
+        internal override bool CanBeHeld => true;
         internal override int? ForTurns => Turns;
         internal override IReadOnlyList<SpellPart> Parts => Then ?? [];
         internal override bool HoldsWhileItStands => false;
+
+        internal override IEnumerable<(string?, string)> Problems()
+        {
+            if (WeaponType is not null && !WeaponFit.Types.Contains(WeaponType, StringComparer.Ordinal))
+                yield return ("weaponType", $"\"{WeaponType}\" isn't a type of weapon: {string.Join(", ", WeaponFit.Types)}");
+        }
     }
 
     /// <summary>The next spell its bearer casts is another one than it would be.</summary>

@@ -30,7 +30,7 @@ public abstract partial record SpellPart
     {
         [Field(4)] [Help("The creature, by its id.")] public string Creature { get; init; } = "";
         [Field(5)] [Help("How many come at once.")] [Limits(1, 100)] public int Count { get; init; } = 1;
-        [Field(6)] [Help("How many of the caster's that this spell called can stand at once.")] [Limits(1, 100)] public int MostActive { get; init; } = 1;
+        [Field(6)] [Help("How many that this spell called can stand on the caster's side at once, whoever of it cast it.")] [Limits(1, 100)] public int MostActive { get; init; } = 1;
         [Field(7)] [Help("Each comes out of a fallen enemy, which is used up: as many come as lie there, the number above at most. A spell that does nothing else can't be cast without one.")] public bool FromFallen { get; init; }
         [Field(8)] [Help("What its maximum HP rise by, a share of the spell's power (not set: none).")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? MaxHpOfPower { get; init; }
         [Field(9)] [Help("What each hit and each healing of its rises by, a share of the spell's power (not set: none).")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double? HitsOfPower { get; init; }

@@ -61,7 +61,7 @@ public sealed record Spell
     [Field(16)] [Help("What the Augmentation Circle offers for it: power, penetration, strength, duration, chance, mana, and for a summon vitality, might, speed.")]
     [Choices(AugmentPower, AugmentPenetration, AugmentStrength, AugmentDuration, AugmentChance, AugmentMana, AugmentVitality, AugmentMight, AugmentSpeed)]
     public IReadOnlyList<string> Augments { get; init; } = [];
-    [Field(17)] [Help("Its text. {power} is its power; {turns}, {chance}, {share} … the number of the first part that has one, {2.turns} the second part's, {2.1.turns} that of the first part inside the second, {autumn.turns} a season's.")]
+    [Field(17)] [Help("Its text. {power} is its own power, and only that (how much stronger the next spell gets, a powerPercent, is {1.power}, with the number of the part); {turns}, {chance}, {share} … the number of the first part that has one, {2.turns} the second part's, {2.1.turns} that of the first part inside the second, {autumn.turns} a season's.")]
     public string Description { get; init; } = "";
     [Field(18)] [Help("The only ones who can cast it: enemies, by id (not set: everybody who knows it).")] public IReadOnlyList<string>? Casters { get; init; }
     [Field(19)] [Help("The Magic Towers teach it.")] public bool InShops { get; init; } = true;
@@ -104,7 +104,7 @@ public sealed record Spell
         foreach (var place in SpellPlaces.In(spell.Description).Distinct())
             if (SpellPlaces.Problem(spell, place) is { } problem)
                 check.Report(RecordPath.Root.Field("description"), problem);
-        SpellRules.StatusesWithoutTurns(spell, check);
+        SpellRules.AgainstTheData(spell, check);
     }
 }
 

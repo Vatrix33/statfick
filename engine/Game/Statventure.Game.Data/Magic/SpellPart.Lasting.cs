@@ -1,5 +1,8 @@
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Forge;
+using Statventure.Game.Data.Items;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Magic;
@@ -9,7 +12,9 @@ public abstract partial record SpellPart
 {
     /// <summary>
     /// A status put on somebody (<see cref="BattleStatus"/>). What it hands in for each turn (Burning's
-    /// damage, Blessed's healing) is the sum of the shares named here.
+    /// damage, Blessed's healing) is the sum of the shares named here. What it holds is so as long as the status is on its bearer
+    /// (Plague, which spreads while its bearer is Withered): it goes with it, whether its time is over or it was cured, and doesn't
+    /// come where the status didn't take hold; a <see cref="Trigger"/> inside may wait for its end (Frozen Tomb).
     /// </summary>
     [Record("spell.status", 1)]
     [Kind("Status")]
@@ -26,11 +31,16 @@ public abstract partial record SpellPart
         [Field(11)] [Help("What doesn't help against it: no immunity and no respite keeps it off (immunity), no cure takes it away (cures).")] [Choices(Immunity, Cures)] public IReadOnlyList<string>? Ignores { get; init; }
         [Field(12)] [Help("How likely a boss resists it (not set: as anybody).")] [Unit("%")] [Limits(0, 100, MinExclusive = true)] public double? BossResistsPercent { get; init; }
         [Field(13)] [Help("What is added to what it takes or heals each turn, in percent of it.")] public IReadOnlyList<SpellMore>? More { get; init; }
-        [Field(14)] [Help("Instead of a named one the status of the element that the hit before it had: Exposed for Basic, Burning for Fire … (for a hit of the element its target resists least).")] public bool? OfElement { get; init; }
+        [Field(14)] [Help("Instead of a named one the status of the element that the hit before it had: Exposed for Basic, Burning for Fire … (for a hit of the element its target resists least). What it takes each turn is then only Burning's.")] public bool? OfElement { get; init; }
+        [Field(15)] [Help("What holds as long as the status is on its bearer, and what happens as it ends (a trigger at \"ends\").")] public IReadOnlyList<SpellPart>? While { get; init; }
+
+        /// <summary>Whether it says what the status takes or heals each turn.</summary>
+        internal bool HasAnAmount => SharePercent is not null || Percent is not null || MaxHpPercent is not null;
 
         internal override string? ShareOfPower => Percent is null ? null : "percent";
         internal override bool Lasts => true;
         internal override int? ForTurns => Turns;
+        internal override IReadOnlyList<SpellPart> Parts => While ?? [];
 
         internal override IEnumerable<(string?, string)> Problems()
         {
@@ -38,6 +48,8 @@ public abstract partial record SpellPart
                 yield return ("status", "which status? Name it");
             if (Status is not null && OfElement is true)
                 yield return ("ofElement", "it names a status already: leave one out");
+            if (Status is null && OfElement is true && !HasAnAmount)
+                yield return (null, "it may be Burning, which takes HP each turn: say how much (sharePercent, percent or maxHpPercent)");
         }
     }
 
@@ -133,25 +145,70 @@ public abstract partial record SpellPart
             typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune), typeof(StatusFullAt), typeof(DamageImmune), typeof(DebuffsWait),
             typeof(MaxHpPercent), typeof(HealingDisabled), typeof(SpellcastingDisabled), typeof(DamageLifestealPercent), typeof(WeaponLifestealPercent),
             typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury), typeof(TurnStartMaxHpLossPercent),
+            typeof(IncomingWeaponHitPercent),
         };
 
         /// <summary>Whether hits or attacks end the effect, so that it needs no turns.</summary>
         bool CountsHits => Effect is IncomingAttackDamagePercent { Hits: > 0 } or DamageDealtPercent { Hits: > 0 };
 
         internal override bool Lasts => !CountsHits;
+        internal override bool CanBeHeld => true;
         internal override int? ForTurns => Turns;
 
+        /// <summary>An effect that lasts, with values as the battle takes them, and one that does something.</summary>
         [Check]
         static void Holds(Lasting part, CheckContext check)
         {
             var at = RecordPath.Root.Field("effect");
             if (part.Effect is StunChance or StunFor)
+            {
                 check.Report(at, "a lost turn is a part of its own: spell.hold");
-            else if (OfSpells.Contains(part.Effect.GetType()))
+                return;
+            }
+            if (OfSpells.Contains(part.Effect.GetType()))
                 AppliedEffect.Finite(part.Effect, at, check);
-            else if (AppliedEffect.Values(part.Effect, at, check) is false)
+            else if (AppliedEffect.Values(part.Effect, at, check) is not { } lasts)
+                return;
+            else if (!lasts)
+            {
                 check.Report(at, $"{part.Effect.Type} acts at once: it doesn't last");
+                return;
+            }
+            foreach (var (field, problem) in Words(part.Effect))
+                check.Report(at.Field(field), problem);
+            if (part.More is not { Count: > 0 } && Idle(part.Effect) is { } idle)
+                check.Report(idle.Length == 0 ? at : at.Field(idle), "it changes nothing: say how much");
+            if (part.Effect is IncomingRaceDamagePercent { RaceIds.Count: 0 })
+                check.Report(at.Field("raceIds"), "whose damage? Name a race");
+            if (part.Effect is IncomingSpellMissChance { Amount: < 0 or > 100 } or InterceptAllyAttackChance { Amount: < 0 or > 100 } or TauntChance { Amount: < 0 or > 100 })
+                check.Report(at.Field("amount"), $"a chance is above 0 and at most 100 (it is {JsValues.ToJsString(ItemChecks.Number(part.Effect, "amount") ?? double.NaN)})");
         }
+
+        // The words of an effect that a race or an artifact may write as it likes: here one that no rule knows would do nothing. (An
+        // ElementResistancePercent's one element is an artifact's, which AppliedEffect.Values refuses.)
+        static IEnumerable<(string Field, string Problem)> Words(Effect effect)
+        {
+            foreach (var field in RecordShape.Of(effect.GetType()).Fields)
+                if (effect is not ElementResistancePercent && field.Get(effect) is string { Length: > 0 } word)
+                {
+                    if (field.JsonName is "element" or "excludeElement" or "unlessDamagedByElement" && !ForgeNames.Elements.Contains(word) && !(field.JsonName == "element" && word == "all"))
+                        yield return (field.JsonName, $"\"{word}\" isn't an element: {string.Join(", ", ForgeNames.Elements)}");
+                    // An Accuracy somebody has for a while asks the battle only whether the weapon is ranged.
+                    if (field.JsonName == "weaponType" && (effect is WeaponHitPercent ? ["melee", "ranged"] : WeaponFit.Types) is var types && !types.Contains(word))
+                        yield return (field.JsonName, $"\"{word}\" isn't a type of weapon it can ask for: {string.Join(", ", types)}");
+                }
+        }
+
+        // The field without whose number the effect changes nothing (empty: it has several, and all are nothing), or null for one that does something.
+        static string? Idle(Effect effect) => effect switch
+        {
+            TurnStartRestorePercent { Hp: 0, Mana: 0 } or PoisonDot { Amount: 0, PercentMaxHp: 0 } or ClassPoison { Amount: 0, PercentMaxHp: 0 } => "",
+            TurnStartRestorePercent or PoisonDot or ClassPoison => null,
+            LowHpFury { ThresholdPercent: <= 0 } => "thresholdPercent",
+            LowHpFury { Evasion: not (null or 0) } => null,
+            DefeatChanceTimes { Times: 1 } or IncomingDefeatChanceTimes { Times: 1 } => "times",
+            _ => ItemChecks.Number(effect, "amount") is 0 ? "amount" : null,
+        };
     }
 
     /// <summary>

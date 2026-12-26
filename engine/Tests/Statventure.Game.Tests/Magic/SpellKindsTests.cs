@@ -2,6 +2,7 @@ using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Magic;
 using Statventure.Records;
+using static Statventure.Game.Tests.ClassScenes;
 
 namespace Statventure.Game.Tests;
 
@@ -11,22 +12,26 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class SpellKindsTests
 {
-    /// <summary>The kinds of <c>spell.part</c> and those of <c>effect</c> only spells have that no rule knows, by the step that brings it.</summary>
+    /// <summary>
+    /// The kinds of <c>spell.part</c> that no rule knows, and the kinds of <c>effect</c> that a battle doesn't put on anybody for a while yet (those only spells
+    /// have, and those that somebody only had by race, class or what is worn), by the step that brings the rule.
+    /// </summary>
     internal static IReadOnlyDictionary<string, Type> NoRuleYet { get; } = new (string Step, Type[] Kinds)[]
     {
         ("A8", [typeof(SpellPart.Damage), typeof(SpellPart.Heal), typeof(SpellPart.PutStatus), typeof(SpellPart.Cure)]),
         ("A9", [typeof(SpellPart.Drain), typeof(SpellPart.ManaBurn), typeof(SpellPart.Mana), typeof(SpellPart.GiveMana), typeof(SpellPart.Barrier), typeof(SpellPart.ChangeStatus),
-            typeof(SpellPart.SpendStatus), typeof(SpellPart.EndStatuses), typeof(SpellPart.Dispel), typeof(SpellPart.WeaponAttack)]),
+            typeof(SpellPart.SpendStatus), typeof(SpellPart.EndStatuses), typeof(SpellPart.Dispel), typeof(SpellPart.WeaponAttack),
+            typeof(HealingManaPercent), typeof(HealingDisabled), typeof(DamageLifestealPercent), typeof(WeaponLifestealPercent), typeof(TurnStartMaxHpLossPercent)]),
         ("A10", [typeof(SpellPart.Trigger), typeof(SpellPart.Charge), typeof(SpellPart.NextSpell)]),
         ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
             typeof(SpellPart.Link), typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat), typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape),
             typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
-        ("A14", [typeof(SpellPart.Summon), typeof(StatusFullAt)]),
+        ("A14", [typeof(SpellPart.Summon), typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]),
         ("A21", [typeof(SpellPart.Weather)]),
         ("A24", [typeof(SpellPart.Lasting), typeof(SpellPart.ActionPoints), typeof(SpellPart.TurnMeter), typeof(FleeDisabled), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance),
-            typeof(DamageDealtPercent), typeof(Untargetable), typeof(HealingManaPercent)]),
+            typeof(DamageDealtPercent), typeof(Untargetable), typeof(MaxHpPercent), typeof(SpellcastingDisabled), typeof(IncomingWeaponHitPercent)]),
         // A boss's own: Nygheir's wounds and the storm of Talos.
         ("GM13", [typeof(SpellPart.SealWound), typeof(SpellPart.StormSurge)]),
     }.SelectMany(step => step.Kinds.Select(kind => (Name: $"{step.Step}: {RecordShape.Of(kind).Name}", kind))).ToDictionary(entry => entry.Name, entry => entry.kind);
@@ -37,11 +42,28 @@ public class SpellKindsTests
     [Fact]
     public void EveryKindHasItsRuleOrTheStepThatBringsIt()
     {
-        var all = RecordShape.Of(typeof(SpellPart)).Subtypes.Select(kind => kind.Type).Concat(Effect.Types.Values.Skip(244)).ToList();
-        Assert.Equal((40, 15), (RecordShape.Of(typeof(SpellPart)).Subtypes.Count, all.Count - 40));
+        var all = RecordShape.Of(typeof(SpellPart)).Subtypes.Select(kind => kind.Type).Concat(SpellPart.Lasting.OfSpells).ToList();
+        Assert.Equal((40, 25), (RecordShape.Of(typeof(SpellPart)).Subtypes.Count, all.Count - 40));
         Assert.Equal(all.OrderBy(kind => kind.Name, StringComparer.Ordinal), NoRuleYet.Values.Concat(HaveARule).OrderBy(kind => kind.Name, StringComparer.Ordinal));
         // An effect only spells have can only be a spell's: nothing an item, a race or a class puts on somebody.
+        Assert.Equal(15, Effect.Types.Count - 244);
         Assert.All(Effect.Types.Values.Skip(244), kind => Assert.True(SpellPart.Lasting.OfSpells.Contains(kind) && !AppliedEffect.Kinds.ContainsKey(kind) && !StandingEffect.Kinds.Contains(kind), kind.Name));
+    }
+
+    /// <summary>The list says what the battle does: of the effects a spell can put on somebody, those with a rule are on the bearer afterwards, and those without one aren't.</summary>
+    [Fact]
+    public void AnEffectWithoutARuleIsPutOnNobody()
+    {
+        foreach (var kind in SpellPart.Lasting.OfSpells.Concat(AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key)))
+        {
+            var effect = (Effect)Activator.CreateInstance(kind)!;
+            if (kind.GetProperty("Amount") is { } amount)
+                amount.SetValue(effect, 20.0);
+            var (hero, foe) = (Hero(Skills(Does(Target(effect, 2))) with { BloodSupplies = 3 }), Foe());
+            // A stun's chance is drawn.
+            Begun(hero, foe).Use(foe, kind == typeof(StunChance) ? [0] : []);
+            Assert.True(NoRuleYet.Values.Contains(kind) == (foe.Effects.Count == 0), $"{Effect.TypeOf(kind)}: {foe.Effects.Count}");
+        }
     }
 
     /// <summary>

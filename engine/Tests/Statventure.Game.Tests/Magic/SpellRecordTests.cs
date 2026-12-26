@@ -32,7 +32,7 @@ public class SpellRecordTests
     /// <summary>A spell with every kind of part and every field of theirs set, as nobody would write one: some of it says a thing twice.</summary>
     static Spell EveryPart()
     {
-        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true };
+        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, AttackKinds = ["melee"] };
         IReadOnlyList<SpellMore> more = [new() { Percent = 50, When = when }, new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked", Every = 2, Most = 45 }];
         IReadOnlyList<SpellPart> inside = [new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new DamageImmune() }];
         return new()
@@ -50,13 +50,14 @@ public class SpellRecordTests
                 new SpellPart.Mana { To = SpellPart.OtherAllies, Percent = 100, MaxManaPercent = 5, CostPercent = 50, BearerMaxHpPercent = 10 },
                 new SpellPart.GiveMana { To = SpellPart.Ally, Percent = 80, GainPercent = 120 },
                 new SpellPart.Barrier { To = SpellPart.Ally, Percent = 100, DamagePercent = 30, PaidPercent = 200, SurplusPercent = 100, Turns = 3, While = inside },
-                new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", Stacks = 2, Turns = 3, SharePercent = 15, Percent = 20, MaxHpPercent = 4, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures], BossResistsPercent = 50, More = more, OfElement = true },
+                new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", Stacks = 2, Turns = 3, SharePercent = 15, Percent = 20, MaxHpPercent = 4, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures], BossResistsPercent = 50, More = more, OfElement = true, While = inside },
                 new SpellPart.ChangeStatus { To = SpellPart.Target, Status = "chilled", MoreTurns = 2, Renews = true, Strength = 2 },
                 new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", Percent = 150 },
                 new SpellPart.EndStatuses { To = SpellPart.Ally, Statuses = ["bleeding"] },
                 new SpellPart.Cure { To = SpellPart.MostAfflictedAlly, Amount = 2, Newest = true, First = ["hexed", "withered"], Lowers = "speed" },
                 new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true },
                 .. Version5Kinds.Select((effect, i) => new SpellPart.Lasting { To = i % 2 == 0 ? SpellPart.Self : SpellPart.OtherEnemies, Effect = effect, Turns = i % 3 + 1, More = i == 2 ? more : null, Weakening = i == 4 ? true : null }),
+                new SpellPart.Lasting { To = SpellPart.Self, Effect = new InterceptAllyAttackChance { Amount = 25, AttackKinds = ["melee", "ranged"], OnlySummoner = true }, Turns = 3 },
                 new SpellPart.Hold { To = SpellPart.Target, As = SpellPart.Hold.Ice, Turns = 1, BossResistsPercent = 50, RestTurns = 3, EndsWhenHit = true, Weakening = true, While = inside },
                 new SpellPart.ActionPoints { To = SpellPart.AllEnemies, Amount = -1 },
                 new SpellPart.TurnMeter { To = SpellPart.AllAllies, Percent = 25 },
@@ -124,6 +125,23 @@ public class SpellRecordTests
         var json = RecordSerializer.ToJson(new Spell { Name = "Lure", Parts = [new SpellPart.Lasting { To = SpellPart.Self, Effect = new Untargetable(), Turns = 1 }] });
         Assert.Equal(json, RecordSerializer.ToJson(RecordSerializer.FromJson<Spell>(System.Text.Encoding.UTF8.GetBytes(json))));
         Assert.Contains("\"effect.untargetable\" isn't a subtype of effect version 4", Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson<Spell>(System.Text.Encoding.UTF8.GetBytes(json.Replace("\"effect\": 5", "\"effect\": 4")))).Message);
+    }
+
+    /// <summary>Whoever steps between, as the classes' fixture has it (version 1), does it as before: against every attack, for every ally.</summary>
+    [Fact]
+    public void AVersion1GuardStepsInForEverybody()
+    {
+        const string Kind = "effect.intercept-ally-attack-chance";
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Contains((Kind, 1), LibraryRecords.Table("class.passive", "every-standing-effect", form));
+            Assert.Contains((Kind, 2), LibraryRecords.Table("spell", "every-part", form));
+            var passive = Assert.IsType<Data.Classes.ClassPassive>(LibraryRecords.Load("class.passive", "every-standing-effect", form));
+            var guard = Assert.Single(passive.Effects.Select(standing => standing.Effect).OfType<InterceptAllyAttackChance>());
+            Assert.NotEqual(0, guard.Amount);
+            Assert.Empty(guard.AttackKinds);
+            Assert.False(guard.OnlySummoner);
+        }
     }
 
     [Fact]
@@ -221,6 +239,11 @@ public class SpellRecordTests
         // A spell for an enemy or an ally does a thing of its own to each; so does one for a living or a fallen ally.
         Assert.Empty(Problems(With(new SpellPart.Cure { To = SpellPart.Ally }, new SpellPart.Dispel { To = SpellPart.Target, Amount = 1 }) with { Target = Spell.EnemyOrAlly }));
         Assert.Empty(Problems(With(new SpellPart.Heal { To = SpellPart.Ally, Percent = 100 }, new SpellPart.Revive { To = SpellPart.FallenAlly, Percent = 100 }) with { Target = Spell.AnyAlly }));
+        // Picking one of whom nothing is said would be for nothing.
+        Refused(With(new SpellPart.Dispel { To = SpellPart.Target }) with { Target = Spell.EnemyOrAlly }, "the caster may pick an ally, but no part is for it (ally) (at $.target)");
+        Refused(With(new SpellPart.Cure { To = SpellPart.Ally }) with { Target = Spell.EnemyOrAlly }, "the caster may pick an enemy, but no part is for it (target) (at $.target)");
+        Refused(With(new SpellPart.Heal { To = SpellPart.Ally, Percent = 100 }) with { Target = Spell.AnyAlly }, "the caster may pick a fallen ally, but no part is for it (fallen-ally) (at $.target)");
+        Refused(With(new SpellPart.Revive { To = SpellPart.FallenAlly, Percent = 100 }) with { Target = Spell.AnyAlly }, "the caster may pick an ally, but no part is for it (ally) (at $.target)");
         Refused(With(new SpellPart.Revive { To = SpellPart.Ally, Percent = 100 }) with { Target = Spell.Ally }, "only the fallen rise: fallen-ally or all-fallen-allies (at $.parts[0].to)");
     }
 
@@ -232,7 +255,7 @@ public class SpellRecordTests
         Refused(new SpellPart.Heal { To = SpellPart.Bearer, Percent = 50 }, "it isn't inside a part that somebody bears (at $.parts[0].to)");
         Refused(hit, "there is no other one: it isn't inside a part that waits for a blow, a healing or a status (at $.parts[0].to)");
         Refused(new SpellPart.Heal { To = SpellPart.Summoned, Percent = 50 }, "it isn't inside a part that summons (at $.parts[0].to)");
-        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = moment is SpellPart.Trigger.PutsStatus or SpellPart.Trigger.StatusEnds ? "shocked" : null, Then = then };
+        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = moment == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = then };
         string[] withOther = [SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.Heals, SpellPart.Trigger.PutsStatus, SpellPart.Trigger.EnemyFalls];
         foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             if (withOther.Contains(moment))
@@ -240,10 +263,6 @@ public class SpellRecordTests
             else
                 Refused(At(moment, hit), "there is no other one: it isn't inside a part that waits for a blow, a healing or a status (at $.parts[0].then[0].to)");
         Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [new SpellPart.PutStatus { To = SpellPart.Other, Status = "cracked", Turns = 3, Chance = 40 }] })));
-        // A blow's share is asked where there is a blow.
-        SpellPart share = new SpellPart.Damage { To = SpellPart.RandomEnemy, DamagePercent = 50 };
-        Refused(share, "it isn't inside a part that waits for a blow (at $.parts[0].damagePercent)");
-        Assert.Empty(Problems(With(At(SpellPart.Trigger.Hits, share))));
         SpellPart mana = new SpellPart.Mana { To = SpellPart.Self, BearerMaxHpPercent = 10 };
         Refused(mana, "it isn't inside a part that somebody bears (at $.parts[0].bearerMaxHpPercent)");
         // A summon and what holds while it stands; a moment two parts deep.
@@ -283,11 +302,11 @@ public class SpellRecordTests
         Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1 })));
         foreach (var effect in new Effect[] { new IncomingAttackDamagePercent { Amount = -50, Hits = 1 }, new DamageDealtPercent { Amount = -30, Hits = 1 } })
             Assert.Empty(Problems(With(new SpellPart.Lasting { To = SpellPart.Self, Effect = effect })));
-        Refused(new SpellPart.Lasting { To = SpellPart.Self, Effect = new DamageDealtPercent { Amount = -30 } }, "it lasts: for how many turns? (at $.parts[0].turns)");
+        Refused(new SpellPart.Lasting { To = SpellPart.Self, Effect = new DamageDealtPercent { Amount = -30, AgainstCaster = true } }, "it lasts: for how many turns? (at $.parts[0].turns)");
         // Frozen thaws and Shocked goes by themselves; whoever burns must know how long.
         foreach (var (status, name) in new[] { ("frozen", null), ("shocked", null), ("burning", "Burning"), ("chilled", "Chilled") })
         {
-            var put = new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = status };
+            var put = new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = status, MaxHpPercent = status == "burning" ? 2 : null };
             Refused(put, name is null ? [] : [$"{name} lasts: for how many turns? (at $.parts[0].turns)"]);
             Assert.Empty(Problems(With(put with { Turns = 2 })));
             Assert.Empty(Problems(With(new SpellPart.SpellField { Turns = 3, While = [put] })));
@@ -324,9 +343,9 @@ public class SpellRecordTests
     {
         Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "sleepy", Turns = 2 }, "no status \"sleepy\" (data/battle/statuses/sleepy) (at $.parts[0].status)");
         Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, Turns = 2 }, "which status? Name it (at $.parts[0].status)");
-        Assert.Empty(Problems(With(new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100 }, new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, Turns = 2 })));
-        Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true }, "it lasts: for how many turns? (at $.parts[0].turns)", "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement)");
-        Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, Status = "burning", Turns = 2 }, "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement)", "it names a status already: leave one out (at $.parts[0].ofElement)");
+        Assert.Empty(Problems(With(new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100 }, new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, Turns = 2, SharePercent = 15 })));
+        Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, MaxHpPercent = 2 }, "it lasts: for how many turns? (at $.parts[0].turns)", "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement)");
+        Refused(new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, Status = "chilled", Turns = 2 }, "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement)", "it names a status already: leave one out (at $.parts[0].ofElement)");
         Refused(new SpellPart.SpendStatus { To = SpellPart.AllEnemies }, "\"\" can't name a status in data/battle/statuses (at $.parts[0].status)");
         Refused(new SpellPart.ChangeStatus { To = SpellPart.AllEnemies, Renews = true }, "\"\" can't name a status in data/battle/statuses (at $.parts[0].status)");
         Refused(new SpellPart.ChangeStatus { To = SpellPart.AllEnemies, Status = "burning" }, "it changes nothing: more turns, renewed or stronger? (at $.parts[0])");
@@ -336,6 +355,92 @@ public class SpellRecordTests
         Refused(new SpellPart.Cure { To = SpellPart.Self, When = new() { Status = "damp" } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].when.status)");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune { Statuses = ["damp"] } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].effect.statuses[0])");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune() }, "it keeps no status off: name one (at $.parts[0].effect.statuses)");
+    }
+
+    /// <summary>Burning and Blessed are told how much they take or heal each turn, no other status can be, and only what takes HP has some left to spend.</summary>
+    [Fact]
+    public void AStatusIsToldWhatItTakesEachTurn()
+    {
+        SpellPart hit = new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100 };
+        SpellPart.PutStatus Put(string status) => new() { To = SpellPart.AllEnemies, Status = status, Turns = 2 };
+        const string Say = "each turn: say how much (sharePercent, percent or maxHpPercent) (at $.parts[1])";
+        Refused(With(hit, Put("burning")), $"Burning takes HP {Say}");
+        Refused(With(hit, Put("blessed")), $"Blessed heals {Say}");
+        Refused(With(hit, new SpellPart.SpellField { Turns = 3, While = [Put("burning") with { Turns = null }] }), "Burning takes HP each turn: say how much (sharePercent, percent or maxHpPercent) (at $.parts[1].while[0])");
+        // It may be Burning.
+        Refused(With(hit, Put("") with { Status = null, OfElement = true }), "it may be Burning, which takes HP each turn: say how much (sharePercent, percent or maxHpPercent) (at $.parts[1])");
+        foreach (var status in new[] { "burning", "blessed", "chilled", "bleeding" })
+        {
+            var named = char.ToUpperInvariant(status[0]) + status[1..];
+            foreach (var (put, field) in new[] { (Put(status) with { SharePercent = 15 }, "sharePercent"), (Put(status) with { Percent = 15 }, "percent"), (Put(status) with { MaxHpPercent = 4 }, "maxHpPercent") })
+                Refused(With(hit, put), status is "burning" or "blessed" ? [] : [$"no spell says how much {named} takes or heals: leave it out (at $.parts[1].{field})"]);
+        }
+        Refused(With(hit, Put("chilled") with { More = [new() { Percent = 100 }] }), "no spell says how much Chilled takes or heals: leave it out (at $.parts[1].more)");
+        Assert.Empty(Problems(With(hit, Put("burning") with { SharePercent = 15, More = [new() { Percent = 100 }] })));
+        // Bleeding takes HP of itself.
+        foreach (var (status, takes) in new[] { ("burning", true), ("bleeding", true), ("blessed", false), ("chilled", false) })
+            Refused(new SpellPart.SpendStatus { To = SpellPart.AllEnemies, Status = status }, takes ? [] : [$"{char.ToUpperInvariant(status[0]) + status[1..]} takes no HP each turn, so nothing is left of it to deal (at $.parts[0].status)"]);
+    }
+
+    /// <summary>What goes with a status is held by it: Plague spreads at its bearer's turns while that is Withered, and who was entombed takes half again as it thaws.</summary>
+    [Fact]
+    public void AStatusHoldsWhatGoesWithIt()
+    {
+        SpellPart hit = new SpellPart.Damage { To = SpellPart.Target, Percent = 100 };
+        SpellPart.Trigger spreads = new() { To = SpellPart.Bearer, Then = [new SpellPart.PutStatus { To = SpellPart.AnotherEnemy, Status = "withered", Turns = 2 }] };
+        SpellPart.PutStatus withers = new() { To = SpellPart.Target, Status = "withered", Turns = 3, While = [spreads] };
+        Spell One(params SpellPart[] parts) => With(parts) with { Target = Spell.Enemy };
+        Assert.Empty(Problems(One(hit, withers)));
+        SpellPart.Trigger thaws = new() { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [new SpellPart.Damage { To = SpellPart.Bearer, Percent = 50 }] };
+        SpellPart.PutStatus entombs = new() { To = SpellPart.Target, Status = "frozen", Turns = 2, BossResistsPercent = 50, While = [thaws] };
+        Assert.Empty(Problems(One(hit, entombs, new SpellPart.PutStatus { To = SpellPart.Target, When = new() { Resisted = true }, Status = "chilled", Stacks = 2, Turns = 2 })));
+        // Beside the status there is nothing whose end it could be.
+        Refused(One(hit, entombs with { While = null }, thaws with { To = SpellPart.Target }), "it lasts: for how many turns? (at $.parts[2].turns)", "it isn't inside a part that could end (at $.parts[2].at)");
+        Assert.Equal("50% 2", SpellDataTests.Shown(One(hit, entombs) with { Description = "{2.1.percent} {2.turns}" }));
+    }
+
+    /// <summary>What a part holds is so as long as it stands: whatever happens once waits there for a moment. A field lies on nobody, and what a summon holds is the creature's.</summary>
+    [Fact]
+    public void WhatAPartHoldsIsSoMeanwhile()
+    {
+        (string Name, Func<SpellPart, SpellPart> With)[] holders =
+        [
+            ("barrier", inside => new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 3, While = [inside] }), ("hold", inside => new SpellPart.Hold { To = SpellPart.AllEnemies, Turns = 1, While = [inside] }),
+            ("status", inside => new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "chilled", Turns = 2, While = [inside] }), ("shape", inside => new SpellPart.Shape { Form = "bear", Turns = 3, While = [inside] }),
+            ("field", inside => new SpellPart.SpellField { Turns = 3, While = [inside] }), ("summon", inside => new SpellPart.Summon { Creature = "golem", While = [inside] }),
+        ];
+        // They are all that hold others meanwhile.
+        Assert.Equal(RecordShape.Of(typeof(SpellPart)).Subtypes.Where(kind => RecordShape.Of(kind.Type).Field("while") is not null).Select(kind => kind.Type).ToHashSet(),
+            holders.Select(holder => holder.With(new SpellPart.StormSurge()).GetType()).ToHashSet());
+        const string Once = "it happens once: put it in a trigger that says when";
+        foreach (var (name, holder) in holders)
+        {
+            foreach (var part in new SpellPart[]
+            {
+                new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100 }, new SpellPart.Heal { To = SpellPart.Self, Percent = 10 }, new SpellPart.Mana { To = SpellPart.Self, BearerMaxHpPercent = 10 },
+                new SpellPart.Cure { To = SpellPart.Self }, new SpellPart.ActionPoints { To = SpellPart.Self, Amount = 1 }, new SpellPart.Summon { Creature = "imp" }, new SpellPart.Defeat { To = SpellPart.AllEnemies, PerThousand = 20 },
+            })
+            {
+                Refused(holder(part), $"{Once} (at $.parts[0].while[0])");
+                Assert.Empty(Problems(With(holder(new SpellPart.Trigger { To = SpellPart.Self, Then = [part] }))));
+            }
+            foreach (var part in new SpellPart[]
+            {
+                new SpellPart.Lasting { To = SpellPart.Self, Effect = new DefensePercent { Amount = 20 } }, new SpellPart.Lasting { To = SpellPart.Self, Effect = new IncomingAttackDamagePercent { Amount = -20, Hits = 2 } },
+                new SpellPart.PutStatus { To = SpellPart.Self, Status = "blessed", MaxHpPercent = 4 }, new SpellPart.Charge { To = SpellPart.Self }, new SpellPart.Charge { To = SpellPart.Self, Attacks = 1 }, new SpellPart.SpellGuard { To = SpellPart.Self },
+            })
+                Assert.Empty(Problems(With(holder(part))));
+            string[] Who(string at) => name switch
+            {
+                "field" => [$"a field lies on nobody: say whom it is for (all-allies, all-enemies …) (at $.parts[0].while[0]{at})"],
+                "summon" => [$"nobody bears what a summon holds: say the creature (summon) or the caster (self) (at $.parts[0].while[0]{at})"],
+                _ => [],
+            };
+            Refused(holder(new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new DamageImmune() }), Who(".to"));
+            Refused(holder(new SpellPart.Trigger { To = SpellPart.Bearer, Then = [new SpellPart.Heal { To = SpellPart.Bearer, Percent = 10 }] }), Who(".to"));
+            // Inside a trigger that a field or a summon holds its bearer is whom it waits on.
+            Assert.Empty(Problems(With(holder(new SpellPart.Trigger { To = SpellPart.Self, Then = [new SpellPart.Heal { To = SpellPart.Bearer, Percent = 10 }] }))));
+        }
     }
 
     /// <summary>What has an amount says it, and a share of the power needs a power.</summary>
@@ -360,6 +465,9 @@ public class SpellRecordTests
         Refused(new SpellPart.Link { To = SpellPart.AllEnemies, Turns = 2, Percent = 30 }, "who takes the share? Say self, target or other-enemies (at $.parts[0].onto)");
         Assert.Single(Problems(With(hit, new SpellPart.ManaBurn { To = SpellPart.AllEnemies })), problem => problem.EndsWith("(at $.parts[1].percent)", StringComparison.Ordinal));
         Refused(new SpellPart.Shape { Form = "badger", Turns = 3 }, "no race \"badger\" (data/races/badger) (at $.parts[0].form)");
+        Refused(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, WeaponType = "swrod" }, "\"swrod\" isn't a type of weapon: melee, ranged, bow, magic-wand, spell-staff, one-handed, one-handed-or-bow, unarmed, natural (at $.parts[0].weaponType)");
+        foreach (var type in Data.Classes.WeaponFit.Types)
+            Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, WeaponType = type })));
 
         // A share of the power without one.
         (SpellPart Part, string Field)[] shares =
@@ -397,11 +505,12 @@ public class SpellRecordTests
         [
             (new SpellPart.Drain { Percent = 15 }, $"{NoHit} (at $.parts[0]", true, false),
             (new SpellPart.ManaBurn { To = SpellPart.AllEnemies, Percent = 50 }, $"{NoHit} (at $.parts[0]", true, false),
+            (new SpellPart.Damage { To = SpellPart.RandomEnemy, DamagePercent = 50 }, $"{NoHit} (at $.parts[0].damagePercent", true, false),
             (new SpellPart.Heal { To = SpellPart.Self, DamagePercent = 30 }, $"{NoHit} (at $.parts[0].damagePercent", true, false),
             (new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 30, Turns = 2 }, $"{NoHit} (at $.parts[0].damagePercent", true, false),
             (new SpellPart.Heal { To = SpellPart.Self, SurplusPercent = 100 }, "it goes by what a healing left over, but none comes before it (at $.parts[0].surplusPercent", false, true),
             (new SpellPart.Barrier { To = SpellPart.Self, SurplusPercent = 100, Turns = 2 }, "it goes by what a healing left over, but none comes before it (at $.parts[0].surplusPercent", false, true),
-            (new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, Turns = 2 }, "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement", true, false),
+            (new SpellPart.PutStatus { To = SpellPart.AllEnemies, OfElement = true, MaxHpPercent = 2, Turns = 2 }, "it goes by the element of a hit, but none comes before it (at $.parts[0].ofElement", true, false),
             (new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", SharePercent = 15, Turns = 2 }, "a share of the hit or the healing it comes with, but none comes before it (at $.parts[0].sharePercent", true, true),
         ];
         foreach (var (part, problem, afterHit, afterHealing) in parts)
@@ -414,7 +523,7 @@ public class SpellRecordTests
             // Inside what waits for a blow or a healing; a hit before the part around it isn't its own.
             foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             {
-                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at is SpellPart.Trigger.PutsStatus or SpellPart.Trigger.StatusEnds ? "shocked" : null, Then = [part] };
+                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [part] };
                 Assert.Equal(at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? afterHit : at == SpellPart.Trigger.Heals && afterHealing, Problems(With(hit, heal, trigger)).Length == 0);
             }
             Assert.Equal(afterHit, Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [part] })).Length == 0);
@@ -427,11 +536,8 @@ public class SpellRecordTests
         SpellPart[] then = [new SpellPart.Cure { To = SpellPart.Bearer, Amount = 1 }];
         SpellPart.Trigger trigger = new() { To = SpellPart.AllEnemies, Turns = 2, Then = then };
         Assert.Empty(Problems(With(trigger)));
-        foreach (var moment in new[] { SpellPart.Trigger.PutsStatus, SpellPart.Trigger.StatusEnds })
-        {
-            Refused(trigger with { At = moment }, $"{moment}: which status? Name it (at $.parts[0].status)");
-            Assert.Empty(Problems(With(trigger with { At = moment, Status = "frozen" })));
-        }
+        Refused(trigger with { At = SpellPart.Trigger.PutsStatus }, "puts-status: which status? Name it (at $.parts[0].status)");
+        Assert.Empty(Problems(With(trigger with { At = SpellPart.Trigger.PutsStatus, Status = "frozen" })));
         Refused(trigger with { Status = "frozen" }, "turn-start has to do with no status (at $.parts[0].status)");
         Refused(trigger with { AttackKinds = ["melee"] }, "turn-start has to do with no kind of attack (at $.parts[0].attackKinds)");
         foreach (var moment in new[] { SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits })
@@ -456,10 +562,110 @@ public class SpellRecordTests
         Refused(Has(new AllStatsPercent { Amount = double.NaN }), "the amount is a number (at $.parts[0].effect.amount)");
         Refused(Has(new HealingManaPercent { Amount = double.PositiveInfinity }), "the amount is a number (at $.parts[0].effect.amount)");
         // Those the game had, but nobody put on somebody till now.
-        Assert.Equal(24, SpellPart.Lasting.OfSpells.Count);
+        Assert.Equal(25, SpellPart.Lasting.OfSpells.Count);
         Assert.Empty(SpellPart.Lasting.OfSpells.Intersect(AppliedEffect.Kinds.Keys));
-        foreach (var kind in SpellPart.Lasting.OfSpells.Except([typeof(StatusImmune), typeof(StatusFullAt)]))
-            Assert.Empty(Problems(With(Has((Effect)Activator.CreateInstance(kind)!))));
+    }
+
+    /// <summary>What an effect has a number for is told: an amount, a factor other than 1, one of two shares, a chance that is one.</summary>
+    [Fact]
+    public void AnEffectSaysHowMuch()
+    {
+        static SpellPart.Lasting Has(Effect effect) => new() { To = SpellPart.Self, Turns = 2, Effect = effect };
+        const string Nothing = "it changes nothing: say how much";
+        // Those that need words beside their number; the rest are taken as they come.
+        Effect[] told =
+        [
+            new StatPercent { Target = "luck" }, new StatPermanentPercent { Target = "luck" }, new DefensePermanentPercent { Target = "armor" }, new LowHpFury { ThresholdPercent = 50 },
+            new DamageDealtPercent { AgainstCaster = true }, new IncomingElementDamagePercent { Elements = ["fire"] }, new IncomingRaceDamagePercent { RaceIds = ["undead"] },
+            new StatusImmune { Statuses = ["burning"] }, new StatusFullAt { Status = "chilled", Stacks = 2 },
+        ];
+        // Either of two numbers is enough, so neither is named; an Undying one's healing comes on top of what it does.
+        Type[] either = [typeof(TurnStartRestorePercent), typeof(PoisonDot), typeof(ClassPoison)];
+        List<string> withoutANumber = [];
+        foreach (var kind in SpellPart.Lasting.OfSpells.Concat(AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key)).Except([typeof(StunChance), typeof(StunFor)]))
+        {
+            var effect = told.FirstOrDefault(other => other.GetType() == kind) ?? (Effect)Activator.CreateInstance(kind)!;
+            string[] numbers = [.. RecordShape.Of(kind).Fields.Select(field => field.JsonName).Where(field => field is "amount" or "times" or "hp" or "healPercent")];
+            foreach (var number in numbers)
+                SetTo(effect, number, number == "times" ? 1 : 0);
+            if (numbers is not [var first, ..])
+                withoutANumber.Add(Effect.TypeOf(kind));
+            else if (kind != typeof(Undying))
+                Refused(Has(effect), $"{Nothing} (at $.parts[0].effect{(either.Contains(kind) ? "" : "." + first)})");
+            foreach (var number in numbers)
+                SetTo(effect, number, 25);
+            Assert.Empty(Problems(With(Has(effect))));
+        }
+        Assert.Equal(["control-immune", "damage-immune", "debuff-immune", "debuffs-wait", "defeat-immune", "flee-disabled", "guard-ally", "healing-disabled", "incoming-weapon-hit-always", "speed-loss-immune",
+            "spellcasting-disabled", "start-duel", "status-full-at", "status-immune", "untargetable"], withoutANumber.Order(StringComparer.Ordinal));
+        // The other of two numbers alone, and what is only added.
+        foreach (var effect in new Effect[] { new TurnStartRestorePercent { Mana = 5 }, new PoisonDot { PercentMaxHp = 2 }, new ClassPoison { PercentMaxHp = 2 }, new LowHpFury { Evasion = 10, ThresholdPercent = 50 } })
+            Assert.Empty(Problems(With(Has(effect))));
+        Assert.Empty(Problems(With(Has(new AllStatsPercent()) with { More = [new() { Percent = 1, Per = SpellMore.EnemiesDefeated }] })));
+        // A fury that begins below no share of the HP never does, and damage from no race is none.
+        Refused(Has(new LowHpFury { Amount = 20 }), $"{Nothing} (at $.parts[0].effect.thresholdPercent)");
+        Refused(Has(new IncomingRaceDamagePercent { Amount = -35 }), "whose damage? Name a race (at $.parts[0].effect.raceIds)");
+        // A chance is one.
+        static Effect[] Chances(double amount) =>
+            [new IncomingSpellMissChance { Amount = amount }, new InterceptAllyAttackChance { Amount = amount }, new TauntChance { Amount = amount }, new IncomingAttackMissChance { Amount = amount }];
+        foreach (var amount in new[] { 0.5, 100 })
+            Assert.All(Chances(amount), effect => Assert.Empty(Problems(With(Has(effect)))));
+        foreach (var amount in new[] { -5, 100.5 })
+            Assert.All(Chances(amount), effect => Assert.EndsWith("(at $.parts[0].effect.amount)", Assert.Single(Problems(With(Has(effect))))));
+        Refused(Has(new TauntChance { Amount = 150 }), "a chance is above 0 and at most 100 (it is 150) (at $.parts[0].effect.amount)");
+    }
+
+    // An effect's number, whichever kind it is of.
+    static void SetTo(Effect effect, string field, double value) => effect.GetType().GetProperty(char.ToUpperInvariant(field[0]) + field[1..])!.SetValue(effect, value);
+
+    /// <summary>An element, a type of weapon or a race that is misspelt would only make an effect that does nothing.</summary>
+    [Fact]
+    public void TheWordsOfAnEffectAreKnown()
+    {
+        SpellPart Has(Effect effect) => new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = effect };
+        const string Elements = "basic, fire, water, earth, wind, lightning, ice, holy, dark, nature, death, blood";
+        (Func<string, Effect> With, string Field)[] kinds =
+        [
+            (word => new SpellPowerPercent { Amount = 10, Element = word }, "element"), (word => new SpellPowerPercent { Amount = 10, ExcludeElement = word }, "excludeElement"),
+            (word => new SpellCostPercent { Amount = 10, Element = word }, "element"), (word => new SpellCostPercent { Amount = 10, ExcludeElement = word }, "excludeElement"),
+            (word => new IncomingSpellDamagePercent { Amount = -30, Element = word }, "element"), (word => new TurnStartRestorePercent { Hp = 5, UnlessDamagedByElement = word }, "unlessDamagedByElement"),
+        ];
+        foreach (var (with, field) in kinds)
+        {
+            Refused(Has(with("fyre")), $"\"fyre\" isn't an element: {Elements} (at $.parts[0].effect.{field})");
+            foreach (var element in ForgeNames.Elements.Append(""))
+                Assert.Empty(Problems(With(Has(with(element)))));
+            Assert.Equal(field == "element", Problems(With(Has(with("all")))).Length == 0);
+        }
+        // Every kind that has such a word is one of them (an ElementResistancePercent's elements are its list).
+        Assert.Equal(kinds.Select(kind => (kind.With("").GetType(), kind.Field)).Append((typeof(ElementResistancePercent), "element")).ToHashSet(),
+            SpellPart.Lasting.OfSpells.Concat(AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key))
+                .SelectMany(kind => RecordShape.Of(kind).Fields.Where(field => field.JsonName.EndsWith("lement", StringComparison.Ordinal)).Select(field => (kind, field.JsonName))).ToHashSet());
+        Refused(Has(new ElementResistancePercent { Amount = 20, Element = "fire" }), "the elements of an effect put on somebody are its elements list (none: every element); this field is an artifact's (at $.parts[0].effect.element)");
+        // Accuracy somebody has for a while only knows ranged weapons from others; accuracy against somebody knows every type.
+        foreach (var type in new[] { "", "melee", "ranged" })
+            Assert.Empty(Problems(With(Has(new WeaponHitPercent { Amount = 10, WeaponType = type }))));
+        Refused(Has(new WeaponHitPercent { Amount = 10, WeaponType = "bow" }), "\"bow\" isn't a type of weapon it can ask for: melee, ranged (at $.parts[0].effect.weaponType)");
+        Assert.Empty(Problems(With(Has(new IncomingWeaponHitPercent { Amount = -30, WeaponType = "bow" }))));
+        Refused(Has(new IncomingWeaponHitPercent { Amount = -30, WeaponType = "bwo" }), "\"bwo\" isn't a type of weapon it can ask for: melee, ranged, bow, magic-wand, spell-staff, one-handed, one-handed-or-bow, unarmed, natural (at $.parts[0].effect.weaponType)");
+        Refused(Has(new IncomingRaceDamagePercent { Amount = -35, RaceIds = ["undead", "undaed"] }), "no race \"undaed\" (at $.parts[0].effect.raceIds[1])");
+    }
+
+    /// <summary>What an older kind of effect says is said by that one alone.</summary>
+    [Fact]
+    public void AnEffectIsSaidInOneWay()
+    {
+        SpellPart Has(Effect effect) => new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = effect };
+        Refused(Has(new IncomingElementDamagePercent { Amount = -20 }), "name an element: damage whatever its element is effect.incoming-attack-damage-percent (at $.parts[0].effect.elements)");
+        Refused(Has(new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"], AttackKinds = ["spell"] }), "damage from the spells of one element is effect.incoming-spell-damage-percent (at $.parts[0].effect.attackKinds)");
+        Refused(Has(new IncomingAttackMissChance { Amount = 20, AttackKinds = ["spell"] }), "a chance that spells miss is effect.incoming-spell-miss-chance (at $.parts[0].effect.attackKinds)");
+        Refused(Has(new DamageDealtPercent { Amount = -20, AttackKinds = ["melee"] }), "against everybody and whatever the number of attacks it is effect.outgoing-attack-damage-percent (at $.parts[0].effect)");
+        foreach (var effect in new Effect[]
+        {
+            new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"] }, new IncomingElementDamagePercent { Amount = -20, Elements = ["fire", "ice"], AttackKinds = ["spell"] }, new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"], AttackKinds = ["melee"] },
+            new IncomingAttackMissChance { Amount = 20 }, new IncomingAttackMissChance { Amount = 20, AttackKinds = ["ranged", "spell"] }, new DamageDealtPercent { Amount = -20, AgainstCaster = true }, new DamageDealtPercent { Amount = -20, Hits = 1 },
+        })
+            Assert.Empty(Problems(With(Has(effect))));
     }
 
     [Fact]
@@ -467,7 +673,7 @@ public class SpellRecordTests
     {
         SpellPart When(SpellCondition condition) => new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100, When = condition };
         Refused(When(new()), "the condition asks nothing: set something, or leave it out (at $.parts[0].when)");
-        foreach (var condition in new SpellCondition[] { new() { Status = "burning" }, new() { Without = "burning" }, new() { HpBelowPercent = 30 }, new() { Races = ["undead"] }, new() { NoBuff = true }, new() { Defeated = true }, new() { Resisted = true } })
+        foreach (var condition in new SpellCondition[] { new() { Status = "burning" }, new() { Without = "burning" }, new() { HpBelowPercent = 30 }, new() { Races = ["undead"] }, new() { NoBuff = true } })
             Assert.Empty(Problems(With(When(condition))));
         Refused(When(new() { Races = ["undead", "robot"] }), "no race \"robot\" (data/races/robot) (at $.parts[0].when.races[1])");
         Assert.Single(Problems(With(When(new() { HpBelowPercent = 0 }))), problem => problem.EndsWith("(at $.parts[0].when.hpBelowPercent)", StringComparison.Ordinal));
@@ -483,6 +689,66 @@ public class SpellRecordTests
         Assert.Empty(Problems(With(More(new() { Percent = 1, Per = SpellMore.TargetArmor, Every = 2, Most = 40 }))));
         Assert.Empty(Problems(With(More(new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked" }))));
         Assert.Single(Problems(With(More(new() { Percent = 15, Per = "moon" }))), problem => problem.EndsWith($"{At}.per)", StringComparison.Ordinal));
+    }
+
+    /// <summary>Who was defeated and who resisted is known once a part before could have done it, whoever gets something for it.</summary>
+    [Fact]
+    public void WhatTheSpellHasJustDoneIsAskedAfterwards()
+    {
+        SpellPart hit = new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100 }, heal = new SpellPart.Heal { To = SpellPart.AllAllies, Percent = 100 };
+        SpellCondition defeated = new() { Defeated = true }, resisted = new() { Resisted = true };
+        const string Nobody = "nothing before it could have defeated anybody", NoBoss = "no part before it says how likely a boss resists it (bossResistsPercent)";
+        SpellPart[] gains = [new SpellPart.ActionPoints { To = SpellPart.Self, Amount = 1, When = defeated }, new SpellPart.Summon { Creature = "undead-thrall", When = defeated }];
+        foreach (var gain in gains)
+        {
+            Refused(With(heal, gain), $"{Nobody} (at $.parts[1].when.defeated)");
+            foreach (var deadly in new[] { hit, new SpellPart.WeaponAttack { To = SpellPart.AllEnemies }, new SpellPart.SpendStatus { To = SpellPart.AllEnemies, Status = "burning" }, new SpellPart.Defeat { To = SpellPart.AllEnemies, PerThousand = 30 } })
+            {
+                Assert.Empty(Problems(With(deadly, gain)));
+                Refused(With(gain, deadly), $"{Nobody} (at $.parts[0].when.defeated)");
+            }
+            // Inside what waits for a blow it is that blow's doing; a hit before the part around it isn't one of its own.
+            foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
+                Refused(With(hit, new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [gain] }),
+                    at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? [] : [$"{Nobody} (at $.parts[1].then[0].when.defeated)"]);
+            Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [gain] })));
+        }
+        // What is added asks the same.
+        SpellPart more = new SpellPart.Heal { To = SpellPart.Self, Percent = 100, More = [new() { Percent = 10 }, new() { Percent = 50, When = defeated }] };
+        Refused(more, $"{Nobody} (at $.parts[0].more[1].when.defeated)");
+        Assert.Empty(Problems(With(hit, more)));
+
+        SpellPart chills = new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "chilled", Turns = 2, When = resisted };
+        SpellPart.PutStatus freezes = new() { To = SpellPart.AllEnemies, Status = "frozen" };
+        SpellPart.Hold holds = new() { To = SpellPart.AllEnemies, Turns = 1 };
+        foreach (var (plain, boss) in new (SpellPart, SpellPart)[] { (freezes, freezes with { BossResistsPercent = 50 }), (holds, holds with { BossResistsPercent = 50 }) })
+        {
+            Refused(With(hit, plain, chills), $"{NoBoss} (at $.parts[2].when.resisted)");
+            Refused(With(chills, boss), $"{NoBoss} (at $.parts[0].when.resisted)");
+            Assert.Empty(Problems(With(boss, hit, chills)));
+        }
+    }
+
+    /// <summary>The kind of the attack is asked where there is one. Ice Shield counts two weapon attacks, and chills whoever made a melee one of them.</summary>
+    [Fact]
+    public void TheKindOfAnAttackIsAskedWhereThereIsOne()
+    {
+        SpellCondition melee = new() { AttackKinds = ["melee"] };
+        SpellPart chills = new SpellPart.PutStatus { To = SpellPart.Other, When = melee, Chance = 50, Status = "chilled", Turns = 2 };
+        Assert.Empty(Problems(With(new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Struck, AttackKinds = ["melee", "ranged"], Turns = 3, Uses = 2, Then = [chills] },
+            new SpellPart.Lasting { To = SpellPart.Self, Effect = new IncomingAttackDamagePercent { Amount = -30, AttackKinds = ["melee", "ranged"], Hits = 2 }, Turns = 3 })));
+        const string None = "it isn't inside a part that waits for an attack (a trigger at struck, missed or hits, or a weapon charge)";
+        SpellPart hit = new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100, When = melee };
+        Refused(hit, $"{None} (at $.parts[0].when.attackKinds)");
+        foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
+            Refused(new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [hit] },
+                at is SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits ? [] : [$"{None} (at $.parts[0].then[0].when.attackKinds)"]);
+        // A charge has one, for what follows and for what it adds.
+        SpellMore more = new() { Percent = 20, When = melee };
+        Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, More = [more], Then = [chills] })));
+        Refused(new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100, More = [more] }, $"{None} (at $.parts[0].more[0].when.attackKinds)");
+        // No kind is none asked.
+        Refused(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, When = new() { AttackKinds = [] } }, "the condition asks nothing: set something, or leave it out (at $.parts[0].when)");
     }
 
     [Fact]
@@ -529,6 +795,16 @@ public class SpellRecordTests
         foreach (var place in new[] { "luck", "5.turns", "0.turns", "1.turns", "2.1.turns", "x.turns", "", ".", "turns.2", "sharePercent", "status", "2.mana", "winter.turns", "Turns", "+2.turns" })
             Refused(spell with { Description = $"For {{{place}}}." }, $"nothing fills the place {{{place}}} of the text: no part has such a number there (at $.description)");
         Refused(With(new SpellPart.Cure { To = SpellPart.Self, Amount = 2 }) with { Power = null, Description = "{amount} by {power}." }, "the text names the spell's power {power}, but it has none (at $.description)");
+        // {power} is the spell's alone: whoever means the next spell's is told how to say it, wherever the part lies.
+        SpellPart next = new SpellPart.NextSpell { To = SpellPart.Self, Turns = 2, PowerPercent = 15 };
+        var strengthens = With(new SpellPart.Cure { To = SpellPart.Self }, next) with { Power = null };
+        Refused(strengthens with { Description = "{power} stronger." }, "the text names the spell's power {power}, but it has none; for the next spell's say {2.power} (at $.description)");
+        Assert.Equal("15% stronger.", Filled(strengthens, "{2.power} stronger."));
+        Refused(With(new SpellPart.Trigger { To = SpellPart.Self, Turns = 1, Then = [next] }) with { Power = null, Description = "{power}" }, "the text names the spell's power {power}, but it has none; for the next spell's say {1.1.power} (at $.description)");
+        Assert.Contains("the text names the spell's power {power}, but it has none; for the next spell's say {summer.2.power} (at $.description)", Problems(With() with
+        {
+            Power = null, Description = "{power}", Seasons = [.. SpellSeason.All.Select(season => new SpellSeason { Season = season, Name = "It", Parts = season == "summer" ? [new SpellPart.Cure { To = SpellPart.Self }, next] : [new SpellPart.Cure { To = SpellPart.Self }] })],
+        }));
         // A place twice is said once.
         Refused(Bolt with { Description = "{luck} {luck}" }, "nothing fills the place {luck} of the text: no part has such a number there (at $.description)");
         // A season's own.
@@ -581,11 +857,18 @@ public class SpellRecordTests
         Bad("my-e", Bolt with { Description = "", Parts = [Bolt.Parts[0], new SpellPart.SpendStatus { To = SpellPart.Target }] }, "no status \"\" (at $.parts[1].status)");
         Bad("my-e", Bolt with { Description = "", Parts = [Bolt.Parts[0], new SpellPart.PutStatus { To = SpellPart.Target, Status = "burning" }] }, "Burning lasts: for how many turns? (at $.parts[1].turns)");
         Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusFullAt { Status = "damp", Stacks = 2 } }] }, "no status \"damp\" (at $.parts[2].effect.status)");
-        Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 2, While = [new SpellPart.EndStatuses { To = SpellPart.Bearer, Statuses = ["burning", "damp"] }] }] },
-            "no status \"damp\" (at $.parts[2].while[0].statuses[1])");
+        Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 2, While = [new SpellPart.Trigger { To = SpellPart.Bearer, Then = [new SpellPart.EndStatuses { To = SpellPart.Bearer, Statuses = ["burning", "damp"] }] }] }] },
+            "no status \"damp\" (at $.parts[2].while[0].then[0].statuses[1])");
+        Bad("my-e", Bolt with { Description = "", Parts = [Bolt.Parts[0], new SpellPart.PutStatus { To = SpellPart.Target, Status = "burning", Turns = 2 }] }, "Burning takes HP each turn: say how much (sharePercent, percent or maxHpPercent) (at $.parts[1])");
+        Bad("my-e", Bolt with { Description = "", Parts = [Bolt.Parts[0], new SpellPart.SpendStatus { To = SpellPart.Target, Status = "chilled" }] }, "Chilled takes no HP each turn, so nothing is left of it to deal (at $.parts[1].status)");
+        // Nor one that names a race there isn't.
+        Bad("my-e", Bolt with { Description = "", Parts = [Bolt.Parts[0] with { When = new() { Races = ["undead", "robot"] } }] }, "no race \"robot\" (at $.parts[0].when.races[1])");
+        Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Shape { Form = "badger", Turns = 3 }] }, "no race \"badger\" (at $.parts[2].form)");
+        Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Shape { Turns = 3 }] }, "no race \"\" (at $.parts[2].form)");
+        Bad("my-e", Bolt with { Description = "", Parts = [.. Bolt.Parts, new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new IncomingRaceDamagePercent { Amount = -35, RaceIds = ["undaed"] } }] }, "no race \"undaed\" (at $.parts[2].effect.raceIds[0])");
         // A status of the same mod is one like the game's.
         Write("data/battle/statuses/sleepy.json", new BattleStatus { Name = "Sleepy", MostStacks = 1, Effects = [new StatPercent { Target = "speed", Amount = -10 }] });
-        Write("data/spells/my-e.json", Bolt with { Order = 30, Parts = [Bolt.Parts[0], new SpellPart.PutStatus { To = SpellPart.Target, Status = "sleepy", Chance = 10, Turns = 2, SharePercent = 1 }] });
+        Write("data/spells/my-e.json", Bolt with { Order = 30, Description = "", Parts = [Bolt.Parts[0], new SpellPart.PutStatus { To = SpellPart.Target, Status = "sleepy", Chance = 10, Turns = 2 }] });
         Assert.Equal(["my-c", "my-a", "my-b", "my-e"], Own());
     }
 }

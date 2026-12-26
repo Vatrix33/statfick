@@ -72,7 +72,7 @@ public class ConsumableRecordTests
     }
 
     /// <summary>
-    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as today's, 4: every
+    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as today's, 5: every
     /// effect kept, a restore's Mana share 0 and a resistance's elements none; written again at version 5. The 27 new kinds are
     /// no kinds of version 2's: data that says it holds version 2 can't name one.
     /// </summary>

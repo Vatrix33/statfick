@@ -49,8 +49,8 @@ public sealed record StatusImmune : Effect
 
 /// <summary>
 /// <c>incoming-element-damage-percent</c>: damage of some elements taken, whatever it comes from (Phoenix Mantle's Fire damage of every
-/// kind, Tomb Ward's of every kind there is), or from spells of several elements (Elemental Screen). <see cref="IncomingSpellDamagePercent"/> is of spells alone,
-/// <see cref="IncomingWeaponDamagePercent"/> of weapons.
+/// kind), or from spells of several elements (Elemental Screen). <see cref="IncomingSpellDamagePercent"/> is of the spells of one element or of
+/// all, <see cref="IncomingAttackDamagePercent"/> of attacks whatever their element, <see cref="IncomingWeaponDamagePercent"/> of weapons.
 /// </summary>
 [Record("effect.incoming-element-damage-percent", 1)]
 [Kind("Damage taken from elements")]
@@ -58,10 +58,20 @@ public sealed record StatusImmune : Effect
 public sealed record IncomingElementDamagePercent : Effect
 {
     [Field(1)] [Help("The percentage added to the damage taken (below 0: less damage).")] [Unit("%")] public double Amount { get; init; }
-    [Field(2)] [Help("Only damage of these elements (none: every damage).")]
+    [Field(2)] [Help("Damage of these elements.")]
     [Choices("basic", "fire", "water", "earth", "wind", "lightning", "ice", "holy", "dark", "nature", "death", "blood")]
     public IReadOnlyList<string> Elements { get; init; } = [];
     [Field(3)] [Help("Only from attacks of these kinds (none: whatever it comes from, a status too).")] [Choices("melee", "ranged", "spell")] public IReadOnlyList<string> AttackKinds { get; init; } = [];
+
+    /// <summary>What another kind of effect says already is said by that one alone.</summary>
+    [Check]
+    static void Usable(IncomingElementDamagePercent effect, CheckContext check)
+    {
+        if (effect.Elements.Count == 0)
+            check.Report(RecordPath.Root.Field("elements"), "name an element: damage whatever its element is effect.incoming-attack-damage-percent");
+        else if (effect is { Elements.Count: 1, AttackKinds: ["spell"] })
+            check.Report(RecordPath.Root.Field("attackKinds"), "damage from the spells of one element is effect.incoming-spell-damage-percent");
+    }
 }
 
 /// <summary><c>incoming-attack-miss-chance</c>: attacks of some kinds that would hit miss (Tempest Veil's ranged ones; a spell's is <see cref="IncomingSpellMissChance"/>).</summary>
@@ -72,21 +82,37 @@ public sealed record IncomingAttackMissChance : Effect
 {
     [Field(1)] [Help("The chance with each such attack.")] [Unit("%")] [Limits(0, 100)] public double Amount { get; init; }
     [Field(2)] [Help("Only attacks of these kinds (none: every attack).")] [Choices("melee", "ranged", "spell")] public IReadOnlyList<string> AttackKinds { get; init; } = [];
+
+    /// <summary>What another kind of effect says already is said by that one alone.</summary>
+    [Check]
+    static void Usable(IncomingAttackMissChance effect, CheckContext check)
+    {
+        if (effect.AttackKinds is ["spell"])
+            check.Report(RecordPath.Root.Field("attackKinds"), "a chance that spells miss is effect.incoming-spell-miss-chance");
+    }
 }
 
 /// <summary>
-/// <c>damage-dealt-percent</c>: damage dealt with some attacks, against one alone or for a number of attacks (Contempt, Reprimand).
-/// <see cref="OutgoingAttackDamagePercent"/> has neither.
+/// <c>damage-dealt-percent</c>: damage dealt against one alone or for a number of attacks (Contempt, Reprimand). Without either it is
+/// <see cref="OutgoingAttackDamagePercent"/>.
 /// </summary>
 [Record("effect.damage-dealt-percent", 1)]
 [Kind("Damage dealt percent")]
-[Help("Its bearer's attacks and spells deal more or less damage: all of them, only against whoever put this on it, or only the next few.")]
+[Help("Its bearer's attacks and spells deal more or less damage, only against whoever put this on it or only the next few.")]
 public sealed record DamageDealtPercent : Effect
 {
     [Field(1)] [Help("The percentage added to the damage dealt (below 0: less damage).")] [Unit("%")] public double Amount { get; init; }
     [Field(2)] [Help("Only attacks of these kinds (none: every attack and spell).")] [Choices("melee", "ranged", "spell")] public IReadOnlyList<string> AttackKinds { get; init; } = [];
     [Field(3)] [Help("Only against whoever put it on its bearer.")] public bool AgainstCaster { get; init; }
     [Field(4)] [Help("How many attacks or spells it lasts at most (0: they don't end it).")] [Unit("hits")] [Limits(0, 1000)] public int Hits { get; init; }
+
+    /// <summary>What another kind of effect says already is said by that one alone.</summary>
+    [Check]
+    static void Usable(DamageDealtPercent effect, CheckContext check)
+    {
+        if (effect is { AgainstCaster: false, Hits: 0 })
+            check.Report(RecordPath.Root, "against everybody and whatever the number of attacks it is effect.outgoing-attack-damage-percent");
+    }
 }
 
 /// <summary><c>speed-loss-immune</c>: nothing lowers its bearer's Speed (Eye of the Gale, Calm Within). Which statuses it keeps off is GM7-24, still to be asked.</summary>

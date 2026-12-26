@@ -12,6 +12,7 @@ namespace Statventure.Game.Data.Magic;
 /// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
 /// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what its condition asks of the HP
 /// <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
+/// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>.
 /// </summary>
 static partial class SpellPlaces
 {
@@ -35,9 +36,18 @@ static partial class SpellPlaces
 
     /// <summary>What is wrong with a place, or null.</summary>
     public static string? Problem(Spell spell, string place) =>
-        place == Power ? spell.Power is null ? "the text names the spell's power {power}, but it has none" : null
+        place == Power ? spell.Power is null ? "the text names the spell's power {power}, but it has none" + AnotherPower(spell) : null
         : Of(spell, place) is null ? $"nothing fills the place {{{place}}} of the text: no part has such a number there"
         : null;
+
+    // {power} is the spell's own alone; whoever means what a part adds to the next spell's (powerPercent) reads how to say that.
+    static string AnotherPower(Spell spell) =>
+        spell.PartLists.Select((list, i) => In(list.Parts, spell.Seasons is { } seasons && i > 0 ? seasons[i - 1].Season + "." : "")).FirstOrDefault(found => found is not null) is { } place
+            ? $"; for the next spell's say {{{place}}}" : "";
+
+    // Where the first part lies whose own number a place calls power: the numbers that lead to it.
+    static string? In(IReadOnlyList<SpellPart> parts, string before) =>
+        parts.Select((part, i) => InFields(part, Power) is not null ? $"{before}{i + 1}.{Power}" : In(part.Parts, $"{before}{i + 1}.")).FirstOrDefault(found => found is not null);
 
     /// <summary>The number a place stands for as the record has it, or null when nothing fills it (<see cref="Power"/> is worked out, so it is none here).</summary>
     public static Found? Of(Spell spell, string place)
@@ -71,7 +81,7 @@ static partial class SpellPlaces
 
     static Found? InMore(SpellPart part, string name)
     {
-        if (name is not ("more" or "most") || RecordShape.Of(part.GetType()).Field("more")?.Get(part) is not IReadOnlyList<SpellMore> { Count: > 0 } more)
+        if (name is not ("more" or "most") || SpellRules.MoreOf(part) is not { Count: > 0 } more)
             return null;
         return InFields(more[0], name == "more" ? "percent" : "most");
     }

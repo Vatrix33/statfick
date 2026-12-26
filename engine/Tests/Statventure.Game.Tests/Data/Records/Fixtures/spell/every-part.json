@@ -35,6 +35,7 @@
     "effect.defeat-immune": 1,
     "effect.status-full-at": 1,
     "effect.debuffs-wait": 1,
+    "effect.intercept-ally-attack-chance": 2,
     "spell.hold": 1,
     "spell.action-points": 1,
     "spell.turn-meter": 1,
@@ -95,7 +96,10 @@
         ],
         "noBuff": true,
         "defeated": true,
-        "resisted": true
+        "resisted": true,
+        "attackKinds": [
+          "melee"
+        ]
       },
       "chance": 40,
       "percent": 100,
@@ -120,7 +124,10 @@
             ],
             "noBuff": true,
             "defeated": true,
-            "resisted": true
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
           }
         },
         {
@@ -145,7 +152,10 @@
         ],
         "noBuff": true,
         "defeated": true,
-        "resisted": true
+        "resisted": true,
+        "attackKinds": [
+          "melee"
+        ]
       },
       "chance": 12.5,
       "percent": 15,
@@ -180,7 +190,10 @@
             ],
             "noBuff": true,
             "defeated": true,
-            "resisted": true
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
           }
         },
         {
@@ -252,7 +265,10 @@
             ],
             "noBuff": true,
             "defeated": true,
-            "resisted": true
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
           }
         },
         {
@@ -263,7 +279,16 @@
           "most": 45
         }
       ],
-      "ofElement": true
+      "ofElement": true,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        }
+      ]
     },
     {
       "$type": "spell.change-status",
@@ -351,7 +376,10 @@
             ],
             "noBuff": true,
             "defeated": true,
-            "resisted": true
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
           }
         },
         {
@@ -478,6 +506,20 @@
       "turns": 3
     },
     {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.intercept-ally-attack-chance",
+        "amount": 25,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ],
+        "onlySummoner": true
+      },
+      "turns": 3
+    },
+    {
       "$type": "spell.hold",
       "to": "target",
       "as": "ice",
@@ -547,7 +589,10 @@
             ],
             "noBuff": true,
             "defeated": true,
-            "resisted": true
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
           }
         },
         {
