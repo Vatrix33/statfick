@@ -58,6 +58,10 @@ cover licenses/* -
 cover packs/audio.pak -
 # The game's data (GM2 step 1): its races, from the old game's races.json, ours.
 cover packs/data.pak -
+# The map's ground (GM4 step B5): baked from the game's own records and pictures.
+cover packs/ground.pak -
+# Where the map's trees, rocks and ruins stand (GM4 step D4): worked out from the game's own records.
+cover packs/scatter.pak -
 # The humanoid family's models and clips (GM2 step 4a): made in Blender from the repo's scripts, ours.
 cover packs/models.pak -
 # The races' own models beside them, a pack per race (GM2, the user's Q77): made the same way, ours.
@@ -65,6 +69,8 @@ cover packs/models-*.pak -
 # The shops' painted rooms (GM6 step C2): made in Blender from the repo's scripts, ours. Not in the repo yet.
 cover packs/rooms.pak -
 cover packs/ui.pak licenses/Lato-OFL.txt licenses/STIX-OFL.txt
+# The world's records and its land picture (GM4 step A5): the game's own.
+cover packs/world.pak -
 # The game's data library beside the program (M12-9, Q19; ours, the editor loads it).
 cover Statventure.Game.Data.dll -
 # The program: .NET's host and runtime (its own native parts, Brotli and zlib among them, are linked into it).

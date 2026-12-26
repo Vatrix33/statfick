@@ -2,6 +2,7 @@ using System.Numerics;
 using Statventure.Canvas;
 using Statventure.Core;
 using Statventure.Tests.Infrastructure;
+using Statventure.Text;
 using CanvasRenderer = Statventure.Canvas.Canvas;
 using Path = Statventure.Canvas.Path;
 
@@ -215,6 +216,52 @@ public class AtlasTests(GpuFixture gpu)
         Assert.Equal(generations.Select(g => g + 1), atlases.Select(a => a.Generation));
         Assert.All(atlases, a => Assert.Equal(a.MaxPages, a.PageCount));
         Assert.All(atlases, a => Assert.Equal(0, a.UsedPages));
+    }
+
+    /// <summary>
+    /// Text that turns has a new matrix, and so new images, every frame (GM4 step C2). What the canvas remembers of them goes
+    /// when their atlas is cleared, and only then: it never holds more than the atlas, and text that stands still keeps its
+    /// images. The coverage atlas and the LCD glyphs' are each on their own.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TurnedGlyphsAreForgottenWithTheirAtlas(bool lcd)
+    {
+        using var canvas = new CanvasRenderer(gpu.Device) { FontSettings = new() { Antialias = TextAntialias.SubpixelRgb } };
+        var line = TextLayout.Create(TestFonts.Library, "Greenwatch", new TextStyle { Families = ["Lato"], Size = 20 });
+        int Kept(bool ofLcd) => ofLcd ? canvas.TurnedGlyphsKept.Lcd : canvas.TurnedGlyphsKept.Coverage;
+        // One frame with the line turned by each of the angles; returns how many images are kept after it.
+        int Turned(bool asLcd, params float[] angles)
+        {
+            canvas.Begin(300, 300);
+            canvas.TextLcd = asLcd;
+            foreach (var angle in angles)
+            {
+                canvas.PushTransform(Matrix3x2.CreateRotation(angle, new Vector2(150, 150)));
+                canvas.DrawText(line, new Vector2(100, 140));
+                canvas.PopTransform();
+            }
+            return Kept(asLcd);
+        }
+        var other = Turned(!lcd, 0.3f);
+        var one = Turned(lcd, 0.3f);
+        Assert.InRange(one, 5, 10);
+        Assert.Equal(one, Turned(lcd, 0.3f));
+        var many = Turned(lcd, [.. Enumerable.Range(0, 50).Select(i => 0.3f + i * 0.01f)]);
+        Assert.InRange(many, 45 * 5, 50 * 10);
+
+        var atlas = lcd ? canvas.LcdAtlas : canvas.Atlas;
+        var side = atlas.PageSize / 2 + 1;
+        for (var i = 0; i <= atlas.MaxPages; i++)
+            atlas.Add(side, side, new byte[side * side * atlas.BytesPerPixel]);
+        Assert.Equal(many, Kept(lcd));
+        Assert.Equal(one, Turned(lcd, 0.3f));
+        Assert.Equal(1, atlas.Generation);
+        // From then on they are kept again, and the other atlas's never went.
+        Assert.True(Turned(lcd, 0.5f) > one);
+        Assert.Equal(other, Kept(!lcd));
+        Assert.Equal(other, Turned(!lcd, 0.3f));
     }
 
     /// <summary>

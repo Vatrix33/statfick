@@ -45,6 +45,7 @@ file msvcp140.dll
 dir packs/
 file packs/audio.pak
 file packs/data.pak
+file packs/ground.pak
 file packs/models-casters.pak
 file packs/models-dark-elf.pak
 file packs/models-dwarf.pak
@@ -150,12 +151,15 @@ file packs/models-half-beast.pak
 file packs/models-hobbit.pak
 file packs/models-lizardman.pak
 file packs/models-mannequins.pak
+file packs/models-map.pak
 file packs/models-merfolk.pak
 file packs/models-shields.pak
 file packs/models-things.pak
 file packs/models-weapons.pak
 file packs/models.pak
+file packs/scatter.pak
 file packs/ui.pak
+file packs/world.pak
 file png18.dll
 file stb.dll
 file vcruntime140.dll

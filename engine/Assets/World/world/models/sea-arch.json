@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Sea arch",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/sea-arch-near",
+        "models/map/rocks/sea-arch-mid",
+        "models/map/rocks/sea-arch-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 7,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.15,
+    "allFrom": 0.15,
+    "shadow": true,
+    "lies": false,
+    "tall": 6.5,
+    "covers": false
+  }
+}

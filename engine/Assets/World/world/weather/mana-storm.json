@@ -1,0 +1,21 @@
+{
+  "$types": {
+    "world.weather": 1,
+    "world.front": 1
+  },
+  "name": "Mana Storm",
+  "order": 200,
+  "rank": 120,
+  "easesTo": "overcast",
+  "front": {
+    "radiusLow": 40,
+    "radiusHigh": 80,
+    "speedLow": 10,
+    "speedHigh": 25,
+    "lifeLow": 6,
+    "lifeHigh": 12
+  },
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": []
+}

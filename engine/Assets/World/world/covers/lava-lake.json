@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Lava Lake",
+  "patterns": [
+    "lava-crust"
+  ],
+  "glow": 1,
+  "water": false
+}

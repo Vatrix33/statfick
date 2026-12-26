@@ -478,6 +478,65 @@ come up.
     before, check out `458555d3` in a worktree of its own, copy `Tools/FigureBenchmark/`, the script and `Statventure.csproj`'s
     `InternalsVisibleTo` line for it there, and run it the same way.
 
+- **Instances** (GM4 step B6; `Render3D/InstanceBatch.cs`, `Render3D/InstancedItems.cs`, `mesh_instances.glsl`): one thing at
+  many places, each of its materials drawn in one call however many places there are.
+  - **To draw them:** `InstanceBatch.Create(device, placements)` once, then `model.Draw(items, batch, palettes, ...)` with each
+    frame's items. A `Placement` is a place, a turn about the upright axis, a size (one on every axis), a tone and a rank.
+    A draw item with `Instances` has its mesh at `Model` first (the node's own matrix), then at each placement. The CPU works
+    out size times cosine and sine once, as `Matrix4x4` does, so an instance's corners lie where a model of its own has them,
+    to the last bit.
+  - **Tones:** `palettes` are the looks an instance's `Tone` counts to, round past the last; each draw carries a table of its
+    lit and shadow tones (`DrawItem.Tones`). What else a palette says (band edge, highlight, glow, style) is one for the whole
+    draw, the first palette's.
+  - **Thinned out:** `shown` is the share drawn, the lowest `Rank` first, so the same ones stay. With a `fade` above 0 an
+    instance grows from nothing to its size while the share passes over its rank, that share of the ranks wide, and nothing
+    pops in. (Blended or dithered in, every sample it had would get an ink line of its own.)
+  - **To the ink a batch is one model:** one model id a draw (a view has 1,022), so an instance has the thick line against
+    everything else and the thin one where it stands clearly before its neighbour. Each is a sheet of its own (numbered past
+    the items'), so where two touch at one depth there is no line. `View3D.Pick` finds the draw's owner, not the instance.
+  - **In every pass:** the sun's maps, the own shadow map, the shading (once a pixel or at each sample), both glows and the
+    feature edges have a pipeline with `mesh_instanced.vert` or `feature_instanced.vert` beside the plain one. Both kinds share
+    their text (`mesh_vertex.glsl` and the like; `INSTANCED` tells them apart), and the plain stages' SPIR-V stayed what it was,
+    byte for byte. Terrain and water shading have none (`NotSupportedException`).
+  - **The picture is the separate models'** (`InstanceTests`: the picture, the ink's records and its edges, 60 to 10,500
+    instances). What can tell: separate models have a box each, a batch one round all of it, so the shadow maps lie a little
+    otherwise where nothing larger stands round them; at the very same depth the one drawn first stays; and a separate model's
+    normals go through its matrix's inverse, which rounds otherwise (one pixel by one level among 10,500 on lavapipe).
+- **What a view leaves out** (GM4 step B6; `Render3D/Culling.cs`, `Renderer3D.SeenItems`). No picture tells
+  (`ViewCullingTests`, against `EverythingInView` and `EveryCasterInEveryMap`, which only tests set).
+  - **An item** is drawn in the shading, the glows and the feature edges only if its bounds (the posed ones where it has them)
+    reach into the camera's volume: 4 pixels past the picture's edges, as a line is wider than its mesh, and a thousandth of
+    the depth buffer's range before and behind. Model ids, sheets, the shadow maps' fit and whether there is ink or glow at
+    all still go over every item.
+  - **Instances** go by the bucket, a square of the ground that holds about 32 of them (`bucketSize` sets it), with a box round
+    its instances' own. Each pass has a list of the instances it draws, the same for all materials of a mesh, and stays one
+    draw a material however many buckets there are. The list takes the buckets in turn, one instance of each: which of two
+    comes first doesn't depend on what else is seen, and it is faster (below).
+  - **The sun's maps** take what can fall into them, seen by the camera or not. The buckets that reach all 16 are one list for
+    all; those at the maps' rim have a list for each map.
+  - **A mesh the vertex shader displaces** (a ground that reads its heights) needs bounds that hold the displaced one,
+    `DrawItem.PosedBounds`: the view, the maps' fit and their casters all go by them.
+- **Instances, what they cost** (GM4 step B6, 2026-12-24, on the PC's RX 9070 XT with other work beside it;
+  `Tools/Scripts/instance-benchmark.sh`): a wood of 16,000 trees all in view, two materials each, the default ink. The median of
+  7 rounds of 40 frames in milliseconds, the GPU's by its own timestamps:
+
+  | In the view | 1400 × 800 | 2310 × 1320 (a display scale of 1.65) |
+  | --- | --- | --- |
+  | The ground alone | 0.50 | 1.56 |
+  | Trees of 60 triangles, no shadows | 1.73 | 4.13 |
+  | The same with shadows (15.4 M triangles in the 16 maps) | 4.25 | 6.75 |
+  | Trees of 150 triangles, no shadows | 2.19 | 4.82 |
+  | The same with shadows (38.4 M) | 9.27 | 11.97 |
+
+  - The CPU's recording takes 0.1 ms (0.2 on a busier day), whatever the size of a tree: 3 draws in the view, 16 in the maps.
+  - The shadows cost the same at either size: about 0.18 ms a million triangles.
+  - **The order in a list matters:** the buckets one after another, the 60-triangle trees' shadows took 5.1 ms (now 2.6) and the
+    150-triangle ones' 11.5 (now 7.2) at the larger size. With one instance of each bucket in turn, neighbours in the list lie
+    far apart in the picture. That the GPU's rasterizers then share the work evenly is the likely reason, not a measured one.
+  - **Buckets:** a quarter of that view with 1, 4, 16, 32, 64, 256 trees a bucket and all in one: 5.90, 4.76, 4.50, 4.53, 4.41,
+    4.46 and 4.74 ms, the CPU 0.25, 0.14, 0.09, 0.08, 0.08, 0.07 and 0.09. From 16 to 256 it makes no difference worth naming;
+    32 leaves out the most of those.
+
 - **Cel shading, the band's ramp** (`mesh_lighting.glsl`: `celTone`, `litThroughout`; GM2's normals task): the ramp
   (the lit share = how far the light is past the band edge over its change across the pixel, `fwidth`) stands for
   Blender's filtered samples where the band crosses the pixel. A triangle whose three corners are all past the band edge
@@ -689,7 +748,7 @@ the canvas's and the 3D renderer's alike.)
   copy can leave a binary newer than a source it doesn't belong to (the trap of 2026-12-02 and 03: a worktree's older
   `Shaders/Bin` ran with the posed normals' new code, every 3D test faulted the PC's GPU and the test host crashed on
   lavapipe). Usually nothing is stale: the step takes about 40 ms and leaves the files as they were, so the engine
-  isn't compiled again; a full compile of the 31 stages takes 0.3 s. A binary or the manifest is rewritten only when its
+  isn't compiled again; a full compile of the 39 stages takes 0.3 s. A binary or the manifest is rewritten only when its
   bytes change (an include's change compiles every stage, but rewrites only the binaries that came out different).
 - **A stage that doesn't compile fails the build**: its error is printed as MSBuild's (`<file>(<line>): error GLSL:
   ...`, shown at any verbosity), its old binary removed, its record dropped, the exit code 1.
@@ -1343,3 +1402,8 @@ Started 2026-10-30.
 - **GM5 step B2 (2026-12-23; "GPU skinning, how it's done", "Shadows, how they're made" and "Skinned meshes and shadow maps,
   what they cost" above).** A mesh in a pose skinned once a frame for all its primitives, passes and views; each shadow map
   draws a mesh once, and only if it can fall there. No picture, shader or limit changed. Owed: the times on the PC.
+- **GM4 step B6, part 1 (2026-12-25, the branch `gm4-renderer`; "Instances", "What a view leaves out" and "Instances, what they
+  cost" above).** One thing drawn at many places in one call, in every pass; items and instances out of the camera's view left
+  out; the shadow maps fitted to instances and to bounds given with an item. No picture of the game changed: the 1,716 that
+  the engine's and the game's 3D tests read back are the same, byte for byte, before and after, and so is the SPIR-V of the 34
+  shader stages there were. No limit changed.

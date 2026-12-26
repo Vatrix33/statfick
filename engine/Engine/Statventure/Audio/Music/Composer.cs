@@ -81,7 +81,7 @@ internal sealed class Performance
         _g = builder;
         _compiled = compiled;
         _kit = ComposerKit.For(builder);
-        _random = new Mulberry32(Mulberry32.Hash(compiled.Id) ^ seed);
+        _random = new Mulberry32(Mulberry32.Hash(compiled.Id) ^ (compiled.Spec.Seed ?? 0) ^ seed);
         _nyquist = builder.SampleRate / 2 - 200;
         Output = _g.Gain();
         _g.Connect(Output, destination);
@@ -838,8 +838,12 @@ internal sealed class Performance
         };
     }
 
-    /// <summary>Pads move each voice to the nearest tone of the next chord.</summary>
-    double[] VoiceLead(CompiledLayer key, ChordEntry entry, double octave, int count)
+    /// <summary>
+    /// Pads move each voice to the nearest tone of the next chord. The tones lie on the theme's own key: the port's one
+    /// difference from the old composer, which lays them on the C below it (the user's GM4-78; Docs/Audio.md, "The old
+    /// themes' chords"). The references play the old composer with the same place put right (Tools/AudioReference/old-composer.cjs).
+    /// </summary>
+    internal double[] VoiceLead(CompiledLayer key, ChordEntry entry, double octave, int count)
     {
         var chord = entry.Chord!;
         var center = _compiled.Tonic + octave * 12 + 4;
@@ -856,7 +860,7 @@ internal sealed class Performance
             var last = center - 9;
             foreach (var pc in order)
             {
-                var pitch = _compiled.Tonic - _compiled.Tonic % 12 + octave * 12 + pc - 12;
+                var pitch = _compiled.Tonic + octave * 12 + pc - 12;
                 while (pitch <= last)
                     pitch += 12;
                 notes.Add(pitch);

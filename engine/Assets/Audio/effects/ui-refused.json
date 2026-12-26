@@ -1,6 +1,6 @@
 {
   "$types": {
-    "audio.effect": 1,
+    "audio.effect": 2,
     "audio.effect-layer": 1,
     "audio.effect-filter": 1
   },
@@ -51,5 +51,6 @@
     }
   ],
   "level": 0.4315,
-  "maxVoices": 4
+  "maxVoices": 4,
+  "held": false
 }

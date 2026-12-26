@@ -34,7 +34,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
     static readonly string[] GameMannequins =
         [.. from sex in new[] { "female", "male" } from build in new[] { "average", "slender", "strong" } select $"models/anime/mannequins/human-{sex}-{build}"];
     /// <summary>The forged items' part models (GM3 step 18: every entry of the two families' packs is one, by path), which no
-    /// role offers (the manager's ruling, 2026-12-14).</summary>
+    /// role offers (the manager's ruling, 2026-12-14); and the world map's 471 (GM4 step C7), made for the map alone.</summary>
     static readonly string[] GameParts = [.. TestPaths.FamilyPackNames.SelectMany(name =>
     {
         using var pack = PackFile.Open(System.IO.Path.Combine(TestPaths.Packs, name));
@@ -421,7 +421,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(14654 + 140, GameParts.Length);
+        Assert.Equal(14654 + 140 + 471, GameParts.Length);
         Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })
@@ -429,7 +429,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             var offered = RoleSelect(p, role, select).Options.Select(o => o.TextContent).ToList();
             Assert.Contains(offers, offered);
             Assert.Contains(NotAPart, offered);
-            Assert.DoesNotContain(offered, o => new[] { "models/weapon-parts/", "models/caster-parts/", "models/garments/", "models/shields/", "models/things/" }.Any(f => o.StartsWith(f, StringComparison.Ordinal)));
+            Assert.DoesNotContain(offered, o => new[] { "models/weapon-parts/", "models/caster-parts/", "models/garments/", "models/map/", "models/shields/", "models/things/" }.Any(f => o.StartsWith(f, StringComparison.Ordinal)));
         }
         // Previewed (the user's Q195): the game's models a select offers were read for it; the parts, listed by their kind
         // and offered by none, stay unread.

@@ -117,7 +117,12 @@ public static class SaveFile
             return new SaveReading<T>(state, default, problem);
         try
         {
-            return new SaveReading<T>(SaveState.Readable, RecordSerializer.FromBinary<T>(bytes.AsSpan(payload)), null);
+            var value = (T)RecordSerializer.ReadBinary(typeof(T), bytes.AsSpan(payload), out var session);
+            return new SaveReading<T>(SaveState.Readable, value, null)
+            {
+                Versions = [.. session.Entries.Select(e => (e.Family.Name, e.Version))],
+                IsOlder = session.Entries.Any(e => e.Version < e.Family.CurrentVersion),
+            };
         }
         catch (RecordFormatException e)
         {
@@ -143,4 +148,10 @@ public sealed class SaveReading<T>(SaveState state, T? value, string? problem) w
 
     /// <summary>What is wrong when it is damaged or unreadable; null otherwise.</summary>
     public string? Problem { get; } = problem;
+
+    /// <summary>The record types a readable file holds and the version it holds each in, the save's own first.</summary>
+    internal IReadOnlyList<(string Name, int Version)> Versions { get; init; } = [];
+
+    /// <summary>Whether a readable file was written in an earlier version than this engine writes: the save's own or that of any record inside it.</summary>
+    internal bool IsOlder { get; init; }
 }

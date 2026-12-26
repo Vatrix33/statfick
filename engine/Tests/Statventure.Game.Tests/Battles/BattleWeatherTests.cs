@@ -105,8 +105,9 @@ public class BattleWeatherTests
              "aurora: ice +100, holy +150, cost less +10",
              "blood-moon: holy -150, dark +150, blood +200",
              "starfall: basic +100, fire +100, water +100, earth +100, wind +100, lightning +100, ice +100, holy +100, dark +100, nature +100, death +100, blood +100"],
-            TestWeather.Kinds.Select(kind => Said(kind.Id)));
-        Assert.Equal(TestWeather.Kinds.Select(kind => kind.Id), TestWeatherInBattle.Kinds.Keys);
+            TestWeatherInBattle.Kinds.Keys.Select(Said));
+        // They are the world's kinds, in their order and by their names.
+        Assert.Equal(WorldDataTests.Committed.Weather.OrderBy(kind => kind.Value.Order).Select(kind => (kind.Key, kind.Value.Name)), TestWeatherInBattle.Kinds.Keys.Select(kind => (kind, Of(kind).Name)));
     }
 
     // ---------- What a spell's damage is ----------

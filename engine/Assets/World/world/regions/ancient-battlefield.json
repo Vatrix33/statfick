@@ -1,0 +1,877 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
+    "world.bank": 1
+  },
+  "name": "Ancient Battlefield",
+  "order": 160,
+  "uncharted": false,
+  "origin": {
+    "x": -4254,
+    "y": 8710
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the war never ended",
+  "titleEmphasis": "never ended",
+  "description": "Broken roadstones cut through a vast field of rusted weapons, collapsed trenches and mass graves. Scavengers, undead, vampires and renegade vampire hunters fight over what remains.",
+  "levels": {
+    "minimum": 65,
+    "maximum": 75
+  },
+  "start": {
+    "x": 1532,
+    "y": 565
+  },
+  "retreat": "bloodstone-coast",
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1620,
+        "y": 565
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1430,
+            "y": 550
+          },
+          "to": {
+            "x": 1220,
+            "y": 540
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1085,
+        "y": 530
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 925,
+            "y": 490
+          },
+          "to": {
+            "x": 780,
+            "y": 480
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 635,
+        "y": 485
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 480,
+            "y": 495
+          },
+          "to": {
+            "x": 350,
+            "y": 500
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 330,
+        "y": 400
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 350,
+            "y": 250
+          },
+          "second": {
+            "x": 470,
+            "y": 120
+          },
+          "to": {
+            "x": 500,
+            "y": -20
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "bloodied-trenches",
+      "name": "Bloodied Trenches",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1040,
+            "y": 760
+          },
+          "rx": 370,
+          "ry": 160
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 72,
+        "maximum": 75
+      }
+    },
+    {
+      "id": "bone-pits",
+      "name": "Bone Pits",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1110,
+            "y": 255
+          },
+          "rx": 250,
+          "ry": 180
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 67,
+        "maximum": 71
+      }
+    },
+    {
+      "id": "mass-graves",
+      "name": "Mass Graves",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 580,
+            "y": 260
+          },
+          "rx": 305,
+          "ry": 200
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 70,
+        "maximum": 74
+      }
+    },
+    {
+      "id": "scavenger-verge",
+      "name": "Scavenger Verge",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1170
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 65,
+        "maximum": 68
+      }
+    },
+    {
+      "id": "silent-westfield",
+      "name": "Silent Westfield",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 420
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 72,
+        "maximum": 75
+      }
+    },
+    {
+      "id": "shattered-causeway",
+      "name": "Shattered Causeway",
+      "shapes": [],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 68,
+        "maximum": 72
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "SCAVENGER VERGE",
+      "at": {
+        "x": 1370,
+        "y": 205
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BONE PITS",
+      "at": {
+        "x": 1110,
+        "y": 245
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "MASS GRAVES",
+      "at": {
+        "x": 570,
+        "y": 230
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SHATTERED CAUSEWAY",
+      "at": {
+        "x": 810,
+        "y": 440
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLOODIED TRENCHES",
+      "at": {
+        "x": 1030,
+        "y": 785
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SILENT WESTFIELD",
+      "at": {
+        "x": 260,
+        "y": 720
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "ancient-battlefield",
+  "battleTheme": "combat@ancient-battlefield",
+  "climate": "ancient-battlefield",
+  "terrain": "ancient-battlefield",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7873"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454e4e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#a69e87"
+      },
+      {
+        "name": "road",
+        "colour": "#847c6d"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#494138"
+      },
+      {
+        "name": "bone-pit.1",
+        "colour": "#5b5140"
+      },
+      {
+        "name": "bone-pit.2",
+        "colour": "#625943"
+      },
+      {
+        "name": "bone-pit.3",
+        "colour": "#675f47"
+      },
+      {
+        "name": "bone-pit.4",
+        "colour": "#6d664b"
+      },
+      {
+        "name": "bone-pit.5",
+        "colour": "#777152"
+      },
+      {
+        "name": "trenches.1",
+        "colour": "#6b513f"
+      },
+      {
+        "name": "trenches.2",
+        "colour": "#645846"
+      },
+      {
+        "name": "trenches.3",
+        "colour": "#6a5e48"
+      },
+      {
+        "name": "trenches.4",
+        "colour": "#6e634b"
+      },
+      {
+        "name": "trenches.5",
+        "colour": "#766d51"
+      },
+      {
+        "name": "graves.1",
+        "colour": "#6b634e"
+      },
+      {
+        "name": "graves.2",
+        "colour": "#746c51"
+      },
+      {
+        "name": "graves.3",
+        "colour": "#797053"
+      },
+      {
+        "name": "graves.4",
+        "colour": "#7d7557"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#7a7455"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#89845e"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#6c6751"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#7e7757"
+      },
+      {
+        "name": "open-woodland.3",
+        "colour": "#8a865f"
+      },
+      {
+        "name": "battleground.1",
+        "colour": "#645f4e"
+      },
+      {
+        "name": "battleground.2",
+        "colour": "#6c6650"
+      },
+      {
+        "name": "battleground.3",
+        "colour": "#746d53"
+      },
+      {
+        "name": "battleground.4",
+        "colour": "#7b7354"
+      },
+      {
+        "name": "battleground.5",
+        "colour": "#7e7756"
+      },
+      {
+        "name": "battleground.6",
+        "colour": "#817b59"
+      },
+      {
+        "name": "battleground.7",
+        "colour": "#86805c"
+      },
+      {
+        "name": "battleground.8",
+        "colour": "#8a855f"
+      },
+      {
+        "name": "battleground.9",
+        "colour": "#8e8a62"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#7d7555"
+      },
+      {
+        "name": "grass.2",
+        "colour": "#837c59"
+      },
+      {
+        "name": "grass.3",
+        "colour": "#88835d"
+      },
+      {
+        "name": "grass.4",
+        "colour": "#8d8962"
+      },
+      {
+        "name": "tower",
+        "colour": "#665f54"
+      },
+      {
+        "name": "tuft",
+        "colour": "#645e4b"
+      },
+      {
+        "name": "rock",
+        "colour": "#847c6d"
+      },
+      {
+        "name": "banner",
+        "colour": "#444753"
+      },
+      {
+        "name": "banner.2",
+        "colour": "#5b3731"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 10,
+          "high": 10,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "kind": "craters",
+        "tones": [],
+        "numbers": {
+          "size": 12,
+          "seed": 61,
+          "smallest": 2,
+          "varies": 4.5,
+          "share": 0.3,
+          "shareByWar": 0.6,
+          "bowl": 0.78,
+          "dark": 0.32,
+          "rim": 0.16
+        }
+      },
+      {
+        "kind": "trenches",
+        "tones": [],
+        "numbers": {
+          "apart": 26,
+          "turn": 5,
+          "reach": 4,
+          "width": 0.8,
+          "parapet": 1.5,
+          "dark": 0.5,
+          "light": 0.12
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.8,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "weapon",
+      "density": {
+        "trenches": 0.024
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "bones",
+      "density": {
+        "bone-pit": 0.1975
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "grave",
+      "density": {
+        "graves": 0.1004
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tuft",
+      "density": {
+        "grass": 0.03926,
+        "battleground": 0.0007142,
+        "open-woodland": 0.01107,
+        "woodland": 0.01897
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-dead",
+      "density": {
+        "open-woodland": 0.09711,
+        "woodland": 0.2144,
+        "graves": 0.006103,
+        "trenches": 0.0005936,
+        "bone-pit": 0.0003696,
+        "battleground": 0,
+        "grass": 0
+      },
+      "spacing": 0,
+      "smallest": 0.97,
+      "largest": 1.4,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 22,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "mound",
+      "density": {
+        "graves": 0.001919
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.4,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "rock",
+      "density": {
+        "battleground": 0.0002774,
+        "grass": 5.744E-05,
+        "open-woodland": 0.0003251
+      },
+      "spacing": 0,
+      "smallest": 0.5,
+      "largest": 0.98,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "banner",
+      "density": {
+        "battleground": 7.392E-05,
+        "grass": 0.000111,
+        "trenches": 0.0001669,
+        "graves": 0.0001339,
+        "open-woodland": 0.0002791,
+        "bone-pit": 2.758E-05
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crater-small",
+      "density": {
+        "bone-pit": 0.001054
+      },
+      "spacing": 0,
+      "smallest": 1.52,
+      "largest": 3.44,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "cart",
+      "density": {
+        "battleground": 2.878E-05,
+        "bone-pit": 0.0001104,
+        "graves": 8.935E-05,
+        "trenches": 9.549E-05,
+        "grass": 2.469E-05
+      },
+      "spacing": 0,
+      "smallest": 1.02,
+      "largest": 1.59,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "ribcage",
+      "density": {
+        "battleground": 2.691E-05,
+        "grass": 6.733E-05,
+        "bone-pit": 9.035E-05
+      },
+      "spacing": 0,
+      "smallest": 1.03,
+      "largest": 1.91,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "weapon",
+      "density": {
+        "bone-pit": 0.15,
+        "graves": 0.15,
+        "battleground": 0.15,
+        "grass": 0.15
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [
+        "banner",
+        "cart"
+      ],
+      "withinRound": 40
+    }
+  ],
+  "features": [
+    {
+      "feature": "watchtower-empty",
+      "at": {
+        "x": 1400,
+        "y": 760
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 1420,
+        "y": 420
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 300,
+        "y": 300
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    }
+  ],
+  "banks": [
+    {
+      "at": {
+        "x": 640,
+        "y": 330
+      },
+      "radius": 110,
+      "colour": "#46403a",
+      "strength": 0.22
+    },
+    {
+      "at": {
+        "x": 1150,
+        "y": 690
+      },
+      "radius": 120,
+      "colour": "#46403a",
+      "strength": 0.22
+    }
+  ]
+}

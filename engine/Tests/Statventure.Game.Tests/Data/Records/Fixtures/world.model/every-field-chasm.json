@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.opening": 1,
+    "world.opening-chasm": 1,
+    "world.chasm-point": 1,
+    "world.point": 1
+  },
+  "name": "Every Field",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/rift-near"
+      ]
+    }
+  ],
+  "opening": {
+    "$type": "world.opening-chasm",
+    "points": [
+      {
+        "at": {
+          "x": -10,
+          "y": 1
+        },
+        "north": 2,
+        "south": 1.5
+      },
+      {
+        "at": {
+          "x": 0,
+          "y": -1
+        },
+        "north": 6,
+        "south": 5
+      },
+      {
+        "at": {
+          "x": 12,
+          "y": 0
+        },
+        "north": 1,
+        "south": 0.5
+      }
+    ],
+    "every": [
+      1,
+      2
+    ]
+  }
+}

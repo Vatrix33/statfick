@@ -1,0 +1,590 @@
+{
+  "$types": {
+    "audio.theme": 2,
+    "audio.section": 1,
+    "audio.layer": 1,
+    "audio.doubling": 1
+  },
+  "id": "low-city",
+  "title": "Low City · Evensong",
+  "tempo": 58,
+  "meter": [
+    3,
+    4
+  ],
+  "tonic": 54,
+  "mode": "locrian",
+  "room": "cathedral",
+  "gain": 2.4,
+  "sections": {
+    "intro": {
+      "chords": "4 | 4 | 2 | 6 | 4",
+      "dynamics": 0.8,
+      "dynamicsTo": 0.86,
+      "layers": [
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.45,
+          "role": "bells",
+          "notes": "_/12 | 4/12 | 2/12 | 6/12 | 1/12",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            3
+          ],
+          "at": 7,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.3,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "1,/12 | 1,/12 | 2,/12 | 1,/12 | 1,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.264,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "4,/12 | 4,/12 | 4,/12 | 3,/12 | 4,/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.264,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "6,/12 | 6,/12 | 6,/12 | 6,/12 | 6,/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "tex",
+          "velocity": 0.5,
+          "kind": "surf"
+        }
+      ]
+    },
+    "A": {
+      "chords": "4 | 5 2 3 | 2 | 5 2 3 | 6 | 7 2 5 | 3 | 4",
+      "melody": "4/12 | 5/4 4/4 3/4 | 2/10 _/2 | _/12 | 6/12 | 7/4 6/4 5/4 | 3/4 5/4 3/4 | 4/10 _/2",
+      "dynamics": 0.94,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "choir",
+          "velocity": 1.05
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.42,
+          "bars": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "role": "pad",
+          "notes": "6,/12 | 5,/4 6,/4 5,/4 | 4,/12 | 5,/4 6,/4 5,/4 | 6,/12 | 4,/4 4,/4 5,/4 | 5,/12 | 4,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.37,
+          "bars": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "role": "pad",
+          "notes": "1/12 | 7,/4 2/4 7,/4 | 6,/12 | 7,/4 2/4 7,/4 | 1/12 | 7,/4 6,/4 7,/4 | 7,/12 | 6,/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.37,
+          "bars": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "role": "pad",
+          "notes": "4/12 | 2/4 4/4 3/4 | 2/12 | 2/4 4/4 3/4 | 3/12 | 2/4 2/4 2/4 | 3/12 | 1/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.85,
+          "role": "below",
+          "notes": "_/4 4,/8 | _/12 | _/12 | 5,/4 4,/4 3,/4 | _/4 6,/8 | _/12 | _/12 | _/4 4,/8",
+          "pan": 0.5
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.15,
+          "role": "bells",
+          "notes": "6/12 | 5/12 | 4/12 | 7/12 | 1'/12 | 2/12 | 3/12 | 1/12",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            6
+          ],
+          "at": 2,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            1
+          ],
+          "at": 5,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            3
+          ],
+          "at": 10,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.65,
+          "role": "bass",
+          "notes": "4,/8 1/4 | 5,/4 2,/4 3,/4 | 4,/8 2,/4 | 5,/4 2,/4 3,/4 | 6,/8 1/4 | 7,/4 2/4 5,/4 | 5,/4 3,/4 5,/4 | 4,/12"
+        },
+        {
+          "type": "tex",
+          "velocity": 0.35,
+          "kind": "surf"
+        }
+      ]
+    },
+    "B": {
+      "chords": "2 | 6 | 7 | 4 | 2 | 5 | 3 | 4",
+      "melody": "4/6 5/2 6/4 | 1'/8 6/4 | 7/6 6/2 5/2 4/2 | 4/8 1/4 | 4/6 5/2 6/4 | 7/6 1'/2 2'/4 | 1'/4 7/4 5/4 | 6/4 4/8",
+      "dynamics": 1.02,
+      "dynamicsTo": 1.08,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "cellos",
+          "velocity": 1.45
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 0.48,
+          "role": "arp",
+          "notes": "6,/1 2/1 4/1 6/1 4/1 2/1 6,/1 2/1 4/1 6/1 4/1 2/1 | 6,/1 1/1 6/1 3/1 6/1 1/1 6,/1 3/1 1/1 6/1 3/1 1/1 | 4,/1 2/1 4/1 7/1 4/1 2/1 4,/1 2/1 4/1 7/1 4/1 2/1 | 4,/1 1/1 6/1 4/1 6/1 1/1 4,/1 4/1 1/1 6/1 4/1 1/1 | 6,/1 2/1 4/1 6/1 4/1 2/1 6,/1 2/1 4/1 6/1 4/1 2/1 | 5,/1 2/1 7/1 5/1 7/1 2/1 5,/1 5/1 2/1 7/1 5/1 2/1 | 5,/1 3/1 5/1 7/1 5/1 3/1 5,/1 3/1 5/1 7/1 5/1 3/1 | 6,/1 1/1 6/1 4/1 6/1 1/1 6,/1 4/1 1/1 6/1 4/1 1/1"
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.34,
+          "role": "pad",
+          "notes": "6,/12 | 6,/12 | 4,/12 | 6,/12 | 6,/12 | 7,/12 | 7,/12 | 6,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.299,
+          "role": "pad",
+          "notes": "2/12 | 1/12 | 2/12 | 1/12 | 2/12 | 2/12 | 3/12 | 1/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.299,
+          "role": "pad",
+          "notes": "4/12 | 3/12 | 4/12 | 4/12 | 4/12 | 5/12 | 5/12 | 4/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.24,
+          "role": "pad",
+          "notes": "6,/12 | 6,/12 | 4,/12 | 6,/12 | 6,/12 | 7,/12 | 7,/12 | 6,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.211,
+          "role": "pad",
+          "notes": "2/12 | 1/12 | 2/12 | 1/12 | 2/12 | 2/12 | 3/12 | 1/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.211,
+          "role": "pad",
+          "notes": "4/12 | 3/12 | 4/12 | 4/12 | 4/12 | 5/12 | 5/12 | 4/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.1,
+          "role": "bells",
+          "notes": "4/12 | 1'/12 | 7/12 | 6/12 | 2/12 | 5/12 | 3/12 | 1/12",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            3
+          ],
+          "at": 4,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            0,
+            5
+          ],
+          "at": 9,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.75,
+          "role": "bass",
+          "notes": "2,/8 4,/4 | 6,/8 3,/4 | 7,/8 7,,/4 | 4,/8 6,/4 | 2/8 4,/4 | 5,/8 7,/4 | 3,/8 5,/4 | 4,/12"
+        }
+      ]
+    },
+    "A2": {
+      "chords": "4 | 5 2 3 | 2 | 6 | 6 | 5 2 . | 3 | 4",
+      "melody": "4'/12 | 5'/4 4'/4 3'/4 | 2'/8 4'/4 | 3'/12 | 6'/12 | 5'/4 4'/4 2'/4 | 3'/4 5'/4 3'/4 | 4'/10 _/2",
+      "dynamics": 1.04,
+      "dynamicsTo": 1.08,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "sopranos",
+          "velocity": 1.05,
+          "doublings": [
+            {
+              "instrument": "violins",
+              "octave": 0,
+              "velocity": 0.7
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "velocity": 0.72,
+          "role": "under",
+          "notes": "4/6 5/2 6/4 | 5/4 6/4 5/4 | 4/8 6/4 | 6/8 1'/4 | 1'/6 7/2 6/4 | 7/4 6/4 4/4 | 5/4 7/4 5/4 | 4/8 6/4",
+          "doublings": [
+            {
+              "instrument": "horns",
+              "octave": 0,
+              "velocity": 0.38
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 0.5,
+          "role": "arp",
+          "notes": "6,/1 1/1 4/1 6/1 4/1 1/1 6,/1 1/1 4/1 6/1 4/1 1/1 | 5,/1 7,/1 7/1 2/1 6/1 2/1 6,/1 4/1 7,/1 7/1 5/1 7,/1 | 6,/1 2/1 4/1 6/1 4/1 2/1 6,/1 2/1 4/1 6/1 4/1 2/1 | 6,/1 1/1 6/1 3/1 6/1 1/1 6,/1 3/1 1/1 6/1 3/1 1/1 | 6,/1 1/1 3/1 6/1 3/1 1/1 6,/1 1/1 3/1 6/1 3/1 1/1 | 7,/1 2/1 2'/1 5/1 2'/1 2/1 6,/1 4/1 2/1 2'/1 4/1 2/1 | 7,/1 3/1 5/1 7/1 5/1 3/1 7,/1 3/1 5/1 7/1 5/1 3/1 | 4,/1 1/1 1'/1 6/1 1'/1 1/1 4,/1 6/1 1/1 1'/1 6/1 1/1"
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.45,
+          "role": "pad",
+          "notes": "1/12 | 7,/4 4,/4 5,/4 | 6,/12 | 6,/12 | 6,/12 | 7,/4 4,/8 | 7,/12 | 4,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.396,
+          "role": "pad",
+          "notes": "4/12 | 2/4 2/4 7,/4 | 2/12 | 1/12 | 1/12 | 2/4 2/8 | 3/12 | 1/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.396,
+          "role": "pad",
+          "notes": "6/12 | 5/4 6/4 5/4 | 4/12 | 3/12 | 3/12 | 5/4 6/8 | 5/12 | 6/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.4,
+          "role": "pad",
+          "notes": "1/12 | 7,/4 4,/4 5,/4 | 6,/12 | 6,/12 | 6,/12 | 7,/4 4,/8 | 7,/12 | 4,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.352,
+          "role": "pad",
+          "notes": "4/12 | 2/4 2/4 7,/4 | 2/12 | 1/12 | 1/12 | 2/4 2/8 | 3/12 | 1/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.352,
+          "role": "pad",
+          "notes": "6/12 | 5/4 6/4 5/4 | 4/12 | 3/12 | 3/12 | 5/4 6/8 | 5/12 | 6/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.05,
+          "role": "bells",
+          "notes": "4/12 | 5/12 | 2/12 | 6/12 | 1'/12 | 7/12 | 3/12 | 1/12",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1,
+          "degree": "2",
+          "bars": [
+            4
+          ],
+          "at": 3,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1,
+          "degree": "2",
+          "bars": [
+            1
+          ],
+          "at": 7,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1,
+          "degree": "2",
+          "bars": [
+            6
+          ],
+          "at": 10,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.85,
+          "role": "bass",
+          "notes": "4,/8 1/4 | 5,/4 2,/4 3,/4 | 4,/8 2,/4 | 6,/8 1/4 | 6,/8 3,/4 | 5,/4 2,/4 4,/4 | 5,/4 3,/4 5,/4 | 4,/12",
+          "doublings": [
+            {
+              "instrument": "organ",
+              "octave": 1,
+              "velocity": 0.35
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 0.5,
+          "drums": {
+            "timp": "x..........."
+          }
+        }
+      ]
+    },
+    "D": {
+      "chords": "4 | 5 2 3 | 2 | 4",
+      "dynamics": 0.86,
+      "dynamicsTo": 0.76,
+      "layers": [
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.85,
+          "role": "below",
+          "notes": "4,/12 | 5,/4 4,/4 3,/4 | 2,/12 | 4,/12"
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.3,
+          "role": "pad",
+          "notes": "6,/12 | 5,/4 6,/4 5,/4 | 4,/12 | 4,/12",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "1/12 | 7,/4 2/4 7,/4 | 6,/12 | 6,/12",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "4/12 | 2/4 4/4 3/4 | 2/12 | 1/12",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.05,
+          "role": "bells",
+          "notes": "1'/12 | 5/12 | 4/12 | 1/12",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 0.9,
+          "degree": "2",
+          "bars": [
+            2
+          ],
+          "at": 8,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.5,
+          "role": "bass",
+          "notes": "4,/12 | 5,/4 2/4 3,/4 | 4,/8 2/4 | 1/12"
+        },
+        {
+          "type": "tex",
+          "velocity": 0.5,
+          "kind": "surf"
+        }
+      ]
+    }
+  },
+  "form": [
+    "intro",
+    "A",
+    "B",
+    "A2",
+    "D"
+  ],
+  "loop": 1,
+  "seed": 3504587766
+}

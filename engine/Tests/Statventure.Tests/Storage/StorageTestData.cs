@@ -111,9 +111,9 @@ static class StorageTestData
         ("creature-3", new(), Sample()),
     ];
 
-    /// <summary>The binary form of <see cref="Sample"/> in the given versions.</summary>
-    public static byte[] Binary(Dictionary<string, int> versions) =>
-        RecordSerializer.WriteBinary(typeof(Creature), Sample(), new RecordWriteOptions { Versions = versions, Downgrade = Downgrade });
+    /// <summary>The binary form of <see cref="Sample"/> (or <paramref name="value"/>) in the given versions.</summary>
+    public static byte[] Binary(Dictionary<string, int> versions, Creature? value = null) =>
+        RecordSerializer.WriteBinary(typeof(Creature), value ?? Sample(), new RecordWriteOptions { Versions = versions, Downgrade = Downgrade });
 
     /// <summary>The JSON form of <see cref="Sample"/> in the given versions.</summary>
     public static byte[] Json(Dictionary<string, int> versions) =>

@@ -244,6 +244,9 @@ What each program loads, from the engine's `obj/project.assets.json` and the pac
   clothing's 42 `models-garments-clothing-<maker>-<body>.pak`: 112 packs in all, the models' 1,565 MB.
   *Since GM6 steps C3 to C6 (2026-12-25):* also `models-things.pak`; both listings name it. *When `rooms.pak` comes into the
   repo* (GM6 step C2), both listings need a line `file packs/rooms.pak`; `licenses.txt` covers it already.
+  *Since GM4 step C7 (2026-12-23):* also the world map's models, `models-map.pak` (3.1 MB). *Since GM4's steps A5, B5
+  and D4 (2026-12-22, 2026-12-24 and 2026-12-25):* also `world.pak`, `ground.pak` (the map's baked ground, 5.8 MB) and
+  `scatter.pak` (where the map's things stand, 4.6 MB), in the two listings and in `licenses.txt` as the game's own.
 - Record kinds: `RecordTypes.Of(assemblies)` and `Importers.Find(assemblies)` take any assemblies; the editor uses
   the engine's today. Nothing loads an assembly from a path yet.
 - Its file browser (M11 step 8) and dialogs exist; a screen asking for the game's folder would reuse them.

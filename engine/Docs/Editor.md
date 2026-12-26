@@ -128,7 +128,8 @@ no file drop, no close request the application can refuse.
   (`PlainLayout<T>`: the fields in number order, each a `FieldLayout` with its property, JSON name (camelCase
   of the property), codec, `Required` and `Default`, a compiled getter per field and one compiled factory
   `(values, present) => new T(…) { … }`; `UnionLayout`: the tags and subtypes), `Codecs` (a codec per field
-  type). The engine grants internals only to `Statventure.Tests`, `UiBenchmark`, `AudioBenchmark` and `FigureBenchmark`. **No
+  type). The engine grants internals only to `Statventure.Tests`, `UiBenchmark`, `AudioBenchmark`,
+  `FigureBenchmark` and `InstanceBenchmark`. **No
   public way to list a kind's fields, read or set one by field, or make an instance**; C#'s `with` can't do
   it generically, and some records are classes (`ModelData`, `ModelPrimitive`), positional records or
   structs (`JointIndices`).
@@ -164,7 +165,7 @@ no file drop, no close request the application can refuse.
   | Kind | Where | Made by |
   | --- | --- | --- |
   | `audio.effect` (`EffectPatch`) | `audio/effects/<name>` | JSON form; none in a committed pack yet |
-  | `audio.theme`, `audio.instrument`, `audio.percussion`, `audio.room` | `audio/themes/<id>` etc., names by the music's rule (S6-1) | `make-music-data.sh` (55, 34, 21, 7 in `audio.pak`) |
+  | `audio.theme`, `audio.instrument`, `audio.percussion`, `audio.room` | `audio/themes/<id>` etc., names by the music's rule (S6-1) | `make-music-data.sh` (62, 34, 21, 7 in `audio.pak`) |
   | `audio.theme-order` | `audio/theme-order` | the same (1) |
   | `model` (`ModelData`) | `models/<name>`, stages at `models/stages/<name>` | the models importer (`.glb`) |
   | `animation.state-machine` | anywhere by path | JSON form |
@@ -380,6 +381,8 @@ M9 left for the port's file picker (Q19).
   mode too, one fixture per run, without a stall; a fixture wider than 1280 / 1.65 CSS px needs it, or the window is
   made the output's size and the capture cut: `claude-work/m11/step10-capture.sh 1.65 2400x2400 <name>`.) A fixture far taller than a screen (2,460 px)
   never captured at 1.65: split such a screen into parts (step 9's form is two fixtures, the second scrolled).
+  A picture past 2,400 px needs a larger output, and one whose size plus 1 is a multiple of 1.65: on 2600 × 2600 Chromium
+  stretched `list-marks` (2,409 px) by one pixel over its height, on 2606 × 2606 it matches (GM4 step C8).
   End a wrapper's own cage when its command ends (a cage outliving its child held the shared lock once).
 - **Behaviour through data and UI events:** tests drive the editor's document with the UI's input (pointer,
   keys, text, as `UiInputTests` do) and check the session's data: drafts, histories, problems, references,
@@ -766,7 +769,9 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
   `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). Since GM6 step C4
   (2026-12-25) also the things of a town, `models/things/`, 140 more in `models-things.pak`. A clips
-  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) The manager's
+  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) Since GM4
+  step C7 the world map's models (`models/map/`, 471 in `models-map.pak`) are left out the same way: they are made for the
+  map alone. The manager's
   choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
   `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select
   (`CutscenePreviewTests`).
@@ -1988,7 +1993,7 @@ name allowed, button Export: **the JSON tab's export picker**, step 9's `IExport
   1.4 ms with 2,021 rows shown, the filter 2.8 ms, an added entry 4.2 ms, a selection 4.8 ms, an arrow key 3.8 ms, a
   commit's marks under 0.1 ms.
 
-**Screens against Chromium (P36):** `list-marks` (1000 × 640, since GM6 step C4 1120 high, for the list has the folder `things` too: a mod over the repo's packs with a copy of the game's hall,
+**Screens against Chromium (P36):** `list-marks` (1000 × 640, 1540 high by now, for the list shows every folder of the game's packs, GM4's and GM6's too: a mod over the repo's packs with a copy of the game's hall,
 its own crypt changed, a new room with problems, a game room changed in the session, the crypt selected and active in the
 focused tree, the form showing it), `list-unreadable` (1000 × 800: a pack with an entry of each unreadable way, read-only,
 the notice with every reason, the game's audio closed) and `browser` (1000 × 640: Open over the empty editor, a mods
@@ -2800,9 +2805,8 @@ pack's file>, entries)` on top, so a loader's error names the open pack and the 
   `Opener.Drop`; and `ApplicationOptions.Audio` is on. Nothing else of step 4's files changes.
 - *Q2, Stop for a sound effect:* the engine's `SoundEffects` has no stop (`Register`, `Play`, `PlayAt`; a voice once
   started plays to its end; `ScheduledSound.Cancel` works only before its time). In M11 Stop stops the theme and
-  cancels effect plays not yet started; **a sounding effect isn't cut, it ends by itself.** The gap (a stop for sound
-  effects, e.g. `SoundEffects.StopAll` with the steal's 5 ms fade, by the audio's owner) is an open small task in
-  `Docs/Engine-Plan.md`.
+  cancels effect plays not yet started; **a sounding effect isn't cut, it ends by itself.** (Since GM4's step A8,
+  2026-12-22, the engine has a stop, and Stop uses it: "Sound effects" below.)
 - *Q3, the editor's volume when nothing is remembered:* 50 %.
 - *Q4, the data as edited:* above.
 - *Q5, element roles' stand-ins:* the host is an element of the preview holding empty elements with the ids the UI
@@ -2851,19 +2855,24 @@ and the view stays empty; without sound nothing plays (the tests' editors).
   40 ms ramp), 0–100 % on a slider in the sound previews, remembered in `editor/volume.json` (`{ "version": 1, "volume":
   0.5 }`, read tolerantly as step 8's files: a value that isn't a number from 0 to 1 is the default, 50 %); set, it is
   written at once.
-- **Space** plays or stops the sound previewed (P31): an effect plays, a theme plays or stops; for the music's parts it
-  stops the theme playing. Only when the key reaches the document not cancelled, with no modifier and no dialog open,
-  and isn't its target's own (a field that takes text, a form control, a summary, a link, a tab, button or checkbox
-  role); the entry list's Space is passed on unless it typed ahead, so Space plays what was just chosen in the list.
-  Nothing for particles, models and cutscenes (P31 names sound only; the manager's word).
+- **Space** plays or stops the sound previewed (P31): an effect plays (a held one plays or stops), a theme plays or
+  stops; for the music's parts it stops the theme playing. Only when the key reaches the document not cancelled, with no
+  modifier and no dialog open, and isn't its target's own (a field that takes text, a form control, a summary, a link, a
+  tab, button or checkbox role); the entry list's Space is passed on unless it typed ahead, so Space plays what was just
+  chosen in the list. Nothing for particles, models and cutscenes (P31 names sound only; the manager's word).
 
 **Sound effects** (`EffectPreview`, P31). Play, Stop, the editor's volume, and the play's own volume (a factor, 0–2,
 1 as made), pan (−1–1) and pitch (in semitones, −24–24, the factor 2^(s/12)), kept while the editor runs, not
 remembered. A valid value is registered under the entry's name (its kind's rule: `audio/effects/chime` is `chime`) in
 the editor's sound at once (P35), checked first with the patch's own rules (`RecordChecks.Check`, its declared limits
-among them), so the next Play is the new patch; Play is `Effects.Play(name, volume, pan, pitch)`, exactly as by hand (the
-tests' renders). **Stop doesn't cut a sounding effect** (Q2: the engine's effects have no stop); it stops a theme
-playing.
+among them), so the next Play is the new patch; Play is `Effects.Start(name, volume, pan, pitch)`, which plays as
+`Effects.Play` does by hand (the tests' renders). Stop stops what sounds with a fade of 50 ms (a theme
+stopped when the entry was selected).
+**A held sound** (its "Held" box; `Docs/Audio.md`, "Held sounds"; GM4 step A8) plays until its Stop, and Space plays it or
+stops it. Stop lets it go, so its layers die away over their lengths, as in the game; a second Stop cuts what still
+sounds. One at a time: another Play, and each valid change while it sounds, takes the place of the one before (a change
+that makes it a sound that isn't held lets it go). It stops when another entry is selected; one that isn't held then
+rings out, as before.
 
 **Themes** (`ThemePreview`, `PreviewSound`, P31). Play makes the music library from the data as edited
 (`MusicLibrary.Load(Session.EditedData)`), gives it to the sound (`AudioSystem.Reload`, step 3) and plays the theme
@@ -2940,7 +2949,7 @@ list; the files' names `volume.json` and `stand-ins.json` (one per concern, step
 model of the data (P34 names actor, palette, element and node roles; a model role takes a model as an actor takes a
 figure); the confirmed choices above.
 
-**Found** (reported to the manager): the engine's sound effects have no stop (Q2; a small task in Engine-Plan.md). The
+**Found** (reported to the manager): the engine's sound effects have no stop (Q2; they got one with GM4's step A8). The
 first `Session.EditedData` relied on the session's events to know it was stale, and a listener subscribed before it
 read a game entry's old value on the edit that made the mod's copy: it now takes its paths on every read.
 
@@ -3249,6 +3258,37 @@ and the lists of problems come out the same, problem for problem and in order (F
 
 ## Status
 
+**GM4 step C7 (2026-12-23): two more kinds of the world**, Map look and Map model (`Docs/Assets.md`, "The world's records"), in the
+generic form; New entry offers both in their folders. The repo's packs now hold `models-map.pak`, so the tree has the folders
+`models/map`, `world/looks` and `world/models`: twelve fixtures captured again (only the entry list's pane changed), one of them,
+`list-marks`, made 1320 px tall. No cutscene role offers the map's models (`CutscenePreview.PartFolders`).
+
+**GM4 step A5 (2026-12-22): the world's seven kinds** (`Docs/Assets.md`, "The world's records"), from the game's data library:
+Region, Region link, Land, Climate, Weather, Season and Continent, in the generic form with their help, limits, choices and
+references; New entry offers the first six in their folders. A wrong region says what is wrong at its field as it is typed (an id,
+a name, a limit), and a moment later what needs the rest of the world (a settlement no road leads to, a map over another's):
+`WorldKindTests`. A land is imported from its description and picture (the library's first importer, `.land.json`). The repo's
+packs now hold `world.pak`, so the tree has a `world` folder: 12 fixtures captured again (only the entry list's pane changed) and
+`list-marks` made 1240 px tall. Nothing of the editor's code changed.
+
+**GM4 step B4 (2026-12-23): the world's eighth kind, Ground cover** (`world.cover`, `world/covers`), in the generic form
+as the others; a region's scatter names covers, so a wrong one says so at its field. The tree has the folder
+`world/covers`: the same 12 fixtures captured again (only the entry list's pane changed) and `list-marks` made 1260 px
+tall. Nothing of the editor's code changed.
+
+**GM4 step C8 (2026-12-24): Region guide** (`world.guide`, `world/guides`), in the generic form. The tree has the folder: the
+same 12 fixtures captured again and `list-marks` made 1340 px tall (1520 with all of GM4's steps joined, 1540 with GM6's `models/things` too). Nothing of the editor's code changed.
+
+**GM4 step B5 (2026-12-24): Map tile and Map tiling** (`world.tile`, `world/tiles`, 246 entries in the new pack
+`ground.pak`; `world.tiling`, the one entry `world/tiling`). A tile is baked, never made by hand: its samples show as so many
+bytes. The tree has the folder and the entry: the same 12 fixtures captured again and `list-marks` made 1300 px tall.
+Nothing of the editor's code changed.
+
+**GM4 step D4 (2026-12-25): Placed things** (`world.placed`, `world/placed`, 20 entries in the new pack `scatter.pak`), worked out by a tool
+and never made by hand: the places show as so many bytes. A rule's and a single thing's `feature` is a reference to a map model now, with the
+picker. The tree has the folder and six entries more: the same 12 fixtures captured again and `list-marks` made 1440 px tall. Nothing of the editor's
+code changed.
+
 **GM2 step 1 (2026-11-15): the game's first real kind, `race`, in place of the stand-in** (`Docs/Game/Hero.md`, "How it
 works", step 1): `stand-in.item` is gone; the editor's game tests, `GameFolderModTests` and the end-to-end mod use races
 (New entry "Race (race)", the nested passive made, an effect of the `effect` union added). The repo's packs now hold
@@ -3297,8 +3337,7 @@ on the GPU and on lavapipe. **The full suite: 3496 tests, passing on the GPU and
   so a mod that refers to another mod's entries can't be saved (P18); adding, removing and renaming entries aren't undoable
   (M11-7); importing again matches values by path, so a node inserted in the file shifts the names after it (P29, step 12);
   the editor shows the first problem per field (step 10); the JSON tab shows at most 2,000 lines (copy and export give
-  all); Stop doesn't cut a sounding effect (the engine's effects have no stop; step 13); a cutscene's element roles' stand-ins
-  have no stylesheet (step 13, Q5); no preview for state machines, UI files and terrain, and no special views (a cutscene
+  all); a cutscene's element roles' stand-ins have no stylesheet (step 13, Q5); no preview for state machines, UI files and terrain, and no special views (a cutscene
   timeline, a map view; M11-2, M11-13); the editor and the packer know the engine's kinds only until the port answers G3
   (answered by M12-9, 2026-11-08: they also take the game data library's, until the port the stand-in's one test kind;
   "How it works", "M12 step 6");

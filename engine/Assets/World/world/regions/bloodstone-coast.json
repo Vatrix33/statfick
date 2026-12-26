@@ -1,0 +1,645 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.place-access": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 2
+  },
+  "name": "Bloodstone Coast",
+  "order": 150,
+  "uncharted": false,
+  "origin": {
+    "x": -1770,
+    "y": 8710
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the red sands meet the blood tide",
+  "titleEmphasis": "the blood tide",
+  "description": "A crimson desert studded with giant stone spires slopes to a dark coast. Nocturne Keep admits only those bearing the Vampire class; outsiders find a hostile fortress instead.",
+  "levels": {
+    "minimum": 55,
+    "maximum": 70
+  },
+  "start": {
+    "x": 820,
+    "y": 68
+  },
+  "retreat": "crimson-divide",
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "nocturne-keep",
+      "name": "Nocturne Keep",
+      "kind": "castle-city",
+      "at": {
+        "x": 1240,
+        "y": 794
+      },
+      "radius": 32,
+      "access": {
+        "class": "vampire",
+        "zone": "vampire-citadel",
+        "name": "Vampire Citadel",
+        "levels": {
+          "minimum": 67,
+          "maximum": 70
+        },
+        "note": "Hostile to non-Vampires"
+      }
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 820,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 855,
+            "y": 240
+          },
+          "to": {
+            "x": 685,
+            "y": 385
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 400,
+            "y": 520
+          },
+          "to": {
+            "x": -20,
+            "y": 565
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "blood-coast",
+      "name": "Blood Coast",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 840,
+            "y": 725
+          },
+          "rx": 590,
+          "ry": 125
+        }
+      ],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 65,
+        "maximum": 70
+      }
+    },
+    {
+      "id": "western-crags",
+      "name": "Western Crags",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 370,
+            "y": 310
+          },
+          "rx": 260,
+          "ry": 210
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 58,
+        "maximum": 62
+      }
+    },
+    {
+      "id": "giant-rock-spires",
+      "name": "Giant Rock Spires",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1080,
+            "y": 385
+          },
+          "rx": 305,
+          "ry": 245
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 62,
+        "maximum": 67
+      }
+    },
+    {
+      "id": "redwind-dunes",
+      "name": "Redwind Dunes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 430
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 55,
+        "maximum": 58
+      }
+    },
+    {
+      "id": "sanguine-wastes",
+      "name": "Sanguine Wastes",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 60,
+        "maximum": 65
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "REDWIND DUNES",
+      "at": {
+        "x": 510,
+        "y": 165
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "WESTERN CRAGS",
+      "at": {
+        "x": 305,
+        "y": 395
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "GIANT ROCK SPIRES",
+      "at": {
+        "x": 1120,
+        "y": 430
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SANGUINE WASTES",
+      "at": {
+        "x": 665,
+        "y": 615
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLOOD COAST",
+      "at": {
+        "x": 705,
+        "y": 795
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Blood Tide",
+      "at": {
+        "x": 980,
+        "y": 935
+      },
+      "angle": 0,
+      "water": true
+    }
+  ],
+  "theme": "bloodstone-coast",
+  "battleTheme": "combat@bloodstone-coast",
+  "climate": "bloodstone-coast",
+  "terrain": "bloodstone-coast",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#623c3b"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#361e21"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#9e7c74"
+      },
+      {
+        "name": "road",
+        "colour": "#96735e"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#50342d"
+      },
+      {
+        "name": "rock.1",
+        "colour": "#84473b"
+      },
+      {
+        "name": "rock.2",
+        "colour": "#825145"
+      },
+      {
+        "name": "rock.3",
+        "colour": "#875446"
+      },
+      {
+        "name": "rock.4",
+        "colour": "#915241"
+      },
+      {
+        "name": "rock.5",
+        "colour": "#8b5748"
+      },
+      {
+        "name": "rock.6",
+        "colour": "#8e5949"
+      },
+      {
+        "name": "rock.7",
+        "colour": "#995543"
+      },
+      {
+        "name": "red-shore.1",
+        "colour": "#532321"
+      },
+      {
+        "name": "red-shore.2",
+        "colour": "#74322b"
+      },
+      {
+        "name": "red-shore.3",
+        "colour": "#78342c"
+      },
+      {
+        "name": "red-shore.4",
+        "colour": "#81392e"
+      },
+      {
+        "name": "red-shore.5",
+        "colour": "#8a3e31"
+      },
+      {
+        "name": "stony-ground.1",
+        "colour": "#7b4d42"
+      },
+      {
+        "name": "stony-ground.2",
+        "colour": "#804d42"
+      },
+      {
+        "name": "stony-ground.3",
+        "colour": "#894c3e"
+      },
+      {
+        "name": "stony-ground.4",
+        "colour": "#944f3e"
+      },
+      {
+        "name": "red-sand.1",
+        "colour": "#4a1e1e"
+      },
+      {
+        "name": "red-sand.2",
+        "colour": "#5d2823"
+      },
+      {
+        "name": "red-sand.3",
+        "colour": "#73332a"
+      },
+      {
+        "name": "red-sand.4",
+        "colour": "#8b3e30"
+      },
+      {
+        "name": "red-sand.5",
+        "colour": "#934333"
+      },
+      {
+        "name": "red-sand.6",
+        "colour": "#994432"
+      },
+      {
+        "name": "red-sand.7",
+        "colour": "#934939"
+      },
+      {
+        "name": "red-sand.8",
+        "colour": "#9c4734"
+      },
+      {
+        "name": "red-sand.9",
+        "colour": "#9f4835"
+      },
+      {
+        "name": "red-sand.10",
+        "colour": "#a24b37"
+      },
+      {
+        "name": "red-sand.11",
+        "colour": "#9a4f3c"
+      },
+      {
+        "name": "red-sand.12",
+        "colour": "#a54d38"
+      },
+      {
+        "name": "red-sand.13",
+        "colour": "#a84f3a"
+      },
+      {
+        "name": "red-sand.14",
+        "colour": "#a2533f"
+      },
+      {
+        "name": "red-sand.15",
+        "colour": "#ab523c"
+      },
+      {
+        "name": "red-sand.16",
+        "colour": "#af553e"
+      },
+      {
+        "name": "rock",
+        "colour": "#634a42"
+      },
+      {
+        "name": "pool",
+        "colour": "#502827"
+      },
+      {
+        "name": "spire",
+        "colour": "#5c4039"
+      },
+      {
+        "name": "spire.2",
+        "colour": "#5f463e"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 11,
+          "high": 11,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "kind": "ripples",
+        "tones": [],
+        "numbers": {
+          "x": 2.2,
+          "y": 1.2,
+          "bend": 0.29,
+          "bendBy": 2,
+          "strength": 0.025,
+          "closer": 4
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "rock",
+      "density": {
+        "rock": 0.06969
+      },
+      "spacing": 0,
+      "smallest": 1.36,
+      "largest": 1.4,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "pool",
+      "density": {
+        "red-shore": 0.02924
+      },
+      "spacing": 0,
+      "smallest": 0.99,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "spire",
+      "density": {
+        "rock": 0.001098,
+        "stony-ground": 0.001111
+      },
+      "spacing": 0,
+      "smallest": 0.76,
+      "largest": 3.19,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "bones",
+      "density": {
+        "red-sand": 6.845E-05,
+        "red-shore": 0.000303,
+        "rock": 0.0001689,
+        "stony-ground": 0.0002585
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "cliff",
+      "density": {
+        "rock": 0.0008758
+      },
+      "spacing": 0,
+      "smallest": 0.82,
+      "largest": 1.3,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "grave",
+      "density": {
+        "red-shore": 0.0009011
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-dead",
+      "density": {
+        "red-sand": 2.554E-05,
+        "rock": 0.0001433,
+        "red-shore": 0.0001691,
+        "stony-ground": 8.935E-05
+      },
+      "spacing": 0,
+      "smallest": 0.9,
+      "largest": 1.29,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "wreck",
+      "density": {
+        "red-shore": 6.758E-05,
+        "red-sand": 5.294E-06
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [],
+  "banks": []
+}

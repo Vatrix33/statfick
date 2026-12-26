@@ -274,6 +274,41 @@
   "lines": 265,
   "lint": []
  },
+ "combat@hollow-tors": {
+  "digest": "06d0c95c3a4a6516",
+  "lines": 900,
+  "lint": []
+ },
+ "combat@low-city": {
+  "digest": "6c28fde1518ae035",
+  "lines": 1422,
+  "lint": []
+ },
+ "combat@starpit-plain": {
+  "digest": "ff1271d130a4b8f9",
+  "lines": 942,
+  "lint": []
+ },
+ "hollow-tors": {
+  "digest": "51b4937876bba25a",
+  "lines": 666,
+  "lint": []
+ },
+ "low-city": {
+  "digest": "fc55dde55119169f",
+  "lines": 770,
+  "lint": []
+ },
+ "starpit-plain": {
+  "digest": "2fc4aadb7116bb2b",
+  "lines": 671,
+  "lint": []
+ },
+ "title": {
+  "digest": "54e5852a11ef4f62",
+  "lines": 1694,
+  "lint": []
+ },
  "lintSpecs": {
   "lint-clashes": {
    "digest": "f078bbd3e4d15348",

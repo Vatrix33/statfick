@@ -388,7 +388,7 @@ GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with th
 | Classes | the kinds of effect a cast reads or sets off (27 old ones) | the classes themselves: GM8 |
 | Enemies | two casters in Dev Mode's combat test; the others' choices with spells | enemies' lists and ranks, their models: GM9; bosses' own magic, the Church's 10 and 40 %: GM13, GM14 |
 | Summons | their rules, with made-up creatures; the 34 spells' records (GM7-10) | the creatures' files, the spells in play, models, faces, sizes, loot: GM9 |
-| Weather | Control Weather in battle; its rule on the map | the kinds' records (GM4's B10), clock and map (GM4's C1, D1); rain on the stage: GM10 |
+| Weather | Control Weather in battle; its rule on the map | the kinds are records since GM4's B10 (`world.weather`), without their numbers in battle (nobody's step yet: `Combat.md`, step A7's seams); clock and map (GM4's C1, D1); rain on the stage: GM10 |
 | Towers | Tower and Institute, opened in Dev Mode's made-up city | their buttons on the map (GM4's D1, its new regions); the Storm Reliquary: GM13 |
 | Companions | every rule takes any sheet; the second list of the circle is there, empty | learning, casting, their runes at the circle: GM11 |
 | Save | known spells and ranks on the hero; shelves in `town.state` | the battle, the shelves and the map's weather in the file: GM4's B3 |
@@ -687,7 +687,7 @@ two parties of casters still fight without an end now that they can Meditate. Wh
 
 | What | For |
 | --- | --- |
-| Control Weather's 23 kinds in the game; until then only the tests have them | GM4's B10 |
+| Control Weather's 23 kinds in the game: `world.weather` has them since GM4's B10, but their numbers in battle only the tests | nobody's step yet (`Combat.md`, step A7's seams) |
 | Control Weather cast on the map, its end by the clock, its place in the save | GM4's B3, B10, C1, D1 |
 | the Tower's and Institute's buttons on the map; Towers in the new regions' castle cities | GM4's D1 and its regions |
 | shelves, and a battle in the middle of a spell, in the save; the order of the two is settled first (GM7-P12) | GM4's B3 |

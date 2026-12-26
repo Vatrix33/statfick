@@ -1,0 +1,3 @@
+world.levels 1
+  1 minimum: int32 (required)
+  2 maximum: int32 (required)

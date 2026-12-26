@@ -1,0 +1,2527 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.path-line": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1,
+    "world.scatter": 2,
+    "world.feature": 2
+  },
+  "name": "The Low City",
+  "order": 200,
+  "uncharted": false,
+  "origin": {
+    "x": -4296,
+    "y": 5422
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Above the drowned streets",
+  "titleEmphasis": "drowned streets",
+  "description": "The capital of an older realm lies under clear, shallow water, its streets still straight. Ebbgate stands on its roofs. Eight bells keep time with the tide; the ninth, out among the roofs, does not.",
+  "levels": {
+    "minimum": 75,
+    "maximum": 85
+  },
+  "start": {
+    "x": 742,
+    "y": 68
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "ebbgate",
+      "name": "Ebbgate",
+      "kind": "castle-city",
+      "at": {
+        "x": 650,
+        "y": 560
+      },
+      "radius": 32
+    },
+    {
+      "id": "saltstair",
+      "name": "Saltstair",
+      "kind": "town",
+      "at": {
+        "x": 700,
+        "y": 170
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 750,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 765,
+            "y": 90
+          },
+          "to": {
+            "x": 700,
+            "y": 170
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 630,
+            "y": 300
+          },
+          "second": {
+            "x": 725,
+            "y": 430
+          },
+          "to": {
+            "x": 650,
+            "y": 560
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 650,
+        "y": 560
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 690,
+            "y": 730
+          },
+          "second": {
+            "x": 845,
+            "y": 830
+          },
+          "to": {
+            "x": 820,
+            "y": 1020
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [
+    {
+      "name": "The Lanternwater",
+      "start": {
+        "x": 815,
+        "y": 294
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 620,
+            "y": 240
+          },
+          "second": {
+            "x": 420,
+            "y": 330
+          },
+          "to": {
+            "x": 240,
+            "y": 250
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 150,
+            "y": 210
+          },
+          "second": {
+            "x": 70,
+            "y": 255
+          },
+          "to": {
+            "x": 0,
+            "y": 255
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": -335,
+            "y": 252
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "The Tollwater",
+      "start": {
+        "x": 815,
+        "y": 306
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 650,
+            "y": 340
+          },
+          "second": {
+            "x": 520,
+            "y": 420
+          },
+          "to": {
+            "x": 330,
+            "y": 420
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 180,
+            "y": 420
+          },
+          "second": {
+            "x": 90,
+            "y": 470
+          },
+          "to": {
+            "x": -50,
+            "y": 478
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": -180,
+            "y": 490
+          },
+          "to": {
+            "x": -330,
+            "y": 455
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "The Kingswater",
+      "start": {
+        "x": 850,
+        "y": 312
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 900,
+            "y": 480
+          },
+          "second": {
+            "x": 820,
+            "y": 660
+          },
+          "to": {
+            "x": 640,
+            "y": 735
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 430,
+            "y": 830
+          },
+          "second": {
+            "x": 180,
+            "y": 865
+          },
+          "to": {
+            "x": 0,
+            "y": 865
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": -125,
+            "y": 866
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "zones": [
+    {
+      "id": "the-sea-gate",
+      "name": "The Sea Gate",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 0,
+            "y": 540
+          },
+          "rx": 200,
+          "ry": 235
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 82,
+        "maximum": 85
+      },
+      "land": "water"
+    },
+    {
+      "id": "the-long-avenue",
+      "name": "The Long Avenue",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 150,
+          "top": 505,
+          "right": 700,
+          "bottom": 615
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 80,
+        "maximum": 83
+      },
+      "land": "water"
+    },
+    {
+      "id": "roof-shallows",
+      "name": "Roof Shallows",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 390,
+            "y": 560
+          },
+          "rx": 600,
+          "ry": 400
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 77,
+        "maximum": 81
+      },
+      "land": "water"
+    },
+    {
+      "id": "salt-meadows",
+      "name": "Salt Meadows",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 75,
+        "maximum": 78
+      },
+      "land": "water"
+    }
+  ],
+  "lettering": [
+    {
+      "text": "Salt Meadows",
+      "at": {
+        "x": 1240,
+        "y": 330
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Roof Shallows",
+      "at": {
+        "x": 470,
+        "y": 690
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Long Avenue",
+      "at": {
+        "x": 420,
+        "y": 570
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Sea Gate",
+      "at": {
+        "x": 0,
+        "y": 650
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "the old cistern",
+      "at": {
+        "x": 970,
+        "y": 306
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "the ninth bell",
+      "at": {
+        "x": 330,
+        "y": 396
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Lanternwater",
+      "at": {
+        "x": 60,
+        "y": 208
+      },
+      "angle": 0,
+      "water": true
+    },
+    {
+      "text": "The Tollwater",
+      "at": {
+        "x": 520,
+        "y": 366
+      },
+      "angle": 0,
+      "water": true
+    },
+    {
+      "text": "The Kingswater",
+      "at": {
+        "x": 967,
+        "y": 640
+      },
+      "angle": 0,
+      "water": true
+    }
+  ],
+  "theme": "low-city",
+  "battleTheme": "combat@low-city",
+  "climate": "low-city",
+  "scatter": [
+    {
+      "feature": "tuft",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.045,
+      "zones": [
+        "salt-meadows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "reeds",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.03,
+      "zones": [
+        "salt-meadows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "reeds",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.004,
+      "zones": [
+        "roof-shallows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "flowers",
+      "density": {},
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.006,
+      "zones": [
+        "salt-meadows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "column",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.3,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.0002,
+      "zones": [
+        "roof-shallows",
+        "the-sea-gate"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "column",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.6,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.006,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [
+        "drowned-quarter"
+      ],
+      "withinRound": 45
+    },
+    {
+      "feature": "ruin",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.7,
+      "largest": 1.15,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.008,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [
+        "drowned-quarter"
+      ],
+      "withinRound": 48
+    },
+    {
+      "feature": "house-low-city",
+      "density": {},
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.15,
+      "fromRoads": 4,
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0.00012,
+      "zones": [
+        "salt-meadows"
+      ],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": -70,
+        "y": 400
+      },
+      "size": 1,
+      "turn": 17,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": 30,
+        "y": 380
+      },
+      "size": 1,
+      "turn": 4,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": 120,
+        "y": 440
+      },
+      "size": 1,
+      "turn": -9,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": 150,
+        "y": 640
+      },
+      "size": 1,
+      "turn": -22,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": 80,
+        "y": 720
+      },
+      "size": 1,
+      "turn": 25,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": -30,
+        "y": 730
+      },
+      "size": 1,
+      "turn": 12,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": -130,
+        "y": 660
+      },
+      "size": 1,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": -160,
+        "y": 560
+      },
+      "size": 1,
+      "turn": -14,
+      "pieces": 1
+    },
+    {
+      "feature": "bell-tower",
+      "at": {
+        "x": 330,
+        "y": 352
+      },
+      "size": 1,
+      "turn": -27,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1600,
+        "y": 473.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1545,
+        "y": 483.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1490,
+        "y": 492.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1435,
+        "y": 500.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1380,
+        "y": 507.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1325,
+        "y": 512.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1270,
+        "y": 516.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1215,
+        "y": 518.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1160,
+        "y": 519.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1105,
+        "y": 520.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 1050,
+        "y": 520.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 995,
+        "y": 521.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "milestone",
+      "at": {
+        "x": 940,
+        "y": 522.5
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "sea-gate",
+      "at": {
+        "x": -10,
+        "y": 560
+      },
+      "size": 1.4,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "bridge",
+      "at": {
+        "x": 672.8,
+        "y": 275.7
+      },
+      "size": 1,
+      "turn": 92,
+      "pieces": 1
+    },
+    {
+      "feature": "bridge",
+      "at": {
+        "x": 675.2,
+        "y": 345
+      },
+      "size": 1,
+      "turn": 85,
+      "pieces": 1
+    },
+    {
+      "feature": "bridge",
+      "at": {
+        "x": 708.9,
+        "y": 698.1
+      },
+      "size": 1,
+      "turn": 60,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 112.5,
+        "y": 791.4
+      },
+      "size": 1,
+      "turn": 2.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 235.4,
+        "y": 722.3
+      },
+      "size": 1.01,
+      "turn": 6.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 234.6,
+        "y": 764.2
+      },
+      "size": 0.98,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 290.6,
+        "y": 660.6
+      },
+      "size": 0.95,
+      "turn": 9.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 286.3,
+        "y": 694.3
+      },
+      "size": 0.98,
+      "turn": 7.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 280.5,
+        "y": 763.6
+      },
+      "size": 1.03,
+      "turn": 1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 478.4,
+        "y": 657.1
+      },
+      "size": 1.04,
+      "turn": -3.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 481,
+        "y": 694.1
+      },
+      "size": 0.96,
+      "turn": -5.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 524.2,
+        "y": 656.7
+      },
+      "size": 0.95,
+      "turn": 4.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 523.1,
+        "y": 692
+      },
+      "size": 1.01,
+      "turn": -5.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 561,
+        "y": 660.1
+      },
+      "size": 1.02,
+      "turn": 3.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 563.1,
+        "y": 693.3
+      },
+      "size": 1.01,
+      "turn": -7.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 773.7,
+        "y": 380.9
+      },
+      "size": 1,
+      "turn": 4.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -120.2,
+        "y": 589
+      },
+      "size": 0.99,
+      "turn": 1.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -124.1,
+        "y": 626.9
+      },
+      "size": 0.96,
+      "turn": -1.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -117.9,
+        "y": 687.5
+      },
+      "size": 1,
+      "turn": -8.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -86.7,
+        "y": 653
+      },
+      "size": 1.02,
+      "turn": -11.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -53.5,
+        "y": 647.4
+      },
+      "size": 0.97,
+      "turn": -3.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -17.1,
+        "y": 385.5
+      },
+      "size": 0.99,
+      "turn": 10,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 115.7,
+        "y": 541.3
+      },
+      "size": 1.01,
+      "turn": 2.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 157.2,
+        "y": 508.5
+      },
+      "size": 0.95,
+      "turn": -3.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 152.7,
+        "y": 543
+      },
+      "size": 0.99,
+      "turn": 5.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 148.9,
+        "y": 790.3
+      },
+      "size": 0.96,
+      "turn": 2.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 188.9,
+        "y": 761.4
+      },
+      "size": 0.95,
+      "turn": 6.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 243.1,
+        "y": 660.6
+      },
+      "size": 1.04,
+      "turn": 10.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 281.2,
+        "y": 902.4
+      },
+      "size": 0.96,
+      "turn": -0.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 597.8,
+        "y": 658.4
+      },
+      "size": 1,
+      "turn": -1.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 598.8,
+        "y": 690.3
+      },
+      "size": 0.98,
+      "turn": 5.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 734.9,
+        "y": 413.3
+      },
+      "size": 1.03,
+      "turn": 4.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 768.6,
+        "y": 415
+      },
+      "size": 0.97,
+      "turn": -2.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 811.7,
+        "y": 711
+      },
+      "size": 0.96,
+      "turn": -0.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 811.7,
+        "y": 767.1
+      },
+      "size": 1.02,
+      "turn": -9.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -113.9,
+        "y": 538.4
+      },
+      "size": 0.85,
+      "turn": -1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -82.4,
+        "y": 539.2
+      },
+      "size": 0.95,
+      "turn": -2.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -83.4,
+        "y": 714.5
+      },
+      "size": 0.9,
+      "turn": -5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -52.2,
+        "y": 582.9
+      },
+      "size": 0.86,
+      "turn": -2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -53.7,
+        "y": 613.6
+      },
+      "size": 0.94,
+      "turn": 2.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -50.1,
+        "y": 678.1
+      },
+      "size": 0.92,
+      "turn": 4.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 66.5,
+        "y": 786
+      },
+      "size": 0.81,
+      "turn": 3.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 151.6,
+        "y": 759.1
+      },
+      "size": 0.93,
+      "turn": 3.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 193.7,
+        "y": 509.2
+      },
+      "size": 0.84,
+      "turn": 7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 191.3,
+        "y": 717.2
+      },
+      "size": 0.94,
+      "turn": -3.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 182.6,
+        "y": 794.1
+      },
+      "size": 0.96,
+      "turn": -5.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 238.3,
+        "y": 900
+      },
+      "size": 0.82,
+      "turn": 0.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 471,
+        "y": 197.9
+      },
+      "size": 0.92,
+      "turn": -5.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 500,
+        "y": 199
+      },
+      "size": 0.85,
+      "turn": -2.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 485.2,
+        "y": 728.7
+      },
+      "size": 0.93,
+      "turn": -0.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 523.7,
+        "y": 724.4
+      },
+      "size": 0.95,
+      "turn": -5.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 847.6,
+        "y": 764.3
+      },
+      "size": 0.83,
+      "turn": -3.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 945.1,
+        "y": 493.8
+      },
+      "size": 0.8,
+      "turn": 2.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -51.9,
+        "y": 709.5
+      },
+      "size": 0.83,
+      "turn": 3.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 63.8,
+        "y": 541.8
+      },
+      "size": 0.89,
+      "turn": -4.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 114.6,
+        "y": 756.1
+      },
+      "size": 0.93,
+      "turn": -6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 116.4,
+        "y": 830.1
+      },
+      "size": 0.88,
+      "turn": 2.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 149.2,
+        "y": 584.4
+      },
+      "size": 0.87,
+      "turn": 5.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 193.4,
+        "y": 543.2
+      },
+      "size": 0.93,
+      "turn": 1.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 188.9,
+        "y": 587.7
+      },
+      "size": 0.9,
+      "turn": -0.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 231.8,
+        "y": 794.5
+      },
+      "size": 0.95,
+      "turn": -4.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 235.2,
+        "y": 939
+      },
+      "size": 0.81,
+      "turn": 3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 295.5,
+        "y": 626.7
+      },
+      "size": 0.81,
+      "turn": 4.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 279.4,
+        "y": 939.6
+      },
+      "size": 0.87,
+      "turn": 1.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 325.7,
+        "y": 658.7
+      },
+      "size": 0.95,
+      "turn": 3.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 322.1,
+        "y": 694.9
+      },
+      "size": 0.8,
+      "turn": -1.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 314.9,
+        "y": 726.5
+      },
+      "size": 0.86,
+      "turn": 10.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 314.4,
+        "y": 765.7
+      },
+      "size": 0.92,
+      "turn": 9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 437,
+        "y": 199.2
+      },
+      "size": 0.91,
+      "turn": -1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 451.5,
+        "y": 691.5
+      },
+      "size": 0.84,
+      "turn": -7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 505.5,
+        "y": 234.6
+      },
+      "size": 0.85,
+      "turn": 1.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 509.3,
+        "y": 326
+      },
+      "size": 0.87,
+      "turn": -6.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 503.6,
+        "y": 360.7
+      },
+      "size": 0.92,
+      "turn": 2.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 538.6,
+        "y": 193.6
+      },
+      "size": 0.86,
+      "turn": 0.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 518.8,
+        "y": 622.1
+      },
+      "size": 0.85,
+      "turn": -3.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 586.4,
+        "y": 233
+      },
+      "size": 0.9,
+      "turn": -4.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 564.8,
+        "y": 625.5
+      },
+      "size": 0.9,
+      "turn": 5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 568.5,
+        "y": 724.4
+      },
+      "size": 0.92,
+      "turn": -5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 611.8,
+        "y": 420.7
+      },
+      "size": 0.82,
+      "turn": 6.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 775.2,
+        "y": 346.8
+      },
+      "size": 0.92,
+      "turn": 1.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 777.9,
+        "y": 766.8
+      },
+      "size": 0.84,
+      "turn": -1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 805.1,
+        "y": 675.1
+      },
+      "size": 0.96,
+      "turn": -14,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 844,
+        "y": 712.2
+      },
+      "size": 0.84,
+      "turn": -11.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 912.1,
+        "y": 451.2
+      },
+      "size": 0.92,
+      "turn": -2.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 908.5,
+        "y": 492
+      },
+      "size": 0.94,
+      "turn": -3.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 943,
+        "y": 455.6
+      },
+      "size": 0.92,
+      "turn": 0.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -154.8,
+        "y": 597.6
+      },
+      "size": 0.89,
+      "turn": -1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -161.2,
+        "y": 660.2
+      },
+      "size": 0.9,
+      "turn": 0.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -158.2,
+        "y": 690.8
+      },
+      "size": 0.86,
+      "turn": 4.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -42.8,
+        "y": 352.4
+      },
+      "size": 0.87,
+      "turn": -3.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -53.5,
+        "y": 539.4
+      },
+      "size": 0.88,
+      "turn": 0.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -13.4,
+        "y": 353
+      },
+      "size": 0.86,
+      "turn": -0.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -17.1,
+        "y": 610.2
+      },
+      "size": 0.9,
+      "turn": -7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -14.9,
+        "y": 679.2
+      },
+      "size": 0.83,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 22.2,
+        "y": 354.9
+      },
+      "size": 0.8,
+      "turn": 3.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 19.9,
+        "y": 421.6
+      },
+      "size": 0.84,
+      "turn": 7.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 69.8,
+        "y": 390.7
+      },
+      "size": 0.82,
+      "turn": 3.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 66.6,
+        "y": 508.5
+      },
+      "size": 0.95,
+      "turn": -2.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 66.3,
+        "y": 830
+      },
+      "size": 0.89,
+      "turn": -0.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 154.4,
+        "y": 465
+      },
+      "size": 0.85,
+      "turn": 7.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 191.4,
+        "y": 464.5
+      },
+      "size": 0.91,
+      "turn": 5.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 189.3,
+        "y": 621.4
+      },
+      "size": 0.87,
+      "turn": 1.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 191.5,
+        "y": 682.7
+      },
+      "size": 0.81,
+      "turn": 2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 188,
+        "y": 897.8
+      },
+      "size": 0.85,
+      "turn": 2.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 186.2,
+        "y": 935.4
+      },
+      "size": 0.94,
+      "turn": 5.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 284.6,
+        "y": 870.2
+      },
+      "size": 0.9,
+      "turn": -2.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 322.8,
+        "y": 204.7
+      },
+      "size": 0.95,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 314.7,
+        "y": 875.1
+      },
+      "size": 0.84,
+      "turn": -1.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 315.3,
+        "y": 940.4
+      },
+      "size": 0.87,
+      "turn": 6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 430,
+        "y": 165.5
+      },
+      "size": 0.86,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 454.6,
+        "y": 728
+      },
+      "size": 0.9,
+      "turn": -4.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 482.1,
+        "y": 769.8
+      },
+      "size": 0.87,
+      "turn": -4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 547.4,
+        "y": 322.9
+      },
+      "size": 0.83,
+      "turn": 5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 545,
+        "y": 358.8
+      },
+      "size": 0.82,
+      "turn": -0.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 618.1,
+        "y": 391.5
+      },
+      "size": 0.85,
+      "turn": 11.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 597.9,
+        "y": 727.3
+      },
+      "size": 0.94,
+      "turn": -7.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 643,
+        "y": 420.9
+      },
+      "size": 0.84,
+      "turn": -0.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 630.2,
+        "y": 661.8
+      },
+      "size": 0.89,
+      "turn": -5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 747.9,
+        "y": 349.9
+      },
+      "size": 0.83,
+      "turn": 0.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 733.5,
+        "y": 456.9
+      },
+      "size": 0.84,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 761.5,
+        "y": 456
+      },
+      "size": 0.87,
+      "turn": 6.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 807,
+        "y": 349.7
+      },
+      "size": 0.92,
+      "turn": -7.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 815.1,
+        "y": 803.9
+      },
+      "size": 0.85,
+      "turn": -8.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 834.6,
+        "y": 408.5
+      },
+      "size": 0.87,
+      "turn": 0.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 852.1,
+        "y": 804.4
+      },
+      "size": 0.91,
+      "turn": -4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 913.5,
+        "y": 408.4
+      },
+      "size": 0.9,
+      "turn": 0.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 941.7,
+        "y": 522.2
+      },
+      "size": 0.92,
+      "turn": 3.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -49.3,
+        "y": 418.1
+      },
+      "size": 0.95,
+      "turn": 9.5,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -49.9,
+        "y": 826.8
+      },
+      "size": 0.86,
+      "turn": 6.3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 61,
+        "y": 584
+      },
+      "size": 0.86,
+      "turn": -1.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 66.2,
+        "y": 752.4
+      },
+      "size": 0.94,
+      "turn": -0.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 297.9,
+        "y": 236.2
+      },
+      "size": 0.82,
+      "turn": -5.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 319,
+        "y": 168.6
+      },
+      "size": 0.81,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 312.6,
+        "y": 799.8
+      },
+      "size": 0.82,
+      "turn": -1.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 363.5,
+        "y": 171.7
+      },
+      "size": 0.84,
+      "turn": 1.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 355.5,
+        "y": 912.9
+      },
+      "size": 0.95,
+      "turn": 4.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 395.7,
+        "y": 170.7
+      },
+      "size": 0.86,
+      "turn": -1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 452,
+        "y": 626.9
+      },
+      "size": 0.93,
+      "turn": -6.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 617.3,
+        "y": 199.5
+      },
+      "size": 0.9,
+      "turn": -3.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 651.9,
+        "y": 387.8
+      },
+      "size": 0.94,
+      "turn": 3.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 744.8,
+        "y": 810.9
+      },
+      "size": 0.8,
+      "turn": -4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 768,
+        "y": 680.5
+      },
+      "size": 0.92,
+      "turn": -5.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 894.1,
+        "y": 763.6
+      },
+      "size": 0.91,
+      "turn": -5.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 916.6,
+        "y": 378.3
+      },
+      "size": 0.93,
+      "turn": -3.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 902.1,
+        "y": 525
+      },
+      "size": 0.86,
+      "turn": -1.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -143.3,
+        "y": 312.2
+      },
+      "size": 0.84,
+      "turn": -0.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -149.7,
+        "y": 515
+      },
+      "size": 0.9,
+      "turn": 3,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -74,
+        "y": 313.8
+      },
+      "size": 0.81,
+      "turn": 7.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -82.2,
+        "y": 827.5
+      },
+      "size": 0.92,
+      "turn": -4.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -21.9,
+        "y": 506.1
+      },
+      "size": 0.87,
+      "turn": 6.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -13,
+        "y": 828.5
+      },
+      "size": 0.91,
+      "turn": -7.7,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 71.3,
+        "y": 423.9
+      },
+      "size": 0.9,
+      "turn": -2.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 243.8,
+        "y": 203.3
+      },
+      "size": 0.91,
+      "turn": -8.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 246.6,
+        "y": 466.5
+      },
+      "size": 0.83,
+      "turn": -1.1,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 535.4,
+        "y": 422.9
+      },
+      "size": 0.9,
+      "turn": 5.8,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 523,
+        "y": 808.3
+      },
+      "size": 0.86,
+      "turn": 3.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 832.2,
+        "y": 452.1
+      },
+      "size": 0.84,
+      "turn": -8.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 880.5,
+        "y": 344.4
+      },
+      "size": 0.95,
+      "turn": 5.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 981.1,
+        "y": 525.4
+      },
+      "size": 0.82,
+      "turn": 10.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": -174.6,
+        "y": 312.6
+      },
+      "size": 0.82,
+      "turn": -4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 491.1,
+        "y": 423.8
+      },
+      "size": 0.88,
+      "turn": -1.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 566.8,
+        "y": 810.2
+      },
+      "size": 0.83,
+      "turn": -8.2,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 626.5,
+        "y": 321.5
+      },
+      "size": 0.93,
+      "turn": -5.6,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 709.3,
+        "y": 772.9
+      },
+      "size": 0.95,
+      "turn": -4.9,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 752.7,
+        "y": 853.8
+      },
+      "size": 0.91,
+      "turn": -7.4,
+      "pieces": 1
+    },
+    {
+      "feature": "drowned-quarter",
+      "at": {
+        "x": 831.8,
+        "y": 639.4
+      },
+      "size": 0.96,
+      "turn": -1.4,
+      "pieces": 1
+    }
+  ],
+  "banks": []
+}

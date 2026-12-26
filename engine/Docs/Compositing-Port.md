@@ -111,6 +111,21 @@ become Overlap layers; scrollbars are their own layers (RasterInducingScroll is 
     item's own offset as the parent offset to its children.
   - *Before:* the engine rounded every text against its line's top, so text in a relatively placed span could be one
     device pixel off at fractional scales.
+- Turned text (GM4 step C2, 2026-12-24; `Canvas/CanvasText.cs` `DrawTurned`, `SkiaGlyphs.RenderTurned`; the fixtures
+  `text-turned` and `text-down` of `TransformPaintReferenceTests`): under a matrix that turns, slants or mirrors, each
+  glyph's image is made with the matrix.
+  - *The size* it is outlined at is the matrix's height without its rotation (`SkScalerContextRec::computeMatrices`,
+    `PreMatrixScale::kVertical`), and the rest of the matrix turns the outline.
+  - *Hinting* only where the text still runs along the pixels, across or down (`SkTypeface_Fontations::onFilterRec`).
+  - *Its place* goes to quarter pixels on both axes; a baseline along the pixels is still rounded to a whole one
+    (`computeAxisAlignmentForHText`).
+  - *LCD* by the same rules as other text: Chromium colours the edges of turned text too, which the engine had ruled
+    out.
+  - *What it costs* (measured 2026-12-25, Release): standing still, nothing beyond straight text. Text that an animation
+    turns has new images every frame, about 15 µs a glyph (a line of 45 characters 0.7 ms a frame, 16 to 20 ms in the
+    frame that clears the full atlas, about every 1,900th); straight text whose size changes costs about the same. The
+    images are forgotten when their atlas is cleared (`TurnedGlyphs`), so the store never holds more than the atlas
+    (about 76,000 images).
 - Four rules ported by GM1 step 9 (2026-11-14; `Docs/Game/Foundation.md`, "How it works", step 9; the fixtures
   `Ui/LcdTextRuleReferenceTests`, main frames at 1 and 1.65, each case's LCD verdict read from Chromium's pixels and its
   cc trace):

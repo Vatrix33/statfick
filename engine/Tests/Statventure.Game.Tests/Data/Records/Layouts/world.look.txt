@@ -1,0 +1,8 @@
+world.look 1
+  1 name: string (required)
+  2 regions: list<string> = []
+  3 seasons: list<string> = []
+  4 like: string? = null
+  5 follows: list<string>? = null
+  6 tones: map<string, world.look-tone> = {}
+  7 some: list<world.look-some> = []

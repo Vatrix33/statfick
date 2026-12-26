@@ -487,6 +487,9 @@ public class SequenceAudioTests(GpuFixture gpu)
 
         var problem = Assert.Throws<ArgumentException>(() => bench.Play(sequence)).Message;
         Assert.Equal("the sequence sounds, track 0 (audio): cue 0 plays the effect bell, which the audio system hasn't registered", problem);
+        bench.Audio.Effects.Register("bell", AudioBench.Ping with { Held = true });
+        problem = Assert.Throws<ArgumentException>(() => bench.Play(sequence)).Message;
+        Assert.Equal("the sequence sounds, track 0 (audio): cue 0 plays the effect bell, which is held: it would never end", problem);
         bench.Audio.Effects.Register("bell", AudioBench.Ping);
         problem = Assert.Throws<ArgumentException>(() => bench.Play(sequence)).Message;
         Assert.Equal("the sequence sounds, track 0 (audio): cue 1 plays the theme no-such-theme, which the audio system's music hasn't", problem);

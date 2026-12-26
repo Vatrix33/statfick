@@ -13,7 +13,7 @@ namespace Statventure.Audio;
 // entries (references); a theme's and the theme order's own checks. They change no data and no layout.
 
 /// <summary>A theme: tempo, meter, key and mode, a room, its sections and the form that orders them.</summary>
-[Record("audio.theme", 1)]
+[Record("audio.theme", 2)]
 [Kind("Theme", MusicNames.Themes, Rule = typeof(MusicNameRule))]
 [Help("A piece of music the game plays: its tempo, key and room, its sections and the order they play in.")]
 public sealed record ThemeSpec
@@ -51,6 +51,39 @@ public sealed record ThemeSpec
     [Field(13)] [Help("Where in the form the theme starts again after its end: 0 for the first section (0 when not set).")] public int? Loop { get; init; }
     /// <summary>motif: the theme's motif, a note for its authors (the composer doesn't read it).</summary>
     [Field(14)] [Help("A note for the theme's authors; it doesn't change the sound.")] public string? Motif { get; init; }
+    /// <summary>
+    /// perform's options.seed: the theme's draws (its notes' small unevenness in time and loudness, its textures, its drips) come from
+    /// its id and this number, so a theme given another id keeps sounding as it did with the seed Hash(new id) ^ Hash(old id).
+    /// </summary>
+    [Field(15)]
+    [Help("Another number draws the theme's chances anew: the small unevenness of its notes in time and loudness, its textures and drips (0 when not set: drawn from its id alone).")]
+    public uint? Seed { get; init; }
+
+    /// <summary>Version 1 (M9 step 6): no seed, every theme's draws from its id alone.</summary>
+    [Record("audio.theme", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required string Id { get; init; }
+        [Field(2)] public required string Title { get; init; }
+        [Field(3)] public required double Tempo { get; init; }
+        [Field(4)] public required int[] Meter { get; init; }
+        [Field(5)] public required double Tonic { get; init; }
+        [Field(6)] public required string Mode { get; init; }
+        [Field(7)] public string? Room { get; init; }
+        [Field(8)] public double? Gain { get; init; }
+        [Field(9)] public double? Swing { get; init; }
+        [Field(10)] public ThemeEq? Eq { get; init; }
+        [Field(11)] public required IReadOnlyDictionary<string, SectionSpec> Sections { get; init; }
+        [Field(12)] public required string[] Form { get; init; }
+        [Field(13)] public int? Loop { get; init; }
+        [Field(14)] public string? Motif { get; init; }
+
+        public ThemeSpec Upgrade() => new()
+        {
+            Id = Id, Title = Title, Tempo = Tempo, Meter = Meter, Tonic = Tonic, Mode = Mode, Room = Room, Gain = Gain, Swing = Swing, Eq = Eq,
+            Sections = Sections, Form = Form, Loop = Loop, Motif = Motif,
+        };
+    }
 
     /// <summary>
     /// What fails today only when the music is compiled or played (G5; <see cref="ThemeCheck"/>), with the data

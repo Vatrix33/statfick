@@ -4,8 +4,8 @@ using Statventure.Game.Data.Effects;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// What each of the 23 kinds of weather does in a battle (GM5-13, Docs/Game/Combat.md; GM5 step A7), by the kind's id. The kinds'
-/// file is GM4's step B10 (<c>world.weather-kind</c>), which takes these as its battle part; until then nothing of it ships.
+/// What each of the 23 kinds of weather does in a battle (GM5-13, Docs/Game/Combat.md; GM5 step A7), by the kind's id. The kinds
+/// ship as <c>world.weather</c> (GM4 step A5) without this part of theirs; until it is data too, nothing of it ships.
 /// </summary>
 static class TestWeatherInBattle
 {
@@ -49,6 +49,9 @@ static class TestWeatherInBattle
     /// <summary>As a battle's rules look a kind up (<see cref="BattleRules.Weather"/>).</summary>
     public static BattleWeather? Find(string kind) => Kinds.ContainsKey(kind) ? Of(kind) : null;
 
-    /// <summary>A kind as a battle's weather. Of the 23 only "Clear" names no thing that could pass.</summary>
-    public static BattleWeather Of(string kind) => new(kind, TestWeather.Kinds.Single(one => one.Id == kind).Name, Kinds[kind]) { Called = kind == "clear" ? "the Clear Weather" : null };
+    /// <summary>
+    /// A kind as a battle's weather, by the name its id says (<c>heavy-rain</c>: "Heavy Rain"), which is its record's (<see cref="BattleWeatherTests"/>).
+    /// Of the 23 only "Clear" names no thing that could pass.
+    /// </summary>
+    public static BattleWeather Of(string kind) => new(kind, string.Join(' ', kind.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..])), Kinds[kind]) { Called = kind == "clear" ? "the Clear Weather" : null };
 }

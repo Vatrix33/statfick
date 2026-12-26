@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Scrub",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/scrub-1-near",
+        "models/map/trees/scrub-1-mid",
+        "models/map/trees/scrub-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/scrub-2-near",
+        "models/map/trees/scrub-2-mid",
+        "models/map/trees/scrub-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/scrub-3-near",
+        "models/map/trees/scrub-3-mid",
+        "models/map/trees/scrub-3-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 0.9,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 1.7,
+    "covers": false
+  }
+}

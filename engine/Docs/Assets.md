@@ -15,7 +15,8 @@ under "Format details" below.
 - **Packs by area:** `models.pak` (meshes, clips with their markers, state machines), `audio.pak`
   (themes, instruments, percussion, rooms, effect patches), `ui.pak` (compiled stylesheets, fonts,
   images), `world.pak` (terrain, map data), `data.pak` (the game's tables, once the port defines
-  their records). Classes stay loose `.json` (2026-10-16).
+  their records). Classes stay loose `.json` (2026-10-16). Since GM4 step B5 (2026-12-24, GM4-P14) also `ground.pak`, the
+  map's baked ground ("The map's tiles"), between `world.pak` and `data.pak`.
 - **Compression:** Brotli per entry (.NET's `System.IO.Compression`); an entry that doesn't shrink
   is stored raw, flagged. No new package.
 - **Hashes:** SHA-256 from the framework, per entry and one over the index: damaged files are
@@ -297,6 +298,9 @@ versioned.
   `saves/<name>.dat` and `saves/<name>.dat.bak`, the names under the path rule (Q4), at most 100
   characters (Q40); the engine lists the folder, there's no fixed count, and the slot screen is the
   port's. Not compressed. A slot can be deleted: its save and backup go, files kept aside stay (Q41).
+- **A save of an earlier version** is kept once (the user's GM4-90, 2026-12-24, "Keep it once"): before the slot is
+  first written in this version, the file as it is is copied to `<name>.dat.version-<n>` beside it, by the version of
+  the save's own record; never overwritten, never read, and by hand renamed back to `<name>.dat` the save again.
 - **A save file:** a 48-byte header (magic `SVSV`, file format version, payload length, the payload's
   SHA-256; Q38), then the payload, a record (its type and version table, then the fields) through the
   serializer. Written to a temporary file in the same folder, flushed to disk, then put in place with
@@ -369,7 +373,8 @@ game's five font faces); every importer is tested on the test assets, packed ins
   the importer knows, S7-1; and an SVG's text is stored compressed when Brotli shrinks it, as any entry.)
 - **Terrain (`world.pak`):** the description (`<name>.terrain.json`, S8-1) and its two PNGs into a
   `TerrainData` record (`terrain`, S8-2) holding the 16-bit samples and the height range, turned into
-  floats at load exactly as today (Q26). Map data comes with the port.
+  floats at load exactly as today (Q26). Map data comes with the port: since GM4 step A5 the world's records
+  ("How it works", "The world's records").
 - **The old game's tables (`data.pak`):** at port time (decision "Scope"); the class record and
   loader too, M9 only mounting the shipped `classes/` folder (Q27). So far the races (`data/races/`, GM2 step 1,
   `Docs/Game/Hero.md`, "How it works", step 1) and the forge's eleven tables (`data/forge/<kind>/`, GM3 step 3, written
@@ -633,6 +638,7 @@ step 4, running beside it, asked Q38 on):
   case, the ending `.pak`) in the ordinal order of the names; other files there are still ignored. `models.pak` keeps the
   human's models, the gear, the clips, the emblems and every model races share; each other race's models are in its
   `models-<race>.pak` ("How it works", "Models and state machines in packs", which pack a model goes in).
+  **Since GM4 step B5 (2026-12-24)** there are six: `ground` after `world`.
 - **S3-5. The development folder** is `ApplicationOptions.DevelopmentFolder`, which the game's own
   command line fills at port time, else the folder the environment variable `STATVENTURE_DEV_FOLDER`
   names; a folder named that doesn't exist is an error. (Not the engine reading `--dev` from the command
@@ -1043,7 +1049,7 @@ the records are step 2's test types).
   opens and before the window, the GPU, the sound and `Load()` (a damaged pack stops the start, logged,
   before a window opens), each mount logged ("Data" category); disposed last. `Application.DataMounts`
   (internal, tested without a window): the area packs `Application.AreaPacks` (`models`, `audio`, `ui`,
-  `rooms` since GM6 step C2, `world`, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
+  `rooms` since GM6 step C2, `world`, `ground` since GM4 step B5, `scatter` since its step D4, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
   there at `classes` if it is a folder; then the development folder, `ApplicationOptions.DevelopmentFolder`
   else `$STATVENTURE_DEV_FOLDER` (`Application.DevelopmentFolderVariable`; empty means none), made a full
   path from the current folder; missing, the mount fails ("No folder …"). Mods come between the classes
@@ -1094,24 +1100,26 @@ Namespace `Statventure.Storage`. Tests: `Tests/Statventure.Tests/Storage/`, data
   format version above 1, a record version newer than the engine's or of another record type, or a
   file the system won't let it read), each with its problem in words. Reading never throws for what
   the file holds.
-- **Slots** (`SaveSlots`; Q15–Q17, Q39–Q41): names one path-rule name, no `/`, at most 100 characters
-  (`NameProblem`, `IsValidName`; every call checks: `ArgumentException`). `List()` gives the slots
-  whose save or backup is in `saves/` (other files, such as `.tmp`, `.damaged` and names outside the
-  rule, aren't slots) in ordinal order, with which files are there and the last write time.
-  `Save(name, value)` serializes at once (a value its declaration refuses throws there) and hands the
-  file to the writer, which writes `<name>.dat.tmp` (flushed to disk) and then, by the save it would
-  replace: none, a move into place (a backup that is there stays); readable, the backup checked first
-  (damaged or unreadable: kept aside as `<name>.dat.bak.damaged…`), then `File.Replace(temporary, save,
-  backup)`; damaged or unreadable, `File.Replace(temporary, save, <name>.dat.damaged…)`, which keeps it
-  aside in the same call and leaves the backup alone (Q39). Kept-aside names: `.damaged`, else
-  `.damaged-2`, `-3` …, the first nothing has. `Load<T>(name)` changes no file: a `SaveSlotReading<T>`
-  with the save's reading and, when that isn't readable, the backup's (Q17: nothing loaded; "use the
-  backup" is saving `Backup.Value` into the slot, "start new" saving a new record). `List`, `Load` and
-  `Exists` wait for the slot's pending save. `Delete(name)` drops a pending save, waits for one being
-  written, and deletes the save, the backup and a stale `.tmp`, not files kept aside (Q41). A stale
-  `.tmp` left by a crash is never read and is written over by the slot's next save; a save missing
-  beside its backup (deleted by hand: .NET's `File.Replace` never leaves the save missing on Linux)
-  loads nothing and reports the backup, and the next save leaves that backup as it is.
+- **Slots** (`SaveSlots`; Q15–Q17, Q39–Q41): names one path-rule name, no `/`, at most 100 characters (`NameProblem`,
+  `IsValidName`; every call checks: `ArgumentException`). `List()` gives the slots whose save or backup is in `saves/`
+  (other files, such as `.tmp`, `.damaged`, `.version-2` and names outside the rule, aren't slots) in ordinal order,
+  with which files are there and the last write time. `Save(name, value)` serializes at once (a value its declaration
+  refuses throws there) and hands the file to the writer, which writes `<name>.dat.tmp` (flushed to disk) and then, by
+  the save it would replace: none, a move into place (a backup that is there stays); readable, the backup checked first
+  (damaged or unreadable: kept aside as `<name>.dat.bak.damaged…`), then `File.Replace(temporary, save, backup)`;
+  damaged or unreadable, `File.Replace(temporary, save, <name>.dat.damaged…)`, which keeps it aside in the same call and
+  leaves the backup alone (Q39). Before all that, a readable save of an earlier version (any record in its type table
+  older than the engine's: `SaveReading.IsOlder`) is copied to `<name>.dat.version-<n>` through the temporary file, and
+  so is such a backup, unless a kept file has the same versions already; `-2`, `-3` … when something else has the name
+  or the versions inside differ (GM4-90, 2026-12-24). A copy that fails fails the write, with the save and the backup
+  untouched. Kept-aside names: `.damaged`, else `.damaged-2`, `-3` …, the first nothing has. `Load<T>(name)` changes no
+  file: a `SaveSlotReading<T>` with the save's reading and, when that isn't readable, the backup's (Q17: nothing loaded;
+  "use the backup" is saving `Backup.Value` into the slot, "start new" saving a new record). `List`, `Load` and `Exists`
+  wait for the slot's pending save. `Delete(name)` drops a pending save, waits for one being written, and deletes the
+  save, the backup and a stale `.tmp`, not files kept aside or of an earlier version (Q41). A stale `.tmp` left by a
+  crash is never read and is written over by the slot's next save; a save missing beside its backup (deleted by hand:
+  .NET's `File.Replace` never leaves the save missing on Linux) loads nothing and reports the backup, and the next save
+  leaves that backup as it is.
 - **Settings** (`GameStorage.LoadSettings(version, upgrades)`, `Settings`; Q18, Q42, Q43): the file
   is read into a `JsonObject` that keeps every key in its order (a byte order mark allowed; comments,
   trailing commas and repeated keys not); it must be an object with a whole-number `version` from 1 up
@@ -1312,6 +1320,9 @@ No pack is committed (Q1).
   **Since GM6 steps C3 to C6** (2026-12-25): what a town sells and works with, a family of its own, `models-things.pak`
   (`models/things/<name>/model` and beside each its look, a `thing.look` record), by the same script (`make-parts.sh build |
   check things`), its `.glb` files only in scratch; 140 models (the armour's stand the last, GM6-125), 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
+  **Since GM4 step C7** the world map's models have a pack of their own too, `models-map.pak` (`models/map/…`: 157 models,
+  each at three levels), made by `Tools/Scripts/make-map-models.sh` from `Tools/Models/map/`, its `.glb` files only in
+  scratch as well (`Docs/Game/World.md`, "How it works", "C7").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
@@ -1331,7 +1342,7 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
 - **Records** (Q22): `audio.theme` (`ThemeSpec`), `audio.eq`, `audio.section`, `audio.layer`, `audio.harmony`,
   `audio.doubling`, `audio.instrument`, `audio.percussion`, `audio.room` (positional), `audio.theme-order`
   (`ThemeOrder`: the theme ids), and for effects `audio.effect` (`EffectPatch`), `audio.effect-layer`,
-  `audio.effect-filter`, `audio.effect-range`; all version 1, fields numbered in declaration order, the
+  `audio.effect-filter`, `audio.effect-range`; all version 1 (`audio.effect` 2 since GM4's step A8: `held`; `audio.theme` 2 since its step B9: `seed`), fields numbered in declaration order, the
   JSON names the properties' own (`timpaniOctave`, `doublings`, a drums layer's `drums` as an object in the
   spec's order, a layer's `pattern` and `drums`, `degree` and `degrees` apart where the old `p` and `deg`
   held either). An absent key is null and the composer applies the old defaults; a percussion voice's
@@ -1377,7 +1388,9 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
   for byte (checked by hand). **Since GM1 step 4 (2026-11-13; GM1-P16)** the script also copies the game's sound
   effects, the JSON forms in `engine/Assets/Audio/effects/<name>.json` (their sources, committed), into the folder as
   `audio/effects/<name>` before packing, refusing an importer that wrote `audio/effects/` itself: 126 entries (the
-  118 and GM1's eight; `Docs/Audio.md`, "The game's sound effects"). It reruns in about a second (Electron hidden; on
+  118 and GM1's eight; `Docs/Audio.md`, "The game's sound effects"). **Since GM4 step B9 (2026-12-24)** it copies the game's own
+  themes, `engine/Assets/Audio/themes/<name>.json`, in as `audio/themes/<name>` too, and stops at a name the old game has: 145
+  entries (`Docs/Audio.md`, "The game's own themes"), 163 with step C9's 18 sounds of the map and the weather. It reruns in about a second (Electron hidden; on
   the PC from a script inside a headless compositor, in the cloud under Xvfb) and gives the committed pack back byte
   for byte, fresh or reusing its entries, so the pack stays reproducible from the repo by this one script.
 - **Checks:** before `MusicData.g.cs` was deleted, a one-off test compared every pack-loaded record with it
@@ -1830,6 +1843,311 @@ name; their words, the loaders and what they refuse are as before. Code: `Render
   base colour and emission; limits its rules hold: the sun's strength and angle, a terrain's width and depth, a
   particle effect's proportions, shares, ink line and drag (`Docs/Editor.md`, step 6, lists them); help texts and units
   on every particle effect field.
+
+### The world's records (GM4 step A5; GM4-11 and GM4-12, the user, 2026-12-22)
+
+The game's world is data that can grow: every region is records and pictures, no region is named in code, and an expansion
+or a mod adds one by adding files (GM4-11, "All data, can grow"); the kinds of weather are records too (GM4-12, "Yes, like
+everything else"). Code in `Game/Statventure.Game.Data/World/`; the sources in `Assets/World/`, packed into `world.pak` by
+`Tools/Scripts/make-world-pack.sh`; tests in `Tests/Statventure.Game.Tests/World/` and the editor's `WorldKindTests`. The
+rules that read the records are later steps' (the continent's, the routes, the weather's, the map's ground).
+
+- **The kinds** (all version 1, all marked for the editor with help, limits, choices and references):
+  - `world.region`, "Region", `world/regions/<id>`: name, order, uncharted, where its map lies on the continent (`origin`,
+    `width`, `height`), title, description, levels, start, retreat, speeds and reaches, the carriage's bar, the climb, its
+    water, lakes, places, sites, roads, rivers, zones, painted names, themes, climate, and what the map's ground needs (land of
+    its own, terrain, ground, scatter, features, banks).
+  - `world.link`, "Region link", `world/links/<name>`: two ends, each a region, an id, a name and a point. It names both regions,
+    so a region is joined to an old one without a change to the old one's file.
+  - `world.guide`, "Region guide", `world/guides/<region>` (GM4 step C8): what belongs to a region beside its map: its
+    settlements and its ground in words, the ways a carriage is to have without a road, and the places kept free for
+    something later (`world.free-place`). It names its region; a region needs none. It says what is meant, not what
+    is: whether a way is open the zones say, so a mod may change the ground under it, and only the ids, the words and
+    the region are checked. The game's own three are held to the ground by its tests. Nothing in the game reads it
+    yet.
+  - `world.land`, "Land", `world/land/<name>`: a grid of bytes over the continent, (byte − 127) × `unit` above the shore.
+  - `world.continent`, "Continent", the one entry `world/continent`: scale, km, what keeps its ground, speeds, start,
+    and which weather is the clear sky (`clear`: no code names one).
+  - `world.cover`, "Ground cover", `world/covers/<id>` (GM4 step B4): what the ground of a cell can be: name, its
+    patterns' kinds, its glow, and whether it is water ("The regions' ground", below).
+  - `world.climate`, "Climate", `world/climates/<name>`: the fronts born in a region in 30 days, what it lets in, a standing
+    share, a fixed rule, spells and sources. An entry of its own, so a mod changes a climate without the region's file. The
+    fronts, a spell and a source each have a map `seasons`, by the season's id: plain numbers in the place of the year's, 0 for
+    none; a season that isn't there, and a weather a season doesn't list, keep the year's.
+  - `world.weather`, "Weather", `world/weather/<id>`: name, order, rank (which of two over a place shows, however they
+    came), what it eases to (nothing set: the clear sky), what it is over a region whose climate doesn't have it
+    (`elsewhere`, tried before the steps down), its fronts, how long it lasts, how much it slows travel, what falls higher up,
+    its look and its sound. `lasts` (`least`, `usual`, `most`, in hours; a spell has one of its own) is how long a front's
+    heaviest step stays where its middle passes. A front has either that, and then only its size and the fastest it may go
+    (`speedHigh`), or a speed and a life of its own.
+  - `world.season`, "Season", `world/seasons/<id>`: name, order, days (30) and `snowLine` (-1 to 1), added to the height from
+    which every weather is another higher up (`heights`), so below 0 snow falls lower down. The year is all the seasons in
+    their order and begins with the first (GM4-55, GM4-57). Nothing of it is saved, the hero's minute says the season: a mod
+    that adds one moves the date in games already begun, and a climate that doesn't know it keeps its year's numbers there.
+  - `world.look`, "Map look", `world/looks/<id>` (GM4 step C7): colours for the parts of the map's models. `regions` and
+    `seasons` say where and when it holds (none: everywhere, always), `tones` a part's colour lit and in shadow and its glow,
+    `some` what one in so many of a thing's places has instead, `like` another look whose colours it starts from, and `follows`,
+    on a region's look, which seasons change that region (not set: all).
+  - `world.model`, "Map model", `world/models/<id>` (GM4 step C7): a thing that stands on the map: its shapes, each a list of
+    models from near to far (the last is used from there on, so one alone will do), how far apart its copies are laid if it is
+    a piece (`tile`), where the ground is open under it (`opening`: round, or along a chasm's line), and how it stands (`stance`, step D4). A thing named
+    `<thing>-<region>` (`town-alder-vale`, `house-low-city`) is that region's own (`WorldTables.ModelIn`); a region without one has
+    `<thing>`.
+- **Units.** Local: a region's own map (1600 × 1000 for the game's), y south. Continent: origin + local × `scale` (1.4);
+  40/3 continent units are a km (so 40/3 / 1.4, about 9.52, local ones).
+- **A path** (`world.path`; roads and rivers) is a start and pieces (a line, a curve toward one point or two, a list of
+  points), each going on from the end of the one before, so a path has no gaps. A piece's points are the old game's formulas
+  at k / steps with V8's power (`JsMath.Pow`, public for this), to the last bit.
+- **Zones** are asked in order: the first whose shapes hold a point has it, the last has no shapes and takes the rest. A
+  shape is an oval, a box (its edges belong to it, an edge not set is open) or the region's rivers.
+- **The order** of the regions settles a point equally near two of them and, with the links', numbers the roads' graph. The
+  old game had two orders for that; they give the same region everywhere (`TheNearestRegionIsTheOldGames`).
+- **Which look goes over which** (`WorldLooks`) follows from what they name: one for everywhere and always, over it a region's,
+  over that a season's, over all one that names both. So a mod colours a part of a new model with one look, and one region or
+  season with another. The game's regions and seasons are named in its looks alone, none in code; which regions winter turns
+  white is `follows` in `without-snow` and `without-seasons` (GM4-72), never worked out from the climates. Two looks of one step on
+  one part, in one region and season, are reported; the later by its entry's name is taken.
+- **Uncharted regions** hold their place and nothing else. The game has none any more: `hollow-tors`, `starpit-plain`
+  and `low-city` (GM4-48 to GM4-50, the user, 2026-12-22; the old game's empty `uncharted-highlands`, `-steppe` and
+  `-delta`) have their content since GM4 step C8. A mod can still have one.
+- **How the layouts grow.** What a later step decides is a record type of its own, held as null (default null) or in an empty
+  list, so that type goes to a version 2 and its holder stays version 1; choices are strings with `[Choices]`, which isn't in
+  the signature; a new shape or path piece is a new version of that union only. A default of a record's own values is never
+  used (it would be written into the holder's signature; GM3-P30): `NoWorldLayoutHoldsAnotherRecordsValues`.
+- **The land's importer** (`WorldLandImporter`, `[Importer("land", ".land.json")]`, the first in the game's data library): a
+  description (`x0`, `y0`, `step`, `unit`, `picture`) and the grey picture beside it, a pixel a point, become one `world.land`.
+  Its errors name the description and what is missing, as the terrain's do.
+- **Where the files come from.** The regions, links, the continent and the land are written by the converter
+  (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules,
+  as the oracle's `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`), with the
+  three new regions, their guides and their roads out of `Docs/Game/New-Regions/*.json` over them (`NewRegionConverter`). It
+  keeps the fields the old game has nothing for, so what later steps fill survives another run. The weathers, climates,
+  seasons, covers, looks and map models are files kept by hand; the converter only puts them in the records' form. The climates' numbers, how
+  often each thing comes by season and how much a region lets in, are found from the decided shares of time
+  (`Tools/ClimateFit/shares.json`) by `Tools/Scripts/make-climates.sh` (GM4 step A3; `Docs/Game/World.md`, "The weather"),
+  which makes the pack too. Else `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod check again.
+- **Loading.** `WorldTables.Load(data)` is the game's: every kind by id, in order, read when first asked for; an entry in a
+  folder that isn't of its kind is a `DataFileException`. `WorldTables.Read` is the checks', which passes over an entry that
+  doesn't read (its own problem is reported where it is).
+- **The checks** (what the mod check, the editor and the packer's game side run; each message names the entry and the field):
+
+  | What | Said at |
+  |---|---|
+  | An id that isn't small letters, digits and '-'; an empty name; a title's part that isn't in it; a river without a name | the field |
+  | No zones; shapes on the last zone, or none before it; a zone's id twice; a zone on rivers the region doesn't have; a box without an edge or with its edges the wrong way round | the zone |
+  | A start, settlement, site or link's end off the map, in a lake, or where no land's picture reaches; a road through a lake without a bridge | the point, the road |
+  | A settlement's or site's id that another in the world has; two roads out of a region with one id | the id |
+  | Two regions' maps over each other | `origin` |
+  | A settlement or site no road, link or boat leads to from a new hero's start (`WorldReach`, a flood over the land's grid) | the settlement, the site |
+  | A boat to a settlement that isn't there; a link with both ends in one region; a start in an uncharted region | the field |
+  | More than nine destinations in a region (its settlements, sites and roads out: the keys 1 to 9 choose them) | `places`; with the roads out, the link's `region` |
+  | A region that takes no beaten hero in and has no retreat, or whose retreats lead round | `retreat` |
+  | An uncharted region with settlements, sites or roads | `uncharted` |
+  | A weather whose easing never ends, or whose `elsewhere` leads back to a weather on the way (by either field); heights, a front's numbers or how long something lasts in the wrong order | the field |
+  | A front with neither its weather's `lasts` nor a speed and life, with a part of them missing, or with both; `lasts` without the fastest its front may go | `front`, the field |
+  | A spell that says neither how long it lasts nor that it is always there; a source without a place, with one hour of two, or with the same hour twice | the field |
+  | A season there isn't; a season's front that isn't among the climate's own `fronts` (what is there counts as had all year, also with 0 in a season) | the season, the weather |
+  | A climate without the step one of its weathers eases into; a rule whose two ends aren't steps of one weather; a spell over a zone the region hasn't | the climate, the region's `climate` |
+  | Land farther from every region than a region's ground reaches; a picture with the wrong number of points | `cells` |
+  | Two looks of one step that colour one part, say what one region follows, or give some of one model colours, in one region and season; `like` that leads round; `follows` on a look that names no region or some seasons only | `tones`, `follows`, `some`, `like` |
+  | A colour that isn't one; a part without a name; `some` without a model or a colour, or with a model twice | the field |
+  | Something strewn or set down that is no map model; the largest smaller than the smallest; a zone the region hasn't; things to lie about without a distance, or the other way round; pieces of a thing that isn't laid piece by piece; a single thing turned farther than it may be; all of a thing seen from farther off than the first (step D4) | the field |
+  | A map model without a shape or a shape without a model; a model there isn't; a chasm that doesn't go from west to east, or whose level leaves its last point out | the field |
+
+  A check that needs the rest of the world reads it from the data as it is asked (nothing is kept between two states of the
+  data; `WorldReach` keeps its last answer by the digest of all it was asked of). The checks are for data on its way in, coarser
+  than the game's own rules of the ground.
+- **Tests.** `WorldDataTests`: the committed world is the converter's output and `world.pak` what the packer makes of
+  `Assets/World`; every place, site, zone, painted name, link and number the old game's, every road and river point (2,070) to
+  the last bit, the land cell for cell, and the zones' and regions' answers at step A1's points. `WorldRecordTests`: each check
+  broken once, and the fixtures of the frozen layouts.
+  `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
+  with the entry and the field; a mod with a tree of its own, its looks and a season loads, six wrong ones don't. `WorldLookTests`: the rules of the looks
+  and their and the map models' checks. `MapModelTests`: the looks against the approved builders' tables, the user's lists, `models-map.pak`. `WorldKindTests`: the kinds in the editor.
+- **Size and time.** `world.pak` is 262 KB (310 entries). Measured at step A5, with 81 of them: the game's load
+  (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
+  ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
+  over 29 packs, 17.5 over 28).
+
+### The regions' ground (GM4 step B4, 2026-12-23)
+
+The ground of the old game's 17 regions as pictures and data, exported from what its map draws from: the finished grids
+of `createWorld` (`old-game/scripts/map-terrain.js`), its second pass over the mountains' slopes included, not the
+functions that fill them. The bake (step B5) reads these sources; the game reads what is baked.
+
+- **Where.** `Assets/Ground/<region>.*`, beside `Assets/World` and not in it: everything below `Assets/World` goes into
+  `world.pak`, and these are sources the player never needs. The region's record names its ground in `terrain`.
+- **The files of a region:**
+
+  | File | What it holds |
+  |---|---|
+  | `<region>.ground.json` | where the grid lies (`x0`, `y0`, `step` 2, in the region's units), what the pictures mean, and `grounds`: a colour, the cover it is and the name of its tone |
+  | `<region>.heights.png` | 16-bit grey: metres = value / `perMetre` (7) + `lowest`. `lowest` is a whole number, 0 but in the Jungle, whose sinks lie down to 36.6 m under the sea |
+  | `<region>.ground.png` | the covers and tones: black where there is no ground, else one of the `grounds`' colours. They are the old map's tones, so the picture looks like the region |
+  | `<region>.water.png` | grey, only for a region with lakes or pools: 128 and more is water, the lighter the deeper. The sea is the land's (`world.land`) and is in no region's file |
+
+  All 17 weigh 10.9 MB (0.33 to 1.33 a region; the heights are four fifths of it).
+- **The colour is a key.** The look can be changed in the region's record (`ground.tones`, found by the tone's name)
+  without touching a picture. A person can open the pictures, change them with a paint program that keeps exact colours,
+  and a tool can compare them.
+- **Covers are records** (`world.cover`, "Ground cover", `world/covers/<id>` in `world.pak`; GM4-11: a mod can add one):
+  a name, the kinds of pattern drawn on it, how strongly it glows, whether it is water. 58 of them (two came with step D4). No code names one.
+  How a cover looks is each region's: its tones, and the numbers of its patterns.
+- **The covers' rules** (`Tools/OldGround/covers.cjs`), by the old grid's channels; the first that holds has the cell. A
+  limit is one the old painter or its strewing changes at, or the middle of a step it eases over:
+
+  | Region | Covers, in the order they are asked for |
+  |---|---|
+  | all | `water` where the region's own water is above .5 |
+  | Alder Vale | forest > .7: `old-forest` (pine > .5), `forest`; `farmland` (farm > .525); `woodland` (forest > .3); `open-woodland` (forest > .04); `riverbank` (wet > .5); `grass` |
+  | the three Stoneveil regions | `ice` (snow > .9 and blue more than 4 above red); `snow` (> .6); `rock` (> .45); by the forest, in the Foothills with pine > .5: `pine-forest` (> .55), `pine-woodland` (> .3), `open-pine-woodland` (> .04); in the Foothills `farmland`, `forest` (> .55), `woodland`, `open-woodland`, `riverbank` as above; `scree` (above 2,750 m); `alpine-meadow` (above 1,700 m); `grass` |
+  | Verdant Reach | as the Alder Vale without the riverbank, its closed forest from .64 |
+  | Sunward Coast | `salt-marsh` (wet > .5); `beach` (sand > .95 and blue > 160); `dunes` (sand > .3); `farmland`; the woodlands; `grass` |
+  | Cinder Isle | `lava-lake` (glow > .86); `lava` (glow > .5); `lava-field` (rock > .6); `black-sand` (sand > .5); `ash` (rock > .25); the woodlands; `scrub` |
+  | Stormwake Hills | `rock` (> .4); `marsh` (wet > .4); `farmland`; `forest` (> .55); the woodlands; `bracken` (red above green); `grass` |
+  | Gloamfen Marsh | `rift` (the old field's area of that name); `rock` (> .4); `heath` (wet < .15); `reedbed` (wet > .6); `mire` (pine > .4); the woodlands; `peat` |
+  | Verdigris Jungle | forest > .6: `old-jungle` (pine > .5), `high-jungle` (rock > .5), `jungle`; the woodlands; `grass` |
+  | Mirrormere Basin | `marsh` (wet > .5); `rock` (> .4); `sand` (> .5); `farmland`; the woodlands; `steppe` (red more than 12 above green); `stony-ground` (red above green); `grass` |
+  | Saffron Expanse | `salt` (snow > .5); `glass-sand` (pine > .5); the woodlands; `grass` (the oasis's area); `hardpan` (rock > .4); `sand` |
+  | Deep Desert | `obsidian` (pine > .5); `paving` (wet > .5); `gravel` (rock > .35); `sand` (> .5); `buried-ground` |
+  | Crimson Divide | `bloodglass` (pine > .5); `rock` (> .5); `mesa` (sand < .5); `red-sand` (snow > .5); `sand` |
+  | Bloodstone Coast | `rock` (> .4); `red-shore` (wet > .5); `stony-ground` (sand < .5); `red-sand` |
+  | Ancient Battlefield | `bone-pit` (pine > .4); `trenches` (wet > .5); `graves` (snow > .5); the woodlands (its dead groves); `battleground` (rock > .175); `grass` |
+  | Duskpine Forest | `frozen-bog` (wet > .5); forest > .6: `frosted-forest` (snow > .5), `old-forest` (pine > .5), `forest`; `hollow` (rock > .5); `frosted-woodland` (snow > .5); the woodlands; `grass` |
+
+- **Tones:** at most 32 a region, each a cover's own (`<cover>.<number>`, dark to light), found by dividing the cover's
+  colours again and again where they are farthest apart (`tones.cjs`; no random numbers). They leave the old colours off
+  by 0.47 (Duskpine) to 1.44 (Saffron) of 255 on average over the cells on land, 31.8 at worst in single cells.
+- **The ground goes on past the painted line** by 320 in the measure of the old blend (70): the bake blends heights over
+  about 300. These cells come from the old functions with a wider `cover`, changed in memory only; no cell of the old
+  picture changes by it, but some of the outermost ring's covers and tones in the three Stoneveil regions, whose colours
+  follow a slope that ran into nothing there. Cinder Isle's ground ends as before: round it there is only the sea.
+- **The look in the region's record** (`world.region`, now filled for the 17):
+  - `ground.tones`: the ground's, then `water.shallow`, `water.deep`, `water.foam`, `road`, `road.casing`, `river`,
+    `river.light`, `crops.<n>`, `crops.hedge`, `crowns.<cover>.<n>` and `.gap`, `glow`, and what stands there. Those the
+    old map passes through its ink grading (water, roads, rivers, what stands there) are stored as they were seen.
+  - `ground.patterns`: a kind and its numbers, which stood in code: `hillshade` (one strength, or one easing between two
+    heights), `crops`, `crowns`, `lava-crust`, `cracks`, `grains`, `plates`, `glints`, `paving`, `craters`, `trenches`,
+    `ripples`. `closer` is from how many pixels a unit the old map drew it.
+  - **A name with a cover** ("plates.salt", "tuft.dunes") holds on that cover alone, before the plain name. A name with
+    a number is one of several shades. So no layout of step A5 had to change.
+  - `scatter`: 430,423 things of 43 kinds as densities (step D4 closed the woods and added rules: "Where things stand"). A density is the share of a cover's free cells (2 × 2 units)
+    with one on it; free are the cells on the region's side of the painted line that keep `fromRoads` from the roads
+    (from a river half its width more) and `fromPlaces` from the settlements and sites. The old trees kept 3.2 and 23,
+    the small things 2.5 and 22. What the old random numbers put into the sea (but boats and wrecks), past the picture
+    or on its rim is shared out over the kind's covers on land.
+  - `features`: the 165 things the old map puts at places of their own (windmills, towers, camps, piers, the pyramid and
+    its avenue, bridges).
+  - `banks`: 24 of mist, cloud and smoke in six regions.
+- **What the old painter reads of a region, and where it is now:**
+
+  | In the old file | Now |
+  |---|---|
+  | `field`, `prepare`, `colorize` | the pictures; the colours as tones |
+  | `relief` | the pattern `hillshade` |
+  | `paint` | the other patterns |
+  | `fields` | the pattern `crops` and its tones |
+  | `canopyFrom` | the pattern `crowns` (`from`, `to`); no trees strewn on closed forests |
+  | `treeKind`, `cover`, `decorate` | `scatter` and `features` |
+  | `water`, `river`, `road` | tones, and the widths `riverWidth`, `roadWidth` |
+  | `labels` | `lettering` (step A5) |
+  | `over` | `banks` |
+  | `contours`, `micro` | left out, with the hatching, the paper's grain and the waves' strokes: the new map is bright and clear (GM4-33, the user, 2026-12-22) |
+
+- **How they are made.** `Tools/Scripts/make-old-ground.sh [--check] [region …]` (`Tools/OldGround/`; about half a
+  minute and 240 MB a region, with `--check` a minute and 390 MB). The old game is only read. The same old game and the
+  same Node give the same bytes; another Node may pack the same cells otherwise, and `--check` then says so. `--check`
+  makes the files again, compares every byte, and holds them against the old game's own grid cell by cell. The oracle
+  module `world-ground` gives the tests the old grids' digests, 9,031 cells with all their channels, the look and the
+  counts; `OldWorldConverter` puts the look into a region's file that has none.
+- **A region without old ground** (the three new ones, step C8, or a mod's) brings the same four files, made any way at
+  all: `WorldTerrain.FromDescription` reads them and says what is wrong and where.
+- **Tests:** `WorldGroundTests`: every cell of the old pictures (10,356,068) by digest, the borders' cells among them;
+  the samples against the rules above, written a second time in the test; the tones; the look and the table of what the
+  painter reads; the scatter's numbers counted again from the sources.
+- **The Stoneveil's pictures are laid into one frame** (step B5, the user's GM4-76, 2026-12-24): a description may say
+  `lies`, two places down the region's map and the rows of the pictures that lie there (`WorldTerrain.InPictures`). The three
+  Stoneveil regions have it, from the table `LIES` in `Tools/OldGround/export.cjs`; their pictures are as they were.
+
+### The map's tiles (GM4 step B5, 2026-12-24; GM4-P14, GM4-75, GM4-76, GM4-91)
+
+The continent's ground as the map draws it, baked from `world.pak`'s records and land and the regions' sources above. What
+the bake does and how a sample's grounds are mixed: `Docs/Game/World.md`, "How it works", "B5".
+
+- **`ground.pak`:** 246 entries `world/tiles/<place>`, 5.8 MB (the largest regions' heights are most of it), in a pack of its
+  own because a public repo keeps every bake: bakes come in batches.
+- **`world.tile`** ("Map tile"): 256 × 256 samples, one every 2.8 C, so 716.8 C a side. Its name is its place, counted from
+  the continent's point (0, 0): `e03-s00`, `w01-n05`. So the continent grows by whole tiles and none moves.
+
+  | Field | What it holds, for each sample |
+  |---|---|
+  | `grounds` | the list (at most 255): region, cover, the name of the region's tone |
+  | `lowest`, `heights` | metres = `lowest` + value / 7; kept as what a sample is off the plane of its three neighbours before it, low bytes first |
+  | `cells` | the ground, by its number in the list |
+  | `shore` | how far the nearest water's edge is, above 0 on land: a quarter of a unit exact up to 8, two units up to 198 |
+  | `second`, `share` | beside a painted border: a second region's ground, and how much of the first is seen, in 255ths |
+  | `third`, `thirdShare` | where three regions meet: a third's ground, and how much of it is seen. The second has what the two shares leave |
+
+  The last two rows are there only in tiles that need them (106 and 11 of the 246). Where a sample has one ground less, the
+  number says the last one again. The grounds stand in the order of their regions' ids. Its checks: every sample there, each
+  number in the list, the shares within the whole, no two grounds of one region at a sample, each tone one of its region's.
+- **`world.tiling`** ("Map tiling", the one entry `world/tiling` in `world.pak`): the bake's numbers: how wide heights blend, how
+  the ground comes down to water, a river's depth, how high a region without ground lies, how much dry ground a region's own water
+  leaves round a settlement and beside a road (GM4-91).
+- **At load** `ContinentTiles.Load` reads the tiles, makes the smaller levels (down to 8 × 8) and gives each tile its far edges
+  from its neighbours; where there is none, the sea's floor. Land without a tile, a mod's that wasn't baked, gets a plain one.
+- **Commands** (`Tools/Packer`): `packer bake <packs> <ground> <file.pak>`; `bake --check <packs> <ground>`, which names the
+  tiles that aren't what the bake makes now; `bake --mod <mod.pak> <mod's ground> <packs> <ground>`, which puts only the tiles
+  that differ from the game's into the mod; `land <packs> <land.json> <region> <seed>` and `land --mod`, new land for a
+  region in the sea. The bake names every place on land its region's picture has no ground for.
+- **Scripts:** `Tools/Scripts/make-ground-pack.sh [--check]` after a change of the land, a region's place, roads, rivers, towns
+  or sites, the borders, `world/tiling` or `Assets/Ground` (the bake 15 s and 1.6 GB, the script 90 s and 2.4 GB, `--check` 20
+  s and 2 GB); `Tools/Scripts/grow-land.sh <region> <seed>`, then `make-world-pack.sh` and `make-ground-pack.sh`.
+- **The same bytes** on every machine and any number of threads: sums, products, square roots and floors only.
+- **Open:** the editor's download doesn't hold `Assets/Ground`, so a mod's map can only be baked with the repo.
+- **Tests:** `WorldTileTests`, `ContinentPaintingTests`, `ContinentBakeTests` (against the sources and a second, slow
+  reckoning, `OnePieceGround`), `ShoreLinesTests`, `ContinentTilesTests` (edges, levels, slopes), `LandGrowthTests`,
+  `GroundPackerTests` (the commands), `GroundPackTests` (the committed pack).
+
+### Where things stand (GM4 step D4, 2026-12-25; GM4-35, GM4-135 to GM4-139)
+
+The map's trees, rocks, ruins and houses: rules in the regions' records, and the places worked out from them and packed. How they are
+worked out and why the woods look as they do: `Docs/Game/World.md`, "How it works", "D4".
+
+- **How a thing stands, wherever it does** (`world.stance`, new, in `world.model` version 2, field `stance`): the room it takes
+  (`room`; a settlement's or site's also `behind` and `before`), how high its top is over the ground (`tall`), which way it may turn (`turnWest`, `turnEast`), how even its
+  ground must be (`even`), its `seasons`, from how near the first and all are seen (`seenFrom`, `allFrom`, in pixels for one of the
+  continent's units), whether it casts a `shadow`, `lies` on the ground, or `covers` it (then those left from afar are drawn larger).
+- **A region's rules** (`world.scatter` version 2; 172 in the 20 regions). To the old thing, densities by cover, `spacing`, sizes, `fromRoads` and
+  `fromPlaces` come:
+
+  | Field | What it does |
+  |---|---|
+  | `fromWater`, `withinWater` | how far from the water's edge they keep, and how far from it they still stand (boats on the beach) |
+  | `fromEdge`, `withinEdge` | the same for the edge of the covers the rule names, taken as one ground |
+  | `bare`, `zones` | the density on ground without a cover, and the region's zones it holds in (the three new regions) |
+  | `pieces` | how many pieces a row of a thing has at most that is laid piece by piece (a wall) |
+  | `strays` | how far two of the rule's covers go over into each other; a cover listed with 0 is one they only stray onto |
+  | `ragged` | how much more than their distances they keep here and there, so that a closed wood ends unevenly |
+  | `round`, `withinRound` | the things they lie about, and how far (weapons round banners and carts) |
+
+- **Single things** (`world.feature` version 2; 535 in 600 pieces) have `pieces` too: a pier, a causeway. A thing in either is asked for by
+  reference: a rule that names a model there isn't is refused by the mod check.
+- **`scatter.pak`:** 20 entries `world/placed/<region>`, 4.6 MB, 589,904 things, in a pack of its own between `ground.pak` and `data.pak`
+  (bakes come in batches, as the ground's do).
+- **`world.placed`** ("Placed things"): the region's kinds (`world.placed-thing`: thing, smallest and largest size, whether single), the
+  buckets of 44.8 C, and 8 bytes a thing: place in the bucket (12 bits each way, about 0.8 m), kind, size, turn, rank, tone. `from` is the mark of all it
+  was worked out from. It is worked out, never made by hand.
+- **At load** `ContinentThings.Load` reads them and works out anew each region whose mark no longer fits, so a mod needs no pack and no tool. An
+  out-of-date `scatter.pak` does no harm but to the time to load.
+- **Commands** (`Tools/Packer`): `packer strew <packs> <file.pak>`; `packer strew --check <packs>`, which names the regions whose things stand elsewhere
+  now. **Script:** `Tools/Scripts/make-scatter-pack.sh [--check]` (10 s, 0.8 GB; then `make-data-pack.sh`), after `make-world-pack.sh` when a region's rules, zones, roads or
+  places or a thing's stance changed, and after `make-ground-pack.sh`.
+- **Covers.** Two are new, 58 in all: `pine-forest` and `open-pine-woodland`, beside `pine-woodland`; the Foothills and the Stormwake Hills
+  have `forest` (the table above).
+- **Tests:** `ThingPlacerTests` (every rule in a small made-up world), `ContinentThingsTests` (the reader), `ScatterPackTests` (the
+  committed pack against the rules, the old map's numbers and the ground), `StrewingTests` (the commands), `WorldRecordTests` and `WorldModTests` (the
+  checks, a mod's changed rule).
 
 ### The mod check and the mods' filter (GM1 step 6; `Docs/Game/Foundation.md`, "How it works", step 6)
 

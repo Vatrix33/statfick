@@ -222,14 +222,14 @@
       "title": "Starpit Plain · Night Shift",
       "tempo": 76,
       "meter": [4, 2],
-      "tonic": 63,
+      "tonic": 64,
       "mode": "hungarian",
       "room": "open"
     },
     "battle": {
       "title": "Battle · Starpit Plain",
       "tempo": 132,
-      "tonic": 63,
+      "tonic": 64,
       "mode": "hungarian",
       "room": "open"
     }

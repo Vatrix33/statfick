@@ -387,7 +387,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM5-P10 The weather's factor stands alone:** a spell's damage × (1 + the weather's percent / 100), after all other
   bonuses, so "+10 %" on the screen is 10 % of the blow.
 - **GM5-P11 Records, not tables in code,** for what a mod may want to change: `battle.status`, `battle.reaction`, and the
-  battle's part of `world.weather-kind`. What each kind of effect does stays code.
+  battle's part of `world.weather`. What each kind of effect does stays code.
 - **GM5-P12 The interpreter knows every effect the old battle reads,** as the plan says, also those only the old classes
   carried: the new classes' drafts use them. Of the old data's effects 126 kinds are records today; the consumables and
   spells need about 40 more and the classes about 116 (counted by script from the data and `combat.js`).
@@ -521,7 +521,7 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
   outside a battle), `GameRandom` and the tests' `ScriptedRandom`, the forge, masterworks and artifacts, natural weapons.
 - **The figures are there:** the bodies, 34 clips with their markers (`hit`, `shoot`, `cast`, `leap`, `land`, `fall` …),
   weapons, shields and heavy armour on the figure, spring bones.
-- **The weather's rules are there** since GM4's A3; which weather lies over a place needs GM4's B10.
+- **The weather's rules are there** since GM4's A3, and since its B10 which weather lies over a place.
 - **`IGameRandom` lives in the program,** `Statventure.Game/Random`; the rules' library can't see it. The forge takes a
   `Func<double>`, and the battle does the same.
 
@@ -612,7 +612,7 @@ but for the GPU run.
 | **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
 | **A6** | **Done 2026-12-23.** The twelve statuses and twelve reactions, as records | M | A5 | yes |
-| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; the kinds' own field with GM4's B10 | S | A5; the kinds' file is GM4's B10 | yes |
+| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; the kinds' numbers as data: open, beside `world.weather` | S | A5; the kinds' files are GM4's (A5) | yes |
 | **A8** | **Done 2026-12-24.** The classes' old effect kinds, as records: passives, skills, guards, duels | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
 | A10 | The AI: **done 2026-12-24** | L | A5, A6 | yes |
@@ -657,7 +657,7 @@ bring them, GM5-187); E4 the close.
 ### Files that take turns
 
 `save.game` (GM4's B3 before A11); `data.pak` (one step at a time runs `make-data-pack.sh`); `Renderer3D.cs`, the skinning and
-its shaders (B2, with GM4's B6); `world.weather-kind` (B10 alone; A7's part is a type of its own).
+its shaders (B2, with GM4's B6); `world.weather` (whoever brings the battle's numbers; A7's part is a type of its own).
 
 ### What the user approves, beside the questions
 
@@ -1028,8 +1028,8 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 
 | For | What |
 | --- | --- |
-| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test B10 hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind is in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
-| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
+| The numbers as data (nobody's step yet: GM4's A5 and B10 shipped the 23 kinds as `world.weather` without them) | `world.weather` gets one field of the type `WeatherInBattle` and so version 2, or the numbers a file of their own by the kind's id, as `WorldWeather`'s own note has it: to be settled when it is built (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test the step hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind's numbers are in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
+| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (the step above sets it) |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what. A lost blow is judged already: 2 AP gone is one attack of two (`NextTurn` plays the real turn's start) |
 
 **Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
@@ -1367,7 +1367,7 @@ program when somebody couldn't strike at it (a duel, a hidden Summoner, a forbid
    (`Corrected` gives everybody a sheet, the hero too: harmless, since the save's own is taken as it is opened, but there twice until the next `SaveBattle`; take it out again there.)
 4. On `Opened` the battle's screen calls `Reopen(save.Battle)`; false: the field is set to none, unless the rules couldn't be read (point 3; `Reopen` gives false for both, so ask `Rules()` first). `Leave` and closing the program call `SaveBattle` once more, for a target chosen since the last action.
 5. When it is written: after everything the rules did (as `SaveBattle` is called now), as the rewards are taken or left, on leaving and closing. Not at a choice of target alone (the old game did).
-6. The weather (A7) is in, but nobody knows a kind yet: GM4's B10 sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
+6. The weather (A7) is in, but nobody knows a kind yet: whoever brings the kinds' numbers as data ("Step A7") sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
    giving the battle its weather as it starts. Forgotten, every saved battle would lose its weather without a word. A set weather outlasts its setter (GM5-153): the record holds who counts now, its layout is as it was; "Clear" has its `Called` (GM5-155). As no save holds a battle before B3, `battle.state` and its parts are still version 1: a change until then is recorded anew
    (delete the layout in `Layouts/` and `Fixtures/battle.state/`, run once with `STATVENTURE_RECORD_FIXTURES=1`); afterwards it is version 2.
 7. GM11's companions: their sheets are in the battle's record until the save has them; then their ids go into `elsewhere` and `sheets`. GM8's classes: `BattleRules.Classes` is asked for the sheet that was opened, so it must go by the sheet's content, not the object. It is asked for
@@ -2500,7 +2500,7 @@ prints each row twice, as the game is and with the changed entries over it (as a
   HP is the finer of the two; +5 HP is about +4 fights won. *±* is one standard error: what is smaller than twice that may be luck, and what is under 1 nobody feels. It says how sure the number is for these fights, not for all there could be. *Fights unchanged*: those that went exactly alike.
 - **Which fights.** `cases.cjs` makes 2,442 of the old game's encounter groups (its real enemies with their gear) and parties by the levelling rules with forged gear of their level, always the same ones: fighters alone, in twos and threes; with one caster; with two; and fighters against enemies with a caster. The study plays each five
   times and keeps up to three a party and level that can go either way, about 310: the others end the same whatever is changed. The luck of a fight comes from its seed, so with and without a thing it is the same as long as the fights are.
-- **What is made up until GM7:** `Spell.cs`, the casters' bolt (3 AP, the approved curve's power and Mana, one status), and `Study.ChanceOf`, how long a status lasts. GM7 puts its spells there. The weathers' numbers are the tests' (`TestWeatherInBattle.cs`) until B10's records hold them: then `StudyRules` reads them from the data, and `--with`
+- **What is made up until GM7:** `Spell.cs`, the casters' bolt (3 AP, the approved curve's power and Mana, one status), and `Study.ChanceOf`, how long a status lasts. GM7 puts its spells there. The weathers' numbers are the tests' (`TestWeatherInBattle.cs`) until records hold them: then `StudyRules` reads them from the data, and `--with`
   works for them too. New statuses and reactions of the data have their rows by themselves: a reaction's pair of spells is made from its record.
 - **Checked** (`BattleStudyTests`, 26): what the casters do (tier, Mana, targets, healing, failing), that a seed is a fight, that each reaction's pair sets it off, what is compared with what, the errors, the choice of even fights, a folder of changes. 47 broken rules tried: 46 noticed (nine only after a test more), one is no change at whole Action
   Points. Held against the first study fight by fight: 3,801 of 3,822 the same to the last HP; the other 21 are of the two enemies whose loot draws differently. The whole study by the tool (85,640 fights, 10 seeds) finds the same: Shocked 0.0 on enemies, Steam −3.8, Miasma −4.4, Bloom +3.7.

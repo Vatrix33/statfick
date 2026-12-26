@@ -154,7 +154,7 @@ float squareShare(float x, float a, float b)
 
 float hatchLine()
 {
-    vec4 clip = pc.scene.viewProjection * vec4(pc.draw.anchor, 1.0);
+    vec4 clip = pc.scene.viewProjection * vec4(DRAW_ANCHOR, 1.0);
     vec2 anchor = (clip.xy / clip.w * 0.5 + 0.5) * pc.scene.viewport;
     vec2 n = pc.scene.hatchNormal;
     float t = dot(floor(gl_FragCoord.xy) + 0.5 - anchor, n);

@@ -5,41 +5,55 @@ using Statventure.Storage;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The save record (GM1-P5; Docs/Game/Foundation.md, "The records and files GM1 adds"): <c>save.game</c> version 1, the
-/// name with its help and its check (not empty once trimmed, at most 80 characters, no control characters), no
+/// The save record (GM1-P5; Docs/Game/Foundation.md, "The records and files GM1 adds"): <c>save.game</c> version 3 (GM4 step
+/// B3) and what the versions before it become, the name with its help and its check (not empty once trimmed, at most 80 characters, no control characters), no
 /// <c>[Kind]</c> and marked not a pack kind (Q26); round trips of its binary form in a save file and of its JSON form in
 /// a character file.
 /// </summary>
 public class SaveGameTests
 {
     [Fact]
-    public void TheSaveIsTheRecordSaveGameVersion2WithItsNamesHelpAndNoKind()
+    public void TheSaveIsTheRecordSaveGameVersion3WithItsNamesHelpAndNoKind()
     {
         var shape = RecordShape.Of<SaveGame>();
-        Assert.Equal(("save.game", 2), (shape.Name, shape.Version));
-        Assert.Equal(["Name", "Hero", "Look"], shape.Fields.Select(f => f.Name));
+        Assert.Equal(("save.game", 3), (shape.Name, shape.Version));
+        Assert.Equal(["Name", "Hero", "Look", "World"], shape.Fields.Select(f => f.Name));
         Assert.Equal("The character's name, as the slot list shows it.", shape.Field("name")!.Help);
         Assert.All(shape.Fields, f => Assert.False(string.IsNullOrEmpty(f.Help)));
         // Not a kind of mods: no [Kind] (no folder, a name from the code's), and not offered by the editor's New entry.
         Assert.False(typeof(SaveGame).IsDefined(typeof(KindAttribute), false));
         Assert.Null(shape.Folder);
         Assert.False(shape.IsPackKind);
-        // A new save: no name yet, the old game's new hero (no race, HP 31, Mana 20, 5 gold), no look.
+        // A new save: no name yet, the old game's new hero (no race, HP 31, Mana 20, 5 gold), no look, a world still to be made.
         Assert.Equal("", new SaveGame().Name);
         Assert.Equal(new Data.Actors.ActorSheet(), new SaveGame().Hero);
         Assert.Null(new SaveGame().Look);
+        Assert.Null(new SaveGame().World);
     }
 
     /// <summary>Version 1 (GM1's: a name) upgrades to the old game's new hero with no race and no look, so a GM1 character opens on the new hero's flow (Q26).</summary>
     [Fact]
     public void Version1UpgradesToANewHeroWithNoRaceAndNoLook()
     {
-        Assert.Equal(new SaveGame { Name = "Ser Alrik", Hero = new Data.Actors.ActorSheet(), Look = null }, new SaveGame.V1 { Name = "Ser Alrik" }.Upgrade());
+        Assert.Equal(new SaveGame.V2 { Name = "Ser Alrik", Hero = new Data.Actors.ActorSheet(), Look = null }, new SaveGame.V1 { Name = "Ser Alrik" }.Upgrade());
         var hero = new SaveGame.V1 { Name = "x" }.Upgrade().Hero;
         Assert.Equal((null, 1, 31, 20, 5, 1), (hero.Race, hero.Level, hero.Hp, hero.Mana, hero.Purse.Gold, hero.ClassPoints));
         // Read from either form of version 1.
         Assert.Equal(new SaveGame { Name = "Ser Alrik" }, RecordSerializer.FromJson<SaveGame>("{ \"$types\": { \"save.game\": 1 }, \"name\": \"Ser Alrik\" }"));
         Assert.Equal(new SaveGame { Name = "Ser Alrik" }, RecordSerializer.FromBinary<SaveGame>(LibraryRecords.Read("save.game", "ser-alrik", ".rec")));
+    }
+
+    /// <summary>Version 2 (GM2's and GM3's: a hero with a look and gear) keeps all of it and has no world yet (GM4-P1).</summary>
+    [Fact]
+    public void Version2UpgradesWithEverythingKeptAndNoWorld()
+    {
+        var hero = ActorSheetTests.Geared with { Race = "human" };
+        Assert.Equal(new SaveGame { Name = "Ser Alrik", Hero = hero, Look = TestLooks.WayfarerLook, World = null }, new SaveGame.V2 { Name = "Ser Alrik", Hero = hero, Look = TestLooks.WayfarerLook }.Upgrade());
+        foreach (var form in new[] { ".rec", ".json" })
+        {
+            Assert.Equal(("save.game", 2), LibraryRecords.Table("save.game", "ser-alrik-geared", form)[0]);
+            Assert.Equal(LibraryRecordLayoutTests.Played with { Hero = hero }, LibraryRecords.Load("save.game", "ser-alrik-geared", form));
+        }
     }
 
     /// <summary>The look is the hero's race's: the race and the look are chosen together (Q25, Q26); no look with no race.</summary>
@@ -107,13 +121,14 @@ public class SaveGameTests
         var json = RecordSerializer.ToJson(save);
         // Indented by two spaces, non-ASCII kept but a character outside the BMP escaped (the records' JSON form); the
         // new hero in full, no look (a null left out).
-        Assert.StartsWith("{\n  \"$types\": {\n    \"save.game\": 2,\n    \"actor.sheet\": 2,", json);
+        Assert.StartsWith("{\n  \"$types\": {\n    \"save.game\": 3,\n    \"actor.sheet\": 2,", json);
         Assert.Contains("\n  \"name\": \"Ælfrida \\\"the Ember\\\" \\uD83D\\uDF02\",\n  \"hero\": {\n    \"level\": 1,", json);
         Assert.DoesNotContain("\"look\"", json);
+        Assert.DoesNotContain("\"world\"", json);
         Assert.Equal(save, RecordSerializer.FromJson<SaveGame>(json));
         Assert.Equal("save.game", RecordSerializer.RootTypeName(RecordSerializer.ToBinary(save)));
-        // A played hero with its look.
-        var played = new SaveGame { Name = "Ser Alrik", Hero = ActorSheetTests.Played with { Race = "human" }, Look = TestLooks.WayfarerLook with { Preset = "human-male-1" } };
+        // A played hero with its look, on a journey.
+        var played = LibraryRecordLayoutTests.Travelling;
         Assert.Equal(played, RecordSerializer.FromBinary<SaveGame>(RecordSerializer.ToBinary(played)));
         Assert.Equal(played, RecordSerializer.FromJson<SaveGame>(RecordSerializer.ToJson(played)));
         Assert.Contains("\"look\": {\n    \"race\": \"human\",\n    \"sex\": \"male\",\n    \"body\": \"human-male-average\",\n    \"parts\": {\n      \"face\": \"face-human-male-1\",",

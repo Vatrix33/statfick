@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.opening": 1,
+    "world.opening-round": 1,
+    "world.stance": 1
+  },
+  "name": "First Pit",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/firstpit-near",
+        "models/map/landmarks/firstpit-mid",
+        "models/map/landmarks/firstpit-far"
+      ]
+    }
+  ],
+  "opening": {
+    "$type": "world.opening-round",
+    "radius": 139.36,
+    "squash": 0.8
+  },
+  "stance": {
+    "room": 140,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 4,
+    "covers": false
+  }
+}

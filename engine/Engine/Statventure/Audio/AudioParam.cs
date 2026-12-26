@@ -225,6 +225,38 @@ internal sealed class AudioParam
         return this;
     }
 
+    /// <summary>
+    /// Not Blink's: holds the value where it is from <paramref name="now"/> on (the quantum's start or a time in it), for the
+    /// ramp that follows. <see cref="CancelAndHoldAtTime"/>, but for the quanta whose start, read back as frames, rounds below
+    /// their first frame (about 1 in 14): there Blink takes the hold for past and loses the value a ramp had reached, and the
+    /// hold is made one rounding step later, still at that frame (Docs/Audio.md, "The region crossfade", "A switch inside a
+    /// fade"; the user's GM4-19). And a second hold at the same time takes back the line begun there, where Blink's loses the
+    /// value at twice as many quanta. Gives the time it holds from, for a change that starts there.
+    /// </summary>
+    internal double Hold(double now)
+    {
+        if (now * _graph.SampleRate < _graph.CurrentSampleFrame)
+            now = Math.BitIncrement(now);
+        if (_events is [.., { Type: EventType.CancelValues } held, { Type: EventType.LinearRampToValue }] && held.Time == now)
+            RemoveCancelledEvents(_events.Count - 1);
+        else
+            CancelAndHoldAtTime(now);
+        return now;
+    }
+
+    /// <summary>
+    /// Not Blink's: a straight line from the value it has at <paramref name="now"/> to <paramref name="value"/> at
+    /// <paramref name="end"/>. A value reached before <paramref name="now"/> is set there anew: a hold adds nothing after it, and the
+    /// ramp would start back at that value's own time, far along its line at once (Docs/Audio.md, "Held sounds").
+    /// </summary>
+    internal void LineTo(float value, double now, double end)
+    {
+        now = Hold(now);
+        if (_events.Count == 0 || _events[^1].Time < now)
+            SetValueAtTime(_events.Count == 0 ? _intrinsic : _events[^1].Value, now);
+        LinearRampToValueAtTime(value, end);
+    }
+
     static void RequireNonNegative(double time)
     {
         if (!(time >= 0))

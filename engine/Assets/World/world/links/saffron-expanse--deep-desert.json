@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "world.link": 1,
+    "world.link-end": 1,
+    "world.point": 1
+  },
+  "order": 120,
+  "from": {
+    "region": "saffron-expanse",
+    "id": "east-road",
+    "name": "Road to the Deep Desert",
+    "at": {
+      "x": 1580,
+      "y": 120
+    },
+    "arrival": {
+      "x": 1532,
+      "y": 140
+    }
+  },
+  "to": {
+    "region": "deep-desert",
+    "id": "west-road",
+    "name": "Road to the Saffron Expanse",
+    "at": {
+      "x": 20,
+      "y": 900
+    },
+    "arrival": {
+      "x": 68,
+      "y": 880
+    }
+  }
+}
