@@ -21,28 +21,65 @@ public class OldRuneTests
     const string OneRune = "W 26: one rune is called one; it was called these runes";
     const string WholeSilver = "GM6-31: 15 % more than 60 Gold are 69; they were a Silver less, by a double's rounding";
 
-    /// <summary>What the port does otherwise on purpose: the visit, why, and each thing that differs with its action's place in the visit.</summary>
-    static readonly Dictionary<string, (string Why, string Differs)> OnPurpose = new()
+    /// <summary>
+    /// What the port does otherwise on purpose: the visit, why, and each thing that differs, with its action's place in the visit and what
+    /// the port says there (<see cref="OfThePort"/>), so that another difference is no more right than the old answer.
+    /// </summary>
+    static readonly Dictionary<string, (string Why, string[] Port)> OnPurpose = new()
     {
-        ["the circle, step by step, at the Institute"] = (OnePrice, "9 reads"),
-        ["W 7: two prices for one fitting at the Institute"] = (OnePrice, "4 reads"),
-        ["W 12: a placed rune sold under the circle"] = (InUse, "6 reads, 7 said, 7 purse, 7 pack, 7 sold, 10 said, 11 nothing, 12 reads, 13 said, 13 nothing"),
-        ["W 3: one rune, a copy in each hand"] = (OneHand, "4 worn, 6 reads"),
-        ["W 3: a rune out, a copy in each hand"] = (OneHand, "3 worn"),
-        ["W 11: the last of a favourite rune fitted, nothing asked, its star stays"] = (StarGone, "10 favourites, 12 reads"),
-        ["random circle 5"] = (StarGone, "12 favourites"),
-        ["random circle 28"] = (StarGone, "10 favourites"),
-        ["runes with a Treasure Seeker, level 1"] = (WholeSilver, "2 reads, 3 said, 3 purse"),
-        ["a Salesman's runes with a Treasure Seeker"] = (WholeSilver, "3 asked, 3 said, 3 purse"),
-        ["random circle 15"] = (OneHand, "5 worn, 18 reads"),
-        ["random circle 31"] = (OneHand, "4 worn"),
-        ["random circle 33"] = (OneHand, "6 worn"),
-        ["random circle 39"] = (OneHand, "10 worn, 18 reads"),
-        ["random circle 41"] = (OneRune, "7 said"),
+        ["the circle, step by step, at the Institute"] = (OnePrice,
+            ["9 reads: rune-cinder Rune of Cinder ×1 Fit 24 Gold / rune-day Rune of Day ×1 Fit 36 Gold / rune-heft Rune of Heft ×2 Fit 24 Gold"]),
+        ["W 7: two prices for one fitting at the Institute"] = (OnePrice, ["4 reads: rune-day Rune of Day ×1 Fit 36 Gold"]),
+        ["W 12: a placed rune sold under the circle"] = (InUse,
+        [
+            "6 reads: Sell all non-favorites (off)", "7 said: Those runes cannot be sold. (refused)", "7 purse: 0 0 20",
+            "7 pack: weapon-forged-longsword-85-hfhel-ablum-hfman-s3 rune-heft rune-cinder", "7 sold: 0",
+            "10 said: 2 runes fitted for 60 Gold. It is now the Igniting Empowered Hellstone Longsword.", "10 purse: 0 40 19",
+            "10 pack: weapon-forged-longsword-85-hfhel-ablum-hfman-s3cinhef", "11 nothing: True", "12 reads: nothing / nothing", "13 said: nothing",
+            "13 nothing: True",
+        ]),
+        ["W 3: one rune, a copy in each hand"] = (OneHand,
+        [
+            "4 worn: offHand=weapon-forged-longsword-85-hfhel-ablum-hfman-s3",
+            "6 reads: weapon-forged-longsword-85-hfhel-ablum-hfman-s3 Empowered Hellstone Longsword  Equipped 0 of 3 rune slots filled",
+            "9 worn: as the old again",
+        ]),
+        ["W 3: a rune out, a copy in each hand"] = (OneHand, ["3 worn: offHand=weapon-forged-longsword-85-hfhel-ablum-hfman-s3cin"]),
+        ["W 11: the last of a favourite rune fitted, nothing asked, its star stays"] = (StarGone, ["10 favourites: nothing", "12 reads: Sell all non-favorites · 60 Gold"]),
+        ["random circle 5"] = (StarGone, ["12 favourites: nothing", "22 favourites: as the old again"]),
+        ["random circle 28"] = (StarGone,
+        [
+            "10 favourites: armor-forged-scale-armor-1-hmboi-bbraw-hfraw-s1 rune-heft",
+            "16 favourites: rune-heft armor-forged-scale-armor-1-hmboi-bbraw-hfraw-s1wit",
+        ]),
+        ["runes with a Treasure Seeker, level 1"] = (WholeSilver,
+        [
+            "2 reads: rune-heft Rune of Heft ×1 69 Gold each / Sell all non-favorites · 2 Platinum · 76 Gold", "3 said: Sold 1 rune for 69 Gold.",
+            "3 purse: 0 69 20", "4 purse: 0 76 22", "6 purse: 0 56 21",
+        ]),
+        ["a Salesman's runes with a Treasure Seeker"] = (WholeSilver,
+        [
+            "3 asked: Sell all 2 non-favorited runes for 2 Platinum · 48 Gold · 40 Silver? Favorites are kept.",
+            "3 said: Sold 2 runes for 2 Platinum · 48 Gold · 40 Silver.", "3 purse: 20 31 23",
+        ]),
+        ["random circle 15"] = (OneHand,
+        [
+            "5 worn: offHand=weapon-forged-longsword-61-hfabo-hfvul-rtpin-s1", "7 worn: as the old again",
+            "11 worn: offHand=weapon-forged-longsword-61-hfabo-hfvul-rtpin-s1", "16 worn: offHand=weapon-forged-longsword-61-hfabo-hfvul-rtpin-s1mus",
+            "18 reads: weapon-forged-longsword-61-hfabo-hfvul-rtpin-s1mus Runed Piercing Ancient Boreum Longsword  Equipped 1 of 1 rune slots filled",
+        ]),
+        ["random circle 31"] = (OneHand, ["4 worn: offHand=weapon-forged-spear-72-dwdam-dwdws-dwoak-s1", "10 worn: as the old again"]),
+        ["random circle 33"] = (OneHand, ["6 worn: offHand=weapon-masterwork-winged-hussar-33-rtexi-elbir-dwman-s2"]),
+        ["random circle 39"] = (OneHand,
+        [
+            "10 worn: offHand=weapon-forged-axe-13-ablum-rtrei-hmpin-s3",
+            "18 reads: weapon-forged-axe-13-ablum-rtrei-hmpin-s3 Empowered Lumium Axe  Equipped 0 of 3 rune slots filled",
+        ]),
+        ["random circle 41"] = (OneRune, ["7 said: Removing this rune costs 2 Platinum · 88 Gold. (refused)"]),
     };
 
     // Every action played, how many the old window had no button for, and how many were refused or declined.
-    const string Counted = "busy 12, buy-rune 68, buy-rune refused 18, choose 242, choose nothing 4, close 1, fit 200, fit nothing 68, fit refused 9, go 4, look 117, look at fitting 96, "
+    const string Counted = "busy 12, buy-rune 68, buy-rune refused 18, choose 242, choose nothing 4, close 1, fit 200, fit nothing 68, fit refused 9, go 4, listed with a reason 18, look 117, look at fitting 96, "
         + "look at runes 5, look at sell 14, menu 179, menu nothing 2, one favourite asked about 7, one rune 44, open 141, place 280, place nothing 102, point 9, remove 83, remove declined 6, "
         + "remove nothing 32, remove refused 7, runes' stars gone 32, sell 74, sell nothing 1, sell refused 3, sell-all 32, sell-all declined 15, sell-rest 19, sell-rest declined 4, slot 43, "
         + "slot nothing 8, spend 5";
@@ -58,27 +95,44 @@ public class OldRuneTests
         {
             var name = input.GetProperty("name").GetString()!;
             var visit = new Visit(input, counts);
-            var told = new List<(string Key, string Text)>();
+            var told = new List<(string Port, string Text)>();
+            var going = new Dictionary<string, string>();
             var at = 0;
             foreach (var (action, step) in input.GetProperty("actions").EnumerateArray().Zip(output.GetProperty("steps").EnumerateArray()))
             {
-                // What differs once goes on differing: the first time tells.
                 foreach (var (what, theirs, ours) in visit.Play(action, step))
-                    if (theirs != ours && (what is "reads" or "said" or "nothing" or "asked" || !told.Any(one => one.Key.Split(' ', 2)[1] == what)))
-                        told.Add(($"{at} {what}", $"{name}, {at} {what}: {theirs}\n    port {ours}"));
+                {
+                    var port = theirs == ours ? "" : OfThePort(what, theirs, ours);
+                    // What somebody has goes on differing: told where it begins, changes or ends.
+                    var before = what is "reads" or "said" or "nothing" or "asked" ? "" : going.GetValueOrDefault(what, "");
+                    if (port != before)
+                        told.Add(($"{at} {what}: {(port.Length > 0 ? port : "as the old again")}", $"{name}, {at} {what}: {theirs}\n    port {ours}"));
+                    going[what] = port;
+                }
                 at++;
             }
             visit.CountStars();
-            var differs = string.Join(", ", told.Select(one => one.Key));
-            var (why, expected) = OnPurpose.GetValueOrDefault(name, ("", ""));
-            if (differs != expected)
-                wrong.AddRange(told.Select(one => one.Text).Prepend($"--- {name}: \"{differs}\", expected \"{expected}\" {why}"));
+            var (why, expected) = OnPurpose.GetValueOrDefault(name, ("", []));
+            if (!told.Select(one => one.Port).SequenceEqual(expected))
+                wrong.AddRange([$"--- {name}: {why}", .. told.Select(one => $"\"{one.Port}\","), "expected", .. expected, .. told.Select(one => one.Text)]);
         }
         Assert.True(wrong.Count == 0, $"{wrong.Count} lines\n" + string.Join("\n", wrong));
         Assert.True(OnPurpose.Keys.All(name => cases.Any(one => one.Input.GetProperty("name").GetString() == name)));
         var counted = string.Join(", ", counts.OrderBy(one => one.Key, StringComparer.Ordinal).Select(one => $"{one.Key} {one.Value}"));
         Assert.True(counted == Counted, counted);
     }
+
+    // The port's words where they differ: of what a visit reads the lines that do, of what is worn the slots; all of it where the old game has
+    // more lines or fewer.
+    static string OfThePort(string what, string theirs, string ours)
+    {
+        string[] Parts(string text) => what switch { "reads" => text.Split(Line), "worn" => text.Split(' '), _ => [text] };
+        var (old, port) = (Parts(theirs), Parts(ours));
+        return string.Join(" / ", (old.Length == port.Length ? port.Where((part, at) => part != old[at]) : port).Select(part => part.Length > 0 ? part : "nothing"));
+    }
+
+    // Between those lines.
+    const string Line = "\n    ";
 
     /// <summary>A visit played on the port's rules by what the window will do: what lies in the circle, the runes placed, the open list.</summary>
     sealed class Visit(JsonElement input, Dictionary<string, int> counts)
@@ -134,8 +188,10 @@ public class OldRuneTests
 
         void Count(string what) => counts[what] = counts.GetValueOrDefault(what) + 1;
 
-        // The runes the open slot's list lets be placed.
-        IEnumerable<RuneChoice> Offered => _piece is null ? [] : Runes.Choices(_hero, _piece.Id, Placed).Where(one => one.Reason.Length == 0);
+        // The runes the open slot's list lets be placed. Those that can't go in stand there with the reason (W 13), which the old list left
+        // out without a word: they are no difference here but counted at each look, and held by RuneRulesTests and RuneTradeTests.
+        IEnumerable<RuneChoice> Offered => Listed.Where(one => one.Reason.Length == 0);
+        IEnumerable<RuneChoice> Listed => _piece is null ? [] : Runes.Choices(_hero, _piece.Id, Placed);
 
         public IEnumerable<(string What, string Theirs, string Ours)> Play(JsonElement action, JsonElement step)
         {
@@ -331,7 +387,7 @@ public class OldRuneTests
             foreach (var field in step.EnumerateObject())
                 _old[field.Name] = field.Value;
             static string Coins(Purse purse) => $"{purse.Silver} {purse.Gold} {purse.Platinum}";
-            static string Slots(ActorEquipment worn) => string.Join(" ", EquipmentSlots.All.Select(slot => worn[slot] ?? "-"));
+            static string Slots(ActorEquipment worn) => string.Join(" ", EquipmentSlots.All.Select(slot => $"{EquipmentSlots.Key(slot)}={worn[slot]}"));
             string List(string name, IEnumerable<string> first) => string.Join(" ", _old.ContainsKey(name) ? _old[name].EnumerateArray().Select(one => one.GetString()) : first);
             var (gear, before) = (_hero.GearOrEmpty, _first.GearOrEmpty);
             yield return ("purse", Coins(_old.TryGetValue("purse", out var purse) ? PurseOf(purse) : _first.Purse), Coins(_hero.Purse));
@@ -362,7 +418,7 @@ public class OldRuneTests
                     .Append(Button(circle.GetProperty("fit"))).Append(Button(circle.GetProperty("remove")));
             if (look.TryGetProperty("sellRest", out var rest))
                 rows = rows.Append(Button(rest));
-            return string.Join("\n    ", rows);
+            return string.Join(Line, rows);
 
             // "Epic Longsword · Lv 85 · ×2 · Equipped", "Rare Elemental rune · ×1 owned".
             static string? Part(JsonElement row, string start) =>
@@ -384,7 +440,11 @@ public class OldRuneTests
                         $"{Named(copies.Key)} {Times(copies.Sum(one => one.Count), always: false)} {(copies.Any(one => one.Slot is not null) ? "Equipped" : "")} "
                         + $"{Items.Get(copies.Key)!.ForgedSpec!.Runes.Count} of {Items.Get(copies.Key)!.ForgedSpec!.Slots} rune slots filled"));
                 else if (_choosing is not null)
+                {
                     rows.AddRange(Offered.Select(one => $"{Named(one.Id)} {Times(one.Count)} Fit {ShopRules.FormatPrice(one.Price)}"));
+                    foreach (var _ in Listed.Except(Offered))
+                        Count("listed with a reason");
+                }
                 rows.Add(_piece is null ? "" : Items.Get(_piece.Id)!.Name);
                 rows.Add(Placed.Count == 0 ? "" : $"Fit {(Placed.Count == 1 ? "rune" : $"{Placed.Count} runes")} · {Price(Runes.FitPrice(Placed))}");
                 rows.Add(_piece is null || Runes.RemovalPrice(_piece.Id) == 0 ? "" : $"Remove all runes · {Price(Runes.RemovalPrice(_piece.Id))}");
@@ -398,7 +458,7 @@ public class OldRuneTests
                 var rest = Runes.Unstarred(_hero, Placed).Sum(one => one.Quantity * Each(one.Item));
                 rows.Add("Sell all non-favorites" + (rest > 0 ? $" · {ShopRules.FormatPrice(rest)}" : " (off)"));
             }
-            return string.Join("\n    ", rows);
+            return string.Join(Line, rows);
 
             string Price(double price) => ShopRules.FormatPrice(price) + (ShopRules.WalletValue(_hero.Purse) < price ? " (off)" : "");
         }

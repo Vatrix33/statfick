@@ -357,7 +357,10 @@ public class ModFaultTests
         }
     }
 
-    /// <summary>Two mods' runes with one code: an id can only mean one of them, so only that one is fitted; the other goes nowhere, for nothing, and says so before.</summary>
+    /// <summary>
+    /// Two mods' runes with one code: an id can only mean one of them, so only that one is sold and fitted; whoever has the other fits it
+    /// nowhere, for nothing, is told so before, and can still sell it.
+    /// </summary>
     [Fact]
     public void ARuneTheNewIdWouldNotNameIsNotFitted()
     {
@@ -374,6 +377,43 @@ public class ModFaultTests
         var fitted = trade.Fit(hero, new(bare, null, 1), [spur]);
         Assert.Equal([bare + "spq", spark], fitted.Hero.GearOrEmpty.Items);
         Assert.Equal([bare, spark, spur], trade.TakeOut(fitted.Hero, fitted.Piece!).Hero.GearOrEmpty.Items);
+        // Nobody buys what no piece can take.
+        Assert.Equal([.. new RuneTrade(ItemRulesTests.Rules, MagicPlace.Tower).ForSale.Append(spur).Order()], trade.ForSale.Order());
+        var buying = trade.Buy(spark, hero, TradeBonuses.None);
+        Assert.Equal((PurchaseRefusal.NotThere, "Rune of the Spark is no longer on the shelf."), (buying.Refusal, buying.Message));
+        Assert.Same(hero, buying.Hero);
+        Assert.Equal(6000, trade.Sell(hero, [new() { Item = spark, Quantity = 1 }], TradeBonuses.None).Silver);
+    }
+
+    /// <summary>
+    /// A rune whose code isn't three small letters: the checks refuse its mod, and in data nobody checked it isn't for sale and goes into
+    /// no weapon, armour or masterwork. The piece would become an id no one can read.
+    /// </summary>
+    [Fact]
+    public void ARuneThatNoIdCanHoldIsNotFitted()
+    {
+        const string spark = "rune-spark", heft = "rune-heft";
+        string[] bare = ["weapon-forged-longsword-50-abdam-hfoak-hfque-s3", "armor-forged-full-plate-50-hmdws-hmraw-hmraw-s2", "weapon-masterwork-tidepiercer-85-dwmyt-bbaby-hfegw-s3"];
+        var hero = Hero(100000, [.. bare, spark, heft]);
+        foreach (var code in new[] { "", "sp", "sp1", "SPQ", "spé", "spark", "cinhef" })
+        {
+            using var mod = new Modded((ForgeNames.RunesFolder, "spark", Game<ForgeRune>(ForgeNames.RunesFolder, "muscle") with { Name = "Rune of the Spark", Code = code }));
+            Assert.NotEmpty(mod.Problems);
+            var trade = new RuneTrade(mod.Rules, MagicPlace.Tower);
+            Assert.DoesNotContain(spark, trade.ForSale);
+            Assert.Equal(PurchaseRefusal.NotThere, trade.Buy(spark, hero, TradeBonuses.None).Refusal);
+            foreach (var piece in bare)
+            {
+                Assert.Equal(["Unknown rune", ""], trade.Choices(hero, piece, []).OrderBy(one => one.Id == heft).Select(one => one.Reason));
+                foreach (var runes in new string[][] { [spark], [heft, spark] })
+                {
+                    var refused = trade.Fit(hero, new(piece, null, 1), runes);
+                    Assert.Equal((false, "Those runes no longer fit."), (refused.Success, refused.Message));
+                    Assert.Same(hero, refused.Hero);
+                }
+                Assert.True(trade.Fit(hero, new(piece, null, 1), [heft]).Success);
+            }
+        }
     }
 
     // ---- Makers found only as loot (GM6-39) ----

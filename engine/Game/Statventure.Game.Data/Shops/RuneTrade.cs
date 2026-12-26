@@ -26,8 +26,11 @@ public sealed class RuneTrade(ItemRules items, MagicPlace place)
 
     // ---------- Buying and selling: the Magic Tower alone ----------
 
-    /// <summary>The runes this place sells, in the runes' order: at the Tower every one there is, without end; at the Institute none.</summary>
-    public IReadOnlyList<string> ForSale => place == MagicPlace.Tower ? [.. Forge.RuneIds.Select(rune => Forge.RuneItemId(rune)!)] : [];
+    /// <summary>
+    /// The runes this place sells, in the runes' order: at the Tower every one a piece could keep (<see cref="ForgeRules.CanBeInAnId"/>:
+    /// all of the game's), without end; at the Institute none.
+    /// </summary>
+    public IReadOnlyList<string> ForSale => place == MagicPlace.Tower ? [.. Forge.RuneIds.Where(Forge.CanBeInAnId).Select(rune => Forge.RuneItemId(rune)!)] : [];
 
     /// <summary>Buys one rune, which goes to the pack's end; or changes nothing and says why.</summary>
     public RunePurchase Buy(string id, ActorSheet hero, TradeBonuses bonuses)

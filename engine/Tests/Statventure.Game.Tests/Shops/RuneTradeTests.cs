@@ -127,6 +127,13 @@ public class RuneTradeTests
         static string Listed(IReadOnlyList<ShopEntry> entries) => string.Join(" ", entries.Select(one => $"{one.Item} {one.Quantity}"));
         Assert.Equal("rune-heft 2 rune-cinder 1 rune-day 1 rune-precision 1", Listed(Tower.Sellable(hero)));
         Assert.Equal("rune-heft 1 rune-day 1 rune-precision 1", Listed(Tower.Sellable(hero, [Heft, Cinder])));
+        // "Sell all non-favorites" counts, asks about and sells no other.
+        var starred = hero with { Gear = hero.GearOrEmpty with { Favourites = ["rune-precision"] } };
+        Assert.Equal("rune-heft 2 rune-cinder 1 rune-day 1", Listed(Tower.Unstarred(starred)));
+        var rest = Tower.Unstarred(starred, [Heft, Cinder]);
+        Assert.Equal("rune-heft 1 rune-day 1", Listed(rest));
+        Assert.Equal("Sell all 2 non-favorited runes for 1 Platinum · 50 Gold? Favorites are kept.", Tower.QuestionBefore(starred, rest, SaleScope.Unstarred, TradeBonuses.None));
+        Assert.Equal("Sold 2 runes for 1 Platinum · 50 Gold.", Tower.Sell(starred, rest, TradeBonuses.None, [Heft, Cinder]).Message);
         var refused = Tower.Sell(hero, [new() { Item = Cinder, Quantity = 1 }], TradeBonuses.None, [Cinder]);
         Assert.Same(hero, refused.Hero);
         Assert.Equal((0, "Those runes cannot be sold."), (refused.Count, refused.Message));
@@ -148,6 +155,7 @@ public class RuneTradeTests
                 var bought = Tower.Buy(rune, hero, bonuses);
                 var cost = Paid(hero, bought.Hero);
                 Assert.Equal((null, TradeRules.PriceOf(item, bonuses)), (bought.Refusal, cost));
+                Assert.Equal($"{item.Name} bought for {ShopRules.FormatPrice(cost)}. It waits in your pack until it is fitted.", bought.Message);
                 Assert.Equal($"{Sword} {rune}", Held(bought.Hero).Pack);
                 var sold = Tower.Sell(bought.Hero, Tower.Sellable(bought.Hero), bonuses);
                 Assert.Equal((1, TradeRules.SalePriceOf(item, bonuses)), (sold.Count, sold.Silver));
@@ -211,6 +219,9 @@ public class RuneTradeTests
         Refused("Removing this rune costs 3 Platinum · 60 Gold.", runed, Tower.TakeOut(hero, runed));
         Refused("", piece, Tower.Fit(hero, piece, []));
         Refused("", piece, Tower.TakeOut(hero, piece));
+        // That they don't fit is said before the price, as in the old game.
+        foreach (var runes in new string[][] { [Day], [Heft, Heft], [Heft, Cinder, Day] })
+            Refused("Those runes no longer fit.", piece, Tower.Fit(hero, piece, runes));
         // Rich enough: it is the runes, or the piece.
         hero = hero with { Purse = new() { Platinum = 9 } };
         foreach (var runes in new string[][] { [Day], [Heft, Heft], [Cinder, Day], ["rune-nothing"], ["heft"] })
@@ -226,5 +237,7 @@ public class RuneTradeTests
         Assert.Same(hero, bought.Hero);
         Assert.Equal((PurchaseRefusal.TooFewCoins, "Rune of Heft costs 1 Platinum · 20 Gold."), (bought.Refusal, bought.Message));
         Assert.Equal(PurchaseRefusal.NotThere, Tower.Buy("rune-nothing", hero, TradeBonuses.None).Refusal);
+        // What isn't sold here has no price to be too poor for.
+        Assert.Equal(PurchaseRefusal.NotThere, Institute.Buy(Heft, hero, TradeBonuses.None).Refusal);
     }
 }
