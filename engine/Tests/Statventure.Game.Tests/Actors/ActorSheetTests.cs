@@ -1,6 +1,7 @@
 using System.Reflection;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 using Statventure.Records;
 
 namespace Statventure.Game.Tests;
@@ -48,6 +49,20 @@ public class ActorSheetTests
         },
     };
 
+    /// <summary>
+    /// That sheet with spells (version 3's fixture, GM7 step A23): one with all ten ranks and what they cost, one with none, one whose mod is
+    /// gone with a rank in each thing a summon offers (GM7-P14).
+    /// </summary>
+    internal static ActorSheet Learned { get; } = Geared with
+    {
+        Spells =
+        [
+            new() { Id = "fire-bolt-fire-damage", Ranks = new Dictionary<string, int> { ["power"] = 5, ["duration"] = 3, ["chance"] = 2 }, PaidSilver = 3575 },
+            new() { Id = "summon-imp-retinue-dark-summon" },
+            new() { Id = "a-retired-mods-golem-basic-summon", Ranks = new Dictionary<string, int> { ["mana"] = 1, ["vitality"] = 1, ["might"] = 1, ["speed"] = 1 }, PaidSilver = 999 },
+        ],
+    };
+
     [Fact]
     public void ANewSheetIsTheOldGamesNewHero()
     {
@@ -61,13 +76,13 @@ public class ActorSheetTests
     [Fact]
     public void TheRecordsArePartsOfASaveNotEntries()
     {
-        foreach (var type in new[] { typeof(ActorSheet), typeof(AttributeSet), typeof(ActorBonuses), typeof(Purse), typeof(ActorGear), typeof(ActorEquipment) })
+        foreach (var type in new[] { typeof(ActorSheet), typeof(AttributeSet), typeof(ActorBonuses), typeof(Purse), typeof(ActorGear), typeof(ActorEquipment), typeof(KnownSpell) })
         {
             Assert.True(type.IsDefined(typeof(NotAPackKindAttribute), false), type.Name);
             Assert.False(RecordShape.Of(type).IsPackKind, type.Name);
             Assert.Null(type.GetCustomAttribute<KindAttribute>());
         }
-        Assert.Equal(("actor.sheet", 2), (typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Name, typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Version));
+        Assert.Equal(("actor.sheet", 3), (typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Name, typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Version));
         // Each of the sheet's fields says which old field it is.
         foreach (var field in RecordShape.Of(typeof(ActorSheet)).Fields)
             Assert.Contains("(the old ", field.Help ?? "");
@@ -76,7 +91,7 @@ public class ActorSheetTests
     [Fact]
     public void ASheetKeepsEveryFieldInBothForms()
     {
-        foreach (var sheet in new[] { new ActorSheet(), Played })
+        foreach (var sheet in new[] { new ActorSheet(), Played, Learned })
         {
             Assert.Equal(sheet, RecordSerializer.FromBinary<ActorSheet>(RecordSerializer.ToBinary(sheet)));
             Assert.Equal(sheet, RecordSerializer.FromJson<ActorSheet>(RecordSerializer.ToJson(sheet)));
@@ -93,10 +108,13 @@ public class ActorSheetTests
         LibraryRecords.Ensure("new-hero", new ActorSheet());
         LibraryRecords.Ensure("played", Played);
         LibraryRecords.Ensure("geared", Geared);
+        LibraryRecords.Ensure("learned", Learned);
         Assert.Equal(new ActorSheet(), LibraryRecords.Load("actor.sheet", "new-hero", ".json"));
         Assert.Equal(Geared, LibraryRecords.Load("actor.sheet", "geared", ".json"));
         Assert.Equal(Geared, LibraryRecords.Load("actor.sheet", "geared", ".rec"));
         Assert.Equal(Played, LibraryRecords.Load("actor.sheet", "played", ".rec"));
+        Assert.Equal(Learned, LibraryRecords.Load("actor.sheet", "learned", ".json"));
+        Assert.Equal(Learned, LibraryRecords.Load("actor.sheet", "learned", ".rec"));
     }
 
     [Fact]

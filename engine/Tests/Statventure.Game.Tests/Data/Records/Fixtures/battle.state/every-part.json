@@ -6,12 +6,13 @@
     "battle.bounty": 1,
     "battle.bounty.drop": 1,
     "battle.bounty.ingredient": 1,
-    "actor.sheet": 2,
+    "actor.sheet": 3,
     "actor.attributes": 1,
     "actor.bonuses": 1,
     "actor.purse": 1,
     "actor.gear": 1,
     "actor.equipment": 1,
+    "actor.known-spell": 1,
     "battle.timed-effect": 1,
     "battle.effect": 1,
     "battle.effect.poison": 1,
@@ -54,7 +55,7 @@
     "battle.effect.rise-again": 1,
     "battle.effect.timed-barrier": 1,
     "battle.effect.held": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.incoming-attack-damage-percent": 1,
     "battle.effect.mark": 1,
     "battle.effect.foretold": 1,
@@ -213,7 +214,33 @@
             "artifact-second-wind-artifact-lv37",
             "key-item-phylactery-core"
           ]
-        }
+        },
+        "spells": [
+          {
+            "id": "fire-bolt-fire-damage",
+            "ranks": {
+              "power": 5,
+              "duration": 3,
+              "chance": 2
+            },
+            "paidSilver": 3575
+          },
+          {
+            "id": "summon-imp-retinue-dark-summon",
+            "ranks": {},
+            "paidSilver": 0
+          },
+          {
+            "id": "a-retired-mods-golem-basic-summon",
+            "ranks": {
+              "mana": 1,
+              "vitality": 1,
+              "might": 1,
+              "speed": 1
+            },
+            "paidSilver": 999
+          }
+        ]
       },
       "maxHp": 192.25,
       "maxMana": 193.25,
@@ -549,7 +576,13 @@
           "effect": {
             "$type": "battle.effect.spell-power-percent",
             "amount": 101.25,
-            "element": "text 2"
+            "element": "text 4",
+            "maxTier": 106.25,
+            "categories": [
+              "text 2",
+              "text 3"
+            ],
+            "excludeElement": "text 5"
           },
           "begins": 0,
           "unpreventable": false,
@@ -562,7 +595,16 @@
           "effect": {
             "$type": "battle.effect.spell-cost-percent",
             "amount": 101.25,
-            "element": "text 2"
+            "element": "text 4",
+            "namePrefix": "text 8",
+            "minTier": 107.25,
+            "maxTier": 106.25,
+            "summonOnly": true,
+            "categories": [
+              "text 2",
+              "text 3"
+            ],
+            "excludeElement": "text 5"
           },
           "begins": 0,
           "unpreventable": false,

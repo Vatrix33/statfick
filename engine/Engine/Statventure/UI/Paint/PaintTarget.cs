@@ -817,11 +817,11 @@ internal sealed class PaintTarget
             _canvas!.DrawBackdropBlur(rect, radii, blurRadius);
     }
 
-    public void DrawImage(int textureIndex, RectF rect, RectF? uv = null, CornerRadii radii = default, Color? tint = null, SamplerKind sampler = SamplerKind.LinearClamp)
+    public void DrawImage(int textureIndex, RectF rect, RectF? uv = null, CornerRadii radii = default, Color? tint = null, SamplerKind sampler = SamplerKind.LinearClamp, bool premultiplied = false)
     {
         Record(rect);
         if (Draws)
-            _canvas!.DrawImage(textureIndex, rect, uv, radii, tint, sampler);
+            _canvas!.DrawImage(textureIndex, rect, uv, radii, tint, sampler, premultiplied);
     }
 
     public void DrawImage(GpuImage image, RectF rect, RectF? uv = null, CornerRadii radii = default, Color? tint = null, SamplerKind sampler = SamplerKind.LinearClamp)

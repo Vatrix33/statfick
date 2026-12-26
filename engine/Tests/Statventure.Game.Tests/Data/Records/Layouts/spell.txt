@@ -1,0 +1,22 @@
+spell 1
+  1 name: string = ""
+  2 element: string = "basic"
+  3 tier: int32 = 1
+  4 kind: string = "damage"
+  5 target: string = "enemy"
+  6 actionPoints: int32 = 3
+  7 mana: int32 = 0
+  8 hpPercent: float64? = null
+  9 repeatManaPercent: float64? = null
+  10 usesFallen: int32? = null
+  11 priceSilver: int32 = 0
+  12 power: effect.skill-power? = null
+  13 parts: list<spell.part> = []
+  14 seasons: list<spell.season>? = null
+  15 dragonbreath: bool = false
+  16 augments: list<string> = []
+  17 description: string = ""
+  18 casters: list<string>? = null
+  19 inShops: bool = true
+  20 inCatalogue: bool = true
+  21 order: int32 = 0

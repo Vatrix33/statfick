@@ -257,8 +257,10 @@ public sealed partial class Battle
     }
 
     /// <summary>What the lasting effects of a kind on a fighter add up to, the weather's with them.</summary>
-    internal double Total<T>(Fighter fighter, Func<T, double> amount) where T : BattleEffect =>
-        fighter.Effects.Sum(timed => timed.Effect.Of<T>().Sum(amount)) + _air.Parts.Sum(part => part.Of<T>().Sum(amount));
+    internal double Total<T>(Fighter fighter, Func<T, double> amount) where T : BattleEffect => Lasting<T>(fighter).Sum(amount);
+
+    /// <summary>The lasting effects of a kind on a fighter, a status's parts among them, then the weather's.</summary>
+    IEnumerable<T> Lasting<T>(Fighter fighter) where T : BattleEffect => fighter.Effects.SelectMany(timed => timed.Effect.Of<T>()).Concat(_air.Parts.SelectMany(part => part.Of<T>()));
 
     /// <summary>The effects of a kind on the armour and shield the fighter wears, each with its item.</summary>
     IEnumerable<(GameItem Item, T Effect)> DefenseEffects<T>(Fighter fighter) where T : Effect => EffectsOn<T>(Rules.Items.WornDefenseItems(fighter.Sheet));

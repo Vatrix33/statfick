@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1
+  },
+  "name": "Thunderbolt of Talos",
+  "element": "lightning",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 4,
+  "mana": 32,
+  "priceSilver": 0,
+  "power": {
+    "base": 58,
+    "primary": "intelligence",
+    "primaryRatio": 0.8,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.5
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Tankina and Gorthok only. Call down the storm god's thunderbolt, dealing {power} Lightning damage to one enemy. Costs 4 AP and 32 Mana before modifiers.",
+  "casters": [
+    "tankina-disciple-of-talos-level-44",
+    "thunder-boar-gorthok-level-40"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3840
+}

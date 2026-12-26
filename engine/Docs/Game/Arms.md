@@ -3728,7 +3728,8 @@ comparison sheets are scratch).
   categories or an excluded element is the forge's text (`ForgeRules.spellEffectText`, step 7's), which
   `EffectLabelNames.SpellEffectText` gives: step 12 passes it; without it the label throws. Not ported here (the forge's).
 - **The loaders** (`ArtifactLoading`, `KeyItemLoading`): an artifact as `parseItemFile` left it (the name trimmed, its
-  first letter a capital; the rarity in small letters; each effect with only the fields the artifacts' loader kept, its
+  first letter a capital; the rarity in small letters; each effect with only the fields the artifacts' loader kept (since GM7 step A7 a percentage on spells keeps all its limits:
+  the old loader dropped five that no old artifact has), its
   weapon type and element trimmed and in small letters, "meele" read as melee, race ids slugified once each; a masterwork
   artifact the Level-80 copy); a key item's name trimmed (its first letter as written). The records hold the files as
   written; the catalogue (`ItemCatalogue.Load`, strict, and `Read`, the checks') gives them by id in their order.

@@ -75,15 +75,12 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
   screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). GM5-1 to
-  GM5-193 are answered (the last on 2026-12-25); GM5-194 to GM5-196 are open since the night to 2026-12-26. **Next:** what stands under 11 and 14 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  GM5-199 are answered (the last on 2026-12-26), none is open. **Next:** what stands under 11, 14 and 15 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
-- **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
-  (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. GM6-1 to GM6-187 are answered (the last on 2026-12-25); GM6-188 to GM6-190 are open since the night to 2026-12-26. **Painted and approved, not in the repo yet:** 14 new room scenes, one for each
-  hour of the day (GM6-164; one is changed: the General Store's dog sleeps at night) and what moves in them (GM6-115).
-  **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others"). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
-  anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
-  B5 …").
-- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells. Open: GM7-23, GM7-24 and GM7-26 to GM7-39. Done: A1, A2 (the old game's results), A18 (the runes' rules), C1 (captures of the old windows), D4's samples (the Augmentation circles). Being built: A3, A4, A23, D8's samples (the Tower's and the Institute's rooms).
+- **GM6** (`Docs/Game/Towns.md`): **done** but for what waits for GM4 (the towns in the save, clock, map and regions: "What is left of A7, A8 and B5 …"): the rules (wave A), the shops' windows, Use in the pack (wave B), sounds and models of all
+  goods, the cauldron, the anvil, the Tailor's table (wave C), the painted rooms behind the windows with what moves in them (C2: seven rooms, three hours, four families of lands, 84 pictures in `rooms.pak`). GM6-1 to GM6-201 are answered, none is open.
+  **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others").
+- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-52 are answered ("User decisions"), none is open. Done: A1, A2 (the old game's results), A3 (the `spell` record and the seven old spells), A4 (the 549 spells' numbers from the drafts), A7 (one function for a spell's numbers and its text), A18 (the runes' rules), A23 (known spells on the sheet), C1 (captures of the old windows), D4 (the Augmentation circles, approved; into the game with C7), the first part of D8 (the Tower's and the Institute's rooms by day, approved). Being built: A5 (Basic is done, Fire, Water), A8 (casting), D1's samples (Fire's spells on the stage).
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -641,18 +638,17 @@ what needs the user's machines):**
   - *Where to start:* a paint fixture with a translucent span (text, a shadow, a background), then
     `UiPainter.CreatesStackingContext` and the inline fragments' painting against Blink's self-painting `PaintLayer` of an
     inline box. Filters and blend modes on inline boxes are probably missing alike.
-- A `line-height: normal` line takes a fallback run's ascent but not its descent or line gap (found 2026-11-14 by GM1
-  step 7, `Docs/Game/Foundation.md`, "How it works", step 7; open, no go yet).
-  - *What the engine does:* `InlineLayout` unites only a fallback run's ascent into the line (`FallbackAscent`).
-  - *What Blink does:* `InlineBoxState::AccumulateUsedFonts` unites in every font the shape result used, each with its
-    ascent and descent and its line gap shared out, the top half floored. Saved in
-    `~/.cache/stat-fick-build/reference-src/chromium-152-source/icons/`.
-  - *Where it matters:* lines with icons, which are fallback runs. Every icon but ▲ ▼ is deeper than Lato (Noto Sans
-    Symbols 2's ♜ 0.63 em against Lato's 0.213), so such a line is shallower than Chromium's. The same held for the
-    fallback fonts before. The first captured line that meets it is the companion's sheet in `magic-companion-spells` (GM7's step C1, 2026-12-26): four symbols up to 1.5 px too low, each named
-    with its distance in `MagicWindowReferenceTests`. Asked as GM7-38: now, or later.
-  - *Where to start:* a layout fixture of Lato lines holding a deep fallback glyph (or an icon) at `line-height: normal`,
-    then `InlineLayout`'s line metrics against `AccumulateUsedFonts`.
+- ~~A `line-height: normal` line takes a fallback run's ascent but not its descent or line gap~~ (found 2026-11-14 by GM1 step 7): **mended 2026-12-26** on the user's word (GM7-38), after Blink's `AccumulateUsedFonts` (Chromium 152,
+  `inline_box_state.cc`).
+  - *Now:* a box of a line with `line-height: normal` is as tall and as deep as every font its text used, each with its own line gap shared out (`InlineLayout`, `BoxState.Unite`); `vertical-align` `middle`, `text-top`, `text-bottom`, `top`
+    and `bottom` go by that too. A space beside a character of a fallback font is the text's own font's (`InlineLayout`, `TextLayout`), as Blink shapes it; an icon's run keeps the space its face takes from the text's font.
+  - *Held by:* the layout fixture `fallback-lines` (Lato with STIX's characters, STIX with Lato's), measured in Chromium at 1, 1.65 and a page zoom; `companion-spells` in `MagicWindowReferenceTests` has no known differences any more.
+- The families after the first in a `font-family` list aren't asked for a character the first one lacks (found 2026-12-26 by GM7-38's fixture; open, no go yet).
+  - *What the engine does:* `FontLibrary.ResolveFor` goes from the list's first family that exists straight to the library's fallback families (the game's: Lato, STIX Two Text) and then to the system's. Blink asks the rest of the list first.
+  - *Where it matters:* nowhere in the captures so far. The game's fallback families are the two its lists name.
+- A bold character from a fallback font is the fallback's regular face made bold, not its bold face, when the text's own font has no bold (found the same way; open, no go yet).
+  - *What the engine does:* `ResolveFor` asks for the resolved face's weight (STIX Two Text has 400 only), not for the one the text wants. `Ɔ` in bold STIX text comes from Lato 400 with synthetic bold, 1.3 % wider than Lato 700's.
+  - *Where it matters:* bold text in STIX with a character only Lato has; no captured screen shows any.
 - No scrollbars from a transformed box reaching past the page (found 2026-11-14 by GM1 step 7; open, no go yet).
   - *What happens:* Chromium gave the icon fixture's page scrollbars where a cell turned 30° reached past the page; the
     engine gave none. In Blink a transformed box's overflow counts in its container's scrollable overflow.
@@ -1772,6 +1768,19 @@ the design and the tests):
   **GM7-19** a called weather is "As strong as the natural one"; **GM7-20** Puppet Strings "Never works on" bosses and unique enemies (they still take the damage); **GM7-21** Prismatic Bolt takes "One of them at random" where a target
   resists several elements equally little; **GM7-22** six spells that share their name with a skill, a weapon or a weather "Keep the names". GM7-11 (undead casters) wasn't asked: it goes to GM9 with the summon spells. The questions with the
   options not taken: `Docs/Game/Magic.md`, "Decisions".
+- **The night's 39 questions of GM5, GM6 and GM7 (2026-12-26, one page with all 84 pictures of the shops): "All as recommended, except: GM6-188 c; GM7-35 b; GM7-41 b; GM7-26 c."** So GM5-194 to GM5-196, GM6-188 to GM6-201, GM7-11 and
+  GM7-23 to GM7-43 are answered. Not the recommendation: **GM6-188** the shop's line over faces in the castle city's Apothecary "Leave it"; **GM7-35** the two spell lists beside the Augmentation circle "Two tabs in a small window"; **GM7-41** the
+  archmage in the Tower's room "He stays where he was", though the line hides his face in a small window; **GM7-26** before a favourite rune is sold "“This item is favorited.” for both". The recommendation, in short: all rooms and circles as
+  shown; a boss loses both AP to a Paralytic Toxin, its text says so; sound and dust wait for the leap; a stunned ally runs when the party flees; every strike of a spell may set off a reaction; "nothing can slow them" lets Chilled and Soaked take
+  hold without the loss of Speed; the engine's too low symbols are mended now; Eventide Absolute's disc closes to a crescent; Undead creatures cast; summoned creatures are as strong as in the old game. The questions with the options not taken:
+  `Combat.md`, `Towns.md`, `Magic.md`, "Decisions".
+- **GM7-44 to GM7-47, what reading the spells' drafts brought up (2026-12-26, the question tool):** "15 support, 1 damage (Recommended)" for the 16 new "offensive" spells that deal nothing when cast; **"Removed, no refund"** (the user's own
+  words) for ranks in an attribute a spell no longer offers after a mod or a new version changed it; "15% of the hit (Recommended)" for the Burning of Prismatic Bolt as Fire; "Add the sentence (Recommended)": the eight reworked spells that
+  don't cost 3 AP say so in their text. `Magic.md`, "Decisions". The user the same day: "If you have questions, just ask them": single questions go through the question tool as they come up.
+- **GM7-52 (2026-12-26, in the chat): "Use exact Mana costs" (recommended):** where the old game's Mana was 1 too low by a double's rounding (a Dragon's Erode: 4 for 5), the port has the exact number. `Magic.md`, "Decisions".
+- **GM5-197 to GM5-199, GM7-48 to GM7-51, what the steps at work brought up (2026-12-26, the question tool):** the recommendation for five: whatever begins right after a critical hit, a failed escape or one's own blow (evade, flight, guard) starts sound,
+  dust and move together; a party runs all together; the toxin's short line says nothing about bosses; number words stay in spell texts where no rank changes the number; `inCatalogue: false` says that a spell rounds down. **Two others:** "Exposed
+  instead" (Prismatic Bolt as Holy leaves Exposed, not Blessed) and "Only the good part grows" (ranks in Effect strength leave what harms the spell's own caster as it is). `Combat.md` and `Magic.md`, "Decisions".
 - **CLOUD-1, Blender in the cloud sessions' setup (2026-12-25, the same page): yes (recommended).** `Tools/Scripts/cloud-setup.sh` gets it (some 400 MB more to download at a session's start), so that every new session can make models and
   rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). Since the evening of that day the
   user has an environment "statfick" of their own (made from the session, approved by them: package managers and MCP servers, no other host) that runs the script as it is in the checkout, so a change to it holds from the next session on;

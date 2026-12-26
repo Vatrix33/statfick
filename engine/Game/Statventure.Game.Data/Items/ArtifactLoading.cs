@@ -4,12 +4,12 @@ namespace Statventure.Game.Data.Items;
 
 /// <summary>
 /// An artifact as the old loader made it from its file entry (<c>parseItemFile</c>, old-game/scripts/app.js 3364–3535), the
-/// item the old rules read: the name trimmed with its first letter a capital, the rarity in small letters, each effect with
-/// only the fields the loader kept (a spell cost's name start, lowest tier, summons, categories and excluded element, and a
-/// spell power's categories and excluded element, are dropped: the artifacts' loader didn't carry them), a weapon type and an
+/// item the old rules read: the name trimmed with its first letter a capital, the rarity in small letters, a weapon type and an
 /// element trimmed and in small letters (the old "meele" read as melee), race ids slugified once each; a masterwork artifact
 /// the Level 80 copy (<see cref="MasterworkArtifacts"/>). The values the checks refuse are cleaned as far as the loader would
-/// have gone before refusing; the catalogue loads only what passes.
+/// have gone before refusing; the catalogue loads only what passes. A percentage on spells keeps every limit it has (GM7 step A7): the
+/// old loader dropped the name's beginning, the lowest tier, "summons only", the categories and the excluded element, which no old
+/// artifact has.
 /// </summary>
 public static class ArtifactLoading
 {
@@ -46,11 +46,11 @@ public static class ArtifactLoading
         };
     }
 
-    /// <summary>One effect as the artifacts' loader kept it.</summary>
+    /// <summary>One effect as the rules read it.</summary>
     public static Effect CleanEffect(Effect effect) => effect switch
     {
-        SpellCostPercent e => new SpellCostPercent { Amount = e.Amount, Element = CleanElement(e.Element), MaxTier = e.MaxTier },
-        SpellPowerPercent e => new SpellPowerPercent { Amount = e.Amount, Element = CleanElement(e.Element), MaxTier = e.MaxTier },
+        SpellCostPercent e => e with { Element = CleanElement(e.Element), ExcludeElement = CleanElement(e.ExcludeElement) },
+        SpellPowerPercent e => e with { Element = CleanElement(e.Element), ExcludeElement = CleanElement(e.ExcludeElement) },
         SpellCostFlat e => e with { Element = CleanElement(e.Element) },
         SpellPowerFlat e => e with { Element = CleanElement(e.Element) },
         ElementResistancePercent e => e with { Element = CleanElement(e.Element) },

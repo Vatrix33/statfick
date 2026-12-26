@@ -17,6 +17,9 @@ public static class WeaponFit
     /// <summary>What a beast has of its own: claws, horns.</summary>
     public const string Natural = "natural";
 
+    /// <summary>Every type that can be asked for (<see cref="Fits"/>), as <see cref="Effects.EffectHelp.WeaponType"/> names them.</summary>
+    public static IReadOnlyList<string> Types { get; } = ["melee", "ranged", Bow, "magic-wand", "spell-staff", OneHanded, OneHandedOrBow, Unarmed, Natural];
+
     /// <summary>Whether <paramref name="weapon"/> (none: bare hands) is of the type <paramref name="wanted"/> (empty or <c>all</c>: every weapon, bare hands too).</summary>
     public static bool Fits(string wanted, GameItem? weapon)
     {

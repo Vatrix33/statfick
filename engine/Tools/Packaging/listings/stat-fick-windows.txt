@@ -155,6 +155,7 @@ file packs/models-shields.pak
 file packs/models-things.pak
 file packs/models-weapons.pak
 file packs/models.pak
+file packs/rooms.pak
 file packs/ui.pak
 file png18.dll
 file stb.dll

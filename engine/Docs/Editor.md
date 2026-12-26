@@ -172,6 +172,7 @@ no file drop, no close request the application can refuse.
   | `terrain` (`TerrainData`) | the description's path without `.terrain.json` | the terrain importer |
   | `scene.sequence` | `world/cutscenes/<name>` | JSON form |
   | `ui.stylesheet` | `ui/styles/<name>` | the UI importer (`.css`) |
+  | `ui.picture-moves` | `ui/images/<picture>-moves` | `Tools/Models/rooms/moves.py`, JSON form |
   | files | `ui/fonts/*.ttf`, `*.otf`, licence texts; `ui/images/` (PNG, SVG) | as they are |
 
   Committed: `audio.pak` (118 record entries) and `ui.pak` (the five font faces and two licence texts).
@@ -192,6 +193,7 @@ no file drop, no close request the application can refuse.
 | `scene.sequence` | `Validate()`, `Validate(stages)` (`ArgumentException`, naming track and cue: "the sequence x, track 3 (audio): cue 2 …"); `Load` checks its stages are in the data | load; **its effects, sounds, clips and UI ids only at `Play`** (S4-6, S6-A) |
 | `terrain` | `Validate()` (`InvalidDataException`) | `Load` |
 | `ui.stylesheet` | `Stylesheet.FromRecord` (`InvalidDataException`); compiling's `Problems` at import | `Load`, import |
+| `ui.picture-moves` | its fields' own checks (`PictureMoves`, `PictureLight`, `PictureLayer`), each problem at its field | the mod check; the game when it shows the room |
 
 The checks say what is wrong in a message, not at which field: four styles (a string, `ArgumentException`,
 `InvalidDataException`, exceptions when compiled or played). Only the serializer's own errors carry a field

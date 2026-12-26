@@ -58,6 +58,7 @@ public sealed class StatFickGame : Application
     readonly GameMods _mods;
     readonly IReadOnlyList<IGameScreen> _screens;
     Figures.ScreenPictures? _pictures;
+    Screens.Shops.WindowRoomMoves? _roomMoves;
     (int Width, int Height) _windowed;
     int _forwardAsked;
 
@@ -172,8 +173,9 @@ public sealed class StatFickGame : Application
         if (ui.Host is { } host)
         {
             _pictures = new Figures.ScreenPictures(Gpu, host.Views, ui.Document, () => ui.Document.Files, _screens, () => settings.ShopAnimations);
+            _roomMoves = new Screens.Shops.WindowRoomMoves(Gpu, host.Views, host.Pictures, ui.Document, () => settings.ShopAnimations);
             foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
-                shop.Towns.Rooms.Pictures = new Screens.Shops.WindowRoomPictures(host.Pictures);
+                (shop.Towns.Rooms.Pictures, shop.Towns.Rooms.Moves) = (new Screens.Shops.WindowRoomPictures(host.Pictures), _roomMoves);
         }
         ApplyVolumes(settings);
         if (GameWindow is { } window)
@@ -287,6 +289,7 @@ public sealed class StatFickGame : Application
         if (Parts is not { } parts)
             return;
         parts.Session.Leave();
+        _roomMoves?.Dispose();
         _pictures?.Dispose();
         parts.Ui.Dispose();
     }
