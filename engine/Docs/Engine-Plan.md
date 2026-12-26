@@ -83,7 +83,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others"). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
   anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
   B5 …").
-- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells. Open: GM7-23, GM7-24 and GM7-26 to GM7-37. Done: A1, A2 (the old game's results), A18 (the runes' rules), D4's samples (the Augmentation circles). Being built: A3, A4, A23, C1.
+- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells. Open: GM7-23, GM7-24 and GM7-26 to GM7-39. Done: A1, A2 (the old game's results), A18 (the runes' rules), C1 (captures of the old windows), D4's samples (the Augmentation circles). Being built: A3, A4, A23, D8's samples (the Tower's and the Institute's rooms).
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -649,7 +649,8 @@ what needs the user's machines):**
     `~/.cache/stat-fick-build/reference-src/chromium-152-source/icons/`.
   - *Where it matters:* lines with icons, which are fallback runs. Every icon but ▲ ▼ is deeper than Lato (Noto Sans
     Symbols 2's ♜ 0.63 em against Lato's 0.213), so such a line is shallower than Chromium's. The same held for the
-    fallback fonts before. No captured line meets it: every captured state lays out box for box with the icons.
+    fallback fonts before. The first captured line that meets it is the companion's sheet in `magic-companion-spells` (GM7's step C1, 2026-12-26): four symbols up to 1.5 px too low, each named
+    with its distance in `MagicWindowReferenceTests`. Asked as GM7-38: now, or later.
   - *Where to start:* a layout fixture of Lato lines holding a deep fallback glyph (or an icon) at `line-height: normal`,
     then `InlineLayout`'s line metrics against `AccumulateUsedFonts`.
 - No scrollbars from a transformed box reaching past the page (found 2026-11-14 by GM1 step 7; open, no go yet).

@@ -330,7 +330,8 @@ the user and wait for their go-ahead before starting the next one.
   `open-shop <blacksmith|tailor|general>` and `open-apothecary`. Behind them the painted rooms (step C2: `ShopRooms`, `TownRooms`, the sheet `shop-rooms.css`);
   the cauldron and the anvil are models (step C3: `Figures/PotView.cs`, `AnvilView.cs`).
   The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 62 states (the pack's four among them), which
-  `TownReferenceTests` reads (`Golden/town-*`).
+  `TownReferenceTests` reads (`Golden/town-*`). The old windows of magic (GM7's step C1): `Tools/Scripts/make-magic-references.sh [<folder> [state ...]]`, 76 states, read by
+  `MagicWindowReferenceTests` (`Golden/magic-*`); what both share is in `capture-windows.sh` and `Reference/window-capture.js`.
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws
