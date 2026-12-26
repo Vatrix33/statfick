@@ -131,6 +131,33 @@ public sealed partial class Battle
         };
     }
 
+    /// <summary>
+    /// Whether an effect that lasts harms whoever has it. What the battle makes of it says so (<see cref="BattleEffect.Harmful"/>), so that whatever a cure can take away is what ranks
+    /// leave as it is on the caster's own side (GM7-50); the kinds that no rule turns into anything yet say it here, and a step that brings one takes it off.
+    /// </summary>
+    internal static bool Harms(Effect effect) => LastingIn(effect, null, new("", new(CauseKind.Nature, "", ""))).ToList() is { Count: > 0 } known ? known.Exists(one => one.Harmful) : effect switch
+    {
+        IncomingElementDamagePercent e => e.Amount > 0,
+        IncomingWeaponHitPercent e => e.Amount > 0,
+        TurnStartMaxHpLossPercent e => e.Amount > 0,
+        IncomingDefeatChanceTimes e => e.Times > 1,
+        DamageDealtPercent e => e.Amount < 0,
+        MaxHpPercent e => e.Amount < 0,
+        AllStatsPercentPerBloodSupply e => e.Amount < 0,
+        LowHpFury e => e.Amount < 0 || e.Evasion < 0,
+        IncomingAttackMissChance e => e.Amount < 0,
+        InterceptAllyAttackChance e => e.Amount < 0,
+        HealingGivenPercent e => e.Amount < 0,
+        DrainHealingPercent e => e.Amount < 0,
+        HealingManaPercent e => e.Amount < 0,
+        DamageLifestealPercent e => e.Amount < 0,
+        WeaponLifestealPercent e => e.Amount < 0,
+        DefeatChanceTimes e => e.Times < 1,
+        FleeDisabled or HealingDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        // The immunities, whoever can't be chosen, a duel, an ally that is guarded, a barrier.
+        _ => false,
+    };
+
     // Those of the data's effects that only change a number while they last (BattleStatus.Kinds): all a status or a weather does so.
     static IEnumerable<BattleEffect> ChangesIn(IEnumerable<Effect> effects, Fighter? bearer, Source source) =>
         effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).SelectMany(effect => LastingIn(effect, bearer, source));

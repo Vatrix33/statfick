@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Magic;
 using Statventure.Records;
@@ -92,11 +93,9 @@ public class SpellRanksTests
             spell.trigger turns: 3 → 4
             spell.weather turns: 15 → 16
             """, Changed(every, Spell.AugmentDuration));
+        // Not here: what is bad for the caster's side where it stands (GM7-50), less damage dealt by itself, more healing by drains and ranged attacks that miss for its enemies.
         Assert.Equal("""
-            effect.damage-dealt-percent amount: -15 → -16.5
-            effect.drain-healing-percent amount: 50 → 55
             effect.healing-mana-percent amount: 10 → 11
-            effect.incoming-attack-miss-chance amount: 20 → 22
             effect.incoming-element-damage-percent amount: -20 → -22
             effect.intercept-ally-attack-chance amount: 25 → 27.5
             spell.barrier damagePercent: 30 → 33
@@ -104,8 +103,6 @@ public class SpellRanksTests
             spell.charge more.percent: 50 → 55, 15 → 16.5
             spell.draw-spells manaPercent: 20 → 22
             spell.draw-spells percent: -50 → -55
-            spell.lasting more.most: 45 → 49.5
-            spell.lasting more.percent: 50 → 55, 15 → 16.5
             spell.link percent: 50 → 55
             spell.mana maxManaPercent: 5 → 5.5
             spell.mana-burn percent: 50 → 55
@@ -119,50 +116,299 @@ public class SpellRanksTests
             """, Changed(every, Spell.AugmentStrength));
     }
 
+    /// <summary>Whom a part can be for: one of the caster's side, or an enemy.</summary>
+    static IReadOnlyList<(string To, string Side)> Sides { get; } = [(SpellPart.Self, "friend"), (SpellPart.Target, "foe")];
+
     /// <summary>
-    /// Every effect somebody can have for a while, each of its numbers 10: a rank of strength makes it 11. What stays 10 is counted (stacks, uses, hits, a limit), a
-    /// time or a sum of Action Points.
+    /// Every effect somebody can have for a while, each of its numbers alone 10 and -10, on the caster and on an enemy: a rank of strength makes it 11 where that is good for the caster's side,
+    /// and leaves it where it is bad (GM7-50). What stays everywhere is counted (stacks, uses, hits, a limit), a time or a sum of Action Points.
     /// </summary>
     [Fact]
-    public void StrengthRaisesTheAmountsOfEveryLastingEffect()
+    public void StrengthRaisesWhatIsGoodForTheCastersSideOfEveryLastingEffect()
     {
         var kinds = AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key).Concat(SpellPart.Lasting.OfSpells).ToList();
-        var (raised, kept) = (0, new List<string>());
+        var found = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var kind in kinds)
-        {
-            var form = JsonNode.Parse(RecordSerializer.ToJson(With(new SpellPart.Lasting { To = SpellPart.Self, Effect = (Effect)Activator.CreateInstance(kind)!, Turns = 1 })))!;
             foreach (var field in RecordShape.Of(kind).Fields.Where(IsNumber))
-                form["parts"]![0]!["effect"]![field.JsonName] = 10;
-            var ten = (SpellPart.Lasting)RecordSerializer.FromJson<Spell>(form.ToJsonString()).Parts[0];
-            foreach (var ((where, before), (_, after)) in Numbers(ten.Effect).Zip(Numbers(((SpellPart.Lasting)Raised(ten, Spell.AugmentStrength)).Effect)))
             {
-                Assert.Equal(10, before);
-                if (after == 11)
-                    raised++;
-                else
+                Effect Of(double value)
                 {
-                    Assert.Equal((where, 10), (where, after));
-                    kept.Add(where);
+                    var form = JsonNode.Parse(RecordSerializer.ToJson(With(new SpellPart.Lasting { To = SpellPart.Self, Effect = (Effect)Activator.CreateInstance(kind)!, Turns = 1 })))!;
+                    form["parts"]![0]!["effect"]![field.JsonName] = value;
+                    return ((SpellPart.Lasting)RecordSerializer.FromJson<Spell>(form.ToJsonString()).Parts[0]).Effect;
                 }
+                var grows = new List<string>();
+                foreach (var value in new[] { 10, -10 })
+                    foreach (var (to, side) in Sides)
+                    {
+                        // Stacks and hits are no less than none.
+                        if (value < 0 && field.Value is { Kind: ValueKind.Int32 })
+                            continue;
+                        var effect = Of(value);
+                        var now = Convert.ToDouble(field.Get(((SpellPart.Lasting)Raised(new SpellPart.Lasting { To = to, Effect = effect, Turns = 1 }, Spell.AugmentStrength)).Effect), CultureInfo.InvariantCulture);
+                        Assert.True(now == value || now == value * 1.1, $"{RecordShape.Of(kind).Name} {field.JsonName}: {now}");
+                        if (now != value)
+                            grows.Add($"{(value > 0 ? "more" : "less")} on a {side}");
+                    }
+                var how = grows.Count == 0 ? "nowhere" : string.Join(", ", grows);
+                (found.TryGetValue(how, out var list) ? list : found[how] = []).Add($"{RecordShape.Of(kind).Name["effect.".Length..]} {field.JsonName}");
+            }
+        // 45 numbers of the 62 kinds.
+        Assert.Equal((62, 45), (kinds.Count, found.Where(one => one.Key != "nowhere").Sum(one => one.Value.Count)));
+        Assert.Equal("""
+            more on a foe, less on a foe: class-poison amount
+            more on a foe, less on a foe: class-poison percentMaxHp
+            more on a foe, less on a foe: poison-dot amount
+            more on a foe, less on a foe: poison-dot percentMaxHp
+            more on a foe, less on a friend: incoming-attack-damage-percent amount
+            more on a foe, less on a friend: incoming-element-damage-percent amount
+            more on a foe, less on a friend: incoming-race-damage-percent amount
+            more on a foe, less on a friend: incoming-spell-damage-percent amount
+            more on a foe, less on a friend: incoming-weapon-damage-percent amount
+            more on a foe, less on a friend: incoming-weapon-hit-percent amount
+            more on a foe, less on a friend: turn-start-max-hp-loss-percent amount
+            more on a friend, less on a foe: all-stats-percent amount
+            more on a friend, less on a foe: all-stats-percent-per-blood-supply amount
+            more on a friend, less on a foe: armor-pierce-percent amount
+            more on a friend, less on a foe: crit-chance-percent amount
+            more on a friend, less on a foe: crit-damage-percent amount
+            more on a friend, less on a foe: damage-dealt-percent amount
+            more on a friend, less on a foe: damage-lifesteal-percent amount
+            more on a friend, less on a foe: defense-percent amount
+            more on a friend, less on a foe: defense-permanent-percent amount
+            more on a friend, less on a foe: drain-healing-percent amount
+            more on a friend, less on a foe: element-resistance-percent amount
+            more on a friend, less on a foe: elite-damage-percent amount
+            more on a friend, less on a foe: healing-given-percent amount
+            more on a friend, less on a foe: healing-mana-percent amount
+            more on a friend, less on a foe: healing-received-percent amount
+            more on a friend, less on a foe: incoming-attack-miss-chance amount
+            more on a friend, less on a foe: incoming-spell-miss-chance amount
+            more on a friend, less on a foe: intercept-ally-attack-chance amount
+            more on a friend, less on a foe: low-hp-fury amount
+            more on a friend, less on a foe: low-hp-fury evasion
+            more on a friend, less on a foe: max-hp-percent amount
+            more on a friend, less on a foe: outgoing-attack-damage-percent amount
+            more on a friend, less on a foe: spell-cost-percent amount
+            more on a friend, less on a foe: spell-power-percent amount
+            more on a friend, less on a foe: stat-percent amount
+            more on a friend, less on a foe: stat-permanent-percent amount
+            more on a friend, less on a foe: weapon-hit-percent amount
+            more on a friend, less on a foe: weapon-lifesteal-percent amount
+            more on a friend, less on a friend: barrier-percent amount
+            more on a friend, less on a friend: rise-again-percent amount
+            more on a friend, less on a friend: taunt-chance amount
+            more on a friend, less on a friend: turn-start-restore-percent hp
+            more on a friend, less on a friend: turn-start-restore-percent mana
+            more on a friend, less on a friend: undying healPercent
+            nowhere: damage-dealt-percent hits
+            nowhere: defeat-chance-times times
+            nowhere: incoming-attack-damage-percent hits
+            nowhere: incoming-defeat-chance-times times
+            nowhere: low-hp-fury thresholdPercent
+            nowhere: spell-cost-percent maxTier
+            nowhere: spell-cost-percent minTier
+            nowhere: spell-power-percent maxTier
+            nowhere: status-full-at stacks
+            nowhere: stun-chance amount
+            nowhere: target-priority-flat amount
+            nowhere: turn-start-ap amount
+            nowhere: turn-start-restore-percent lookbackTurns
+            """, string.Join("\n", found.SelectMany(one => one.Value.Order(StringComparer.Ordinal).Select(name => $"{one.Key}: {name}"))));
+    }
+
+    /// <summary>
+    /// What ranks leave as it is on the caster's own side is what a cure takes away there: for every kind a battle puts on somebody, what is on them afterwards says whether it harms.
+    /// </summary>
+    [Fact]
+    public void WhatHarmsIsWhatACureTakesAway()
+    {
+        var asked = 0;
+        foreach (var kind in AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key))
+            foreach (var amount in new[] { 20.0, -20 })
+            {
+                var effect = (Effect)Activator.CreateInstance(kind)!;
+                kind.GetProperty("Amount")?.SetValue(effect, amount);
+                var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.Target(effect, 2))) with { BloodSupplies = 3 }), ClassScenes.Foe());
+                ClassScenes.Begun(hero, foe).Use(foe, kind == typeof(StunChance) ? [0] : []);
+                if (foe.Effects.Count == 0)
+                    continue;
+                Assert.Equal((Effect.TypeOf(kind), amount, foe.Effects.Any(timed => timed.Effect.Harmful)), (Effect.TypeOf(kind), amount, Battle.Harms(effect)));
+                asked++;
+            }
+        Assert.Equal(73, asked);
+    }
+
+    /// <summary>
+    /// The approved drafts that take something from the caster or an ally beside what they give, all there are among the 549 (GM7-50): five ranks raise what is given by half and leave what is taken.
+    /// Beside them the two whose number looks like one and isn't: a rod's drawn spells do less, and a bond's share is what the ally is spared.
+    /// </summary>
+    [Fact]
+    public void WhatTheDraftsTakeFromTheCastersSideStays()
+    {
+        static SpellPart.Lasting Has(string to, Effect effect) => new() { To = to, Effect = effect, Turns = 3 };
+        (string Name, string[] Says, SpellPart[] Parts, string Raised)[] drafts =
+        [
+            ("Fortress of Stone", ["Armor +25%", "Evasion −10%"],
+                [Has(SpellPart.AllAllies, new DefensePercent { Target = "armor", Amount = 25 }), Has(SpellPart.AllAllies, new DefensePercent { Target = "evasion", Amount = -10 })], "effect.defense-percent amount: 25 → 37.5"),
+            ("Stone Bastion", ["Armor +40%", "Evasion −10%"],
+                [Has(SpellPart.Ally, new DefensePercent { Target = "armor", Amount = 40 }), Has(SpellPart.Ally, new DefensePercent { Target = "evasion", Amount = -10 })], "effect.defense-percent amount: 40 → 60"),
+            ("Crimson Fury", ["deal 20% more", "heal them for 10%", "take 10% more damage"],
+                [
+                    Has(SpellPart.Ally, new OutgoingAttackDamagePercent { Amount = 20 }), Has(SpellPart.Ally, new DamageLifestealPercent { Amount = 10 }),
+                    Has(SpellPart.Ally, new IncomingAttackDamagePercent { Amount = 10 }),
+                ],
+                "effect.damage-lifesteal-percent amount: 10 → 15\neffect.outgoing-attack-damage-percent amount: 20 → 30"),
+            ("Immolate", ["gain 20% power", "lose 3% of your maximum HP"],
+                [Has(SpellPart.Self, new SpellPowerPercent { Amount = 20 }), Has(SpellPart.Self, new TurnStartMaxHpLossPercent { Amount = 3 })], "effect.spell-power-percent amount: 20 → 30"),
+            ("Supercharge", ["gains 40% power", "costs 30% more Mana"], [new SpellPart.NextSpell { To = SpellPart.Ally, Turns = 2, PowerPercent = 40, ManaPercent = 30 }], "spell.next-spell powerPercent: 40 → 60"),
+            ("Lightning Rod", ["for 50% less", "equal to 20% of the damage"],
+                [new SpellPart.DrawSpells { To = SpellPart.Ally, Turns = 3, Elements = ["lightning"], Percent = -50, ManaPercent = 20 }], "spell.draw-spells manaPercent: 20 → 30\nspell.draw-spells percent: -50 → -75"),
+            ("Sanguine Bond", ["half of the damage they take is moved to you instead"], [new SpellPart.Link { To = SpellPart.Ally, Onto = SpellPart.Self, Turns = 3, Percent = 50, Moves = true }], "spell.link percent: 50 → 75"),
+        ];
+        foreach (var (name, says, parts, raised) in drafts)
+        {
+            var draft = Assert.Single(SpellDrafts.All, draft => draft.Name == name);
+            Assert.All(says, words => Assert.Contains(words, draft.Rule));
+            Assert.Contains("Effect strength", draft.Augments);
+            Assert.Equal((name, raised), (name, Changed(With(parts), Spell.AugmentStrength, 5)));
+        }
+    }
+
+    /// <summary>The parts a rank of strength raises, on the caster's side and on an enemy, their numbers above and below 0: again only what is good for the caster's side (GM7-50).</summary>
+    [Fact]
+    public void StrengthRaisesWhatIsGoodForTheCastersSideOfEveryPart()
+    {
+        static SpellPart.Trigger At(string at, SpellPart inside) => new() { To = SpellPart.Self, At = at, Turns = 3, Then = [inside] };
+        (string What, Func<string, SpellPart> Part)[] parts =
+        [
+            ("a status that harms", to => new SpellPart.PutStatus { To = to, Status = "chilled", Turns = 2 }),
+            ("a status that helps", to => new SpellPart.PutStatus { To = to, Status = "blessed", Turns = 2 }),
+            ("a status of a hit's element", to => new SpellPart.PutStatus { To = to, OfElement = true, Turns = 2 }),
+            ("a status nobody knows", to => new SpellPart.PutStatus { To = to, Status = "tarred", Turns = 2 }),
+            ("the next spell stronger", to => new SpellPart.NextSpell { To = to, PowerPercent = 20 }),
+            ("the next spell weaker", to => new SpellPart.NextSpell { To = to, PowerPercent = -20 }),
+            ("the next spell dearer", to => new SpellPart.NextSpell { To = to, ManaPercent = 20 }),
+            ("the next spell cheaper", to => new SpellPart.NextSpell { To = to, ManaPercent = -20 }),
+            ("the next spell again", to => new SpellPart.NextSpell { To = to, RepeatPercent = 20 }),
+            ("a spell sent back", to => new SpellPart.SpellGuard { To = to, ReflectPercent = 20 }),
+            ("spells drawn that do more", to => new SpellPart.DrawSpells { To = to, Percent = 20 }),
+            ("spells drawn that do less", to => new SpellPart.DrawSpells { To = to, Percent = -20 }),
+            ("spells drawn that give Mana", to => new SpellPart.DrawSpells { To = to, ManaPercent = 20 }),
+            ("damage shared with an enemy", to => new SpellPart.Link { To = to, Onto = SpellPart.OtherEnemies, Percent = 20 }),
+            ("damage shared with the caster", to => new SpellPart.Link { To = to, Onto = SpellPart.Self, Percent = 20 }),
+            ("damage moved to the caster", to => new SpellPart.Link { To = to, Onto = SpellPart.Self, Percent = 20, Moves = true }),
+            ("Mana burnt", to => new SpellPart.ManaBurn { To = to, Percent = 20 }),
+            ("a turn sooner", to => new SpellPart.TurnMeter { To = to, Percent = 20 }),
+            ("a turn later", to => new SpellPart.TurnMeter { To = to, Percent = -20 }),
+            ("a status spent", to => new SpellPart.SpendStatus { To = to, Status = "burning" }),
+            ("a barrier", to => new SpellPart.Barrier { To = to, DamagePercent = 20 }),
+            ("Mana", to => new SpellPart.Mana { To = to, MaxManaPercent = 20 }),
+            ("a charge that does more", to => new SpellPart.Charge { To = to, More = [new() { Percent = 20 }] }),
+            ("a charge that does less", to => new SpellPart.Charge { To = to, More = [new() { Percent = -20 }] }),
+            ("healing each turn", to => At(SpellPart.Trigger.TurnStart, new SpellPart.Heal { To = to, MaxHpPercent = 20 })),
+            ("damage each turn", to => At(SpellPart.Trigger.TurnStart, new SpellPart.Damage { To = to, Percent = 20 })),
+            ("a blow's damage", to => At(SpellPart.Trigger.Struck, new SpellPart.Damage { To = to, DamagePercent = 20 })),
+            ("Armor that grows", to => new SpellPart.Lasting { To = to, Effect = new DefensePercent { Target = "armor" }, More = [new() { Percent = 20, Per = SpellMore.EnemiesDefeated, Most = 40 }] }),
+            ("Armor that shrinks", to => new SpellPart.Lasting { To = to, Effect = new DefensePercent { Target = "armor" }, More = [new() { Percent = -20, Per = SpellMore.EnemiesDefeated, Most = 40 }] }),
+            ("damage taken that grows", to => new SpellPart.Lasting { To = to, Effect = new IncomingAttackDamagePercent(), More = [new() { Percent = 20, Per = SpellMore.EnemiesDefeated, Most = 40 }] }),
+        ];
+        var caster = Caster with { Statuses = BattleElementsRecordTests.Game.Statuses };
+        Assert.Equal((true, false), (caster.Statuses["blessed"].Helps, caster.Statuses["chilled"].Helps));
+        string Grows(Func<string, SpellPart> part)
+        {
+            var sides = Sides.Where(side =>
+            {
+                string Now(KnownSpell? known) => RecordSerializer.ToJson(SpellNumbers.Of(With(part(side.To)), caster, known).Spell);
+                return Now(null) != Now(Bought((Spell.AugmentStrength, 1)));
+            }).Select(side => side.Side).ToList();
+            return sides.Count == 0 ? "nowhere" : string.Join(" and ", sides);
+        }
+        Assert.Equal("""
+            a status that harms: foe
+            a status that helps: friend
+            a status of a hit's element: foe
+            a status nobody knows: friend and foe
+            the next spell stronger: friend
+            the next spell weaker: foe
+            the next spell dearer: foe
+            the next spell cheaper: friend
+            the next spell again: friend
+            a spell sent back: friend
+            spells drawn that do more: foe
+            spells drawn that do less: friend
+            spells drawn that give Mana: friend
+            damage shared with an enemy: friend and foe
+            damage shared with the caster: nowhere
+            damage moved to the caster: friend
+            Mana burnt: foe
+            a turn sooner: friend
+            a turn later: foe
+            a status spent: foe
+            a barrier: friend
+            Mana: friend
+            a charge that does more: friend
+            a charge that does less: foe
+            healing each turn: friend
+            damage each turn: foe
+            a blow's damage: foe
+            Armor that grows: friend
+            Armor that shrinks: foe
+            damage taken that grows: foe
+            """, string.Join("\n", parts.Select(one => $"{one.What}: {Grows(one.Part)}")));
+        // What it comes to at the most goes with it, whichever sign it has.
+        SpellMore More(string to, double percent) => ((SpellPart.Lasting)Raised(new SpellPart.Lasting { To = to, Effect = new DefensePercent { Target = "armor", Amount = 25 }, More = [new() { Percent = percent, Per = SpellMore.EnemiesDefeated, Most = 40 }] }, Spell.AugmentStrength)).More![0];
+        Assert.Equal((22, 44), (More(SpellPart.Self, 20).Percent, More(SpellPart.Self, 20).Most));
+        Assert.Equal((-20, 40), (More(SpellPart.Self, -20).Percent, More(SpellPart.Self, -20).Most));
+        // One effect with two numbers: each by itself.
+        LowHpFury Fury(string to) => (LowHpFury)((SpellPart.Lasting)Raised(new SpellPart.Lasting { To = to, Effect = new LowHpFury { Amount = 20, Evasion = -10, ThresholdPercent = 50 } }, Spell.AugmentStrength)).Effect;
+        Assert.Equal((22, -10, 50), (Fury(SpellPart.Self).Amount, Fury(SpellPart.Self).Evasion, Fury(SpellPart.Self).ThresholdPercent));
+        Assert.Equal((20, -11, 50), (Fury(SpellPart.Target).Amount, Fury(SpellPart.Target).Evasion, Fury(SpellPart.Target).ThresholdPercent));
+    }
+
+    /// <summary>Whose side a part is for: each word, and inside another part whoever bears that, and the other one of its moment.</summary>
+    [Fact]
+    public void EveryWordOfWhomSaysASide()
+    {
+        // 10 more Armor grows on the caster's side, 10 less on an enemy.
+        bool IsOwn(Func<SpellPart, SpellPart> around, string to)
+        {
+            var (more, less) = (Grown(10), Grown(-10));
+            Assert.NotEqual(more, less);
+            return more;
+            bool Grown(double amount)
+            {
+                var part = SpellNumbers.Of(With(around(new SpellPart.Lasting { To = to, Effect = new DefensePercent { Target = "armor", Amount = amount }, Turns = 2 })), Caster with { Statuses = BattleElementsRecordTests.Game.Statuses }, Bought((Spell.AugmentStrength, 1))).Spell.Parts[0];
+                while (part.Parts.Count > 0)
+                    part = part.Parts[0];
+                return ((DefensePercent)((SpellPart.Lasting)part).Effect).Amount != amount;
             }
         }
-        Assert.Equal((62, 45), (kinds.Count, raised));
-        // A spell has no chance to stun of this kind: a hold is a part of its own.
-        Assert.Equal("""
-            effect.damage-dealt-percent hits
-            effect.defeat-chance-times times
-            effect.incoming-attack-damage-percent hits
-            effect.incoming-defeat-chance-times times
-            effect.low-hp-fury thresholdPercent
-            effect.spell-cost-percent maxTier
-            effect.spell-cost-percent minTier
-            effect.spell-power-percent maxTier
-            effect.status-full-at stacks
-            effect.stun-chance amount
-            effect.target-priority-flat amount
-            effect.turn-start-ap amount
-            effect.turn-start-restore-percent lookbackTurns
-            """, string.Join("\n", kept.Order(StringComparer.Ordinal)));
+        string[] words = [.. RecordShape.Of(typeof(SpellPart.Lasting)).Field("to")!.Choices!];
+        string[] foes = [SpellPart.Target, SpellPart.AllEnemies, SpellPart.OtherEnemies, SpellPart.RandomEnemy, SpellPart.AnotherEnemy];
+        Assert.Equal(17, words.Length);
+        Assert.All(words.Except([SpellPart.Bearer, SpellPart.Other]), word => Assert.Equal((word, !foes.Contains(word)), (word, IsOwn(part => part, word))));
+        Func<SpellPart, SpellPart> At(string to, string moment, string? status = null) => part => new SpellPart.Trigger { To = to, At = moment, Status = status, Then = [part] };
+        foreach (var to in new[] { SpellPart.Ally, SpellPart.Target })
+        {
+            var own = to == SpellPart.Ally;
+            void Holds(bool expected, Func<SpellPart, SpellPart> around, string word) => Assert.Equal((to, expected), (to, IsOwn(around, word)));
+            Holds(own, part => new SpellPart.PutStatus { To = to, While = [part] }, SpellPart.Bearer);
+            foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!)
+                Holds(own, At(to, moment), SpellPart.Bearer);
+            foreach (var moment in new[] { SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.EnemyFalls })
+                Holds(!own, At(to, moment), SpellPart.Other);
+            Holds(!own, part => new SpellPart.Charge { To = to, Then = [part] }, SpellPart.Other);
+            Holds(own, At(to, SpellPart.Trigger.Heals), SpellPart.Other);
+            Holds(own, At(to, SpellPart.Trigger.PutsStatus, "blessed"), SpellPart.Other);
+            Holds(!own, At(to, SpellPart.Trigger.PutsStatus, "chilled"), SpellPart.Other);
+            // Deeper down: who bears what is on whoever struck.
+            Holds(!own, part => At(to, SpellPart.Trigger.Struck)(new SpellPart.PutStatus { To = SpellPart.Other, While = [part] }), SpellPart.Bearer);
+            // The caster's own words mean the caster's side wherever they stand.
+            Holds(true, At(to, SpellPart.Trigger.Struck), SpellPart.Self);
+            Holds(false, At(to, SpellPart.Trigger.Struck), SpellPart.OtherEnemies);
+        }
+        Assert.True(IsOwn(part => new SpellPart.Shape { While = [part] }, SpellPart.Bearer));
     }
 
     /// <summary>What a part is part of says what a share means: an answer to a blow or something that comes every turn is the spell's effect; the same at once is its hit or its healing.</summary>
@@ -220,15 +466,15 @@ public class SpellRanksTests
         Assert.Equal([10, 50, 60, 100], new[] { Past(null, 1), Past(null, 5), Past(30, 3), Past(60, 5) });
         // A share of all there is, and what a turn has of Speed.
         static T Strong<T>(T part) where T : SpellPart => (T)Raised(part, Spell.AugmentStrength, 5);
-        Assert.Equal((100, 100, -100), (Strong(new SpellPart.Mana { MaxManaPercent = 80 }).MaxManaPercent, Strong(new SpellPart.TurnMeter { Percent = 80 }).Percent, Strong(new SpellPart.TurnMeter { Percent = -80 }).Percent));
+        Assert.Equal((100, 100, -100), (Strong(new SpellPart.Mana { MaxManaPercent = 80 }).MaxManaPercent, Strong(new SpellPart.TurnMeter { Percent = 80 }).Percent, Strong(new SpellPart.TurnMeter { To = SpellPart.Target, Percent = -80 }).Percent));
         Assert.Equal((-100, -100), (Strong(new SpellPart.NextSpell { ManaPercent = -80 }).ManaPercent, Strong(new SpellPart.DrawSpells { Percent = -80 }).Percent));
         // What is moved is gone from where it was; what is only answered isn't.
         Assert.Equal((100, 150), (Strong(new SpellPart.Link { Percent = 100, Moves = true }).Percent, Strong(new SpellPart.Link { Percent = 100 }).Percent));
-        double Of<T>(T effect, Func<T, double> amount) where T : Effect => amount((T)Strong(new SpellPart.Lasting { Effect = effect }).Effect);
+        double Of<T>(T effect, Func<T, double> amount, string to = SpellPart.Self) where T : Effect => amount((T)Strong(new SpellPart.Lasting { To = to, Effect = effect }).Effect);
         Assert.Equal([100, 100, 100, 100, -45], new[]
         {
             Of(new TauntChance { Amount = 80 }, effect => effect.Amount), Of(new IncomingAttackMissChance { Amount = 80 }, effect => effect.Amount), Of(new SpellCostPercent { Amount = 80 }, effect => effect.Amount),
-            Of(new TurnStartRestorePercent { Hp = 80 }, effect => effect.Hp), Of(new SpellCostPercent { Amount = -30 }, effect => effect.Amount),
+            Of(new TurnStartRestorePercent { Hp = 80 }, effect => effect.Hp), Of(new SpellCostPercent { Amount = -30 }, effect => effect.Amount, SpellPart.Target),
         });
     }
 
