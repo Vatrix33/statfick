@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Inferno Strike",
+  "element": "fire",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 4,
+  "mana": 90,
+  "priceSilver": 8800,
+  "power": {
+    "base": 27,
+    "primary": "intelligence",
+    "primaryRatio": 1.59,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "other-enemies",
+      "percent": 50
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 40,
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Call down an inferno on one enemy for {power} Fire damage that splashes every other enemy for half of that, with a {chance} chance to set the target Burning. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2052
+}

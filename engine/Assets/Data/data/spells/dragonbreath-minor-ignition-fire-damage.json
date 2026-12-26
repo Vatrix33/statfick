@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Dragonbreath - Minor Ignition",
+  "element": "fire",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 14,
+  "priceSilver": 750,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.3,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.09
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 20,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "vitality",
+        "amount": -5
+      },
+      "turns": 4,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Breathe a small flame on one enemy for {power} Fire damage and reduce its Vitality by {amount} for {3.turns} turns, with a {chance} chance to set it Burning for {2.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 80
+}

@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1
+  },
+  "name": "Arcane Intercept",
+  "element": "basic",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 2,
+  "mana": 25,
+  "priceSilver": 3250,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": -50,
+        "attackKinds": [
+          "spell"
+        ],
+        "hits": 1
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Set a Mana intercept on yourself or an ally: the next enemy spell aimed at them within {turns} turns deals {amount} less. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1010
+}

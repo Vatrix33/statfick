@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Deluge",
+  "element": "water",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 5800,
+  "power": {
+    "base": 10,
+    "primary": "wisdom",
+    "primaryRatio": 0.61,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 60,
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Crash a flood over all enemies for {power} Water damage; each has a {chance} chance to be Soaked for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1570
+}

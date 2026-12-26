@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Abyssal Spear",
+  "element": "water",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 190,
+  "priceSilver": 25000,
+  "power": {
+    "base": 34,
+    "primary": "wisdom",
+    "primaryRatio": 1.99,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.57
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 40,
+      "status": "soaked",
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": -30
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Strike one enemy with an abyssal spear for {power} Water damage, lowering its Evasion by {amount} for {3.turns} turns, with a {chance} chance to Soak it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3280
+}

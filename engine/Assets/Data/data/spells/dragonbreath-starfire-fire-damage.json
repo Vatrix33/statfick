@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Dragonbreath - Starfire",
+  "element": "fire",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 79,
+  "priceSilver": 9400,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.79,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 25,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "vitality",
+        "amount": -10
+      },
+      "turns": 2,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Exhale starfire across all enemies for {power} Fire damage, reducing their Vitality by {amount} for {3.turns} turns, with a {chance} chance to set each Burning for {2.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2020
+}

@@ -174,7 +174,10 @@ public partial class SpellDraftTests
             Assert.Equal((id, draft.Whom.Contains("Dragonbreath")), (id, spell.Dragonbreath));
             var named = KeptByTheDragonkin().Match(draft.Row[5]);
             if (!SpellDrafts.Heads.TryGetValue(id, out var head))
+            {
+                Assert.Equal((id, named.Success), (id, SpellRecordTests.PartsOf(spell).Any(part => part is SpellPart.Lasting { Weakening: true })));
                 continue;
+            }
             Assert.Equal((id, named.Success), (id, head.Weakening is not null));
             if (head.Weakening is { } weakening)
             {
@@ -206,16 +209,13 @@ public partial class SpellDraftTests
         {
             var spell = ByName[draft.Name].Spell;
             Assert.Equal((draft.Name, draft.Values is not null), (draft.Name, spell.Power is not null));
-            if (spell.Power is not { } power)
+            if (spell.Power is null)
                 continue;
-            var levels = ValueAtLevel().Matches(draft.Values!);
-            Assert.Equal([Math.Max(1, (spell.Tier - 1) * 10), 100], levels.Select(value => int.Parse(value.Groups["level"].Value)));
-            foreach (Match value in levels)
+            Assert.Equal([Math.Max(1, (spell.Tier - 1) * 10), 100], SpellDrafts.ValuesOf(draft).Select(value => value.Level));
+            foreach (var (level, approved) in SpellDrafts.ValuesOf(draft))
             {
-                var caster = SpellDrafts.Caster(spell, int.Parse(value.Groups["level"].Value));
-                var exact = (decimal)power.Base + (decimal)power.PrimaryRatio * caster[power.Primary] + (decimal)power.SecondaryRatio * caster[power.Secondary];
-                var approved = int.Parse(value.Groups["value"].Value, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
-                Assert.Equal((draft.Name, value.Value, (decimal)approved), (draft.Name, value.Value, Math.Round(exact, MidpointRounding.ToEven)));
+                var exact = SpellDrafts.ExactPower(spell, level);
+                Assert.Equal((draft.Name, level, (decimal)approved), (draft.Name, level, Math.Round(exact, MidpointRounding.ToEven)));
                 values++;
                 halves += exact % 1 == .5m ? 1 : 0;
                 missed += Math.Round(exact, MidpointRounding.AwayFromZero) != approved ? 1 : 0;
@@ -223,10 +223,6 @@ public partial class SpellDraftTests
         }
         Assert.Equal((904, 28, 14), (values, halves, missed));
     }
-
-    // "Level 1: 13 → 9" of a reworked spell, "Level 1: 9" of a new one.
-    [GeneratedRegex(@"Level (?<level>\d+): (\S+ → )?(?<value>[\d,]*\d)")]
-    private static partial Regex ValueAtLevel();
 
     /// <summary>
     /// A reworked spell keeps the old game's id (GM7-P2), a new one is named like them: the name, the element, the kind. In the order the new ones come after the last old one of their element and

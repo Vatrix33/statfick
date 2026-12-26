@@ -29,7 +29,7 @@ readonly partial struct SpellRanks
             SpellPart.Link e => e with { Percent = e.Moves ? UpTo100(e.Percent) : More(e.Percent) },
             SpellPart.ManaBurn e => e with { Percent = More(e.Percent) },
             SpellPart.TurnMeter e => e with { Percent = Math.Clamp(More(e.Percent), -100, 100) },
-            SpellPart.SpendStatus e => e with { Percent = More(e.Percent) },
+            SpellPart.SpendStatus { MorePercent: { } added } e => e with { MorePercent = More(added) },
             SpellPart.Barrier { DamagePercent: { } share } e => e with { DamagePercent = More(share) },
             SpellPart.Mana { MaxManaPercent: { } share } e => e with { MaxManaPercent = UpTo100(share) },
             SpellPart.Charge e => e with { More = Added(e.More) },

@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1
+  },
+  "name": "Spellward Dome",
+  "element": "basic",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11700,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": -50,
+        "attackKinds": [
+          "spell"
+        ],
+        "hits": 1
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a dome of wards over the party: for {turns} turns, the next enemy spell aimed at each of them deals {amount} less damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2531
+}

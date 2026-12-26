@@ -1,0 +1,45 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.cure": 1,
+    "spell.heal": 1
+  },
+  "name": "Purifying Spring",
+  "element": "water",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 4,
+    "primary": "wisdom",
+    "primaryRatio": 0.23,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.cure",
+      "to": "all-allies",
+      "amount": 1
+    },
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Raise a purifying spring among the party: every ally is cleansed of one debuff and regains {power} HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1091
+}

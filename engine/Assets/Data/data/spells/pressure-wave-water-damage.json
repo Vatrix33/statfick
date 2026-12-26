@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Pressure Wave",
+  "element": "water",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 6140,
+  "power": {
+    "base": 11,
+    "primary": "wisdom",
+    "primaryRatio": 0.66,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 25,
+          "when": {
+            "status": "soaked"
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Crash a pressure wave through all enemies for {power} Water damage, {more} more to those already Soaked.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1590
+}

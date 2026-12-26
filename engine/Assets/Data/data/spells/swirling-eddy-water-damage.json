@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.flee-disabled": 1
+  },
+  "name": "Swirling Eddy",
+  "element": "water",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 10,
+    "primary": "wisdom",
+    "primaryRatio": 0.56,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.16
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "soaked",
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.flee-disabled"
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Catch all enemies in a swirling eddy for {power} Water damage: every one of them is Soaked and can't flee for {3.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1592
+}

@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.charge": 1,
+    "spell.status": 1
+  },
+  "name": "Arcane Infusion",
+  "element": "basic",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3150,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.46,
+    "secondary": "strength",
+    "secondaryRatio": 0.13
+  },
+  "parts": [
+    {
+      "$type": "spell.charge",
+      "to": "self",
+      "percent": 100,
+      "attacks": 2,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 50,
+          "status": "exposed",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Infuse your weapon with raw Mana: your next two attacks each deal {power} more Basic damage, with a {chance} chance to Expose the target for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1000
+}

@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.end-statuses": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.status-immune": 1
+  },
+  "name": "Cauterize",
+  "element": "fire",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3300,
+  "power": {
+    "base": 10,
+    "primary": "wisdom",
+    "primaryRatio": 0.62,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 5
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "bleeding"
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "bleeding"
+        ]
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Seal the wounds of yourself or an ally with fire: {power} HP plus {maxHp} of maximum HP restored, any Bleeding stopped and kept away for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1052
+}

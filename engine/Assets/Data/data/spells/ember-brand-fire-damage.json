@@ -1,0 +1,52 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Ember Brand",
+  "element": "fire",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 14,
+  "priceSilver": 740,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.3,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.09
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 50,
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 10
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Brand one enemy with embers for {power} Fire damage, with a {chance} chance to leave it Burning for {turns} turns, taking {share} of that each turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 90
+}

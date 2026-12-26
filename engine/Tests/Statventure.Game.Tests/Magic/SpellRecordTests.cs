@@ -52,7 +52,7 @@ public class SpellRecordTests
                 new SpellPart.Barrier { To = SpellPart.Ally, Percent = 100, DamagePercent = 30, PaidPercent = 200, SurplusPercent = 100, Turns = 3, While = inside },
                 new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", Stacks = 2, Turns = 3, SharePercent = 15, Percent = 20, MaxHpPercent = 4, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures], BossResistsPercent = 50, More = more, OfElement = true, While = inside },
                 new SpellPart.ChangeStatus { To = SpellPart.Target, Status = "chilled", MoreTurns = 2, Renews = true, Strength = 2 },
-                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", Percent = 150 },
+                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", MorePercent = 50 },
                 new SpellPart.EndStatuses { To = SpellPart.Ally, Statuses = ["bleeding"] },
                 new SpellPart.Cure { To = SpellPart.MostAfflictedAlly, Amount = 2, Newest = true, First = ["hexed", "withered"], Lowers = "speed" },
                 new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true },
@@ -355,6 +355,19 @@ public class SpellRecordTests
         Refused(new SpellPart.Cure { To = SpellPart.Self, When = new() { Status = "damp" } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].when.status)");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune { Statuses = ["damp"] } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].effect.statuses[0])");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune() }, "it keeps no status off: name one (at $.parts[0].effect.statuses)");
+    }
+
+    /// <summary>The status "of the element it strikes as" is the first one of that element, and does harm. Only Holy has none that does: Exposed instead (GM7-48).</summary>
+    [Fact]
+    public void AHitOfEachElementLeavesAStatusThatHarms()
+    {
+        var statuses = BattleElementsRecordTests.Game.Statuses;
+        Assert.Equal(ForgeNames.Elements.Order(StringComparer.Ordinal), SpellPart.PutStatus.StatusOfElement.Keys.Order(StringComparer.Ordinal));
+        foreach (var (element, status) in SpellPart.PutStatus.StatusOfElement)
+            Assert.Equal((element, element == "holy" ? "exposed" : statuses.First(one => one.Value.Element == element && !one.Value.Helps).Key, false), (element, status, statuses[status].Helps));
+        Assert.DoesNotContain(statuses.Values, one => one.Element == "holy" && !one.Helps);
+        // What it takes each turn is only Burning's: of the others none takes or heals anything.
+        Assert.Equal(["burning"], SpellPart.PutStatus.StatusOfElement.Values.Where(status => statuses[status].EachTurn != BattleStatus.Nothing));
     }
 
     /// <summary>Burning and Blessed are told how much they take or heal each turn, no other status can be, and only what takes HP has some left to spend.</summary>
@@ -787,6 +800,10 @@ public class SpellRecordTests
         };
         // The first part that has it, by its field without "Percent"; what is less loses its sign.
         Assert.Equal("80% 3 15% 45% 20% 2 12.5% 30% 50% 2%", Filled(spell, "{percent} {strikes} {more} {most} {chance} {turns} {share} {amount} {hpBelow} {maxHp}"));
+        // The HP the part asks for go before those its "more" does.
+        SpellPart cure = new SpellPart.Heal { To = SpellPart.Ally, MaxHpPercent = 5, More = [new() { Percent = 50, When = new() { HpBelowPercent = 30 } }, new() { Percent = 9, When = new() { HpBelowPercent = 8 } }] };
+        Assert.Equal("50% 30%", Filled(With(cure), "{more} {hpBelow}"));
+        Assert.Equal("40% 30%", Filled(With(cure with { When = new() { HpBelowPercent = 40 } }, cure), "{hpBelow} {2.hpBelow}"));
         // One part, its own number before those inside it, and a part inside one.
         Assert.Equal("2 3 4 30% 6% 2% 9 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.2.turns} {4.1.amount}"));
         // The spell's own.

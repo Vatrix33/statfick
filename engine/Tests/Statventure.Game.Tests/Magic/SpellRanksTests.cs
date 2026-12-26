@@ -113,7 +113,7 @@ public class SpellRanksTests
             spell.next-spell powerPercent: 15 → 16.5
             spell.next-spell repeatPercent: 60 → 66
             spell.spell-guard reflectPercent: 60 → 66
-            spell.spend-status percent: 150 → 165
+            spell.spend-status morePercent: 50 → 55
             spell.status strength: 2 → 2.2
             spell.turn-meter percent: 25 → 27.5
             """, Changed(every, Spell.AugmentStrength));

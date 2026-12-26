@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1
+  },
+  "name": "Grand Mana Ward",
+  "element": "basic",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 5600,
+  "power": {
+    "base": 10,
+    "primary": "mind",
+    "primaryRatio": 0.61,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "all-allies",
+      "percent": 100,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a broad Mana barrier that absorbs the next {power} damage each ally takes within {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1490
+}
