@@ -70,12 +70,17 @@ public sealed record ShopStocks
         // A settlement's own offers lie on its Blacksmith's rack alone (GM6-17), whatever they are, for a whole number of their item (as
         // ShopOffers.In). Ingredients are marked as no shop's goods: the Apothecary has them all the same.
         IReadOnlyList<ShopEntry> Shelf(IReadOnlyList<ShopEntry> shelf, Func<GameItem, bool> belongs, string? offersOf = null) =>
-            [.. shelf.Where(entry => entry.Item.Length > 0 && (items?.GetOrUnavailable(entry.Item) is not { } item || (item.ShopOffer is { } offer
-                    ? offer.SettlementId == offersOf && ItemChecks.IsWholeAtLeast(offer.CostQuantity, 1)
-                    : (item.ShopAvailable || item.Ingredient is not null) && belongs(item))))
-                .DistinctBy(entry => entry.Item, StringComparer.Ordinal).Select(entry => entry.Quantity < 0 ? entry with { Quantity = 0 } : entry)];
-        static IReadOnlyList<string> Once(IEnumerable<string> ids) => [.. ids.Where(id => id.Length > 0).Distinct(StringComparer.Ordinal)];
+            Cleaned(shelf, items, item => item.ShopOffer is { } offer ? offer.SettlementId == offersOf && ItemChecks.IsWholeAtLeast(offer.CostQuantity, 1)
+                : (item.ShopAvailable || item.Ingredient is not null) && belongs(item));
     }
+
+    /// <summary>A shelf as the game opens it: no empty id, nothing twice, no count below 0 and, with the item rules, only what <paramref name="lies"/> on it.</summary>
+    internal static IReadOnlyList<ShopEntry> Cleaned(IReadOnlyList<ShopEntry> shelf, ItemRules? items, Func<GameItem, bool> lies) =>
+        [.. shelf.Where(entry => entry.Item.Length > 0 && (items is null || lies(items.GetOrUnavailable(entry.Item))))
+            .DistinctBy(entry => entry.Item, StringComparer.Ordinal).Select(entry => entry.Quantity < 0 ? entry with { Quantity = 0 } : entry)];
+
+    /// <summary>What is taught there as the game opens it: no empty id, none twice.</summary>
+    internal static IReadOnlyList<string> Once(IEnumerable<string> ids) => [.. ids.Where(id => id.Length > 0).Distinct(StringComparer.Ordinal)];
 
     static Dictionary<string, T> With<T>(IReadOnlyDictionary<string, T> stocks, string settlement, T stock) => new(stocks) { [settlement] = stock };
 

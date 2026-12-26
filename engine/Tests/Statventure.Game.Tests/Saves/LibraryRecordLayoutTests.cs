@@ -44,7 +44,8 @@ public class LibraryRecordLayoutTests
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
     /// that only spells have (259);
-    /// since GM7 step A23 a spell somebody knows.
+    /// since GM7 step A23 a spell somebody knows;
+    /// since GM7 step A19 what the Institute of Magic has.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -67,7 +68,7 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "shop.apothecary", "shop.entry", "shop.institute", "shop.settlement", "shop.stocks",
              "spell", .. SpellParts.Concat(["spell.condition", "spell.more", "spell.part", "spell.season"]).Order(StringComparer.Ordinal),
              "thing.look", "thing.tone",
              "town.state"],
