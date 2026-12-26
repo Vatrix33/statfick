@@ -153,11 +153,19 @@ public class ItemPictureReferenceTests(GpuFixture gpu)
                     far = camera.Far,
                 },
                 objects = Array.Empty<object>(),
-                models = models.Select(m => new
-                {
-                    file = FileOf(m.Path), matrix = Columns(m.World), scenery = false, pose = (object?)null, group = "item", anchor,
-                    objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = TonesOf(m.Palette),
-                }).ToArray(),
+                // (a body's pieces a garment hides left out by name, only where there are any: render_scenes.py's "hide")
+                models = models.Select(m => m.Hides.Count > 0
+                    ? (object)new
+                    {
+                        file = FileOf(m.Path), matrix = Columns(m.World), scenery = false, pose = (object?)null, group = "item", anchor,
+                        objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = TonesOf(m.Palette),
+                        hide = m.Hides,
+                    }
+                    : new
+                    {
+                        file = FileOf(m.Path), matrix = Columns(m.World), scenery = false, pose = (object?)null, group = "item", anchor,
+                        objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = TonesOf(m.Palette),
+                    }).ToArray(),
                 palette = new Dictionary<string, string>(),
                 shadows = new Dictionary<string, string>(),
                 sun = new { direction = V(sun.Direction), strength = sun.Strength, angle = sun.Angle },
@@ -208,10 +216,13 @@ public class ItemPictureReferenceTests(GpuFixture gpu)
             using var scene = pictures.LiveScene(data.Data, sample.Picture, sample.Size);
             var drawn = scene.ItemsAt(sample.Seconds);
             var listed = new List<DrawItem>();
-            foreach (var (path, world, palette) in scene.ModelsAt(sample.Seconds))
+            foreach (var (path, world, palette, hides) in scene.ModelsAt(sample.Seconds))
             {
                 var model = pictures.Shelf.Rent(data.Data, path);
-                model.Draw(listed, world, palette, scene.Style);
+                var own = new List<DrawItem>();
+                model.Draw(own, world, palette, scene.Style);
+                ItemPictures.LeaveOut(own, ItemPictures.Hidden(model.Data, hides, path));
+                listed.AddRange(own);
                 pictures.Shelf.Return(model);
             }
             Assert.Equal(listed.Count, drawn.Count);
@@ -272,18 +283,17 @@ public class ItemPictureReferenceTests(GpuFixture gpu)
     /// <summary>The item pictures' limits are M6's with the edges' mean, the stray edge pixels and the shadows' left over widened, and the left over judged only where the shadows are more than next to nothing.</summary>
     [Fact]
     public void TheItemPicturesLimitsAreM6sWidenedWhereMeasured() =>
-        Assert.Equal(ReferenceLimits.M6 with { EdgeMean = 6.6, StrayEvery = 5800, EdgeEvery = 160000, LeftOver = 0.14, ShadowFloor = 0.1 }, ReferenceLimits.ItemPicture);
+        Assert.Equal(ReferenceLimits.M6 with { EdgeMean = 6.6, StrayEvery = 5800, LeftOver = 0.14, ShadowFloor = 0.1 }, ReferenceLimits.ItemPicture);
 
     /// <summary>
     /// Each widened limit bites, on the sample that measured it: the bow's details' edges (6.0 levels) fail at 5.9, the
-    /// sceptre's details' 12 stray edge pixels at one in 6,400 (11 allowed), the breastplate's still's one edge pixel (no own
-    /// shadows in view) at one in 190,000 (none allowed), the sceptre's still's left over (12.1–12.8 %)
-    /// at 11.5 % (so the floor judges it), and with no floor the sword's still's left over of next to nothing fails.
+    /// sceptre's details' 12 stray edge pixels at one in 6,400 (11 allowed), the sceptre's still's left over (12.1–12.8 %)
+    /// at 11.5 % (so the floor judges it), and with no floor the sword's still's left over of next to nothing fails. (The
+    /// stray edge pixels of the pictures without own shadows are M6's since the user's Q330: none.)
     /// </summary>
     [Theory]
     [InlineData("EdgeMean", "item-bow-details", "edges differ by")]
     [InlineData("StrayEvery", "item-sceptre-details", "edge pixels differ beyond")]
-    [InlineData("EdgeEvery", "item-breastplate-still", "edge pixels differ beyond")]
     [InlineData("LeftOver", "item-sceptre-still", "of the shadows' difference left over")]
     [InlineData("ShadowFloor", "item-sword-still", "of the shadows' difference left over")]
     public void EachOfTheItemPicturesWidenedLimitsBites(string limit, string name, string failure)
@@ -293,7 +303,6 @@ public class ItemPictureReferenceTests(GpuFixture gpu)
         {
             "EdgeMean" => limits with { EdgeMean = 5.9 },
             "StrayEvery" => limits with { StrayEvery = 6400 },
-            "EdgeEvery" => limits with { EdgeEvery = 190000 },
             "LeftOver" => limits with { LeftOver = 0.115 },
             _ => limits with { ShadowFloor = 0 },
         };

@@ -441,6 +441,7 @@ public partial class ShopReferenceTests
     {
         var problems = new List<string>();
         var lines = LaidOut.TextFragments(mine.Document!);
+        const float Gap = 12;
         Elements(old.Window, mine, 0);
         return problems;
 
@@ -456,7 +457,10 @@ public partial class ShopReferenceTests
             if (now.Tag == "surface")
                 return;
             if (old[was] is [var place])
-                Places(name, [place], [LaidOut.ElementRect(now)], up);
+            {
+                var box = LaidOut.ElementRect(now);
+                Places(name, [place], [new(box.X, box.Y, box.Width, box.Height - (now.ElementChildren.Any(HasGap) ? Gap * mine.Document!.Zoom : 0))], up);
+            }
             // The room comes with its pictures; the captures leave out what is inside a drawing.
             if (was.HasClass("shop-scene") || was.Tag == "svg")
                 return;
@@ -482,9 +486,17 @@ public partial class ShopReferenceTests
             }
             if (kept.Count != after.Count)
                 problems.Add($"{name}: {kept.Count} elements, here {after.Count}");
+            var gap = 0f;
             foreach (var (child, here) in kept.Zip(after))
-                Elements(child.Element, here, child.Up);
+            {
+                if (HasGap(here))
+                    gap = Gap;
+                Elements(child.Element, here, child.Up - gap);
+            }
         }
+
+        // The gap between the badges and an artifact's picture, which the old game hadn't (GM6-136).
+        static bool HasGap(UiElement element) => element.HasClass("artifact-art") && element.PreviousElementSibling?.HasClass("spell-badges") == true;
 
         // A sign is one of the game's own icons, whose line has another height than the old font's: its middle is compared.
         static bool IsSign(string text) => text.Trim().EnumerateRunes().All(rune => GameIcons.Table.ContainsKey(rune.Value));

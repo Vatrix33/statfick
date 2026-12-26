@@ -285,7 +285,7 @@ GM5-150 b" (and those of GM6). No look of step D2 was named, so all are approved
 | GM5-170 | Torrential Rain and Blizzard are common somewhere, yet as strong as the rare ones | the Blizzard's Speed and Dexterity −5 %; the rain waits for GM7's real spells | that, and Torrential Rain ±15 · both as they are until GM7 | the same | as recommended |
 | GM5-171 | With Shocked at 2 AP, Electrocute is the strongest reaction (+5.8; the next, Topple, +3.8) | as it is, looked at again with the real spells | leaps with 25 % instead of 50 (+5.5) · shocks nobody (+0.5) | `reactions/electrocute` | as recommended: nothing changes until GM7 |
 | GM5-172 | Devour, Exsanguinate, Blood Harvest and Flash Freeze are hardly worth setting off (−0.1 to +0.4) | as they are until the real spells are in, then played again | a little stronger now · they may stay so for good | `reactions/*` | as recommended: nothing changes until GM7 |
-| GM5-153 | A weather somebody called up, as they fall | ends with them | lasts for the turns it has left · stays to the battle's end | `Battle.HandOnWeather` | **changed:** lasts for the turns it has left (whose turns count then: GM5-192) |
+| GM5-153 | A weather somebody called up, as they fall | ends with them | lasts for the turns it has left · stays to the battle's end | `Battle.HandOnWeather` | **changed:** lasts for the turns it has left (whose turns count then: GM5-192, below) |
 | GM5-155 | Does the log tell its end? | no, as with everything that runs out (GM5-103) | "The Heavy Rain passes." | `BattleStory` | **changed:** "The Heavy Rain passes." ("The Clear Weather passes." for "Clear", which is no thing) |
 
 All of these are built: "After the answers" in step E1 has what they are worth now, "Step A7" how the weather works.
@@ -310,6 +310,8 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | --- | --- | --- | --- | --- | --- |
 | GM5-186 | Five of the six enemies of Dev Mode's combat test did no damage | they get real weapons and armour for their level as the test begins | a fixed strength for their weapons · left until GM9 | `TestEnemies.Fighters` | as built |
 | GM5-161 | How long an enemy may think (a crowd of ten on each side with two rare elixirs in the packs: .75 s of standstill) | no limit; measured again when GM9 gives enemies items to use | during the pause before they act · fewer possibilities in very big fights | `Mind` | as built |
+| GM5-192 | Whose turns count a called-up weather once who called it has fallen | the first of their side who still stands counts on, one turn a round; if that one falls too, the next | the fallen one's own turns, as if they still had some · a round of everybody counts as one turn | `Battle.HandOnWeather` | as built |
+| GM5-193 | Tripwire and Paralytic Toxin took 1 AP, which takes no attack from an enemy with weapons (as Shocked's one did, GM5-156) | 2 AP both, one attack less, and their descriptions say so | 1 AP until the new spells are in (GM7) | the two items | as recommended |
 | GM5-190 | The rewards window where not everything has room | it scrolls, and its two buttons stay in sight | it scrolls, the buttons at the end | `battle.css` | as built |
 | GM5-189 | A double click on a button that closes or opens a window | the second press does nothing | presses what lies there then, as in the old game | `GameUi.IsStray` | as built |
 | GM5-187 | How the end-to-end run checks looks that later steps bring (statuses, reactions, weather, companions) | each step adds its line as it brings them | a check command that opens a battle from a file, now | `end_to_end.py`, `battle_shown` | as recommended |
@@ -326,10 +328,11 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 7. **On the PC:** the clip of somebody raised (GM5-92): 11 has it.
 8. **Done (2026-12-24). Of the fifteen:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133): "Everybody's name and face".
 9. **Done (2026-12-25). The save:** the log's last 20 lines (GM5-147), what a mod that is gone had given is taken away (GM5-150): "Step A11".
-10. **Done (2026-12-25). The weather and the numbers** (GM5-153, GM5-155 to GM5-158, GM5-170, GM5-177): "Step A7", and "After the answers" in step E1. Open from it: GM5-192, GM5-193.
+10. **Done (2026-12-25). The weather and the numbers** (GM5-153, GM5-155 to GM5-158, GM5-170, GM5-177): "Step A7", and "After the answers" in step E1. Asked from it and answered the same night: GM5-192 (as built), GM5-193 (2 AP for Tripwire and Paralytic Toxin; 13).
 11. **On the PC:** the clips `rise` (GM5-180) and `thrust-two-handed` (GM5-182) go into the clips' file: "The moves that waited for Blender" says how. The first is switched on then, the second once the stage's hands hold the
     real weapons. The lighter bodies there too (GM5-191, step B3).
 12. **Done (2026-12-25). The golden light on whoever is raised** (GM5-181): "The moves that waited for Blender".
+13. **Being built (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193).
 13. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
 
@@ -412,12 +415,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-191 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above. **Asked now, built for now as said:**
-
-| # | Question | Answers (first: recommended) |
-|---|---|---|
-| GM5-192 | Whose turns count a called-up weather once who called it has fallen | the first of their side who still stands (built) / the fallen one's own, as if they still had turns / the one whose turn it is: a round of everybody is one turn |
-| GM5-193 | Tripwire and Paralytic Toxin take 1 AP, which takes nothing from an enemy with weapons (as Shocked's one did, GM5-156) | 2 AP both, as Shocked and Topple / as they are until GM7 (built) |
+None: GM5-1 to GM5-193 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 

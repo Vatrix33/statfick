@@ -248,6 +248,27 @@ had been built so already. What had to be built or painted after the answer is i
   | `emporium` | a captain looks through the spyglass, the porter carries crates in | **stays** | the merchant writes in the ledger, the boy sleeps on the crates |
   | `laboratory` | the master teaches an apprentice at the mortar, a messenger waits | the master reads from a great book while the apprentice stirs | **stays** |
 
+- **GM6-166 to GM6-187, the new scenes seen, and what was found while they were made** (a page with the pictures and nine questions, answered through the question tool, 2026-12-25): "All good, except: GM6-169 b “Dog should be asleep”."
+  So all scenes are approved but the General Store's night, where the dog is to sleep; it is painted anew for it.
+
+  | | Question | Recommended | The others | The user, 2026-12-25 |
+  | --- | --- | --- | --- | --- |
+  | GM6-166, 167 | The town's Blacksmith by day, by night | good | change it | good |
+  | GM6-168 | The General Store at dusk | good | change it | good |
+  | GM6-169 | The General Store by night | good | change it | **changed:** "Dog should be asleep" |
+  | GM6-170, 171 | The town's Apothecary at dusk, by night | good | change it | good |
+  | GM6-172 to 174 | The Tailor by day (the shorter neck), at dusk, by night | good | change it | good |
+  | GM6-175, 176 | The castle city's Blacksmith at dusk, by night | good | change it | good |
+  | GM6-177, 178 | The castle city's General Store by day, by night | good | change it | good |
+  | GM6-179, 180 | The castle city's Apothecary by day, at dusk | good | change it | good |
+  | GM6-181 | The armour on its stand beside the anvil (GM6-125) | good | change it | good |
+  | GM6-182 | How fire, sparks, steam and light move in the rooms (GM6-115; nine films) | good | change it | good |
+  | GM6-183 | Does "Shop animations" stop the rooms' movement too? | yes, one setting for everything that moves in the shops | no, only the cauldron and the hammer | as recommended |
+  | GM6-184 | A click on the open tooltip of a worn piece on the character sheet takes the piece off, as in the old game (it can lie over the buttons beside it) | a click on the tooltip does nothing; only the slot takes the piece off | as in the old game | as recommended. **The sheet is GM3's and GM4's part (the session on the user's PC): handed over, "What waits for others"** |
+  | GM6-185 | The shop's line over people's faces in the smallest window (820 × 600) | leave it | hide it in small windows · shorten it there | as recommended |
+  | GM6-186 | By day the dog in the town's Blacksmith begs from the apprentice at the door, on a block | yes | at the anvil, smaller and partly behind the lists | as recommended |
+  | GM6-187 | At night the hanging lanterns are out in the General Store and the Apothecary, so that one light tells the hour | yes | they burn too | as recommended |
+
 *The rooms' hours, regions and windows:*
 
 | | Question | Recommended | The others | Where | The user, 2026-12-25 |
@@ -294,10 +315,10 @@ had been built so already. What had to be built or painted after the answer is i
 6. **Done (2026-12-24). Of the fifteen:** a word said once in the rows (GM6-74), "Trap" and "Supplies" in the details (GM6-75); the same words in the shops' rows (GM6-77) and in the details' first line (GM6-78), an artifact's badge once in the pack too (GM6-79).
 7. **Done (2026-12-25). Words:** a rest always says "HP and Mana fully restored." (GM6-95), the arrival only "Arrived in Alderkeep." to one too poor (GM6-97).
 8. **Done (2026-12-25):** "Shop animations" in the settings (GM6-165), the cauldron that simmers (GM6-122), armour on a stand beside the anvil (GM6-125), images up to 16 million pixels (4096 × 4096; GM6-160), the gap between the badges and the picture of artifacts and key items (GM6-136).
-9. **Being painted (2026-12-25):** the 14 new scenes and the Tailor's day with the shorter neck (GM6-164), first in the green lands' materials, one after another shown to the user. No picture of a room is in the repo until the user has seen them all.
+9. **Painted in the green lands' materials and approved (2026-12-25):** the 14 new scenes and the Tailor's day with the shorter neck (GM6-164, GM6-166 to GM6-180). One is changed: the General Store's dog sleeps at night (GM6-169).
 10. **After that:** the family of the dark lands, the final renders of all 84 pictures (GM6-111, GM6-112), `rooms.pak` into the repo: "What is left of the rooms".
 11. **Done (2026-12-25). CLOUD-1:** Blender into `cloud-setup.sh`.
-12. **After the rooms:** fire, sparks, steam and the lanterns' glow in the rooms (GM6-115; stopped by "Reduce motion"; whether "Shop animations" stops it too wasn't asked).
+12. **After the rooms:** fire, sparks, steam and the lanterns' glow in the rooms (GM6-115, approved as films, GM6-182; stopped by "Reduce motion" and by "Shop animations", GM6-183).
 13. **With GM4:** the regions' families in their records (GM6-151, GM6-157), hours that don't heal an undead companion (GM6-99): "What is left of A7, A8 and B5 …".
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
@@ -370,7 +391,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-None: GM6-1 to GM6-165 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). What a step finds is asked then and added above.
+None: GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). What a step finds is asked then and added above.
 
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -435,6 +456,8 @@ do all of it.
 
 ### What waits for others
 
+- **The character sheet (GM3, GM4; the session on the user's PC):** a click on the open tooltip of a worn weapon or armour piece takes the piece off today (the old game's rule: the tooltip lies in the slot). The user, 2026-12-25
+  (GM6-184): a click on the tooltip does nothing; only the slot itself takes the piece off. Found by the towns' random player, which wanted a button under the tooltip and lost its sword.
 - **GM4:** real settlements, the clock, the map's buttons (B2, B3, C1). Until then a made-up settlement opens the windows.
 - **GM5:** what a potion, poison or trap does in battle (its step A5, which needs A2's records), ingredients won in battle
   (its A9).

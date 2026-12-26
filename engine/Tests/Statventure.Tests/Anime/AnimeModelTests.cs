@@ -124,7 +124,9 @@ public class AnimeModelTests(ITestOutputHelper output)
     /// <c>hair</c>), carrying the slot's lit tone as its own colour (what the engine shows where a look has no such slot),
     /// lit, unhatched (GM3-P16) and double-sided (GM3-P49: as the approved renders drew them, back faces shown, so a lock
     /// or a hem swung by its chain shows its inside; unlike make_models.material's one-sided convention, on purpose), with
-    /// no texture coordinates (no picture on any surface: GM3-P21).
+    /// no texture coordinates (no picture on any surface: GM3-P21). A mannequin's top and shorts are surfaces of their own
+    /// in the same material, nodes named <c>top</c> and <c>shorts</c> (GM3 step 18, batch 2c: clothing worn in their place
+    /// hides them, forge.garment's <c>hides</c>), the rest of the body the surface named after the body.
     /// </summary>
     [Theory]
     [MemberData(nameof(Models))]
@@ -141,11 +143,17 @@ public class AnimeModelTests(ITestOutputHelper output)
         Assert.False(material.Hatch, $"{name} is hatched");
         Assert.True(material.DoubleSided, $"{name} is one-sided");
         Assert.Equal(Vector3.Zero, material.Emission);
-        var node = Assert.Single(model.Nodes, n => n.Mesh >= 0);
-        Assert.Equal(0, node.Skin);
-        var primitive = Assert.Single(Assert.Single(model.Meshes).Primitives);
-        Assert.Equal(0, primitive.Material);
-        Assert.Null(primitive.TexCoords);
+        var surfaces = model.Nodes.Where(n => n.Mesh >= 0).ToList();
+        Assert.Equal(name == Hair ? ["human-female-average-long"] : [name["mannequins/".Length..], "shorts", "top"], surfaces.Select(n => n.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(surfaces.Count, model.Meshes.Count);
+        Assert.Equal(surfaces.Count, surfaces.Select(n => n.Mesh).Distinct().Count());
+        foreach (var node in surfaces)
+        {
+            Assert.Equal(0, node.Skin);
+            var primitive = Assert.Single(model.Meshes[node.Mesh].Primitives);
+            Assert.Equal(0, primitive.Material);
+            Assert.Null(primitive.TexCoords);
+        }
     }
 
     /// <summary>The game's skeleton (the human body of the same sex in the humanoid family: its 23 bones and 7 sockets) with each joint's parent.</summary>
@@ -476,18 +484,41 @@ public class AnimeModelTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// The women's bust stands at the height the user chose of four (GM3 Q275, 2026-12-16: 4 cm above the fit builders'
+    /// 1.2354 m), the same on every build: its two bones, level, and the chest's form they carry, whose furthest point is
+    /// nearer them than the old height.
+    /// </summary>
+    [Theory]
+    [InlineData("slender")]
+    [InlineData("average")]
+    [InlineData("strong")]
+    public void AWomansBustIsAtTheUsersHeight(string build)
+    {
+        const float height = 1.1976f * 1.065f, before = 1.160f * 1.065f;     // body.py's BUST over its STRETCH
+        var model = AnimeFiles.Load($"mannequins/human-female-{build}");
+        var rest = model.WorldMatrices();
+        foreach (var bone in new[] { "bust.L", "bust.L.end", "bust.R", "bust.R.end" })
+            Assert.InRange(rest[model.Nodes.ToList().FindIndex(n => n.Name == bone)].M42, height - 0.0005f, height + 0.0005f);
+        var chest = model.Meshes.SelectMany(m => m.Primitives).SelectMany(p => p.Positions).Where(p => MathF.Abs(p.X) < 0.12f && p.Y is > 1.1f and < 1.45f).MaxBy(p => p.Z);
+        output.WriteLine($"{build}: the chest's furthest point at {chest.Y:F4} m");
+        Assert.True(MathF.Abs(chest.Y - height) < MathF.Abs(chest.Y - before), $"the chest's furthest point is at {chest.Y:F4} m");
+    }
+
+    /// <summary>
     /// The three builds of a sex are made at one detail (detail.py's table: the same rings and points, so the same
-    /// triangles and vertices) and differ in shape; the women's count and the men's are what the step reported.
+    /// triangles and vertices) and differ in shape; the women's count and the men's are what the step reported (the body's
+    /// surfaces together: since batch 2c of step 18 its top and shorts are surfaces of their own).
     /// </summary>
     [Fact]
     public void TheBuildsOfASexShareTheirDetailAndDifferInShape()
     {
         foreach (var (sex, triangles, vertices) in new[] { ("female", 102_768, 51_759), ("male", 103_568, 52_159) })
         {
-            var builds = new[] { "slender", "average", "strong" }.Select(b => AnimeFiles.Load($"mannequins/human-{sex}-{b}").Meshes[0].Primitives[0]).ToList();
-            Assert.All(builds, p => Assert.Equal((triangles, vertices), (p.Indices.Length / 3, p.Positions.Length)));
-            Assert.False(builds[0].Positions.AsSpan().SequenceEqual(builds[1].Positions), $"the slender and average {sex} mannequins are one shape");
-            Assert.False(builds[2].Positions.AsSpan().SequenceEqual(builds[1].Positions), $"the strong and average {sex} mannequins are one shape");
+            var builds = new[] { "slender", "average", "strong" }.Select(b => AnimeFiles.Load($"mannequins/human-{sex}-{b}").Meshes.SelectMany(m => m.Primitives).ToList()).ToList();
+            Assert.All(builds, p => Assert.Equal((triangles, vertices), (p.Sum(q => q.Indices.Length) / 3, p.Sum(q => q.Positions.Length))));
+            Vector3[] Points(List<ModelPrimitive> build) => [.. build.SelectMany(q => q.Positions)];
+            Assert.False(Points(builds[0]).AsSpan().SequenceEqual(Points(builds[1])), $"the slender and average {sex} mannequins are one shape");
+            Assert.False(Points(builds[2]).AsSpan().SequenceEqual(Points(builds[1])), $"the strong and average {sex} mannequins are one shape");
         }
         var hair = AnimeFiles.Load(Hair).Meshes[0].Primitives[0];
         Assert.Equal((45_368, 22_821), (hair.Indices.Length / 3, hair.Positions.Length));

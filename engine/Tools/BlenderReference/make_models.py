@@ -5,6 +5,7 @@
 #
 # Material names are palette slots (metal.base, cloth, ...); a second material named like a first
 # gets Blender's ".001" suffix, which the engine strips.
+import hashlib
 import json
 import math
 import os
@@ -463,12 +464,22 @@ def weighted(bm, deform, groups, verts, bone):
         vert[deform][groups.index(bone)] = 1.0
 
 
-def skinned_mesh(name, rig, groups, materials, build):
-    """A smooth mesh skinned to the rig: build(bm, deform layer) adds its parts."""
+def skinned_mesh(name, rig, groups, materials, build, outward=False):
+    """A smooth mesh skinned to the rig: build(bm, deform layer) adds its parts. With outward, an open shell's faces are
+    turned away from its upright axis through its vertices' mean (recalc_face_normals only guesses an open mesh's outside:
+    the stand-in breastplate's turned in on the fit woman's raised bust, GM3 step 18)."""
     bm = bmesh.new()
     deform = bm.verts.layers.deform.verify()
     build(bm, deform)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if outward:
+        axis = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+
+        def away(face):
+            d = face.calc_center_median() - axis
+            d.z = 0
+            return face.normal.dot(d) > 0
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if not away(f)])
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
@@ -2911,7 +2922,8 @@ def composite_shield(path):
 
 def fit_woman_torso():
     """The fit woman's torso (engine/Assets/Models/anime/mannequins/human-female-average.glb, at rest): her mesh's vertices in
-    glTF's model space (Y up, she faces +Z), read from the file, and her chest bone's world (column vectors)."""
+    glTF's model space (Y up, she faces +Z), read from the file, her chest bone's world (column vectors), and the file's
+    sha256 (what the plate was fitted on)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Models", "anime", "mannequins", "human-female-average.glb")
     data = open(path, "rb").read()
     length = struct.unpack_from("<I", data, 12)[0]
@@ -2939,7 +2951,7 @@ def fit_woman_torso():
     while i is not None:
         world = local(nodes[i]) @ world
         i = parents.get(i)
-    return points, world
+    return points, world, hashlib.sha256(data).hexdigest()
 
 
 def composite_breastplate(path):
@@ -2947,8 +2959,10 @@ def composite_breastplate(path):
     in detail"): a shell of `body` round her torso from her waist (1.03 m) to under her arms (1.28 m), each of its six
     rings 24 points round her torso at that height (the farthest her body's vertices reach each way within 4 mm of the
     height, her arms left out where a gap in her slab parts them from it) pushed out by 12 mm; a rim of `edge` at its top
-    and bottom; a rune slot `rune.1` on the front of its middle, under the chest bone."""
-    points, world = fit_woman_torso()
+    and bottom; a rune slot `rune.1` on the front of its middle, under the chest bone. Its mesh's node records the sha256 of
+    the woman it was fitted on (extras `fittedOn`; CompositeItemTests holds it to the committed mannequin, the manager's
+    choice of 2026-12-19: a changed woman fails there until the plate is made again)."""
+    points, world, fitted = fit_woman_torso()
     to_blender = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
     rings = []
     for height in (1.03, 1.08, 1.13, 1.18, 1.23, 1.28):
@@ -2985,7 +2999,7 @@ def composite_breastplate(path):
                 face = bm.faces.new((made[r][k], made[r][k1], made[r + 1][k1], made[r + 1][k]))
                 face.material_index = 1 if r in (0, len(made) - 2) else 0
 
-    skinned_mesh("breastplate", rig, groups, [body, edge], build)
+    skinned_mesh("breastplate", rig, groups, [body, edge], build, outward=True)["fittedOn"] = fitted
     # On the plate's front (glTF's +Z, the way she faces) at the middle ring, its face out (Blender's −Y).
     breastbone = rings[3][6] + Vector((0, 0, 0.0005))
     slot = point("rune.1", rig, to_blender @ breastbone, (90, 0, 0))

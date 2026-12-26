@@ -61,6 +61,12 @@ public sealed record ItemPicture(ItemPictureKind Kind)
     /// <summary>The mannequin the garments are fitted to (<see cref="ItemPictures.MannequinOf"/>).</summary>
     public string? Mannequin { get; init; }
 
+    /// <summary>
+    /// The mannequin's pieces the garments take the place of, its nodes by name, left out of the picture (the garment's
+    /// <c>hides</c>, <see cref="ItemFigures.Worn"/>: an open neckline's <c>top</c>; GM3 step 18, batch 2c).
+    /// </summary>
+    public IReadOnlyList<string> Hides { get; init; } = [];
+
     /// <summary>The item's model space into the item's frame (identity for the item families; a stand-in made otherwise turned into it).</summary>
     public Matrix4x4 Frame { get; init; } = Matrix4x4.Identity;
 
@@ -241,6 +247,32 @@ public sealed class ItemPictures : IDisposable
     /// <summary>The mannequin's palette: a new-style one (its own shadows, the new-style ink), its one slot in GM3-P46's tone.</summary>
     public static Palette MannequinPalette() => new Palette { NewStyle = true }.Set(MannequinSlot, MannequinTone);
 
+    /// <summary>
+    /// The nodes of <paramref name="body"/> that <paramref name="hides"/> names (a garment's <c>hides</c>: each a node with a
+    /// mesh), or null when it names none; an <see cref="ArgumentException"/> for a name the body has no such node of.
+    /// </summary>
+    public static bool[]? Hidden(ModelData body, IReadOnlyList<string> hides, string name)
+    {
+        if (hides.Count == 0)
+            return null;
+        var hidden = new bool[body.Nodes.Count];
+        foreach (var piece in hides)
+        {
+            var node = body.Nodes.ToList().FindIndex(n => n.Name == piece && n.Mesh >= 0);
+            if (node < 0)
+                throw new ArgumentException($"{name} has no piece {piece} to leave out");
+            hidden[node] = true;
+        }
+        return hidden;
+    }
+
+    /// <summary>The draw items of the nodes <paramref name="hidden"/> marks (by their part, a node + 1) taken out of <paramref name="items"/>, a body's alone.</summary>
+    public static void LeaveOut(List<DrawItem> items, bool[]? hidden)
+    {
+        if (hidden is not null)
+            items.RemoveAll(item => item.Part > 0 && hidden[item.Part - 1]);
+    }
+
     readonly GpuDevice _device;
     readonly Func<VirtualFileSystem?> _data;
     readonly StillPictures _stills;
@@ -371,6 +403,8 @@ sealed class ItemScene : IDisposable
     readonly Model? _body;
     readonly List<(Model Model, Palette? Palette, Garment Garment)> _garments = [];
     readonly bool _showBody;
+    // The body's nodes the garments hide (none: the whole mannequin).
+    readonly bool[]? _hidden;
 
     public ItemScene(ItemPictures owner, VirtualFileSystem data, ItemPicture picture, ItemPictureSize size)
     {
@@ -391,6 +425,7 @@ sealed class ItemScene : IDisposable
                 if (picture.Garments.Count == 0)
                     throw new ArgumentException("an armour picture without garments");
                 _body = Rent(data, mannequin);
+                _hidden = ItemPictures.Hidden(_body.Data, picture.Hides, mannequin);
                 var skeleton = new Skeleton(_body.Data);
                 _showBody = size == ItemPictureSize.Large;
                 foreach (var (model, palette) in picture.Garments)
@@ -403,7 +438,7 @@ sealed class ItemScene : IDisposable
                     points.AddRange(garment.Data.RestPoints(_placement));
                 // Framed on the piece, the mannequin round it cut by the box (the user's Q143).
                 if (_showBody)
-                    drawn = [.. points, .. _body.Data.RestPoints(_placement)];
+                    drawn = [.. points, .. _hidden is null ? _body.Data.RestPoints(_placement) : _body.Data.RestPointsWithout(_placement, _hidden)];
             }
             else
             {
@@ -515,7 +550,10 @@ sealed class ItemScene : IDisposable
         }
         var rest = _body!.Data.WorldMatrices();
         if (_showBody)
+        {
             _body.Draw(items, placement, ItemPictures.MannequinPalette(), _style, owner: _group, anchor: anchor);
+            ItemPictures.LeaveOut(items, _hidden);
+        }
         foreach (var (model, palette, garment) in _garments)
             model.Draw(items, placement, palette, _style, owner: _group, world: garment.WorldMatrices(rest, rest), anchor: anchor);
         return items;
@@ -524,24 +562,25 @@ sealed class ItemScene : IDisposable
     /// <summary>
     /// The models drawn after <paramref name="seconds"/> of its sway, each by its data path with its place in the picture's
     /// space and its palette (the Blender scenes' list, <c>ItemPictureReferenceTests</c>): a rigid item's root and parts as
-    /// joined; armour's mannequin (the large picture's) and garments at the body's place, as fitted to it at rest.
+    /// joined; armour's mannequin (the large picture's, without the nodes the garments hide, <see cref="ItemPicture.Hides"/>)
+    /// and garments at the body's place, as fitted to it at rest.
     /// </summary>
-    internal IEnumerable<(string Path, Matrix4x4 World, Palette? Palette)> ModelsAt(double seconds)
+    internal IEnumerable<(string Path, Matrix4x4 World, Palette? Palette, IReadOnlyList<string> Hides)> ModelsAt(double seconds)
     {
         var placement = _placement * Turn(Pose.AngleAt(seconds));
         if (_root is not null)
         {
             var placed = _assembly!.Place(placement, null, [], Matrix4x4.Identity, []);
-            yield return (_picture.Item!.Model, placement, _picture.Item.Palette);
+            yield return (_picture.Item!.Model, placement, _picture.Item.Palette, []);
             for (var k = 1; k < placed.Transforms.Length; k++)
                 if (placed.Shown[k])
-                    yield return (_parts[k - 1].Path, placed.Transforms[k], _parts[k - 1].Palette);
+                    yield return (_parts[k - 1].Path, placed.Transforms[k], _parts[k - 1].Palette, []);
             yield break;
         }
         if (_showBody)
-            yield return (_picture.Mannequin!, placement, ItemPictures.MannequinPalette());
+            yield return (_picture.Mannequin!, placement, ItemPictures.MannequinPalette(), _picture.Hides);
         foreach (var (path, palette) in _picture.Garments)
-            yield return (path, placement, palette);
+            yield return (path, placement, palette, []);
     }
 
     /// <summary>Sets <paramref name="view"/> to the scene for a picture of <paramref name="width"/> × <paramref name="height"/> after <paramref name="seconds"/> of its sway.</summary>

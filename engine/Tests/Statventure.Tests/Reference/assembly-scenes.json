@@ -2392,7 +2392,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -4208,7 +4210,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -6604,7 +6608,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -8420,7 +8426,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -10236,7 +10244,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -13298,7 +13308,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -15114,7 +15126,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -18176,7 +18190,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -20575,7 +20591,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -22393,7 +22411,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -24792,7 +24812,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -26610,7 +26632,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -28428,7 +28452,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -30246,7 +30272,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -32064,7 +32092,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -34463,7 +34493,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -36281,7 +36313,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -38099,7 +38133,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -39917,7 +39953,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -41735,7 +41773,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -44134,7 +44174,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -47114,7 +47156,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -49513,7 +49557,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -51912,7 +51958,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -54892,7 +54940,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -57872,7 +57922,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -60852,7 +60904,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -62670,7 +62724,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -64488,7 +64544,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -66306,7 +66364,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -68124,7 +68184,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -70523,7 +70585,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -72341,7 +72405,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -74740,7 +74806,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -76558,7 +76626,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -78376,7 +78446,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -80194,7 +80266,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -82012,7 +82086,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -84411,7 +84487,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -86810,7 +86888,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -88628,7 +88708,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -90446,7 +90528,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -92264,7 +92348,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -94082,7 +94168,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -96481,7 +96569,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -98880,7 +98970,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -101279,7 +101371,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -103678,7 +103772,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -105496,7 +105592,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -107314,7 +107412,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -109132,7 +109232,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -110951,7 +111053,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -112770,7 +112874,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -114589,7 +114695,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -116408,7 +116516,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -118227,7 +118337,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -120046,7 +120158,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -122446,7 +122560,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -124265,7 +124381,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -126663,7 +126781,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -129061,7 +129181,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -131459,7 +131581,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -133857,7 +133981,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -136255,7 +136381,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -138653,7 +138781,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -141051,7 +141181,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -143449,7 +143581,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -146430,7 +146564,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -148830,7 +148966,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -151230,7 +151368,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -154211,7 +154351,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -156611,7 +156753,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -159011,7 +159155,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -161992,7 +162138,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -164392,7 +164540,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -167375,7 +167525,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -170358,7 +170510,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -173922,7 +174076,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -176905,7 +177061,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -179888,7 +180046,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -182871,7 +183031,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -185854,7 +186016,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -188837,7 +189001,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -191236,7 +191402,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -193635,7 +193803,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -196615,7 +196785,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -199014,7 +199186,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -201413,7 +201587,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -203812,7 +203988,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -206211,7 +206389,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -208610,7 +208790,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -210428,7 +210610,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -212246,7 +212430,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -214064,7 +214250,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -215882,7 +216070,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -217700,7 +217890,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -219518,7 +219710,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -221337,7 +221531,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -223156,7 +223352,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -224973,7 +225171,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -226790,7 +226990,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -228609,7 +228811,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -230428,7 +230632,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -233411,7 +233617,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -236394,7 +236602,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -238212,7 +238422,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,
@@ -240030,7 +240242,9 @@
         "hatchInk": 0.5,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleInk": "#43282a",
+        "newStyleGlow": 14
       },
       "scale": 1.0,
       "terrain": null,

@@ -31,7 +31,8 @@ static class GameTesting
     /// the scaling (GM3 step 3); the union's 103 new effects with Turning Seasons' season and timed effect, the artifact with
     /// its ramp and shop offer, and the key item (GM3 step 8); the gear and its equipment (GM3 step 12); the forge's tone and
     /// a material's tones (GM3 step 11, GM3-P68); a stone's tones (GM3 step 18); the garment, an armour's pieces on a body
-    /// (GM3 step 18, batch 2a); the shops' stocks with a settlement's, an Apothecary's and a good's (GM6 step A3);
+    /// (GM3 step 18, batch 2a), and its piece (batch 2b); the shops' stocks with a settlement's, an Apothecary's and a good's
+    /// (GM6 step A3);
     /// the consumable, the ingredient, the recipe, an effect as applied, its aftermath and 27 new effects (GM6 step A2);
     /// the elements' status with its respite, and the reaction (GM5 step A6);
     /// the classes' 89 effects with a skill's power, and the passive, the skill, the standing effect, the trigger and the condition
@@ -40,7 +41,7 @@ static class GameTesting
     /// its fighters, their parts and the 46 kinds of what lasts on one (GM5 steps A7 and A11); how a thing of a town looks, with its
     /// colours (GM6 step C4).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

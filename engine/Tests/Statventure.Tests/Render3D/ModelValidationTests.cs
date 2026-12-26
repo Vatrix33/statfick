@@ -34,7 +34,7 @@ public class ModelValidationTests
 
     /// <summary>The small model with its first primitive changed (null: as it is).</summary>
     static ModelData Primitive(Vector3[]? normals = null, Vector2[]? texCoords = null, JointIndices[]? joints = null, Vector4[]? weights = null,
-        uint[]? indices = null, int? material = null)
+        uint[]? indices = null, int? material = null, JointIndices[]? moreJoints = null, Vector4[]? moreWeights = null, bool noJoints = false)
     {
         var p = Small.Meshes[0].Primitives[0];
         var changed = new ModelPrimitive
@@ -42,10 +42,12 @@ public class ModelValidationTests
             Positions = p.Positions,
             Normals = normals ?? p.Normals,
             TexCoords = texCoords ?? p.TexCoords,
-            Joints = joints ?? p.Joints,
-            Weights = weights ?? p.Weights,
+            Joints = noJoints ? null : joints ?? p.Joints,
+            Weights = noJoints ? null : weights ?? p.Weights,
             Indices = indices ?? p.Indices,
             Material = material ?? p.Material,
+            MoreJoints = moreJoints ?? p.MoreJoints,
+            MoreWeights = moreWeights ?? p.MoreWeights,
         };
         return With(meshes: [Small.Meshes[0] with { Primitives = [changed, Small.Meshes[0].Primitives[1]] }]);
     }
@@ -82,6 +84,14 @@ public class ModelValidationTests
         ["joint index 2 second"] = (() => Primitive(joints: [default, new(0, 2, 0, 0), default]), "node 2 (Body) shows mesh 0, whose primitive 0 has the joint index 2 beyond its skin's 2 joints", "$.meshes[0].primitives[0].joints[1]"),
         ["joint index 7 third"] = (() => Primitive(joints: [default, default, new(0, 0, 7, 0)]), "node 2 (Body) shows mesh 0, whose primitive 0 has the joint index 7 beyond its skin's 2 joints", "$.meshes[0].primitives[0].joints[2]"),
         ["joint index 2 fourth"] = (() => Primitive(joints: [default, default, new(0, 0, 0, 2)]), "node 2 (Body) shows mesh 0, whose primitive 0 has the joint index 2 beyond its skin's 2 joints", "$.meshes[0].primitives[0].joints[2]"),
+        // A vertex's next four joints (GM3 step 18): one set per vertex, with its weights, after the first four, within the skin.
+        ["more joints for other vertices"] = (() => Primitive(moreJoints: new JointIndices[2], moreWeights: new Vector4[3]), "mesh 0 (Body), primitive 0 has 2 moreJoints for 3 vertices", "$.meshes[0].primitives[0].moreJoints"),
+        ["more weights for other vertices"] = (() => Primitive(moreJoints: new JointIndices[3], moreWeights: new Vector4[4]), "mesh 0 (Body), primitive 0 has 4 moreWeights for 3 vertices", "$.meshes[0].primitives[0].moreWeights"),
+        ["more joints without their weights"] = (() => Primitive(moreJoints: new JointIndices[3]), "mesh 0 (Body), primitive 0 has moreJoints but no moreWeights", "$.meshes[0].primitives[0].moreJoints"),
+        ["more weights without their joints"] = (() => Primitive(moreWeights: new Vector4[3]), "mesh 0 (Body), primitive 0 has moreWeights but no moreJoints", "$.meshes[0].primitives[0].moreWeights"),
+        ["more joints without the first four"] = (() => Primitive(moreJoints: new JointIndices[3], moreWeights: new Vector4[3], noJoints: true), "mesh 0 (Body), primitive 0 has moreJoints but no joints and weights", "$.meshes[0].primitives[0].moreJoints"),
+        ["more joints' index 2 first"] = (() => Primitive(moreJoints: [new(2, 0, 0, 0), default, default], moreWeights: new Vector4[3]), "node 2 (Body) shows mesh 0, whose primitive 0 has the joint index 2 beyond its skin's 2 joints", "$.meshes[0].primitives[0].moreJoints[0]"),
+        ["more joints' index 5 fourth"] = (() => Primitive(moreJoints: [default, new(0, 0, 0, 5), default], moreWeights: new Vector4[3]), "node 2 (Body) shows mesh 0, whose primitive 0 has the joint index 5 beyond its skin's 2 joints", "$.meshes[0].primitives[0].moreJoints[1]"),
         ["a joint that isn't a node"] = (() => Skin(s => s with { Joints = [0, 3] }), "skin 0 (Armature) has the joint 3, which isn't a node", "$.skins[0].joints[1]"),
         ["a negative joint"] = (() => Skin(s => s with { Joints = [-1, 1] }), "skin 0 (Armature) has the joint -1, which isn't a node", "$.skins[0].joints[0]"),
         ["too few inverse bind matrices"] = (() => Skin(s => s with { InverseBindMatrices = [Matrix4x4.Identity] }), "skin 0 (Armature) has 2 joints but 1 inverse bind matrices", "$.skins[0].inverseBindMatrices"),
@@ -154,6 +164,7 @@ public class ModelValidationTests
         ModelRecordSamples.Measured().Validate();
         ModelRecordSamples.Kept().Validate();
         ModelRecordSamples.Gripped().Validate();
+        ModelRecordSamples.Eight().Validate();
         foreach (var name in TestModelPack.Names)
             GltfImport.Load(TestModelPack.SourceOf(name)).Validate();
     }

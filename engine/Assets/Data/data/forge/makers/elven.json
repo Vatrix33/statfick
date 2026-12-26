@@ -91,6 +91,42 @@
       "shadow": "#e4ff9c",
       "glow": "#74ff52",
       "strength": 1
+    },
+    "silver": {
+      "lit": "#eef1f5",
+      "shadow": "#9ba4b1",
+      "shine": "#ffffff",
+      "strength": 1
+    },
+    "sash": {
+      "lit": "#f7f6f0",
+      "shadow": "#c6cbc8",
+      "strength": 1
+    },
+    "cover": {
+      "lit": "#c2ccb9",
+      "shadow": "#8a9784",
+      "strength": 1
+    },
+    "silk-fold": {
+      "lit": "#c3c8c9",
+      "shadow": "#9ba2a6",
+      "strength": 1
+    },
+    "gold": {
+      "lit": "#f2d77c",
+      "shadow": "#b8933c",
+      "strength": 1
+    },
+    "gold-thread": {
+      "lit": "#f0cf68",
+      "shadow": "#b08a30",
+      "strength": 1
+    },
+    "silver-thread": {
+      "lit": "#e8ecf1",
+      "shadow": "#9ba4b1",
+      "strength": 1
     }
   }
 }

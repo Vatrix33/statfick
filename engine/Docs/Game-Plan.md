@@ -1194,18 +1194,19 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q210, the user, 2026-12-05 to 14, the question tool, asked by the manager with
-  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and Q30 from
-  step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its Status entry
-  below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report, Q89–Q95, Q105 and Q106 with step
-  15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101, Q108–Q111, Q119–Q121 and Q129 from step 16's
-  reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155 by ear with its sound candidates, Q140–Q147 at
-  step 14's approval stop and Q158–Q160 from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's, Q85–Q88, Q107,
-  Q112–Q118, Q122–Q128, Q130–Q132 and Q161 with step 13's last heavy makers (recorded with step 18's batch 2a) and
-  Q190–Q196 and Q210 from its reports, and Q162–Q189 and Q197–Q209 with step 13's light armour and clothing; Q17, Q34,
-  Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q107, Q112, Q115, Q117, Q123, Q127, Q128, Q175, Q179,
-  Q183, Q205 and Q206 not the recommendation, Q113 the recommendation with two more picked, Q130 a rejection in the
-  user's words, Q201, Q202 and Q204 the user's own answers): `Docs/Game/Arms.md`, "Questions from the steps". Batch 2a's
+- **GM3's questions from the steps** (Q17–Q343 and Q383, the user, 2026-12-05 to 23, the question tool, asked by the
+  manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and
+  Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its
+  Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report, Q89–Q95, Q105 and Q106
+  with step 15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101, Q108–Q111, Q119–Q121 and Q129 from
+  step 16's reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155 by ear with its sound candidates,
+  Q140–Q147 at step 14's approval stop and Q158–Q160 from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's,
+  Q85–Q88, Q107, Q112–Q118, Q122–Q128, Q130–Q132 and Q161 with step 13's last heavy makers (recorded with step 18's
+  batch 2a) and Q190–Q196 and Q210 from its reports, and Q162–Q189 and Q197–Q209 with step 13's light armour and
+  clothing; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q107, Q112, Q115, Q117, Q123, Q127,
+  Q128, Q175, Q179, Q183, Q205 and Q206 not the recommendation, Q113 the recommendation with two more picked, Q130 a
+  rejection in the user's words, Q201, Q202 and Q204 the user's own answers; Q211–Q343 and Q383 summed up at this
+  entry's end): `Docs/Game/Arms.md`, "Questions from the steps". Batch 2a's
   (2026-12-14): the armour's pieces shared per maker and body in git, each pack file under 50 MB (Q190); step 13's tones
   for the ten cloths, the leathers, silk and velvet (Q191); a magic thread worn unlit (Q192); the fit woman's `bust`
   preset in the game's data at step 5's variant B for the packed mannequins, until the user picks a variant per kind
@@ -1303,6 +1304,18 @@ comes with its design doc when GM3 starts.
   "Short skirt, with boots up to knees" (Q204), both in the user's words; soft shoes under the robe (Q205, not the
   recommendation); the Institute's clothing a scholar's gown with a stole (Q206, not the recommendation) on its casters'
   ladder (Q207), a metal trim drawn as metal-thread braid (Q208).
+  Since 2026-12-15 (Q211–Q343, Q383): the clothing of all seven makers approved (Q211, Q224, Q229, Q248, Q269, Q281,
+  Q303 and Q319): the Church of Talos's a storm priest's, Elven's with a long silk sash, Boreal Bolt's of pelt and
+  leather for a cold country, Outlaw's a ragged road bandit's, Hellmade's an infernal court dress, the Vampiric's gothic
+  lace and roses; the women's legwear each maker's own; the women's bust 4 cm higher (Q275). Outlaw's three shields,
+  stolen and defaced (Q255, Q270). The armour of step 13 made anew in the same step (Q234 and the user's word of
+  2026-12-17), each maker told apart by its outline alone (Q278): Hearthforge's kettle bulk and apron vest, Roundtable's
+  crusader, the Church's templar coat of plates to the knee, Dwarven's stepped and angular, Abyss's tail-skirt and its
+  carapace with claws, Hellmade's throne knight and duelist, Elven's leaf tails, Outlaw's scavenger, Boreal Bolt's fur
+  half-cloak, the Vampiric's corset and collar (Q282–Q302), all approved (Q322–Q338, Q343, Q383). In the repo: each
+  shape on a body stored once, whoever wears it (Q276), about 1,400 MB accepted with the light armour and the clothing a
+  pack per maker and body (Q321, Q339), only Hearthforge's light armour hiding a part of the body (Q341), four limits
+  widened for the remakes and Outlaw's buckler (Q342) and the item pictures' one narrowed back (Q330).
   From step 11 (2026-12-12): the item's size in the hand an optional `itemSize` on `race` (v3), the builders' numbers in
   the nine playable races, women and men alike (Q82, "A field on the race"); the arrow on a drawn bow with its nock on the
   string's nock, aimed at a rest on the bow's grip, drawn while the string follows the hand (Q83, "Nock on string, aimed
@@ -1907,7 +1920,7 @@ marks; effects for 12 elements, 12 Tier 10 animations, 12 circles, 2 rooms.
 **To keep in mind (GM5 and GM6, 2026-12-24).** Whoever knows a spell counts Mana again when they choose, Mana potions with it (GM5-78; the old measure is in `Docs/Game/Combat.md`, "Step A10", seams).
 One old spell text says "hit chance" where it changes Accuracy (`objects/spells.json` line 1846): by GM6-64 it says Accuracy if its rule is one of Accuracy. A staff's cheaper parts show a saving, seen for the first time then (GM6-52).
 
-**Open questions for the user.**
+**Questions for the user, all answered (2026-12-25): the recommendation each time.**
 - GM7-1 **The spells' effects:** (a) one effect design per element and kind (offensive, support, summon), varied by
   tier and by target count, as the old game's element templates [recommended]; (b) each of the 549 spells an effect of
   its own.
@@ -3610,3 +3623,10 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   `a331b902`):** a library in the game's data library and its tests, on a small made-up world; no screen and no data yet.
   GM4-22's "about 3 hours, 2 to 7 changes a day" needs larger, slower fronts than its table says (`Docs/Game/World.md`,
   "How it works", A3): to be said when GM4-22 is asked.
+- **2026-12-25, GM3 step 18's batches 2b and 2c and the remakes done (the branch `gm3-step18e`):** the remade armour of
+  every maker, the clothing of all seven that make it and Outlaw's shields in the repo (`Docs/Game/Arms.md`, "How it
+  works", step 18, batches 2b and 2c and the remakes): 3,690 garments on the six fit bodies in 96 packs, 1,337 MB; the
+  user's Q211–Q343 and Q383 recorded there ("Questions from the steps"; between them step 19's, still to come, Q382
+  open) and summed up in "Decisions for GM3". Step 13 is done with it. 11,932 + 4,008 = 15,940 tests on the GPU and on
+  lavapipe, in parts, tested on `5473ea4a` (the commit's files but the docs), and the end-to-end flow 752 of 752 on the
+  GPU (1323 s). To come in GM3: step 19's artifacts, masterworks and gems and step 20, the hero wearing it.
