@@ -53,13 +53,14 @@ public sealed partial class LayoutEngine
             var value = LayoutUnit.Truncate(s.Width.Resolve(0));
             result = s.BoxSizing == BoxSizing.BorderBox ? MathF.Max(value, edges) : value + edges;
         }
-        else if (s.AspectRatio > 0 && s.Height.IsValue && !s.Height.HasPercent)
+        else if (s.AspectRatio > 0 && box.Type != BoxType.Replaced)
         {
-            var height = s.BoxSizing == BoxSizing.BorderBox ? s.Height.Pixels : s.Height.Pixels + s.BorderTop + s.BorderBottom + FixedPixels(s.PaddingTop) + FixedPixels(s.PaddingBottom);
             var probe = new LayoutBox(box.Type, s);
             probe.Border = new Edges(s.BorderTop, s.BorderRight, s.BorderBottom, s.BorderLeft);
             probe.Padding = new Edges(FixedPixels(s.PaddingTop), FixedPixels(s.PaddingRight), FixedPixels(s.PaddingBottom), FixedPixels(s.PaddingLeft));
-            result = RatioWidth(probe, height);
+            var height = SpecifiedHeight(probe, s.Height, float.NaN);
+            result = float.IsNaN(height) ? IntrinsicWidth(box, min, ignoreSpecified: true) : MathF.Max(RatioWidth(probe, height), RatioLeastWidth(box));
+            result = ClampTransferred(probe, result, float.NaN);
         }
         else
         {

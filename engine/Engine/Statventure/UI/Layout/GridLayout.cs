@@ -884,7 +884,8 @@ internal sealed class GridLayout
         var lastRow = grid.Items.OrderBy(i => i.RowStart).ThenBy(i => i.ColumnStart).LastOrDefault();
         if (lastRow is not null)
             box.LastBaseline = lastRow.Box.Y + (lastRow.Box.LastBaseline ?? lastRow.Box.Height);
-        return contentHeight;
+        // (A definite height with taller rows: the box may still grow with them, Space.ContentMinimum.)
+        return MathF.Max(contentHeight, rowsHeight);
     }
 
     static float AlignOffset(Alignment alignment, float free) => alignment switch
