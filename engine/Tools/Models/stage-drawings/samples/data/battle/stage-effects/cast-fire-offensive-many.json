@@ -1,0 +1,92 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "fire-seal",
+      "every": 0.075,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "light": "#ffe9a0"
+      },
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.07,
+      "drawing": "fire-gather",
+      "every": 0.055,
+      "size": 0.85,
+      "place": [
+        0.72,
+        1.22,
+        0.55
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "moves": [
+        0.3,
+        0,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.4,
+      "drawing": "fire-bolt",
+      "every": 0.0175,
+      "size": 0.8,
+      "place": [
+        1.0,
+        1.0,
+        0.55
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "moves": [
+        4.285714285714286,
+        -12.14285714285714,
+        0
+      ],
+      "angle": 109
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.47000000000000003,
+      "drawing": "fire-ring",
+      "every": 0.06,
+      "size": 0.95,
+      "place": [
+        1.35,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "light": "#ffe9a0"
+      },
+      "lies": true,
+      "ink": false
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

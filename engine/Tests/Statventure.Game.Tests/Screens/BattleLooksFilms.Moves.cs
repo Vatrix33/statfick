@@ -90,8 +90,11 @@ public partial class BattleLooksFilms
             model.Dispose();
     }
 
-    /// <summary>The hero as <paramref name="preset"/> looks, with <paramref name="weapon"/> as it is forged, not the stage's stand-in, and with <paramref name="shield"/>.</summary>
-    static void Dress(StagedBattle b, VirtualFileSystem files, string preset, string weapon, string? shield, List<Model> models)
+    /// <summary>
+    /// The hero as <paramref name="preset"/> looks, with <paramref name="weapon"/> as it is forged, not the stage's stand-in, and with <paramref name="shield"/>,
+    /// in a battle with <paramref name="others"/> (none: an enemy).
+    /// </summary>
+    static void Dress(StagedBattle b, VirtualFileSystem files, string preset, string weapon, string? shield, List<Model> models, IReadOnlyList<Fighter>? others = null)
     {
         b.Stage.HeroLook = () => LookData.Read(files).Presets[preset].Look;
         b.S.Session.LeaveBattle();
@@ -100,7 +103,7 @@ public partial class BattleLooksFilms
             var hero = b.S.Hero(weapon: weapon);
             return shield is null ? save with { Hero = hero } : save with { Hero = hero with { Gear = hero.Gear! with { Items = [.. hero.Gear.Items, shield], Equipment = hero.Gear.Equipment with { OffHand = shield } } } };
         });
-        b.S.Fight([BattleScenes.Enemy(1, "Bandit Captain", 15, 47, 44, 34)]);
+        b.S.Fight(others ?? [BattleScenes.Enemy(1, "Bandit Captain", 15, 47, 44, 34)]);
         // (Its own items, and those it has again when it stands at once in a new body.)
         var figure = b.Figures.Of("player")!;
         var items = figure.Actor.Items;
