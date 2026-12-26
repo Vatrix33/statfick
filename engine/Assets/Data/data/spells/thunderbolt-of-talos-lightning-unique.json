@@ -29,7 +29,7 @@
   ],
   "dragonbreath": false,
   "augments": [],
-  "description": "Tankina and Gorthok only. Call down the storm god's thunderbolt, dealing {power} Lightning damage to one enemy. Costs {actionPoints} AP and {mana} Mana before modifiers.",
+  "description": "Tankina and Gorthok only. Call down the storm god's thunderbolt, dealing {power} Lightning damage to one enemy. Costs 4 AP and 32 Mana before modifiers.",
   "casters": [
     "tankina-disciple-of-talos-level-44",
     "thunder-boar-gorthok-level-40"

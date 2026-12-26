@@ -1,11 +1,9 @@
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 using HealingDisabledEffect = Statventure.Game.Data.Effects.HealingDisabled;
 using SpellcastingDisabledEffect = Statventure.Game.Data.Effects.SpellcastingDisabled;
 
 namespace Statventure.Game.Data.Effects;
-
-/// <summary>A spell cost change limited to spells of a name's start or an element (<see cref="SpellCostPercent"/>), both in small letters, null when not limited so.</summary>
-public sealed record SpellCostModifier(double Amount, string? NamePrefix, string? Element);
 
 /// <summary>Items of a category and type a race can't wear (<see cref="EquipmentRestriction"/>), both in small letters, empty when not given.</summary>
 public sealed record EquipmentRestrictionTotal(string Category, string Type);
@@ -38,11 +36,17 @@ public sealed record RaceTotals
     /// <summary>What unarmed attacks look and sound like (<see cref="Effects.UnarmedName.Strikes"/>, the last given), or null for bare fists.</summary>
     public string? UnarmedStrikes { get; init; }
 
-    /// <summary>Every spell's Mana cost percentage (<c>spell-cost-percent</c> limited to nothing; read by GM7's costs).</summary>
+    /// <summary>Every spell's Mana cost percentage (<c>spell-cost-percent</c> limited to nothing).</summary>
     public double SpellCostPercent { get; init; }
 
-    /// <summary>Spell cost percentages limited to a name's start or an element (<c>spell-cost-percent</c>), in order.</summary>
-    public IReadOnlyList<SpellCostModifier> SpellCostPercentModifiers { get; init; } = [];
+    /// <summary>Those limited to some spells (<c>spell-cost-percent</c>; the old game's by a name's start or an element), in order.</summary>
+    public IReadOnlyList<SpellPercent> SpellCostPercentModifiers { get; init; } = [];
+
+    /// <summary>
+    /// Spells' power percentages (<c>spell-power-percent</c>), in order. The old game never read them (GM7 step A7: a Dryad's Nature spells are
+    /// stronger, as its passive says).
+    /// </summary>
+    public IReadOnlyList<SpellPercent> SpellPowerPercents { get; init; } = [];
 
     /// <summary>Each attribute's permanent percentage (<c>stat-permanent-percent</c>).</summary>
     public AttributeValues StatPermanentPercent { get; init; } = AttributeValues.Zero;
@@ -76,7 +80,7 @@ public sealed record RaceTotals
 
     /// <summary>
     /// The effect types whose sheet side this fold reads, the old fold's own fifteen (<c>trap-limit-flat</c> among them, which
-    /// no race uses), and <c>all-stats-flat-per-level-up</c>, which the attributes' base reads
+    /// no race uses), <c>spell-power-percent</c>, and <c>all-stats-flat-per-level-up</c>, which the attributes' base reads
     /// (<see cref="Race.StatModifier"/>).
     /// </summary>
     public static IReadOnlySet<Type> SheetSide { get; } = new HashSet<Type>
@@ -84,14 +88,14 @@ public sealed record RaceTotals
         typeof(MaxHpPerLevels), typeof(MaxManaPerLevels), typeof(MaxHpPercent), typeof(UnarmedPowerPerLevels), typeof(UnarmedName),
         typeof(SpellCostPercent), typeof(TrapLimitFlat), typeof(HealingDisabled), typeof(SpellcastingDisabled), typeof(DebuffImmunity),
         typeof(StatPermanentPercent), typeof(DefensePermanentPercent), typeof(DefenseFlatPerEnemy), typeof(DefenseCap),
-        typeof(EquipmentRestriction), typeof(AllStatsFlatPerLevelUp),
+        typeof(EquipmentRestriction), typeof(AllStatsFlatPerLevelUp), typeof(SpellPowerPercent),
     };
 
     /// <summary>The effect types only the battle reads (GM5's), which the sheet passes by: the old battle reads them from the race (<c>combat.js</c>).</summary>
     public static IReadOnlySet<Type> BattleSide { get; } = new HashSet<Type>
     {
         typeof(IncomingSpellDamagePercent), typeof(TurnStartRestorePercent), typeof(SpellDamageManaBurnPercent), typeof(IncomingSpellMissChance),
-        typeof(ConditionalStatsPercentVsHigherMaxHp), typeof(DeathSaveDecay), typeof(SpellPowerPercent),
+        typeof(ConditionalStatsPercentVsHigherMaxHp), typeof(DeathSaveDecay),
     };
 
     /// <summary>
@@ -106,7 +110,7 @@ public sealed record RaceTotals
         double maxHpFlat = 0, maxHpPercent = 0, maxManaFlat = 0, unarmedPowerFlat = 0, spellCostPercent = 0, trapLimitFlat = 0;
         string? unarmedName = null, unarmedStrikes = null;
         bool healingDisabled = false, spellcastingDisabled = false, debuffImmune = false;
-        var spellCostModifiers = new List<SpellCostModifier>();
+        var (spellCostModifiers, spellPowerPercents) = (new List<SpellPercent>(), new List<SpellPercent>());
         var restrictions = new List<EquipmentRestrictionTotal>();
         var statPercent = AttributeValues.Zero;
         var defensePercent = DefenseValues.Zero;
@@ -135,12 +139,14 @@ public sealed record RaceTotals
                         unarmedStrikes = e.Strikes;
                     break;
                 case SpellCostPercent e:
-                    if (e.NamePrefix.Length > 0 || e.Element.Length > 0)
-                        spellCostModifiers.Add(new(JsValues.ToNumber(e.Amount),
-                            e.NamePrefix.Length > 0 ? JsValues.ToLowerCase(e.NamePrefix) : null,
-                            e.Element.Length > 0 ? JsValues.ToLowerCase(e.Element) : null));
+                    var cost = SpellPercent.Of(e);
+                    if (cost.Spells == SpellScope.All)
+                        spellCostPercent += cost.Amount;
                     else
-                        spellCostPercent += JsValues.ToNumber(e.Amount);
+                        spellCostModifiers.Add(cost);
+                    break;
+                case SpellPowerPercent e:
+                    spellPowerPercents.Add(SpellPercent.Of(e));
                     break;
                 case TrapLimitFlat e:
                     trapLimitFlat += JsValues.ToNumber(e.Amount);
@@ -181,6 +187,7 @@ public sealed record RaceTotals
             UnarmedStrikes = unarmedStrikes,
             SpellCostPercent = spellCostPercent,
             SpellCostPercentModifiers = spellCostModifiers,
+            SpellPowerPercents = spellPowerPercents,
             StatPermanentPercent = statPercent,
             DefensePermanentPercent = defensePercent,
             DefenseFlat = defenseFlat,

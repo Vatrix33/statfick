@@ -248,7 +248,21 @@ public class ArtifactRulesTests
     /// <summary>The crafted artifacts of the case file, loaded, by id.</summary>
     static Dictionary<string, ItemArtifact> Crafted() =>
         ArtifactOracle.Cases("crafted").EnumerateArray().Select(raw => OldItemFiles.Artifact(raw, 0, raw.GetProperty("id").GetString()!))
-            .ToDictionary(e => e.Id, e => ArtifactLoading.Load(e.Id, e.Record), StringComparer.Ordinal);
+            .ToDictionary(e => e.Id, e => WithoutDroppedLimits(ArtifactLoading.Load(e.Id, e.Record)), StringComparer.Ordinal);
+
+    /// <summary>
+    /// An artifact without the limits of a percentage on spells that the old loader dropped. The port keeps them (GM7 step A7;
+    /// <see cref="SpellNumbersTests.AWornArtifactIsForTheSpellsItsFileSays"/>); no artifact of the game has one.
+    /// </summary>
+    static ItemArtifact WithoutDroppedLimits(ItemArtifact artifact) => artifact with
+    {
+        Effects = [.. artifact.Effects.Select(effect => effect switch
+        {
+            SpellCostPercent e => new SpellCostPercent { Amount = e.Amount, Element = e.Element, MaxTier = e.MaxTier },
+            SpellPowerPercent e => new SpellPowerPercent { Amount = e.Amount, Element = e.Element, MaxTier = e.MaxTier },
+            _ => effect,
+        })],
+    };
 
     /// <summary>An artifact worn by its id: a crafted one, the catalogue's, or a masterwork artifact at a level.</summary>
     static ItemArtifact Worn(string id, ItemCatalogue items, IReadOnlyDictionary<string, ItemArtifact> crafted)
@@ -323,12 +337,14 @@ public class ArtifactRulesTests
             var (type, kind) = (entry.GetProperty("type").GetString()!, entry.GetProperty("kind").GetString()!);
             Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.WeaponModifier(totals, type, Effect.Types[kind])), $"\"{type}\" {kind}");
         }
-        foreach (var entry in modifiers.GetProperty("spells").EnumerateArray())
+        // A spell's tier is a whole number (GM7 step A3): the old rule asked for one of 3.5 too.
+        var spells = modifiers.GetProperty("spells").EnumerateArray().Where(entry => double.IsInteger(Number(entry.GetProperty("tier")))).ToList();
+        foreach (var entry in spells)
         {
             var (element, tier, kind) = (entry.GetProperty("element").GetString()!, Number(entry.GetProperty("tier")), entry.GetProperty("kind").GetString()!);
-            Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.SpellModifier(totals, Effect.Types[kind], element, tier)), $"\"{element}\" tier {tier} {kind}");
+            Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.SpellModifier(totals, Effect.Types[kind], new() { Element = element, Tier = (int)tier })), $"\"{element}\" tier {tier} {kind}");
         }
-        Assert.Equal((55, 192), (modifiers.GetProperty("weapons").GetArrayLength(), modifiers.GetProperty("spells").GetArrayLength()));
+        Assert.Equal((55, 168), (modifiers.GetProperty("weapons").GetArrayLength(), spells.Count));
     }
 
     /// <summary>
@@ -389,6 +405,7 @@ public class ArtifactRulesTests
         var records = ArtifactOracle.Cases("artifacts").EnumerateArray().ToDictionary(c => c.GetProperty("name").GetString()!, c => c.GetProperty("record"));
         var failures = new List<string>();
         var differences = new List<string>();
+        var limited = new List<string>();
         foreach (var entry in ArtifactOracle.Part("artifact-files").EnumerateArray())
         {
             var name = entry.GetProperty("name").GetString()!;
@@ -403,10 +420,17 @@ public class ArtifactRulesTests
             if (oldRefused != refusal is not null)
                 failures.Add($"{name}: the old loader {(oldRefused ? "refused it (" + error.GetString() + ")" : "took it")}, the port {refusal ?? "took it"}");
             else if (!oldRefused)
-                SameArtifact(entry.GetProperty("value"), ArtifactLoading.Load(converted.Id, converted.Record), name);
+            {
+                var loaded = ArtifactLoading.Load(converted.Id, converted.Record);
+                SameArtifact(entry.GetProperty("value"), WithoutDroppedLimits(loaded), name);
+                if (RecordSerializer.ToJson(WithoutDroppedLimits(loaded)) != RecordSerializer.ToJson(loaded))
+                    limited.Add(name);
+            }
         }
         Assert.True(failures.Count == 0, string.Join("\n", failures));
         Assert.Equal(ArtifactDifferences.Keys.Order(StringComparer.Ordinal), differences.Order(StringComparer.Ordinal));
+        // The two whose limits the old loader dropped; the port has them all.
+        Assert.Equal(["spell cost drops the forge fields", "spell power drops the forge fields"], limited);
         Assert.Equal(127, records.Count);
     }
 

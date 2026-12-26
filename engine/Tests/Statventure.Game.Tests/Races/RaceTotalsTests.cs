@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 
 namespace Statventure.Game.Tests;
@@ -92,9 +93,35 @@ public class RaceTotalsTests
             Assert.Equal((0.0, 21.0, 7.0, 14.0), (totals.MaxHpPercent, totals.MaxHpFlat, totals.MaxManaFlat, totals.UnarmedPowerFlat));
             Assert.Equal((0.0, 0.0, 0.0, 0.0), (totals.TrapLimitFlat, totals.SpellCostPercent, totals.StatPermanentPercent.Luck, totals.DefensePermanentPercent.Armor));
             Assert.Equal((0.0, 0.0), (totals.DefenseFlat.Armor, totals.DefenseCap.Evasion));
-            Assert.Equal(new SpellCostModifier(0, null, "fire"), Assert.Single(totals.SpellCostPercentModifiers));
+            Assert.Equal(new SpellPercent(0, new() { Element = "fire" }), Assert.Single(totals.SpellCostPercentModifiers));
             Assert.Equal((0.0, 2.0), (race.StatModifier("strength", 7), race.StatModifier("mind", 7)));
         }
+    }
+
+    /// <summary>
+    /// A race's percentages on spells (GM7 step A7): a cost with no limit is every spell's, with any limit it is for some, a mod's by tier or kind too (the old game asked the name and
+    /// the element only); the power's, which the old game never read, all with their limits.
+    /// </summary>
+    [Fact]
+    public void WhichSpellsARacesPercentagesAreFor()
+    {
+        var totals = RaceTotals.Of(TestRaces.Good("x") with
+        {
+            Passive = new RacePassive
+            {
+                Name = "x",
+                Effects =
+                [
+                    new SpellCostPercent { Amount = 10 }, new SpellCostPercent { Amount = 5, Element = "all" }, new SpellCostPercent { Amount = 7, MaxTier = 3 }, new SpellCostPercent { Amount = 8, SummonOnly = true },
+                    new SpellPowerPercent { Amount = 20, Element = "Nature" }, new SpellPowerPercent { Amount = -4 },
+                ],
+            },
+        }, 7, 2);
+        Assert.Equal(15, totals.SpellCostPercent);
+        Assert.Equal([new SpellPercent(7, new() { MaxTier = 3 }), new SpellPercent(8, new() { SummonOnly = true })], totals.SpellCostPercentModifiers);
+        Assert.Equal([new SpellPercent(20, new() { Element = "nature" }), new SpellPercent(-4, SpellScope.All)], totals.SpellPowerPercents);
+        // The one race of the game that has one, as its passive says.
+        Assert.Equal(["dryad"], RaceOracle.AllRaces.Where(race => RaceTotals.Of(race.Value, 1, 1).SpellPowerPercents.Count > 0).Select(race => race.Key));
     }
 
     /// <summary>
@@ -112,8 +139,8 @@ public class RaceTotalsTests
     }
 
     /// <summary>
-    /// The two sides (GM2-P3, Hero.md's table): the fold's fifteen types with <c>all-stats-flat-per-level-up</c> on the
-    /// sheet, the seven the old battle reads from the race on the battle side, none on both, every subtype on one. A
+    /// The two sides (GM2-P3, Hero.md's table): the fold's fifteen types with <c>all-stats-flat-per-level-up</c> and, since GM7
+    /// step A7, <c>spell-power-percent</c> on the sheet, the six the battle reads from the race on the battle side, none on both, every subtype on one. A
     /// battle-side effect changes nothing the sheet reads.
     /// </summary>
     [Fact]
@@ -122,13 +149,13 @@ public class RaceTotalsTests
         Assert.Empty(RaceTotals.SheetSide.Intersect(RaceTotals.BattleSide));
         // The union's version-1 subtypes, the races' (the items' kinds of version 2 are on neither: the fold passes them by).
         Assert.Equal(RaceRecordTests.Version1Types.ToHashSet(), RaceTotals.SheetSide.Union(RaceTotals.BattleSide).ToHashSet());
-        Assert.Equal((16, 7), (RaceTotals.SheetSide.Count, RaceTotals.BattleSide.Count));
+        Assert.Equal((17, 6), (RaceTotals.SheetSide.Count, RaceTotals.BattleSide.Count));
         Assert.Equal(
             ["conditional-stats-percent-vs-higher-max-hp", "death-save-decay", "incoming-spell-damage-percent", "incoming-spell-miss-chance",
-             "spell-damage-mana-burn-percent", "spell-power-percent", "turn-start-restore-percent"],
+             "spell-damage-mana-burn-percent", "turn-start-restore-percent"],
             RaceTotals.BattleSide.Select(Effect.TypeOf).Order(StringComparer.Ordinal));
         var battle = RaceRecordTests.EveryEffect().Passive.Effects.Where(e => RaceTotals.BattleSide.Contains(e.GetType())).ToList();
-        Assert.Equal(7, battle.Count);
+        Assert.Equal(6, battle.Count);
         var race = TestRaces.Good("x") with { Passive = new RacePassive { Name = "x", Effects = battle } };
         Assert.Equal(Port(RaceTotals.None), Port(RaceTotals.Of(race, 60, 4)));
         Assert.Equal(AttributeValues.Zero with { Strength = 1, Vitality = 1, Luck = -2 }, RaceTotals.StatModifiers(race, 60));
@@ -258,7 +285,7 @@ public class RaceTotalsTests
         {
             ["maxHpFlat"] = Number(t.MaxHpFlat), ["maxHpPercent"] = Number(t.MaxHpPercent), ["maxManaFlat"] = Number(t.MaxManaFlat),
             ["unarmedPowerFlat"] = Number(t.UnarmedPowerFlat), ["unarmedName"] = Text(t.UnarmedName), ["spellCostPercent"] = Number(t.SpellCostPercent),
-            ["spellCostPercentModifiers"] = string.Join("; ", t.SpellCostPercentModifiers.Select(m => $"{Number(m.Amount)} {Text(m.NamePrefix)} {Text(m.Element)}")),
+            ["spellCostPercentModifiers"] = string.Join("; ", t.SpellCostPercentModifiers.Select(m => $"{Number(m.Amount)} {Text(m.Spells.NamePrefix)} {Text(m.Spells.Element)}")),
             ["equipmentRestrictions"] = string.Join("; ", t.EquipmentRestrictions.Select(r => $"{Text(r.Category)} {Text(r.Type)}")),
             ["trapLimitFlat"] = Number(t.TrapLimitFlat), ["healingDisabled"] = t.HealingDisabled ? "true" : "false",
             ["spellcastingDisabled"] = t.SpellcastingDisabled ? "true" : "false", ["debuffImmune"] = t.DebuffImmune ? "true" : "false",

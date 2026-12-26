@@ -85,19 +85,19 @@ public sealed record ArtifactSheetTotals
     /// <summary>Accuracy's percentage (<c>weapon-hit-percent</c> naming no weapon type).</summary>
     public double WeaponHitPercent { get; init; }
 
-    /// <summary>Mana taken off every spell's cost (<c>spell-cost-flat</c> naming no element and no tier).</summary>
+    /// <summary>Mana taken off every spell's cost (<c>spell-cost-flat</c> limited to nothing).</summary>
     public double SpellCostFlat { get; init; }
 
-    /// <summary>Every spell's cost percentage taken off (<c>spell-cost-percent</c> naming no element and no tier).</summary>
+    /// <summary>Every spell's cost percentage taken off (<c>spell-cost-percent</c> limited to nothing).</summary>
     public double SpellCostPercent { get; init; }
 
-    /// <summary>Spell power added (<c>spell-power-flat</c> naming no element and no tier).</summary>
+    /// <summary>Spell power added (<c>spell-power-flat</c> limited to nothing).</summary>
     public double SpellPowerFlat { get; init; }
 
-    /// <summary>Spell power's percentage (<c>spell-power-percent</c> naming no element and no tier).</summary>
+    /// <summary>Spell power's percentage (<c>spell-power-percent</c> limited to nothing).</summary>
     public double SpellPowerPercent { get; init; }
 
-    /// <summary>The spell effects that name an element or a highest tier, in order (the old <c>spellModifiers</c>; <c>artifactSpellModifier</c> reads them).</summary>
+    /// <summary>The spell effects limited to some spells, in order (the old <c>spellModifiers</c>, by an element or a highest tier; <c>artifactSpellModifier</c> reads them).</summary>
     public IReadOnlyList<Effect> SpellModifiers { get; init; } = [];
 
     /// <summary>Traps added to the limit (<c>trap-limit-flat</c>).</summary>

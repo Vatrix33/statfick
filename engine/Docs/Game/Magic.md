@@ -189,6 +189,7 @@ comes back with the mod.
 | GM7-49 | Number words in the approved texts ("five bolts", "half of the damage") | **words stay where no rank changes the number, digits where one can** · digits everywhere, about 120 of the 549 texts | as recommended | A5, A6 |
 | GM7-50 | Does what a spell does to its own caster for the worse grow too with ranks in "Effect strength" (Fortress of Stone, Stone Bastion, Crimson Fury, Immolate, Supercharge)? | **yes, the whole effect** · only the good part grows | **changed:** "Only the good part grows" | A7 |
 | GM7-51 | How does a spell's file say that its [X] rounds down (the seven kept spells)? | **by `inCatalogue: false`; a mod's hidden spell rounds down too** · a field of its own · the seven round to the nearest too, up to 1 more than in the old game | as recommended | A7 |
+| GM7-52 | The old game's Mana costs are 1 too low where the machine's binary fractions fall a hair short (a Dragon pays 4 for Erode, exactly 5; six of its spells) | **the exact number, as with the shops' prices (GM6-31)** · the old numbers | as recommended ("Use exact Mana costs") | A7, A8 |
 
 ### Earlier decisions that bind GM7
 
@@ -315,7 +316,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-51 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
+GM7-1 to GM7-52 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -573,7 +574,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A4 | the script that reads the drafts; the 549 spells' heads, without their parts | M | A3 | done 2026-12-26 |
 | A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
-| A7 | a spell's numbers and its text | M | A1, A3, A4 | here |
+| A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
 | A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | here |
 | A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | here |
 | A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | here |
@@ -1159,7 +1160,7 @@ by its own test; those that shared a build with another that the same test could
 **Left to the steps that build the rules:**
 
 - What the battle puts on somebody for some turns today passes over a few fields (`Battle.Applied`): of `spell-power-percent` and `spell-cost-percent` the tiers, categories, the beginning of the name, "summons only"
-  and the element left out; of `turn-start-restore-percent` "unless damaged by"; and `weapon-hit-percent` only tells ranged weapons from others, so the check takes no other type. A7 and A24 bring them.
+  and the element left out (**done in A7**); of `turn-start-restore-percent` "unless damaged by"; and `weapon-hit-percent` only tells ranged weapons from others, so the check takes no other type. A7 and A24 bring them.
 - Frozen for 2 turns (Frozen Tomb) needs `FixedTurns` to give way to a spell's turns (A8, A9, A13).
 - Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: 15 % of the hit each turn (GM7-46).
 
@@ -1190,7 +1191,7 @@ test that holds it; two of them (how two spells are compared) only after the tes
 
 **Not checked:** an enemy's or companion's ranks in a battle's own sheets are held by the same correction, but no test of the battle asks for it.
 
-**Not settled** (for A7 and A17): what ranks do in something the spell no longer offers, because a mod or a new version of the game changed its `augments`. They stay in the file.
+**Settled since** (GM7-45): ranks in something the spell no longer offers, because a mod or a new version of the game changed its `augments`, are taken off as the character opens, without a refund (A17). Until then they do nothing (A7).
 
 **Not there:** learning, prices and buying (A17), who asks for a spell's ranks (A7).
 
@@ -1239,6 +1240,88 @@ what a head has; for the numbers of the parts A5 brings it.
 natural one); its new text is on the list the user approves. Seven reworked spells of 2 Action Points and Overcharge Cannon (5) don't name the cost in their text, as all others that don't cost 3 do ("This spell costs 2 AP."): Manastrike, Arcane
 Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw. The parts go beside the heads (for instance `parts/<element>.py`) and are joined in `make.py`, `files`; every number of `reference`, `rule` and `weakening` is to be used up by a part or named as left out. Numbers
 written as words ("half", "twice", "two enemies") no script finds: look at them by eye.
+
+### Step A7: a spell's numbers and its text (2026-12-26)
+
+One function works out what a spell costs and does for whoever casts it, and one fills its text from the same numbers. Nothing asks for them yet: the cast (A8), the book, the tower, the
+circle and the picker will. In `Game/Statventure.Game.Data/Magic/`:
+
+- **`SpellNumbers.Of(spell, caster, known)`** gives the power, the Mana, the Action Points and the spell as this caster casts it: the same record, each part's chance, turns, share and amount raised by the ranks
+  bought (`known`, A23's `KnownSpell`; none: without any). So whoever reads a part reads the raised one. The order is the one above ("One function for a spell's numbers"). Beside the parts stand the four numbers no part has a
+  field for: what ranks add to a summon's HP, damage and Speed (A14 takes them), and the penetration of a charged weapon's added damage (A10).
+- **`SpellCaster`** is whoever casts, as far as numbers go by it: the attributes, what race, worn things and artifacts make of spells, and what a battle adds. `SpellCaster.Of(sheet, context, items)` makes it from a sheet;
+  `Battle.CasterOf(fighter)` (`Battles/Battle.Spells.cs`) is the same with the attributes the battle shows (R 11), with what lasts on the fighter and the weather, and with a focus. The artifacts' and the race's sums are the ones that were there
+  (`ArtifactFold`, `RaceTotals`); new is what armour and weapons give (`ItemRules.Spells.cs`).
+- **`SpellScope`** says which spells a percentage is for: element, element left out, the beginning of the name, tiers, kinds, summons only. A race, a worn thing, an artifact, a draught, a status and the weather all ask it, so one spell is the same spell to
+  all of them (GM7-P7; R 14). An element is the same word there in any case.
+- **`SpellText.Of(numbers)`** fills a description's places from the numbers.
+- **`SpellRanks`** (two files) is what a rank is worth. Not public: only the numbers ask it.
+
+**What a rank raises** (Spell-Augmentation.md, 5; read off the 549 approved offers, so that each word a spell offers raises something of it):
+
+- Power, Mana and a summon's three are factors. **Chance**: every part's `chance` and the chance in 1000 of a sudden defeat, at most all. **Penetration**: each hit's, those without any too, at most 100.
+- **Duration**: a turn more for everything that says its turns, inside another part too. Not a lost turn (`spell.hold`, "not stuns"), not the respite after it, not the turns a spell adds to a status that is there.
+- **Strength**: the numbers of a lasting effect and what is added to them; a status's strength; the next spell's percentages; what is burned, moved, reflected, drawn, spent; a barrier from the damage; Mana by the maximum; a charge's bonus; and
+  what comes again and again: healing by the maximum and a share of [X] at the start of each turn, what comes back at whoever struck. Not: a share of [X] otherwise (that is the power's), healing by the maximum at once, a drain, more damage
+  on a condition, anything counted (stacks, uses, Action Points), a status's strength in a reaction.
+- A number is raised without rounding (15 % by one rank: 16.5 %) and held to its field's limits. **Ranks in what a spell doesn't offer do nothing.** The user's answer GM7-45 has them taken off as the character opens, without a refund.
+  A17 does that: with them goes their part of what was paid, which only the ranks' prices give (`PaidSilver` is one sum, GM7-P15). Until then `SpellNumbers` passes over them.
+
+**The text.** "turn" or "turns" right behind a place goes by the number ("for 1 turn", with a rank "for 2 turns"), whatever the file says. What a status takes or heals each turn is shown times its strength. Sudden Heart Attack's
+`{perThousand}` is a tenth of the caster's Luck with its ranks, a whole number as [X] was.
+
+**Changed in what was there:**
+
+- `BattleEffect.SpellPowerPercent` and `SpellCostPercent` have the limits of the effects they come from (A3 had found them passed over), and only two with the same limits take each other's place. Both stay at version 1 (GM7-P12): their layouts and
+  the fixture `every-part` of `battle.state` were recorded anew.
+- `RaceTotals` reads a race's `spell-power-percent` (below), and all limits of its `spell-cost-percent` (before: the name's beginning and the element; a mod's race with another limit had it for every spell).
+- **A worn artifact's limits hold, all of them.** `ArtifactLoading` dropped five as the old loader did (the name's beginning, the lowest tier, "summons only", the kinds, the element left out), and `ArtifactFold` asked for the element and the highest
+  tier only. So a mod's artifact with "summons only" gave its percentage to every spell, against its own field's help text; no artifact of the game has such a limit. Now the loading keeps them and the fold asks them. The old cases with such a limit
+  (one crafted artifact in the fold, two of the loader's 127) are compared without them. A lowest tier that isn't 1 to 10, or a word that is no element for the one left out, is refused, as the highest tier and the element are.
+- The old test's cases of a spell of tier 3.5 are left out: a spell's tier is a whole number.
+- A draught, a status or a weather that writes an element with a capital letter ("Fire") meant no spell at all in a battle, though a race and an artifact that wrote it so worked; the same went for the spell damage somebody takes. Now one word means one element
+  (only a mod's data could show it). "All" is every element in any case, and a name that begins with "all" is a name.
+- `SkillPower.With(attributes)` is the base and the shares of two attributes, for a class's skill and a spell alike.
+
+**Different from the old game, on purpose:**
+
+- **A Dryad's Nature spells are 20 % stronger**, as its passive says. The old game never read it: found in GM2 (`Hero.md`, "Which side reads what"), which left it to the battle; settled here by the passive's own text.
+- **Whoever is marked by the Kugelblitz pays**: its next turn's spells cost 50 % more, all through that turn. The old mark was gone as the turn began, so nobody ever paid. This follows from whole turns (GM5-16), and has a test of its own.
+- The limits are asked of armour too, and an armour's power would count (R 14): no old item shows the difference.
+- A power below 0 is 0 (one spell of a hero with next to nothing: −0.3, shown as −1).
+- [X] is rounded to the nearest, but for the seven kept spells. **Those are told by `inCatalogue`: false**, there and in the old file.
+
+**As in the old game, though it looks like a fault:** the Mana has no guard against the machine's binary fractions, as the power has. 25 Mana with 80 % off are a hair less than 5 there, so a Dragon pays 4 for Erode. For a Dragon it is six spells, each 1 Mana cheaper than the exact
+number: Erode, Aether Storm, Dawnfire, Sky Rupture, Worldfire and Storm of Ages, the same six as in the old game's reference. The old numbers are kept because the formula is. Some percentages from 30 % on do it, and some that make a spell dearer; ranks alone never do (every Mana from 0 to 300 with every rank is a test).
+
+**Checked** (`SpellNumbersTests`, `SpellRanksTests`, `SpellTextTests`; `RaceTotalsTests`, `BattleItemsTests` and the records' layouts):
+
+- **The old game's 388 spells for 120 casters** (A1's `magic-numbers.json`: races, artifacts, forged and masterwork gear, two wands, one staff, 40 drawn at random; 21 are in battles). Each old spell is read by code of the test's own. 81 casters: every power and every Mana the old
+  number. 39 are on a list with their reason and how many of the 388 are others, and the test fails if one of these counts changes: 30 have a class (A20; its attributes GM8), 3 are Dryads, 3 the attributes the battle shows (R 11), one each the streak (A8), the next
+  spell's penalty (A10) and the power below 0. So a step that brings one of those rules takes its cases off the list. In all battles the caster's attributes are the old battle's.
+- **The 904 approved values of [X]**, read from the tables in `Docs/Port-Tasks/12_Spell_Rework/` with the caster the tables state. (A4's test holds them to its drafts by the formula alone; once its files are there `SpellNumbers` can go over them.)
+- **One person outside and in a battle with nothing on it**: 99 people, the 388 spells, with ranks and without: the same power and Mana. (The foe has few HP: a Lamia is stronger against one who has more than she does.)
+- **Ranks**: each word's changes in a spell with every kind of part, as a list; all 62 kinds of lasting effect with each number 10 (45 are raised, what stays is listed); parts inside each kind that holds some and in Seasonal Magic's seasons; the ends (100, 1000, all of the
+  Mana); ranks not offered change nothing.
+- **Text**: the seven kept spells for 72 people read as in the old game, to the letter (501 texts); ranks shown; "turn" and "turns". Thunderbolt of Talos costs "4 AP and 32 Mana before modifiers": those two are digits in its text, for a place would name
+  what the caster pays (64 of the 501 pay something else).
+- **A worn artifact's limits**, through its file, the loading and the sheet: eleven effects, each with one limit and an amount of its own, for four spells.
+- By hand: the order of the percentages, rounding, no number below 0 or past its end, each limit of a percentage, draught, mark, weather and focus, the Kugelblitz.
+- **Run**, with the model packs beside the data: 1,973 tests of the game (spells, battles and their screens, races, items, artifacts, sheets, saves, record layouts, the mods and the mod check's shipped side): 1,972 passed. The one that didn't, `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`, locks
+  a folder and can't as root, which is who runs in the cloud. 111 rules broken one at a time (85 of the step, 26 of what was mended after): each is noticed. The figures and stills left out of that filter, `Statventure.Tests` but for the 50 that read the game's kinds, and any GPU: not run.
+
+**Not checked:** that the 549 texts show what a rank raises. A5 and A6 write the places. Tried on the 54 spell files of A5's branch (the seven and the Basic ones, 177 offers; the trial isn't in the repo): each offer changes a number of its spell and each place is
+filled. **For A5 and A6:**
+
+- **Bloodbath and Arterial Ruin** say "6% of its maximum HP" in digits, and both offer Effect strength. That is Bleeding's own 3 % times the part's strength of 2: no part has the number, so `{maxHp}` finds none. With a rank the battle takes 6.6 % and the text would go on saying 6 %. They are the only two
+  among the drafts. What holds with ranks today is `{strength}` ("bleeds {strength} times as fast"); the other way is a new place for a status's own share times its strength. Either changes an approved text or what a text may name, so it goes on the list of changed texts the user sees.
+- Three Basic spells don't name what a rank raises: Aether Rupture and Aether Nova the amount of Exposed (strength), Arcane Overload its turns (duration). A rank there works, and its text stays the same. Where a text says a number in words ("a fifth of that") it is the same.
+
+**Left to later steps:** the streak, Lament and who pays with HP (A8); the penalty on the next spell and what the next spell gets (A10); the classes' percentages, factor, elements and Action Points, companions' discounts, the storm's charges (A20): `CostFactor` waits for one of them. Frozen
+Tomb's 2 turns still give way to Frozen's own (A3's note). `EffectWords` says only the element of a spell percentage: a mod's draught with another limit works by it but doesn't say so.
+
+**Answered since:** ranks in "Effect strength" leave what harms the spell's own caster or side as it is (GM7-50) and Mana is exact (GM7-52), both against what is built here: mended at the start of A8; the seven kept spells are told by `inCatalogue: false` (GM7-51).
+Bloodbath's and Arterial Ruin's "6%" gets a place of its own in A6, a status's own share times its strength: the approved words stay, the number follows the ranks (as GM7-49 has it).
 
 ### Step C1: captures of the old windows of magic (2026-12-26)
 
@@ -1490,4 +1573,5 @@ Each step that shows or sounds something adds its part here.
   mended (17 points, all held); A23 is still to be read, with A4. D8's first samples are painted: both rooms by day (15 points of a second reader, all held and mended); GM7-40 to GM7-43 are asked. Being built: A4, A7, D1's samples.
 - **2026-12-26, everything open answered** (GM7-11, GM7-23 to GM7-43): three not the recommendation, GM7-26, GM7-35, GM7-41. The circles are approved, the two rooms by day too.
 - **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are answered the same day.
-  **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic, Fire, Water), A7, D1's samples.
+  **A7 done:** a spell's numbers and its text, read by somebody else (8 points, all held and mended). GM7-48 to GM7-51 came of A5 and A7 and are answered.
+  **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic is done, Fire, Water), A8, D1's samples.

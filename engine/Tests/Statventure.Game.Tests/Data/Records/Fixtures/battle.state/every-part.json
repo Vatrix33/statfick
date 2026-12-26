@@ -576,7 +576,13 @@
           "effect": {
             "$type": "battle.effect.spell-power-percent",
             "amount": 101.25,
-            "element": "text 2"
+            "element": "text 4",
+            "maxTier": 106.25,
+            "categories": [
+              "text 2",
+              "text 3"
+            ],
+            "excludeElement": "text 5"
           },
           "begins": 0,
           "unpreventable": false,
@@ -589,7 +595,16 @@
           "effect": {
             "$type": "battle.effect.spell-cost-percent",
             "amount": 101.25,
-            "element": "text 2"
+            "element": "text 4",
+            "namePrefix": "text 8",
+            "minTier": 107.25,
+            "maxTier": 106.25,
+            "summonOnly": true,
+            "categories": [
+              "text 2",
+              "text 3"
+            ],
+            "excludeElement": "text 5"
           },
           "begins": 0,
           "unpreventable": false,

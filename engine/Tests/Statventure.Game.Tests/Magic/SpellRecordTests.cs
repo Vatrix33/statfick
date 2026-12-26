@@ -30,7 +30,7 @@ public class SpellRecordTests
     ];
 
     /// <summary>A spell with every kind of part and every field of theirs set, as nobody would write one: some of it says a thing twice.</summary>
-    static Spell EveryPart()
+    internal static Spell EveryPart()
     {
         SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, AttackKinds = ["melee"] };
         IReadOnlyList<SpellMore> more = [new() { Percent = 50, When = when }, new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked", Every = 2, Most = 45 }];

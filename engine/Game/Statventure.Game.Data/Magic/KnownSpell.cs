@@ -37,7 +37,8 @@ public sealed record KnownSpell
     /// <summary>
     /// The spell as the game opens it, silently, as the rest of the sheet (<see cref="SheetCorrection"/>): no attribute above its limit, not more
     /// than ten ranks together (those at the end of <see cref="Spell.AllAugments"/> go first), none below 1, none in something that can't be
-    /// raised; what was paid 0 or more. Ranks in something the spell doesn't offer stay: only the data knows that, and a mod may change it.
+    /// raised; what was paid 0 or more. Ranks in something the spell doesn't offer stay here, where the data isn't asked (GM7-45: they go
+    /// as the character opens, with their part of what was paid; A17's).
     /// The very same when nothing was wrong.
     /// </summary>
     public KnownSpell Corrected()
