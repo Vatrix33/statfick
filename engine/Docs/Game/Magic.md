@@ -169,6 +169,18 @@ The sanctum: a round chamber of dark stone, books up to the ceiling, an orrery, 
 - **GM7-25.** The Stone Giant has 1,518 HP and 381 Strength with its old classes, 675 and 231 without; its HP are approved (SP31). The first answer writes the numbers that came out into its sheet; the classes'
   skills and passives fall away either way, until GM9 gives enemies the new classes.
 
+### The user's answers (2026-12-26, the question tool, on what step A4 found)
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-44 | 16 new spells are "offensive" in their drafts and deal nothing when cast: Flame Blade, Burning Ground, Immolate, Seismic Charge, Whistling Wind, Static Charge, Static Field, Supercharge, Frost Weapon, Frozen Ground, Bless Weapon, Grasping Weeds, Wail, Sanguine Aura, Crimson Fury and Ball Lightning. Damage or support (filter, symbol, id)? | **the first 15 support, Ball Lightning damage, since its orb strikes enemies itself (built so)** · all 16 support · all 16 damage · each one decided | as recommended | A17, C2 |
+| GM7-45 | What do ranks do in an attribute the spell no longer offers, since a mod or a new version changed it? | **they stay and do nothing until the spell offers it again** · they still work · they are taken off, half of what they cost comes back | **changed:** "Removed, no refund" | A7, A17 |
+| GM7-46 | What does Burning take when Prismatic Bolt strikes as Fire? The draft doesn't say | **15 % of the hit each turn, as N1 gives the Fire spells** · 15 % of the spell's power each turn · a share of the target's maximum HP | as recommended | A5 |
+| GM7-47 | Eight reworked spells that don't cost 3 AP don't say so in their text, as all others do: Manastrike, Arcane Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw (2 each), Overcharge Cannon (5) | **the sentence comes in ("This spell costs 2 AP.")** · the texts stay as they are | as recommended | A5, A6 |
+
+*GM7-45:* the ranks go as the character opens, and with them their part of the money paid (GM7-P15), so that unlearning later gives nothing back for them either. A spell whose mod is gone altogether keeps its ranks (GM7-P14): it
+comes back with the mod.
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -294,14 +306,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-43 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here. Asked in the chat on 2026-12-26; the recommended answer stands first, the others after "·":
-
-| | Question | Recommended · the others | For |
-| --- | --- | --- | --- |
-| GM7-44 | 16 new spells are "offensive" in their drafts and deal nothing when cast: Flame Blade, Burning Ground, Immolate, Seismic Charge, Whistling Wind, Static Charge, Static Field, Supercharge, Frost Weapon, Frozen Ground, Bless Weapon, Grasping Weeds, Wail, Sanguine Aura, Crimson Fury and Ball Lightning. Damage or support (filter, symbol, id)? | **the first 15 support, Ball Lightning damage, since its orb strikes enemies itself (built so)** · all 16 support · all 16 damage · each one decided | A17, C2 |
-| GM7-45 | What do ranks do in an attribute the spell no longer offers, since a mod or a new version changed it? | **they stay and do nothing until the spell offers it again** · they still work · they are taken off, half of what they cost comes back | A7, A17 |
-| GM7-46 | What does Burning take when Prismatic Bolt strikes as Fire? The draft doesn't say | **15 % of the hit each turn, as N1 gives the Fire spells** · 15 % of the spell's power each turn · a share of the target's maximum HP | A5 |
-| GM7-47 | Eight reworked spells that don't cost 3 AP don't say so in their text, as all others do: Manastrike, Arcane Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw (2 each), Overcharge Cannon (5) | **the sentence comes in ("This spell costs 2 AP.")** · the texts stay as they are | A5, A6 |
+GM7-1 to GM7-47 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -1147,7 +1152,7 @@ by its own test; those that shared a build with another that the same test could
 - What the battle puts on somebody for some turns today passes over a few fields (`Battle.Applied`): of `spell-power-percent` and `spell-cost-percent` the tiers, categories, the beginning of the name, "summons only"
   and the element left out; of `turn-start-restore-percent` "unless damaged by"; and `weapon-hit-percent` only tells ranged weapons from others, so the check takes no other type. A7 and A24 bring them.
 - Frozen for 2 turns (Frozen Tomb) needs `FixedTurns` to give way to a spell's turns (A8, A9, A13).
-- Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: a question to the user before A5 or A6 writes the file.
+- Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: 15 % of the hit each turn (GM7-46).
 
 **Not checked, and for later steps:** nothing does what a part says. Whether a text's words fit its numbers is A5's and A6's to see. Sudden Heart Attack's
 "[X] in 1000" is a tenth of the caster's Luck: `{perThousand}` can only show it once A7 works the numbers out for a caster, as it does
@@ -1216,7 +1221,7 @@ and all 556 spells whole: the ten tests pass there, and one that comes in withou
 what a head has; for the numbers of the parts A5 brings it.
 
 **Found:**
-- **The kind of 16 new spells** the drafts call "offensive" though they deal nothing when cast: GM7-44, to be answered before A17 (the kind decides filter, symbol and id, and from A17 on saves hold ids).
+- **The kind of 16 new spells** the drafts call "offensive" though they deal nothing when cast: 15 support, Ball Lightning damage (GM7-44: as built).
 - **Control Weather's rule line and text no longer hold** (WX4, WX10): five weathers there, 23 now, on the map too. Only its Action Points and Mana stand. The head says so in `changed`, and a test refuses the old text in the game's folder.
 - "An ally" in a draft is never the caster: where it may be, the drafts say "yourself or an ally".
 - Every one of the 452 powers is the share of its tier's reference its draft names, rounded as Python's `round` does with binary numbers (exact halves to the even number miss 59, halves up 43).
@@ -1475,5 +1480,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, A3 and A23 done** (the same session): the `spell` record with its 40 kinds of parts, the seven old spells, the `effect` union's version 5, the known spells on `actor.sheet` version 3. A3 was read by somebody else and
   mended (17 points, all held); A23 is still to be read, with A4. D8's first samples are painted: both rooms by day (15 points of a second reader, all held and mended); GM7-40 to GM7-43 are asked. Being built: A4, A7, D1's samples.
 - **2026-12-26, everything open answered** (GM7-11, GM7-23 to GM7-43): three not the recommendation, GM7-26, GM7-35, GM7-41. The circles are approved, the two rooms by day too.
-- **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are asked.
+- **2026-12-26, A4 done** (the same session): the 549 spells' numbers, read from the 24 drafts and held to them spell by spell; read by somebody else with A23 (6 points, all of A4, all held and mended; none against A23). GM7-44 to GM7-47 came of it and are answered the same day.
   **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic, Fire, Water), A7, D1's samples.
