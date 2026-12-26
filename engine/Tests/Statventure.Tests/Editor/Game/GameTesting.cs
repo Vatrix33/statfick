@@ -40,9 +40,9 @@ static class GameTesting
     /// a status's icon, and a drawing with its pictures and shapes (GM5 step D1); the weather in a battle, and a battle as it stands with
     /// its fighters, their parts and the 46 kinds of what lasts on one (GM5 steps A7 and A11); how a thing of a town looks, with its
     /// colours (GM6 step C4); the spell with its parts' union and their 40 kinds, a condition, what is added to a part and a season's spell, and
-    /// 15 more effects (GM7 step A3).
+    /// 15 more effects (GM7 step A3); a spell somebody knows (GM7 step A23).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2 + 60;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2 + 60 + 1;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

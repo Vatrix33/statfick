@@ -72,6 +72,10 @@ public sealed record Spell
     public const string AugmentPower = "power", AugmentPenetration = "penetration", AugmentStrength = "strength", AugmentDuration = "duration", AugmentChance = "chance",
         AugmentMana = "mana", AugmentVitality = "vitality", AugmentMight = "might", AugmentSpeed = "speed";
 
+    /// <summary>Those nine in the order of the approved list (Spell-Augmentation.md, 5).</summary>
+    public static IReadOnlyList<string> AllAugments { get; } =
+        [AugmentPower, AugmentPenetration, AugmentStrength, AugmentDuration, AugmentChance, AugmentMana, AugmentVitality, AugmentMight, AugmentSpeed];
+
     /// <summary>Every list of parts it has, with where it lies: its own, or each season's.</summary>
     internal IEnumerable<(RecordPath At, IReadOnlyList<SpellPart> Parts)> PartLists =>
         [(RecordPath.Root.Field("parts"), Parts), .. (Seasons ?? []).Select((season, i) => (RecordPath.Root.Field("seasons").Index(i).Field("parts"), season.Parts))];

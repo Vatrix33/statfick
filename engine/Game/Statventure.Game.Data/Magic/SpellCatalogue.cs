@@ -1,3 +1,4 @@
+using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
@@ -24,6 +25,13 @@ public sealed class SpellCatalogue
 
     /// <summary>The spells by id, in their order.</summary>
     public IReadOnlyDictionary<string, Spell> Spells { get; }
+
+    /// <summary>
+    /// The spells a sheet's bearer knows, in the order they were learned, each with its ranks. One that isn't among the game's is passed over:
+    /// its mod is gone, and once the mod is back it is known again as it was (GM7-P14).
+    /// </summary>
+    public IEnumerable<(KnownSpell Known, Spell Spell)> KnownBy(ActorSheet sheet) =>
+        from known in sheet.SpellsOrEmpty where Spells.ContainsKey(known.Id) select (known, Spells[known.Id]);
 
     /// <summary>The game's: an entry in the folder that isn't a spell, or one with a problem, is the data's <see cref="DataFileException"/>.</summary>
     public static SpellCatalogue Load(VirtualFileSystem data) => From(data, strict: true);
