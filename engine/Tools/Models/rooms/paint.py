@@ -309,6 +309,9 @@ class Room:
             w = weight[at[0], at[1]]
             size = wide * scale * w * np.clip((8.5 / np.maximum(of, 1.0)) ** 0.55, 0.0, 1.45) * wobble
             size = np.where(of > 12.5, size * np.clip(1.15 - (of - 12) / 28, 0.0, 1), size)      # out of doors it thins to nothing
+            for x, y, z, r, share in self.facts.get("fine", ()):       # a child's hand: a line as thick as its fingers would eat them
+                there = ((place - np.array((x, y, z), np.float32)) ** 2).sum(-1)[at[0], at[1]] < r * r
+                size = np.where(there, size * share, size)
             full = np.clip(size / 0.9, 0, 1)
             total = np.maximum(total, np.clip(size / 2 - away + 0.5, 0, 1) * full * np.clip(0.65 + 0.35 * w / 0.7, 0, 1))
         k = far.shape[0] // self.shape[0]

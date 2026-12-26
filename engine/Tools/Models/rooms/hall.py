@@ -5,7 +5,7 @@
 # The Institute stands in one place, so its stone, wood and cloth are its own and no region changes them.
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import clothes
 import country
@@ -14,8 +14,9 @@ import emporium_people
 import magic
 import masonry
 import stage
+import things
 import wares
-from kit import Shape, X, Y, Z, block, ellipsoid, lathe, place, sweep, timber, tube
+from kit import Shape, X, Y, Z, block, ellipsoid, lathe, oval, place, spline_path, sweep, timber, tube
 from room import Room
 from stage import spot
 from tones import M, add, mixed
@@ -31,6 +32,7 @@ LAMP = Vector((0.28, 8.32, HIGH))
 CABINET = (-3.62, -2.02, 8.55, 9.10)                              # left, right, front, back
 SLATE, TURNED = Vector((1.00, 7.32, 1.51)), 32                    # its middle, and how far it is turned to the class
 SIGN = "holy"
+PALM, SMALL = Vector((2.300, 7.180, 0.915)), 0.110                  # the pupil's palm, and how high over it his small sign stands
 LAKE = -3.4                                                       # how far under the hall's floor the water lies
 
 
@@ -262,10 +264,9 @@ def cabinet(room):
         (("#c94a4a", "#7d2840"), "hall-gold"),
         (("#4f9a6a", "#2c5a50"), "hall-gold"), (("#7a5cb0", "#443674"), "hall-gold")]
     for k, ((lit, shade), trim) in enumerate(robes):
-        kept = clothes.garment("gown", 0, 0.0, M[trim], k + 3, 1.12, 0.96)
+        kept = clothes.garment("gown", 0, 0.0, M[trim], k + 3, 1.12, 0.96, 1.56)
         plain, tones_ = clothes.cloth(0, 0.0)
-        fold = f"cloth-fold-{tones_[0]}"
-        swap = {plain: add(f"robe-{lit}", lit, shade), fold: add(f"robe-fold-{lit}", mixed(lit, shade, 0.60), mixed(shade, "#241a30", 0.28))}
+        swap = dict(zip((plain, f"cloth-fold-{tones_[0]}"), robe_tones(lit, shade)))
         kept.m = [swap.get(m, m) for m in kept.m]
         room.put(kept, place(x0 + 0.20 + (w - 0.40) * k / 6, (y0 + y1) / 2, rail, turn=(-52, -46, -56, -48, -54, -47, -53)[k]))
     here = emporium.Turned(room, place(c, 0, high + 0.155))
@@ -376,23 +377,120 @@ def crest():
 
 
 def hangings(room):
-    badge = crest()
-    for x, seed in ((-3.72, 1), (3.42, 2)):
-        masonry.banner(room, (x, WALL - 0.14, 2.86), place(), 0.62, 1.60, badge, seed, M["hall-cloth"])
-    at = spot(1226, 560, 8.9)                                              # a laurel in its tub in the corner
+    masonry.banner(room, (3.42, WALL - 0.14, 2.86), place(), 0.62, 1.60, crest(), 2, M["hall-cloth"])
+    at = spot(1158, 560, 8.7)                                              # a laurel behind the class: the pupil's small sign stands before it
     room.put(wares.plant(1.15, 0.60, 9, "leafy", 0.19, ("herb", "herb")), place(at.x, at.y, 0))
     at = spot(66, 640, 7.4)
     room.put(wares.plant(0.95, 0.52, 11, "fern", 0.17, ("herb", "herb")), place(at.x, at.y, 0))
 
 
+def robe_tones(lit, shade):
+    """A robe's cloth and the tone of its folds."""
+    return add(f"robe-{lit}", lit, shade), add(f"robe-fold-{lit}", mixed(lit, shade, 0.60), mixed(shade, "#241a30", 0.28))
+
+
+def bandage_basket(room, here):
+    """The healer's basket: rolled bandages, herbs in flower, a flask of salve."""
+    room.put(things.basket(0.23, 0.19, 2, False), here)
+    linen, turn_ = add("bandage", "#fdf8ec", "#bcb0c4"), add("bandage-turn", "#d6cab8", "#978ca4")
+    s = Shape("bandages", 3)
+    lathe(s, [(0.0, 0.115), (0.205, 0.125)], here, 24, M["straw-old"], tint=-0.3)
+    for k, (x, y, z, turn, tip) in enumerate(((-0.105, -0.080, 0.165, -12, 62), (0.005, -0.115, 0.160, 4, 66), (0.110, -0.070, 0.165, 16, 60),
+            (-0.050, 0.005, 0.180, 6, 40), (0.062, 0.020, 0.180, -8, 44), (0.000, -0.050, 0.262, 64, 90), (-0.135, 0.040, 0.165, 0, 20))):
+        m = here @ place(x, y, z, turn=turn, tip=tip)
+        r, h = 0.050 + 0.004 * (k % 3), 0.050
+        lathe(s, [(0.0, -h), (r, -h), (r, h - 0.004), (r - 0.004, h)], m, 20, linen, tint=0.0)
+        rings = 4
+        for q in range(rings):                                            # its turns, seen from the end
+            a, b = (r - 0.004) * (1 - q / rings), (r - 0.004) * (1 - (q + 1) / rings)
+            ids = [s.add([m @ Vector((v * math.cos(2 * math.pi * j / 20), v * math.sin(2 * math.pi * j / 20), h)) for j in range(20)])
+                for v in (a, b + (a - b) * 0.30, b + 0.0005)]
+            s.part(0.0, line=False)
+            s.bridge(ids[0], ids[1], linen)
+            s.bridge(ids[1], ids[2], turn_)
+    room.put(s)
+    s, fresh = Shape("basket-herbs", 5), add("fresh", "#7fb04c", "#43683f")
+    for i in range(20):
+        a, q = 0.5 + 0.115 * i, 0.10 + 0.07 * ((i * 0.618) % 1)
+        root = here @ Vector((q * math.cos(a) * 1.05, q * math.sin(a), 0.165))
+        wares.leaf(s, root, Vector((math.cos(a) * 0.55, math.sin(a) * 0.45, 1.0)), 0.13 + 0.05 * ((i * 0.37) % 1),
+            fresh if i % 3 else M["herb"], 0.60)
+        if i % 4 == 1:
+            wares.bloom(s, root + Vector((0.02 * math.cos(a), -0.02, 0.145)), 0.026, add("hall-bloom", "#f6f0ff", "#b8a4dc"))
+    room.put(s)
+    room.put(wares.jar(0.17, 0.042, ("#e6a03c", "#9c5a34"), 0.75, "cork", 0, 3), here @ place(0.150, 0.055, 0.130, tip=-4, roll=8))
+
+
+def robe_crate(room, here):
+    """An open crate with folded robes for the new ones."""
+    room.put(things.crate(0.56, 0.38, 0.21, 6), here)
+    white = ("#fbf7ef", "#bdb2c8")
+    piles = (((white, "hall-cloth"), (white, "hall-gold"), (("#4a74c0", "#2b4683"), "hall-gold"), (white, "hall-cloth")),
+        ((white, "hall-gold"), (("#c94a4a", "#7d2840"), "hall-gold"), (white, "hall-cloth"), (white, "hall-gold")))
+    for side, pile in zip((-1, 1), piles):
+        z = 0.035
+        for k, ((lit, shade), trim) in enumerate(pile):
+            kept = wares.folded(1, 0.235, 0.31, 0.066, 3 * k + side + 2, (1,))
+            high = kept.high
+            cloth_, _ = robe_tones(lit, shade)
+            kept.m = [cloth_] * len(kept.m)
+            lies = here @ place(side * 0.130 + 0.004 * (k % 2), 0.004 * (k % 3), z, turn=(1.5, -2, 1, -1)[k] * side)
+            room.put(kept, lies)
+            s = Shape("robe-trim", 9 * k + side)                          # its hem along the front fold, and on the topmost its collar
+            tube(s, [lies @ Vector((-0.106 + 0.0212 * q, -0.1575, high * 0.5)) for q in range(11)], 0.0085, 8, M[trim], tint=0.0)
+            if k == len(pile) - 1:
+                neck = [(-0.062, 0.120), (-0.052, 0.070), (-0.026, 0.020), (0.0, -0.012), (0.026, 0.020), (0.052, 0.070), (0.062, 0.120)]
+                path, _ = spline_path([lies @ Vector((x, y, high - 0.002)) for x, y in neck], 25)
+                tube(s, path, 0.0085, 8, M[trim], tint=0.0)
+                tube(s, [lies @ Vector((0, -0.012 - 0.026 * q, high - 0.003)) for q in range(6)], 0.0050, 7, M[trim], tint=0.0)
+            room.put(s)
+            z += high
+    return z
+
+
+def satchel(room, here):
+    """The class's books and a satchel that leans on them, its strap on the floor."""
+    z = 0.0
+    for i, (wide, thick) in enumerate(((0.34, 0.056), (0.31, 0.044), (0.33, 0.060), (0.27, 0.040))):
+        room.put(wares.book(wide, thick, 0.24, i + 1, i), here @ place(0.13 + 0.015 * (i % 2) - wide / 2, 0.02, z + thick / 2, turn=(3, -6, 7, -10)[i])
+            @ Matrix.Rotation(math.radians(90), 4, "Y"))
+        z += thick
+    s = Shape("satchel", 1)
+    hide, edge = add("satchel", "#a8683e", "#643b36"), M["leather-dark"]
+    m = here @ place(0.385, -0.150, 0.004, turn=16, tip=-13)
+    flat = m.to_3x3()
+    wide, high, deep = 0.33, 0.25, 0.095
+    block(s, m @ Vector((0, 0, high / 2)), (wide, deep, high), flat, hide, bevel=0.016, tint=0.0)
+    block(s, m @ Vector((0, -deep / 2 - 0.004, high * 0.66)), (wide + 0.012, 0.012, high * 0.70), flat, hide, bevel=0.005, tint=0.06)      # its flap
+    block(s, m @ Vector((0, -0.002, high + 0.003)), (wide + 0.012, deep + 0.014, 0.012), flat, hide, bevel=0.005, tint=0.06)
+    block(s, m @ Vector((0, -deep / 2 - 0.0085, high * 0.335)), (wide + 0.014, 0.006, 0.012), flat, edge, bevel=0.002, tint=0.0)
+    for x in (-0.095, 0.095):
+        block(s, m @ Vector((x, -deep / 2 - 0.013, high * 0.36)), (0.026, 0.007, 0.115), flat, edge, bevel=0.002, tint=0.0)
+        block(s, m @ Vector((x, -deep / 2 - 0.018, high * 0.40)), (0.040, 0.006, 0.030), flat, M["hall-gold"], bevel=0.002, tint=0.0)
+    ends = [m @ Vector((side * (wide / 2 + 0.006), 0, high * 0.86)) for side in (-1, 1)]
+    path, _ = spline_path([ends[1], ends[1] + Vector((0.050, -0.02, -0.07))]
+        + [here @ Vector((x, y, 0.012)) for x, y in ((0.62, -0.17), (0.56, -0.34), (0.36, -0.36), (0.24, -0.27))], 40)
+    s.part(0.0, smooth=True)
+    sweep(s, path, [Vector((0.0, 1.0, 0.25))] * 40, lambda i: oval(0.0045, 0.0135, 8), mat=edge)
+    room.put(s)
+
+
+def floor_things(room):
+    """What stands in front, where the window's panels lie over it, clear of the star: each belongs to someone in the hall."""
+    at = spot(118, 662, 4.82)
+    bandage_basket(room, place(at.x, at.y, 0, turn=20))
+    at = spot(236, 852, 3.36)
+    robe_crate(room, place(at.x, at.y, 0, turn=11))
+    at = spot(1016, 812, 3.58)
+    satchel(room, place(at.x, at.y, 0, turn=-10))
+
+
 def outside(room):
     """The lake far below, bands of light on it, a sail, the other shore with its woods and hills."""
-    s = Shape("lake", 1)
+    s = Shape("lake", 4)
     s.part(0.0, smooth=False)
     s.face(s.add([(-160, 30, LAKE), (160, 30, LAKE), (190, 330, LAKE), (-190, 330, LAKE)]), M["lake"])
-    room.put(s, ink=False)
-    s = Shape("lake-light", 4)
-    for k in range(120):
+    for k in range(120):                                                  # one thing with the water, so that what stands before it keeps its line
         y = 78 + 240 * (k / 120) ** 1.5
         x = s.rng.uniform(-0.24, 0.25) * y
         w, h = s.rng.uniform(0.010, 0.036) * y, 0.0022 * y * y / 78 * s.rng.uniform(0.7, 1.5)
@@ -400,7 +498,7 @@ def outside(room):
         s.face(s.add([(x - w, y, LAKE + 0.02), (x - w * 0.3, y - h, LAKE + 0.02), (x + w, y - h * 0.2, LAKE + 0.02),
             (x + w * 0.4, y + h, LAKE + 0.02)]),
             M["lake-light"])
-    room.put(s, shadow=False, ink=False)
+    room.put(s)
     sail(room, Vector((6.4, 142, LAKE)), 5.6)
     sail(room, Vector((-36.0, 226, LAKE)), 5.6)
     country.ground(room, (-170, 286, 170, 420), M.meadow, lambda x, y: LAKE + 0.5 + 0.03 * (y - 286), 20, 8, "shore")
@@ -430,7 +528,8 @@ def way(side, steep):
     return Vector((-math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), -math.sin(b)))
 
 
-SUNS = {"day": way(24, 27), "dusk": way(27, 13), "night": way(10, 25)}
+# By day so that whole windows with their bars fall on the free floor, before the desk and between those who stand there.
+SUNS = {"day": way(-17, 22), "dusk": way(27, 13), "night": way(10, 25)}
 
 
 def lights(hour):
@@ -438,11 +537,13 @@ def lights(hour):
         stage.lamp("sky", "AREA", ((x0 + x1) / 2, WALL + 0.05, (z0 + spring + rise * 0.6) / 2), 150, ((x0 + x1) / 2 - 0.4, 6.0, 0.7),
             shape="RECTANGLE",
             size=x1 - x0 - 0.05, size_y=spring - z0 + rise * 0.5)
-    stage.sun("day", SUNS["day"], 3.2, 0.6)
+    stage.sun("day", SUNS["day"], 3.2, 0.2)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
     # The sign's light is the group `fire`, which breathes in the finished picture (moves.py); its colour is the room's own (facts).
     stage.lamp("fire", "POINT", slate_at(0.0, 0.0, 0.22), 26, shadow_soft_size=0.12)
+    if hour == "day":                                                     # the small sign's, on the pupil's palm and face
+        stage.lamp("fire", "POINT", PALM + Vector((0, -0.06, SMALL)), 2.2, shadow_soft_size=0.05)
     if hour == "dusk":
         for at in GLOBES:
             stage.lamp("lamp", "POINT", at + Vector((0, -0.12, 0)), 40, shadow_soft_size=0.08)
@@ -466,6 +567,7 @@ def build(region="oak", people=True, hour="day"):
     slate(room)
     bench(room)
     hangings(room)
+    floor_things(room)
     outside(room)
     if people:
         import hall_people
@@ -487,17 +589,24 @@ def facts(hour="day"):
     much = {"day": 0.8, "dusk": 1.0, "night": 1.2}[hour]
     motes = [[sign_at.x, sign_at.y, sign_at.z - 0.05, 46, 92, 30, lit]]
     if hour == "day":                                                     # and a few over the pupil's hand
-        palm = STUDENTS @ Vector((0.335, -0.28, 0.72))
-        motes.append([palm.x, palm.y, palm.z, 9, 34, 9, lit])
+        motes.append([PALM.x, PALM.y, PALM.z + SMALL * 0.6, 9, 34, 9, lit])
     told = {"wall": WALL + 0.10, "sides": [LEFT - 0.2, RIGHT + 0.2], "openings": openings, "suns": {k: list(v) for k, v in SUNS.items()},
         "lights": {"fire": {"at": [[*sign_at, 1.0]], "size": 0.7, "power": 1.4}},
         "halos": [[*sign_at, 0.85, 0.9 * much, deep]] + [[*p[:3], 0.7, 0.7, "#ffd98a"] for p in burning],
         "steam": [{"at": [CUP.x, CUP.y, CUP.z + 0.066], "high": 58, "wide": 5.5, "turn": 0.6, "much": 0.50}] if hour == "day" else [],
         "motes": motes, "dust": [300, 60, 1000, 740],
-        "hours": {"day": {"light": {"fire": ["#ffdc7c", 0.80]}, "air": ["#fff0cc", 0.55]}, "dusk": {"light": {"fire": ["#ffd878", 0.80]}},
+        # White stone and white cloth: the sun lies on them as a warm tone below white, not as holes in the picture.
+        "hours": {"day": {"light": {"fire": ["#ffdc7c", 0.80], "day": ["#ffd98c", 1.40]}, "beam": 0.22, "floor": 0.72, "air": ["#fff0cc", 0.55]},
+            "dusk": {"light": {"fire": ["#ffd878", 0.80]}},
             "night": {"light": {"fire": ["#ffd070", 0.75]}, "floor": 0.70, "air": ["#a9c0ff", 0.34]}},
         "moon": [702, 148, 15.0], "stars": [440, 0, 960, 240], "clouds": [[486, 168, 46, 1], [716, 120, 52, 2], [930, 176, 44, 3]],
         "panes": [list(p) for p in country.panes]}
+    if hour == "day":
+        import hall_people
+        small = PALM + Z * SMALL
+        told["fine"] = [list(f) for f in hall_people.FINE]
+        told["lights"]["fire"]["at"].append([*small, 0.10])
+        told["halos"].append([*small, 0.55, 1.5, deep])
     if burning:
         told["lights"]["lamp"] = {"at": burning, "size": 0.7, "power": 1.6}
     return told

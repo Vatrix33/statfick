@@ -14,6 +14,7 @@ import emporium
 import magic
 import masonry
 import stage
+import things
 import wares
 from kit import Shape, X, Y, Z, block, ellipsoid, lathe, place, smoothstep, sweep, timber, tube
 from room import Room
@@ -30,13 +31,14 @@ HEART, REACH = Vector((-0.02, 5.98, 0)), 1.18                      # the magic c
 BENCH = (-3.22, -1.42, 6.62, 7.20)
 HIGH = 0.80
 CARVED = Vector((-2.36, 6.86, HIGH + 0.035))                       # the stone the carver works on, on its bag of sand
-LECTERN = Vector((1.13, 7.62, 0))
+LECTERN = Vector((1.58, 7.28, 0))                                  # the readers stand by it: moved, it takes them along
 ORRERY = Vector((1.86, 8.35, 2.42))
 RACK = 3.95                                                       # where the staffs stand, along the wall
+OUT_RACK = 0.84                                                   # and how far out: clear of the gallery's edge (OUT + 0.03) over them
 BLUE = "magic-water"
 # The candles in the air by the picture's points and their distance; the first three burn at every hour.
-CANDLES = ((905, 196, 7.35), (965, 158, 7.75), (882, 118, 8.60), (62, 262, 6.90), (118, 205, 7.60), (330, 236, 7.40), (452, 232, 8.30),
-    (524, 176, 7.90), (742, 212, 8.60), (786, 132, 8.90), (1096, 112, 7.90), (1190, 44, 8.60))
+CANDLES = ((990, 192, 7.00), (1046, 166, 7.40), (1086, 122, 8.00), (62, 262, 6.90), (118, 205, 7.60), (330, 236, 7.40), (452, 232, 8.30),
+    (524, 176, 7.90), (742, 212, 8.60), (786, 132, 8.90), (842, 108, 8.40), (1190, 44, 8.60))
 BOOKS = ((548, 338, 7.60, 14, 50, -6), (478, 92, 8.05, -12, 46, 9))                    # open in the air: x, y, depth, turn, tip, roll
 STAFFS = (("ruby", "hellmade", "hellmade", "fire"), ("sapphire", "church-of-talos", "church-of-talos", "lightning"),
     ("jade", "elven", "elven", "nature"), ("obsidian", "vampiric", "plain", "dark"),
@@ -433,19 +435,22 @@ def bench(room):
         tube(s, [a + Y * 0.075, a + Y * 0.150], 0.0055, 7, M.steel, 2, tint=0.0)
     room.put(s)
     s = Shape("raw-stones", 1)                                            # a box of blanks beside the bench
-    room.put(wares.crate_box(0.52, 0.40, 0.30, 4), place(x1 + 0.36, y1 + 0.52, 0, turn=-8))
-    for k in range(7):
-        a = 2.4 * k
-        s.part(0.05 * (k % 3), smooth=True)
-        ellipsoid(s, (x1 + 0.36 + 0.15 * math.cos(a), y1 + 0.52 + 0.09 * math.sin(a), 0.30 + 0.02 * (k % 2)), X * 0.080, Y * 0.065, Z * 0.050,
-            add("rune-stone", "#8b8c9c", "#4b4c62", kind="stone", mark="#7b7c8e", mark_shade="#424358", strength=0.6), 14, 8)
+    here = place(x1 + 0.36, y1 + 0.52, 0, turn=-8)
+    room.put(things.crate(0.54, 0.40, 0.25, 4), here)
+    stone_ = add("rune-stone", "#8b8c9c", "#4b4c62", kind="stone", mark="#7b7c8e", mark_shade="#424358", strength=0.6)
+    for k, (x, y, z, turn_, tip) in enumerate(((-0.17, 0.09, 0.235, 10, 8), (0.01, 0.10, 0.240, -20, -6), (0.18, 0.09, 0.235, 35, 10),
+            (-0.17, -0.08, 0.235, -30, -8), (0.00, -0.09, 0.230, 15, 10), (0.17, -0.09, 0.240, -10, -10), (-0.088, 0.03, 0.312, 25, 14),
+            (0.074, 0.02, 0.316, -35, -12), (0.21, -0.02, 0.300, 60, 24), (-0.01, 0.00, 0.372, 8, 9))):
+        m = here @ place(x, y, z, turn=turn_, tip=tip)
+        s.part(0.05 * (k % 3 - 1), smooth=True)
+        ellipsoid(s, m.translation, *(m.to_3x3() @ q for q in (X * 0.088, Y * 0.070, Z * 0.044)), stone_, 18, 10)
     room.put(s)
 
 
 def rack_places():
     """Where the staffs' stones shine: [(place, element)]."""
     out = []
-    m = turned(RACK, 0, 0.74)
+    m = turned(RACK, 0, OUT_RACK)
     for k, (stone, maker, handle, element) in enumerate(STAFFS):
         _, heart = magic.staff(stone, 3, maker, handle, "oakwood", _ink(element))
         out.append((m @ _stand(k) @ heart, element))
@@ -459,18 +464,18 @@ def _ink(element):
 
 def _stand(k):
     size = 1.13 + 0.035 * ((k * 2) % 3)
-    return place(-0.385 + 0.154 * k, 0.0, 0.125 + 0.42 * size, turn=0, tip=-3, size=size)
+    return place(-0.385 + 0.154 * k, 0.0, 0.125 + 0.42 * size, turn=0, tip=-1, size=size)
 
 
 def staffs(room):
     """A rack before the books with six spell staffs, as the Tower sells them, each with a stone of another element."""
-    here = emporium.Turned(room, turned(RACK, 0, 0.74))
+    here = emporium.Turned(room, turned(RACK, 0, OUT_RACK))
     s = Shape("staff-rack", 1)
     for x in (-0.50, 0.50):
-        timber(s, (x, 0.02, 0.0), (x, 0.08, 1.30), 0.060, 0.060, up=Y, mat=M.wood, bevel=0.010)
-        ellipsoid(s, (x, 0.08, 1.335), X * 0.040, Y * 0.040, Z * 0.040, M.trim, 14, 8)
+        timber(s, (x, 0.03, 0.0), (x, 0.06, 1.30), 0.060, 0.060, up=Y, mat=M.wood, bevel=0.010)
+        ellipsoid(s, (x, 0.06, 1.335), X * 0.040, Y * 0.040, Z * 0.040, M.trim, 14, 8)
         timber(s, (x, -0.20, 0.035), (x, 0.22, 0.035), 0.070, 0.070, mat=M.wood, bevel=0.010)
-    for z, y, wide in ((0.095, 0.0, 0.20), (0.62, 0.052, 0.05), (1.18, 0.076, 0.05)):
+    for z, y, wide in ((0.095, 0.0, 0.20), (0.62, 0.045, 0.05), (1.18, 0.056, 0.05)):
         timber(s, (-0.53, y, z), (0.53, y, z), wide, 0.050, mat=M.wood, bevel=0.010)
     here.put(s)
     for k, (stone, maker, handle, element) in enumerate(STAFFS):
@@ -540,7 +545,7 @@ def way(side, steep):
     return Vector((-math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), -math.sin(b)))
 
 
-SUNS = {"day": way(-24, 27), "dusk": way(-27, 13), "night": way(-14, 26)}
+SUNS = {"day": way(-18, 24), "dusk": way(-27, 13), "night": way(-14, 26)}
 
 
 def lights(hour):
@@ -548,7 +553,7 @@ def lights(hour):
     c, wall_ = MIDDLE.x, MIDDLE.y + ROUND
     stage.lamp("sky", "AREA", (c, wall_ + 0.02, (z0 + spring + rise * 0.6) / 2), 360, (c + 0.3, 5.0, 0.7), shape="RECTANGLE", size=u1 - u0 - 0.1,
         size_y=1.6)
-    stage.sun("day", SUNS["day"], 3.2, 0.6)
+    stage.sun("day", SUNS["day"], 3.2, 0.2)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
     # Magic's light is the group `fire`, which breathes in the finished picture (moves.py); its colour is the room's own (facts).
@@ -564,7 +569,8 @@ def lights(hour):
             stage.lamp("lamp", "POINT", at + Vector((0, -0.05, high / 2 + 0.05)), 15 if hour == "day" else 11, shadow_soft_size=0.03)
     stage.lamp("lamp", "POINT", ORRERY + Vector((0, -0.12, -0.02)), 9, shadow_soft_size=0.08)
     stage.lamp("fill", "AREA", (-0.6, 0.9, 2.6), 380, (-0.2, 8.0, 1.3), shape="RECTANGLE", size=4.0, size_y=2.0)
-    stage.lamp("fill", "AREA", (1.7, 4.9, 2.3), 46, (1.2, 7.9, 1.45), shape="RECTANGLE", size=1.4, size_y=0.8)     # the readers' faces
+    stage.lamp("fill", "AREA", LECTERN + Vector((0.57, -2.72, 2.3)), 46, LECTERN + Vector((0.07, 0.28, 1.45)), shape="RECTANGLE", size=1.4,
+        size_y=0.8)                                                       # the readers' faces
     stage.lamp("fill", "AREA", (-1.6, 4.9, 1.9), 34, (-2.3, 7.5, 1.05), shape="RECTANGLE", size=1.2, size_y=0.8)   # the carver's
 
 
@@ -601,6 +607,12 @@ def build(region="oak", people=True, hour="day"):
     return room
 
 
+def boy_hands():
+    """Where the boy's hands lie on the upper edge of the lectern's board."""
+    along, edge = Vector((0.242, 0.970, 0)), LECTERN + Vector((0.205, -0.050, 1.108))
+    return edge - along * 0.235, edge + along * 0.020
+
+
 def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     u0, z0, u1, spring, rise = WINDOW
@@ -617,7 +629,7 @@ def facts(hour="day"):
         air.append([p.x, p.y, p.z - 0.10, 44, 66, 13, "#a9d8ff"])
     if hour == "day":
         air.append([CARVED.x + 0.02, CARVED.y - 0.06, CARVED.z + 0.06, 26, 44, 16, "#9fe0ff"])
-    return {"wall": MIDDLE.y + ROUND + 0.10, "sides": [-4.9, 4.5],
+    return {"wall": MIDDLE.y + ROUND + 0.10, "sides": [-4.9, 4.5], "fine": [[*at, 0.10, 0.6] for at in boy_hands()] if hour == "day" else [],
         "openings": [{"rect": [c + u0, z0, c + u1, spring + rise * 0.72], "sky": 1.1, "air": 1.0,
             "bars": {"x": [0.5], "z": [0.42], "wide": 0.05}, "stain": grid, "much": 0.35}],
         "suns": {k: list(v) for k, v in SUNS.items()},

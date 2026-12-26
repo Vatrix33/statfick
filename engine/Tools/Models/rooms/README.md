@@ -125,7 +125,7 @@ one function dresses them, another says what they do.
 | `emporium` | a captain tries the spyglass, the porter brings crates, the merchant watches | kept: the merchant shows a wizard a well of gravity | the merchant writes in his ledger, the boy sleeps on the crates |
 | `laboratory` | the master teaches his apprentice at the mortar, a messenger waits | the master reads from a great book, the apprentice stirs the cauldron | kept: the master alone, one drop from a glass rod |
 | `sanctum` | the archmage reads to a young woman and a boy, the runecarver cuts a stone | to come: until then the room without people | to come |
-| `hall` | the teacher draws a sign in light for two pupils, the healer ties a new boy's first white robe | to come | to come |
+| `hall` | the teacher draws a sign in light for two pupils, one of them tries it over his palm; the healer ties the girdle of a new boy's first white robe | to come | to come |
 
 How the town's three are built: `<room>_people.py` dresses the house's people (`smith_dressed`, `keeper_dressed`, `apothecary_dressed`, ...: a face
 and how the hands are, nothing else differs by the hour), `<room>_scenes.py` has one function for each hour's people and things, `lights(hour)` (lamps
@@ -152,7 +152,9 @@ wall round a bend goes in short steps everywhere, under its openings too: a long
   `much`), `sky` and `air` (how much light, how strong its shafts), `bars` (the shares of its width and height where bars stand, and how wide).
   `suns`: the way the light runs by day, at dusk and by night.
 - `lights`: a room's own lamp groups by name (the name given to `stage.lamp`): where they are, each with its share, `size`, `power`. A group HOURS
-  doesn't know gets its colour and strength from `hours`, which overrides any row of HOURS for this room; `floor` there darkens the floor alone.
+  doesn't know gets its colour and strength from `hours`, which overrides any row of HOURS for this room; `floor` there darkens the floor alone,
+  `beam` is what the sun adds where it lies itself (on white stone or white cloth little: more leaves a hole in the picture).
+- `fine`: places (x, y, z, radius, share) where the ink is drawn at a share of its width: a small child's hand, whose fingers a full line would eat.
 - `halos` (glows in the air), `steam`, `motes` (sparks, or bubbles' glints), `work` (sparks off an anvil), `dust` (where it is seen in the shafts).
 - The sky: `moon`, `moon_from` (from which x on its light falls into the room), `stars`, `clouds`; `panes`: the lit windows outside.
 

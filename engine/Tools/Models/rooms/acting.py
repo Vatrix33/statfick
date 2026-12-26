@@ -70,6 +70,12 @@ class Actor:
         self.given["heel." + side] = heel
         return self
 
+    def step(self, side, ahead, out=None):
+        """A foot on the floor `ahead` metres before where it stands of itself (its toes under a long hem), turned `out` degrees."""
+        s, ankle = 1 if side == "L" else -1, self.person.joints["ankle" + side] * self.person.size
+        self.given["foot." + side] = (ankle - Vector((0, ahead, 0)), Vector((s * 0.1, -1, 0)), s * 8 if out is None else out)
+        return self
+
     def look(self, at, tilt=0.0):
         """The face turned toward a place."""
         self.gaze = (self.to @ Vector(at), tilt)

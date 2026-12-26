@@ -107,16 +107,17 @@ def archmage(left="open", right="point", face="archmage"):
     inner, inner_ = p.cloth("archmage-inner", "#efe6d2", "#a99bae")
     gold = add("archmage-gold", "#f0cb62", "#ab7c3c", figure=1.0, gloss=0.6)
     white = add("archmage-beard", "#f7f4f0", "#b4adc6", figure=1.0)
+    shoe = add("archmage-shoe", "#7a4a35", "#46302f", figure=1.0)
     p.arms(left, right)
     p.trunk(inner, 1.20, 1.350, 0.010, 14)
     chest = p.trunk(robe, 0.955, 1.340, 0.018, 34, "robe")
     p.creases(chest, 72, body_folds(0.14, 1.0, 0.011), robe_)
     sleeve = p.along_arm(robe, 0.0, 0.86, 0.018, lambda t: 0.012 * math.sin(math.pi * min(1, t)) + 0.062 * max(0.0, t - 0.42) ** 1.5 * 2.2,
-        closed=True, crumple=0.006)
+        closed=True, crumple=0.006, edge=gold)
     p.creases(sleeve, sleeve.round, SLEEVE, robe_, both=True)
-    p.along_arm(gold, 0.842, 0.870, 0.068)
     p.along_arm(inner, 0.66, 0.93, 0.011)
-    skirt = p.hang(robe, 1.000, 0.05, lambda t: 0.016 + 0.105 * t ** 0.85, folds=9, depth=0.020, rows=34, edge=gold, count=108)
+    p.boots(shoe, shoe, 0.20)
+    skirt = p.hang(robe, 1.000, 0.075, lambda t: 0.016 + 0.105 * t ** 0.85, folds=9, depth=0.020, rows=34, edge=gold, count=108)
     p.creases(skirt, 108, skirt_folds(9, 0.019), robe_)
     strewn(p, skirt, 108, gold, ((0.30, 0.08), (0.44, 0.92), (0.55, 0.15), (0.68, 0.965), (0.80, 0.055), (0.36, 0.22), (0.74, 0.20), (0.86, 0.88),
         (0.60, 0.80), (0.52, 0.03)))
@@ -155,12 +156,14 @@ def archmage(left="open", right="point", face="archmage"):
 def reading(room):
     """By day he reads to the visitors: one hand on the page, a finger up where they must take heed, his eyes over the book on the boy."""
     p = archmage("open", "point")
-    top = sanctum.LECTERN + Vector((0, 0, 1.03))
-    him = Actor(p, (0.60, 7.74, 0), 40, short=0.006)
+    foot, top = sanctum.LECTERN, sanctum.LECTERN + Vector((0, 0, 1.03))
+    him = Actor(p, foot + Vector((-0.53, 0.12, 0)), 40, short=0.006)
     him.body(hips=(0, 0, 0), hip=(2, 0, 0), trunk=(8, 0, 0), chest=(5, 0, 0), collar_L=(8, 12), collar_R=(8, 6))
     him.hand("L", top + Vector((-0.170, 0.140, 0.055)), (-0.3, 0.9, -0.5), (0.88, -0.30, 0.05), (0.10, -0.05, -1.0))
-    him.hand("R", (0.43, 7.36, 1.36), (-0.8, 0.1, -0.9), (0.06, -0.10, 1.0), (0.90, 0.30, 0.0))
-    him.look((1.30, 6.75, 1.40), 4)
+    him.hand("R", foot + Vector((-0.72, -0.28, 1.38)), (-0.5, 0.2, -1.0), (0.05, -0.35, 1.0), (0.90, 0.30, 0.06))
+    for side, ahead in (("L", 0.075), ("R", 0.030)):                       # the tips of his shoes under the hem
+        him.step(side, ahead)
+    him.look(foot + Vector((0.17, -0.87, 1.40)), 4)
     him.put(room, "archmage")
 
 
@@ -238,11 +241,11 @@ def carving(room):
     for side, s in (("L", 1), ("R", -1)):
         him.foot(side, (at.x + s * 0.20, at.y - 0.38, 0.105), (0.25 * s, -1, 0.6), 10 * s)
     cut = stone + Vector((0.030, 0.090, 0.150))
-    chisel = Vector((0.50, 0.30, 0.80)).normalized()
-    him.grip("L", cut + chisel * 0.135, (0.9, 0.35, -0.3), (-0.80, -0.30, 0.35), chisel)
-    mallet = cut + Vector((-0.235, 0.05, 0.400))
-    handle = Vector((-0.50, 0.42, -0.76)).normalized()
-    him.grip("R", mallet + handle * 0.200, (-0.9, 0.45, -0.7), (0.25, -0.55, 0.80), handle, -1)
+    chisel = Vector((-0.55, 0.20, 0.81)).normalized()                    # leaning toward the mallet, which comes down along it
+    him.grip("L", cut + chisel * 0.135, (0.9, 0.35, -0.5), (-0.80, -0.60, 0.10), chisel)
+    mallet = cut + chisel * 0.405
+    handle = Vector((-0.83, 0.0, -0.56)).normalized()
+    him.grip("R", mallet + handle * 0.200, (-0.9, 0.30, -0.4), (0.10, -0.95, 0.25), handle, -1)
     him.look(cut + Vector((0.05, -0.35, 0.16)), 3)
     him.put(room, "runecarver")
     sanctum.magic.rune_stone(room, Matrix.Translation(stone + Vector((0, 0.030, 0.0))) @ place(tip=-52), "wind", 0.185, 9, 0.80)
@@ -256,7 +259,7 @@ def carving(room):
     held = him.held("R").translation
     way = (mallet - held).normalized()
     tube(s, [held - way * 0.075, mallet], 0.0115, 9, M.wood, 4, tint=0.0)
-    cross = way.cross(Vector((0.5, -0.8, 0.2))).normalized()
+    cross = (chisel - way * chisel.dot(way)).normalized()                # its face square to the chisel
     timber(s, mallet - cross * 0.075, mallet + cross * 0.075, 0.070, 0.082, up=way, mat=M.beam, bevel=0.010, tint=0.0)
     room.put(s)
     s = Shape("carver-stool", 1)
@@ -295,12 +298,13 @@ def seeker(left="grip", right="open", face="seeker"):
 def asking(room):
     """She listens, one hand on the boy's shoulder, in the other the stick she cut for a staff."""
     p = seeker("grip", "open")
-    her = Actor(p, (2.02, 8.02, 0), -40)
-    stick = Vector((2.27, 7.74, 0))
+    foot = sanctum.LECTERN
+    her = Actor(p, foot + Vector((0.86, 0.20, 0)), -40)
+    stick = foot + Vector((1.11, -0.08, 0))
     her.body(hips=(0, 0, 0), hip=(1, 0, 2), trunk=(3, 0, -1), chest=(1, 0, 0), collar_L=(4, 6), collar_R=(2, 6))
     her.grip("L", stick + Vector((0.004, 0, 1.03)), (0.6, 0.3, -1.0), (-0.10, -0.95, 0.25), Z)
-    her.hand("R", (1.66, 7.72, 1.045), (-0.5, 0.6, -0.8), (-0.62, -0.72, -0.10), (0.05, -0.10, -1.0))
-    her.look((0.72, 7.55, 1.62), 4)
+    her.hand("R", foot + Vector((0.55, -0.03, 1.10)), (0.3, -0.6, -0.8), (-0.75, -0.62, 0.05), (0.05, -0.10, -1.0))
+    her.look(foot + Vector((-0.41, -0.07, 1.62)), 4)
     her.put(room, "seeker")
     s = Shape("cut-stick", 1)
     bark = add("cut-stick", "#9a7350", "#5b4036", kind="wood", mark="#836043", mark_shade="#4c352f", strength=0.7)
@@ -319,7 +323,7 @@ def asking(room):
 
 def lad(left="open", right="open", face="tower-boy"):
     """The boy she brought: nine, straw-haired, a blue tunic, a red scarf twice round his neck."""
-    p = Person("man", "slender", ("#fbdcc4", "#db9d88", "#eab4a2"), face, 0.735, 1.30, 1.12)
+    p = Person("man", "slender", ("#fbdcc4", "#db9d88", "#eab4a2"), face, 0.735, 1.30, 1.30)
     p.child()
     shirt, shirt_ = p.cloth("lad-shirt", "#f1e6cd", "#ae9ca4")
     tunic, tunic_ = p.cloth("lad-tunic", "#4f86b4", "#2f4f7c")
@@ -353,15 +357,17 @@ def lad(left="open", right="open", face="tower-boy"):
 
 
 def wondering(room):
-    """He has forgotten to shut his mouth: both hands on the lectern's edge, his chin up."""
-    p = lad()
-    him = Actor(p, (1.56, 7.40, 0), -62)
+    """He has forgotten to shut his mouth: both hands hooked over the lectern's upper edge, his chin up."""
+    p = lad("grip", "grip")
+    foot = sanctum.LECTERN
+    him = Actor(p, foot + Vector((0.46, -0.16, 0)), -76)
     him.body(hips=(0, 0, 0.020), hip=(2, 0, 0), trunk=(6, 0, 0), chest=(2, 0, 0), collar_L=(12, 10), collar_R=(10, 10))
-    e = sanctum.LECTERN
-    him.hand("L", (e.x + 0.235, e.y + 0.030, 1.000), (0.6, 0.6, -0.8), (-0.80, 0.05, 0.40), (-0.35, 0.0, -0.95))
-    him.hand("R", (e.x + 0.225, e.y - 0.185, 1.000), (0.2, -0.8, -0.8), (-0.80, 0.10, 0.40), (-0.35, 0.0, -0.95))
+    along = Vector((0.242, 0.970, 0))                                    # the board's upper edge runs so
+    near, far = sanctum.boy_hands()
+    him.grip("L", near, (0.5, -0.7, -0.6), (-0.45, 0.05, 0.89), along)
+    him.grip("R", far, (0.5, 0.7, -0.6), (-0.45, 0.05, 0.89), -along)
     him.given["heel.L"] = him.given["heel.R"] = 0.0
-    him.look((0.74, 7.62, 1.66), 3)
+    him.look(foot + Vector((-0.39, 0.0, 1.66)), 3)
     him.put(room, "tower-boy")
 
 

@@ -69,9 +69,10 @@ def upright(radius, high, index, light=0.0, seed=0):
     return s
 
 
-def garment(kind, index, light=0.0, trim=None, seed=0, high=1.0, wide=1.0):
+def garment(kind, index, light=0.0, trim=None, seed=0, high=1.0, wide=1.0, cuff=None):
     """A finished piece on its hanger, the rail at z 0: a gown, a coat, a shirt, a cloak or a tunic, its sleeves hanging, its folds deeper
-    toward the hem. `trim` the material of collar, cuffs and hem."""
+    toward the hem. `trim` the material of collar, cuffs and hem; `cuff`: how wide the cuffs are, as a share of the sleeve (at a gown's own 1.42 the
+    cloth comes through them here and there; the Tailor's are kept so)."""
     s = Shape("garment-" + kind, seed)
     mat, tones = cloth(index, light)
     trim = M.trim if trim is None else trim
@@ -138,7 +139,7 @@ def garment(kind, index, light=0.0, trim=None, seed=0, high=1.0, wide=1.0):
             tube(s, path, lambda t: full * (0.85 + (0.55 if kind == "gown" else 0.12) * t), 14, mat, 14, tint=0.0, flat=0.72)
             end, before = path[-1], path[-2]
             way = (end - before).normalized()
-            tube(s, [end - way * 0.045, end + way * 0.004], full * (1.42 if kind == "gown" else 1.02), 14, trim, 2, tint=0.0, flat=0.76)
+            tube(s, [end - way * 0.045, end + way * 0.004], full * (cuff or (1.42 if kind == "gown" else 1.02)), 14, trim, 2, tint=0.0, flat=0.76)
     if kind == "cloak":                                                   # a collar of fur, a clasp
         fur = add("fur", "#f1e6d6", "#a897ab")
         for k in range(13):

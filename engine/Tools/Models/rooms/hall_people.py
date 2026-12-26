@@ -16,6 +16,7 @@ from people import SLEEVE, Person, body_folds, skirt_folds
 from tones import M, add
 
 weights = people.skeleton
+FINE = []                                                         # where children's hands are: their line is thinner (paint.py, `fine`)
 
 
 def stole(p, mat, edge, out, low=0.80, wide=0.036, at=0.062):
@@ -64,16 +65,17 @@ def teacher(left="open", right="grip", face="teacher"):
     band, _ = p.cloth("teacher-stole", "#e4e6f0", "#9a9cba")
     silver = add("teacher-silver", "#f0cb62", "#ab7c3c", figure=1.0, gloss=0.6)
     black = add("teacher-hair", "#40333d", "#1f1826", figure=1.0)
+    shoe = add("teacher-shoe", "#6b4636", "#3c2729", figure=1.0)
     p.arms(left, right)
     p.trunk(inner, 1.20, 1.356, 0.010, 14)
     chest = p.trunk(robe, 0.955, 1.325, 0.018, 34, "robe")
     p.creases(chest, 72, body_folds(0.14, 1.0, 0.010), robe_)
     sleeve = p.along_arm(robe, 0.0, 0.78, 0.017, lambda t: 0.012 * math.sin(math.pi * min(1, t)) + 0.060 * max(0.0, t - 0.42) ** 1.5 * 2.2,
-        closed=True, crumple=0.006)
+        closed=True, crumple=0.006, edge=silver)
     p.creases(sleeve, sleeve.round, SLEEVE, robe_, both=True)
-    p.along_arm(silver, 0.752, 0.790, 0.060)
     p.along_arm(inner, 0.55, 0.92, 0.011, lambda t: 0.004)
-    skirt = p.hang(robe, 1.000, 0.06, lambda t: 0.010 + 0.100 * t ** 0.85, folds=9, depth=0.020, rows=34, edge=silver, count=108)
+    p.boots(shoe, shoe, 0.20)
+    skirt = p.hang(robe, 1.000, 0.080, lambda t: 0.010 + 0.100 * t ** 0.85, folds=9, depth=0.020, rows=34, edge=silver, count=108)
     p.creases(skirt, 108, skirt_folds(9, 0.018), robe_)
     p.trunk(silver, 0.985, 1.010, 0.026, 4, "belt")
     stole(p, band, silver, 0.030)
@@ -106,7 +108,9 @@ def teaching(room):
     end = Vector((1.520, 7.555, 1.500))
     stick = (tip - end).normalized()
     her.grip("R", end, (-0.6, 0.3, -0.9), (-0.45, -0.60, 0.45), stick, -1)
-    her.hand("L", (1.885, 7.735, 1.085), (0.9, 0.3, -0.6), (0.42, -0.86, 0.22), (-0.10, 0.12, 0.98))
+    her.hand("L", (1.850, 7.725, 1.095), (0.9, 0.3, -0.6), (0.30, -0.90, -0.06), (-0.10, -0.02, 0.98))
+    for side, ahead in (("L", 0.075), ("R", 0.030)):                       # the tips of her shoes under the hem
+        her.step(side, ahead)
     her.look((2.40, 7.15, 1.24), 4)
     her.put(room, "teacher")
     s = Shape("wand", 1)
@@ -142,10 +146,10 @@ def pupil(p, sash):
     return tabard, tabard_
 
 
-def girl(face="pupil-girl", left="open", right="point", low=0.62):
+def girl(face="pupil-girl", left="open", right="open", low=0.62):
     """Ten years old, copper plaits, freckles; she always has the answer. `low`: how far her tabard hangs down (it lies on the lap of one
     who sits)."""
-    p = Person("woman", "slender", ("#fcdcc6", "#dd9f8b", "#ecb4a3"), face, 0.80, 1.26, 1.10)
+    p = Person("woman", "slender", ("#fcdcc6", "#dd9f8b", "#ecb4a3"), face, 0.80, 1.26, 1.30)
     p.child()
     p.arms(left, right)
     tabard, tabard_ = pupil(p, add("pupil-sash-red", "#cf4a40", "#84293c", figure=1.0))
@@ -175,14 +179,15 @@ def answering(room):
     her, m, flat = seated(girl(low=0.87), -0.30)
     her.body(collar_R=(4, 30))
     her.hand("L", m @ Vector((0.090, -0.255, 0.440)), flat @ Vector((0.9, 0.4, -0.4)), flat @ Vector((-0.25, -0.95, -0.12)), (0, 0, -1))
-    her.hand("R", m @ Vector((-0.105, -0.05, 1.085)), flat @ Vector((-1, -0.3, 0.1)), (0.05, 0.0, 1.0), flat @ Vector((0.2, -1.0, 0.0)))
+    her.hand("R", m @ Vector((-0.125, -0.07, 1.105)), flat @ Vector((-1, -0.1, 0.1)), (-0.08, -0.05, 1.0), flat @ Vector((0.75, -0.65, 0.0)))
+    FINE.append((*(m @ Vector((-0.125, -0.07, 1.165))), 0.11, 0.6))
     her.look((1.10, 7.10, 1.44), -5)
     her.put(room, "pupil-girl")
 
 
 def lad(face="pupil-lad", left="open", right="open", low=0.70):
     """Eleven, black straight hair to his ears, a quiet one."""
-    p = Person("man", "slender", ("#f2cba4", "#c18f74", "#d8a98a"), face, 0.84, 1.22, 1.08)
+    p = Person("man", "slender", ("#f2cba4", "#c18f74", "#d8a98a"), face, 0.84, 1.22, 1.26)
     p.child()
     p.arms(left, right)
     tabard, tabard_ = pupil(p, add("pupil-sash-green", "#4f9a6a", "#2c5a50", figure=1.0))
@@ -196,17 +201,17 @@ def lad(face="pupil-lad", left="open", right="open", low=0.70):
 
 
 def trying(room):
-    """He tries the sign himself: a small one stands over the palm of his hand."""
+    """He tries the sign himself: a small one stands over the palm he holds out beside him, between him and the girl, and he looks at it."""
     him, m, flat = seated(lad(low=0.87), 0.30)
-    him.hand("L", m @ Vector((0.115, -0.225, 0.600)), flat @ Vector((0.9, 0.3, -0.6)), flat @ Vector((-0.75, -0.64, 0.10)), (0.0, 0.05, 1.0))
-    him.hand("R", m @ Vector((-0.140, -0.235, 0.675)), flat @ Vector((-0.9, 0.3, -0.6)), flat @ Vector((0.62, -0.72, 0.30)),
-        flat @ Vector((0.5, 0.35, -0.75)))
-    palm = m @ Vector((0.035, -0.300, 0.625))
-    him.look(palm + Vector((-0.10, -0.30, 0.20)), 3)
+    palm, along = hall.PALM, Vector((-0.70, -0.62, 0.30)).normalized()
+    him.hand("R", palm - along * 0.070, (0.1, -0.3, -1.0), along, (0.22, 0.20, 0.95))
+    him.hand("L", m @ Vector((0.090, -0.255, 0.455)), flat @ Vector((0.9, 0.4, -0.4)), flat @ Vector((-0.25, -0.95, -0.12)), (0, 0, -1))
+    FINE.append((*palm, 0.11, 0.6))
+    him.look(palm + Vector((0.0, 0.0, hall.SMALL)), 3)
     him.put(room, "pupil-lad")
     s = Shape("small-sign", 1)
-    c = palm + Vector((0, 0, 0.115))
-    hall.magic.sign(s, hall.SIGN, 0.0062, lambda x, z: c + Vector((x, 0, z)), hall.magic.light(hall.SIGN), 2.6)
+    c = palm + Vector((0, 0, hall.SMALL))
+    hall.magic.sign(s, hall.SIGN, 0.0074, lambda x, z: c + Vector((x, 0, z)), add("small-sign", "#ffeb9c", "#ffd35c", glow=1.0), 2.6)
     room.put(s, shadow=False, ink=False)
 
 
@@ -260,7 +265,7 @@ NEW = Vector((-1.62, 7.30, 0))
 
 def newcomer(face="newcomer"):
     """Twelve, sandy hair, a fisher's boy in his own blue jersey, brown trousers and boots; over them, to his shins, the white robe."""
-    p = Person("man", "slender", ("#eebf9a", "#bf846c", "#d69e84"), face, 0.86, 1.20, 1.08)
+    p = Person("man", "slender", ("#eebf9a", "#bf846c", "#d69e84"), face, 0.86, 1.20, 1.20)
     p.child()
     white, white_ = p.cloth("new-robe", "#fdf9f1", "#bfb4ca")
     jersey, jersey_ = p.cloth("new-jersey", "#3f7a94", "#28506c")
@@ -276,10 +281,9 @@ def newcomer(face="newcomer"):
     chest = p.trunk(white, 0.955, 1.318, 0.020, 34, "robe")
     p.creases(chest, 72, body_folds(0.14, 1.0, 0.010), white_)
     ring_of(p, blue, 1.318, 0.023, 0.0070, -0.006, "robe-neck", 0, 1.0, "chest")
-    sleeve = p.along_arm(white, 0.0, 0.70, 0.020, lambda t: 0.014 * math.sin(math.pi * min(1, t)) + 0.070 * max(0.0, t - 0.35) ** 1.4 * 2.0,
-        closed=True, crumple=0.007)
+    sleeve = p.along_arm(white, 0.0, 0.70, 0.020, lambda t: 0.014 * math.sin(math.pi * min(1, t)) + 0.056 * max(0.0, t - 0.35) ** 1.4 * 2.0,
+        closed=True, crumple=0.007, edge=blue)
     p.creases(sleeve, sleeve.round, SLEEVE, white_, both=True)
-    p.along_arm(blue, 0.676, 0.712, 0.068)
     p.trousers(trousers, 0.16, 0.014)
     p.boots(boot, cuff, 0.26)
     skirt = p.hang(white, 1.000, 0.34, lambda t: 0.014 + 0.095 * t ** 0.85, folds=8, depth=0.018, rows=26, edge=blue, count=104)
@@ -292,15 +296,22 @@ def newcomer(face="newcomer"):
     return p
 
 
+def on_trunk(who, z, out, turn):
+    """A place on a person who stands in the room: at the height z of the trunk (in rest), `out` over the skin, `turn` degrees from the front to
+    the figure's left. To be asked before the next person is made: the body's measures are one set for all."""
+    q = Vector(body.torso_ring(z, out, 180)[round(turn / 2) % 180])
+    return who.matrix @ (people.bend(people.lifted(q), weights.trunk_weights(q), who.bones) * who.person.size)
+
+
 def robed(room):
     """He stands as still as he can, his arms held out, and looks down at himself."""
     p = newcomer()
     him = Actor(p, NEW, 30)
     m = him.matrix
     him.body(hips=(0, 0, 0), hip=(-1, 0, 0), trunk=(0, 0, 0), chest=(0, 0, 0), collar_L=(4, 12), collar_R=(4, 12))
-    for side, s, high in (("L", 1, 1.265), ("R", -1, 0.985)):
-        him.hand(side, m @ Vector((0.420 * s, -0.040, high)), m.to_3x3() @ Vector((0.3 * s, 0.7, -0.8)), m.to_3x3() @ Vector((0.93 * s, -0.22, 0.24)),
-            m.to_3x3() @ Vector((0.10 * s, -0.20, -0.97)))
+    for side, s, out, high, up in (("L", 1, 0.500, 1.398, 0.32), ("R", -1, 0.480, 1.060, -0.30)):       # nearly straight: the forearm runs through
+        him.hand(side, m @ Vector((out * s, -0.060, high)), m.to_3x3() @ Vector((0.0, 0.7, -0.8)),               # the middle of its wide sleeve
+            m.to_3x3() @ Vector((0.93 * s, -0.22, up)), m.to_3x3() @ Vector((0.10 * s, -0.20, -0.97)))
     him.look(NEW + Vector((0.62, -0.62, 1.02)), 5)
     him.put(room, "newcomer")
     return him
@@ -309,15 +320,15 @@ def robed(room):
 def fitting(room, him):
     """By day she kneels beside him and ties the girdle, its ends still in her hands, and looks up to see what he says."""
     down = 0.525
+    knot = on_trunk(him, 0.997, 0.040, 14)                               # on the girdle itself, before the healer's body is made
     p = healer("grip", "grip", kneels=down)
-    at = NEW + Vector((0.560, -0.110, 0))
+    at = NEW + Vector((0.545, -0.130, 0))
     her = Actor(p, at, -70)
     m = her.matrix
     her.body(hips=(0, 0, -down), hip=(3, 0, 0), trunk=(4, 0, 0), chest=(3, 0, 0), collar_L=(10, 6), collar_R=(10, 6))
     for side, s in (("L", 1), ("R", -1)):
         her.foot(side, m @ Vector((0.085 * s, 0.34, 0.100)), m.to_3x3() @ Vector((0.12 * s, -0.9, -0.5)), 4 * s, 62)
-    knot = him.matrix @ Vector((0.045, -0.155, 0.858))
-    ends = [knot + him.matrix.to_3x3() @ Vector(v) for v in ((0.105, -0.055, 0.020), (-0.075, -0.075, 0.015))]
+    ends = [knot + him.matrix.to_3x3() @ Vector(v) for v in ((0.125, -0.030, 0.012), (-0.080, -0.085, -0.010))]
     her.grip("L", ends[1], m.to_3x3() @ Vector((0.9, 0.3, -0.7)), (ends[1] - at + Vector((0, 0, -0.80))).normalized(), (ends[1] - knot).normalized())
     her.grip("R", ends[0], m.to_3x3() @ Vector((-0.9, 0.3, -0.7)), (ends[0] - at + Vector((0, 0, -0.80))).normalized(), (ends[0] - knot).normalized())
     her.look(NEW + Vector((0.05, -0.80, 1.28)), -4)
@@ -338,6 +349,7 @@ def fitting(room, him):
 
 def build(room, hour):
     """By day a teacher and her class, a healer and a new boy. The other hours' scenes come later: until then the hall by itself."""
+    del FINE[:]
     if hour == "day":
         teaching(room)
         answering(room)

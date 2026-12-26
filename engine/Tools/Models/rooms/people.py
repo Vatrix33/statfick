@@ -132,9 +132,9 @@ class Person:
         """A garment round the trunk between two heights, `thick` over the skin."""
         return self.add(body.torso_shell(name, z0, z1, thick, rows, caps=caps, count=72), mat, skeleton.trunk_weights)
 
-    def along_arm(self, mat, first, last, thick, swell=None, seg=22, both=True, closed=False, crumple=0.0):
+    def along_arm(self, mat, first, last, thick, swell=None, seg=22, both=True, closed=False, crumple=0.0, edge=None, hem=0.030):
         """A sleeve or a cuff over the arm between two shares of its length; `swell(t)` more over the skin along it; `crumple`: how deep the
-        cloth folds in the elbow's bend and over its end."""
+        cloth folds in the elbow's bend and over its end; `edge`: the material of its last `hem` (a wide sleeve's trim, part of its cloth)."""
         mb = kit2.MB("sleeve")
         path, share = spline_path(body.ARM, 150 if crumple else 72)
         kept = [i for i, s in enumerate(share) if first <= s <= last]
@@ -169,7 +169,9 @@ class Person:
             t0, t1, t2 = smoothstep(shoulder - 0.05, shoulder + 0.05, s), smoothstep(elbow - 0.07, elbow + 0.07, s), smoothstep(0.93, 1.0, s)
             mb.w.append(skeleton.blend([("shoulder.L", 1 - t0), ("upper_arm.L", t0 * (1 - t1)), ("forearm.L", t1 * (1 - t2)), ("hand.L", t2)]))
         mb.round = seg
-        return self.add(mb, mat, None, both=both)
+        if edge is not None:
+            mb.m = [1 if min(f) // seg < len(kept) and share[kept[min(f) // seg]] > last - hem else 0 for f in mb.f]
+        return self.add(mb, mat if edge is None else [mat, edge], None, both=both)
 
     def creases(self, mb, count, lines, tones, both=False, out=0.0022):
         """Folds drawn on a garment made of rings of `count` points (a trunk's shell, a sleeve, a skirt): brush strokes in its shadow tone, wide at
