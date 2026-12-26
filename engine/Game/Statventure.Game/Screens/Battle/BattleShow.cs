@@ -1,3 +1,4 @@
+using Statventure.Animation;
 using Statventure.Game.Data.Battles;
 
 namespace Statventure.Game.Screens.Battle;
@@ -16,6 +17,9 @@ sealed class BattleShow(StagePace pace)
     double _at, _over;
     int _next;
 
+    /// <summary>Seconds: next to nothing, as the clips' ends are told by (<see cref="AnimationStrip.Epsilon"/>).</summary>
+    const double Blink = AnimationStrip.Epsilon;
+
     /// <summary>When everything in a beat happens (the figures' clips say it, once they are read).</summary>
     public BeatTimes Times { get; set; } = new();
 
@@ -24,6 +28,12 @@ sealed class BattleShow(StagePace pace)
 
     /// <summary>How long a fighter that is raised takes to stand, seconds from when it is seen to be raised, were it raised now; none: it stands at once.</summary>
     public Func<string, double>? Rising { get; set; }
+
+    /// <summary>
+    /// How long a beat that is next must wait before it begins, seconds from now (GM5-195); none: it begins at once. Asked anew each
+    /// time the show goes on: everything after the beat waits with it.
+    /// </summary>
+    public Func<BattleBeat, double>? Waits { get; set; }
 
     /// <summary>
     /// A moment of a beat has come; the last: whether it is skipped, so that only what stays is shown (the numbers, who fell)
@@ -55,9 +65,19 @@ sealed class BattleShow(StagePace pace)
     /// <summary>Goes on by <paramref name="seconds"/>: what is over in them hands the rest to the next.</summary>
     public void Advance(double seconds)
     {
-        var left = seconds * pace.Rate;
-        while (Begun())
+        var whole = seconds * pace.Rate;
+        var left = whole;
+        while (true)
         {
+            // Within this frame, then at that moment of it.
+            if (_beat is null && _waiting.TryPeek(out var next) && Waits?.Invoke(next) is { } wait and > 0)
+            {
+                if (wait > whole + Blink)
+                    return;
+                left = Math.Min(left, Math.Max(0, whole - wait));
+            }
+            if (!Begun())
+                break;
             var due = _next < _cues.Count ? _cues[_next].At : _over;
             if (_at + left < due)
             {

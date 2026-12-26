@@ -85,11 +85,11 @@ public sealed partial class ItemRules
         _ => "Supplies",
     };
 
-    /// <summary>How a consumable is used, its details' first line (4497–4500), which begins with what it is called (GM6-78: the old one said "Consumable" of a trap, "Travel consumable" of Camping Supplies).</summary>
+    /// <summary>How a consumable is used, its details' first line (4497–4500), which begins with what it is called (GM6-78: the old one said "Consumable" of a trap, "Travel consumable" of Camping Supplies). Of a poison that takes Action Points, which a boss loses too, only its description says what is halved (GM5-194).</summary>
     public static string ConsumableUsage(ItemConsumable consumable) => consumable.Use switch
     {
         ItemConsumable.Camp => "Supplies · Used from the regional map",
-        ItemConsumable.Poison => $"Poison · thrown at {(consumable.Effects.Any(e => e.Recipient == AppliedEffect.AllEnemies) ? "every enemy" : "an enemy")} · 1 AP in battle · half strength on bosses",
+        ItemConsumable.Poison => $"Poison · thrown at {(consumable.Effects.Any(e => e.Recipient == AppliedEffect.AllEnemies) ? "every enemy" : "an enemy")} · 1 AP in battle" + (consumable.Effects.Any(e => e.Effect is RootAp) ? "" : " · half strength on bosses"),
         ItemConsumable.Potion => "Potion · drink it or hand it to an ally · 1 AP in battle" + (consumable.OutsideBattle ? " · also outside battle, from your pack" : ""),
         _ => "Trap · 1 AP in battle",
     };
