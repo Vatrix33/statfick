@@ -102,6 +102,9 @@ public class BattleElementsRecordTests
             Assert.Single(Problems(good with { CasterHealPercent = bad }), problem => problem.EndsWith("(at $.casterHealPercent)", StringComparison.Ordinal));
             Assert.Single(Problems(good with { ActionPoints = bad }), problem => problem.EndsWith("(at $.actionPoints)", StringComparison.Ordinal));
         }
+        // A stun that waits for a turn never ends.
+        Assert.Single(Problems(good with { Stuns = true, ActionPoints = 1 }), problem => problem.EndsWith("(at $.stuns)", StringComparison.Ordinal));
+        Assert.Empty(Problems(good with { Stuns = true }));
         // A stack only changes numbers: neither a race's effect, nor a poison, a barrier, an immunity or what acts at once.
         foreach (var effect in new Effect[] { new PoisonDot { Amount = 5 }, new RootAp { Amount = 1 } })
             Assert.Equal([$"{effect.Type} does more than change a number: a stack can't hold it (at $.effects[0])"], Problems(good with { Effects = [effect] }));
@@ -176,7 +179,7 @@ public class BattleElementsRecordTests
              "soaked Soaked: water; speed -10, evasion -10",
              "cracked Cracked: earth; 3 stacks; armor -8",
              "off-balance Off-Balance: wind; evasion -15, weapon hit -15",
-             "shocked Shocked: lightning; 1 AP",
+             "shocked Shocked: lightning; 2 AP",
              "chilled Chilled: ice; 3 stacks; speed -10; becomes frozen",
              "frozen Frozen: ice; speed -30; stuns; always 1 turn; then 1 turn without chilled, \"Thawed\"",
              "blessed Blessed: holy; helps; healing each turn",
@@ -188,8 +191,8 @@ public class BattleElementsRecordTests
         Assert.Equal(
             ["resonance Resonance: basic on any; +10 % per status; most 30 %",
              "melt Melt: fire on chilled+frozen; +40 % per hit; ends",
-             "steam Steam: water on burning; ends; ends on allies; weapon hit -30 for 1 turn",
-             "topple Topple: earth on off-balance; +30 % per hit; ends; 1 AP",
+             "steam Steam: water on burning; ends; ends on allies; weapon hit -30 for 1 turn; deals the rest",
+             "topple Topple: earth on off-balance; +30 % per hit; ends; 2 AP",
              "wildfire Wildfire: wind on burning; spreads",
              "electrocute Electrocute: lightning on soaked; 50 % to others; all struck get shocked",
              "flash-freeze Flash Freeze: ice on soaked; ends; chilled +1",

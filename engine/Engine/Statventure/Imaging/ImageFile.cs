@@ -33,6 +33,9 @@ public sealed class RgbaImage
     }
 }
 
+/// <summary>What is made of a decoded image (<see cref="ImageFile.Decode"/>): its size and its pixels, which are gone when it returns.</summary>
+public delegate T PixelsUse<out T>(int width, int height, Span<byte> pixels);
+
 /// <summary>Reads image files (PNG, JPEG, TGA, BMP through stb_image) and writes PNG.</summary>
 public static class ImageFile
 {
@@ -51,14 +54,20 @@ public static class ImageFile
         }
     }
 
-    public static RgbaImage Load(ReadOnlySpan<byte> encoded)
+    public static RgbaImage Load(ReadOnlySpan<byte> encoded) => Decode(encoded, (width, height, pixels) => new RgbaImage(width, height, pixels.ToArray()));
+
+    /// <summary>
+    /// Decodes an image and gives <paramref name="use"/> the pixels where the decoder put them, outside the managed heap: a large picture
+    /// copied from there to the graphics card leaves no garbage, whose collection would hold up every thread.
+    /// </summary>
+    public static T Decode<T>(ReadOnlySpan<byte> encoded, PixelsUse<T> use)
     {
         var image = Stb.LoadFromMemory(encoded, 4);
         if (image.IsNull())
             throw new InvalidDataException("could not decode image data");
         try
         {
-            return new RgbaImage(image.Width, image.Height, image.AsSpan().ToArray());
+            return use(image.Width, image.Height, image.AsSpan());
         }
         finally
         {

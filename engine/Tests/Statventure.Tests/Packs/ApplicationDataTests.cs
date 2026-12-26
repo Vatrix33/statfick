@@ -20,7 +20,7 @@ public class ApplicationDataTests
     public void TheAreaPacksMountByNameInTheirOrder()
     {
         using var folder = new TempFolder();
-        foreach (var name in new[] { "world", "data", "ui", "audio", "models" })
+        foreach (var name in new[] { "world", "data", "rooms", "ui", "audio", "models" })
             MakePack(folder[$"game/packs/{name}.pak"], Entry($"{name}/x", name));
         // Other files in packs/ aren't the game's packs.
         MakePack(folder["game/packs/extra.pak"], Entry("extra/x", "extra"));
@@ -28,8 +28,8 @@ public class ApplicationDataTests
         folder.Write("game/packs/notes.txt", "notes");
         Directory.CreateDirectory(folder["game/packs/ui.pak.d"]);
         var mounts = Application.DataMounts(new ApplicationOptions(), folder["game"], NoVariables);
-        Assert.Equal(["Pack packs/models.pak", "Pack packs/audio.pak", "Pack packs/ui.pak", "Pack packs/world.pak", "Pack packs/data.pak"], Describe(mounts, folder["game"]));
-        Assert.Equal(["models", "audio", "ui", "world", "data"], Application.AreaPacks);
+        Assert.Equal(["Pack packs/models.pak", "Pack packs/audio.pak", "Pack packs/ui.pak", "Pack packs/rooms.pak", "Pack packs/world.pak", "Pack packs/data.pak"], Describe(mounts, folder["game"]));
+        Assert.Equal(["models", "audio", "ui", "rooms", "world", "data"], Application.AreaPacks);
     }
 
     /// <summary>

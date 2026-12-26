@@ -18,7 +18,7 @@ the spells in the element batches say whom they put it on, with what chance and 
 | Water | **Soaked** | enemies | Speed −10%, Evasion −10% | the spell's turns | no |
 | Earth | **Cracked** | enemies | Armor −8% per stack | the spell's turns (a new stack refreshes them) | up to 3 (−24%) |
 | Wind | **Off-Balance** | enemies | Evasion −15%, Accuracy −15% | the spell's turns | no |
-| Lightning | **Shocked** | enemies | loses 1 AP at the start of its next turn | until then | no |
+| Lightning | **Shocked** | enemies | loses 2 AP at the start of its next turn (GM5-156; 1 before) | until then | no |
 | Ice | **Chilled** | enemies | Speed −10% per stack; the 3rd stack makes it **Frozen**: stunned for its next turn, then its Chill ends and it can't be Chilled for 1 turn | the spell's turns (a new stack refreshes them); Frozen always 1 turn | up to 3, then Frozen |
 | Holy | **Blessed** | allies | restores HP at the start of each of its turns: the share of the heal the spell names | the spell's turns | no: a stronger one replaces a weaker one |
 | Dark | **Hexed** | enemies | deals 5% less damage per stack | the spell's turns (a new stack refreshes them) | up to 3 (−15%) |
@@ -45,8 +45,8 @@ When a spell hits a target that carries another element's status, they react. Ea
 |---|---|---|---|
 | Basic | carrying any statuses | **Resonance** | +10% damage for each different status on the target (up to +30%) |
 | Fire | Chilled or Frozen | **Melt** | +40% damage; the Chill and the Frozen end |
-| Water | Burning | **Steam** | the Burning ends; the target's Accuracy −30% for 1 turn. On an ally, any Water spell ends their Burning |
-| Earth | Off-Balance | **Topple** | +30% damage; the target loses 1 AP at its next turn; Off-Balance ends |
+| Water | Burning | **Steam** | the Burning's remaining turns are dealt at once (GM5-157), it ends; the target's Accuracy −30% for 1 turn. On an ally, any Water spell ends their Burning |
+| Earth | Off-Balance | **Topple** | +30% damage; the target loses 2 AP at its next turn (GM5-156; 1 before); Off-Balance ends |
 | Wind | Burning | **Wildfire** | the Burning spreads to every other enemy, with its strength and turns left |
 | Lightning | Soaked | **Electrocute** | every other Soaked enemy is struck for 50% of the damage; every one struck is Shocked |
 | Ice | Soaked | **Flash Freeze** | the spell's Chill adds 2 stacks instead of 1; Soaked ends |

@@ -91,7 +91,7 @@ public class BattleWeatherTests
              "fog: dark +100, ranged -20",
              "gale: wind +150, ranged -20",
              "snowfall: fire -50, ice +100",
-             "blizzard: fire -150, ice +250, dexterity -100, speed -100",
+             "blizzard: fire -150, ice +250, dexterity -50, speed -50",
              "drought: fire +150, water -150, earth +100, ice -150",
              "sandstorm: earth +150, wind +100, melee -15, ranged -15",
              "hail: earth +100, ice +100, ranged -10",
@@ -101,7 +101,7 @@ public class BattleWeatherTests
              "abyssal-gloom: holy -100, dark +100, death +100, blood +100",
              "spore-bloom: nature +150, healing +150",
              "marsh-miasma: nature +100, death +150, healing -150",
-             "mana-storm: basic +200, fire +200, water +200, earth +200, wind +200, lightning +200, ice +200, holy +200, dark +200, nature +200, death +200, blood +200, cost less +20, miss +10",
+             "mana-storm: basic +300, fire +300, water +300, earth +300, wind +300, lightning +300, ice +300, holy +300, dark +300, nature +300, death +300, blood +300, cost less +20, miss +5",
              "aurora: ice +100, holy +150, cost less +10",
              "blood-moon: holy -150, dark +150, blood +200",
              "starfall: basic +100, fire +100, water +100, earth +100, wind +100, lightning +100, ice +100, holy +100, dark +100, nature +100, death +100, blood +100"],
@@ -150,7 +150,7 @@ public class BattleWeatherTests
         }
         var usual = In(null);
         Assert.Equal([.. usual[..4], 800, 1000], In("torrential-rain"));
-        Assert.Equal([.. usual[..4], 1200, 1000], In("mana-storm"));
+        Assert.Equal([.. usual[..4], 1300, 1000], In("mana-storm"));
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -297,14 +297,14 @@ public class BattleWeatherTests
         var (bearer, foe) = (One("bearer", side, 100), One("foe", others, 61));
         var table = In(Of("blizzard"), bearer, foe);
         (double Speed, double Dexterity) Now() => (table.Battle.AttributesOf(bearer).Speed, table.Battle.AttributesOf(bearer).Dexterity);
-        Assert.Equal((90, 45), Now());
+        Assert.Equal((95, 47), Now());
         table.Lay(foe, bearer, "chilled");
-        Assert.Equal((80, 45), Now());
+        Assert.Equal((85, 47), Now());
         // Neither an immunity nor a cure of everything.
         Bear(bearer, For(99, new BattleEffect.DebuffImmune()), For(99, new BattleEffect.Steadfast(), "steady"));
-        Assert.Equal((80, 45), Now());
+        Assert.Equal((85, 47), Now());
         bearer.Effects = [];
-        Assert.Equal((90, 45), Now());
+        Assert.Equal((95, 47), Now());
         // A healing: +15 of the weather and -30 of Withered.
         var (healed, poisoner) = (One("healed", side, 63), One("poisoner", others, 61));
         table = In(Of("spore-bloom"), healed, poisoner);
@@ -337,7 +337,7 @@ public class BattleWeatherTests
         var hero = Hero(worn: new() { PrimaryHand = PeaceAndBalance, OffHand = PeaceAndBalance });
         var (calm, table) = (In(null, hero.Copy(), Foe()).Battle, In(Of("blizzard"), hero, Foe()));
         var (before, now) = (calm.AttributesOf(calm.Fighters[0]), table.Battle.AttributesOf(hero));
-        Assert.Equal((before.Speed, Math.Floor(before.Dexterity * 0.9)), (now.Speed, now.Dexterity));
+        Assert.Equal((before.Speed, Math.Floor(before.Dexterity * 0.95)), (now.Speed, now.Dexterity));
         // A weather that makes everybody quicker counts for them too.
         table = In(Made(new() { Effects = [new StatPercent { Target = "speed", Amount = 10 }] }), Hero(worn: new() { PrimaryHand = PeaceAndBalance, OffHand = PeaceAndBalance }), Foe());
         Assert.Equal(Math.Ceiling(before.Speed * 1.1), table.Battle.AttributesOf(table.Battle.Fighters[0]).Speed);
@@ -415,7 +415,7 @@ public class BattleWeatherTests
             return called;
         }
         var usual = Called(null);
-        Assert.Equal((100, 90, 90), (usual.Meter, Called(Of("blizzard")).Meter, Called(Of("blizzard"), set: true).Meter));
+        Assert.Equal((100, 95, 95), (usual.Meter, Called(Of("blizzard")).Meter, Called(Of("blizzard"), set: true).Meter));
         var weak = Called(Made(new() { Effects = [new AllStatsPercent { Amount = -50 }] }));
         Assert.Equal((50, usual.MaxHp, usual.MaxMana), (weak.Meter, weak.MaxHp, weak.MaxMana));
         // Those who were there from the start neither.
@@ -478,6 +478,29 @@ public class BattleWeatherTests
         Assert.Equal((int)turns, heals.Count(healed => healed > heals[^1]));
     }
 
+    /// <summary>The largest number a mod may write lasts as long as anything does (<see cref="BattleTurnsTests"/>), whoever counts it, and never turns round.</summary>
+    [Fact]
+    public void OneOfTheMostTurnsLasts()
+    {
+        foreach (var turns in new[] { 1001, int.MaxValue, 1e300 })
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = In(Of("fog"), hero, friend, foe);
+            Change(table, hero, Of("gale"), turns);
+            Assert.Equal((1001, 1000), (table.Battle.Weather!.Ends, table.Battle.WeatherTurnsLeft));
+            Assert.Empty(table.UntilNextTurnOf(hero).OfType<WeatherOver>());
+            // Out of its own turn the next is the first of them.
+            Change(table, foe, Of("gale"), turns);
+            Assert.Equal((foe.Turns + 1000, 999), (table.Battle.Weather!.Ends, table.Battle.WeatherTurnsLeft));
+            // One who counts on, not yet in a turn of its own, has no more than that either.
+            Change(table, hero, Of("gale"), turns);
+            Hurt(hero, 1);
+            var had = friend.Turns;
+            table.Strike(HitOf(foe, "fire"), hero);
+            Assert.Equal(("friend", had + 1000), (table.Battle.Weather!.By, table.Battle.Weather.Ends));
+        }
+    }
+
     /// <summary>One out of a save whose last turn is already past (<see cref="BattleState.Corrected"/> lets that be) is over at its setter's next, not never.</summary>
     [Fact]
     public void OneThatIsAlreadyPastEndsAtTheNextTurn()
@@ -488,6 +511,13 @@ public class BattleWeatherTests
         Assert.Equal("gale", table.Battle.Weather!.Id);
         Assert.Equal("fog", Assert.Single(table.UntilNextTurnOf(hero).OfType<WeatherOver>()).Now!.Id);
         Assert.Equal("fog", table.Battle.Weather!.Id);
+        // Or as its setter falls before that: nobody has turns of it left to count, and it doesn't wait for the friend's, which is the last to come.
+        table = In(Of("fog"), hero = Hero(), foe = Foe(), One("friend", BattleSide.Party, 60));
+        table.Battle.TakeWeather(Of("fog"), Of("gale") with { By = "hero", Ends = hero.Turns - 1 });
+        Assert.Equal(0, table.Battle.WeatherTurnsLeft);
+        Hurt(hero, 1);
+        Assert.Equal("fog", Assert.Single(table.Strike(HitOf(foe, "fire"), hero).OfType<WeatherOver>()).Now!.Id);
+        Assert.Equal(foe, table.Battle.Current);
     }
 
     [Fact]
@@ -504,27 +534,119 @@ public class BattleWeatherTests
         Assert.Equal(1000, Struck(table, HitOf(foe, "dark"), hero));
     }
 
-    /// <summary>Nobody counts the turns of the fallen, or of one who went home: the weather they set goes with them. Not another's.</summary>
-    [Theory, InlineData(false), InlineData(true)]
-    public void ItGoesWithWhoSetIt(bool falls)
+    /// <summary>
+    /// GM5-153: as who set it falls or goes home it lasts for the turns it has left, as many whole ones of the first of their side who
+    /// stands. The number a player reads is the same before and after.
+    /// </summary>
+    [Theory, InlineData(false, false), InlineData(false, true), InlineData(true, false), InlineData(true, true)]
+    public void ItLastsForTheTurnsItHasLeft(bool hero, bool falls)
     {
-        foreach (var sets in new[] { true, false })
+        var (own, theirs) = hero ? (BattleSide.Party, BattleSide.Enemies) : (BattleSide.Enemies, BattleSide.Party);
+        // Turn by turn in this order: a foe of the setter's begins, so the first in the battle isn't one of its side.
+        var (foe, first, setter, last) = (One("foe", theirs, 64), One("first", own, 63), One("setter", own, 62, falls ? null : new() { StaysTurns = 1 }), One("last", own, 61));
+        var table = In(Of("frost"), foe, first, setter, last);
+        table.UntilNextTurnOf(setter);
+        Assert.Equal(1, setter.Turns);
+        Assert.Null(table.Battle.WeatherTurnsLeft);
+        Change(table, setter, Of("gale"), 4);
+        Assert.Equal((4, 5), (table.Battle.WeatherTurnsLeft, table.Battle.Weather!.Ends));
+        table.UntilNextTurnOf(last);
+        Assert.Equal((last, 3), (table.Battle.Current, table.Battle.WeatherTurnsLeft));
+        List<BattleEvent> happened;
+        if (falls)
         {
-            var guest = One("guest", BattleSide.Party, 62, falls ? null : new() { StaysTurns = 1 });
-            var (hero, foe) = (Hero(), Foe());
-            var table = In(Of("frost"), hero, guest, foe);
-            Change(table, sets ? guest : hero, Of("gale"), 15);
-            var happened = new List<BattleEvent>();
-            if (falls)
-            {
-                Hurt(guest, 1);
-                happened.AddRange(table.Strike(HitOf(foe, "fire"), guest));
-                // The fall first, then what comes of it.
-                Assert.Equal(sets ? [typeof(HpLost), typeof(Fell), typeof(WeatherOver)] : new[] { typeof(HpLost), typeof(Fell) }, happened.Where(one => one is HpLost or Fell or WeatherOver).Select(one => one.GetType()));
-            }
-            else
-                happened.AddRange([.. table.UntilNextTurnOf(guest), .. table.UntilNextTurnOf(guest)]);
-            Assert.Equal((sets ? 1 : 0, sets ? "frost" : "gale", false), (happened.OfType<WeatherOver>().Count(), table.Battle.Weather!.Id, guest.Alive));
+            Hurt(setter, 1);
+            happened = [.. table.Strike(HitOf(foe, "fire"), setter, hero ? [] : [NoArtifact])];
+            Assert.Contains(new Fell("setter", "foe"), happened);
+            Assert.Equal(3, table.Battle.WeatherTurnsLeft);
+        }
+        else
+        {
+            happened = table.UntilNextTurnOf(setter, hero ? [] : [NoArtifact]);
+            Assert.Contains(new WentHome("setter"), happened);
+            // One of the three was the one it went in.
+            Assert.Equal(2, table.Battle.WeatherTurnsLeft);
+        }
+        Assert.DoesNotContain(happened, one => one is WeatherOver);
+        Assert.Equal((false, Of("gale") with { By = "first", Ends = 5 }), (setter.Alive, table.Battle.Weather));
+        // The spells feel it as before, and only the first one's turns count it down, not the last one's.
+        Assert.Equal(1150, Struck(table, HitOf(foe, "wind"), last));
+        while (first.Turns < 4)
+            Assert.DoesNotContain(table.UntilNextTurnOf(first), one => one is WeatherOver);
+        Assert.Equal((first, 1), (table.Battle.Current, table.Battle.WeatherTurnsLeft));
+        table.Do(battle => battle.EndTurn());
+        Assert.Equal((0, "gale"), (table.Battle.WeatherTurnsLeft, table.Battle.Weather!.Id));
+        var over = Assert.Single(table.UntilNextTurnOf(first).OfType<WeatherOver>());
+        Assert.Equal((Of("gale") with { By = "first", Ends = 5 }, Of("frost"), Of("frost"), (int?)null), (over.Weather, over.Now, table.Battle.Weather, table.Battle.WeatherTurnsLeft));
+    }
+
+    /// <summary>One after another counts on: whoever can act before a thing that can't, nobody of the other side. Another's weather is none of the fallen one's.</summary>
+    [Fact]
+    public void WhoCountsOnMayFallToo()
+    {
+        var (hero, setter, thing, second) = (Hero(), One("setter", BattleSide.Enemies, 62), One("thing", BattleSide.Enemies, 61, new() { Inert = true }), One("second", BattleSide.Enemies, 60));
+        var table = In(Of("frost"), hero, setter, thing, second);
+        void Fall(Fighter fighter)
+        {
+            Hurt(fighter, 1);
+            table.Strike(HitOf(hero, "fire"), fighter, fighter.Traits.Inert ? [] : [NoArtifact]);
+            Assert.False(fighter.Alive);
+        }
+        Change(table, setter, Of("gale"), 9);
+        Assert.Equal((10, 9), (table.Battle.Weather!.Ends, table.Battle.WeatherTurnsLeft));
+        Fall(setter);
+        Assert.Equal(("gale", "second", 9), (table.Battle.Weather.Id, table.Battle.Weather.By, table.Battle.WeatherTurnsLeft));
+        Fall(second);
+        Assert.Equal(("gale", "thing", 9), (table.Battle.Weather.Id, table.Battle.Weather.By, table.Battle.WeatherTurnsLeft));
+        // The last of them: nobody is left to count, and the battle is over.
+        Fall(thing);
+        Assert.Equal((BattleOutcome.Victory, "gale", "thing"), (table.Battle.Outcome, table.Battle.Weather.Id, table.Battle.Weather.By));
+
+        var (friend, foe) = (Friend(), Foe());
+        table = In(null, hero = Hero(), friend, foe, One("other", BattleSide.Enemies, 60));
+        Change(table, hero, Of("fog"), 9);
+        var fog = table.Battle.Weather;
+        Fall(foe);
+        Assert.Equal((fog, "hero"), (table.Battle.Weather, table.Battle.Weather!.By));
+        Hurt(friend, 1);
+        table.Strike(HitOf(table.Battle.Fighters[^1], "fire"), friend);
+        Assert.Equal((fog, "hero", false), (table.Battle.Weather, table.Battle.Weather!.By, friend.Alive));
+    }
+
+    /// <summary>Who falls in their own turn had that one still, and who falls as the turn begins that would have ended it had none.</summary>
+    [Fact]
+    public void ItsTurnsAreCountedAsTheyAreAtTheFall()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = In(null, hero, friend, foe);
+        Change(table, hero, Of("gale"), 2);
+        Assert.Equal((hero, 2), (table.Battle.Current, table.Battle.WeatherTurnsLeft));
+        Hurt(hero, 1);
+        table.Strike(HitOf(foe, "fire"), hero);
+        // The friend's first has begun with that: it is the first of the two.
+        Assert.Equal((1, "friend", 3, 2), (friend.Turns, table.Battle.Weather!.By, table.Battle.Weather.Ends, table.Battle.WeatherTurnsLeft));
+
+        // In the turn of who counts on, that turn is the first of what is left: here the only one.
+        table = In(null, hero = Hero(), friend = Friend(), foe = Foe());
+        Change(table, hero, Of("gale"), 2);
+        table.UntilNextTurnOf(friend);
+        Assert.Equal((friend, 1), (table.Battle.Current, table.Battle.WeatherTurnsLeft));
+        Hurt(hero, 1);
+        table.Strike(HitOf(foe, "fire"), hero);
+        Assert.Equal((friend, 1, "friend", 2, 1), (table.Battle.Current, friend.Turns, table.Battle.Weather!.By, table.Battle.Weather.Ends, table.Battle.WeatherTurnsLeft));
+
+        // The friend's turn is the last to come: what is over ends at once and doesn't wait for it.
+        foreach (var turns in new[] { 1, 2 })
+        {
+            table = In(null, hero = Hero(), foe = Foe(), friend = One("friend", BattleSide.Party, 60));
+            Change(table, hero, Of("gale"), turns);
+            table.UntilNextTurnOf(foe);
+            table.Lay(foe, hero, "burning");
+            Hurt(hero, 1);
+            var happened = table.UntilNextTurnOf(foe);
+            Assert.False(hero.Alive);
+            Assert.Equal(turns == 1 ? [typeof(Fell), typeof(WeatherOver)] : new[] { typeof(Fell) }, happened.Where(one => one is Fell or WeatherOver).Select(one => one.GetType()));
+            Assert.Equal(turns == 1 ? null : "friend", table.Battle.Weather?.By);
         }
     }
 
@@ -535,11 +657,11 @@ public class BattleWeatherTests
         var table = In(Of("light-rain"), hero, foe);
         Change(table, hero, Of("blizzard"), 1);
         var copy = table.Battle.Copy();
-        Assert.Equal((table.Battle.Weather, 56), (copy.Weather, copy.AttributesOf(copy.Fighters[0]).Speed));
+        Assert.Equal((table.Battle.Weather, 59), (copy.Weather, copy.AttributesOf(copy.Fighters[0]).Speed));
         copy.EndTurn();
         copy.EndTurn();
         Assert.Equal(("light-rain", 63), (copy.Weather!.Id, copy.AttributesOf(copy.Fighters[0]).Speed));
-        Assert.Equal(("blizzard", 56), (table.Battle.Weather!.Id, table.Battle.AttributesOf(hero).Speed));
+        Assert.Equal(("blizzard", 59), (table.Battle.Weather!.Id, table.Battle.AttributesOf(hero).Speed));
     }
 
     // ---------- What is told before ----------

@@ -115,6 +115,17 @@ static class BattleMarkup
         </div>
         """;
 
+    /// <summary>
+    /// The weather beside the header (GM5-154), as the map's header has it; there while a battle has one. Pointed at, or with the
+    /// keyboard's focus, it says what it does.
+    /// </summary>
+    public const string Weather = """<div class="battle-weather" id="battle-weather" tabindex="0" aria-describedby="battle-weather-does"></div>""";
+
+    /// <summary>Its name, what it does (<see cref="BattleTexts.Weather"/>) and for how long, if somebody made it (GM5-177).</summary>
+    public static string WeatherSays(BattleWeather weather, Battle battle) =>
+        $"<span class=\"battle-weather-name\">{E(weather.Name)}</span><span class=\"battle-weather-does\" id=\"battle-weather-does\" role=\"tooltip\"><strong>For everyone in the battle</strong>"
+        + string.Concat(BattleTexts.Weather(weather, battle.Rules).Append(BattleTexts.WeatherLasts(battle)).OfType<string>().Select(line => $"<span>{E(line)}</span>")) + "</span>";
+
     static string E(string text) => InventoryMarkup.E(text);
 
     /// <summary>

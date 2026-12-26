@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "shield",
+      "every": 0.05,
+      "size": 1.15,
+      "place": [
+        0.5,
+        0.98,
+        0.7
+      ],
+      "colours": {
+        "rim": "#54687a",
+        "steel": "#a9c3d4",
+        "light": "#f1f8fb"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.6
+}

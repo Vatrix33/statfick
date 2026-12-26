@@ -1,0 +1,109 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "one",
+          "outline": "M44 0 L10 -21.7 L1.6 -20.2 L5.7 -12.7 Z"
+        },
+        {
+          "colour": "two",
+          "outline": "M44 0 L5.2 -10.9 L-2.5 -6.9 L3.7 -1 Z"
+        },
+        {
+          "colour": "three",
+          "outline": "M44 0 L3.7 1 L-2.5 6.9 L5.2 10.9 Z"
+        },
+        {
+          "colour": "four",
+          "outline": "M44 0 L5.7 12.7 L1.6 20.2 L10 21.7 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "one",
+          "outline": "M44 0 L-27.9 -44.3 L-43.2 -41.6 L-35.7 -28 Z"
+        },
+        {
+          "colour": "two",
+          "outline": "M44 0 L-37.7 -21.3 L-51.5 -14.3 L-40.4 -3.5 Z"
+        },
+        {
+          "colour": "three",
+          "outline": "M44 0 L-40.4 3.5 L-51.5 14.3 L-37.7 21.3 Z"
+        },
+        {
+          "colour": "four",
+          "outline": "M44 0 L-35.7 28 L-43.2 41.6 L-27.9 44.3 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "one",
+          "outline": "M44 0 L-31.6 -46 L-46.8 -43.3 L-39.3 -29.8 Z"
+        },
+        {
+          "colour": "two",
+          "outline": "M44 0 L-41.7 -21.9 L-55.5 -14.9 L-44.4 -4.1 Z"
+        },
+        {
+          "colour": "three",
+          "outline": "M44 0 L-44.4 4.1 L-55.5 14.9 L-41.7 21.9 Z"
+        },
+        {
+          "colour": "four",
+          "outline": "M44 0 L-39.3 29.8 L-46.8 43.3 L-31.6 46 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "one",
+          "outline": "M44 0 L-32.8 -43.3 L-43 -41.5 L-38 -32.5 Z"
+        },
+        {
+          "colour": "two",
+          "outline": "M44 0 L-42.1 -18.9 L-51.3 -14.2 L-43.9 -7.1 Z"
+        },
+        {
+          "colour": "three",
+          "outline": "M44 0 L-43.9 7.1 L-51.3 14.2 L-42.1 18.9 Z"
+        },
+        {
+          "colour": "four",
+          "outline": "M44 0 L-38 32.5 L-43 41.5 L-32.8 43.3 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "one",
+          "outline": "M44 0 L-34.1 -40.6 L-39.2 -39.7 L-36.7 -35.2 Z"
+        },
+        {
+          "colour": "two",
+          "outline": "M44 0 L-42.6 -16 L-47.2 -13.6 L-43.5 -10 Z"
+        },
+        {
+          "colour": "three",
+          "outline": "M44 0 L-43.5 10 L-47.2 13.6 L-42.6 16 Z"
+        },
+        {
+          "colour": "four",
+          "outline": "M44 0 L-36.7 35.2 L-39.2 39.7 L-34.1 40.6 Z"
+        }
+      ]
+    }
+  ]
+}

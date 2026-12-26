@@ -98,10 +98,22 @@ static class ShopMarkup
             RarityClass(item, state.Pack.Context.Limitless));
     }
 
-    /// <summary>The horse carriage, the General Store's first row (<c>carriageRow</c>, 399): bought once, it has no details.</summary>
+    /// <summary>
+    /// The horse carriage as an item, for its row, its picture and its details (GM6-93): it is none that a pack could hold, and no save
+    /// or data has it.
+    /// </summary>
+    public static GameItem Carriage { get; } = new()
+    {
+        Id = "horse-carriage", Category = "transport", Type = "transport", Name = "Horse Carriage", Rarity = "common",
+        Description = "A covered wagon and the horse that draws it. You switch to it on the map.",
+    };
+
+    const string CarriageSpeed = "twice as fast on roads, half again as fast on open land";
+
+    /// <summary>The horse carriage, the General Store's first row (<c>carriageRow</c>, 399): bought once.</summary>
     public static string CarriageRow(CarriageOffer offer) =>
-        $"<article class=\"shop-row shop-carriage-row{(offer == CarriageOffer.Owned ? " is-sold-out" : "")}\" tabindex=\"0\">" +
-        RowInside("Horse Carriage", "Transport · bought once · twice as fast on roads, half again as fast on open land", ShopRules.FormatPrice(TradeRules.CarriagePrice),
+        $"<article class=\"shop-row shop-carriage-row{(offer == CarriageOffer.Owned ? " is-sold-out" : "")}\" data-shop-entry=\"{Carriage.Id}\" tabindex=\"0\">" +
+        RowInside(Carriage.Name, $"Transport · bought once · {CarriageSpeed}", ShopRules.FormatPrice(TradeRules.CarriagePrice),
             Button("data-buy-carriage", "", offer switch
             {
                 CarriageOffer.Owned => "Owned",
@@ -109,6 +121,17 @@ static class ShopMarkup
                 CarriageOffer.NotSoldYet => "Not sold yet",
                 _ => "Buy",
             }, offer != CarriageOffer.ForSale)) + "</article>";
+
+    /// <summary>Its details (the port's, GM6-93), as a ware's: the line, what it is, its picture, its price and what it does. It has no rarity and isn't sold.</summary>
+    public static string CarriageDetail(CarriageOffer offer)
+    {
+        var price = ShopRules.FormatPrice(TradeRules.CarriagePrice);
+        return $"<p class=\"shop-detail-note\">{E(offer switch { CarriageOffer.Owned => "Owned", CarriageOffer.NotSoldYet => "Not sold yet", _ => $"Price {price}" })}</p>" +
+            $"<div class=\"spell-detail item-detail\"><div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">TRANSPORT</p><h3>{Carriage.Name}</h3></div></div>" +
+            "<div class=\"spell-badges\"><span>Transport</span><span>Bought once</span></div>" + ArtBox("goods-art", "is-goods") +
+            $"<p>{char.ToUpperInvariant(CarriageSpeed[0])}{CarriageSpeed[1..]}</p>" + Cost("Shop price", price) +
+            $"<div class=\"spell-description\"><p>{E(Carriage.Description)}</p></div></div>";
+    }
 
     public const string CarriageTooDear = "You do not have enough coin for the carriage.";
 
@@ -143,12 +166,8 @@ static class ShopMarkup
         $"Sells for {state.Pack.SellPrice(state.Items.GetOrUnavailable(entry.Item))} each · ×{entry.Quantity} in your pack";
 
     /// <summary>
-    /// An item in full (<c>itemDetail</c>, 265): the line, the picture of an item whose own details have none (an artifact's have
-    /// one: the old window showed it twice, GM6-32), and the details the pack shows, with the hero's own prices (fault T 8).
+    /// An item in full (<c>itemDetail</c>, 265): the line, and the details the pack shows, with the hero's own prices (fault T 8). The
+    /// picture is theirs: the old window drew a second one over an artifact's (GM6-32).
     /// </summary>
-    public static string Detail(GameItem item, string note, ShopState state) =>
-        $"<p class=\"shop-detail-note\">{E(note)}</p>" +
-        (item.Consumable is not null || item.Ingredient is not null
-            ? "<div class=\"forged-art goods-art\" aria-hidden=\"true\"><surface class=\"item-art-view is-goods\"></surface></div>" : "") +
-        Details(item, state.Pack);
+    public static string Detail(GameItem item, string note, ShopState state) => $"<p class=\"shop-detail-note\">{E(note)}</p>" + Details(item, state.Pack);
 }

@@ -5,7 +5,7 @@
 # its stance before it settles. The trunk, the neck and the head follow the hips late (poses.LAG). An attacking arm is
 # keyed by its grip, from the arm's own directions in the figure's space (grips.arm). An attack of a weapon kind with a
 # stance loop starts and ends in that stance's first frame (GM2-P21). Plain Python; sources() gives their keying sources.
-from grips import (LOW, STANCES, arm, between, by_ways, continuous_rolls, middle, mix, rear, right, roll_of, shield_arm, shoulder, sword_arm,
+from grips import (LOW, STANCES, arm, between, by_ways, continuous_rolls, middle, mix, norm, rear, right, roll_of, shield_arm, shoulder, sword_arm,
                    trunk, two_hands, ways_to_grips)
 from poses import LAG, READY, key, source
 
@@ -244,6 +244,51 @@ def swing_two_handed():
         key(48, rest, hands=stance)]
 
 
+# thrust-two-handed: a spear or a lance driven home with both hands (the design's GM5-144; a sample until the user has
+# chosen it). The two-handed stance holds a haft as a long sword's grip, the left hand behind the right; a thrust so has no
+# draw, and the haft behind the hands runs through the belly. So the left hand lets go as the weapon draws back beside the
+# right hip and takes the haft ahead of the right hand; it stays there and guides while the right arm, the step and the
+# turning body drive the haft through it; the point stands in the foe for a breath, comes out the way it went in, and the
+# left hand goes back to its place in the stance.
+def thrust_two_handed():
+    held = STANCES["two-handed"]
+    rest, stance = dict(held["pose"]), held["hands"](0)
+
+    def body(yaw, lean, open_=0.0):
+        return {**trunk(yaw, lean), **rest, "fingers.L": [0, 0, rest["fingers.L"][2] - 45 * open_], "thumb.L": [0, 0, rest["thumb.L"][2] + 15 * open_]}
+
+    def on(along, beside=0.0, above=0.0, elbow=(0.55, 0.35, -0.75)):
+        """The left hand on the haft `along` metres ahead of the right (or `beside` it to the left and `above`, on its way)."""
+        return {"on": "R", "offset": [beside, along, -above], "elbow": list(elbow)}
+
+    behind = on(stance["L"]["along"])
+    ready = {"R": stance["R"], "L": behind}
+    sink, load, drive, hit, held_, out, back, over = ((0.0, 0.03, -0.015), (0.0, 0.055, -0.035), (0.0, -0.05, -0.055), (0.0, -0.22, -0.095), (0.0, -0.215, -0.095),
+                                                      (0.0, -0.14, -0.07), (0.0, -0.06, -0.03), (0.0, 0.012, 0.007))
+    low = ((-0.45, 0.35, -0.82), (0.10, -0.80, -0.59), (0.05, -0.75, 0.66), 38)
+    drawn = ((-0.42, 0.72, -0.56), (0.06, -0.60, -0.80), (0.10, -0.8, 0.6), 37)
+
+    def grip(at, aim, edge, elbow):
+        """The driving hand, given in space: the haft's way, the knuckles down and in, the elbow out to the side."""
+        return {"at": list(at), "aim": norm(aim), "edge": norm(edge), "elbow": norm(elbow), "twist": 0.5}
+
+    going = grip((-0.235, -0.31, 0.85), (0.13, -0.98, 0.17), (0.18, -0.05, -0.98), (-0.75, 0.40, -0.42))
+    home = grip((-0.165, -0.745, 0.875), (0.13, -0.96, 0.24), (0.14, -0.22, -0.95), (-0.84, -0.05, -0.42))
+    drawing = grip((-0.235, -0.36, 0.855), (0.13, -0.96, 0.23), (0.30, -0.04, -0.95), (-0.82, 0.20, -0.42))
+    lunge = {"L": [0.0, -0.27, 0.0, 0, 0], "R": rear(22, 10)}
+    return [
+        key(0, rest, hands=ready),
+        key(5, body(-12, 1, 1.0), hips=sink, hands={"R": right(low, -12, 1, sink), "L": on(0.10, 0.13, 0.03)}),
+        key(10, body(-26, 4), hips=load, feet={"R": rear(-8), "L": [0.0, 0.0, 0.012, -6, 0]}, hands={"R": right(drawn, -26, 4, load), "L": on(0.44)}),
+        key(13, body(-10, 10), hips=drive, feet={"L": [0.0, -0.13, 0.05, 8, 0], "R": rear(8)}, hands={"R": going, "L": on(0.30)}),
+        key(16, body(3, 21), hips=hit, feet=lunge, hands={"R": home, "L": on(0.13)}),
+        key(21, body(2, 20), hips=held_, feet=lunge, hands={"R": dict(home, at=[-0.165, -0.74, 0.872]), "L": on(0.13)}),
+        key(27, body(-6, 11), hips=out, feet={"L": [0.0, -0.22, 0.0, 0, 0], "R": rear(14, 7)}, hands={"R": drawing, "L": on(0.27)}),
+        key(33, body(-5, 3, 1.0), hips=back, feet={"L": [0.0, -0.08, 0.035, 5, 0], "R": rear(6, 3)}, hands={"R": right(low, -5, 3, back), "L": on(0.10, 0.13, 0.03)}),
+        key(40, body(-3, -2), hips=over, hands=ready),
+        key(46, rest, hands=ready)]
+
+
 def sources():
     return [
         source("swing", 46, swing(), markers={"hit": 17, "step": 15}, fine=1, lag=LAG),
@@ -255,3 +300,7 @@ def sources():
                after=off_hand_arc),
         source("swing-two-handed", 48, swing_two_handed(), markers={"hit": 17, "step": 15}, gear="greatsword", fine=1, lag=LAG),
     ]
+
+
+def samples():
+    return [source("thrust-two-handed", 46, thrust_two_handed(), markers={"hit": 16, "step": 14}, gear="spear", fine=1, lag=LAG)]

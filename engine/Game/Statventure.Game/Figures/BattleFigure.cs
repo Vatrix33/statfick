@@ -34,7 +34,13 @@ public sealed class BattleFigure
     /// <summary>How far <c>evade</c> leaps back, in metres of the figure's place, evenly between its markers <c>leap</c> and <c>land</c> (approved with the clip).</summary>
     public const double Leap = 0.85;
 
-    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeReturn = "evade-return";
+    /// <summary>The clip whoever is raised gets up by (<see cref="Rise"/>), which not every library has.</summary>
+    public const string GetsUp = "rise";
+
+    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeHold = "evade-hold", EvadeReturn = "evade-return", Death = "death";
+
+    /// <summary>Seconds: longer than any clip, and next to nothing.</summary>
+    const double PastAll = 3, Blink = 1e-4;
 
     readonly StateMachine _machine;
     readonly SceneNode _node;
@@ -115,8 +121,20 @@ public sealed class BattleFigure
     /// <summary>Whether it is dazed (<c>stunned</c>, its arms hanging as the clip has them) until told otherwise.</summary>
     public bool Stunned { get => _machine.Get("stunned") != 0; set => Suffer("stunned", value); }
 
-    /// <summary>Whether it runs away on the spot, turned about, until told otherwise; the stage moves its place.</summary>
-    public bool Fleeing { get => _machine.Get("flee") != 0; set => Suffer("flee", value); }
+    /// <summary>
+    /// Whether it runs away on the spot, turned about, until told otherwise; the stage moves its place. It runs at once: an action
+    /// still going on is broken off.
+    /// </summary>
+    public bool Fleeing
+    {
+        get => _machine.Get("flee") != 0;
+        set
+        {
+            Suffer("flee", value);
+            if (value)
+                StopAction();
+        }
+    }
 
     /// <summary>Whether it has fallen: it stays down and plays nothing more.</summary>
     public bool Fallen => _machine.Get("dead") != 0;
@@ -155,8 +173,9 @@ public sealed class BattleFigure
     /// <summary>
     /// Takes <paramref name="stance"/> and holds it: the guard raised (its marker <c>guard</c>), the leap back
     /// (<c>leap</c>, <c>land</c>, <c>evade</c>), or neither, which lowers the guard or brings the figure forward to its place
-    /// again. Told while it is neither standing nor in the other stance it goes over into the held stance without its
-    /// beginning. The task completes when it holds the stance, or is back.
+    /// again. Told amid a clip played once, it takes the stance when that is over: the guard held at once, without its beginning,
+    /// and so the evade where the figure stands behind its place; else it leaps then. The task completes when it holds the
+    /// stance, or is back.
     /// </summary>
     public Task Take(Stance stance, Action<string>? marker = null)
     {
@@ -180,9 +199,41 @@ public sealed class BattleFigure
     {
         if (Fallen)
             return Task.CompletedTask;
-        var done = Begin(new Playing(Action, "death", "down", marker));
+        var done = Begin(new Playing(Action, Death, "down", marker));
         _machine.SetBool("dead", true);
         return done;
+    }
+
+    /// <summary>How long it still falls, seconds: all of its clip as long as that hasn't begun; 0 once it lies there, and while it stands.</summary>
+    public double Falls => _machine.StateOf(Action) == Death && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
+        ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : Fallen ? _machine.ClipOf(Action, Death)!.Clip.Duration : 0;
+
+    /// <summary>
+    /// It gets up again (<see cref="GetsUp"/>), as soon as it lies there; the task completes when it is on
+    /// its feet (<c>stands</c>), while its arms still ease into its weapon's hold. Nothing it was before the fall is left, but the
+    /// place an evade had taken it to: from there it comes forward when it is told its stance.
+    /// </summary>
+    public Task Rise(Action<string>? marker = null)
+    {
+        if (!Fallen)
+            return Task.CompletedTask;
+        // Told to fall since the last frame, it begins to at once: the machine knows no other way to get up than from there.
+        if (_machine.StateOf(Action) != Death)
+            Animator.Advance(Blink);
+        _machine.SetBool("dead", false);
+        (Stunned, Fleeing) = (false, false);
+        // (The guard goes under the clip, where nobody sees it.)
+        if (Back <= 0)
+            Take(Stance.None);
+        return Begin(new Playing(Action, GetsUp, "stands", marker));
+    }
+
+    /// <summary>All it was told is over at once: it lies, holds its stance or stands at its place, past every clip.</summary>
+    public void Finish()
+    {
+        // (What it was told last only begins as a step ends. So does an evade's way back once more: that it is over, the machine hears after the step.)
+        for (var step = 0; step < 3; step++)
+            Animator.Advance(PastAll);
     }
 
     Task Once(string layer, string state, Action<string>? marker)
@@ -199,11 +250,16 @@ public sealed class BattleFigure
         End();
         _playing = playing;
         // What the body does shows once the action over it has let go; a stop no action needed any more must not end this one.
-        if (playing.Layer == Base && _machine.StateOf(Action) != "none")
-            _machine.SetTrigger("stop");
-        else
-            _machine.ResetTrigger("stop");
+        _machine.ResetTrigger("stop");
+        if (playing.Layer == Base)
+            StopAction();
         return playing.Done.Task;
+    }
+
+    void StopAction()
+    {
+        if (_machine.StateOf(Action) != "none")
+            _machine.SetTrigger("stop");
     }
 
     /// <summary>What was playing is over; a move told and never begun is forgotten.</summary>
@@ -261,6 +317,9 @@ public sealed class BattleFigure
             // One entered within the frame (at the end of the clip before it) is that far on already.
             Back = _carried?.At(Animator.Time) ?? Back;
         }
+        // The whole leap within one frame, or none, as the machine took the figure for one still away.
+        if (Back <= 0 && _machine.StateOf(Base) == EvadeHold)
+            Back = Leap;
         // Away from its place the machine brings it forward whenever it is neither evading nor busy.
         _machine.SetBool("away", Back > 0);
         _node.Translation = new Vector3(0, 0, (float)-Back);

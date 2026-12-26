@@ -1,0 +1,52 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "jab",
+      "every": 0.045,
+      "size": 0.95,
+      "place": [
+        0.5,
+        1.25,
+        0.75
+      ],
+      "colours": {
+        "paper": "#fbf3df"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.04,
+      "drawing": "impact",
+      "every": 0.055,
+      "size": 0.72,
+      "place": [
+        0.02,
+        1.25,
+        0.8
+      ],
+      "colours": {
+        "paper": "#fbf3df",
+        "core": "#ffd45a"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.07,
+      "lasts": 0.08,
+      "colour": "#fbf3df",
+      "share": 0.7,
+      "eases": 0
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.08,
+  "stillFor": 0.6
+}

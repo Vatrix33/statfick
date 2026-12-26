@@ -66,8 +66,11 @@ public class PartReferenceTests(GpuFixture gpu)
     /// <summary>The shape a single row of items is folded into: the rows and columns whose sheet is nearest this (4:3).</summary>
     const float Aspect = 4f / 3;
 
-    /// <summary>A model drawn on a sheet: its name in its family (<see cref="PartModelPaths"/>), its place, its palette, the item it is part of.</summary>
-    internal sealed record Placed(string Name, Matrix4x4 Matrix, Palette Palette, int Item);
+    /// <summary>
+    /// A model drawn on a sheet: its name in its family (<see cref="PartModelPaths"/>), its place, its palette, the item it is
+    /// part of; a body's pieces its garments hide, left out (their nodes' names, <see cref="ItemPictures.Hidden"/>).
+    /// </summary>
+    internal sealed record Placed(string Name, Matrix4x4 Matrix, Palette Palette, int Item, IReadOnlyList<string>? Hides = null);
 
     /// <summary>A sheet: its scene's name, its size, its orthographic camera (from +Z), its models.</summary>
     internal sealed record Sheet(string Name, int Width, int Height, Vector3 Target, float OrthographicHeight, IReadOnlyList<Placed> Models)
@@ -81,9 +84,16 @@ public class PartReferenceTests(GpuFixture gpu)
 
     /// <summary>
     /// An item on a sheet, by its models (each its transform in the item's space and its palette), at a cell of the grid;
-    /// the sheet framed on <paramref name="Framed"/>'s models of it when given (a script's, its handle cut by the frame).
+    /// the sheet framed on <paramref name="Framed"/>'s models of it when given (a script's, its handle cut by the frame); the
+    /// pieces of its first model (a fit body) that <paramref name="Hides"/> names not drawn (a garment's record's
+    /// <c>hides</c>, GM3 step 18, batch 2c; the frame counts them: they lie within the body's bounds on every sheet).
     /// </summary>
-    internal sealed record Laid(int Row, int Column, IReadOnlyList<(string Name, Matrix4x4 Transform, Palette Palette)> Models, Func<int, bool>? Framed = null);
+    internal sealed record Laid(int Row, int Column, IReadOnlyList<(string Name, Matrix4x4 Transform, Palette Palette)> Models, Func<int, bool>? Framed = null,
+        IReadOnlyList<string>? Hides = null)
+    {
+        /// <summary>The pieces of its <paramref name="model"/>-th model left out (none but the first's).</summary>
+        public IReadOnlyList<string>? HidesOf(int model) => model == 0 && Hides is { Count: > 0 } ? Hides : null;
+    }
 
     /// <summary>The game's packs (the families', data.pak's records and style).</summary>
     internal static VirtualFileSystem Data() => new(
@@ -264,7 +274,7 @@ public class PartReferenceTests(GpuFixture gpu)
             for (var m = 0; m < items[i].Models.Count; m++)
             {
                 var (model, transform, palette) = items[i].Models[m];
-                models.Add(new Placed(model, transform * move, palette, i));
+                models.Add(new Placed(model, transform * move, palette, i, items[i].HidesOf(m)));
                 if (items[i].Framed?.Invoke(m) ?? true)
                     points.AddRange(load(model).RestPoints(transform * move));
             }
@@ -332,11 +342,19 @@ public class PartReferenceTests(GpuFixture gpu)
                     orthographicHeight = camera.OrthographicHeight, near = camera.Near, far = camera.Far,
                 },
                 objects = Array.Empty<object>(),
-                models = sheet.Models.Select(m => new
-                {
-                    file = m.Name + ".glb", matrix = Columns(m.Matrix), scenery = false, pose = new Dictionary<string, float[]>(), group = $"item-{m.Item}",
-                    anchor = V(anchors[m.Item]), objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = Tones(m.Palette),
-                }),
+                // (a body's pieces left out by name, only where there are any: render_scenes.py's "hide")
+                models = sheet.Models.Select(m => m.Hides is { Count: > 0 } hides
+                    ? (object)new
+                    {
+                        file = m.Name + ".glb", matrix = Columns(m.Matrix), scenery = false, pose = new Dictionary<string, float[]>(), group = $"item-{m.Item}",
+                        anchor = V(anchors[m.Item]), objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = Tones(m.Palette),
+                        hide = hides,
+                    }
+                    : new
+                    {
+                        file = m.Name + ".glb", matrix = Columns(m.Matrix), scenery = false, pose = new Dictionary<string, float[]>(), group = $"item-{m.Item}",
+                        anchor = V(anchors[m.Item]), objects = (bool?)null, clipTime = (double?)null, palette = (Dictionary<string, string>?)null, tones = Tones(m.Palette),
+                    }),
                 palette = new Dictionary<string, string>(),
                 shadows = new Dictionary<string, string>(),
                 sun = new { direction = V(style.Sun.Direction), strength = style.Sun.Strength, angle = style.Sun.Angle },
@@ -398,7 +416,10 @@ public class PartReferenceTests(GpuFixture gpu)
             {
                 if (!loaded.TryGetValue(placed.Name, out var model))
                     loaded[placed.Name] = model = Model.Load(device, data, PartModelPaths.Folder + placed.Name);
-                model.Draw(items, placed.Matrix, placed.Palette, cel, owner: owners[placed.Item], anchor: anchors[placed.Item]);
+                var own = new List<DrawItem>();
+                model.Draw(own, placed.Matrix, placed.Palette, cel, owner: owners[placed.Item], anchor: anchors[placed.Item]);
+                ItemPictures.LeaveOut(own, ItemPictures.Hidden(model.Data, placed.Hides ?? [], placed.Name));
+                items.AddRange(own);
             }
             using var target = new RenderTarget3D(device, sheet.Width, sheet.Height);
             using var renderer = new Renderer3D(device) { InkCoverageOnly = inkOnly };

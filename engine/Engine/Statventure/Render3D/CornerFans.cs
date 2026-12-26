@@ -125,6 +125,8 @@ static class CornerFans
             Weights = p.Weights == null ? null : Take(p.Weights),
             Indices = newIndices,
             Material = p.Material,
+            MoreJoints = p.MoreJoints == null ? null : Take(p.MoreJoints),
+            MoreWeights = p.MoreWeights == null ? null : Take(p.MoreWeights),
         };
         return new Result(primitive, [.. fans], [.. custom]);
     }

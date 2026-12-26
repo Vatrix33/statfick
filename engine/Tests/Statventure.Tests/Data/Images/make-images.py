@@ -2,8 +2,9 @@
 """Makes the raster images of the image-scaling paint fixtures (ImageScalingPaintReferenceTests): patterns that tell
 a mip level from plain bilinear sampling (one-pixel checks and stripes, fine rings), straight colour beside fully
 transparent white (premultiplied filtering), translucent gradients. 8-bit RGBA PNGs without colour chunks (no gAMA,
-sRGB or iCCP: Chromium draws them untouched under --force-color-profile=srgb). Deterministic; run from this folder:
-python3 make-images.py"""
+sRGB or iCCP: Chromium draws them untouched under --force-color-profile=srgb). And three small JPEGs (UiResourcesTests,
+the fixture image-jpeg): baseline with whole colours, progressive with halved ones (4:2:0), grey; and one in place of a shop's painted room. Deterministic (the JPEGs
+with one version of libjpeg-turbo: they were made with 3.2.0); run from this folder: python3 make-images.py"""
 import math
 from PIL import Image
 
@@ -50,3 +51,28 @@ def pattern(width, height, seed):
 for name, size, seed in [("scaling-even", (320, 160), 0), ("scaling-odd", (201, 101), 1)]:
     pattern(*size, seed).save(f"{name}.png", optimize=True)
     print(name, size)
+
+
+def photograph(width, height):
+    """A picture as a JPEG is for: soft ground, a disc with a hard edge, a red bar whose colour alone changes."""
+    image = Image.new("RGB", (width, height))
+    px = image.load()
+    for y in range(height):
+        for x in range(width):
+            u, v = x / width, y / height
+            r, g, b = int(60 + 150 * u), int(90 + 80 * v), int(170 - 120 * u)
+            if math.hypot(x - width * 0.3, y - height * 0.5) < height * 0.3:
+                r, g, b = 236, 206, 140
+            if 0.62 < u < 0.8 and 0.2 < v < 0.8:
+                r, g, b = 190, 48, 40
+            px[x, y] = (r, g, b)
+    return image
+
+
+photo = photograph(97, 66)
+photo.save("jpeg-baseline.jpg", quality=90, subsampling=0)
+photo.save("jpeg-progressive.jpg", quality=90, subsampling=2, progressive=True, optimize=True)
+photo.convert("L").save("jpeg-grey.jpg", quality=90)
+print("jpeg", photo.size)
+# In place of a shop's painted room in the shops' screen fixtures (ShopScreenFixtures), in a room's proportions.
+photograph(480, 338).save("room.jpg", quality=90, subsampling=0, optimize=True)

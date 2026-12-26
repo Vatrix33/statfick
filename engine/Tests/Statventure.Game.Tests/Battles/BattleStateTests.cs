@@ -21,7 +21,7 @@ public class BattleStateTests
     {
         Classes = _ => kit, Elements = BattleElementsRecordTests.Game,
         // What the data says of a kind and no more: whatever else a battle's weather gets has to be kept.
-        Weather = id => kinds.FirstOrDefault(kind => kind.Id == id) is { } known ? new(known.Id, known.Name, known.Does) : null,
+        Weather = id => kinds.FirstOrDefault(kind => kind.Id == id) is { } known ? new(known.Id, known.Name, known.Does) { Called = known.Called } : null,
     };
 
     /// <summary>A battle with a value of its own in every field, two fighters in it.</summary>

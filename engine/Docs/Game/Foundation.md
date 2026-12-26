@@ -661,6 +661,7 @@ upgrade.
 - `recentPlaces`: the file picker's last ten folders (GM1-P15).
 - The battle settings (GM5 step C5: `battlePace`, `combatAnimations`, `battleSpeed`, the old names; no `battleUi`, since the 3D
   stage is the only view, GM5-1).
+- `shopAnimations`: whether the cauldron and the hammer move in the shops (GM6-165).
 
 ### The program's flow
 
@@ -3574,7 +3575,7 @@ screen's press, Q13; a text field's nothing). Played through `SoundEffects.Play`
 bus; a name with no patch in the data is logged once ("[Ui] sound <name>: no patch at audio/effects/<name> in the data,
 skipped") and skipped from then on. No music is started anywhere in the part (Q15).
 
-**A double click** (2026-12-25, GM5-189, asked; `GameUi.IsStray`): capture listeners of the document, which come first, stop the second and every later press of a series (its `mousedown`, `click` and `dblclick`, by
+**A double click** (2026-12-25, GM5-189, answered as built; `GameUi.IsStray`): capture listeners of the document, which come first, stop the second and every later press of a series (its `mousedown`, `click` and `dblclick`, by
 `Detail`: a slider and the file picker's rows listen to the first and the last) once a window opened or closed since the first, the same one again too, or when it lies under another child of the body. It does nothing and
 sounds nothing. The series begins with the first press (`pointerdown`, `UiInput.ClickCount`), on a greyed button too, whose `click` never comes. A key in between begins a new one; a click that is no mouse's (Enter, the
 program's) is none of it.

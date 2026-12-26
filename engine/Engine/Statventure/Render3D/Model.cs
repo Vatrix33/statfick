@@ -6,7 +6,7 @@ using Statventure.Packs;
 
 namespace Statventure.Render3D;
 
-/// <summary>The four joints and weights of a skinned vertex as skin.comp reads them (24 bytes).</summary>
+/// <summary>Four joints and weights of a skinned vertex as skin.comp reads them (24 bytes): its first four, or its next four.</summary>
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 struct SkinVertex
 {
@@ -54,10 +54,11 @@ struct FeatureEdge
 /// <summary>
 /// A mesh's data for its skinning on the GPU, all its primitives' together (Docs/Renderer-3D.md, "GPU skinning"): the rest
 /// vertices and the triangles (the buffers its primitives share, <see cref="Mesh.CreateParts"/>), each vertex's joints and
-/// weights, its fan (the vertex count + 1 offsets, then triangle · 4 + corner entries) and its custom normal as Blender
-/// keeps it in its fan's space, with whether the fan is open (<see cref="CornerFans.Result"/>).
+/// weights (and its next four, or null: no primitive has more than four, <see cref="ModelPrimitive.MoreJoints"/>), its fan
+/// (the vertex count + 1 offsets, then triangle · 4 + corner entries) and its custom normal as Blender keeps it in its fan's
+/// space, with whether the fan is open (<see cref="CornerFans.Result"/>).
 /// </summary>
-sealed record SkinData(int VertexCount, GpuBuffer Rest, GpuBuffer Indices, GpuBuffer Influences, GpuBuffer Fans, GpuBuffer Custom);
+sealed record SkinData(int VertexCount, GpuBuffer Rest, GpuBuffer Indices, GpuBuffer Influences, GpuBuffer? More, GpuBuffer Fans, GpuBuffer Custom);
 
 /// <summary>
 /// One mesh in a pose (Docs/Renderer-3D.md, "GPU skinning"): its skinning data and the pose's joint matrices, shared by the
@@ -233,7 +234,8 @@ public sealed class Model : IDisposable
     /// A mesh's joints and weights, and its fans as Blender's importer keeps them (<see cref="CornerFans"/>; no fan crosses a
     /// primitive): each vertex's corners in Blender's order, and the file's normal as its two angles in the fan's rest space,
     /// which normals.comp reads back in the posed fan's space. All its primitives' together, their vertices and triangles
-    /// counted as the mesh's buffers have them; a primitive without joints in it (drawn at its node) keeps empty places.
+    /// counted as the mesh's buffers have them; a primitive without joints in it (drawn at its node) keeps empty places, and
+    /// one of four joints a vertex beside one of eight keeps weights of 0 in the next four, which add nothing.
     /// </summary>
     static SkinData? SkinOf(GpuDevice device, ModelMesh mesh, Mesh[] parts, CornerFans.Result?[] fans)
     {
@@ -241,6 +243,17 @@ public sealed class Model : IDisposable
             return null;
         var count = mesh.Primitives.Sum(p => p.Positions.Length);
         var influences = new SkinVertex[count];
+        var more = mesh.Primitives.Any(p => IsSkinned(p) && p.Influences == 8) ? new SkinVertex[count] : null;
+        static void Fill(SkinVertex[] influences, int first, JointIndices[] joints, Vector4[] weights)
+        {
+            for (var i = 0; i < joints.Length; i++)
+                influences[first + i] = new SkinVertex
+                {
+                    Joints01 = joints[i].J0 | (uint)joints[i].J1 << 16,
+                    Joints23 = joints[i].J2 | (uint)joints[i].J3 << 16,
+                    Weights = weights[i],
+                };
+        }
         var offsets = new List<uint>(count + 1);
         var entries = new List<uint>();
         var custom = new List<uint>(count * 2);
@@ -251,13 +264,9 @@ public sealed class Model : IDisposable
             var own = primitive.Positions.Length;
             if (fans[p] is { } kept && primitive is { Joints: { } joints, Weights: { } weights })
             {
-                for (var i = 0; i < own; i++)
-                    influences[vertex + i] = new SkinVertex
-                    {
-                        Joints01 = joints[i].J0 | (uint)joints[i].J1 << 16,
-                        Joints23 = joints[i].J2 | (uint)joints[i].J3 << 16,
-                        Weights = weights[i],
-                    };
+                Fill(influences, vertex, joints, weights);
+                if (primitive.Influences == 8)
+                    Fill(more!, vertex, primitive.MoreJoints!, primitive.MoreWeights!);
                 // Its own offsets but the last (the next primitive's first), then its corners, four to a triangle.
                 var before = (uint)entries.Count;
                 offsets.AddRange(kept.Fans.Take(own).Select(offset => before + offset));
@@ -275,6 +284,7 @@ public sealed class Model : IDisposable
         offsets.Add((uint)entries.Count);
         return new SkinData(count, parts[0].Vertices, parts[0].Indices,
             GpuBuffer.CreateWithData<SkinVertex>(device, influences, VkBufferUsageFlags.StorageBufferBit),
+            more is null ? null : GpuBuffer.CreateWithData<SkinVertex>(device, more, VkBufferUsageFlags.StorageBufferBit),
             GpuBuffer.CreateWithData<uint>(device, [.. offsets, .. entries], VkBufferUsageFlags.StorageBufferBit),
             GpuBuffer.CreateWithData<uint>(device, [.. custom], VkBufferUsageFlags.StorageBufferBit));
     }
@@ -300,7 +310,8 @@ public sealed class Model : IDisposable
     /// screen (world space; the transform's origin when none is given): gear takes its wearer's. A
     /// new-style palette (<see cref="Palette.NewStyle"/>; Docs/Renderer-3D.md, "New-style models") gives
     /// its slots' band edges, highlights and glows, and makes the items new-style ones that receive their
-    /// own shadows; the hatching stays the material's flag.
+    /// own shadows; the hatching stays the material's flag. A slot of any palette may cast no shadow
+    /// (<see cref="PaletteTone.CastsNoShadow"/>).
     /// </summary>
     public void Draw(List<DrawItem> items, Matrix4x4 transform, Palette? palette = null, CelStyle? style = null, bool scenery = false, ModelPose? pose = null,
         object? owner = null, Matrix4x4[]? world = null, Vector3? anchor = null)
@@ -337,7 +348,7 @@ public sealed class Model : IDisposable
                 item = item with
                 {
                     Shading = Shading.Cel, Shadow = shadow, Group = group, Part = node + 1, Ink = Data.Nodes[node].Ink,
-                    CastsShadow = true, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
+                    CastsShadow = tone is not { CastsNoShadow: true }, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
                     Glow = tone?.Glow ?? material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex],
                     Band = tone?.Band, Shine = tone?.Shine, NewStyle = palette.NewStyle, OwnShadows = palette.NewStyle,
                 };
@@ -377,6 +388,7 @@ public sealed class Model : IDisposable
         foreach (var data in _skins)
         {
             data?.Influences.Dispose();
+            data?.More?.Dispose();
             data?.Fans.Dispose();
             data?.Custom.Dispose();
         }

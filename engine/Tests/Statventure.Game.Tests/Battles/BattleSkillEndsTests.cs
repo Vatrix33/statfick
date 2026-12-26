@@ -226,6 +226,22 @@ public class BattleSkillEndsTests
         Assert.Equal((0, 1), (friend.Effects.Count, third.Effects.Count));
     }
 
+    /// <summary>A skill whose last turn is over as its user falls ends without a word, as an effect does (GM5-7), and nothing comes of it.</summary>
+    [Fact]
+    public void WhatRunsOutAsItsUserFallsIsNotToldOf()
+    {
+        var hero = Hero(Skills(Runs(0, 1, Stronger) with { Triggers = [new() { When = ClassTrigger.End, Effects = [Self(Stronger, 5)] }] }));
+        var table = Begun(hero, Friend(), Foe());
+        table.Use();
+        hero.Effects = [For(9, new BattleEffect.Poison(1e6))];
+        var happened = new List<BattleEvent>();
+        while (hero.Alive)
+            happened.AddRange(table.Do(battle => battle.EndTurn()));
+        Assert.Equal((2, false, 1), (hero.Turns, Running(hero), hero.Effects.Count));
+        Assert.Contains(happened, one => one is Fell);
+        Assert.DoesNotContain(happened, one => one is SkillEnded);
+    }
+
     [Fact]
     public void WhoGoesHomeTakesItAlong()
     {

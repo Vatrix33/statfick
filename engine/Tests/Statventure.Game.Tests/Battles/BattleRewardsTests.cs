@@ -485,6 +485,10 @@ public class BattleRewardsTests
         // On the border it is the next one's.
         Assert.Equal([own[1].Item], LeftBy(Boss with { Bounty = new() { Ingredients = [own[0], own[1] with { Item = own[0].Item }, own[1]] } }, [0, 2 * Weight(own[0].Item) / (2 * Weight(own[0].Item) + Weight(own[1].Item))]));
         // A boss leaves one of its own for certain, each other at 35 %, and none of the usual ones.
+        // What nobody knows isn't there to be drawn, sure or not (GM5-150).
+        Assert.Equal(["ingredient-imp-horn"], LeftBy(Boss with { Bounty = new() { SureIngredients = ["a-mod-herb", "ingredient-imp-horn"] } }, [0]));
+        Assert.Equal([own[0].Item], LeftBy(Boss with { Bounty = new() { SureIngredients = ["a-mod-herb"], Ingredients = [new("a-mod-herb"), own[0]] } }, [0, 0]));
+        Assert.Empty(LeftBy(Boss with { Bounty = new() { Ingredients = [new("a-mod-herb")] } }, []));
         var boss = Boss with { Empowered = true, Bounty = new() { Ingredients = own, SureIngredients = ["ingredient-imp-horn", "ingredient-stormfeather"] } };
         Assert.Equal(["ingredient-stormfeather"], LeftBy(boss, [0.5, 0.35]));
         Assert.Equal(["ingredient-imp-horn", "ingredient-stormfeather"], LeftBy(boss, [0.4999, 0.3499]));

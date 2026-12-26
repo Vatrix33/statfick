@@ -43,7 +43,7 @@ public class BattleSoundsTests
     }
 
     static BattleBeat Uses(string item, string? on = "foe") =>
-        Does(item == Health && on is null ? BeatKind.Drink : BeatKind.Item, new ItemUsed("player", on, new(CauseKind.Item, item, item), 4));
+        Does(item == Health && on is null ? BeatKind.Drink : BeatKind.Item, new ItemUsed("player", on, new(CauseKind.Item, item, item), 4)) with { Thrown = item is Viper or Blinding };
 
     static StrikeLanded Hits(bool critical = false, bool guarded = false) => new("player", "foe", Hands, false, critical) { Guarded = guarded };
     static StrikeMissed Misses => new("player", "foe", Hands, false);
@@ -84,8 +84,9 @@ public class BattleSoundsTests
         Assert.Equal("meditate 0", Sounds(Does(BeatKind.Meditate, new Meditated("player", 1))));
         Assert.Equal("potion-drunk 32", Sounds(Uses(Health, on: null)));
         Assert.Equal("potion-drunk 23", Sounds(Uses(Health, on: "ally")));
-        Assert.Equal("flask-broken 23", Sounds(Uses(Viper)));
-        Assert.Equal("flask-broken 23", Sounds(Uses(Blinding)));
+        // A flask is heard as it breaks, 13.2 after it left the hand.
+        Assert.Equal("flask-broken 36.2", Sounds(Uses(Viper)));
+        Assert.Equal("flask-broken 36.2", Sounds(Uses(Blinding)));
         Assert.Equal("trap-laid 23", Sounds(Uses(Trap)));
         Assert.Equal("flight 0", Sounds(Does(BeatKind.Flight, new EscapeTried("player", 40, true, 4))));
         Assert.Equal("step 8", Sounds(Does(BeatKind.Stumble, new EscapeTried("player", 40, false, 4))));
@@ -139,13 +140,13 @@ public class BattleSoundsTests
         Assert.Equal("meditate 0", Sounds(Does(BeatKind.Meditate, new Meditated("player", 1)), skipped: true));
     }
 
-    static Weapon Forged(ForgeSpec spec)
+    internal static Weapon Forged(ForgeSpec spec)
     {
         var item = ItemRulesTests.Rules.Get(ItemRulesTests.Rules.Forge.Encode(spec))!;
         return new Weapon(item.Name, item.Type, item.Handed ?? 1, item);
     }
 
-    static Weapon Forged(string type) => Forged(ItemRulesTests.Rules.Forge.Generate(new ForgeWeaponOptions { Type = type, Level = 30, Source = "loot" }, () => 0.5));
+    internal static Weapon Forged(string type) => Forged(ItemRulesTests.Rules.Forge.Generate(new ForgeWeaponOptions { Type = type, Level = 30, Source = "loot" }, () => 0.5));
 
     [Fact]
     public void WhatStrikesDecidesHowAHitSounds()

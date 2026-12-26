@@ -267,8 +267,8 @@ public class MindTests
     public void AStunIsWorthTheTurnItTakes()
     {
         var battle = Turn(Hero(), Armed(pack: "Paralytic Toxin"));
-        // 18 % (a boss's half of 35) that both blows of its next turn don't come; the point it takes off costs no blow, for 4 make two as 5 do.
-        Assert.Equal(0.18 * 2 * Blow(battle, "hero", "foe") * PerHp, Item(battle, "Paralytic Toxin")!.Score, 6);
+        // 18 % (a boss's half of 35) that both blows of its next turn don't come, and the two points it takes off cost the next one that does a blow (GM5-193).
+        Assert.Equal((0.18 * 2 + 1) * Blow(battle, "hero", "foe") * PerHp, Item(battle, "Paralytic Toxin")!.Score, 6);
     }
 
     [Fact]
@@ -407,7 +407,7 @@ public class MindTests
         var trap = Item(battle, "Sentry Trap")!;
         Assert.Equal((9 + Math.Min(18, Math.Max(25, most * 10 / 100))) * 0.85, trap.Score, 6);
         Assert.False(trap.Tactics.Support);
-        Assert.Equal((9 + Math.Min(18, most * 1 / 100)) * 0.85, Item(battle, "Tripwire")!.Score, 6);
+        Assert.Equal((9 + Math.Min(18, most * 2 / 100)) * 0.85, Item(battle, "Tripwire")!.Score, 6);
         // Laid once it is there.
         battle = Turn(battle.WaysOf(trying => trying.Use(Id("Tripwire"))).First().After);
         Assert.Null(Item(battle, "Tripwire"));

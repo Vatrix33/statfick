@@ -50,9 +50,9 @@ SOURCE_LINK = bytes.fromhex("560511cc91a0384d9fec25ab9a351a6a")
 CAPTURE_FRAMES = "30"
 RUN_SECONDS = 180
 # The game's packs as the engine mounts them (S3-4 as the user's Q77 of GM2 changed it; Application.AreaPacks and
-# IsModelsPackName): the five area packs by name and the models packs beside models.pak, models-<name>.pak (lower case,
+# IsModelsPackName): the six area packs by name and the models packs beside models.pak, models-<name>.pak (lower case,
 # a name after the dash). A file in packs/ that is neither is never read by the game.
-AREA_PACKS = ("models", "audio", "ui", "world", "data")
+AREA_PACKS = ("models", "audio", "ui", "rooms", "world", "data")
 MODELS_PACK_PREFIX = "models-"
 # GitHub refuses a pushed file larger than 100 MiB (the reason for Q77's pack per race): a committed pack is at most that.
 PACK_MOST = 100 * 1024 * 1024

@@ -27,11 +27,12 @@ namespace Statventure.Game;
 /// start</b> (the log, the per-user folder, the data with the mods, the window, the device, the BRUTAL splash, the
 /// sound), and at <c>Load</c> (<see cref="Compose"/>): <see cref="GameSettings.Load"/> on the engine's storage, the mods
 /// given the settings, <see cref="GameSession"/>, <see cref="GameRandom.FromSystem"/> (its seed logged),
-/// <see cref="GameUi.Load"/>, every screen attached, the three volumes put on the sound and the window's maximized and
-/// full screen states on the window (both following <see cref="GameSettings.Changed"/>), the command <c>start-screen</c>,
-/// then the command line's <c>--open</c>, <c>--about</c> and <c>--run</c>. Each update gives the page the next of the command
-/// line's <c>--do</c> steps (<see cref="CheckInput"/>, GM2-P48), keeps the window's state in the settings and
-/// brings the window forward when a later start asked (<see cref="SingleInstance"/>); <c>Unload</c> leaves the open
+/// <see cref="GameUi.Load"/>, every screen attached and given the pictures (<see cref="Figures.ScreenPictures"/>), the
+/// three volumes put on the sound and the window's maximized and full screen states on the window (both following <see
+/// cref="GameSettings.Changed"/>), the command <c>start-screen</c>, then the command line's <c>--open</c>, <c>--about</c>
+/// and <c>--run</c>. Each update gives the page the next of the command line's <c>--do</c> steps (<see
+/// cref="CheckInput"/>, GM2-P48), keeps the window's state in the settings and brings the window forward when a later
+/// start asked (<see cref="SingleInstance"/>); <c>Unload</c> leaves the open
 /// character (saved), whether the run ends by Quit or by the window's close (which agrees at once: no question). No
 /// theme is started (Q15), and the data is read at the start only (Q18: no Reload).
 /// </summary>
@@ -56,6 +57,7 @@ public sealed class StatFickGame : Application
     readonly CheckInput _input;
     readonly GameMods _mods;
     readonly IReadOnlyList<IGameScreen> _screens;
+    Figures.ScreenPictures? _pictures;
     (int Width, int Height) _windowed;
     int _forwardAsked;
 
@@ -167,6 +169,12 @@ public sealed class StatFickGame : Application
             screen.Attach(parts);
         foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
             shop.Towns.Busy = () => session.InBattle;
+        if (ui.Host is { } host)
+        {
+            _pictures = new Figures.ScreenPictures(Gpu, host.Views, ui.Document, () => ui.Document.Files, _screens, () => settings.ShopAnimations);
+            foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
+                shop.Towns.Rooms.Pictures = new Screens.Shops.WindowRoomPictures(host.Pictures);
+        }
         ApplyVolumes(settings);
         if (GameWindow is { } window)
         {
@@ -279,6 +287,7 @@ public sealed class StatFickGame : Application
         if (Parts is not { } parts)
             return;
         parts.Session.Leave();
+        _pictures?.Dispose();
         parts.Ui.Dispose();
     }
 }

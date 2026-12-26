@@ -1,6 +1,7 @@
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
@@ -12,6 +13,12 @@ namespace Statventure.Game.Screens.Shops;
 /// <summary>A settlement the hero can shop in: what the shops' rules need of it, and its name.</summary>
 public sealed record ShopPlace(ShopSettlement Settlement, string Name)
 {
+    /// <summary>
+    /// What its shops' rooms are built of (GM6-111): the family of their pictures, which the settlement's region names (GM4 reads it from the
+    /// region's record and gives it here). One that has no pictures shows the usual ones.
+    /// </summary>
+    public string RoomFamily { get; init; } = ShopRooms.Family;
+
     /// <summary>Its inn, as the rules of resting need it.</summary>
     public RestPlace Inn => new(Name, Settlement.CastleCity);
 }
@@ -45,6 +52,9 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
     public ActorSheet Hero => Pack.Hero;
     public TradeBonuses Bonuses => Pack.Bonuses;
 
+    /// <summary>The hero's look; none before it is chosen.</summary>
+    public LookHero? Look { get; init; }
+
     /// <summary>The Apothecary's own rules: recipes and brewing.</summary>
     public AlchemyRules Alchemy { get; } = new(Pack.Items);
 }
@@ -73,6 +83,11 @@ public sealed class TownShops
     double _minutes = FirstMinute;
     Func<bool> _busy = () => false;
     (VirtualFileSystem Data, ItemRules Items, SheetContext Context, TradeRules Trade, StockMaker Stock)? _rules;
+
+    public TownShops() => Rooms = new(this);
+
+    /// <summary>The painted rooms behind the shops' windows.</summary>
+    internal TownRooms Rooms { get; }
 
     /// <summary>The settlement the hero is in, or null on the way; in Dev Mode <see cref="MadeUp"/> then.</summary>
     public ShopPlace? Place
@@ -158,6 +173,7 @@ public sealed class TownShops
             if (key == SettingKey.DevMode)
                 Changed?.Invoke();
         };
+        Rooms.Attach(parts);
     }
 
     /// <summary>The rules on the game's data, read once (none without it).</summary>
@@ -188,7 +204,7 @@ public sealed class TownShops
         {
             SettlementName = (_, id) => id == place.Settlement.Id ? place.Name : null,
         };
-        return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade);
+        return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade) { Look = _parts.Session.Current.Look };
     }
 
     /// <summary>The hero's coins as the log names them when a shop opens: "the purse 98 Platinum · 39 Gold" (the end-to-end run reckons with them).</summary>

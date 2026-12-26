@@ -77,7 +77,7 @@ measure_run() {   # <measure.py's command> <its arguments after the measures' fi
   while [ $# -gt 0 ] && [ "$1" != "--" ]; do args+=("$1"); shift; done
   [ $# -gt 0 ] && shift
   scratch="$(mktemp -d "${TMPDIR:-/tmp}/statventure-measure.XXXXXX")"
-  python3 -I "$KIT/sources.py" write "$scratch/sources"
+  python3 -I "$KIT/sources.py" write "$scratch/sources" "$@"          # (a sample is written when it is named)
   blender_run "$KIT/run.py" -- measure "$scratch/sources" "$scratch/measured.json" "$@"
   python3 -I "$KIT/measure.py" "$what" "$scratch/measured.json" "${args[@]}" || { rm -rf "$scratch"; return 1; }
   rm -rf "$scratch"
@@ -165,6 +165,7 @@ case "$command" in
     work="$(mktemp -d "${TMPDIR:-/tmp}/statventure-clip-video.XXXXXX")"
     trap 'rm -rf "$work"' EXIT
     python3 -I "$KIT/sources.py" write "$work/sources"
+    python3 -I "$KIT/sources.py" write "$work/sources" "$clip" >/dev/null          # (a sample is written when it is named)
     blender_run "$KIT/run.py" -- frames "$work/sources" "$work/frames" "$clip" "${pass[@]}"
     python3 -I "$KIT/video.py" scenes "$work/frames" "$work/frames/scenes.json" "$views" "$size"
     mkdir -p "$work/layers"

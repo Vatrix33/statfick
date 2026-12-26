@@ -40,7 +40,7 @@ public partial class OldStoryTests
             Expect(start);
             var old = new Dictionary<string, Dictionary<string, JsonElement>>();
             OldTurnsTests.Merge(old, start.GetProperty("fighters"));
-            var (battle, happened) = OldScenes.Start(input, Draw, OldScenes.RulesWith(input, beasts), NameOf);
+            var (battle, happened) = OldScenes.Start(input, Draw, OldScenes.RulesWith(input, beasts, OldScenes.OldItems), NameOf);
             foreach (var hero in battle.Fighters.Where(fighter => fighter.IsHero && old[fighter.Id].ContainsKey("hp")))
                 hero.Sheet = hero.Sheet with { Hp = (int)old[hero.Id]["hp"].GetDouble(), Mana = old[hero.Id].TryGetValue("mana", out var mana) ? (int)mana.GetDouble() : 0 };
             bool Same(JsonElement state) => !dry && draws.Count == 0 && old.All(one => battle.Find(one.Key) is { } fighter && one.Value.TryGetValue("hp", out var hp) && hp.GetDouble() == fighter.Sheet.Hp)

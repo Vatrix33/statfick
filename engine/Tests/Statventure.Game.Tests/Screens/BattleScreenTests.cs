@@ -2,7 +2,10 @@ using System.Numerics;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Figures;
+using Statventure.Game.Random;
 using Statventure.Game.Screens.Battle;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Session;
@@ -1446,10 +1449,75 @@ public class BattleScreenTests
             Assert.True(s.Screen.StartTest(enemy, 1));
             var fighter = s.Battle.Find("enemy-1")!;
             Assert.Equal((enemy.Name, true), (fighter.Name, fighter.Alive));
+            // Nothing of it is a placeholder any more, and every blow that lands is felt (GM5-186).
+            Assert.DoesNotContain(fighter.Sheet.GearOrEmpty.Items, id => s.Rules.Items.Get(id)!.Forge is ForgePlaceholderItem);
+            Assert.All(s.Battle.OutlookOf(fighter, s.Battle.Find("player")!), strike => Assert.True(strike.Damage > 1, $"{enemy.Name}: {strike.Damage}"));
+            Assert.Equal((fighter.MaxHp, fighter.MaxMana), (fighter.Sheet.Hp, fighter.Sheet.Mana));
             // It strikes with what it holds, or with its claws.
             Assert.NotEqual("Unarmed", s.Battle.LoadoutOf(fighter).Primary.Name);
             Assert.Equal(enemy.Traits.NaturalWeapon is not null, s.Battle.LoadoutOf(fighter).Primary.Item is null || s.Battle.LoadoutOf(fighter).Primary.Name.Contains("Claws", StringComparison.Ordinal));
             s.Session.LeaveBattle();
         }
+    }
+
+    /// <summary>
+    /// Each of the test's enemies has gear of its own, forged as the battle begins (GM5-186): of the kinds its placeholders name, about its
+    /// level, in the same hands, so that its figure holds what it held; the same draws forge the same.
+    /// </summary>
+    [Fact]
+    public void TheTestsEnemiesComeWithForgedGear()
+    {
+        var items = ItemRulesTests.Rules;
+        static TestEnemy Of(string name) => TestEnemies.All.Single(enemy => enemy.Name == name);
+        IReadOnlyList<ActorSheet> Armed(string name, int count, ulong seed) => [.. TestEnemies.Fighters(Of(name), count, items, new GameRandom(seed).Next).Select(fighter => fighter.Sheet)];
+        foreach (var enemy in TestEnemies.All)
+        {
+            var before = enemy.Sheet.GearOrEmpty;
+            var (hands, levels, weapons) = (new HashSet<string?>(), new HashSet<double>(), new HashSet<string>());
+            foreach (var sheet in Armed(enemy.Name, 50, 5))
+            {
+                var gear = sheet.GearOrEmpty;
+                Assert.Equal(enemy.Sheet with { Gear = null }, sheet with { Gear = null });
+                Assert.True(WornGear.Same(WornGear.Of(items, before), WornGear.Of(items, gear)));
+                // What it wears is what it carries, and all of it.
+                Assert.Equal(new[] { gear.Equipment.PrimaryHand, gear.Equipment.OffHand, gear.Equipment.Armor }.OfType<string>().Distinct().Order(StringComparer.Ordinal), gear.Items.Order(StringComparer.Ordinal));
+                foreach (var (was, now) in new[] { (before.Equipment.PrimaryHand, gear.Equipment.PrimaryHand), (before.Equipment.OffHand, gear.Equipment.OffHand), (before.Equipment.Armor, gear.Equipment.Armor) })
+                {
+                    Assert.Equal(was is null, now is null);
+                    if (was is null)
+                        continue;
+                    var (kinds, spec) = (((ForgePlaceholderItem)items.Get(was)!.Forge!).ForgedAs, items.Get(now)!.ForgedSpec!);
+                    Assert.Contains(spec.Type, kinds);
+                    Assert.InRange(spec.Level, Math.Max(1, enemy.Sheet.Level - 1), enemy.Sheet.Level + 3);
+                    levels.Add(spec.Level);
+                }
+                hands.Add(gear.Equipment.PrimaryHand);
+                weapons.UnionWith(gear.Items.Select(id => items.Get(id)!.ForgedSpec!.Type));
+            }
+            if (before.Items.Count == 0)
+                continue;
+            Assert.True(hands.Count > 25, $"{enemy.Name}: {hands.Count} weapons among 50");
+            Assert.Equal(enemy.Sheet.Level == 1 ? 4 : 5, levels.Count);
+            Assert.Equal(before.Items.SelectMany(id => ((ForgePlaceholderItem)items.Get(id)!.Forge!).ForgedAs).Distinct().Order(StringComparer.Ordinal), weapons.Order(StringComparer.Ordinal));
+        }
+        Assert.Equal(Armed("Bandit", 3, 9), Armed("Bandit", 3, 9));
+        Assert.NotEqual(Armed("Bandit", 3, 9), Armed("Bandit", 3, 10));
+    }
+
+    /// <summary>The test's battle draws its enemies' gear from the game's chance: two starts with the same chance are the same battle, one with another isn't.</summary>
+    [Fact]
+    public void TheCombatTestCanBeRepeated()
+    {
+        string[] Begun(int drawn)
+        {
+            using var s = Opened();
+            for (var i = 0; i < drawn; i++)
+                s.S.Parts.Random.Next();
+            Assert.True(s.Screen.StartTest(TestEnemies.All.Single(enemy => enemy.Name == "Bandit"), 3));
+            return [.. s.Battle.Fighters.Where(fighter => fighter.Side == BattleSide.Enemies).SelectMany(fighter => fighter.Sheet.GearOrEmpty.Items)];
+        }
+        Assert.Equal(9, Begun(0).Length);
+        Assert.Equal(Begun(0), Begun(0));
+        Assert.NotEqual(Begun(0), Begun(1));
     }
 }

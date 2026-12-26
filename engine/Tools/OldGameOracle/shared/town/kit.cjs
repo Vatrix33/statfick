@@ -17,12 +17,13 @@ const battle = require("../battle/kit.cjs");
 const { context, run, add, inside } = battle;
 
 // The elements whose clicks the modules give; their handlers are kept as the scripts add them.
-const CLICKED = ["shop-stock-list", "shop-detail", "shop-buy-mode", "shop-sell-mode", "shop-reforge-mode", "shop-sell-unfavorited", "apothecary-list", "apothecary-cauldron"];
+const CLICKED = ["shop-stock-list", "shop-detail", "shop-buy-mode", "shop-sell-mode", "shop-reforge-mode", "shop-sell-unfavorited", "apothecary-list", "apothecary-cauldron", "companion-sheet"];
 const handlers = new Map();
 const element = id => context.document.getElementById(id);
-for (const id of CLICKED) element(id).addEventListener = (type, handler) => {
+const keepClicks = id => { element(id).addEventListener = (type, handler) => {
   if (type === "click") handlers.set(id, [...(handlers.get(id) || []), handler]);
-};
+}; };
+CLICKED.forEach(keepClicks);
 for (const name of ["map-ink", "map-terrain", "map-regions", "map-continent"]) add(name, false);   // the map's drawing, which map.js names
 for (const name of ["map", "shop", "reforge", "apothecary", "companions"]) add(name);
 
@@ -33,6 +34,17 @@ function restart() {
   for (const id of CLICKED) handlers.set(id, own.get(id) || []);
   inside("shop", 'modal.hidden = true; mode = "buy"; previewId = null; for (const key of Object.keys(anvils)) delete anvils[key];');
   inside("apothecary", 'modal.hidden = true; menu = "potions"; previewId = null; slots = [null, null, null]; result = null;');
+  for (const [name, code] of more) inside(name, code);
+}
+/** One more of the page's screens (tower.cjs), asked for before ready: its script loaded, the clicks of these elements kept,
+    and the code that makes what its closure keeps as after a start. */
+const more = [];
+function screen(name, clicked, code) {
+  clicked.forEach(keepClicks);
+  add(name);
+  CLICKED.push(...clicked);
+  for (const id of clicked) own.set(id, handlers.get(id));
+  more.push([name, code]);
 }
 
 const attribute = key => "data-" + key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase());
@@ -64,11 +76,11 @@ function watch() {
       note(null);
       before?.(label(args[0]), trace);
       within = true;
-      try { return original(...args); } finally { within = false; note(label(args[0])); }
+      try { return original(...args); } finally { within = false; note(label(args[0])); after?.(label(args[0])); }
     };
   }
 }
-let before = null;
+let before = null, after = null;
 let watching = null;
 const ready = () => watching ||= battle.ready().then(watch);
 
@@ -77,11 +89,13 @@ const unescape = text => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replac
 const texts = html => String(html).replace(/<svg[\s\S]*?<\/svg>/g, "").split(/<[^>]*>/).map(text => unescape(text).replace(/\s+/g, " ").trim()).filter(Boolean);
 
 module.exports = {
-  ...battle, ready, restart, click, element, texts,
+  ...battle, ready, restart, screen, click, element, texts,
   text: id => element(id).textContent, html: id => element(id).innerHTML,
   json: code => JSON.parse(run("JSON.stringify(" + code + ")") ?? "null"),
   asked: () => questions.splice(0), answer: value => { reply = value; },
   traced: () => { note(null); return trace.splice(0); },
   /** Called before each of those calls with its name and what was traced so far (a case that repeats draws). */
   beforeEach: hook => { before = hook; },
+  /** Called after each of them with its name (a case that says what is drawn next). */
+  afterEach: hook => { after = hook; },
 };

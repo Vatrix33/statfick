@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "forge.garment": 2,
+    "forge.garment.piece": 1
+  },
+  "pieces": [
+    {
+      "model": "models/garments/roundtable/human-male-average/pieces/lining-top/splint-mail-common"
+    },
+    {
+      "model": "models/garments/roundtable/human-male-average/pieces/lining-shorts/splint-mail-common",
+      "slots": {
+        "lining/body": "lining/deep"
+      }
+    },
+    {
+      "model": "models/garments/elven/human-male-average/pieces-light/lt.tunic/scale-armor-common"
+    }
+  ]
+}

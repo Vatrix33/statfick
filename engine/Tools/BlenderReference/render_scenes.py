@@ -14,10 +14,13 @@
 # read by Blender's own glTF importer, so the engine's reader is checked against it. A model with
 # "objects" set is a stage as a scene instances it (Docs/Scene.md, step 1): each of its top-level
 # objects a model of its own (add_model_objects, flatten_transforms); a stage's own cameras and lights
-# are left out (Docs/Scene.md, step 3), the scene file giving the camera and the sun.
+# are left out (Docs/Scene.md, step 3), the scene file giving the camera and the sun. A model's "hide"
+# names the pieces of it a garment takes the place of (a fit body's "top", "shorts": GM3 step 18, batch
+# 2c), left out as the engine leaves them out (ItemPictures.Hidden): the meshes of its nodes so named.
 import json
 import math
 import os
+import shutil
 import sys
 
 import bmesh
@@ -302,7 +305,24 @@ def new_style_material(name, source, slot_name, base, emission, tones, style, ha
     glow = tuple(tone["glow"]) if tone and tone.get("glow") else emission
     if any(glow):
         NEW_GLOWS[material] = glow
+    if tone and tone.get("castsNoShadow"):
+        let_light_through(material)
     return material
+
+
+def let_light_through(material):
+    """A slot that casts no shadow (PaletteTone.CastsNoShadow: glass): transparent to the shadow's rays alone. For the
+    lines it is marked: Freestyle takes a face for solid from both sides, so bake_model takes away what is culled of it."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    drawn = output.inputs["Surface"].links[0].from_socket
+    mix = nodes.new("ShaderNodeMixShader")
+    links.new(nodes.new("ShaderNodeLightPath").outputs["Is Shadow Ray"], mix.inputs["Fac"])
+    links.new(drawn, mix.inputs[1])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], output.inputs["Surface"])
+    material.use_transparent_shadow = True
+    material["seen_through"] = 1
 
 
 # The scene's sun (its direction toward the light, glTF's, and its strength), for the highlights (set per scene).
@@ -391,6 +411,15 @@ def bake_model(objects, noink):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        through = {i for i, m in enumerate(o.data.materials) if m and m.get("seen_through")}
+        if through:
+            # let_light_through: the side of it that is turned away from the camera isn't drawn, so it hides no line.
+            camera = bpy.context.scene.camera
+            place, along = camera.matrix_world.translation, camera.matrix_world.to_3x3() @ Vector((0, 0, 1))
+            normal = o.matrix_world.to_3x3()
+            behind = [f for f in bm.faces if f.material_index in through
+                      and (normal @ f.normal).dot(along if camera.data.type == "ORTHO" else place - o.matrix_world @ f.calc_center_median()) <= 0]
+            bmesh.ops.delete(bm, geom=behind, context="FACES")
         bm.to_mesh(o.data)
         bm.free()
 
@@ -488,6 +517,8 @@ def add_model(scene, path, spec, palette, shadows, style, unshadowed=None, scale
     # would override the scene's pose when the depsgraph evaluates: the scene poses it by hand.
     for obj in imported:
         obj.animation_data_clear()
+    for piece in spec.get("hide") or []:
+        leave_out(imported, piece, path)
     to_blender4 = GLTF_TO_BLENDER.to_4x4()
     holder = bpy.data.objects.new("placement", None)
     scene.collection.objects.link(holder)
@@ -542,12 +573,26 @@ def add_model(scene, path, spec, palette, shadows, style, unshadowed=None, scale
     return imported
 
 
+def leave_out(imported, piece, path):
+    """The mesh of the node named piece taken out of a model just imported (a body's piece a garment
+    hides): the importer names an object by its node, with a number after it where the name is taken
+    (the same body twice on a sheet)."""
+    found = [o for o in imported if o.type == "MESH"
+             and (o.name == piece or o.name.startswith(piece + ".") and o.name[len(piece) + 1:].isdigit())]
+    if len(found) != 1:
+        raise ValueError(f"{path} has {len(found)} pieces named {piece} to leave out, not one")
+    imported.remove(found[0])
+    bpy.data.objects.remove(found[0])
+
+
 def add_model_objects(scene, path, spec, palette, shadows, style, unshadowed=None, scale=1):
     """A model whose top-level objects are models of their own (Docs/Scene.md, Q2: a scene instances a
     stage so): imported and placed as add_model places it, then each top-level object (a root of the
     file with its descendants) cel-shaded as add_model shades a model, in materials of its own whose
     hatching is anchored at that object's origin. Returns one list of objects per top-level object,
     in name order, each one model for the glow's mask and the ink's contour."""
+    if spec.get("hide"):
+        raise ValueError(f"{path}: a stage's pieces aren't left out (hide)")
     before = set(bpy.data.objects)
     camera = scene.camera
     bpy.ops.import_scene.gltf(filepath=path)
@@ -1315,95 +1360,142 @@ def main():
     os.makedirs(glow_folder, exist_ok=True)
     with open(scenes_path) as f:
         data = json.load(f)
-    only = set(argv[3:])
+    # --by-group among the names: each scene drawn a group at a time (render_by_group).
+    by_group = "--by-group" in argv[3:]
+    only = {name for name in argv[3:] if name != "--by-group"}
     scene = bpy.context.scene
     for spec in data["scenes"]:
         if only and spec["name"] not in only:
             continue
+        (render_by_group if by_group else render_spec)(scene, spec, data, scenes_path, output, glow_folder)
+
+
+def passes_of(spec):
+    """A scene's passes for render_by_group: none of its models (the background alone), then each group's models (a model
+    without a group a pass of its own), in the order they first appear."""
+    groups = {}
+    for index, model in enumerate(spec.get("models", [])):
+        groups.setdefault(model.get("group") or f"#{index}", []).append(model)
+    return [[]] + list(groups.values())
+
+
+def render_by_group(scene, spec, data, scenes_path, output, glow_folder):
+    """A scene of models alone (a sheet of items or figures, GarmentReferenceTests') drawn a group at a time, so Blender
+    holds one group's models at a time and its memory is one group's (a clothing sheet's ten figures took 9 to 16 GB at
+    once; GM3 step 18, batch 2c, the manager's choice of 2026-12-19): each pass the scene with only that group's models,
+    the same camera, sun, style and size, its files (render_spec's: the view, the lines, the glow's) into
+    <glow folder>/passes/<scene>/<pass>/; the first pass is the background alone. compose_glow.py lays them together into
+    the scene's own files (each pixel from the pass that drew something there; two passes drawing one pixel differently
+    is an error) before it lays the glow's halo: the groups' figures don't overlap on a sheet, so it is the scene drawn
+    at once."""
+    if spec.get("objects") or spec.get("terrain") or spec.get("particles"):
+        raise ValueError(f"{spec['name']}: only a scene of models alone is drawn a group at a time")
+    root = os.path.join(glow_folder, "passes", spec["name"])
+    shutil.rmtree(root, ignore_errors=True)
+    for part in ("glow", "mask", "particles", "screen"):
+        stale = os.path.join(glow_folder, f"{spec['name']}-{part}.png")
+        if os.path.exists(stale):
+            os.remove(stale)
+    passes = passes_of(spec)
+    for index, models in enumerate(passes):
+        into = os.path.join(root, f"{index:03d}")
+        os.makedirs(into)
+        render_spec(scene, dict(spec, models=models), data, scenes_path, into, into)
+        # (what the pass imported let go before the next: the importer's actions too, which reset leaves)
         reset()
-        setup_render(scene, spec)
-        setup_world(scene, spec["background"])
-        add_camera(scene, spec["camera"])
-        # Only scenery receives shadows, and new-style models their own (Docs/Renderer-3D.md, "Own shadows"); the rest
-        # is lit by Lambert's law alone (Docs/Renderer-3D.md, "Shadows").
-        new_style = any(m.get("tones") is not None for m in spec.get("models", []))
-        shadows = any(m.get("scenery") for m in spec.get("models", [])) or bool(spec.get("terrain")) or new_style
-        if spec.get("sun"):
-            add_sun(scene, spec["sun"], shadows, fine=new_style)
-        SCENE_SUN[0] = spec.get("sun")
-        unshadowed = (to_blender(spec["sun"]["direction"]).normalized(), spec["sun"]["strength"]) if shadows else None
-        for index, obj in enumerate(spec["objects"]):
-            add_object(scene, index, data["shapes"][obj["shape"]], obj)
-        models = os.path.normpath(os.path.join(os.path.dirname(scenes_path), data["modelFolder"]))
-        # A model's own palette ("palette") instead of the scene's: figures of one rig in different colours.
-        placed = [(add_model_objects if model.get("objects") else add_model)(scene, os.path.join(models, model["file"]), model, model.get("palette") or spec.get("palette", {}),
-                  spec.get("shadows", {}), spec["style"], None if model.get("scenery") else unshadowed, spec.get("scale", 1))
-                  for model in spec.get("models", [])]
-        # Models of one group (a character with its gear, Docs/Animation.md) are one model for the
-        # glow's mask and the ink's outline; a model in objects mode is one per top-level object.
-        grouped, groups, instanced = [], {}, []
-        # The new-style models' objects (by name: baking joins and renames), for the lines where their materials meet.
-        new_style_names = {o.name for model, objects in zip(spec.get("models", []), placed) if model.get("tones") is not None
-                           for o in (objects if not model.get("objects") else [o for group in objects for o in group])}
-        for model, objects in zip(spec.get("models", []), placed):
-            if model.get("objects"):
-                grouped.extend(objects)
-                instanced.extend(objects)
-            elif model.get("group"):
-                if model["group"] not in groups:
-                    groups[model["group"]] = []
-                    grouped.append(groups[model["group"]])
-                groups[model["group"]].extend(objects)
-            else:
-                grouped.append(objects)
-        placed = grouped
-        spec_time[0] = spec.get("time", 0)
-        SCENE_STYLE[0] = dict(spec["style"], scale=spec.get("scale", 1))
-        if spec.get("terrain"):
-            seen = world_to_camera_view(scene, scene.camera, to_blender(spec["terrain"]["translation"]))
-            width, height = scene.render.resolution_x, scene.render.resolution_y
-            hatch = {
-                "size": (width, height), "anchor": (seen.x * width, (1 - seen.y) * height),
-                "spacing": spec["style"]["hatchSpacing"] * spec.get("scale", 1), "width": spec["style"]["hatchWidth"] * spec.get("scale", 1),
-                "angle": spec["style"]["hatchAngle"], "ink": spec["style"]["hatchInk"], "inkColour": hex_to_linear(spec["style"]["ink"]),
-            }
-            terrain_folder = os.path.normpath(os.path.join(os.path.dirname(scenes_path), data["terrainFolder"]))
-            placed.append(add_terrain(scene, spec["terrain"], terrain_folder, spec.get("palette", {}), spec["style"], hatch))
-        particles = add_particles(scene, spec.get("particles", []), hex_to_linear(spec["style"]["ink"]))
-        scene.render.filepath = os.path.join(output, f"r3d-{spec['name']}.png")
-        bpy.ops.render.render(write_still=True)
-        print("wrote", scene.render.filepath)
-        stale = [os.path.join(glow_folder, f"{spec['name']}-{part}.png") for part in ("glow", "mask", "particles", "screen")]
-        for path in stale:
-            if os.path.exists(path):
-                os.remove(path)
-        render_glow(scene, placed, glow_folder, spec["name"], particles)
-        render_new_style_glow(scene, particles, glow_folder, spec["name"])
-        if particles:
-            render_particles(scene, particles, glow_folder, spec["name"])
-        if placed:
-            # Baking joins and converts meshes, which loses their imported normals: only after the
-            # shading render (Freestyle works from face normals).
-            noink = bpy.data.collections.get("noink") or bpy.data.collections.new("noink")
-            if noink.name not in scene.collection.children:
-                scene.collection.children.link(noink)
-            newstyle = None
-            if new_style_names:
-                newstyle = bpy.data.collections.get("newstyle") or bpy.data.collections.new("newstyle")
-                if newstyle.name not in scene.collection.children:
-                    scene.collection.children.link(newstyle)
-            for objects in placed:
-                if any(objects is group for group in instanced):
-                    flatten_transforms(objects)
-                names = [o.name for o in objects if o.type == "MESH"]
-                bake_model(objects, noink)
-                if newstyle is not None and any(name in new_style_names for name in names):
-                    # Only what the view shows: not the importer's hidden bone shape (bake_model), which linked here would show.
-                    for name in names:
-                        if name in bpy.data.objects and bpy.data.objects[name].visible_get() and name not in noink.objects and name not in newstyle.objects:
-                            newstyle.objects.link(bpy.data.objects[name])
-            setup_ink(scene, spec["style"], noink, newstyle)
-            render_ink(scene, os.path.join(output, f"r3d-{spec['name']}-ink.png"))
+        for action in list(bpy.data.actions):
+            bpy.data.actions.remove(action)
+        bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    print("wrote", root, f"({len(passes)} passes: compose_glow.py lays them together)")
+
+
+def render_spec(scene, spec, data, scenes_path, output, glow_folder):
+    """A scene drawn (the view into <output>/r3d-<scene>.png, its lines into -ink.png when it has models, the glow's parts
+    into <glow folder>): the models in the scene file's folder (data's modelFolder, beside scenes_path)."""
+    reset()
+    setup_render(scene, spec)
+    setup_world(scene, spec["background"])
+    add_camera(scene, spec["camera"])
+    # Only scenery receives shadows, and new-style models their own (Docs/Renderer-3D.md, "Own shadows"); the rest
+    # is lit by Lambert's law alone (Docs/Renderer-3D.md, "Shadows").
+    new_style = any(m.get("tones") is not None for m in spec.get("models", []))
+    shadows = any(m.get("scenery") for m in spec.get("models", [])) or bool(spec.get("terrain")) or new_style
+    if spec.get("sun"):
+        add_sun(scene, spec["sun"], shadows, fine=new_style)
+    SCENE_SUN[0] = spec.get("sun")
+    unshadowed = (to_blender(spec["sun"]["direction"]).normalized(), spec["sun"]["strength"]) if shadows else None
+    for index, obj in enumerate(spec["objects"]):
+        add_object(scene, index, data["shapes"][obj["shape"]], obj)
+    models = os.path.normpath(os.path.join(os.path.dirname(scenes_path), data["modelFolder"]))
+    # A model's own palette ("palette") instead of the scene's: figures of one rig in different colours.
+    placed = [(add_model_objects if model.get("objects") else add_model)(scene, os.path.join(models, model["file"]), model, model.get("palette") or spec.get("palette", {}),
+              spec.get("shadows", {}), spec["style"], None if model.get("scenery") else unshadowed, spec.get("scale", 1))
+              for model in spec.get("models", [])]
+    # Models of one group (a character with its gear, Docs/Animation.md) are one model for the
+    # glow's mask and the ink's outline; a model in objects mode is one per top-level object.
+    grouped, groups, instanced = [], {}, []
+    # The new-style models' objects (by name: baking joins and renames), for the lines where their materials meet.
+    new_style_names = {o.name for model, objects in zip(spec.get("models", []), placed) if model.get("tones") is not None
+                       for o in (objects if not model.get("objects") else [o for group in objects for o in group])}
+    for model, objects in zip(spec.get("models", []), placed):
+        if model.get("objects"):
+            grouped.extend(objects)
+            instanced.extend(objects)
+        elif model.get("group"):
+            if model["group"] not in groups:
+                groups[model["group"]] = []
+                grouped.append(groups[model["group"]])
+            groups[model["group"]].extend(objects)
+        else:
+            grouped.append(objects)
+    placed = grouped
+    spec_time[0] = spec.get("time", 0)
+    SCENE_STYLE[0] = dict(spec["style"], scale=spec.get("scale", 1))
+    if spec.get("terrain"):
+        seen = world_to_camera_view(scene, scene.camera, to_blender(spec["terrain"]["translation"]))
+        width, height = scene.render.resolution_x, scene.render.resolution_y
+        hatch = {
+            "size": (width, height), "anchor": (seen.x * width, (1 - seen.y) * height),
+            "spacing": spec["style"]["hatchSpacing"] * spec.get("scale", 1), "width": spec["style"]["hatchWidth"] * spec.get("scale", 1),
+            "angle": spec["style"]["hatchAngle"], "ink": spec["style"]["hatchInk"], "inkColour": hex_to_linear(spec["style"]["ink"]),
+        }
+        terrain_folder = os.path.normpath(os.path.join(os.path.dirname(scenes_path), data["terrainFolder"]))
+        placed.append(add_terrain(scene, spec["terrain"], terrain_folder, spec.get("palette", {}), spec["style"], hatch))
+    particles = add_particles(scene, spec.get("particles", []), hex_to_linear(spec["style"]["ink"]))
+    scene.render.filepath = os.path.join(output, f"r3d-{spec['name']}.png")
+    bpy.ops.render.render(write_still=True)
+    print("wrote", scene.render.filepath)
+    stale = [os.path.join(glow_folder, f"{spec['name']}-{part}.png") for part in ("glow", "mask", "particles", "screen")]
+    for path in stale:
+        if os.path.exists(path):
+            os.remove(path)
+    render_glow(scene, placed, glow_folder, spec["name"], particles)
+    render_new_style_glow(scene, particles, glow_folder, spec["name"])
+    if particles:
+        render_particles(scene, particles, glow_folder, spec["name"])
+    if placed:
+        # Baking joins and converts meshes, which loses their imported normals: only after the
+        # shading render (Freestyle works from face normals).
+        noink = bpy.data.collections.get("noink") or bpy.data.collections.new("noink")
+        if noink.name not in scene.collection.children:
+            scene.collection.children.link(noink)
+        newstyle = None
+        if new_style_names:
+            newstyle = bpy.data.collections.get("newstyle") or bpy.data.collections.new("newstyle")
+            if newstyle.name not in scene.collection.children:
+                scene.collection.children.link(newstyle)
+        for objects in placed:
+            if any(objects is group for group in instanced):
+                flatten_transforms(objects)
+            names = [o.name for o in objects if o.type == "MESH"]
+            bake_model(objects, noink)
+            if newstyle is not None and any(name in new_style_names for name in names):
+                # Only what the view shows: not the importer's hidden bone shape (bake_model), which linked here would show.
+                for name in names:
+                    if name in bpy.data.objects and bpy.data.objects[name].visible_get() and name not in noink.objects and name not in newstyle.objects:
+                        newstyle.objects.link(bpy.data.objects[name])
+        setup_ink(scene, spec["style"], noink, newstyle)
+        render_ink(scene, os.path.join(output, f"r3d-{spec['name']}-ink.png"))
 
 
 # Run as Blender's script (make-blender-references.sh); imported, its look is another script's (the humanoid family's

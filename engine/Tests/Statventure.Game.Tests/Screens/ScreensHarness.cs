@@ -36,8 +36,8 @@ sealed class ScreensHarness : IDisposable
 
     /// <summary>The screens on a document of their own (<paramref name="width"/> × <paramref name="height"/> CSS px).</summary>
     public ScreensHarness(float width = 800, float height = 680, float scale = 1, GameTheme? theme = null, IReadOnlyList<string>? leftOut = null,
-        Action<GameSession>? before = null, bool standIns = true, bool start = true, bool stepTen = false)
-        : this(new GameUiHarness(width, height, scale, theme), leftOut, before, standIns, start, stepTen) => _owned = true;
+        Action<GameSession>? before = null, bool standIns = true, bool start = true, bool stepTen = false, string? extra = null)
+        : this(new GameUiHarness(width, height, scale, theme, extra: extra), leftOut, before, standIns, start, stepTen) => _owned = true;
 
     /// <summary>The screens on <paramref name="harness"/>'s document (a screen fixture's), which stays the caller's.</summary>
     public ScreensHarness(GameUiHarness harness, IReadOnlyList<string>? leftOut = null, Action<GameSession>? before = null, bool standIns = true, bool start = true,

@@ -64,9 +64,11 @@ to the battle and the map, is a `surface` element in the UI.
   what's behind); a view renders only when its scene, camera or size changes or the game asks; and
   a view can say which model and part (and how deep) is under a point, for pointer events.
 - **GPU skinning** (step 7): linear blend skinning (glTF's and Blender's default), 4 influences per
-  vertex (JOINTS_0/WEIGHTS_0, Blender's export default). A posed mesh's normals are recomputed from
-  the bent surface as Blender does (measured: its posed normals are the deformed mesh's own smooth
-  normals, each vertex averaging its faces weighted by their corner angles, sharp edges kept); the
+  vertex (JOINTS_0/WEIGHTS_0, Blender's export default), or 8 where the file has a second set (JOINTS_1/WEIGHTS_1; GM3
+  step 18, 2026-12-17: a second `SkinVertex` buffer beside the first, `skin.comp`'s `eight`; a third set is left out;
+  the long skirts of GM3's clothing need them, `Docs/Game/Arms.md`, "How it works", step 18, batches 2b and 2c). A posed
+  mesh's normals are recomputed from the bent surface as Blender does (measured: its posed normals are the deformed
+  mesh's own smooth normals, each vertex averaging its faces weighted by their corner angles, sharp edges kept); the
   bone matrices would turn them up to about 4° off at a bend. *As Blender does it, found by GM2's normals task
   (2026-11-22; Status):* Blender keeps a glTF file's normals as custom normals in each smooth fan's space and a pose
   turns them with that space; the smooth fan normals alone matched it on the step's test models, whose file normals are
@@ -219,7 +221,7 @@ come up.
   - Needs 4× MSAA R32G32_UINT colour attachments that can be sampled (checked: RADV, lavapipe;
     Vulkan 1.3 desktop GPUs have it).
 - **Shadows, how they're made** (`Renderer3D.FitShadow`, `mesh_lighting.glsl`):
-  - Draw items carry `CastsShadow` (models: all) and `ReceivesShadows` (`Model.Draw(..., scenery)`).
+  - Draw items carry `CastsShadow` (models: all but the slots marked `CastsNoShadow`, "Glass" below) and `ReceivesShadows` (`Model.Draw(..., scenery)`).
   - The sun's view: orthographic along the light, fitted to the receivers the camera sees (the
     frustum between the nearest and farthest the scene reaches, in the light's view), widened by
     the largest shear, deep enough for every caster; reversed depth.
@@ -267,6 +269,12 @@ come up.
     glow (colour times strength, linear). `Model.Draw` makes its items `NewStyle` and `OwnShadows`, with the slot's
     `Band`, `Shine` and glow (the material's emission when the slot has none); the hatching stays the material's flag.
     An old-style palette (GM2's models) draws as before.
+  - **Glass** (GM6 step C4, 2026-12-25): a slot marked `CastsNoShadow` (`PaletteTone`; off unless a palette says so, in either
+    style) lets the sun through: its faces cast no shadow, on nothing, and still receive. Cel materials are opaque, so glass is a
+    shell turned inward and culled from behind, of which the far side shows round what is inside. The mark stands on the tone, as
+    `Band`, `Shine` and the glow do, not in the model's file: a flag in the glTF would need `model.material` version 2 and every
+    pack made anew. Held to Blender by `new-style-glass` and `new-style-glass-ortho` and by `NewStyleTests`
+    (`OnlyAMarkedSlotCastsNoShadow`, `WhatCastsNoShadowShadesNeitherTheGroundNorItself`).
   - **The band per draw:** each draw's `DrawData.Band` (the item's, else the view's band edge) is the edge the
     fragment's ramp and the corners' lit flags (`mesh.vert`, "Cel shading, the band's ramp") use.
   - **The hard highlight** (`shineLight`): what a white glossy surface of the slot's roughness reflects of the sun toward
@@ -404,9 +412,11 @@ come up.
 - **GPU skinning, how it's done** (`Renderer3D.Skin`, `skin.comp`, `normals.comp`, `CornerFans`): `Model.Draw`
   takes a `ModelPose` (local transforms for some nodes) and gives each mesh a skin moves one
   `SkinJob` (its joint matrices: inverse bind matrix, then the joint's posed transform), shared by the items of all its
-  primitives; each item has its own posed bounds for the shadow fit. Before any pass, skin.comp blends each vertex's four
-  joint matrices into a per-frame device buffer (one per frame in flight, reset at the frame's first use), then
-  normals.comp gives each vertex its normal as Blender's posed mesh has it; every pass draws from the posed buffer.
+  primitives; each item has its own posed bounds for the shadow fit. Before any pass, skin.comp blends each vertex's
+  four joint matrices (eight in a mesh where a primitive has a second set, JOINTS_1; one `SkinVertex` buffer more for
+  the whole mesh, `SkinData.More`, in which the primitives of four have no weight, so they are posed to the bit as
+  alone: `EightJointsTests`) into a per-frame device buffer (one per frame in flight, reset at the frame's first use),
+  then normals.comp gives each vertex its normal as Blender's posed mesh has it; every pass draws from the posed buffer.
   **Once a mesh, once a frame** (GM5 step B2; until then once a primitive, and again in every view): a model's mesh keeps all
   its primitives in one vertex and one index buffer (`Mesh.CreateParts`; a primitive is a run of the indices,
   `Mesh.FirstIndex`), with one set of skinning data (`SkinData`), so one pair of dispatches poses them all; a job remembers
@@ -745,6 +755,12 @@ second time), and top-level objects without a mesh.)
   view, orthographic scale from the height), and renders with EEVEE: 64 samples, filter 1.0 px,
   Standard view transform, no dither, flat colours as emission of strength 1 on a world background.
   Writes `Golden/r3d-<scene>.png`.
+  **A model's `hide`** (GM3 step 18) names nodes of it left out of the render, a body's top or shorts that a garment
+  takes the place of; a stage refuses it. **A figure at a time** (`--by-group`, the garments' sheets; GM3 step 18,
+  2026-12-19): Blender's peak grows with everything in a scene, 9 to 15.7 GB for a clothing sheet, so the background and
+  each figure are drawn in a pass of their own on the same camera, everything cleared between them, and
+  `compose_glow.py` (`merge_passes`) lays them together, each pixel from the pass that drew it: 1.75 to 2.94 GB. Against
+  the whole renders 10 to 49 pixels of about 1.5 million differ a sheet, by 1 to 4 levels.
 - **Models:** `Tools/BlenderReference/make_models.py` builds the test models in Blender and exports
   them to `Tests/Statventure.Tests/Data/Models/*.glb` (the script is their source; the same
   `make-blender-references.sh` runs it first). `blocks.glb`: a node hierarchy, a mesh with two
@@ -759,7 +775,9 @@ second time), and top-level objects without a mesh.)
   a head with four flanges that cast shadows on the grip and the head. `new-style-blade.glb` (GM3 step 6c): a sword in
   the slots `main` (the bevels), `dark` (the flat faces, dark as step 9's fullers under their runes), `main.trim` (pommel
   and guard), `wrap` (the grip) and `rune`, a hexagon-sectioned blade with three glyphs of 4 × 1 mm strokes on each flat
-  face, 0.7 mm off it: a glowing part inside its model's outline, in front of the model's other parts. The new-style
+  face, 0.7 mm off it: a glowing part inside its model's outline, in front of the model's other parts. `new-style-glass.glb`
+  (GM6 step C4): a ball of which only the far side is drawn (`glass`), half full of a liquid (`main`), with a rod standing in
+  it, a stopper and a foot (`main.trim`), all unhatched. The new-style
   scenes (`NewStyle` in `Scenes3D.cs`: the item in three views and beside GM2's shapes, the fit woman with her long hair
   from the front and from behind, the blade's glow in perspective, partly hidden by an old-style sword of its group
   crossing a glyph in front, and orthographic) give their models `tones` and the study's sun and line widths; the fit
@@ -1056,18 +1074,21 @@ second time), and top-level objects without a mesh.)
   | --- | --- | --- | --- |
   | Edges' mean | 4 | 3.5–6.0 levels (the bow's details: its thin limbs on the dark ground) | 6.6 |
   | Stray pixels, with own shadows | 1 in 10,000 | 0–12 (the sceptre's details, 12 of 76,593) | 1 in 5,800 (13) |
-  | Edge pixels, without own shadows in view | none | 0–1 (the breastplate's still, 1 of 179,776) | 1 in 160,000 (1) |
+  | Edge pixels, without own shadows in view | none | none judged since Q330 | none (M6's; 1 in 160,000 until 2026-12-19) |
   | The shadows' left over | 10 % | 3.9–12.8 % where judged (the sceptre's still) | 14 % |
   | Judged from (new, `ShadowFloor`) | always | 0.0008–0.034 levels a pixel in five; 0.30 and 0.46 in two | 0.1 |
 
   `ShadowFloor` (`CompareShadowed`; 0 for every other set, so nothing else changes): the left over is a share of the
   shadows' own difference, which in five of the ten pictures is next to nothing (the sword's still: 134 levels in all
   over 170,997 pixels inside surfaces, its left over 100 % of that); it is judged where the shadows' difference
-  averages 0.1 levels a pixel or more. The bows' two pictures and the breastplate's still have no own shadow in view
-  and are compared as scenes without shadows. The lines are M6's (at most 2.43 % unlike, 0.67 % missed, 0.95 % extra,
-  2.2 % off the total ink, 0.064 coverage), and the inside pixels off by more than 16 too (at most 102 of 175,626).
-  Each widened value set just under its worst fails that sample (`EachOfTheItemPicturesWidenedLimitsBites`); set by
-  the step as a new test's limits and accepted by the user as measured (Q158, 2026-12-13).
+  averages 0.1 levels a pixel or more. The bows' two pictures and the breastplate's still had no own shadow in view
+  and were compared as scenes without shadows; since the plate was made again on the raised bust (GM3 step 18, Q275) all
+  ten are compared with their shadows (the bows' own cover 13 and 15 pixels, the plate's still 2), so the edge pixels'
+  limit judges none of them and went back to M6's (the user's Q330). The lines are M6's (at most 2.43 % unlike, 0.67 %
+  missed, 0.95 % extra, 2.2 % off the total ink, 0.064 coverage), and the inside pixels off by more than 16 too (at most
+  102 of 175,626). Each widened value set just under its worst fails that sample
+  (`EachOfTheItemPicturesWidenedLimitsBites`); set by the step as a new test's limits and accepted by the user as
+  measured (Q158, 2026-12-13).
 - **Terrain chunks** (`TheTerrainsLevelsMeetWithoutCracks`): the reference scenes draw every chunk
   at stride 1 (cells 4-6 pixels on screen), so the levels are checked on their own: both terrain
   views drawn with the four chunks at strides 1, 2, 4 and 8 over a magenta background and without

@@ -117,7 +117,9 @@ public sealed partial class Battle
 
     void FindIngredients(Fighter enemy)
     {
-        var (sure, own) = (enemy.Traits.Bounty.SureIngredients, enemy.Traits.Bounty.Ingredients);
+        // Not what nobody knows: a battle may be opened without the mod that brought it (GM5-150).
+        bool Known(string id) => Rules.Items.Get(id) is not null;
+        var (sure, own) = (enemy.Traits.Bounty.SureIngredients.Where(Known).ToList(), enemy.Traits.Bounty.Ingredients.Where(ingredient => Known(ingredient.Item)).ToList());
         if (sure.Count > 0)
         {
             var first = Pick(sure);

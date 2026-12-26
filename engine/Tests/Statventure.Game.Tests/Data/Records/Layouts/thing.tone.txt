@@ -1,0 +1,10 @@
+thing.tone 1
+  1 lit: string = "#808080"
+  2 shadow: string = "#404040"
+  3 band: float64 = 0.3
+  4 shine: string? = null
+  5 shineRoughness: float64 = 0.3
+  6 shineThreshold: float64 = 0.9
+  7 glow: string? = null
+  8 glowStrength: float64 = 1
+  9 castsNoShadow: bool = false

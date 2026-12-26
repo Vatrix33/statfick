@@ -760,15 +760,16 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   game's format: would be a question for the user).
   The manager's ruling, 2026-12-14 (GM3 step 18): part models are not offered as a cutscene role's model. The game's
   part families (`models/weapon-parts/` and `models/caster-parts/`, and since step 18's batch 2a the armour's pieces,
-  `models/garments/`, and the shields, `models/shields/`: 8,500 models in `models-weapons.pak`, `models-casters.pak`,
-  the twelve `models-garments-<maker>-<sex>.pak` and `models-shields.pak`) are pieces the game puts together into
-  items, not models a role can stand as, and so many would make the selects unusable; no role's model select offers
-  them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
-  `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). A clips
-  select offers models with clips, which no part has. (Not: every model of the data offered, as before.)
-  The manager's choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
-  `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model
-  select (`CutscenePreviewTests`).
+  `models/garments/`, and the shields, `models/shields/`: 14,654 models since its batches 2b and 2c and the remakes, in
+  `models-weapons.pak`, `models-casters.pak`, the 96 `models-garments-….pak` and `models-shields.pak`) are pieces the
+  game puts together into items, not models a role can stand as, and so many would make the selects unusable; no role's
+  model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
+  `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). Since GM6 step C4
+  (2026-12-25) also the things of a town, `models/things/`, 140 more in `models-things.pak`. A clips
+  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) The manager's
+  choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
+  `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select
+  (`CutscenePreviewTests`).
 - **Q194 (the user, 2026-12-14, GM3 step 18's batch 2a; `Docs/Game/Arms.md`, "Questions from the steps"): the game's
   own packs' files listed unread at an open, "List them unread (Recommended)".** Its premise was wrong: it took the
   game's models for files, but every model in the game's packs is a record (kind `model`); the only files are `ui.pak`'s
@@ -1987,7 +1988,7 @@ name allowed, button Export: **the JSON tab's export picker**, step 9's `IExport
   1.4 ms with 2,021 rows shown, the filter 2.8 ms, an added entry 4.2 ms, a selection 4.8 ms, an arrow key 3.8 ms, a
   commit's marks under 0.1 ms.
 
-**Screens against Chromium (P36):** `list-marks` (1000 × 640: a mod over the repo's packs with a copy of the game's hall,
+**Screens against Chromium (P36):** `list-marks` (1000 × 640, since GM6 step C4 1120 high, for the list has the folder `things` too: a mod over the repo's packs with a copy of the game's hall,
 its own crypt changed, a new room with problems, a game room changed in the session, the crypt selected and active in the
 focused tree, the form showing it), `list-unreadable` (1000 × 800: a pack with an entry of each unreadable way, read-only,
 the notice with every reason, the game's audio closed) and `browser` (1000 × 640: Open over the empty editor, a mods

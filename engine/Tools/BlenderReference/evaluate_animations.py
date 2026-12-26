@@ -129,7 +129,7 @@ def evaluate(scene, folder):
             bake_rotations(bpy.data.actions[name])
             follow_the_body(bpy.data.actions[name])
             key_follows(rig, bpy.data.actions[name], composites)
-        build_layers(rig, scene["layers"], fps, scene.get("transitions") or ())
+        build_layers(rig, scene["layers"], fps, scene.get("transitions") or (), scene.get("masks") or ())
         start = 0
     else:
         action = bpy.data.actions[scene["clip"]]
@@ -397,19 +397,31 @@ def add_transitions(rig, track):
         bpy.ops.nla.transition_add()
 
 
-def build_layers(rig, layers, fps, transitions=()):
+def masked(rig, action, bones):
+    """What a layer with a bone mask plays of an action (the engine's StackLayer.Mask; Blender's NLA has none): a copy with
+    the F-curves of the bones named and of every bone under them, no others."""
+    covered = {b.name for name in bones if name in rig.data.bones for b in (rig.data.bones[name], *rig.data.bones[name].children_recursive)}
+    copy = action.copy()
+    curves = copy.layers[0].strips[0].channelbag(copy.slots[0]).fcurves
+    for curve in [c for c in curves if c.data_path.split('"')[1] not in covered]:
+        curves.remove(curve)
+    return copy
+
+
+def build_layers(rig, layers, fps, transitions=(), masks=()):
     """NLA tracks as the scene's layers (bottom first): each strip placed at its start (seconds times
     the frame rate), its action range the clip's part (clip time 0 is the action's first frame, as
     the exporter slides it), then scale, repeat, direction, blend type, extrapolation, blend in and
     out (after the length, which clamps them, in then out as Blender's setters do) and a fixed
-    influence (an influence F-curve whose one key holds the value)."""
+    influence (an influence F-curve whose one key holds the value). A layer with a mask plays its clips' masked() copies."""
     for index, layer in enumerate(layers):
         track = rig.animation_data.nla_tracks.new()
         for number, spec in enumerate(layer):
             action = bpy.data.actions[spec["clip"]]
             first = action.frame_range[0]
-            strip = track.strips.new("%s.%d" % (spec["clip"], number), int(math.floor(spec["start"] * fps)), action)
-            strip.action_slot = action.slots[0]
+            played = masked(rig, action, masks[index]) if masks and masks[index] else action
+            strip = track.strips.new("%s.%d" % (spec["clip"], number), int(math.floor(spec["start"] * fps)), played)
+            strip.action_slot = played.slots[0]
             strip.action_frame_end = first + (spec["clipEnd"] if spec.get("clipEnd") is not None else (action.frame_range[1] - first) / fps) * fps
             strip.action_frame_start = first + spec["clipStart"] * fps
             strip.scale = spec["scale"]

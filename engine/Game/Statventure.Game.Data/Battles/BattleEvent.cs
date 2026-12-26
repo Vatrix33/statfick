@@ -280,7 +280,7 @@ public sealed record IntentRead(string Reader, string Fighter, ChoiceKind? Kind,
 /// <summary>Somebody changes the weather for everybody (<see cref="BattleWeather.Ends"/>: for how long).</summary>
 public sealed record WeatherSet(string Fighter, BattleWeather Weather, Cause Cause) : BattleEvent;
 
-/// <summary>The weather somebody set is over; <paramref name="Now"/>: the place's own, which is back, or none.</summary>
+/// <summary>The weather somebody set has had its turns; <paramref name="Now"/>: the place's own, which is back, or none.</summary>
 public sealed record WeatherOver(BattleWeather Weather, BattleWeather? Now) : BattleEvent;
 
 /// <summary>Action Points lost at once.</summary>

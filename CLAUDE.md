@@ -22,8 +22,9 @@ Where this is worked on (decided 2026-10-30):
   references were captured there; the reference sources cache (`~/.cache/stat-fick-build/reference-src/`)
   is only there.
 - **Claude Code cloud sessions** (claude.ai/code, also from the phone app): Ubuntu 24.04, no GPU.
-  The environment's setup script is `engine/Tools/Scripts/cloud-setup.sh` (.NET 10, Vulkan on the CPU
-  via Mesa's lavapipe, Xvfb, Electron 44.5.0). The tests pass on the CPU Vulkan as on the GPU.
+  Choose the environment "statfick" (since 2026-12-25; "Default" installs nothing): its setup script runs
+  `engine/Tools/Scripts/cloud-setup.sh` out of the checkout (.NET 10, Vulkan on the CPU
+  via Mesa's lavapipe, Xvfb, Electron 44.5.0, Blender 5.2.0). The tests pass on the CPU Vulkan as on the GPU.
   Reference captures run under Xvfb. Fetching Chromium or Skia source from googlesource needs
   `chromium.googlesource.com` and `skia.googlesource.com` added to the environment's allowed domains; without
   them, GitHub's mirror works: `https://raw.githubusercontent.com/chromium/chromium/152.0.7977.89/<path>`.

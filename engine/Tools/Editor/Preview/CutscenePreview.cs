@@ -33,13 +33,13 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
 
     /// <summary>
     /// The folders of the game's part families (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>; since
-    /// its batch 2a the armour's pieces, <c>models-garments-*.pak</c>, and the shields, <c>models-shields.pak</c>), which no
-    /// role's model select offers (the manager's ruling, 2026-12-14: part models are not offered as a cutscene role's
-    /// model). Their models are pieces the game puts together into items or puts on a figure, not a model a role can stand
+    /// its batch 2a the armour's pieces, <c>models-garments-*.pak</c>, and the shields, <c>models-shields.pak</c>; since GM6
+    /// what a town sells, <c>models-things.pak</c>), which no role's model select offers (the manager's ruling, 2026-12-14:
+    /// part models are not offered as a cutscene role's model). Their models are pieces the game puts together into items or puts on a figure, not a model a role can stand
     /// as, and they are thousands, which would make the selects unusable. Nothing in a part model's data marks it as a
     /// part, so its folder names it. (A clips select offers models with clips, which no part has.)
     /// </summary>
-    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/garments/", "models/shields/", "models/weapon-parts/"];
+    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/garments/", "models/shields/", "models/things/", "models/weapon-parts/"];
 
     /// <summary>Whether a model at <paramref name="path"/> is one of the part families' (<see cref="PartFolders"/>).</summary>
     internal static bool IsPart(string path) => PartFolders.Any(f => path.StartsWith(f, StringComparison.Ordinal));

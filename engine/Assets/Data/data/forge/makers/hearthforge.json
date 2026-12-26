@@ -103,6 +103,41 @@
       "lit": "#ffe2a4",
       "shadow": "#e9b266",
       "strength": 1
+    },
+    "cover-edge": {
+      "lit": "#7d2c1a",
+      "shadow": "#4a160c",
+      "strength": 1
+    },
+    "shirt": {
+      "lit": "#5e5a57",
+      "shadow": "#2f2c2b",
+      "strength": 1
+    },
+    "shirt-seam": {
+      "lit": "#45413f",
+      "shadow": "#211f1e",
+      "strength": 1
+    },
+    "trousers": {
+      "lit": "#3f3631",
+      "shadow": "#1d1815",
+      "strength": 1
+    },
+    "leather": {
+      "lit": "#7a4e31",
+      "shadow": "#40281a",
+      "strength": 1
+    },
+    "leather-dark": {
+      "lit": "#583720",
+      "shadow": "#2b1a0f",
+      "strength": 1
+    },
+    "lace": {
+      "lit": "#2e2119",
+      "shadow": "#140e0a",
+      "strength": 1
     }
   }
 }

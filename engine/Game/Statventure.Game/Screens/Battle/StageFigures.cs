@@ -97,8 +97,26 @@ sealed class StageFigures : IDisposable
 
     static Palette Ring(string colour) => new(new Dictionary<string, string> { [StageGround.RingSlot] = colour });
 
+    /// <summary>Where the feet of a fighter's body are seen now, px of the stage (<see cref="StageFigure.Feet"/>); null without a figure.</summary>
+    public Vector2? FeetOf(string fighter, bool settled) => Of(fighter)?.Feet(_size.Height, settled);
+
     /// <summary>How large a fighter is beside the average man (1 without a figure).</summary>
     public float SizeOf(string fighter) => Of(fighter)?.Size ?? 1;
+
+    /// <summary>
+    /// The newer clips the stage plays, if the library has them: <see cref="BattleFigure.GetsUp"/> (GM5-92; else whoever is raised
+    /// stands at once) and <see cref="WeaponMoves.BothHandsThrust"/> (GM5-144; else a spear in both hands is swung).
+    /// </summary>
+    public HashSet<string> Newer { get; } = [];
+
+    /// <summary>Whether a newer clip is played.</summary>
+    public bool Plays(string clip) => Newer.Contains(clip) && _library?.Clips.Any(has => has.Name == clip) == true;
+
+    /// <summary>How long <paramref name="fighter"/> takes to stand if it is raised now, seconds: until it lies there, and up; 0: at once.</summary>
+    public double RisesIn(string fighter) => Of(fighter) is { Moves: { Fallen: true } moves } && Plays(BattleFigure.GetsUp) ? moves.Falls + Times!.At(BattleFigure.GetsUp, "stands") : 0;
+
+    /// <summary>The same until it can fight on: whoever fell away from its place goes back there first (GM5-176).</summary>
+    public double ReadyIn(string fighter) => RisesIn(fighter) + (Of(fighter) is { Lies: true } ? Times!.At("return", "land") : 0);
 
     // ---------- Who is there ----------
 
@@ -175,7 +193,7 @@ sealed class StageFigures : IDisposable
             return;
         }
         var (_, machine, clips, _) = _library!.Value;
-        var moves = BattleBeat.MovesOf(battle, fighter);
+        var moves = BattleBeat.MovesOf(battle, fighter, Plays(WeaponMoves.BothHandsThrust));
         var model = built.Actor.Model.Data;
         var (size, drawn) = (1f, 1f);
         if (look.Mannequin is null)
@@ -300,7 +318,8 @@ sealed class StageFigures : IDisposable
             case CueKind.Strikes when figure is not null:
                 figure.Moves.Play(beat.Parts[cue.Part].OffHand && !beat.Ranged ? BattleMove.OffHandAttack : BattleMove.Attack);
                 break;
-            case CueKind.Returns when figure is not null:
+            // (Whoever fell there stays: GM5-176.)
+            case CueKind.Returns when figure is { Lies: false }:
                 figure.Moves.Play(BattleMove.Return);
                 figure.Go(Vector2.Zero, At(stage, "return", "land"), TimingFunction.EaseInOut);
                 figure.Look(null);
@@ -327,7 +346,7 @@ sealed class StageFigures : IDisposable
                 if (beat.Ranged)
                     break;
                 figure.Moves.Play(BattleMove.Advance);
-                figure.Go(way.Goes, At(stage, "advance", "step2"), TimingFunction.EaseInOut);
+                figure.Go(way.Goes, At(stage, "advance", "step2"), TimingFunction.EaseInOut, beside: true);
                 break;
             case BeatKind.Item:
                 figure.Moves.Play(BattleMove.Item);
@@ -350,6 +369,15 @@ sealed class StageFigures : IDisposable
         }
     }
 
+    // Where one who falls beside its foe lies: out of the others' way, who lie or stand there, have their places there or come to that foe next.
+    Vector2 SpotFor(StageFigure falls, StageFigure? foe)
+    {
+        BattlePlaces.Body Of(StageFigure figure) => new(figure.Spot(_size.Width, _size.Height), figure.Side, BattleView.Metre * figure.Place.Scale);
+        var others = _figures.Values.Where(other => other != falls && !other.Fled).ToList();
+        var next = foe is null ? [] : others.Where(other => other.Side == falls.Side && !other.Moves.Fallen).Select(other => BattleStage.StandsAt(other.Place.At, other.Place.Scale, foe.Place.At, BattleStage.ReachOf("")));
+        return BattlePlaces.SpotOf(Of(falls), [.. others.Where(other => other.Moves.Fallen).Select(Of)], [falls.Place.At, .. others.Select(other => other.Place.At), .. next], _size.Height);
+    }
+
     // One thing that happened, on the figure it happened to.
     void Seen(BattleEvent e, BattleBeat beat, BeatPart part)
     {
@@ -362,11 +390,14 @@ sealed class StageFigures : IDisposable
             case StrikeMissed missed:
                 Of(missed.Target)?.Dodge();
                 break;
-            case Fell fell:
-                Of(fell.Fighter)?.Moves.Fall();
+            case Fell fell when Of(fell.Fighter) is { } fallen:
+                fallen.Moves.Fall();
+                // Beside its foe it lies there (GM5-176).
+                if (fallen.Away)
+                    fallen.LieAt(SpotFor(fallen, beat.Aim is { } aim ? Of(aim) : null), Times!.At("death", "fall"), _size.Width, _size.Height);
                 break;
             case RoseAgain rose when Of(rose.Fighter) is { Moves.Fallen: true } raised:
-                raised.Rise();
+                Raise(raised, atOnce: !Plays(BattleFigure.GetsUp));
                 break;
             case TurnBegan began:
                 // What it took lasts until its next turn.
@@ -388,6 +419,15 @@ sealed class StageFigures : IDisposable
         }
     }
 
+    // Whoever is raised stands up where it lies, and goes home first if that isn't its place (GM5-176).
+    void Raise(StageFigure figure, bool atOnce)
+    {
+        var stands = atOnce ? 0 : RisesIn(figure.Fighter.Id);
+        figure.Rise(atOnce);
+        if (figure.Lies)
+            figure.ComeHome(stands, Times!.At("return", "land"));
+    }
+
     static bool Stuns(BattleEffect effect) => effect is BattleEffect.Stun || effect is BattleEffect.Status status && status.Parts.OfType<BattleEffect.Stun>().Any();
 
     /// <summary>
@@ -401,7 +441,7 @@ sealed class StageFigures : IDisposable
             var fighter = figure.Fighter;
             figure.Hidden = false;
             if (fighter.Alive && figure.Moves.Fallen)
-                figure.Rise();
+                Raise(figure, atOnce: true);
             // (Whoever has gone home isn't fallen; no longer in the battle's eyes, it is on its way out.)
             if (!fighter.Alive && fighter.IsHero)
                 figure.Moves.Fall();

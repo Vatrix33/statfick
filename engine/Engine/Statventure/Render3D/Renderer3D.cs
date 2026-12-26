@@ -452,9 +452,11 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     {
         public ulong Rest;
         public ulong Influences;
+        public ulong More;
         public ulong Joints;
         public ulong Posed;
         public uint Count;
+        public uint Eight;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -573,9 +575,12 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         {
             Rest = job.Data.Rest.Address,
             Influences = job.Data.Influences.Address,
+            // (a mesh of four a vertex reads no more: the first four's buffer stands in, never read)
+            More = (job.Data.More ?? job.Data.Influences).Address,
             Joints = joints,
             Posed = posed,
             Count = (uint)job.Data.VertexCount,
+            Eight = job.Data.More is null ? 0u : 1u,
         });
         commands.Dispatch((job.Data.VertexCount + 63) / 64);
     }

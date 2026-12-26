@@ -157,19 +157,52 @@ public class BattleReactionsTests
         Assert.Equal("Steam", Borne(field.Target));
         field.Table.UntilNextTurnOf(field.Target);
         Assert.Equal(("", usual), (Borne(field.Target), Hits()));
-        // A spell without damage does the same, and no trap goes off for it; one who can't be weakened only stops burning.
+        // A spell without damage does the same, and no trap goes off for it; one who can't be weakened only stops burning, and suffers the rest of it.
         field.Lay(field.Target, "burning");
         var glyph = new TimedEffect("trap", "Glyph", new BattleEffect.Trap(TrapKind.FrostGlyph, 25, 0, 2));
         Bear(field.Second, glyph);
         field.Target.Effects = [.. field.Target.Effects, glyph];
-        Assert.DoesNotContain(field.Strike("water", power: 0), told => told is HpLost or TrapSprung);
+        happened = field.Strike("water", power: 0);
+        Assert.DoesNotContain(happened, told => told is TrapSprung);
+        Assert.Equal((30, Of("steam")), Assert.Single(Losses(happened, "target").Select(lost => (lost.Amount, lost.Cause))));
         field.Target.Effects = [.. field.Target.Effects.Where(timed => timed != glyph)];
         Assert.Equal("Steam", Borne(field.Target));
         field.Target.Effects = [];
         field.Lay(field.Target, "burning");
         Bear(field.Target, For(99, new BattleEffect.DebuffImmune()));
-        Assert.Equal("Steam", Assert.Single(field.Strike("water").OfType<EffectRefused>()).Effect.Name);
-        Assert.Equal("Test", Borne(field.Target));
+        happened = field.Strike("water");
+        Assert.Equal("Steam", Assert.Single(happened.OfType<EffectRefused>()).Effect.Name);
+        Assert.Equal(("Test", 1030), (Borne(field.Target), Lost(happened, "target")));
+    }
+
+    /// <summary>GM5-157: what the Burning still had to do is dealt at once, so that whoever sets off Steam loses nothing by it.</summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public void SteamDealsWhatStillBurnt(bool hero)
+    {
+        var field = new Field(hero);
+        field.Table.Lay(field.Ally, field.Target, Sure("burning", 3) with { Amount = 100 });
+        var burnt = Losses(field.Table.UntilNextTurnOf(field.Target), "target").Single();
+        Assert.Equal((100, "fire", "ally"), (burnt.Amount, burnt.Element, burnt.By));
+        // The hit, then two turns' fire in one, by whoever's water it was, before the fire is out.
+        var happened = field.Strike("water");
+        Assert.Equal([(1000, "water", Spell, "caster"), (200, "fire", Of("steam"), "caster")], Losses(happened, "target").Select(lost => (lost.Amount, lost.Element!, lost.Cause, lost.By!)));
+        Assert.Equal([typeof(ElementsReacted), typeof(HpLost), typeof(HpLost), typeof(EffectCured), typeof(EffectBegan)], happened.Select(told => told.GetType()));
+        Assert.Empty(Losses(field.Table.UntilNextTurnOf(field.Target), "target"));
+        // Its strength is the reaction's (GM5-37), and a fall by it is that spell's; the fallen one neither stops burning nor sees worse.
+        field = new(hero);
+        field.Lay(field.Target, "burning");
+        Hurt(field.Target, 1045);
+        happened = field.Strike("water", new() { ReactionStrength = 1.5 }, draws: hero ? [] : [NoArtifact]);
+        Assert.Equal([1000, 45], Losses(happened, "target").Select(lost => lost.Amount));
+        Assert.Contains(new Fell("target", "caster"), happened);
+        Assert.DoesNotContain(happened, told => told is EffectCured or EffectBegan);
+        // One the hit has felled burns no more; water on a friend only puts it out.
+        field = new(hero);
+        field.Lay(field.Target, "burning");
+        field.Lay(field.Ally, "burning");
+        Hurt(field.Target, 1000);
+        Assert.Single(Losses(field.Strike("water", draws: hero ? [] : [NoArtifact]), "target"));
+        Assert.IsType<EffectCured>(Assert.Single(field.Table.Help(field.Caster, field.Ally, "water", 0, new())));
     }
 
     /// <summary>Any Water spell on an ally ends their Burning, any Holy one Hexed and Withered, before it does anything else.</summary>
@@ -205,25 +238,29 @@ public class BattleReactionsTests
     }
 
     [Theory, InlineData(false), InlineData(true)]
-    public void ToppleTakesAnActionPoint(bool hero)
+    public void ToppleTakesTwoActionPoints(bool hero)
     {
         var field = new Field(hero);
         field.Lay(field.Target, "off-balance");
         var happened = field.Strike("earth");
-        Assert.Contains(new LossAwaits("target", 1, ActionPointLoss.Stagger, Of("topple")), happened);
+        Assert.Contains(new LossAwaits("target", 2, ActionPointLoss.Stagger, Of("topple")), happened);
         Assert.Equal("", Borne(field.Target));
         var turn = field.Table.UntilNextTurnOf(field.Target);
-        Assert.Equal([new ActionPointsLost("target", 1, ActionPointLoss.Stagger), new TurnBegan("target", 4)], turn.TakeLast(2));
+        // One attack less (GM5-156): of 5 AP one would have taken none.
+        Assert.Equal([new ActionPointsLost("target", 2, ActionPointLoss.Stagger), new TurnBegan("target", 3)], turn.TakeLast(2));
         // None of one the hit has felled, who also ends nothing more.
         var fallen = new Field(hero);
         fallen.Lay(fallen.Target, "off-balance");
         Hurt(fallen.Target, 1300);
         Assert.DoesNotContain(fallen.Strike("earth", draws: hero ? [] : [NoArtifact]), told => told is LossAwaits or EffectCured);
         // Of two staggers the larger counts.
-        field.Target.Waiting = new(Stagger: 2);
-        field.Lay(field.Target, "off-balance");
-        field.Strike("earth");
-        Assert.Equal(2, field.Target.Waiting.Stagger);
+        foreach (var (before, after) in new[] { (3, 3), (1, 2) })
+        {
+            field.Target.Waiting = new(Stagger: before);
+            field.Lay(field.Target, "off-balance");
+            field.Strike("earth");
+            Assert.Equal(after, field.Target.Waiting.Stagger);
+        }
         // One who stands fast, or whom nothing harmful holds on, only takes the damage.
         foreach (var guard in new BattleEffect[] { new BattleEffect.Steadfast(), new BattleEffect.DebuffImmune() })
         {
@@ -512,8 +549,9 @@ public class BattleReactionsTests
         Assert.Equal(600, Healed(Struck(out _, "blood", "withered"), "caster"));
         told = Struck(out field, "death", "bleeding");
         Assert.Equal(Math.Floor(field.Target.MaxHp!.Value * 3 / 100) * 6, Losses(told, "target")[1].Amount);
+        // Not the Action Points a Topple takes.
         Struck(out field, "earth", "off-balance");
-        Assert.Equal(1, field.Target.Waiting.Stagger);
+        Assert.Equal(2, field.Target.Waiting.Stagger);
         Struck(out field, "wind", "burning");
         Assert.Equal(10, Status(field.Third, "burning").Amount);
     }
@@ -657,5 +695,23 @@ public class BattleReactionsTests
         Assert.Equal(["Seal", "Sear"], happened.Take(2).Select(told => Assert.IsType<ElementsReacted>(told).Reaction.Name));
         Assert.Equal(["Gash", "Grace"], happened.OfType<EffectCured>().Select(cured => cured.Effect.Name));
         Assert.Equal((1100, "jolt x2"), (Losses(happened, "foe")[0].Amount, Borne(foe)));
+    }
+
+    /// <summary>Stacks of the largest number there is, one more or as many again: they stay the most, and don't turn round to one.</summary>
+    [Fact]
+    public void AModsMostStacksStayTheMost()
+    {
+        var elements = new BattleElements(new Dictionary<string, BattleStatus>
+        {
+            ["gash"] = new() { Name = "Gash", Element = "blood" }, ["jolt"] = new() { Name = "Jolt", Element = "lightning", MostStacks = int.MaxValue },
+        }, new Dictionary<string, BattleReaction> { ["feed"] = new() { Name = "Feed", Element = "ice", Statuses = ["gash"], Feeds = "jolt", MoreStacks = int.MaxValue } });
+        var rules = new BattleRules(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Elements = elements };
+        var (hero, foe) = (Hero(), Foe());
+        var table = new Table(rules, hero, foe);
+        table.Lay(hero, foe, "gash");
+        table.Strike(HitOf(hero, "ice"), [foe], new(Sure("jolt")), 0);
+        Assert.Equal(int.MaxValue, Status(foe, "jolt").Stacks);
+        table.Lay(hero, foe, "jolt");
+        Assert.Equal(int.MaxValue, Status(foe, "jolt").Stacks);
     }
 }

@@ -36,7 +36,7 @@ public class RaceDataTests
 
     /// <summary>
     /// The races as the game holds them: races.json converted, each with the swatches, the colour rows' titles and the size
-    /// in the hand its committed file has (the old game has none of them: the maker's colours and their rows' titles,
+    /// in the hand its committed file has, and what its bare hands strike like (the old game has none of them: the maker's colours and their rows' titles,
     /// GM2-P49, are given by the steps that make each race's parts, GM2 step 9, in the race's file itself, GM2 step 6; the
     /// size in the hand by GM3 step 11, Q82), so writing the races again keeps them.
     /// </summary>
@@ -45,7 +45,32 @@ public class RaceDataTests
             ? r with { Race = Kept(r.Race, RecordSerializer.FromJson<Race>(File.ReadAllBytes(Path.Combine(RacesFolder, r.Id + ".json")))) }
             : r)];
 
-    static Race Kept(Race converted, Race file) => converted with { Swatches = file.Swatches, ColourTitles = file.ColourTitles, ItemSize = file.ItemSize };
+    static Race Kept(Race converted, Race file) => converted with
+    {
+        Swatches = file.Swatches,
+        ColourTitles = file.ColourTitles,
+        ItemSize = file.ItemSize,
+        // What a race's bare hands look and sound like (GM5-174), in its effect.
+        Passive = converted.Passive with
+        {
+            Effects = [.. converted.Passive.Effects.Select(effect => effect is UnarmedName name ? name with { Strikes = file.Passive.Effects.OfType<UnarmedName>().Single().Strikes } : effect),
+                // One without a name, whose hands the old game has nothing of (GM5-175).
+                .. file.Passive.Effects.OfType<UnarmedName>().Where(name => name.Name.Length == 0)],
+        },
+    };
+
+    /// <summary>
+    /// Whose bare hands are more than fists (GM5-174): of the 28 races the Half-Beast's and the Lizardman's, which strike as claws; the
+    /// Lizardman's are called "Unarmed" all the same (GM5-175). The beasts among the others have their claws and horns from their enemy (<c>FighterTraits.NaturalWeapon</c>), a Beast from its class.
+    /// </summary>
+    [Fact]
+    public void OfTheRacesTheHalfBeastAndTheLizardmanStrikeWithClaws()
+    {
+        var strikes = Directory.EnumerateFiles(RacesFolder, "*.json").Select(file => (Id: Path.GetFileNameWithoutExtension(file), Totals: RaceTotals.Of(RecordSerializer.FromJson<Race>(File.ReadAllBytes(file)), 1, 0)))
+            .Select(race => (race.Id, race.Totals.UnarmedStrikes, race.Totals.UnarmedName)).OrderBy(race => race.Id, StringComparer.Ordinal).ToList();
+        Assert.Equal(28, strikes.Count);
+        Assert.Equal([("half-beast", UnarmedName.Claws, "Claws"), ("lizardman", UnarmedName.Claws, null)], strikes.Where(race => race.UnarmedStrikes is not null));
+    }
 
     /// <summary>
     /// The playable races' sizes in the hand (the user's Q82 of GM3, 2026-12-12): the builders' race sizes (GM2-P38, the

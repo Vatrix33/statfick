@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.06,
+      "drawing": "chevrons",
+      "every": 0.08,
+      "size": 1.5,
+      "place": [
+        0,
+        1.15,
+        0.9
+      ],
+      "colours": {
+        "edge": "#2f7fb5",
+        "light": "#bfe8ff"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.25,
+  "stillFor": 0.6
+}

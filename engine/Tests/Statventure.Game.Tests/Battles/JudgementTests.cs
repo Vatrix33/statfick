@@ -250,6 +250,10 @@ public class JudgementTests
         var blow = Blow(battle, "hero", "foe");
         Assert.Equal((0, Math.Round(Later * blow, 6), Math.Round(Later * blow * 2, 6)), (Lose(1), Lose(2), Lose(5)));
         double Lose(int points) => Math.Round(Try(battle, trying => trying.Find("hero")!.Waiting = new(points, 0, 0)).Ill, 6);
+        // So a shock, and a Topple, are worth one blow to whoever chooses, which they weren't with one point each (GM5-156).
+        var elements = BattleElementsRecordTests.Game;
+        Assert.Equal(Later * blow, Ill(battle, new BattleEffect.Status("shocked", elements.Statuses["shocked"], 1, 1, 0, [])), 6);
+        Assert.Equal(Later * blow, Try(battle, trying => trying.Find("hero")!.Waiting = new(Stagger: elements.Reactions["topple"].ActionPoints)).Ill, 6);
     }
 
     [Fact]

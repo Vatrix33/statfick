@@ -121,9 +121,10 @@ public sealed record FighterState
             Passives = CalledAs == Battle.StandardId ? [.. Passives.Where(IsAllowed)] : [],
             Tally = Tally with
             {
-                HitsWithoutCrit = Math.Max(0, Tally.HitsWithoutCrit), CritsInARow = Math.Max(0, Tally.CritsInARow), CountedAttacks = Math.Max(0, Tally.CountedAttacks),
-                EvadedPercent = Math.Max(0, Tally.EvadedPercent), Kills = Math.Max(0, Tally.Kills),
-                Charges = new Dictionary<string, int>(Tally.Charges.Where(charge => charge.Value > 0)),
+                // One more than the largest number there is would be the least.
+                HitsWithoutCrit = BattleState.Turns(Tally.HitsWithoutCrit), CritsInARow = BattleState.Turns(Tally.CritsInARow), CountedAttacks = BattleState.Turns(Tally.CountedAttacks),
+                EvadedPercent = Math.Max(0, Tally.EvadedPercent), Kills = BattleState.Turns(Tally.Kills),
+                Charges = new Dictionary<string, int>(Tally.Charges.Where(charge => charge.Value > 0).Select(charge => KeyValuePair.Create(charge.Key, BattleState.Turns(charge.Value)))),
             },
             Memory = Memory with { History = [.. Memory.History.TakeLast(MindMemory.Remembered)] },
             DamageSum = Math.Max(0, DamageSum),
@@ -144,10 +145,12 @@ public sealed record FighterState
         };
     }
 
-    // A slot is empty that holds what isn't in the pack (as often), the last such first, and the off hand with a two-handed weapon the
-    // other hasn't: a save's checks refuse both (ActorGear).
+    // Without the items the data doesn't know (GM5-150). A slot is empty that holds what isn't in the pack (as often), the last such first, and the
+    // off hand with a two-handed weapon the other hasn't: a save's checks refuse both (ActorGear).
     static ActorGear Carried(ActorGear gear, ItemRules items)
     {
+        foreach (var gone in gear.Items.Where(id => items.Get(id) is null).ToList())
+            gear = gear.Without(gone);
         void Empty(EquipmentSlot slot) => gear = gear with { Equipment = gear.Equipment.With(slot, null) };
         if (gear.Equipment.OffHand is { Length: > 0 } second && second != gear.Equipment.PrimaryHand && items.Get(second) is { TwoHanded: true })
             Empty(EquipmentSlot.OffHand);
@@ -160,10 +163,11 @@ public sealed record FighterState
     // Whether a save's checks take it, which would refuse the whole character: a class's effect or passive with a word it doesn't know.
     static bool IsAllowed(object part) => RecordChecks.Check(part).Count == 0;
 
-    // Not a status nobody knows, a stun without an end, nor what was used up.
+    // Not a status nobody knows, a stun without an end or a status that waits for no turn's Action Points without one (its kind may have changed since:
+    // GM5-146), nor what was used up.
     static bool IsWhole(TimedEffect timed, BattleRules rules) => timed.Effect switch
     {
-        BattleEffect.SavedStatus status => rules.Elements.Statuses.TryGetValue(status.Id, out var kind) && (timed.Ends is not null || !kind.Stuns),
+        BattleEffect.SavedStatus status => rules.Elements.Statuses.TryGetValue(status.Id, out var kind) && (timed.Ends is not null || kind.ActionPoints > 0),
         BattleEffect.Stun => timed.Ends is not null,
         BattleEffect.TimedBarrier barrier => barrier.Amount > 0,
         BattleEffect.Held held => held.Hits is null or > 0,

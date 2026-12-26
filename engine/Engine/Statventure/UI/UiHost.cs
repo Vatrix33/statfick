@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Text;
 using Statventure.Core;
@@ -17,7 +18,7 @@ namespace Statventure.UI;
 /// becomes the window's (system shapes, cursor images), the system's clipboard, caret blink time
 /// and reduced-motion setting become the document's, and every frame updates and paints it at the
 /// window's pixel density. Images and text resources (SVG) come from <see cref="LoadImage"/> and
-/// <see cref="LoadText"/>, else from the document's data (<see cref="UiDocument.Files"/>: PNG images
+/// <see cref="LoadText"/>, else from the document's data (<see cref="UiDocument.Files"/>: PNG and JPEG images
 /// decoded, SVG read as text; S7-1, S7-4, Q25). A minimized window's document is hidden (visibilitychange; no frames,
 /// its timers throttled as Chromium's, with the sound's audibility from <see cref="Audio"/>), and
 /// the document unloads when the host goes (pagehide, unload).
@@ -49,6 +50,9 @@ public sealed class UiHost : IDisposable
 
     /// <summary>The 3D views shown in the document's surface elements (Docs/Renderer-3D.md, "3D views in the UI").</summary>
     public SurfaceViews Views { get; }
+
+    /// <summary>Large pictures loaded beside the frame and let go again (<see cref="UiPictures"/>): drawn wherever a style names their url.</summary>
+    public UiPictures Pictures { get; }
 
     /// <summary>Loads an image by url (RGBA, not premultiplied); null when there is none (then the document's data is read).</summary>
     public Func<string, RgbaImage?>? LoadImage
@@ -99,7 +103,9 @@ public sealed class UiHost : IDisposable
         _resources = new UiResources(document, message => Log.Warning("UI", message));
         document.Clipboard = new SystemClipboard();
         document.CaretBlinkInterval = SystemSettings.CaretBlinkInterval;
-        document.Layout.Context.ImageSize = url => Image(url) is { } image ? new Vector2(image.Pixels.Width, image.Pixels.Height) : null;
+        Pictures = new UiPictures(document, gpu, _resources);
+        document.Layout.Context.ImageSize = url => Pictures.Find(url) is { } picture ? new Vector2(picture.Width, picture.Height)
+            : Image(url) is { } image ? new Vector2(image.Pixels.Width, image.Pixels.Height) : null;
         Views = new SurfaceViews(document);
         _painter = new UiPainter(document)
         {
@@ -140,6 +146,8 @@ public sealed class UiHost : IDisposable
 
     Canvas.CanvasImage? Drawn(string url)
     {
+        if (Pictures.Find(url) is { } picture)
+            return picture;
         if (Image(url) is not { } image)
             return null;
         return image.Drawn ??= new Canvas.CanvasImage(image.Pixels);
@@ -248,6 +256,7 @@ public sealed class UiHost : IDisposable
     /// </summary>
     public void Render(Frame frame, GpuImage target)
     {
+        Pictures.Upload(frame);
         Views.Update(frame);
         _canvas.Begin(target.Width, target.Height);
         _painter.Paint(_canvas);
@@ -262,6 +271,7 @@ public sealed class UiHost : IDisposable
         Document.EventLoop.Wake = null;
         _painter.Dispose();
         _canvas.Dispose();
+        Pictures.Dispose();
         foreach (var image in _images.Values)
             image?.Drawn?.Dispose();
         _images.Clear();
@@ -271,15 +281,25 @@ public sealed class UiHost : IDisposable
 /// <summary>
 /// The images and SVG text a document's urls name (Docs/Assets.md, "UI"; S7-1, S7-4, Q25): what the game's
 /// callbacks give, else the file at that data path in the document's data (<see cref="UiDocument.Files"/>),
-/// a PNG decoded to RGBA, an SVG's UTF-8 text. An image or SVG that isn't there (or isn't a data path, or is
-/// a record), isn't a PNG, doesn't decode or isn't UTF-8 shows nothing and is reported once per url, as
-/// Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
+/// a PNG or JPEG decoded to RGBA (whichever its first bytes say it is, as Chromium goes by them and not by the
+/// name), an SVG's UTF-8 text. An image or SVG that isn't there (or isn't a data path, or is a record), isn't a PNG
+/// or JPEG, is a JPEG the engine would show otherwise than Chromium (<see cref="JpegFile"/>), is too large
+/// (<see cref="MostPixels"/>), doesn't decode or isn't UTF-8 shows nothing and is reported once per url, as Chromium shows a broken image; a damaged pack entry stays an error (Q6). SVG images (<c>.svg</c>, and
 /// <c>data:image/svg+xml</c> urls, which the painter reads itself) aren't images here.
 /// </summary>
 internal sealed class UiResources(UiDocument document, Action<string> report)
 {
     static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
     static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+    /// <summary>
+    /// The most pixels an image may have, 4096 × 4096 (GM6-160): a town's four rooms from a mod are then at most some 340 MB of a graphics card's
+    /// memory. A file says itself how large it is, and 700 bytes that say 23,000 × 23,000 took 2.8 GB to decode.
+    /// </summary>
+    internal const int MostPixels = 4096 * 4096;
+
+    /// <summary>The most an image may measure on one side: a texture of more many graphics cards don't take.</summary>
+    internal const int MostOnASide = 16384;
 
     readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
@@ -291,7 +311,16 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
     {
         if (LoadImage?.Invoke(url) is { } given)
             return given;
-        if (document.Files is not { } files || IsSvg(url))
+        return document.Files is { } files ? Image(url, files) : null;
+    }
+
+    /// <summary>The image a url names in <paramref name="files"/>, without the game's callbacks: on any thread.</summary>
+    public RgbaImage? Image(string url, VirtualFileSystem files) => Image(url, files, (width, height, pixels) => new RgbaImage(width, height, pixels.ToArray()));
+
+    /// <summary>What <paramref name="use"/> makes of the image a url names in <paramref name="files"/> (<see cref="ImageFile.Decode"/>): on any thread.</summary>
+    public T? Image<T>(string url, VirtualFileSystem files, PixelsUse<T> use) where T : class
+    {
+        if (IsSvg(url))
             return null;
         if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
         {
@@ -300,18 +329,37 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
         }
         if (Read(files, url) is not { } bytes)
             return null;
-        if (!bytes.AsSpan().StartsWith(PngSignature))
+        var jpeg = JpegFile.Is(bytes);
+        if (!jpeg && !bytes.AsSpan().StartsWith(PngSignature))
         {
-            Report(url, "isn't a PNG image");
+            Report(url, "isn't a PNG or JPEG image");
+            return null;
+        }
+        (long Width, long Height) size = default;
+        if (jpeg)
+        {
+            if (JpegFile.Problem(bytes, out var named) is { } problem)
+            {
+                Report(url, problem);
+                return null;
+            }
+            size = named;
+        }
+        // A PNG begins with its size, after the signature and the first chunk's length and name.
+        else if (bytes.Length >= 24)
+            size = (BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(16)), BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(20)));
+        if (size.Width > MostOnASide || size.Height > MostOnASide || size.Width * size.Height > MostPixels)
+        {
+            Report(url, $"is {size.Width} × {size.Height} pixels, more than the engine shows ({MostOnASide} on a side, {MostPixels / 1_000_000} million in all)");
             return null;
         }
         try
         {
-            return ImageFile.Load(bytes);
+            return ImageFile.Decode(bytes, use);
         }
         catch (InvalidDataException)
         {
-            Report(url, "doesn't decode as a PNG image");
+            Report(url, $"doesn't decode as a {(jpeg ? "JPEG" : "PNG")} image");
             return null;
         }
     }

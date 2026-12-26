@@ -126,6 +126,45 @@ public class BattleShowTests
         Assert.Equal((1, false), (_rested, _show.Busy));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ItGoesOnAlsoWhereNobodyListens(bool skipped)
+    {
+        var show = new BattleShow(_pace);
+        show.Add([Turn("a"), Drinks("b")]);
+        // (Elsewhere: one that stood still would do so for ever.)
+        var played = Task.Run(() =>
+        {
+            if (skipped)
+                show.Skip();
+            else
+                show.Advance(10);
+        });
+        Assert.Same(played, await Task.WhenAny(played, Task.Delay(5000)));
+        Assert.False(show.Busy);
+    }
+
+    /// <summary>What comes next waits until whoever is raised stands, counted from the part of the beat in which they are seen to rise.</summary>
+    [Theory]
+    [InlineData(null, 1.94)]
+    [InlineData(0, 2.76)]
+    [InlineData(1, 3.72)]
+    public void TheNextBeatWaitsForWhoeverRises(int? part, double over)
+    {
+        _show.Rising = who => who == "c" ? 2 : 0;
+        // (Two arrows: seen .76 and 1.72 s after the first is drawn, the next beat .22 s later.)
+        var shots = new BattleBeat(BeatKind.Attack, "a", "b") { Moves = new(WeaponHold.Bow, "bow") };
+        shots.Parts.Add(new());
+        if (part is { } raised)
+            shots.Parts[raised].Events.Add(new RoseAgain("c", 5, new(CauseKind.Item, "x", "X")));
+        _show.Add([shots, Turn("d")]);
+        _show.Advance(over - .001);
+        Assert.Equal("a", _show.Beat!.Fighter);
+        _show.Advance(.002);
+        Assert.Equal("d", _show.Beat!.Fighter);
+    }
+
     [Fact]
     public void WhoeverHearsItRestMayAddMore()
     {

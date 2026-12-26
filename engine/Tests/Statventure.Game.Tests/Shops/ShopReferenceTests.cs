@@ -17,7 +17,7 @@ namespace Statventure.Game.Tests;
 /// The port's shop window against the old one (GM6 steps B2 and B3; Docs/Game/Towns.md, "How it works"): every state of Buy, Sell
 /// and Reforge that step B1 captured in Chromium (<c>Golden/town-ui[@1.65].json.gz</c>) is brought about in the port's own window, with the
 /// same hero and the same goods, and every element lies where the old one lay and every text says the same. What the port changes
-/// is named: for all states in <see cref="Compare"/>, <see cref="LikeTheOld"/> and <see cref="OldMessageLine"/>, for one state in its
+/// is named: for all states in <see cref="ShopWindow.WithoutTheRoomsLayout"/>, <see cref="Compare"/>, <see cref="LikeTheOld"/> and <see cref="OldMessageLine"/>, for one state in its
 /// <see cref="Scene.Says"/>.
 /// </summary>
 public partial class ShopReferenceTests
@@ -185,6 +185,8 @@ public partial class ShopReferenceTests
                 w.Lay(ShopWindow.Robe);
                 w.Press(ShopWindow.Part(2));
             },
+            // The Tailor works at a table (GM6-91).
+            Says = ["Take it off the anvil → Take it off the table", "On the anvil → On the table"],
         },
         ["general-buy"] = new("general"),
         ["general-bought"] = new("general")
@@ -311,9 +313,12 @@ public partial class ShopReferenceTests
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("freeze").GetString()!, "freeze");
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
         if (likeTheOld)
+        {
+            w.WithoutTheRoomsLayout();
             w.Document.AddStylesheet(OldOptions, "old options");
-        if (likeTheOld && name == "smith-sell-narrow")
-            w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
+            if (viewport[0].GetSingle() <= 1240)
+                w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
+        }
         w.Towns.Carriage = new ShopWindow.Horse();
         w.Towns.Bonuses = new(SalePercent: scene.Salesman);
         w.Towns.Companions = new ShopWindow.Party(scene.Companions);
@@ -337,8 +342,8 @@ public partial class ShopReferenceTests
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
     /// goods (a countdown now, GM6-26, shorter than the old line, and without capitals, GM6-67), why nothing can be sold at once, which the button says itself
     /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), what a
-    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75, GM6-78), what the rows call a consumable, and the
-    /// line for messages.
+    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75, GM6-78), what the rows call a consumable, where
+    /// its picture stands, and the line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
     {
@@ -358,6 +363,7 @@ public partial class ShopReferenceTests
         w.Q("#shop-refresh").SetAttribute("style", "text-transform: uppercase");
         if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
             nothing.TextContent = "Sell all non-favorites";
+        PictureAbove(w.Q("#shop-detail"));
         if (state.GetProperty("markup").GetString()!.Contains("<p class=\"eyebrow\">CONSUMABLE</p>", StringComparison.Ordinal))
         {
             var (over, badge) = (w.Q("#shop-detail .spell-detail-heading .eyebrow"), w.Q("#shop-detail .spell-badges > span:last-child"));
@@ -370,6 +376,16 @@ public partial class ShopReferenceTests
         OldRows(w.Q("#shop-modal"));
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
+    }
+
+    /// <summary>The picture of a consumable or an ingredient stood above its details; now it is in them, as the pack's (GM6-85).</summary>
+    internal static void PictureAbove(UiElement detail)
+    {
+        if (detail.Descendants().FirstOrDefault(e => e.HasClass("goods-art")) is not { } picture)
+            return;
+        Assert.True(picture.Parent!.HasClass("item-detail"));
+        picture.Remove();
+        detail.InsertBefore(picture, detail.ElementChildren.First(e => e.HasClass("item-detail")));
     }
 
     /// <summary>The rows say of a consumable what it is used as, as the pack does (GM6-77): the old words, "Consumable" alone, put back; how many rows had more.</summary>
@@ -385,11 +401,11 @@ public partial class ShopReferenceTests
     [GeneratedRegex("Consumable · (Potion|Poison|Trap|Supplies)")]
     private static partial Regex Used();
 
-    /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
-    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-option .shop-row-main { overflow-wrap: normal; }";
+    /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5), and the anvil was a small drawing (GM6-89).</summary>
+    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-anvil-art { width: 160px; height: 88px; } .reforge-option .shop-row-main { overflow-wrap: normal; }";
 
     /// <summary>In a window hardly wide enough for two lists the price stood beside the words, which had no room (GM6-140).</summary>
-    const string OldNarrowRows = """
+    internal const string OldNarrowRows = """
         :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) { display: grid; }
         .shop-row:not(.reforge-option) .shop-row-main { max-width: none; min-width: 0; }
         .shop-row:not(.reforge-option) .shop-row-main small { width: auto; min-width: auto; }
@@ -425,6 +441,7 @@ public partial class ShopReferenceTests
     {
         var problems = new List<string>();
         var lines = LaidOut.TextFragments(mine.Document!);
+        const float Gap = 12;
         Elements(old.Window, mine, 0);
         return problems;
 
@@ -440,7 +457,10 @@ public partial class ShopReferenceTests
             if (now.Tag == "surface")
                 return;
             if (old[was] is [var place])
-                Places(name, [place], [LaidOut.ElementRect(now)], up);
+            {
+                var box = LaidOut.ElementRect(now);
+                Places(name, [place], [new(box.X, box.Y, box.Width, box.Height - (now.ElementChildren.Any(HasGap) ? Gap * mine.Document!.Zoom : 0))], up);
+            }
             // The room comes with its pictures; the captures leave out what is inside a drawing.
             if (was.HasClass("shop-scene") || was.Tag == "svg")
                 return;
@@ -466,9 +486,17 @@ public partial class ShopReferenceTests
             }
             if (kept.Count != after.Count)
                 problems.Add($"{name}: {kept.Count} elements, here {after.Count}");
+            var gap = 0f;
             foreach (var (child, here) in kept.Zip(after))
-                Elements(child.Element, here, child.Up);
+            {
+                if (HasGap(here))
+                    gap = Gap;
+                Elements(child.Element, here, child.Up - gap);
+            }
         }
+
+        // The gap between the badges and an artifact's picture, which the old game hadn't (GM6-136).
+        static bool HasGap(UiElement element) => element.HasClass("artifact-art") && element.PreviousElementSibling?.HasClass("spell-badges") == true;
 
         // A sign is one of the game's own icons, whose line has another height than the old font's: its middle is compared.
         static bool IsSign(string text) => text.Trim().EnumerateRunes().All(rune => GameIcons.Table.ContainsKey(rune.Value));

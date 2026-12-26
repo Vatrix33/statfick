@@ -193,6 +193,21 @@ public class RaceTotalsTests
         Assert.Equal((null, 0.0), (human.UnarmedName, human.UnarmedPowerFlat));
     }
 
+    /// <summary>What bare hands look and sound like (GM5-174): the last one named, whatever they are called; none: fists.</summary>
+    [Fact]
+    public void TheLastNamedLookOfTheBareHandsCounts()
+    {
+        (string?, string?) Of(params UnarmedName[] effects)
+        {
+            var totals = RaceTotals.Of(TestRaces.Good("x") with { Passive = TestRaces.Good("x").Passive with { Effects = effects } }, 1, 0);
+            return (totals.UnarmedName, totals.UnarmedStrikes);
+        }
+        Assert.Equal((null, null), Of());
+        Assert.Equal(("Hooves", null), Of(new UnarmedName { Name = "Hooves" }));
+        Assert.Equal((null, "blunt"), Of(new UnarmedName { Strikes = "blunt" }));
+        Assert.Equal(("Hooves", "blunt"), Of(new() { Name = "Claws", Strikes = "claws" }, new() { Strikes = "blunt" }, new() { Name = "Hooves" }));
+    }
+
     // ---------- The totals as text, field by field, as the oracle wrote the old game's ----------
 
     /// <summary>The old totals' fields as text (the oracle's form: non-finite numbers as strings), leaving out <c>passives</c>.</summary>

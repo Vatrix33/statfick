@@ -308,9 +308,10 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   mixed over the layers for a node (`MixAt`, an item's follow of a hand) skips a layer whose mask leaves that node out. An
   item's own clips (`ItemAnimation`) follow the wearer's layers without their masks: those name the wearer's bones. Where
   a layer's clips key nothing but the mask's bones (the humanoids' stance loops), the picture is the same without one; the
-  mask makes it a rule for any clip. **Blender's NLA has no masks:** `BoneMaskTests` holds a masked layer to the engine's
-  own evaluation with and without the layer, which is held to Blender's. A reference of its own would be a scene whose
-  upper action has the other bones' F-curves removed (`evaluate_animations.py`, on the user's PC; not made).
+  mask makes it a rule for any clip. **Blender's NLA has no masks:** a masked layer's reference is a scene
+  whose upper action lacks the other bones' F-curves (`evaluate_animations.py`, the scene key `masks`): `nla-mask` (a strip on a
+  masked layer) and `nla-mask-transition` (its transition to one that keys nothing the mask covers). `BoneMaskTests` holds the rest
+  to the engine's own evaluation with and without the layer.
 - **State machines** (`StateMachineDefinition.cs`: records and `StateMachineBuilder`;
   `StateMachine.cs`): the definition is validated (names resolve, conditions fit their parameters,
   every transition has conditions or an exit time, exit times only from states with clips). The
@@ -330,7 +331,7 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   `StateChanged`, `Entered(layer, state)` and `Left(layer, state)` deliver and await them like clip
   events. A machine's layer takes its mask from its data (`animation.layer` 2, `mask`; GM5 step B1).
   `Animator.Advanced` comes at the end of each `Advance` that moved the clock, before the frame is posed: for what goes
-  with a clip's time rather than its events (a battle figure's leap).
+  with a clip's time rather than its events (a battle figure's leap). `StateMachine.ClipOf(layer, state)` is the clip a state plays, whether or not it was ever entered.
 - **Gear** (`Animation/Gear.cs`): `Socket` finds a `socket.<slot>` node; an item's transform is
   C⁻¹ (glTF object axes back to Blender's, (x, y, z) → (x, −z, y)), then the socket's posed world,
   then the wearer's transform: Blender's exporter keeps a bone's axes in its joint node but converts

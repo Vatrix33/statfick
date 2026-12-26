@@ -10,7 +10,7 @@ classes or gear) at the level the tier unlocks and at Level 100; Lightning's spe
 ## Lightning's identity
 
 The element of heavy strikes, chains and lost turns:
-- **Shocked** (its status: the target loses 1 AP at its next turn) and **Electrocute** (its reaction: on a Soaked
+- **Shocked** (its status: the target loses 2 AP at its next turn, GM5-156) and **Electrocute** (its reaction: on a Soaked
   enemy, every other Soaked enemy is struck for 50% and all of them are Shocked; the Tier 1 spell keeps the same name,
   SP40). Static Jolt and Static Cage are built around Shocking, Tempest Circuit Shocks every enemy, and Storm Dominion
   turns every Shock into a stun.
@@ -168,8 +168,8 @@ cast this battle, a summon whose blows arc, a summon that answers each of its si
 ### Static Cage: Tier 3, offensive, one target
 
 - **Now:** 3 AP, 37 Mana, power 35 + Int ×0.5 + Speed ×0.3. Trap one enemy in lightning for [X] damage with a 15% chance to stun it for 1 turn.
-- **Reworked:** 3 AP, 37 Mana; power 10 + Int ×0.58 + Speed ×0.17 (75% of the tier's reference). The cage holds for 2 turns: the target can't flee and is **Shocked** at the start of each of them (loses 1 AP each; new; was a 15% stun chance).
-- **Description:** "Trap one enemy in a cage of lightning for [X] Lightning damage; for 2 turns it can't flee and loses 1 AP at the start of each of its turns."
+- **Reworked:** 3 AP, 37 Mana; power 10 + Int ×0.58 + Speed ×0.17 (75% of the tier's reference). The cage holds for 2 turns: the target can't flee and is **Shocked** at the start of each of them (loses 2 AP each, GM5-156; new; was a 15% stun chance).
+- **Description:** "Trap one enemy in a cage of lightning for [X] Lightning damage; for 2 turns it can't flee and loses 2 AP at the start of each of its turns."
 - **[X], now → reworked:** Level 20: 82 → 60; Level 100: 246 → 236.
 - **Augments:** Power, Resistance penetration, Effect duration, Mana cost.
 - **Why:** A sure lockdown on one enemy, for less damage.

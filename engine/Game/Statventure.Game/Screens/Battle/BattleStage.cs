@@ -1,6 +1,8 @@
 using System.Numerics;
+using Statventure.Core;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Figures;
 using Statventure.Game.Screens.Sheet;
 using Statventure.UI.Dom;
 
@@ -64,9 +66,9 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>
     /// How far from a foe's feet a blow from near is struck, metres for the average man: where the hand or the tip of a sword is
     /// when the clip's blow lands (.93, 1.28 and 1.7), less what a body is deep. (The old stage's cards stood nearer: their
-    /// weapons were drawn over the foe.)
+    /// weapons were drawn over the foe.) A spear in both hands reaches farther than a sword: its point is 2.1 m ahead.
     /// </summary>
-    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, _ => 1.35f };
+    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, WeaponMoves.BothHandsThrust => 2.1f, _ => 1.35f };
 
     /// <summary>A number is taken away after so many milliseconds if its animation doesn't end.</summary>
     const double FloatsAtMost = 2600;
@@ -95,7 +97,7 @@ sealed class BattleStage : IUiFrameClient
         _field = Q("#battle-field");
         _fx = Q("#battle-fx");
         _banner = Q("#battle-banner");
-        Show = new(Pace) { Distance = beat => DistanceOf(beat) };
+        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.ReadyIn(fighter) ?? 0 };
         Show.Cued += Cued;
         Show.Rested += () =>
         {
@@ -135,6 +137,9 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>Whether what happens is played at all: the page shows, and animated.</summary>
     public bool Plays => _shown && !Instant;
 
+    /// <summary>The battle that is shown.</summary>
+    internal Battle? Fought => _battle;
+
     /// <summary>The fighters on the stage.</summary>
     public IReadOnlyDictionary<string, StageActor> Actors => _actors;
 
@@ -142,7 +147,7 @@ sealed class BattleStage : IUiFrameClient
     public void Report(Battle battle, IReadOnlyList<BattleEvent> events)
     {
         if (_shown)
-            Show.Add(BattleBeat.Of(battle, events));
+            Show.Add(BattleBeat.Of(battle, events, Figures?.Plays(WeaponMoves.BothHandsThrust) == true, Figures?.Plays(BattleFigure.GetsUp) == true));
     }
 
     /// <summary>The page's own style for a battle at once (<c>is-instant</c>) follows <see cref="Pace"/>.</summary>
@@ -244,6 +249,7 @@ sealed class BattleStage : IUiFrameClient
         if (Figures?.Of(fighter.Id) is { } figure)
         {
             figure.Hidden = actor.Awaited;
+            Figures.Effects.Come(fighter, Unmoved);
             Show.Times = Figures.Times!;
             _stage.AddClass("has-figures");
         }
@@ -360,14 +366,21 @@ sealed class BattleStage : IUiFrameClient
     /// </summary>
     public (Vector2 Between, Vector2 Goes, Vector2 Seen) WayOf(BattleBeat beat)
     {
-        if (beat is not { Fighter: { } fighter, Target: { } foe } || fighter == foe
+        if (beat is not { Fighter: { } fighter, Aim: { } foe } || fighter == foe
             || _actors.GetValueOrDefault(fighter)?.Place is not { } from || _actors.GetValueOrDefault(foe)?.Place is not { } to)
             return default;
         var way = to.Ground - from.Ground;
         if (beat.Ranged || beat.Moves is not { } moves)
             return (way, Vector2.Zero, way);
-        var goes = new Vector2(way.X - (way.X < 0 ? -1 : 1) * ReachOf(moves.Attack) * BattleView.Metre * from.Scale, way.Y * InDepth);
+        var goes = StandsAt(from.Ground, from.Scale, to.Ground, ReachOf(moves.Attack)) - from.Ground;
         return (way, goes, way - goes);
+    }
+
+    /// <summary>Where whoever has its place at <paramref name="from"/> stands to strike whoever has it at <paramref name="to"/> with what reaches <paramref name="reach"/> metres, px.</summary>
+    internal static Vector2 StandsAt(Vector2 from, float scale, Vector2 to, float reach)
+    {
+        var way = to - from;
+        return from + new Vector2(way.X - (way.X < 0 ? -1 : 1) * reach * BattleView.Metre * scale, way.Y * InDepth);
     }
 
     // ---------- The show ----------
@@ -457,13 +470,14 @@ sealed class BattleStage : IUiFrameClient
             Bars(changed);
         }
         if (StageSign.Of(e, critical, _actors.GetValueOrDefault(WhoseIs(e))?.Ally ?? true) is { } sign)
-            Float(sign);
+            Float(sign, skipped);
         switch (e)
         {
             case Summoned came when _actors.TryGetValue(came.Fighter, out var actor):
                 Come(actor);
                 break;
             case RoseAgain rose when _actors.TryGetValue(rose.Fighter, out var actor):
+                Log.Info("Stage", $"rises again: {actor.Fighter.Name}");
                 actor.Hp = rose.Hp;
                 actor.Leaves = null;
                 _fading.Remove(actor.Id);
@@ -471,6 +485,7 @@ sealed class BattleStage : IUiFrameClient
                 Fall(actor, false);
                 break;
             case Fell fell when _actors.TryGetValue(fell.Fighter, out var actor):
+                Log.Info("Stage", $"falls: {actor.Fighter.Name}");
                 Fall(actor, true);
                 if (!skipped && !actor.Fighter.IsHero)
                     actor.Leaves = Show.Times.At("death", "down") + BeatTimes.Lies;
@@ -490,15 +505,19 @@ sealed class BattleStage : IUiFrameClient
         _ => "",
     };
 
-    /// <summary>A number or a word floats up over a fighter.</summary>
-    internal void Float(StageSign sign)
+    /// <summary>
+    /// A number or a word floats up over a fighter, wherever its body is now (GM5-173): over whoever struck and is hurt beside its
+    /// foe, or stands behind its place after a leap. (On the old stage it was over its place.) It stays where it began.
+    /// <paramref name="skipped"/>: nobody is on the way any more.
+    /// </summary>
+    internal void Float(StageSign sign, bool skipped)
     {
         if (_actors.GetValueOrDefault(sign.Fighter) is not { Place: { } place } actor)
             return;
         var element = _document.CreateElement("span");
         element.ClassName = "battle-float float-" + sign.Look;
         element.TextContent = sign.Text;
-        var at = HeadOf(actor, place) + new Vector2((_random.NextSingle() - .5f) * Spread, -Above);
+        var at = HeadOf(actor, place) + (Figures?.FeetOf(sign.Fighter, skipped) - place.Ground ?? Vector2.Zero) + new Vector2((_random.NextSingle() - .5f) * Spread, -Above);
         element.SetStyle("left", SheetTexts.Number(Math.Round(at.X, 3)) + "px");
         element.SetStyle("top", SheetTexts.Number(Math.Round(at.Y, 3)) + "px");
         _fx.Append(element);

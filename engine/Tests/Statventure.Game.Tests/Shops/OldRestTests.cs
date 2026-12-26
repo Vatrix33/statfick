@@ -93,7 +93,6 @@ public class OldRestTests
         ["GM6-9, T 9: too poor, it says so"] = 22,
         ["GM6-16: an undead companion isn't healed"] = 9,
         ["T 12: the star goes with the last set"] = 1,
-        ["T 16: whom nothing heals isn't \"fully restored\""] = 11,
         ["the old game said nothing when it did nothing"] = 33,
     };
 
@@ -102,7 +101,7 @@ public class OldRestTests
     {
         var rules = new RestRules(Context);
         var differs = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var (rests, camps, refused, classes, same) = (0, 0, 0, 0, 0);
+        var (rests, camps, refused, classes) = (0, 0, 0, 0);
         foreach (var old in OldRests.Steps())
         {
             var what = old.Action.GetProperty("do").GetString();
@@ -146,19 +145,13 @@ public class OldRestTests
                 Assert.True(our == their, $"{name}: {our.Sheet.Hp} HP, {our.Sheet.Mana} Mana, old {their.Sheet.Hp}, {their.Sheet.Mana}");
             }
 
-            if (ours.Message == said.GetString())
-                same++;
-            else if (Plain(ours.Message) == Plain(said.GetString()!) && old.Companions.Select(one => one.Sheet).Prepend(old.Hero).Any(sheet => sheet.Race == "undead"))
-                Count("T 16: whom nothing heals isn't \"fully restored\"");
-            else
-                Assert.Fail($"{name}: {ours.Message}");
+            // Whom nothing heals too (GM6-95).
+            Assert.Equal((name, said.GetString()), (name, ours.Message));
         }
-        Assert.Equal((25, 87, 55, 6, 101), (rests, camps, refused, classes, same));
+        Assert.Equal((25, 87, 55, 6), (rests, camps, refused, classes));
         Assert.Equal(OnPurpose.OrderBy(one => one.Key, StringComparer.Ordinal), differs);
 
         void Count(string why) => differs[why] = differs.GetValueOrDefault(why) + 1;
-        // A message without what it says of those whom nothing heals.
-        static string Plain(string message) => message.Split(", but nothing heals ")[0].TrimEnd('.').Replace("HP and Mana", "Mana", StringComparison.Ordinal);
 
         // A class's attributes come with GM8: until then somebody is full by our own numbers, as the old one was by theirs.
         ActorSheet WithoutClasses(ActorSheet before, ActorSheet after, JsonElement max)

@@ -88,6 +88,23 @@ checks, 18 faults, the questions asked.
 **`towns-alchemy.md`**: the Apothecary's stock and window, brewing, recipes, potions outside battle, where ingredients come
 from, every consumable's effect kinds, the records proposed, the old checks, 31 faults, the questions asked.
 
+## Added for GM7: the old magic and the new spells (2026-12-25)
+
+Four files written the same way for GM7's design (`Docs/Game/Magic.md`), a snapshot of that day; the design wins where they
+differ.
+
+**`magic-rules.md`**: a spell's numbers, casting in its order with its draws, the 36 old kinds of effect, summons, Control
+Weather, what classes, races and gear change, how the others choose spells, learning, the old checks, 30 faults.
+
+**`magic-content.md`**: the approved drafts read by script: 549 spells and the seven unchanged ones, their 116 kinds of
+effect against what the battle has, the summoned creatures, a proposed record, gaps and double readings, a table of all spells.
+
+**`magic-towers.md`**: the Magic Tower, the Institute of Magic, the rune circle, the spell book, the twelve Tier 10 scenes,
+the old effects on the stage, what the Augmentation menu needs, states to capture, the old checks, 26 faults.
+
+**`magic-port.md`**: what the port has for magic and what it lacks, place by place, the lists a new record kind must join,
+what other milestones handed over, what can be built without them, contradictions between the papers.
+
 ## Corrections
 
 `Docs/Game-Plan.md`, "Cross-cutting", "Corrections to the survey", records what was found against the repo on

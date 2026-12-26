@@ -66,6 +66,68 @@ public class BattleStageNumbersTests
         }
     }
 
+    /// <summary>
+    /// Where those come to lie who fall beside a foe (GM5-176), for every number on both sides and every foe, all but the first of
+    /// the party one after another: on the ground, the first three neither in each other nor under the feet of anybody at their place or of whoever comes to that foe next.
+    /// </summary>
+    [Theory]
+    [InlineData(1500, 532)]
+    [InlineData(1096, 400)]
+    [InlineData(796, 340)]
+    public void WhoeverFallsBesideAFoeLiesInNobodysWay(float width, float height)
+    {
+        const float Down = .27563736f;
+        // Whether a body lies under somebody's feet or in another: along the stage from 1.4 m over its head to .7 m before its feet, in depth nearer than this, metres.
+        bool In(BattlePlaces.Body body, Vector2 at, float left, float right, float within)
+            => at.X + right > body.At.X - 1.4f * body.Metre && at.X - left < body.At.X + .7f * body.Metre && MathF.Abs(at.Y - body.At.Y) / body.Metre / Down < within;
+        var (first, trodden, crossed, back, later, crowded) = (0, 0, 0, 0, 0, 0);
+        for (var party = 2; party <= 8; party++)
+            for (var enemies = 1; enemies <= 8; enemies++)
+            {
+                var heroes = BattlePlaces.Of(BattleSide.Party, [.. Enumerable.Repeat(1f, party)], width, height);
+                var foes = BattlePlaces.Of(BattleSide.Enemies, [.. Enumerable.Repeat(1f, enemies)], width, height);
+                foreach (var foe in foes)
+                {
+                    var stands = heroes.Select(hero => BattleStage.StandsAt(hero.Ground, hero.Scale, foe.Ground, 1.35f)).ToList();
+                    List<BattlePlaces.Body> lying = [];
+                    for (var i = 1; i < heroes.Length; i++)
+                    {
+                        var metre = BattleView.Metre * heroes[i].Scale;
+                        var feet = heroes.Concat(foes).Select(place => place.Ground).Concat(stands.Where((_, k) => k == 0 || k > i)).ToList();
+                        var spot = BattlePlaces.SpotOf(new(stands[i], 1, metre), lying, feet, height);
+                        Assert.InRange(spot.Y, height * .47f, height * .9f);
+                        Assert.InRange(stands[i].X - spot.X, -.01f, 2.21f * metre);
+                        var body = new BattlePlaces.Body(spot, 1, metre);
+                        var (under, others) = (feet.Any(at => In(body, at, .3f * metre, .3f * metre, .3f)), lying.Any(other => In(body, other.At, 1.4f * metre, .7f * metre, .5f)));
+                        if (i <= 3)
+                            (first, trodden, crossed) = (first + 1, trodden + (under ? 1 : 0), crossed + (others ? 1 : 0));
+                        else
+                            (later, crowded) = (later + 1, crowded + (under || others ? 1 : 0));
+                        back += i <= 3 && stands[i].X - spot.X > metre ? 1 : 0;
+                        lying.Add(body);
+                    }
+                }
+            }
+        Assert.Equal((648, 0, 0), (first, trodden, crossed));
+        Assert.True(back <= 3, $"{back} of {first} lie further back");
+        // From the fourth on there isn't always room.
+        Assert.Equal(360, later);
+        Assert.True(crowded <= 1, $"{crowded} of {later} lie in somebody or under somebody's feet");
+        // An enemy falls the other way round. Up the stage first, down it where somebody lies or stands there; further where both are taken; back where that is too far; off the ground, where it is.
+        const float Metre = 100, Near = .6f * Metre * Down;
+        var alone = new BattlePlaces.Body(new(400, 380), -1, Metre);
+        Vector2 Spot(IReadOnlyList<BattlePlaces.Body> bodies, params Vector2[] feet) => BattlePlaces.SpotOf(alone, bodies, feet, 532);
+        void Same(Vector2 expected, Vector2 actual) => Assert.True(Vector2.Distance(expected, actual) < .01f, $"expected {expected}, is {actual}");
+        Same(new(400, 380 - Near), Spot([]));
+        var above = new BattlePlaces.Body(new(560, 375), -1, Metre);
+        Same(new(400, 380 + Near + .2f * Metre * Down), Spot([above]));
+        Same(new(400, 380 - Near), Spot([above with { At = new(640, 375) }]));
+        Same(new(400, 380 + Near), Spot([], new Vector2(500, 360)));
+        Same(new(400, 380 - Near), Spot([], new Vector2(280, 360)));
+        Same(new(400, 380 - 5 * Near / 3), Spot([], new Vector2(500, 380 - Near * .8f), new Vector2(500, 380 + Near)));
+        Same(new(400, 32.8f), BattlePlaces.SpotOf(new(new(400, 32.8f), 1, Metre), [], [], 40));
+    }
+
     // ---------- The camera ----------
 
     [Theory]
@@ -111,7 +173,7 @@ public class BattleStageNumbersTests
     [Fact]
     public void TheMarkersTheBeatsWaitForAreTheGamesClips()
     {
-        var clips = AnimationClip.AllOf(Path.Combine(Family, "clips.glb"));
+        var clips = AnimationClip.AllOf(NewerClips.Library);
         var times = new BeatTimes();
         foreach (var (clip, marker) in BeatTimes.Waited)
             Assert.Equal((clip, marker, clips.Single(c => c.Name == clip).Events.First(e => e.Name == marker).Time), (clip, marker, times.At(clip, marker)));
@@ -244,6 +306,38 @@ public class BattleStageNumbersTests
             Assert.Equal((unseen, 0.0), (unseen, Takes(unseen)));
     }
 
+    [Fact]
+    public void WhatComesNextWaitsForWhoeverGetsUp()
+    {
+        var item = new Cause(CauseKind.Item, "x", "X");
+        // How long the beat of this event takes, with somebody who takes so long to stand.
+        double Takes(double rising, BattleEvent e, BeatKind kind = BeatKind.Loose)
+        {
+            var asked = new List<string>();
+            var show = new BattleShow(new StagePace()) { Rising = fighter => { asked.Add(fighter); return rising; } };
+            var beat = new BattleBeat(kind, "b");
+            beat.Parts[0].Events.Add(e);
+            show.Add([beat]);
+            show.Add([new BattleBeat(BeatKind.Loose) { Opening = new TurnBegan("b", 5) }]);
+            show.Advance(.001);
+            Assert.Equal(e is RoseAgain rose ? [rose.Fighter] : [], asked);
+            for (var i = 1; i < 600; i++)
+            {
+                if (show.Beat != beat)
+                    return i * .01;
+                show.Advance(.01);
+            }
+            return double.NaN;
+        }
+        var rose = new RoseAgain("a", 3, item);
+        Assert.Equal(.16, Takes(0, rose), .02);
+        // From when they are seen to be raised: an item is used first.
+        Assert.Equal(23 / 60.0 + 1.07, Takes(1.07, rose, BeatKind.Item), .02);
+        Assert.Equal(1.07, Takes(1.07, rose), .02);
+        Assert.Equal(.16, Takes(.1, rose), .02);
+        Assert.Equal(.16, Takes(1.07, new HpRestored("a", 3, item, null)), .02);
+    }
+
     // ---------- What floats ----------
 
     [Fact]
@@ -297,7 +391,9 @@ public class BattleStageNumbersTests
     // ---------- What the rules report, as beats ----------
 
     /// <summary>The beats of what was reported, a word for each: what is done, by whom, on whom, and the events of each part.</summary>
-    static List<string> Told(Battle battle, params BattleEvent[] events) => [.. BattleBeat.Of(battle, events).Select(beat =>
+    static List<string> Told(Battle battle, params BattleEvent[] events) => Told(battle, false, events);
+
+    static List<string> Told(Battle battle, bool rises, params BattleEvent[] events) => [.. BattleBeat.Of(battle, events, rises: rises).Select(beat =>
         $"{beat.Kind} {beat.Fighter}>{beat.Target}: {string.Join(" | ", beat.Parts.Select(part => string.Join(" ", part.Events.Select(e => e.GetType().Name))))}")];
 
     static Battle Fight()
@@ -328,6 +424,12 @@ public class BattleStageNumbersTests
         Assert.Equal(["Skill player>enemy-1: SkillUsed DieRolled", "Stance player>: StanceTaken EffectBegan", "Meditate player>: Meditated ManaRestored", "Stumble player>: EscapeTried", "Flight player>: EscapeTried", "Finish >: BattleEnded WonAlone"],
             Told(battle, new SkillUsed("player", "enemy-1", item, 3), new DieRolled("player", 1, 6, item), new StanceTaken("player", Stance.Guard, 3), new EffectBegan("player", new("g", "G", new BattleEffect.Stanced(Stance.Guard))),
                 new Meditated("player", 1), new ManaRestored("player", 5, item), new EscapeTried("player", 5, false, 1), new EscapeTried("player", 5, true, 1), new BattleEnded(BattleOutcome.Escaped, 0, 0), new WonAlone("player")));
+        // Raised in the breath they fell in: seen to get up, they fall first; only they, and only if they fell before.
+        BattleEvent[] kindled = [new TurnEnded("enemy-1"), Hit("enemy-1", "player"), new Fell("player", null), new PlumeKindled("player", "player", item), new RoseAgain("player", 5, item), new HpRestored("player", 3, item, null), new TurnBegan("player", 5)];
+        Assert.Equal(["Loose >: HpLost Fell PlumeKindled RoseAgain HpRestored", "Turn player>: TurnBegan"], Told(battle, kindled));
+        Assert.Equal(["Loose >: HpLost Fell PlumeKindled", "Loose >: RoseAgain HpRestored", "Turn player>: TurnBegan"], Told(battle, true, kindled));
+        Assert.Equal(["Loose >: Fell RoseAgain Fell"], Told(battle, true, new Fell("enemy-1", null), new RoseAgain("player", 5, item), new Fell("player", null)));
+        Assert.Equal(["Attack player>enemy-1: StrikeLanded Fell | StrikeMissed", "Loose >: RoseAgain"], Told(battle, true, Landed("player", "enemy-1"), new Fell("player", null), new StrikeMissed("player", "enemy-1", sword, true), new RoseAgain("player", 5, item)));
         // Whatever follows a turn's end in the same breath, though the action before was open.
         Assert.Equal(["Attack player>enemy-1: AttackBegan", "Loose >: HpLost"], Told(battle, new AttackBegan("player", "enemy-1", 3), new TurnEnded("player"), Hit("enemy-1", "player")));
     }
@@ -345,6 +447,28 @@ public class BattleStageNumbersTests
     }
 
     [Fact]
+    public void APoisonIsThrownAtWhomeverItStrikes()
+    {
+        var battle = Fight();
+        BattleBeat Uses(string id, string? target, params BattleEvent[] then) => BattleBeat.Of(battle, [new ItemUsed("player", target, new Cause(CauseKind.Item, id, id), 4), .. then]).Single();
+        var (item, poison) = (new Cause(CauseKind.Item, "x", "X"), new TimedEffect("item:x", "Poison", new BattleEffect.Poison(3, 4)));
+        Assert.Equal([true, true, false, false, false], new[] { Uses(Viper, "enemy-1"), Uses("consumable-plague-bomb", null), Uses(Health, "enemy-1"), Uses(Trap, null), Uses("consumable-of-a-mod-that-is-gone", "enemy-1") }.Select(beat => beat.Thrown));
+        // One for everybody goes to the middle one of those it does some harm, or would have; whoever threw it isn't one.
+        var all = Uses("consumable-plague-bomb", null, new HpLost("player", 1, 0, null, item, null), new EffectBegan("enemy-1", poison), new HpLost("enemy-1", 3, 0, null, item, "player"), new EffectRefused("enemy-2", poison, item), new ManaLost("a", 1, item, null),
+            new LossAwaits("b", 1, ActionPointLoss.Roots, item), new LossRefused("c", ActionPointLoss.Roots, item), new HpRestored("d", 1, item, null));
+        Assert.Equal(["enemy-1", "enemy-2", "a", "b", "c"], all.StruckBy(0));
+        Assert.Equal(("a", "enemy-1", null), (all.Aim, Uses(Viper, "enemy-1", new EffectBegan("enemy-2", poison)).Aim, Uses("consumable-plague-bomb", null).Aim));
+
+        // It leaves the hand as an item is used, flies as a shot does and is seen as it breaks.
+        List<Cue> cues = [];
+        var over = new BeatTimes().Of(all, 200, cues);
+        Assert.Equal([(CueKind.Begins, 0, 0), (CueKind.Flies, 23, 13.2), (CueKind.Shows, 36.2, 0)], cues.Select(cue => (cue.Kind, Math.Round(cue.At * 60, 3), Math.Round(cue.Lasts * 60, 3))));
+        List<Cue> used = [];
+        Assert.Equal(over - .22, new BeatTimes().Of(Uses(Health, "enemy-1"), 200, used), 6);
+        Assert.Equal([(CueKind.Begins, 0), (CueKind.Shows, 23)], used.Select(cue => (cue.Kind, (int)Math.Round(cue.At * 60))));
+    }
+
+    [Fact]
     public void AFighterStrikesAsItsWeaponIsHeld()
     {
         var battle = Fight();
@@ -359,6 +483,8 @@ public class BattleStageNumbersTests
         const string spear = "weapon-forged-spear-30-hflum-rtiro-rtpin-s2", bow = "weapon-forged-longbow-30-rtrei-bboak-elelv-s0";
         Holds(spear);
         Assert.Equal(WeaponHold.TwoHanded, Moves().Hold);
+        Assert.Equal("swing-two-handed", Moves().Attack);
+        Assert.Equal(new WeaponMoves(WeaponHold.TwoHanded, WeaponMoves.BothHandsThrust), BattleBeat.Of(battle, [new AttackBegan("enemy-1", "player", 3)], thrusts: true).Single().Moves);
         Holds(spear, Sword);
         Assert.Equal(WeaponHold.OneHanded, Moves().Hold);
         Holds(bow);

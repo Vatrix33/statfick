@@ -22,6 +22,7 @@ python3 - "$TESTS/Reference/game-screen-fixtures.json" "$OUT" "$STATVENTURE_SOUR
 import json, os, re, sys
 fixtures = json.load(open(sys.argv[1]))
 styles = sys.argv[3]
+room = os.path.abspath(os.path.join(os.path.dirname(sys.argv[1]), "..", "Data", "Images", "room.jpg"))
 wanted = sys.argv[4:]
 missing = [name for name in wanted if name not in {f["name"] for f in fixtures}]
 if missing:
@@ -45,7 +46,9 @@ for f in fixtures:
             if not os.path.isfile(path):
                 sys.exit(f"{f['name']}: the image {m.group(1)} has no file {path}")
             return 'src="file://' + os.path.abspath(path) + '"'
-        return re.sub(r'src="(ui/[^"]+\.png)"', resolve, html)
+        html = re.sub(r'src="(ui/[^"]+\.png)"', resolve, html)
+        # A shop's painted room, whose pictures aren't the tests' (rooms.pak), is the tests' own picture (ShopScreenFixtures).
+        return re.sub(r"url\('ui/images/rooms/[^']+'\)", f"url('file://{room}')", html)
     for scale in ("1", "1.65"):
         os.makedirs(os.path.join(sys.argv[2], scale), exist_ok=True)
         json.dump([dict(f, html=files(by_scale.get(scale, f["html"])))], open(os.path.join(sys.argv[2], scale, f["name"] + ".json"), "w"))

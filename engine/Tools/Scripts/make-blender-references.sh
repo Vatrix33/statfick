@@ -230,14 +230,20 @@ if [ -f "$OUT/Reference/garment-scenes.json" ] && [ -n "$wants_garments" ]; then
   done
   # The fit bodies the garments are worn by, as the game names them (models/anime/mannequins/…).
   ln -s "$STATVENTURE_SOURCE/Assets/Models/anime/mannequins" "$GARMENTS/models/anime/mannequins"
-  python3 - "$OUT/Reference/garment-scenes.json" "$GARMENTS/models" "$GARMENTS/garment-scenes.json" <<'PY'
+  # Blender is handed only the scenes asked for (the whole file is 175 MB of JSON, about 1.2 GB read), and draws each
+  # sheet a figure at a time (render_scenes.py --by-group: a clothing sheet at once took up to 16 GB; the manager's
+  # choice of 2026-12-19).
+  python3 - "$OUT/Reference/garment-scenes.json" "$GARMENTS/models" "$GARMENTS/garment-scenes.json" "$@" <<'PY'
 import json, sys
 source, models, copy = sys.argv[1:4]
+names = set(sys.argv[4:])
 data = json.load(open(source))
 data["modelFolder"] = models
+if names:
+    data["scenes"] = [scene for scene in data["scenes"] if scene["name"] in names]
 json.dump(data, open(copy, "w"))
 PY
-  blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$GARMENTS/garment-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
+  blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$GARMENTS/garment-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" --by-group "$@"
   python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$GARMENTS/garment-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
 fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_animations.py" -- "$OUT/Reference/anim-scenes.json" "$OUT/Golden" "$@"

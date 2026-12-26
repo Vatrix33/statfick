@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Statventure.Animation;
 using Statventure.Render3D;
 using Statventure.Scene;
@@ -324,6 +326,24 @@ public class CompositeActorTests(GpuFixture gpu)
         document.Update(2.0 / 60);
         Assert.All(ItemsOf(view, blade), i => Assert.Equal(Lit("#ff0000"), i.Color));
         Assert.All(ItemsOf(view, guard), i => Assert.Equal(Lit("#0000ff"), i.Color));
+    }
+
+    /// <summary>
+    /// The stand-in breastplate was fitted on the fit woman as she is committed: make_models.py writes the sha256 of the
+    /// mannequin it read (Assets/Models/anime/mannequins/human-female-average.glb) into the plate's mesh's extras
+    /// (<c>fittedOn</c>), and a changed woman fails here until make-blender-references.sh makes the plate again (and renders
+    /// what draws it: new-style-two-metals, item-breastplate-still and -details; the manager's choice of 2026-12-19).
+    /// </summary>
+    [Fact]
+    public void TheBreastplateIsFittedOnTheCommittedFitWoman()
+    {
+        var woman = Path.Combine(HumanoidFiles.Engine, "Assets", "Models", "anime", "mannequins", "human-female-average.glb");
+        var glb = File.ReadAllBytes(TestModel("composite-breastplate"));
+        using var gltf = JsonDocument.Parse(glb.AsMemory(20, BitConverter.ToInt32(glb, 12)));
+        var fitted = gltf.RootElement.GetProperty("nodes").EnumerateArray()
+            .Where(n => n.TryGetProperty("extras", out var extras) && extras.TryGetProperty("fittedOn", out _))
+            .Select(n => n.GetProperty("extras").GetProperty("fittedOn").GetString()).ToList();
+        Assert.Equal([Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(woman)))], fitted);
     }
 
     [Fact]

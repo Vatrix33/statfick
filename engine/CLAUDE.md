@@ -46,6 +46,8 @@ the user and wait for their go-ahead before starting the next one.
   port's stylesheets from `Assets/UI/styles/*.css`, compiled as `ui/styles/<name>`; GM1 step 1a; since GM2 step 10 the race
   emblems' pictures `Assets/UI/emblems/<emblem>-<size>.png` at `ui/emblems/`, made from Blender's renders of the emblems
   by `Tools/Scripts/make-emblem-pictures.sh`: `Docs/Game/Hero.md`, "How it works", step 10).
+  `Tools/Scripts/make-rooms-pack.sh <folder>` makes `Assets/Packs/rooms.pak` (the shops' painted rooms, GM6 step C2; not in the
+  repo until the user has seen all the pictures; the game and the tests do without it).
   `Tools/Scripts/make-data-pack.sh` makes `Assets/Packs/data.pak` afresh from `Assets/Data/` (the game's records as JSON
   forms at their paths: the 28 races, `data/races/<id>.json`, written from the old `races.json` by the game's tests'
   converter with `STATVENTURE_RACE_DATA=write`, each race's swatches, colour titles and size in the hand (`itemSize`, GM3 step
@@ -186,14 +188,22 @@ the user and wait for their go-ahead before starting the next one.
   `.glb` files into its own scratch to render both. Since its batch 2a (2026-12-14) also step 13's heavy armour and
   shields: `Tools/Models/garments/` (each heavy armour, the whole outfit with its helmet, by its maker on each of the six
   fit bodies: a `forge.garment` record listing its pieces' models, each piece stored once per maker and body, the user's
-  Q190; built a Blender run per maker and body, `build.py --units`, about three hours in all, a unit two to ten minutes) and
+  Q190; built a Blender run per maker and body, `build.py --units`, about three hours in all, a unit two to ten minutes;
+  since 2026-12-22 the remade heavy and light armour and the clothing, a run per maker, category and body) and
   `Tools/Models/shields/` (by the kind of the face), packed by `make-parts.sh` as `models-garments-<maker>-<sex>.pak`
-  and `models-shields.pak` (every pack file under 50 MB), and `make-parts.sh pack [--check] <folder> [family ...]` packs
-  what `glb` built apart from Blender; the six mannequins are `models-mannequins.pak` (`make-models-pack.sh`). The game
-  wears them through `ItemFigures.Armour` and `Shield`; a sample of them (each type by each maker on one body, the
-  manager's choice) and every shield are held to Blender on sheets (`GarmentReferenceTests`,
-  `Reference/garment-scenes.json` written with `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed;
-  `make-blender-references.sh [--parts <glb build>]`, which takes a build given instead of making one).
+  (the light armour and the clothing, since 2026-12-22, `models-garments-light-<maker>-<body>.pak` and `-clothing-`) and
+  `models-shields.pak` (every pack file under 50 MB), and `make-parts.sh share <folder>` stores each shape on a body
+  once whoever wears it, `make-parts.sh pack [--check] <folder> [family ...]` packs what `glb` built apart from Blender;
+  the six mannequins are `models-mannequins.pak` (`make-models-pack.sh`). Since GM6 steps C3 to C6 also what a town sells
+  and works with, `Tools/Models/things/` (its README), as `models-things.pak`: a model and its look for every consumable and
+  ingredient (the build fails when one is missing), the carriage, the cauldron's and the anvil's parts; shown through
+  `Figures/ScreenPictures.cs`, each held by `ThingGoldenTests` to a picture that was looked at. The game wears the armour through
+  `ItemFigures.Armour` and `Shield`; a sample of them (each type by each maker on one body, the manager's choice) and
+  every shield are held to Blender on sheets (`GarmentReferenceTests`, `Reference/garment-scenes.json` written with
+  `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed; `make-blender-references.sh [--parts <glb
+  build>]`, which takes a build given instead of making one).
+- The shops' rooms as pictures (GM6 steps C1 and C2, `Docs/Game/Towns.md`, "How it works"): `Tools/Models/rooms/` (its README) through
+  `Tools/Scripts/make-room.sh <room> --out <folder>`: Blender measures a room, `paint.py` paints it.
 - The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
   the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
   `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node
@@ -271,7 +281,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q161, Q190–Q196 and Q210, the manager's GM3-P1–GM3-P73; what exists, the
+  samples) and questions from the steps Q17–Q343 and Q383, the manager's GM3-P1–GM3-P73; what exists, the
   boundary, the method, the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's
   "Checks by hand on Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in
   Node, GM3-P2;
@@ -290,7 +300,7 @@ the user and wait for their go-ahead before starting the next one.
   save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
   `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
 - GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
-  GM5-121, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
+  GM5-191, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
@@ -310,14 +320,15 @@ the user and wait for their go-ahead before starting the next one.
   Its sounds (step D5): `BattleSounds.Of`; what each patch is: `Docs/Audio.md`, "The game's sound effects".
   Its figures (step B1): the machine `Assets/Models/humanoid/machines/battle.json`, played by `Figures/BattleFigure.cs`, on the stage by `StageFigures`.
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
-  GM6-73, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
+  GM6-165, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
   `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. New goods come every 12 game hours, not 6 (GM6-3). The rules are
   `Game/Statventure.Game.Data/Shops/` (step A3: the goods and how long they stay; `StockMaker` is given its lists and draws;
   step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`; step A6: the Apothecary, `AlchemyRules`, `Cauldron`,
   and `Items/PotionRules`) and the
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
   The shops' windows (steps B2 to B4) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the commands
-  `open-shop <blacksmith|tailor|general>` and `open-apothecary`.
+  `open-shop <blacksmith|tailor|general>` and `open-apothecary`. Behind them the painted rooms (step C2: `ShopRooms`, `TownRooms`, the sheet `shop-rooms.css`);
+  the cauldron and the anvil are models (step C3: `Figures/PotView.cs`, `AnvilView.cs`).
   The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 62 states (the pack's four among them), which
   `TownReferenceTests` reads (`Golden/town-*`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in

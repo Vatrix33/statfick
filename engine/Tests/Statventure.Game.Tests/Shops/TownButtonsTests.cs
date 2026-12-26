@@ -8,14 +8,12 @@ namespace Statventure.Game.Tests;
 /// <summary>The map's buttons for camping, resting and the shops, and what an arrival says (<see cref="TownButtons"/>, GM6 step A7), without the map.</summary>
 public class TownButtonsTests
 {
-    static readonly SheetContext Context = ItemRulesTests.Rules.Context(SheetContext.Plain.WithRaces(SheetCases.ShippedRaces));
-
-    static ActorSheet Hero(int silver = 100, int supplies = 0, string race = "human") => new()
+    static ActorSheet Hero(int silver = 100, int supplies = 0) => new()
     {
-        Race = race, Hp = 1, Purse = new() { Silver = silver }, Gear = new() { Items = [.. Enumerable.Repeat(RestRules.CampingSupplies, supplies)] },
+        Race = "human", Hp = 1, Purse = new() { Silver = silver }, Gear = new() { Items = [.. Enumerable.Repeat(RestRules.CampingSupplies, supplies)] },
     };
 
-    static IReadOnlyList<TownButton> Shown(ShopPlace? place, ActorSheet hero, IReadOnlyList<Drinker>? companions = null, bool busy = false) => TownButtons.Shown(place, hero, companions ?? [], Context, busy);
+    static IReadOnlyList<TownButton> Shown(ShopPlace? place, ActorSheet hero, bool busy = false) => TownButtons.Shown(place, hero, busy);
 
     /// <summary>
     /// The old map looked at 17 times (<c>town-rest</c>): the same buttons with the same words. Where the hero was too poor to rest the old
@@ -29,7 +27,7 @@ public class TownButtonsTests
         {
             looks++;
             var place = old.Place is { } at ? new ShopPlace(new("", "", at.CastleCity), at.Name) : null;
-            var ours = Shown(place, old.Hero, old.Companions).ToDictionary(button => button.Id);
+            var ours = Shown(place, old.Hero).ToDictionary(button => button.Id);
             foreach (var their in old.Step.GetProperty("map").EnumerateObject())
             {
                 var button = ours.GetValueOrDefault("map-" + their.Name);
@@ -77,15 +75,7 @@ public class TownButtonsTests
         Assert.Contains("title=\"Rest in &lt;b&gt;&quot;Inn&quot; and", TownButtons.Html(Shown(new(new("a", "b", false), "<b>\"Inn\""), Hero())[0]), StringComparison.Ordinal);
 
         Assert.Equal("Arrived in Alderkeep. You can rest here.", TownButtons.Arrived(ShopWindow.Alderkeep, Hero(silver: 25)));
-        Assert.Equal("Arrived in Alderkeep. You need 25 Silver to rest here.", TownButtons.Arrived(ShopWindow.Alderkeep, Hero(silver: 24)));
-    }
-
-    /// <summary>The tooltips promise HP only when somebody can be healed (fault T 16).</summary>
-    [Fact]
-    public void TheTooltipsPromiseNoHealingWhereNothingHeals()
-    {
-        static IEnumerable<string> Titles(params Drinker[] companions) => Shown(ShopWindow.Millhaven, Hero(supplies: 1, race: "undead"), companions).Take(2).Select(button => button.Title);
-        Assert.Equal(["Consume Camping Supplies and fully restore Mana", "Rest in Millhaven and fully restore Mana"], Titles());
-        Assert.Equal(["Consume Camping Supplies and fully restore HP and Mana", "Rest in Millhaven and fully restore HP and Mana"], Titles(new Drinker("alda", "Alda", Hero())));
+        // Only the place then (GM6-97): the button has the reason.
+        Assert.Equal("Arrived in Alderkeep.", TownButtons.Arrived(ShopWindow.Alderkeep, Hero(silver: 24)));
     }
 }

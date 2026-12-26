@@ -80,6 +80,29 @@ public class RaceRecordTests
         // Version 3 (Q82 of GM3): a race with its own size in the hand.
         LibraryRecords.Ensure("item-size", ItemSized);
         Assert.Equal(("race", 3), LibraryRecords.Table("race", "item-size", ".json")[0]);
+        // The bare hands' name, version 2 (GM5-174): what they look and sound like.
+        LibraryRecords.Ensure("unarmed-strikes", Clawed);
+        Assert.Contains(("effect.unarmed-name", 2), LibraryRecords.Table("race", "unarmed-strikes", ".json"));
+    }
+
+    static Race Clawed => TestRaces.Good("x") with { Passive = TestRaces.Good("x").Passive with { Effects = [new UnarmedName { Name = "Claws", Strikes = UnarmedName.Claws }] } };
+
+    /// <summary>
+    /// What bare hands look and sound like (GM5-174): a race written before it keeps its bare hands' name and strikes with fists,
+    /// in either form; one of the choices, or the check says so.
+    /// </summary>
+    [Fact]
+    public void ARaceWrittenBeforeItsBareHandsHadALookStrikesWithFists()
+    {
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Contains(("effect.unarmed-name", 1), LibraryRecords.Table("race", "item-size", form));
+            Assert.Equal(new UnarmedName { Name = "Claws", Strikes = "" }, ((Race)LibraryRecords.Load("race", "item-size", form)).Passive.Effects.OfType<UnarmedName>().Single());
+            Assert.Equal(new UnarmedName { Name = "Claws", Strikes = "claws" }, ((Race)LibraryRecords.Load("race", "unarmed-strikes", form)).Passive.Effects.Single());
+        }
+        foreach (var strikes in new[] { "", "claws", "blunt", "point", "blade" })
+            Assert.Empty(RecordChecks.Check(new UnarmedName { Strikes = strikes }));
+        Assert.Equal("\"tail\" isn't one of the choices: , claws, blunt, point, blade", Assert.Single(RecordChecks.Check(new UnarmedName { Strikes = "tail" })).Message);
     }
 
     /// <summary>The version-3 fixture: version 2's, holding its items at 0.773 times a human's.</summary>

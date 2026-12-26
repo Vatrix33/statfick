@@ -51,6 +51,8 @@ public sealed partial class BattleScreen : IGameScreen
     UiDocument? _document;
     UiElement? _view, _turns, _party;
     BattleLog? _log;
+    // Beside the header while the battle has a weather (GM5-154).
+    UiElement? _weather;
     // The bar's button that had the focus as it greyed out (GM5-73).
     UiElement? _greyed;
     BattleStage? _stage;
@@ -397,6 +399,7 @@ public sealed partial class BattleScreen : IGameScreen
         var target = Target(battle);
         var current = battle.Current;
         Text("#combat-outcome", BattleTexts.Result(battle, _escapeChance));
+        RenderWeather(battle);
         Q("#combat-sheet-button").ToggleClass("is-active", battle.Outcome is null);
         Text("#combat-turn-status", BattleTexts.Turn(battle, _escapeChance));
 
@@ -423,6 +426,25 @@ public sealed partial class BattleScreen : IGameScreen
         foreach (var opener in new[] { "#combat-spell-button", "#combat-item-button" })
             AllowInBar(Q(opener), WhyNot("", battle));
         RenderPicker();
+    }
+
+    // The weather there is now: the place's own, one somebody set, or none (GM5-154).
+    void RenderWeather(Battle battle)
+    {
+        if (battle.Weather is { } weather)
+        {
+            _weather ??= Markup.Element(BattleMarkup.Weather);
+            if (_weather.Parent is null)
+                Q(".combat-header").InsertBefore(_weather, Q("#combat-outcome"));
+            Write(_weather, BattleMarkup.WeatherSays(weather, battle));
+        }
+        else if (_weather?.Parent is not null)
+        {
+            // (What goes can't keep the focus.)
+            if (_weather.IsFocused)
+                Q("#combat-sheet-button").Focus();
+            _weather.Remove();
+        }
     }
 
     // A button that greys out can't keep the focus. It has it again as soon as it can be pressed, unless something else has it by then.

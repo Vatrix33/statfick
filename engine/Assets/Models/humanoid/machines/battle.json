@@ -105,6 +105,11 @@
       "default": 0
     },
     {
+      "name": "thrust-two-handed",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
       "name": "bow",
       "kind": "trigger",
       "default": 0
@@ -381,6 +386,19 @@
         },
         {
           "from": "guard",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "guard",
           "to": "idle",
           "conditions": [
             {
@@ -415,6 +433,19 @@
         },
         {
           "from": "guard-hold",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "guard-hold",
           "to": "idle",
           "conditions": [
             {
@@ -432,6 +463,19 @@
           "conditions": [
             {
               "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
               "compare": "equal",
               "value": 1
             }
@@ -484,6 +528,19 @@
           "conditions": [
             {
               "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-hold",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
               "compare": "equal",
               "value": 1
             }
@@ -578,6 +635,25 @@
         },
         {
           "from": "advance",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
           "to": "evade-hold",
           "conditions": [
             {
@@ -656,6 +732,25 @@
         },
         {
           "from": "return",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
           "to": "evade-hold",
           "conditions": [
             {
@@ -730,6 +825,25 @@
           ],
           "exitTime": 1,
           "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
           "mayRestart": false
         },
         {
@@ -808,6 +922,25 @@
           ],
           "exitTime": 1,
           "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
           "mayRestart": false
         },
         {
@@ -886,6 +1019,25 @@
           ],
           "exitTime": 1,
           "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
           "mayRestart": false
         },
         {
@@ -968,7 +1120,7 @@
         },
         {
           "from": "evade-return",
-          "to": "evade-hold",
+          "to": "evade",
           "conditions": [
             {
               "parameter": "evade",
@@ -977,7 +1129,7 @@
             }
           ],
           "exitTime": 1,
-          "duration": 0.15,
+          "duration": 0.1,
           "mayRestart": false
         },
         {
@@ -1187,6 +1339,12 @@
           "loop": false
         },
         {
+          "name": "rise",
+          "clip": "rise",
+          "speed": 1,
+          "loop": false
+        },
+        {
           "name": "swing",
           "clip": "swing",
           "speed": 1,
@@ -1225,6 +1383,12 @@
         {
           "name": "swing-two-handed",
           "clip": "swing-two-handed",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "thrust-two-handed",
+          "clip": "thrust-two-handed",
           "speed": 1,
           "loop": false
         },
@@ -1437,6 +1601,24 @@
         },
         {
           "from": null,
+          "to": "thrust-two-handed",
+          "conditions": [
+            {
+              "parameter": "thrust-two-handed",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
           "to": "bow",
           "conditions": [
             {
@@ -1580,6 +1762,28 @@
           "mayRestart": true
         },
         {
+          "from": "death",
+          "to": "rise",
+          "conditions": [
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "rise",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 0.83,
+          "duration": 0.25,
+          "mayRestart": false
+        },
+        {
           "from": "swing",
           "to": "none",
           "conditions": [],
@@ -1629,6 +1833,14 @@
         },
         {
           "from": "swing-two-handed",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "thrust-two-handed",
           "to": "none",
           "conditions": [],
           "exitTime": 1,

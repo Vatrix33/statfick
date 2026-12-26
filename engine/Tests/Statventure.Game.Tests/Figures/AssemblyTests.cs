@@ -359,9 +359,10 @@ public class AssemblyTests(GpuFixture gpu)
     /// <summary>A sample's figure in its view: built from the data, posed, turned and framed as the figure mode frames one, in the game's style.</summary>
     internal sealed class Shown : IDisposable
     {
-        public Shown(GpuDevice device, VirtualFileSystem data, Sample sample)
+        /// <param name="shelf">Where its models are rented; none: they are its own.</param>
+        public Shown(GpuDevice device, VirtualFileSystem data, Sample sample, ModelShelf? shelf = null)
         {
-            Figure = HeroFigure.Build(device, data, sample.Look, sample.Gear);
+            Figure = HeroFigure.Build(device, data, sample.Look, sample.Gear, shelf);
             // Its springs off (GM3-P6): its chains at rest, as Blender's assembly draws them.
             Figure.Actor.SpringPresets = null;
             if (sample.Clip is { } clip)
@@ -410,7 +411,8 @@ public class AssemblyTests(GpuFixture gpu)
     /// <summary>
     /// Each figure holds what Blender's assembly of its look holds (Reference/assembly-scenes.json): the body's model, then
     /// the parts' and the gear's garments and the items, by their files; the palette, colour for colour; the camera the
-    /// framing gives, number for number; each model's place (the items on their sockets) within a micrometre.
+    /// framing gives, number for number; each model's place (the items on their sockets) within a micrometre; the style and
+    /// the sun the engine draws it in, key for key (<see cref="SameStyle"/>).
     /// </summary>
     [Fact]
     public void TheFiguresHoldWhatBlendersAssemblyHolds()
@@ -437,6 +439,7 @@ public class AssemblyTests(GpuFixture gpu)
             Near(sample.Name, V(camera.GetProperty("target")), view.Target, 1e-4f);
             Assert.True(MathF.Abs(camera.GetProperty("orthographicHeight").GetSingle() - view.OrthographicHeight) < 1e-4f, $"{sample.Name}: the framed height");
             Assert.Equal(view.Projection.ToString().ToLowerInvariant(), camera.GetProperty("projection").GetString());
+            SameStyle(sample.Name, scene, shown.Style);
             // Each item where Blender put it: its socket's posed world, the figure standing by its soles, turned for the view.
             var turn = Matrix4x4.CreateRotationY(FigureFraming.TurnOf(sample.View) * MathF.PI / 180);
             var world = shown.Figure.Actor.Model.Data.WorldMatrices(shown.Figure.Actor.Animator.Pose());
@@ -454,6 +457,51 @@ public class AssemblyTests(GpuFixture gpu)
 
     static void Near(string what, Vector3 expected, Vector3 actual, float tolerance) =>
         Assert.True(Vector3.Distance(expected, actual) <= tolerance * MathF.Max(1, expected.Length()), $"{what}: expected {expected}, got {actual}");
+
+    /// <summary>
+    /// A scene's <c>style</c> and <c>sun</c> (assemble.py's, from look.py) are the style the engine draws it in, key for key:
+    /// the record's fields by their JSON names (<see cref="RecordSerializer"/>), the sun's apart; the lines' widths at the
+    /// scene's device scale (its <c>scale</c>, as render.py writes them: the hatching and the glow scale in the renderer);
+    /// the inks as colours, the numbers within a millionth. A key the style gained since the scene file was written fails
+    /// here (the manager's choice of 2026-12-19: the new-style keys of GM3 step 6 went unnoticed).
+    /// </summary>
+    internal static void SameStyle(string name, JsonElement scene, RenderStyle style)
+    {
+        var record = JsonNode.Parse(RecordSerializer.ToJson(style))!.AsObject();
+        var sun = record["sun"]!.DeepClone();
+        record.Remove("sun");
+        record.Remove("$types");
+        var scale = scene.TryGetProperty("scale", out var given) && given.ValueKind == JsonValueKind.Number ? given.GetDouble() : 1;
+        foreach (var width in new[] { "outlineWidth", "innerWidth" })
+            record[width] = record[width]!.GetValue<double>() * scale;
+        Same($"{name}'s style", record, scene.GetProperty("style"));
+        Same($"{name}'s sun", sun, scene.GetProperty("sun"));
+    }
+
+    static void Same(string what, JsonNode? expected, JsonElement actual)
+    {
+        switch (expected)
+        {
+            case JsonObject keys:
+                var (want, have) = (keys.Select(p => p.Key).Order(StringComparer.Ordinal).ToList(), actual.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToList());
+                Assert.True(want.SequenceEqual(have), $"{what}: the keys {string.Join(", ", want)}; the scene's {string.Join(", ", have)}");
+                foreach (var (key, value) in keys)
+                    Same($"{what}.{key}", value, actual.GetProperty(key));
+                break;
+            case JsonArray items:
+                Assert.True(items.Count == actual.GetArrayLength(), $"{what}: {items.Count} values, the scene's {actual.GetArrayLength()}");
+                for (var i = 0; i < items.Count; i++)
+                    Same($"{what}[{i}]", items[i], actual[i]);
+                break;
+            default:
+                var leaf = expected!.AsValue();
+                if (leaf.TryGetValue<string>(out var text))
+                    Assert.True(string.Equals(text, actual.GetString(), StringComparison.OrdinalIgnoreCase), $"{what}: {text}, the scene's {actual}");
+                else
+                    Assert.True(Math.Abs(leaf.GetValue<double>() - actual.GetDouble()) <= 1e-6 * Math.Max(1, Math.Abs(actual.GetDouble())), $"{what}: {leaf}, the scene's {actual}");
+                break;
+        }
+    }
 
     [Theory]
     [MemberData(nameof(SampleNames))]

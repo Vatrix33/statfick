@@ -1,5 +1,5 @@
+using Statventure.Core;
 using Statventure.Game.Data.Battles;
-using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
@@ -106,7 +106,8 @@ sealed class BattleSounds
             // The dash's last step, which carries the first blow.
             case CueKind.Strikes when cue.Part == 0 && !beat.Ranged && !skipped:
                 return [new(SoundNames.Step)];
-            case CueKind.Flies when !skipped:
+            // (A flask that is thrown is heard as it breaks.)
+            case CueKind.Flies when beat.Ranged && !skipped:
                 return [new(SoundNames.BowReleased)];
             // (Whoever fell of its own blow, to a trap or spikes, doesn't come back.)
             case CueKind.Returns when !skipped && !beat.Parts.Any(part => part.Events.Any(e => e is Fell fell && fell.Fighter == beat.Fighter)):
@@ -155,26 +156,14 @@ sealed class BattleSounds
         _ => null,
     };
 
-    /// <summary>What a blow with <paramref name="weapon"/> sounds like, whoever strikes it: one the lists don't name (a mod's) cuts, or pierces if it is shot.</summary>
-    internal static string HitOf(Weapon weapon)
+    /// <summary>What a blow with <paramref name="weapon"/> sounds like, whoever strikes it (<see cref="Blows"/>).</summary>
+    internal static string HitOf(Weapon weapon) => Blows.Of(weapon).Like switch
     {
-        if (weapon.Unarmed)
-            return SoundNames.FistHits;
-        var kind = weapon.Item!.Forge switch
-        {
-            ForgeNaturalWeaponItem natural => natural.Natural,
-            // (A crossbow is one too.)
-            ForgeWeaponItem { IsBow: true } => "bow",
-            ForgeWeaponItem forged => forged.AttacksAs ?? weapon.Item.ForgedSpec?.Type,
-            _ => null,
-        };
-        return kind switch
-        {
-            "mace" or "club" or "greatclub" or "greathammer" or "flail" or "quarterstaff" or "staff" or "wand" or "vulcanic-ram-horns" => SoundNames.BluntHits,
-            "bow" or "spear" or "lance" or "rapier" or "sunhorn-antlers" => SoundNames.PointHits,
-            _ => SoundNames.BladeHits,
-        };
-    }
+        BlowKind.Fist => SoundNames.FistHits,
+        BlowKind.Blunt => SoundNames.BluntHits,
+        BlowKind.Point or BlowKind.Shot => SoundNames.PointHits,
+        _ => SoundNames.BladeHits,
+    };
 
     // ---------- When, and how loud ----------
 
@@ -227,6 +216,9 @@ sealed class BattleSounds
             var many = Math.Min(Loudest, 1 + Each * (times - 1));
             var soon = Math.Clamp(Least + (1 - Least) * (Since(name) - Again) / (Fresh - Again), Least, 1);
             var crowd = Math.Sqrt(Math.Min(1, (double)Full / heard.Count));
+            // (The log has each the first time, as what is seen: the end-to-end run reads it.)
+            if (!_played.ContainsKey(name))
+                Log.Info("Stage", $"heard: {name}");
             _played[name] = _last = Now;
             _play(name, volume * many * soon * crowd);
         }

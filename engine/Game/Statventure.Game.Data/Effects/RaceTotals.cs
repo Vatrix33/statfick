@@ -35,6 +35,9 @@ public sealed record RaceTotals
     /// <summary>Unarmed attacks' name (<c>unarmed-name</c>, the last given), or null.</summary>
     public string? UnarmedName { get; init; }
 
+    /// <summary>What unarmed attacks look and sound like (<see cref="Effects.UnarmedName.Strikes"/>, the last given), or null for bare fists.</summary>
+    public string? UnarmedStrikes { get; init; }
+
     /// <summary>Every spell's Mana cost percentage (<c>spell-cost-percent</c> limited to nothing; read by GM7's costs).</summary>
     public double SpellCostPercent { get; init; }
 
@@ -101,7 +104,7 @@ public sealed record RaceTotals
         if (race is null)
             return None;
         double maxHpFlat = 0, maxHpPercent = 0, maxManaFlat = 0, unarmedPowerFlat = 0, spellCostPercent = 0, trapLimitFlat = 0;
-        string? unarmedName = null;
+        string? unarmedName = null, unarmedStrikes = null;
         bool healingDisabled = false, spellcastingDisabled = false, debuffImmune = false;
         var spellCostModifiers = new List<SpellCostModifier>();
         var restrictions = new List<EquipmentRestrictionTotal>();
@@ -128,6 +131,8 @@ public sealed record RaceTotals
                 case UnarmedName e:
                     if (e.Name.Length > 0)
                         unarmedName = e.Name;
+                    if (e.Strikes.Length > 0)
+                        unarmedStrikes = e.Strikes;
                     break;
                 case SpellCostPercent e:
                     if (e.NamePrefix.Length > 0 || e.Element.Length > 0)
@@ -173,6 +178,7 @@ public sealed record RaceTotals
             MaxManaFlat = maxManaFlat,
             UnarmedPowerFlat = unarmedPowerFlat,
             UnarmedName = unarmedName,
+            UnarmedStrikes = unarmedStrikes,
             SpellCostPercent = spellCostPercent,
             SpellCostPercentModifiers = spellCostModifiers,
             StatPermanentPercent = statPercent,

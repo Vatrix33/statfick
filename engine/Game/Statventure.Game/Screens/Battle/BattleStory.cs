@@ -118,7 +118,7 @@ sealed class BattleStory
     static string Turns(int? turns) => turns is { } count ? " for " + Count(count, "turn") : "";
 
     /// <summary>"Bandit 1", "Bandit 1 and Bandit 2", "you, Mira Fenwick and Torvald".</summary>
-    static string All(IReadOnlyList<string> names) => names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " and " + names[^1];
+    internal static string All(IReadOnlyList<string> names) => names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " and " + names[^1];
 
     static string Signed(double value) => (value < 0 ? "−" : "+") + Number(Math.Abs(value));
 
@@ -272,6 +272,8 @@ sealed class BattleStory
         StanceTaken(var id, var stance, _) => Note($"{Named(id).Subject} {Named(id).Does("use")} {stance} until {Named(id).Their} next turn."),
         SeasonTurned(var id, var season, var cause) => Note($"{Named(id).Whose} {cause.Name} turns to {season}."),
         WeatherSet(var id, var weather, var cause) => Note($"{Named(id).Subject} {Named(id).Does("change")} the weather to {weather.Name} with {cause.Name}."),
+        // Its end is told (GM5-155), unless the place's own is the same: then nothing has changed.
+        WeatherOver(var weather, var now) => weather.Id == now?.Id ? null : Note($"{Capital(weather.Called ?? The(weather.Name))} passes."),
         Summoned(var id, var summoner, var cause) => (LineKind.Spell, Called(id, Named(summoner), cause)),
         // Who got away is told as the battle's result.
         EscapeTried(var id, var chance, false, _) => (LineKind.Miss, $"{Named(id).Subject} {Named(id).Does("fail")} to escape ({Number(chance)}% chance)."),

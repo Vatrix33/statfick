@@ -1,5 +1,7 @@
+using System.Globalization;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
@@ -26,6 +28,9 @@ sealed record ShopTab(string Key, string Text, string? Layout = null)
 /// </summary>
 sealed class ShopFrame
 {
+    /// <summary>What the painted rooms change in the windows' layout: a sheet of its own, after the shops'.</summary>
+    internal const string RoomsStylesheet = "ui/styles/shop-rooms";
+
     readonly GameUi _ui;
     readonly IReadOnlyList<ShopTab> _tabs;
     readonly HashSet<UiElement> _pictured = [];
@@ -35,15 +40,18 @@ sealed class ShopFrame
     /// <param name="prefix">What the window's ids begin with: "shop" gives <c>shop-modal</c>, <c>shop-title</c> …</param>
     /// <param name="closeLabel">What closing it is called to a screen reader.</param>
     /// <param name="tabsLabel">What the tabs are called to a screen reader.</param>
-    public ShopFrame(GameUi ui, string prefix, string closeLabel, string tabsLabel, IReadOnlyList<ShopTab> tabs)
+    /// <param name="rooms">The settlement's painted rooms, one of which stands behind the window.</param>
+    public ShopFrame(GameUi ui, TownRooms rooms, string prefix, string closeLabel, string tabsLabel, IReadOnlyList<ShopTab> tabs)
     {
         (_ui, _tabs) = (ui, tabs);
+        ui.UseStylesheet(RoomsStylesheet);
         Layer = Markup.Element(MarkupOf(prefix, closeLabel, tabsLabel, tabs));
         UiElement Find(string id) => Layer.Descendants().First(e => e.Id == $"{prefix}-{id}");
         (_eyebrow, _title, _purse) = (Find("eyebrow"), Find("title"), Find("purse"));
         (_description, _refresh, _listTitle, _status) = (Find("description"), Find("refresh"), Find("list-title"), Find("status"));
         (Hall, Toolbar) = (Layer.Descendants().First(e => e.HasClass("shop-hall")), Layer.Descendants().First(e => e.HasClass("shop-toolbar")));
         (Workspace, Detail, List) = (Find("workspace"), Find("detail"), Find("stock-list"));
+        Room = rooms.SceneIn(Find("scene"));
         foreach (var close in Layer.Descendants().Where(e => e.HasAttribute("data-shop-close")))
             close.AddEventListener("click", _ => Close());
         foreach (var tab in tabs)
@@ -60,6 +68,9 @@ sealed class ShopFrame
             if (!_givingFocusBack && e.Target is { } reached && reached.Matches(":focus-visible"))
                 reached.ScrollFocusedIntoView();
         }, capture: true);
+        var sizes = new UiResizeObserver(ui.Document, _ => KeepMessageClear(said: false));
+        foreach (var part in (UiElement[])[Hall, .. Hall.ElementChildren.Where(part => !part.HasClass("shop-scene"))])
+            sizes.Observe(part, ResizeObserverBox.BorderBox);
         List.AddEventListener("mouseover", Point);
         List.AddEventListener("focusin", Point);
         // However it was closed, one leaves by the door, and no picture goes on turning behind it.
@@ -68,7 +79,8 @@ sealed class ShopFrame
             if (closed != Layer)
                 return;
             ui.Sound(SoundNames.ShopDoor);
-            LetPicturesGo(Layer);
+            LetGo(Pictured(Layer));
+            Room.Close();
             List.ClearChildren();
             Detail.ClearChildren();
         };
@@ -106,6 +118,9 @@ sealed class ShopFrame
     /// <summary>The dialog itself, for what lies over all of it.</summary>
     public UiElement Hall { get; }
 
+    /// <summary>The room behind it all.</summary>
+    public RoomScene Room { get; }
+
     /// <summary>The line of the tabs; a shop's own button is added at its end.</summary>
     public UiElement Toolbar { get; }
 
@@ -125,6 +140,9 @@ sealed class ShopFrame
     /// <summary>The item pictures (GM3-P36): none until the live views.</summary>
     public IItemViews Views { get; set; } = NoItemViews.Instance;
 
+    /// <summary>The cauldron's and the anvil's pictures: none until the live views.</summary>
+    public IFixtureViews Fixtures { get; set; } = NoFixtureViews.Instance;
+
     /// <summary>What Escape does before it closes the window (an open card goes first); true when it did something.</summary>
     public Func<bool>? BeforeEscape { get; set; }
 
@@ -138,10 +156,14 @@ sealed class ShopFrame
 
     public UiElement TabOf(string key) => Toolbar.Descendants().First(e => e.GetAttribute("data-shop-tab") == key);
 
-    /// <summary>Opens the window on its first tab, without a message; <paramref name="write"/> fills it before it is seen.</summary>
-    public void Open(Action write)
+    /// <summary>
+    /// Opens the window on its first tab, without a message; <paramref name="write"/> fills it before it is seen. Behind it stands the
+    /// room of <paramref name="shop"/>, none where null.
+    /// </summary>
+    public void Open(ShopKind? shop, Action write)
     {
         Say("");
+        Room.Open(shop);
         ShowTab(_tabs[0].Key);
         write();
         _ui.Windows.Open(Layer, escape: () =>
@@ -185,7 +207,7 @@ sealed class ShopFrame
     public void ShowList(string title, string html, Func<string, GameItem?> itemOf)
     {
         _listTitle.TextContent = title;
-        LetPicturesGo(List);
+        var before = Pictured(List);
         _givingFocusBack = true;
         FocusKept.OverRows(List, "data-shop-entry", () => Markup.SetInnerHtml(List, html), otherwise: TabOf(Mode));
         _givingFocusBack = false;
@@ -193,6 +215,7 @@ sealed class ShopFrame
             if (EntryOf(written) is { } entry && itemOf(entry) is { } item)
                 foreach (var surface in Surfaces(written).Where(_pictured.Add))
                     Views.ShowStill(surface, item);
+        LetGo(before);
         if (Previewed is not null && !Rows.Exists(written => EntryOf(written) == Previewed))
             Previewed = Rows.Select(EntryOf).FirstOrDefault(entry => entry is not null);
     }
@@ -200,7 +223,7 @@ sealed class ShopFrame
     /// <summary>Writes the details of an item, from their top; <paramref name="wearer"/> is whose build a piece of armour is shown on.</summary>
     public void ShowDetail(string html, GameItem? item = null, LookHero? wearer = null)
     {
-        LetPicturesGo(Detail);
+        LetGo(Pictured(Detail));
         Markup.SetInnerHtml(Detail, html);
         Detail.ScrollTop = 0;
         foreach (var row in Rows)
@@ -217,7 +240,7 @@ sealed class ShopFrame
     /// </summary>
     public void ShowPart(UiElement part, string html, Func<string, GameItem?> itemOf)
     {
-        LetPicturesGo(part);
+        LetGo(Pictured(part));
         Markup.SetInnerHtml(part, html);
         foreach (var surface in Surfaces(part))
             if (surface.GetAttribute("data-item") is { } id && itemOf(id) is { } item && _pictured.Add(surface))
@@ -229,6 +252,30 @@ sealed class ShopFrame
     {
         _status.TextContent = message;
         _status.ClassName = "shop-status" + (state.Length > 0 ? " is-" + state : "");
+        KeepMessageClear(said: true);
+    }
+
+    /// <summary>
+    /// Where the window is too low and scrolls as a whole, its last line, the message, would be below its edge: there it stays at the edge
+    /// (GM6-162; <c>shop-rooms.css</c>, <c>is-scrolling</c>; a pixel is no scrolling but the rounding of the parts). What the keyboard goes to
+    /// stays clear of it, and what has the focus when it comes, the button just pressed, moves out from under it. Not whenever a part's size
+    /// changes: the details grow and shrink under the pointer, and the window would run away from it.
+    /// </summary>
+    void KeepMessageClear(bool said)
+    {
+        if (!IsOpen)
+            return;
+        var scrolls = Hall.ScrollHeight > Hall.ClientHeight + 1;
+        var comes = scrolls && (said || !Hall.HasClass("is-scrolling"));
+        Hall.ToggleClass("is-scrolling", scrolls);
+        var (inside, message) = (Hall.GetBoundingClientRect(), _status.GetBoundingClientRect());
+        var covers = scrolls && _status.TextContent.Length > 0;
+        // The focus's ring too (6 px).
+        var clear = message.Height + 8;
+        Hall.SetStyle("scroll-padding-bottom", covers ? string.Create(CultureInfo.InvariantCulture, $"{clear:0.##}px") : null);
+        if (covers && comes && _ui.Document.FocusedElement is { } focused && focused.IsDescendantOf(Hall)
+            && focused.GetBoundingClientRect() is var at && at.Top < inside.Bottom && at.Bottom > message.Bottom - clear)
+            focused.ScrollIntoView(ScrollAlign.Nearest);
     }
 
     void Point(UiEvent e)
@@ -252,9 +299,16 @@ sealed class ShopFrame
 
     static IEnumerable<UiElement> Surfaces(UiElement within) => within.Descendants().Where(e => e.Tag == "surface").ToList();
 
-    void LetPicturesGo(UiElement within)
+    /// <summary>The surfaces in <paramref name="within"/> that show a picture, for <see cref="LetGo"/>.</summary>
+    List<UiElement> Pictured(UiElement within) => [.. Surfaces(within).Where(_pictured.Remove)];
+
+    /// <summary>
+    /// Lets pictures go. What is written again lets its old ones go after it shows the new: with the last still of all, those that were
+    /// drawn would go too (<see cref="Render3D.StillPictures"/>), and every row would be dark for a moment and drawn anew.
+    /// </summary>
+    void LetGo(List<UiElement> surfaces)
     {
-        foreach (var surface in Surfaces(within).Where(_pictured.Remove))
+        foreach (var surface in surfaces)
             Views.Hide(surface);
     }
 }

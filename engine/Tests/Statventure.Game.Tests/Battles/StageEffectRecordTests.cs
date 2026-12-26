@@ -33,7 +33,7 @@ public partial class StageEffectRecordTests
             Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
             var moment = Moment.Match(name);
             var (status, stack, acts, reaction) = (moment.Groups["status"].Value, moment.Groups["stack"].Value, moment.Groups["acts"].Success, moment.Groups["reaction"].Value);
-            Assert.Equal(name == "lies" || status != "" && !acts, effect.Repeats > 0);
+            Assert.Equal(name == "lies" || ActsThatLast.Contains(name) || status != "" && !acts, effect.Repeats > 0);
             Assert.Equal(status != "" && !acts && stack == "", effect.Icon is not null);
             if (status != "")
                 Assert.True(elements.Statuses.TryGetValue(status, out var kind) && (stack == "" || int.Parse(stack, CultureInfo.InvariantCulture) <= kind.MostStacks), name);
@@ -45,7 +45,7 @@ public partial class StageEffectRecordTests
         string[] of = [.. elements.Statuses.SelectMany(status => new[] { $"status-{status.Key}" }.Concat(Enumerable.Range(2, status.Value.MostStacks - 1).Select(stack => $"status-{status.Key}-{stack}"))
             .Concat(status.Value is { EachTurn: not BattleStatus.Nothing } or { MaxHpLossPercent: > 0 } or { ActionPoints: > 0 } or { Stuns: true } ? [$"status-{status.Key}-acts"] : [])),
             .. elements.Reactions.Keys.Select(id => $"reaction-{id}")];
-        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss"]).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss", "rises"]).Concat(Acts).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
         Assert.Equal((13, 12), (elements.Statuses.Count, elements.Reactions.Count));
         // No drawing lies there that nothing shows.
         Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));
@@ -61,6 +61,43 @@ public partial class StageEffectRecordTests
         StagePart.Sparks sparks => sparks.Lasts + sparks.Effect!.Life.Max,
         _ => part.Runs,
     };
+
+    /// <summary>
+    /// What repeats goes on where it left off: a drawing that is seen then was seen as it is there each time and is at the same place in
+    /// its pictures at both ends, a colour is the same. What isn't is its beginning, over by then (a trap's dust isn't blown up again
+    /// as it waits), and doesn't stand there either where nothing moves.
+    /// </summary>
+    [Fact]
+    public void WhatRepeatsGoesOnWithoutAJumpAndItsBeginningIsSeenOnce()
+    {
+        var drawings = Read<StageDrawing>("stage-drawings");
+        var repeats = Read<StageEffect>("stage-effects").Where(effect => effect.Value.Repeats > 0).ToList();
+        Assert.True(repeats.Count > 20);
+        const double hair = 1e-6;
+        foreach (var (name, effect) in repeats)
+        {
+            var (from, to) = (effect.RepeatsFrom, effect.Repeats);
+            Assert.True(effect.StillAt >= from - hair && effect.StillAt < to, $"{name} stands still at {effect.StillAt}: what repeats is seen from {from} to {to}");
+            // (Particles come and go by themselves.)
+            foreach (var (part, i) in effect.Parts.Select((part, i) => (part, i)).Where(one => one.part is not StagePart.Sparks))
+            {
+                var over = Over(part, drawings);
+                // Its beginning; or seen for a moment, each time around.
+                if (over <= from + hair || part.At >= from - hair && over <= to + hair)
+                    continue;
+                Assert.True(part.At <= from + hair && over >= to - hair, $"{name}, part {i}: seen from {part.At} to {over}, what repeats from {from} to {to}");
+                if (part is StagePart.Drawn drawn)
+                {
+                    var round = drawn.Every * drawings[drawn.Drawing].Pictures.Count;
+                    Assert.True(Math.Abs(Math.IEEERemainder(to - from, round)) < hair, $"{name}, part {i}: a round of its pictures takes {round}, what repeats {to - from}");
+                    if (part.At < from - hair)
+                        Assert.True(drawn.Grows == 1 && drawn.Moves == Vector3.Zero, $"{name}, part {i} grows or moves on");
+                }
+                else if (part.At < from - hair && part is StagePart.Tint tint)
+                    Assert.True(tint.Eases == 0, $"{name}, part {i} comes and goes");
+            }
+        }
+    }
 
     static readonly ParticleEffect Dust = new()
     {

@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q210, the user, 2026-12-05 to 2026-12-14)
+### Questions from the steps (Q17–Q343 and Q383, the user, 2026-12-05 to 2026-12-23)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -233,6 +233,15 @@ additions show (all the recommended option), Q149 and Q150 the same day at its a
 beside the old game, both themes, at 1 and 1.65; scratch: `claude-work/gm3/step17/approval/pairs/`; both the
 recommended option, Q149 an approval), and Q151–Q155 the same day, the five sounds picked by ear from three candidates
 each (scratch: `claude-work/gm3/step17/sounds/`).
+Q211–Q343, from 2026-12-15 to 21, come after them in four groups: step 13's clothing, its remade armour (on the
+manager's sheets) and step 18's later batches (on its worker's reports), recorded with the remakes' commit from the
+manager's record of the questions as asked. Q234, Q236, Q276 to Q280 and Q320 stand in the group they belong to, so the
+numbers there jump. Not the recommendation among them: Q223, Q227, Q243, Q251, Q253, Q255, Q260, Q261, Q265, Q273, Q275,
+Q276, Q279, Q280, Q282, Q284, Q286 to Q289, Q291, Q292, Q296, Q297, Q308, Q312, Q318 and Q324. In the user's own words:
+Q221, Q234, Q235, Q244, Q281 and Q314; the user's own answers too, told in design words: Q257, Q271, Q303 and, beside a
+picked option, Q307. Where a later answer changed an earlier one, the earlier names the one that holds.
+Q383, on 2026-12-23, stands last: a change to an approved garment found by step 18's sheets. The numbers between are
+step 19's and come with its record; one of them, Q382 (weapons held in the left hand), is still open here.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -548,7 +557,8 @@ From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude
   spiked, the Church's crested, the others' a bascinet, open-faced.
 - **Q67 A tabard over Roundtable's armour: "Blue tabard from rare"**, not the recommendation (2026-12-11): a short blue
   surcoat with the gold lily over Roundtable's heavy armour from rare up, swinging on step 5's cloth springs; common and
-  uncommon plate alone.
+  uncommon plate alone. (Changed on 2026-12-17 and 18: the tabard to the shins, Q287; below rare a long mail skirt,
+  Q324. They hold.)
 - **Q68 Roundtable's three armours: "Approved (Recommended)"** (2026-12-11; `13-01` to `13-05`): the other makers'
   armour made the same way, one batch each; it confirms GM3-P46's mannequin tone.
 - **Q69 Roundtable's three shields: "Approved (Recommended)"** (2026-12-11; `13-06-shields.png`): the buckler, the kite
@@ -565,7 +575,8 @@ From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude
   the shields.
 - **Q78 The Church of Talos's armour: "Storm templar, cape (Recommended)"** (2026-12-12): a cape from the shoulders on
   step 5's cloth springs, fastened by the storm logo; pauldrons, tassets and greaves with jagged lightning-cut edges;
-  the gold bolt on the chest, gold zigzag trim.
+  the gold bolt on the chest, gold zigzag trim. (Changed on 2026-12-17: an open coat of plates to the knee, the cape to
+  the shoulder blades, Q289, Q291 and Q292. They hold.)
 - **Q79 Its cloth: "Blood red, as the Apostles"**, not the recommendation (2026-12-12): the old game's Apostle red, with
   gold hems at every rarity.
 - **Q80 Its helmet's crest: "A gold metal bolt (Recommended)"** (2026-12-12): a raised metal crest cut as a jagged bolt,
@@ -623,7 +634,7 @@ GM2's of the same numbers:
   a second copper band and engraved scrollwork at epic, only the ember stones glowing at legendary.)
 - **Q117 Its cloth: a hearth-red surcoat from rare** (2026-12-13): short, with the forge's mark, as Roundtable's tabard.
   "Hearth-red surcoat from rare", not the recommendation. (Not "Nothing (Recommended)", the plate alone; not a smith's
-  leather apron with a hammer loop.)
+  leather apron with a hammer loop.) Changed on 2026-12-17 to a hip-short tabard, which holds: Q285.
 - **Q118 Its shields: arched, fluted metal** (2026-12-13): the kite's and the tower's tops arched like the forge's mouth,
   flutes running out from a big copper boss with the ember; the buckler a deep fluted dish. The recommendation;
   all-metal faces, a copper rim from uncommon, the mark from rare, flame tongues at epic, burning lines at legendary.
@@ -832,7 +843,8 @@ questions, the sheets in the same folder (each light armour maker's five, `-01-s
   user's own answer (2026-12-14): under the coat and the garb, men wear trousers and boots, women a skirt and long
   boots; their length Q204, under the robe Q205. (Not "Trousers, boots (Recommended)": trousers in the lining's cloth
   and the light armour's tall boots for all, soft low shoes under the robe; not the tall boots under the robe too; not
-  trousers and soft low shoes under all three.)
+  trousers and soft low shoes under all three.) The men's hold for every maker; the women's were asked maker by maker
+  since Q221, which names each, so this one holds for the Institute's.
 - **Q203 Where the hood is switched: "Per hero, on equipment (Recommended)"** (2026-12-14): a "Hood up" switch beside
   the worn clothing on the hero's equipment screen, saved with that hero; the hero's figure in battle and in menus
   follows it; the inventory's item pictures show the hood down. Step 20's to do (the screens). (Not one game setting,
@@ -843,7 +855,7 @@ questions, the sheets in the same folder (each light armour maker's five, `-01-s
   boots up to the knees; for now the skirt follows the thighs as the armour's skirts do, and gets cloth springs later
   with the other cloth (step 18). (Not "Knee skirt, tall boots (Recommended)": a skirt to just above the knee with the
   light armour's boots to just below it; not "Short skirt, thigh boots", boots over the knee to the thigh; not a long
-  skirt to mid-calf over the tall boots.)
+  skirt to mid-calf over the tall boots.) It holds for the Institute's; the other makers' women since: Q221.
 - **Q205 What is worn under the robe: "Soft shoes"**, not the recommendation (2026-12-14): soft low shoes for everyone
   under the robe, nothing else showing, unlike the coat and the garb. (Not "The same as the others (Recommended)": men
   trousers and boots, women a skirt and long boots, the boots showing at the robe's hem and when it moves.)
@@ -1118,7 +1130,402 @@ estimate (scratch: `claude-work/gm3/step18/b2/proto/`):
   - shields, extra lines: 3.48 % (the Roundtable kite shield, lavapipe; 3.42 % on the GPU): 3.8 %;
   - shields, M6's kept: missed lines 0.13 %, the total ink 6.06 %, the coverage 0.107.
   Each new limit was shown to fail just under its measured worst. (Not: `Part`'s set for the garments, which they pass
-  with its lines far looser than they need, with a shield set; one set for both; `Part` widened for both.)
+  with its lines far looser than they need, with a shield set; one set for both; `Part` widened for both.) On the remade
+  armour and Outlaw's shields four of these limits were widened by the same rule on 2026-12-21; those hold: Q342.
+
+From step 13's clothing, the seven makers' looks and approvals (2026-12-15 to 17), on the manager's sheets (scratch:
+`claude-work/gm3/step13/for-user/`, `13-<maker>c-01` to `-08`: the robe, the coat, the garb, the bodies, in motion, the
+hood, from behind, the hood at legendary). Where a later question changed an answer both are listed, and the later one
+is named as the one that holds:
+
+- **Q211 The Institute of Magic's clothing: "Approve (Recommended)"** (2026-12-15; `13-imc-01` to `-06`): the robe, the
+  coat and the garb, the hood down and up, and with them the shared clothing frame. Two small flaws named with the
+  question were fixed without showing them again: a kink in the skirts' side outline at the thigh, seen from behind, and
+  a pale line at the boots' ankles. A third, found afterwards: Q222.
+- **Q212 The stole on the Institute's robe: "Ends at the sash (Recommended)"** (2026-12-15), as the coat's; its long
+  ends crumpled whenever a leg was raised. (Not long, to the thigh.)
+- **Q213 The Church of Talos's clothing: "Storm priest (Recommended)"** (2026-12-15): a short blood-red cape over the
+  shoulders with a jagged lower edge, closed at the chest by two round clasps, a metal bolt hanging below them. (Not an
+  altar vestment, a long red panel front and back; not a stormcaller's half-cape over one shoulder.)
+- **Q214 How much of it is always blood red: "Only the added pieces (Recommended)"** (2026-12-15), with gold edges; the
+  garment and the hood show the player's materials. (Not the hood too; not nothing fixed.)
+- **Q215 The Church's hems: "Straight, zigzag stitched (Recommended)"** (2026-12-15): a straight trimmed hem, a
+  lightning zigzag embroidered above it. (Not cut in jagged points.)
+- **Q216 The Church's clothing ladder: "As its armour (Recommended)"** (2026-12-15): uncommon the zigzag above the hem;
+  rare gold edging, the storm emblem on the clasp and the back, a gold chain; epic blue stones and a second zigzag;
+  legendary the bolts alight in storm blue. The uncommon clasps' metal: Q320. (Not a growing storm, the lightning
+  spreading up the cloth.)
+- **Q217 Elven's clothing: "Long silk sash (Recommended)"** (2026-12-15): its armour's white silk sash from the left
+  shoulder to the right hip, the ends longer and falling beside the skirt; long curved silver seams down the garment.
+  (Not a silk shawl; not a second, shorter layer of silk over the skirt.)
+- **Q218 How much of it is always pale: "Silk and seams (Recommended)"** (2026-12-15): the silk white, the seams silver,
+  gold from rare; the garment, the trim and the hood the player's materials. (Not the hood too; not nothing fixed.)
+- **Q219 Elven's hems: "Straight, curved line (Recommended)"** (2026-12-15): a straight trimmed hem, one long flowing
+  line stitched above it like a wave. (Not cut in soft waves.)
+- **Q220 Elven's clothing ladder: "The same, no wings (Recommended)"** (2026-12-15), as its light armour's: uncommon the
+  living vine from the hem; rare gold, gold leaves at the shoulders, the green stone on the sash; epic leaves to the
+  sleeves and the back; legendary glowing blossoms and a collar of gold leaves in place of the armour's wings, which
+  would cut into the hood. (Not the wings too; not the vine alone.)
+- **Q221 The Church's clothing, not approved yet, in the user's words: "The females do not need a skirt for this
+  maker"** (2026-12-15): no pleated skirt under its coat and garb (it had followed Q204). From here on the women's
+  legwear was asked maker by maker, so Q202's and Q204's skirt and long boots hold for the Institute alone; the others':
+  the Church Q223, Elven Q225 to Q227, Boreal Bolt Q233, Hellmade Q244 to Q246, Outlaw Q251, the Vampiric Q260 and Q304
+  to Q306. The men's trousers and boots (Q202) stay for every maker.
+- **Q222 The robes' movement: "Keep the fix (Recommended)"** (2026-12-15): Q211's sheets had shown the poses from the
+  front alone; from behind the feet came 13 to 24 cm through the back of the Institute's robe, and the garb's back hem
+  tore into a step. The manager found both, told the user and corrected them in the shared frame: the Institute stays
+  approved with the corrected movement, and every maker uses it. (Not a softer fold at the knee.)
+- **Q223 The Church's women under the coat and the garb: "B: tall boots"**, not the recommendation (2026-12-15;
+  `13-ctc-q-legwear`): trousers in the lining's cloth with the taller boots of the Institute's women, to the knee. (Not
+  "A: as the men (Recommended)".)
+- **Q224 The rest of the Church's clothing: "Approve (Recommended)"** (2026-12-15; `13-ctc-01` to `-07`), the sheets
+  made again with Q223's legwear for the record.
+- **Q225 Elven's women under the coat and the garb: "Trousers (Recommended)"** (2026-12-15), as on its light armour.
+  (Not the short skirt.) Changed by the user the same evening, in their words: "One thing of note for the elven stuff: I
+  want skirts for elven females. Their skirts are a bit shorter than institute clothes with ankle-high boots and
+  thigh-highs". The skirt holds, as Q226 and Q227 settle it.
+- **Q226 Elven's thigh-highs: "A: white silk (Recommended)"** (2026-12-15; `13-elc-q-stockings`), always white; the line
+  at their top silver, gold from rare. (Not the lining's cloth.)
+- **Q227 Their lengths: "Skirt a bit shorter"**, not the recommendation (2026-12-15): the skirt about 7 cm shorter than
+  the Institute's; the thigh-highs and the ankle boots as shown. (Not "Yes, like this (Recommended)", 4.5 cm shorter;
+  not longer.)
+- **Q228 The same under Elven's light armour: "Clothing only (Recommended)"** (2026-12-15): the light armour keeps its
+  trousers and knee-high boots (Q189). (Not the light armour too.)
+- **Q229 The rest of Elven's clothing: "Approve (Recommended)"** (2026-12-15; `13-elc-01` to `-08`), the sheets made
+  again with the women's new outfit for the record.
+- **Q230 Boreal Bolt's clothing: "Fur-edged hood (Recommended)"** (2026-12-15): a thick wolf-fur edge on the hood (down
+  a fur collar, up a fur frame round the face), dark cord lacing up both sides, a pouch at the waist. (Not a short fur
+  mantle; not plain, without fur.) It holds in Q237's rework.
+- **Q231 Boreal Bolt's hems: "Straight, cord-stitched (Recommended)"** (2026-12-15). (Not fur at the hems and cuffs; not
+  plain trimmed hems.) Changed by Q238 to Q240, which hold: the hems are fur, the cord stitches sew the seams.
+- **Q232 Boreal Bolt's clothing ladder: "As its armour, in cloth (Recommended)"** (2026-12-15): uncommon leather patches
+  bound with cord; rare silver fittings and rows of hunt tally marks; epic silver bands on the sleeves and the arrow
+  mark; legendary cold light in the lacing and the hem, the arrow mark glowing. (Not steel plates at the shoulders; not
+  without the tally marks.) It holds in Q237's rework.
+- **Q233 Boreal Bolt's women under the coat and the garb: "Trousers, fur boots (Recommended)"** (2026-12-15): trousers
+  and knee-high boots with wolf-fur tops, as on its armour. (Not a skirt with fur boots, over bare thighs or leggings.)
+- **Q235 Boreal Bolt's clothing, not approved, in the user's words: "I want Boreals clothing to have a more cold-area
+  feeling. Stuff like jackets, pelt-robes and leather coats"** (2026-12-16): Q237 to Q240.
+- **Q237 What is leather and fur, and where the player's fabric shows: "Leather and pelt outside (Recommended)"**
+  (2026-12-16): the outside always Boreal Bolt's brown leather and grey wolf fur; the player's fabric on the hood, the
+  lining, the sash and the tunic in the open front. (Not leather dyed as the fabric; not a fabric body with much fur.)
+- **Q238 Boreal Bolt's robe: "Wolf pelt on heavy hide (Recommended)"** (2026-12-16): a large wolf pelt over the
+  shoulders and the back down to the waist; below it a heavy hide robe with wide fur bands down the front, at the cuffs
+  and the hem. (Not shaggy fur all over; not smooth hide, the fur inside.)
+- **Q239 Boreal Bolt's coat: "Fur-lined leather coat (Recommended)"** (2026-12-16): thick leather, the fur lining turned
+  out as a wide collar and lapels, big fur cuffs, a fur hem; belted, the seams sewn in dark cord. (Not a ranger's long
+  coat; not a patched hide coat.)
+- **Q240 Boreal Bolt's garb: "Thick parka (Recommended)"** (2026-12-16): padded and quilted, closed in front with horn
+  toggles and cord loops, a fur-edged hood, fur cuffs, a fur hem. (Not a short leather jacket; not a pelt vest over a
+  tunic.)
+- **Q241 Hellmade's clothing: "Infernal court dress (Recommended)"** (2026-12-16): a fitted royal uniform, a
+  double-breasted front with two rows of gold fastenings, a high standing collar, wide turned-back cuffs, gold
+  embroidery; no cape. (Not with the armour's cape; not a royal mantle with a train.)
+- **Q242 Hellmade's own colours: "Collar, cuffs and front (Recommended)"** (2026-12-16): these black, crimson from rare,
+  with gold edges; the rest and the hood in the player's fabric. (Not only gold and rubies; not the whole outside.)
+- **Q243 Hellmade's hems: "Straight, broad gold border"**, not the recommendation (2026-12-16). (Not "Cut in flames
+  (Recommended)"; not straight with embroidered flames.)
+- **Q244 Hellmade's women under the coat and the garb, in the user's words: "A royal dress"** (2026-12-16); Q245 to
+  Q247. (Not "Skirt, dark tights, tall boots (Recommended)"; not a short skirt and thigh-highs; not trousers.)
+- **Q245 The dress's length: "To the ankles (Recommended)"** (2026-12-16): a full gown, its wide skirt in deep folds,
+  the coat or the garb over it, gold-edged shoes just visible. (Not to mid-calf; not long behind and open in front.)
+- **Q246 The dress's colours: "Black, crimson from rare (Recommended)"** (2026-12-16), a broad gold border at its hem.
+  (Not the player's lining; not the player's main fabric.)
+- **Q247 Hellmade's clothing ladder: "The armour's, in thread (Recommended)"** (2026-12-16): common plain, gold
+  fastenings, a narrow gold hem; uncommon the broad gold borders; rare gold filigree on the front and the cuffs and a
+  ruby at the collar; epic rows of lozenges with rubies; legendary embroidered gold flames with glowing hearts. (Not the
+  broad borders from common; not fewer steps on the cloth.)
+- **Q248 Boreal Bolt's second version: "Approve (Recommended)"** (2026-12-16; `13-bbc-01` to `-08`), with the manager's
+  own calls told in the question: the robe's leather patches at the elbows, its tallies and arrow on the pelt's strap;
+  the coat's tallies on the belt, the arrow in the buckle; legendary light behind the parka's toggles.
+- **Q249 Outlaw's clothing: "Ragged road bandit (Recommended)"** (2026-12-16): worn, patched cloth with big crude
+  stitches, a tattered half-cape over one shoulder, the red rag scarf, rope and crossed belts with pouches, rag-wrapped
+  forearms; lopsided on purpose. (Not a dashing highwayman; not a desert raider.)
+- **Q250 Outlaw's hems: "Torn and uneven (Recommended)"** (2026-12-16), some of the tears mended with crude stitches.
+  (Not slanted and rough-stitched; not straight with patches.)
+- **Q251 Outlaw's women under the coat and the garb: "Trousers as the men"**, not the recommendation (2026-12-16):
+  patched trousers with mended knees, worn boots bound in rope. (Not "Ragged skirt over trousers (Recommended)"; not a
+  torn skirt over bound legs; not shorts and tall boots.)
+- **Q252 Outlaw's clothing ladder: "As its armour, in cloth (Recommended)"** (2026-12-16): common patches, rope, rags;
+  uncommon more stitching, lashings, nail studs; rare fangs and feathers on cords; epic a noble's gold chain and a blue
+  silk sash; legendary a looted charm that glows. (Not more and more loot; not trophies of the hunt.)
+- **Q253 The half-cape's cloth: "Drab canvas, patched"**, not the recommendation (2026-12-16): brown-grey canvas with
+  odd patches, as its brigandine's cover; the red scarf stays the only bright spot. (Not "Faded red, as the scarf
+  (Recommended)"; not the player's lining.)
+- **Q254 The patches: "Odd leather and cloth (Recommended)"** (2026-12-16): small ones in brown hides, drab green and
+  grey-blue, a handful a garment. (Not shades of the player's fabric; not large mixed panels.)
+- **Q255 Outlaw's three shields: "Stolen and defaced"**, not the recommendation (2026-12-16): once fine knightly
+  shields, dented and notched, the old crest scratched out and a crude red mark painted over it. (Not "Looted and nailed
+  together (Recommended)"; not hide over a frame.)
+- **Q256 Their ladder: "As its weapons (Recommended)"** (2026-12-16): uncommon more nails and lashings; rare fangs and
+  feathers on a cord; epic a noble's gold crest nailed on and a silk ribbon; legendary a looted charm glowing at the
+  boss. (Not more spikes.)
+- **Q257 Hellmade's clothing, not approved yet: the user's own changes, told here in design words** (2026-12-16): the
+  women's outfit is a kind of royal dress, so it gets an open, low neckline as most such dresses have; the men's robe is
+  to be a little more like a suit. Q261 to Q263 settle them.
+- **Q258 The Vampiric's clothing: "Gothic lace and roses (Recommended)"** (2026-12-16): a laced corset waist, black lace
+  at the collar, the chest and the cuffs, embroidered thorn vines, red roses; no cape, so the hood can be worn up or
+  down. (Not with a cape; not a night count's evening dress; not bat and blood.)
+- **Q259 The Vampiric's hems: "Black lace edge (Recommended)"** (2026-12-16): a band of scalloped black lace hanging
+  below the cloth's edge. (Not pointed like bat wings; not straight with a thorn vine.)
+- **Q260 The Vampiric's women under the coat and the garb: "Long narrow gown"**, not the recommendation (2026-12-16): a
+  slim black gown to the ankles with a slit at one side, dark stockings, heeled shoes; the men trousers and black boots.
+  (Not "Layered gothic skirt (Recommended)"; not a short ruffled skirt; not trousers.) The gown's cut was changed by
+  Q304 to Q306, which hold.
+- **Q261 The neckline of Hellmade's women: "V-shaped, open collar"**, not the recommendation (2026-12-16): the collar's
+  edges run down into a V, edged in gold. (Not "Heart-shaped, open collar (Recommended)"; not square; not off the
+  shoulders.) Its depth: Q271 and Q273.
+- **Q262 On which of Hellmade's pieces: "All three (Recommended)"** (2026-12-16), the robe, the coat and the garb; the
+  raised hood's cloth covers it. (Not the robe and the garb; not the robe alone.)
+- **Q263 Hellmade's men's robe: "Long open frock coat (Recommended)"** (2026-12-16): lapels over a buttoned waistcoat
+  and a white neckcloth, squared shoulders, narrow sleeves, the skirt to the ankles and open in front over trousers and
+  black boots. (Not a suit above and a closed robe below; not the same front, tailored.)
+- **Q264 The neckline of the Vampiric's women: "Open, with lace choker (Recommended)"** (2026-12-16), edged in black
+  lace, a black lace choker with a small red rose. (Not with a tall lace collar; not a closed, high one.) Its cut was
+  changed by Q274, Q307 and last by Q318, which holds; the choker and the lace edge stay.
+- **Q265 The Vampiric's clothing ladder: "Roses from common"**, not the recommendation (2026-12-16): common already one
+  red rose; uncommon lace and thorns; rare a garland of roses; epic gold thread; legendary roses that glow. (Not "As its
+  armour, in lace (Recommended)"; not silver for the gold.)
+- **Q266 The Vampiric's own colours: "Lace, corset and cuffs own (Recommended)"** (2026-12-16): black with crimson
+  lacing; the body, the sleeves, the skirt and the hood show the player's fabric; the gown under the coat and the garb
+  is black. (Not only the lace and thorns; not mostly black.)
+- **Q267 The Vampiric's men's chest: "Laced waistcoat, lace jabot (Recommended)"** (2026-12-16): a black waistcoat laced
+  up the front in crimson, a fall of black lace at the throat, a red rose pinned beside it. (Not an open shirt collar;
+  not a high closed one.)
+- **Q268 The Vampiric's sleeves: "Lace falling over the hand (Recommended)"** (2026-12-16): a tight black cuff, a wide
+  ruffle of black lace over the wrist, the robe's the longest. (Not long and pointed; not wide and hanging.)
+- **Q269 Outlaw's clothing: "Approve (Recommended)"** (2026-12-16; `13-ouc-01` to `-08`). (Not with fewer patches.)
+- **Q270 Outlaw's three shields: "Approve (Recommended)"** (2026-12-16; `13-ouc-09-shields`): the red mark a skull over
+  crossed swords, on the buckler a cross of swords; at epic a nailed-on gold crown. (Not a smaller mark.)
+- **Q271 Hellmade's reworked clothing, not approved yet: the user's own change, told here in design words**
+  (2026-12-16): the neckline's V on the women's outfits ends too high; it goes deeper, to a slight décolletage, as on
+  real evening gowns. Q273 settles it.
+- **Q272 The height of the women's bust: "Keep it as it is (Recommended)"** (2026-12-16; its fullest point 70 % of the
+  way from the crotch to the neck's pit, 71 % on average in a public survey of 1,986 women). (Not raised after the port;
+  not raised now.) Changed by the user minutes later ("Changed my mind, raise up the breasts a small bit"), with the
+  wish for a picture of four heights: Q275 holds.
+- **Q273 The depth of Hellmade's V: "A bit deeper"**, not the recommendation (2026-12-16; `13-hmc-09-neckline`): about 2
+  cm lower than shown. (Not "Yes, like this (Recommended)"; not less deep.)
+- **Q274 The Vampiric women's round neckline: "Deeper, right pair (Recommended)"** (2026-12-16): 4 cm deeper than built.
+  (Not as built.) Changed by Q307 and Q318; Q318 holds.
+- **Q275 The height of the women's bust, from the picture of four: "D: 4 cm higher"**, not the recommendation
+  (2026-12-16; `13-body-01-bust-heights`), in Q272's place: the fit women's bodies, so the mannequins and every women's
+  garment. The manager looked over every women's piece approved before; the approvals stay. (Not "B: 2 cm higher
+  (Recommended)"; not 1 cm; not 3 cm.)
+- **Q281 Hellmade's clothing, approved in the user's words: "I already looked at the pictures in the folder and i
+  approve of them"** (2026-12-17, a message; `13-hmc-01` to `-08`). One flaw was fixed while they looked, and told: with
+  the hood up the women's crimson front came through the cowl's edge.
+- **Q303 The Vampiric's clothing: the men's approved, the women's changed, the user's own answer told here in design
+  words** (2026-12-17): the women's cut closer, the skirt's slit up to the hip, the whole more like a vampire's evening
+  gown. Q304 to Q318 settle it, kept by the manager to a gothic evening gown's bounds.
+- **Q304 Which garments: "All three (Recommended)"** (2026-12-17): the robe's dress and the gown under the coat and the
+  garb, fitted, the slit to the hip on the same side. (Not the robe alone; not the gowns alone.)
+- **Q305 The gown's fit: "Mermaid (Recommended)"** (2026-12-17): close at the waist, the hips and the thighs to the
+  knee, then flaring into a lace-edged fall to the ankle; the slit lets the legs move. (Not a narrow column; not fitted
+  to the hips alone.)
+- **Q306 In the slit: "Dark stockings (Recommended)"** (2026-12-17): to the top of the thigh, with a narrow lace top.
+  (Not sheer black to the hip; not a bare leg.)
+- **Q307 What else: "Open lace back", with a change of the user's own, told here in design words** (2026-12-17): a low
+  open back filled with a black lace panel; and a wide V neckline off the shoulders with a generous décolletage, which
+  the manager kept at an ordinary evening gown's depth and told the user so. (Not lace sleeves; not a standing collar.)
+  The V was changed by Q318, which holds.
+- **Q308 The women's robe gets a full fur coat, the user's wish ("an expensive-looking fur full-coat as the robe-part");
+  how it is worn: "Off the shoulders"**, not the recommendation (2026-12-17): slipped down and held at the elbows, the
+  shoulders and the neckline showing above it. (Not "Open in front (Recommended)", on the shoulders; not closed to the
+  waist.)
+- **Q309 Its colour: "Black fur (Recommended)"** (2026-12-17), the lining in the player's material, shown at the open
+  edges and the cuffs. (Not the player's colour; not silver-white.)
+- **Q310 Its length: "To the ankles (Recommended)"** (2026-12-17). (Not to the calf; not to the knee.)
+- **Q311 Its ladder: "Clasp and roses (Recommended)"** (2026-12-17): a rose clasp from rare, gold thread at the edges
+  from epic, the roses glowing at legendary. (Not plain at every rarity.) What it is made of at each rarity: Q317.
+- **Q312 The coat over the new slit: "Keep the coat"**, not the recommendation (2026-12-17): the slit shows only below
+  its knee-length hem. (Not "Cutaway coat (Recommended)"; not a wide opening.)
+- **Q313 The garb over the slit: "Peplum split (Recommended)"** (2026-12-17): its short skirt opens over the slit, the
+  edges curving back. (Not kept whole.)
+- **Q314 The women's hood while it is down, in the user's words: "The hood is a seperate piece that only appears when
+  its up"** (2026-12-17), as the option "Hidden while down (Recommended)": the shoulders and the whole lace back show;
+  raised, it comes up over a closed top. This is the Vampiric's women's alone: every other hood lies on the back when
+  down (Q201). (Not hung across the back.)
+- **Q315 The robe with the hood up: "Coat stays at elbows (Recommended)"** (2026-12-17): the same hood and short cowl in
+  the player's material, over a closed top. (Not the fur coat on the shoulders with a fur hood of its own.)
+- **Q316 The robe's dress: "Player's material (Recommended)"** (2026-12-17), its corset, lace and cuffs black. (Not the
+  black gown of the coat and the garb.)
+- **Q317 The fur coat's first three rarities: "Cloth to fur (Recommended)"** (2026-12-17), after the user's words: "the
+  pelt coat should change per rarity. The epic and legendary coat can stay, but the former three should look cheaper":
+  common a plain black wool coat without fur; uncommon the wool coat with a fur collar and fur cuffs; rare a full coat
+  of short, plain fur without the long locks; one shape for all five. (Not a fur trim that grows on wool coats; not five
+  furs, the first three cheaper ones.)
+- **Q318 The Vampiric women's neckline, on all three: "Wide, low V"**, not the recommendation (2026-12-17), after the
+  user asked for a clearly lower neckline on all three types: a wider V, its tip about halfway down to the corset, as
+  deep as a real plunging evening gown and no further. In the place of Q264's, Q274's and Q307's cut: this one holds.
+  (Not "Plunge to corset (Recommended)", narrow and deep; not a low sweetheart line.)
+- **Q319 The Vampiric women's clothing: "Approve (Recommended)"** (2026-12-17; `13-vpc-01` to `-08` made again), told
+  with it: fine strain creases between the knees in the deepest crouch and lunge. With it all seven makers' clothing is
+  approved: the Institute's (Q211), the Church's (Q224), Elven's (Q229), Boreal Bolt's (Q248), Outlaw's (Q269),
+  Hellmade's (Q281) and the Vampiric's (Q303, Q319).
+
+From step 13's remade armour (2026-12-15 to 20). The user liked how far the clothing's makers stand apart and wanted the
+armour's as far apart (Q234); the remake came after the clothing, in step 13, on the user's word of 2026-12-17: "I also
+want a small change in plan. Once all clothing is done, i want the armor variation remake to be made in this step
+instead of after the port". The looks were asked on two pictures of all makers side by side, their plain outlines in the
+bottom row (scratch: `13-remake-01-heavy`, `13-remake-02-light`), the approvals on each remake's own sheets. The remade
+sets take the place of the armour approved with Q68 to Q209:
+
+- **Q234 Are the armours' makers as unlike as the clothing's: the user's own answer: "It does not seem. Make a reminder
+  for when the port is done to overhaul the armors"** (2026-12-15). (Not one of the options: that they are; that both be
+  improved then; the light alone; or left.) Its time was changed by the message of 2026-12-17 above, which holds: done
+  in step 13, before the port goes on.
+- **Q278 How far the remake goes: "Own cut per maker (Recommended)"** (2026-12-17): the chest, the skirt or hem, the
+  shoulders, the arms, the boots and the heavy helmet each maker's own, told apart by the outline alone. (Not new outer
+  pieces over the shared base; not the look-alikes only.)
+- **Q279 The order: "Maker by maker"**, not the recommendation (2026-12-17): a maker's light and heavy together. (Not
+  "Light armour first (Recommended)"; not heavy first.) The makers of both are Hearthforge, Abyss and Hellmade;
+  Roundtable, Dwarven and the Church of Talos make heavy alone, Elven, Outlaw, Boreal Bolt and the Vampiric light alone.
+- **Q280 Whether it follows the maker's clothing: "Related, but its own"**, not the recommendation (2026-12-17): a few
+  details shared, an idea of its own per maker. (Not "Yes, same world (Recommended)"; not today's themes made stronger.)
+- **Q282 Hearthforge's heavy armour: "Kettle bulk"**, not the recommendation (2026-12-17): thick rounded plate, big
+  round shoulders, a deep barrel chest, a short skirt of wide lames; heavy and squat. (Not "Smith's apron
+  (Recommended)"; not a long split surcoat.) Kept apart from Dwarven by Q293 and from Hellmade by Q299.
+- **Q283 Hearthforge's light armour: "Apron vest (Recommended)"** (2026-12-17): a short smith's apron vest over a work
+  shirt with rolled sleeves, leather gloves to the elbow, heavy work boots; the apron in the armour's own material. (Not
+  a short work coat; not a sleeveless jerkin.)
+- **Q284 Hearthforge's helmet: "Flue crest"**, not the recommendation (2026-12-17): a tall flat crest like a chimney
+  flue, its edge glowing ember-red at legendary. (Not "Grate visor (Recommended)"; not the plain sallet kept.)
+- **Q285 Hearthforge's surcoat (Q117): "Short tabard (Recommended)"** (2026-12-17): from rare a hip-short hearth-red
+  tabard, the shoulders and the chest showing round it. It holds in Q117's place. (Not red enamel on the metal; not no
+  red.)
+- **Q286 The light armour's colours: "Soot and leather"**, not the recommendation (2026-12-17): a soot-grey shirt and
+  brown leather at every rarity, red only in the forge's mark. (Not "Hearth-red shirt (Recommended)" from rare; not a
+  red apron.)
+- **Q287 Roundtable's heavy armour: "Crusader"**, not the recommendation (2026-12-17): plain plate under a long tabard
+  to the shins, split front and back, with round shoulder discs. (Not "Tournament knight (Recommended)"; not a parade
+  knight.) Below rare: Q324.
+- **Q288 Roundtable's helmet: "Small wings"**, not the recommendation (2026-12-17): the great helm with two small metal
+  wings. (Not "Plume (Recommended)"; not kept plain.)
+- **Q289 The Church of Talos's heavy armour: "Templar long coat"**, not the recommendation (2026-12-17): an open coat of
+  plates over the armour, tall boots like its clothing's. (Not "Storm mantle (Recommended)"; not lightning rods at the
+  shoulders.) Asked to the shins; its length was changed by Q291, which holds.
+- **Q290 The Church's helmet: "Visor and crest (Recommended)"** (2026-12-17): the gold crest stays, the face closed by a
+  visor with a lightning-shaped eye slit. (Not storm wings; not kept.)
+- **Q291 Two hems at the shins, the Church's and Roundtable's: "Church to the knee"**, not the recommendation
+  (2026-12-17): the coat of plates ends at the knee, Roundtable's tabard alone reaches the shins. (Not "Flared vs
+  straight (Recommended)"; not Roundtable's to the knee.)
+- **Q292 The Church's cape (Q78) over the coat: "Short shoulder cape"**, not the recommendation (2026-12-17): red, to
+  the shoulder blades only. (Not "Drop the cape (Recommended)"; not kept long.)
+- **Q293 Dwarven's heavy armour: "Stepped and angular (Recommended)"** (2026-12-17): the bulk kept, every plate
+  flat-faced and square, the shoulders stepped like stairs, a beard guard at the chin, the horned helmet and the mail
+  skirt kept. (Not left as it was; not broad and low.)
+- **Q294 Abyss's heavy armour: "Keep, add a tail-skirt (Recommended)"** (2026-12-17): the carapace and the spines stay;
+  at the hips a skirt of long overlapping segments that ends in a short tail behind. (Not left as it was; not a horned
+  beast.)
+- **Q295 Abyss's light armour: "Carapace and claws (Recommended)"** (2026-12-17): a segmented carapace over the back and
+  the shoulders, a hem of claws in place of the tunic's skirt, greaves shaped like a beast's hind legs. (Not a hide
+  wrap; not the heavy's tail-skirt.)
+- **Q296 Hellmade's heavy armour: "Throne knight"**, not the recommendation (2026-12-17): big shoulders of layered
+  gold-edged lames, a long cape trailing on the ground, a short skirt, the crown kept. (Not "Gown of plate
+  (Recommended)"; not a high-collared court suit.) Its shoulders: Q299.
+- **Q297 Hellmade's light armour: "Duelist"**, not the recommendation (2026-12-17): a fitted doublet with a short cape
+  over one shoulder, puffed sleeves, tall boots; no long cape. (Not "Court jacket (Recommended)"; not an open scale
+  coat.)
+- **Q298 Elven's light armour: "Leaf tails (Recommended)"** (2026-12-17): long leaf-shaped coat tails behind to the
+  knee, one leaf-shaped shoulder guard, a narrow waist, tall slim boots, the white silk sash kept. (Not wrapped silk;
+  not a ranger.)
+- **Q299 Hearthforge's big shoulders beside Hellmade's: "Rising shoulders (Recommended)"** (2026-12-17): Hellmade's
+  lames rise in tiers toward the neck like a throne's back; Hearthforge's sit low and round over the barrel chest. (Not
+  Hellmade's pleated skirt kept; not the cape and the crown as difference enough.)
+- **Q300 Outlaw's light armour: "Scavenger (Recommended)"** (2026-12-17): a face scarf, crossed belts and bandoliers
+  over the chest, wrapped legs, a torn uneven hem, mismatched pieces lashed on. (Not a ragged poncho; not the clothing's
+  half-cape.)
+- **Q301 Boreal Bolt's light armour: "Fur half-cloak (Recommended)"** (2026-12-17): a hooded wolf-fur half-cloak over
+  the shoulders, a long hide skirt split at the sides to the knee, fur boots. (Not a parka's cut; not a whole wolf's
+  pelt.)
+- **Q302 The Vampiric's light armour: "Corset and collar (Recommended)"** (2026-12-17): a corset-shaped cuirass laced in
+  front, a high standing collar flaring behind the head, lace at the wrists, heeled boots, the cape kept. (Not a gothic
+  long coat; not a thorned bodice.)
+- **Q322 Hearthforge's remade heavy armour: "Approve (Recommended)"** (2026-12-18; `13-hf-01` to `-06`, its shields as
+  they were). One change to its full plate since: Q343.
+- **Q323 Hearthforge's remade light armour: "Approve (Recommended)"** (2026-12-18; `13-hfl-01` to `-05`): a split
+  farrier's apron to mid-thigh. (Not the apron to the knee.) It hides the body's top and shorts: Q341.
+- **Q324 Roundtable below rare, where Q67 has no tabard: "Long mail skirt below rare"**, not the recommendation
+  (2026-12-18): at common and uncommon a mail skirt to the shins, split front and back, close to the tabard's outline;
+  the blue tabard from rare. (Not "Tabard at every rarity (Recommended)"; not plate alone below rare.)
+- **Q325 Roundtable's remade heavy armour: "Approve (Recommended)"** (2026-12-19; `13-rtc-01` to `-06`).
+- **Q326 The Church of Talos's remade heavy armour: "Approve (Recommended)"** (2026-12-19; `13-ctr-01` to `-06`). (Not a
+  darker coat; not a narrower coat skirt.)
+- **Q327 Dwarven's remade heavy armour: "Approve (Recommended)"** (2026-12-19; `13-dwr-01` to `-06`). (Not a shorter
+  beard guard; not bolder shoulder steps.) One change to its full plate since: Q343.
+- **Q328 Abyss's remade heavy armour: "Approve (Recommended)"** (2026-12-19; `13-abr-01` to `-05`). (Not a longer tail;
+  not longer skirt shells.)
+- **Q329 Abyss's remade light armour: "Approve (Recommended)"** (2026-12-19; `13-abtr-01` to `-05`). (Not longer claws;
+  not bolder shoulders.) Its strap and its skirts' movement were changed by Q333 and Q334, which hold.
+- **Q331 Hellmade's remade heavy armour: "Approve (Recommended)"** (2026-12-20; `13-hmr-01` to `-05`).
+- **Q332 Hellmade's remade light armour: "Approve (Recommended)"** (2026-12-20; `13-hmtr-01` to `-05`): the short cape's
+  cord in the place of the leather armour's chest strap.
+- **Q333 The strap across the chest of Abyss's leather armour stood on its edge like a fin: "Flat strap (Recommended)"**
+  (2026-12-20; `13-abtr-strap-before-after`): laid flat on the vest, its buckle on the belly. Boreal Bolt's remake has
+  the same. (Not the old strap; not no strap.)
+- **Q334 In a stride the trousers came through the front of the vest's scale or brigandine skirt, up to 59 mm: "Fix all
+  four (Recommended)"** (2026-12-20): Abyss's approved light armour and Elven's, Outlaw's and the Vampiric's remakes
+  hang their skirts as the robes do; under 8 mm after, the look at rest unchanged. (Not the three drafts alone; not left
+  to the engine's cloth springs.) Hearthforge's, Hellmade's and Boreal Bolt's were clear.
+- **Q335 Boreal Bolt's remade light armour: "Approve (Recommended)"** (2026-12-20; `13-bbtr-01` to `-05`).
+- **Q336 Elven's remade light armour: "Approve (Recommended)"** (2026-12-20; `13-eltr-01` to `-05`).
+- **Q337 The Vampiric's remade light armour: "Approve (Recommended)"** (2026-12-20; `13-vptr-01` to `-05`): the leather
+  armour's chest strap left off, as it would cross the lacing. One change to its women's cape since: Q383.
+- **Q338 Outlaw's remade light armour: "Approve (Recommended)"** (2026-12-20; `13-oltr-01` to `-05`). (Not a bolder
+  outline, drafted first: the question said that its front outline comes close to Elven's, Hearthforge's and Hellmade's,
+  set apart by the face scarf, the one pauldron, the wraps, the torn hem and the colours.) With it every remake is
+  approved, heavy and light.
+
+From step 18's batches 2b and 2c and the remakes in the repo (2026-12-16 to 21), its reports:
+
+- **Q236 When the tabard's and the surcoat's movement is fixed (in wide stances the legs came through them): "With the
+  next batch (Recommended)"** (2026-12-16; `13-q-tabard-movement`): Roundtable's and Hearthforge's tabard, surcoat and
+  mail skirts hang as the robes do, and the two full plates have a little more room at the lower back; the look at rest
+  unchanged. (Not after the port; not right away with a test run of its own.) On the remade Hearthforge: Q340.
+- **Q276 How the armour and the clothing are stored: "No engine change, 1,000 MB"**, not the recommendation
+  (2026-12-16): each shape stored once a body and coloured by the garment's record, exactly, about 1,000 MB with the
+  clothing, against about 1,500 MB as the first batch stored them. (Not "Smallest, about 600 MB (Recommended)", the
+  positions rounded; not exact in a smaller engine format, about 810 MB.) With the remakes: Q339.
+- **Q277 The gold line of the hip armour's rim through the back of Roundtable's tabard on the women: "Fix it now
+  (Recommended)"** (2026-12-16): the tabard's back lifted by about 5 mm. (Not left as approved; not after the port.) The
+  remade tabard (Q325) hangs clear of the rim by itself.
+- **Q320 The Church of Talos's clothing, its uncommon clasps and buckle: "Plain iron (Recommended)"** (2026-12-17), like
+  every other maker's buckles, a slightly darker grey than on Q224's sheets (`#d9dfe6` for `#f0f4f8`). (Not as in the
+  sheets.)
+- **Q321 How the clothing is split into packs: "Per maker and body (Recommended)"** (2026-12-18): 42 packs,
+  `models-garments-clothing-<maker>-<body>.pak`, the largest about 25 MB. (Not a pack per maker, sex and garment; not
+  only the five past 50 MB split; not a higher limit than 50 MB a pack.)
+- **Q330 The item pictures' limit for stray edge pixels, `EdgeEvery` (step 14's one in 160,000): "Narrow it back
+  (Recommended)"** (2026-12-19): M6's again, none allowed; the breastplate made anew for Q275 shades itself, so its
+  picture is compared with its shadows and nothing needs the wider limit. (Not kept; not the test left red till the docs
+  round.)
+- **Q339 The packs' size with the remade armour (about 1,366 MB of garments and shields, against the manager's stop at
+  1,100 MB; Boreal Bolt's light armour past 50 MB a pack): "Bigger, split packs (Recommended)"** (2026-12-21): about
+  1,400 MB accepted, the light armour packed per maker and body like the clothing,
+  `models-garments-light-<maker>-<body>.pak`; the 50 MB a pack and the approved looks stay. (Not lighter meshes; not the
+  points stored more compactly, an engine change and a format modders meet.)
+- **Q340 Q236's movement on the remade Hearthforge, drawn without it: "Carry it over (Recommended)"** (2026-12-21). (Not
+  as drawn; not widened to the other makers' mail skirts.)
+- **Q341 The rule that armour never hides a part of the body, and Hearthforge's light armour, whose split apron needs
+  the body's top and shorts hidden: "Allow this one (Recommended)"** (2026-12-21): any other armour that hides anything
+  still fails. (Not any armour that covers the part fully; not Hearthforge's reworked.)
+- **Q342 Five of the remade armour's sheets a little past Q210's limits: "Fix plates, widen rest (Recommended)"**
+  (2026-12-21), asked in two steps: the plates of Hearthforge's and Dwarven's full plate that almost touch, which the
+  engine drew as broken lines, changed at the source (Q343), so the garments' 3 % for unlike and extra lines stays; by
+  Q210's rule the garments' inside pixels one in 10,500 (one in 17,500 before; Roundtable's mail skirt's highlight), and
+  for Outlaw's buckler, measured for the first time, the shields' coverage 0.134 (0.12), edges' mean 5.9 (5.2) and extra
+  lines 4.2 % (3.8 %). They hold in the place of Q210's. (Not every limit widened with the models as they were; not
+  separate limits for the remakes.)
+- **Q343 The change to those two full plates: "Approve (Recommended)"** (2026-12-21; `18-q342-plates-before-after`): the
+  rolled top edges of the waist plates, hidden under the plate above, poked through it as slivers; only those hidden
+  rolls are left off, every visible plate, edge, rivet and colour unchanged. It holds for Q322's and Q327's full plate.
+  (Not more pictures first; not the old plates kept.)
+- **Q383 The cape of the Vampiric women's light armour, whose red lining came through the black outside as small specks
+  at the hips, seen from behind: "Use the mended cape (Recommended)"** (2026-12-23; the manager's before and after,
+  `claude-work/gm3/speck/`): the same shape and colours, the outside up to 3.8 mm over the lining round a woman's hips,
+  where the cloth bends, in place of 1.6 mm, and no longer pushed out to the lining's own distance from the legs. The
+  men's cape is untouched. It holds for Q337's light armour. (Not the approved cape kept as it was.)
 
 ### The manager's decisions (GM3-P1–GM3-P73, 2026-12-04 to 2026-12-13)
 
@@ -2493,10 +2900,11 @@ is finished" says (`Docs/Game-Plan.md`):
 its tests, the full suite (both test projects) on the GPU and on lavapipe under the shared lock inside a headless
 compositor, a mutation list for every rule it adds, its entry under "How it works" and Status here, its Progress line,
 `Docs/Notes.md`; a step that changes a screen, a command, a log line or a pack the end-to-end flow passes through runs
-it once. At most four workers at once, each in its own worktree on the branch `gm3-step<k>` (step 1's `gm3-springs`);
-one full run or mutation run at a time. Workers don't touch Engine-Plan's "Current task" (the merge worker does).
-Generated files at merges as GM1-P19 (`data.pak`, `models.pak`, the race packs, `ui.pak`, `audio.pak`,
-`Reference/game-screen-fixtures.json`, the oracle's results: the step merged second makes them again).
+it once. At most six workers at once (the user, 2026-12-22; four before), each in its own worktree on the branch
+`gm3-step<k>` (step 1's `gm3-springs`); one full run or mutation run at a time. Workers don't touch Engine-Plan's
+"Current task" (the merge worker does). Generated files at merges as GM1-P19 (`data.pak`, `models.pak`, the race packs,
+`ui.pak`, `audio.pak`, `Reference/game-screen-fixtures.json`, the oracle's results: the step merged second makes them
+again).
 
 **Steps with an approval stop twice or more:** first what the user must see (renders, videos, captures, sounds) under
 `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step<k>/approval/`, reported to the manager, who shows the
@@ -2782,21 +3190,23 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
     - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity
       and coloured by its own material (O3); in the study's look (O1). The first batch works out the garments' count
       after the ladder, and its approval confirms the mannequin's tone (GM3-P46).
-    - **Running (2026-12-15):** Roundtable first, one maker a batch (Q64), each armour the whole outfit (Q65), a helmet
-      with every heavy armour as the old game's (Q66), Roundtable's blue tabard from rare (Q67). Roundtable's full
-      plate, chainmail and splint mail approved on 2026-12-11 (Q68, confirming GM3-P46's mannequin tone) and its three
-      shields (Q69). Dwarven's first batch rejected the same day (Q74), made again bulkier with the mail skirt kept and
-      angular shields (Q75, Q76), and approved after the rework on 2026-12-12 (Q77). The Church of Talos's (Q78–Q81: a
-      storm templar with a cape, in the Apostles' blood red, a gold bolt for the helmet's crest, jagged storm shields)
-      built and checked, approved on 2026-12-12 (Q85); then Abyss's (Q86–Q88, Q107, Q112–Q114, approved 2026-12-12),
-      Hearthforge's (Q115–Q118, Q122, 2026-12-13) and Hellmade's (Q123–Q128, Q130–Q132, Q161, approved 2026-12-14): the
-      heavy armour of all six makers approved, in the repo with step 18's batch 2a. The light armour is approved for all
-      seven makers that make it (Abyss, Hearthforge, Hellmade, Elven, Boreal Bolt, Outlaw and the Vampiric), on the
-      shared frame Hearthforge's set, on 2026-12-14 (Q162–Q189, Q197, Q198, Q209), for step 18's batch 2b. The clothing
-      frame is in progress on the Institute of Magic (Q199–Q208), its sheets not made yet. Still to come: the clothing
-      of the six other makers that make it, one a batch after the Institute (Q199), and Outlaw's shields, as the old
-      game's `ARMOR_MAKERS` give them (FE 823–836). What step 18 must take from the approved batches: "How it works",
-      "The manager's art in scratch".
+    - **How it went (done 2026-12-21):** Roundtable first, one maker a batch (Q64), each armour the whole outfit (Q65),
+      a helmet with every heavy armour as the old game's (Q66), Roundtable's blue tabard from rare (Q67). Roundtable's
+      full plate, chainmail and splint mail approved on 2026-12-11 (Q68, confirming GM3-P46's mannequin tone) and its
+      three shields (Q69). Dwarven's first batch rejected the same day (Q74), made again bulkier with the mail skirt
+      kept and angular shields (Q75, Q76), and approved after the rework on 2026-12-12 (Q77). The Church of Talos's
+      (Q78–Q81: a storm templar with a cape, in the Apostles' blood red, a gold bolt for the helmet's crest, jagged
+      storm shields) built and checked, approved on 2026-12-12 (Q85); then Abyss's (Q86–Q88, Q107, Q112–Q114, approved
+      2026-12-12), Hearthforge's (Q115–Q118, Q122, 2026-12-13) and Hellmade's (Q123–Q128, Q130–Q132, Q161, approved
+      2026-12-14): the heavy armour of all six makers approved, in the repo with step 18's batch 2a. The light armour is
+      approved for all seven makers that make it (Abyss, Hearthforge, Hellmade, Elven, Boreal Bolt, Outlaw and the
+      Vampiric), on the shared frame Hearthforge's set, on 2026-12-14 (Q162–Q189, Q197, Q198, Q209), for step 18's batch
+      2b. The clothing followed, one maker a batch: the Institute of Magic (Q199–Q208, Q211, Q212), the Church of Talos,
+      Elven, Boreal Bolt, Outlaw with its three shields, Hellmade and the Vampiric (Q213–Q275, Q281, Q303–Q319), all
+      approved by 2026-12-17, as the old game's `ARMOR_MAKERS` give them (FE 823–836). Then, on the user's word (Q234),
+      every armour was made anew, each maker with a cut of its own (Q278–Q302), and approved between 2026-12-18 and 20
+      (Q322–Q338), with one change to two full plates the day after (Q343). What step 18 must take from the approved
+      batches: "How it works", "The manager's art in scratch".
 
 Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
 
@@ -2899,8 +3309,16 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       - the editor's open listing the game's own packs' entries unread, each record read when used (Q194, Q195), and the
         mod check's game side shipped in `data.pak`, a start and the editor's checks reading only what a mod touches
         (Q196).
-      Left: batch 2b (the light armour, approved for all seven makers: Q168, Q171, Q185, Q189, Q197, Q198, Q209), the
-      clothing's batch (being made, Q199–Q208), Outlaw's shields, step 19's, and the hero wearing the armour (step 20).
+      Its heavy armour was replaced by the remakes (below).
+    - **Batches 2b and 2c and the remakes, done** (a worker on `gm3-step18e`, 2026-12-16 to 25;
+      "How it works", step 18, batches 2b and 2c and the remakes):
+      - the remade heavy and light armour, the clothing and Outlaw's shields in the families, each shape on a body
+        stored once whoever wears it (Q276), the light armour and the clothing a pack per maker and body (Q321, Q339);
+      - `forge.garment` 3 (shared shapes' slots, the body's pieces a garment hides) and eight bones a point in the
+        engine;
+      - the clothing, the light armour and Outlaw's shields on the reference sheets, the limits as Q342 has them;
+      - the women's bodies as Q275 has them, with everything made on them.
+      Left: step 19's, and the hero wearing the armour (step 20).
 19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
     (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
@@ -4002,22 +4420,26 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
 
 ### The manager's art in scratch (steps 4, 9 and 13)
 
-Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`), brought up to date 2026-12-15 (the branch `gm3-docs13`).
-The manager's 3D design work (steps 4, 9, 13 and later 19) is made in Blender in his scratch, not in the repo, and lives
-only on the user's PC: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/` (step 4's samples; its
-scripts are named in "The picture round"), `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/` (step 9,
-weapon and caster parts, done 2026-12-11) and `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step13/` (step
-13, armour, helmets, shields and clothing, running). **A cloud session can't reach it:** there the approved looks are
-known only from this doc's records ("Questions from the steps"), so step 18 runs on the PC. Each step's folder holds its
-`RESUME.md` (the manager's dated log: each answer as the user gave it, what was built and changed, what is next), its
-scripts, `out/` (renders, exports and earlier forms kept as backups) and `for-user/`, the sheets shown to the user:
-**the approved sheets are there** and are each approval's picture (step 9's for all eight makers, the casters, the club,
-the arrows and the heroes' hands; step 13's heavy armour of all six makers that make it, Roundtable's `13-01` to
-`13-06`, Dwarven's `13-dw-01` to `13-dw-06`, the Church of Talos's `13-ct-01` to `13-ct-06`, Abyss's `13-ab-01` to
-`13-ab-05`, Hearthforge's `13-hf-01` to `13-hf-06` and Hellmade's `13-hm-01` to `13-hm-06` as reworked, and the light
-armour of all seven, `-01` to `-05` of Hearthforge's `13-hfl-`, Abyss's `13-abt-`, Hellmade's `13-hmt-`, Elven's
-`13-elt-`, Outlaw's `13-olt-`, Boreal Bolt's `13-bbt-` and the Vampiric's `13-vpt-`; the clothing frame is in progress
-on the Institute of Magic, its sheets not made yet).
+Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`), brought up to date 2026-12-15 (the branch `gm3-docs13`)
+and 2026-12-23 (with step 18's remakes). The manager's 3D design work (steps 4, 9, 13 and later 19) is made in Blender
+in his scratch, not in the repo, and lives only on the user's PC:
+`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/` (step 4's samples; its scripts are named in "The
+picture round"), `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/` (step 9, weapon and caster parts,
+done 2026-12-11) and `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step13/` (step 13, armour, helmets,
+shields and clothing, done 2026-12-21). **A cloud session can't reach it:** there the approved looks are known only from
+this doc's records ("Questions from the steps"), so step 18 runs on the PC. Each step's folder holds its `RESUME.md`
+(the manager's dated log: each answer as the user gave it, what was built and changed, what is next), its scripts,
+`out/` (renders, exports and earlier forms kept as backups) and `for-user/`, the sheets shown to the user: **the
+approved sheets are there** and are each approval's picture (step 9's for all eight makers, the casters, the club, the
+arrows and the heroes' hands; step 13's heavy armour of all six makers that make it, Roundtable's `13-01` to `13-06`,
+Dwarven's `13-dw-01` to `13-dw-06`, the Church of Talos's `13-ct-01` to `13-ct-06`, Abyss's `13-ab-01` to `13-ab-05`,
+Hearthforge's `13-hf-01` to `13-hf-06` and Hellmade's `13-hm-01` to `13-hm-06` as reworked, and the light armour of all
+seven, `-01` to `-05` of Hearthforge's `13-hfl-`, Abyss's `13-abt-`, Hellmade's `13-hmt-`, Elven's `13-elt-`, Outlaw's
+`13-olt-`, Boreal Bolt's `13-bbt-` and the Vampiric's `13-vpt-`; all these as first approved; the clothing's `13-imc-`,
+`13-ctc-`, `13-elc-`, `13-bbc-`, `13-ouc-`, `13-hmc-` and `13-vpc-`, and the remade armour's `13-hf-`, `13-rtc-`,
+`13-ctr-`, `13-dwr-`, `13-abr-`, `13-hmr-` (heavy), `13-hfl-`, `13-abtr-`, `13-hmtr-`, `13-bbtr-`, `13-eltr-`,
+`13-vptr-` and `13-oltr-` (light), which hold; Hearthforge's two kept their names, the first ones copied to
+`out/approved-hf-old/`).
 - **Blender:** only the pinned official 5.2.0 (GM2-P10), never the Flatpak's 5.3:
   `/var/home/Vatrix33/.cache/stat-fick-build/blender-5.2/blender-5.2.0-linux-x64/blender`, the build
   `$STATVENTURE_BLENDER` names. Each folder's `run.sh <script> [args]` runs one of its scripts
@@ -4056,8 +4478,13 @@ on the Institute of Magic, its sheets not made yet).
   - `shield_sheet.py`: a shield type's ladder, face on.
   - `batch_maker.sh` and `loud.sh`: a maker's renders, and the magenta check (`NO_SHIELDS=1` for a maker with no
     shields, `TYPES` to choose the armour types); `light_batch.sh`: a light armour maker's batch.
-  - `cloth13.py`, `imcl13.py` and `cloth_batch.sh`: the clothing frame and the Institute of Magic's clothing, in
-    progress.
+  - `cloth13.py` and `cloth_batch.sh`: the clothing frame and a maker's batch; `imcl13.py`, `ctcl13.py`, `eltcl13.py`,
+    `bbcl13.py`, `oucl13.py`, `hmcl13.py`, `vpcl13.py`: one module per maker's clothing; `oush13.py`: Outlaw's shields.
+  - The remade armour, a module a maker and kind ("How it works", step 18, batches 2b and 2c and the remakes, has the
+    table), with `strap13.py`, `skirtrule13.py` and `tucked13.py`; `makers_sheet.py`: all makers side by side with their
+    outlines.
+  - `WEAR_UNDER` in `wear.py` measures chosen pieces as if they were the body (the trousers through a skirt, Q334: the
+    magenta check can't see them).
   - `sheets13.py`: the sheets per maker (six for a heavy armour with shields, five otherwise).
   - `look13.py` and `crop13.py`: pictures side by side.
 - **What step 18 must take from it** (also in step 18's entry, "Steps"):
@@ -4326,7 +4753,11 @@ against Blender".
 - **The mannequin** (Q8, `ItemPictures.MannequinOf`): the fit body of the hero's sex and build
   (`models/anime/mannequins/human-<sex>-<build>`, the look's body's build; average when the data hasn't the body; the
   average man's without a hero).
-- **Not wired yet** (the manager's Q2 at the first stop): step 20 writes `IItemViews` for `GameItem` (which picture an
+- **On the window since GM6 step C3** (2026-12-25, `Figures/ScreenPictures.cs`): one `ItemPictures`, `ItemPictureViews` and
+  `LiveItemViews` for the pack, the catalogue, the sheet, the shops and the Apothecary; `ItemPictureKind.Thing` is a flask, an
+  ingredient, a trap (`ItemPictureRules.PoseOf(ItemPicture, size)` tilts it by its `FromAbove`). **Left to step 20:**
+  `LiveItemViews.PictureOf` for forged items, artifacts, key items and runes, and what `ShowLarge` does with the wearer.
+- **Not wired by step 14** (the manager's Q2 at the first stop): step 20 writes `IItemViews` for `GameItem` (which picture an
   item has: its kind, its `FigureItem` from `ItemFigures`, an armour piece's garments, the hero's mannequin) and wires
   `ItemPictureViews` into the inventory's, the doll's and the catalogue's surfaces. The fit bodies are read from the
   data at `models/anime/mannequins/`, where step 18 puts them (GM3-P50); the tests mount them from
@@ -4723,6 +5154,9 @@ Dwarven, the Church of Talos, Abyss, Hearthforge, Hellmade), the shields of the 
 (Outlaw's are later art), and the six mannequins packed. The light armour (approved for all seven makers: Q168, Q171,
 Q185, Q189, Q197, Q198, Q209) goes into the repo with batch 2b and the clothing (Q199–Q208, being made) with a later
 one; nothing of step 13's light frame (`light13.py`, `*lt13.py`) is here.
+**Since the remakes** (the section after this one) the heavy armour here is the remade one, so this section's builders,
+packs' sizes, sharing, record version and limits are the state of 2026-12-14; its shields, tones, mannequins and
+palettes stand.
 - **The decisions (2026-12-14)**, on the batch's stop report (the armour as built, about 1 GB of packs):
   1. **Q190, the user: shared pieces in git, the materials unchanged.** An armour on a body is a list of piece models,
      each stored once per maker and body where its geometry and materials repeat; the packs stay in git, each file under
@@ -4926,6 +5360,162 @@ one; nothing of step 13's light frame (`light13.py`, `*lt13.py`) is here.
   (a record whose start doesn't read is read in full, so it gets the mod check's own words); one didn't build as written
   (a design band of null) and was caught as 0. The two new breaks of the fixes were caught.
 
+### Step 18: the families in the repo, batches 2b and 2c and the remakes (2026-12-16 to 25, branch `gm3-step18e`)
+
+S8; GM3-P23; the user's Q236, Q276, Q277, Q320, Q321, Q330, Q339–Q343 and Q383 ("Questions from the steps", from step
+18's batches 2b and 2c). One commit for what were three batches: 2b (step 13's light armour), 2c (its clothing) and the
+remakes (Q278–Q338), which came in while 2b waited, so the light armour as first approved never reached the repo and
+batch 2a's heavy packs are replaced. In it now: the heavy armour of six makers and the light armour of seven, all
+remade; the clothing of seven; Outlaw's three shields, the last of the six makers'; 3,690 garments in all on the six fit
+bodies.
+- **The builders** (`Tools/Models/garments/`): the manager's step 13 modules, copied from his scratch by a snapshot with
+  its hashes (`claude-work/gm3/step18/b2c/src-remakes`, `src-q343`, `src13`, `src13b`) and changed only where the header
+  or a comment says "(GM3 step 18 ...)": his environment switches are constants at their approved values, and Outlaw's
+  random patterns are drawn with `crc32` in place of Python's `hash()`, which changes from run to run (so every approved
+  picture already had another draw: the style is what was approved). A maker's module by category (`outfits.py`,
+  `MODULES`):
+
+  | Maker | Heavy | Light | Clothing |
+  |---|---|---|---|
+  | Roundtable | `rtc13` | | |
+  | Dwarven | `dwr13` | | |
+  | Church of Talos | `ctr13` | | `ctcl13` |
+  | Abyss | `abr13` | `abltr13` | |
+  | Hearthforge | `hf13` | `hflt13` | |
+  | Hellmade | `hmr13` | `hmltr13` | `hmcl13` |
+  | Elven | | `eltr13` | `eltcl13` |
+  | Boreal Bolt | | `bbltr13` | `bbcl13` |
+  | Outlaw | | `oultr13` | `oucl13` |
+  | Vampiric | | `vpltr13` | `vpcl13` |
+  | Institute of Magic | | | `imcl13` |
+
+  The first forms (`rt13`, `dw13`, `ct13`, `ab13`, `hm13`, `hmroyal13`, `ablt13`, `bblt13`, `elt13`, `hmlt13`, `oult13`,
+  `vlt13`) stay: the remakes and the clothing build on them, so changing one changes others' garments. Shared: `light13`
+  and `cloth13` (the frames), `strap13` (Q333), `skirtrule13` (Q334), `tucked13` (Q343). `same_look.py` (scratch) held
+  each port to step 13's own build: points, faces, normals, weights, materials and hidden pieces equal, but for the
+  weights of the pieces Q236 moves and Outlaw's draws.
+- **The weight rules** (`weights.py`, step 13's `wear.py`'s): beside batch 2a's the clothing's `robe`, `mantle`, `cowl`
+  and the seats (a small thing on a cloth rides as one with it), the Vampiric women's `mermaid`, `mermaid-coat`,
+  `peplum` and `furcoat`, and the remakes' `train` (a cape to the ground: Hellmade's). Q236's pieces hang by `robe`. The
+  capes and skirts still wait for their cloth chains (batch 2a's third decision).
+- **Shapes shared by all makers** (Q276; `share.py`, plain Python, run by `make-parts.sh share`): a shape that repeats
+  on a body is stored once, whoever wears it, named after the first garment that does in the family's order (heavy,
+  light, clothing; the makers, types and rarities in their records' order), so a maker added later moves nobody's. The
+  3,690 garments' 16,542 pieces are 11,260 models.
+- **The record** `forge.garment` 3 (`ForgeGarment.cs`; versions 1 and 2 read through their upgrades): `pieces`, each a
+  `forge.garment.piece` (`model`; `slots`, which of the garment's own colours a shared model's slots take), since
+  version 2 (Q276); and `hides`, the body's pieces the garment takes the place of, since version 3 (the manager's,
+  2026-12-17). The mannequins keep `top` and `shorts` as nodes of their own for it; `ItemFigures`, the item pictures
+  (`ItemPicture.Hides`) and their framing leave a hidden one out. 390 garments hide: Elven's women's coat and garb the
+  shorts, Hellmade's and the Vampiric's women's the top under the open neckline, and Hearthforge's light armour the top
+  and the shorts, the only armour that may (Q341, `HearthforgeLightHides`).
+- **Eight bones a point** (the manager's, 2026-12-17; for every garment, armour too, 2026-12-18): a robe's skirt follows
+  five or six bones about the knees, and with the four largest alone neighbouring points of the Institute's robe parted
+  by up to 94 mm in the advance clip. No point of the garments measured has more than six. `model.primitive` 2, the
+  importer, the skinning shader and the ground contacts: `Docs/Renderer-3D.md`, "GPU skinning"; `Docs/Assets.md`.
+- **The clothing's variants**: a garment for each kind of trim and each state of the hood,
+  `garments/<maker>/<body>/<type>/<rarity>-<fabric|metal>[-hood-up]`, its pieces in `pieces-clothing/` (the light
+  armour's in `pieces-light/`). A metal trim's braid (Q208) is a piece of its own, `<piece>-braid`, so the rest is
+  stored once. Which state a hero wears is step 20's (Q203).
+- **The tones**: the makers' design colours for the light armour, the clothing, Outlaw's shields and the remakes in the
+  makers' records (`ForgeToneRoles.Design`), with their highlights: a metal's (`DesignMetals`), a glossed thing's
+  (`DesignGloss`: Outlaw's glass vials, the Vampiric's lacing cord and heels) or a trim's. The Church of Talos's
+  uncommon clasps are plain iron (Q320).
+- **The women's bodies** (Q275): `body.BUST` at 1.1976, so the fit women, their test hair, skirt and cape, the
+  mannequins' pack and the stand-in breastplate were made again. `make_models.py` writes the mannequin's sha256 into the
+  plate (`fittedOn` in its node's extras), and `CompositeActorTests.TheBreastplateIsFittedOnTheCommittedFitWoman` fails
+  when the body has moved on without it.
+- **The packs** (`make-parts.sh pack`; Q321, Q339): the heavy armour a pack per maker and sex,
+  `models-garments-<maker>-<female|male>.pak`; the light armour and the clothing a pack per maker and body,
+  `models-garments-light-<maker>-<body>.pak` and `models-garments-clothing-<maker>-<body>.pak`
+  (`…-vampiric-human-female-average.pak`). 96 garment packs, 112 packs in the game. In MB (10^6 bytes), over the six
+  bodies:
+
+  | Maker | Heavy | Light | Clothing |
+  |---|---|---|---|
+  | Roundtable | 35.1 | | |
+  | Dwarven | 54.4 | | |
+  | Church of Talos | 27.8 | | 112.2 |
+  | Abyss | 59.1 | 36.1 | |
+  | Hearthforge | 56.7 | 30.5 | |
+  | Hellmade | 57.4 | 84.6 | 101.5 |
+  | Elven | | 39.7 | 36.2 |
+  | Boreal Bolt | | 122.1 | 107.3 |
+  | Outlaw | | 61.2 | 109.5 |
+  | Vampiric | | 30.6 | 113.4 |
+  | Institute of Magic | | | 62.0 |
+  | **All** | **290.4** | **404.9** | **642.1** |
+  | The largest pack | 29.7 (Abyss, women) | 22.1 (Boreal Bolt, strong man) | 24.9 (Vampiric, average woman) |
+
+  1,337 MB of garments; with `models-shields.pak` 29.3 MB, Q339's figure; every models pack together 1,565 MB. A Blender
+  run per maker, category and body (`build.py --units`: 78 of armour, 1 to 11 minutes each; 42 of clothing, 6 to 14), at
+  most 0.8 GB; packing the 96 takes about 24 minutes.
+- **Held to Blender** (`GarmentReferenceTests`): 65 sheets: the 18 heavy ones of batch 2a on the remade armour; 8 of the
+  light armour (the manager's, 2026-12-23): one a maker, its three types in turn over the five rarity steps in step 13's
+  light sheets' materials (Q166), the seven makers over all six bodies, and a second one of Hearthforge's, whose light
+  armour hides the body's top and shorts, on the other sex; a sheet per clothing type and maker (21, the same rotation
+  of bodies as the heavy ones, the hood down, the trim's kinds in turn over the five steps; the manager's choice of
+  2026-12-19); and 18 of shields, Outlaw's three with them. The hidden pieces have a check of their own
+  (`TheHiddenPiecesAreLeftOutAsBlenderLeftThemOut`), since the sheets' limits are wider than a hidden piece's mark: the
+  engine draws each of the seven sheets that hide anything a second time with nothing hidden, and where the two differ
+  Blender's render must be nearer the first. On lavapipe the class runs in parts: a sheet takes about 2.5 GB, three 3.8.
+- **The renders a figure at a time**: a clothing sheet drawn whole took Blender 9 to 15.7 GB (its peak grows with
+  everything in the scene). `render_scenes.py --by-group` draws the background and then each figure alone on the same
+  camera, clearing between them, and `compose_glow.py` lays them together: 1.75 to 2.94 GB and about two and a half
+  minutes a sheet. Against the whole renders 10 to 49 pixels of about 1.5 million differ a sheet, by 1 to 4 levels; the
+  ink is the same but for five pixels of one sheet. All 21 were made this way, and the light armour's 8 after them (1.7
+  to 3.6 GB, Outlaw's the most; two and a half to four and a half minutes); `make-blender-references.sh` hands Blender
+  only the scenes asked for.
+- **The limits** (Q342, in the place of Q210's; the rest of Q210's stand): measured on the remade armour on the GPU and
+  on lavapipe,
+
+  | Limits | Value | Before | Measured worst, GPU / lavapipe | Now |
+  |---|---|---|---|---|
+  | `Garment` | Inside pixels | 1 in 17,500 | 1 in 15,037 / 1 in 11,781 (the highlight on Roundtable's mail skirt, average woman) | 1 in 10,500 |
+  | `Shield` | Edges' mean | 5.2 | 5.4 / 5.4 levels (Outlaw's buckler) | 5.9 |
+  | `Shield` | Extra lines | 3.8 % | 3.77 / 3.81 % (the same) | 4.2 % |
+  | `Shield` | Coverage | 0.12 (M6's) | 0.122 / 0.122 (the same) | 0.134 |
+
+  Unlike and extra lines stay at M6's 3 % for the garments: Hearthforge's full plate on the slender man, past both
+  before Q343, is at 2.92 / 2.95 % and 2.45 / 2.59 % since, Dwarven's on the slender woman at 2.47 / 2.46 % and 1.89 /
+  1.96 %. The closest left is the edges' mean, 4.8 levels of the 4.8 allowed (Boreal Bolt's robe, both drivers). The
+  item pictures' `EdgeEvery` is M6's again (Q330).
+- **The cape of the Vampiric women** (Q383, `vlt13.py`, 2026-12-24): its red lining came through the outside as specks
+  at the hips, seen from behind, which step 18's light sheet showed. Two causes: the rule that keeps the cape off the
+  legs (`clear_legs`, below 0.92 m) set the outside and the lining at the same distance, and where the cloth bends there
+  1.6 mm between them was too little. Now up to 3.8 mm round the hips, on the women's bodies alone. Measured on the
+  models, the outside's least distance to the lining: round the hips (0.85 to 1.00 m) 0.00 mm before, 1.68 mm now, which
+  the test holds at 1.5; above and below, the cape is as first approved, 0.64 mm at the least near the hem (so 1.5 mm
+  holds round the hips, not everywhere). Remade: the three women's packs, 18 models; the men's units and packs, made
+  again, are the same bytes.
+- **The other guards**: `AssemblyTests` and `LiveViewReferenceTests` compare the scenes' style key for key (two
+  committed scene files had lacked GM3 step 6's two new keys, unnoticed). `RecordDraftTests`, `BrowserTests` and
+  `CutscenePreviewTests` hold the 112 packs (14,654 part models, none offered as a role's model).
+- **Memory**: these packs are 6,776 MB once read, which the plain mod check held at once; since the task found here
+  (`e851ad19`, on `main` before this step) it holds one record at a time and its five heavy test classes need 0.9 to
+  1.1 GB over the 112 packs (`Docs/Assets.md`, "One record held at a time"; `Docs/Notes.md`, 2026-12-22 and 23). A whole
+  `test.sh` in one go held 21 GB, so the suite runs in parts, each test class in exactly one.
+- **Tested** on the final tree, on `main` with pull requests 25 and 26 (`91f5b61c`): 11,932 + 4,008 = 15,940 tests on
+  the GPU and on lavapipe, in parts, tested on `5473ea4a` (the commit's files but the docs), and the end-to-end flow 752
+  of 752 on the GPU (1323 s).
+- **Checked by breaking**: `mutate.py`'s 19 (`claude-work/gm3/step18/b2c/mut/remakes.json`: the hide rule, the packs by
+  body, the tabard, the highlights, a tone, Outlaw's shields on the sheets, Q342's four limits each just under its
+  measured worst): 18 caught. One can't be caught on the committed packs (the hide rule checked on the heavy armour
+  alone: no light maker but Hearthforge hides anything); packs with an Elven scale armour that hides the top and a
+  Roundtable full plate that hides the shorts, made in scratch, were both named by the test. Before them, by hand on the
+  batches' own rules: 25 breaks of the eight bones, 10 of the hides, 4 on garments built wrong in scratch, and the
+  renders' two (Blender ignoring `hide`, the engine ignoring it), all caught once the hides' check stood. For the light
+  armour's sheets: Elven's one shoulder guard (Q298) mirrored onto the other shoulder, laid over the packs: the six
+  tests of the family and the scene file's still pass, Elven's sheet alone fails, in its shading and in its lines. The
+  cape's test (`TheVampiricWomensCapeStaysOverItsLiningRoundTheHips`) fails on the packs before Q383. On the skinning as
+  merged with GM5's step B2 (`EightJointsTests`, a mesh of four, eight and four joints): the second set laid without its
+  primitive's place, and looked for in the first primitive alone, both caught. The battle's stage shares its figures'
+  models (GM5 step C4, `ModelShelf`): a figure in armour rented from it is the same picture as one with its own
+  (`HeroFigureTests`), and a skeleton shared by body alone, whatever is worn, was caught. The figures wear no armour yet
+  (Q1).
+- **Found and left**: the editor's save says nothing when its check fails on anything but a file's error
+  (`Docs/Engine-Plan.md`, "Small tasks left from earlier milestones").
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -4940,11 +5530,10 @@ list).
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
-by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11: its heavy
-armour approved for all six makers that make it and its light armour for all seven, its clothing frame in progress on
-the Institute of Magic, Q199–Q208); in wave 4 steps 14, 15, 16 and 17 are done and step 18 is running (batch 1, step 9's
-weapons and casters, and batch 2a, step 13's heavy armour and shields, merged; batch 2b, the light armour, and the
-clothing's batch to come); step 24, the engine gaps steps 15 and 16 found, is done.**
+by step 18); wave 3 is done (steps 10, 11, 12 and 22; the manager's step 13, 2026-12-11 to 21: the armour, the clothing
+and the armour's remakes, all approved, Q211–Q343, Q383); in wave 4 steps 14, 15, 16 and 17 are done and step 18 is
+running (step 9's parts and all of step 13's work in, but for the last runs; step 19's art to come);
+step 24, the engine gaps steps 15 and 16 found, is done.**
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -5137,3 +5726,11 @@ clothing's batch to come); step 24, the engine gaps steps 15 and 16 found, is do
   asked (the options not taken, what was shown) ("Questions from the steps", now Q17–Q210 without a gap); step 20's
   "Hood up" switch (Q203) in its to-do; step 13's entry in "Steps", step 18's takes and "The manager's art in scratch"
   brought up to date; GM2's Q85 named so where this doc cites it. No code changed, nothing run.
+- **2026-12-25, step 18's batches 2b and 2c and the remakes done (the branch `gm3-step18e`):** the remade heavy and
+  light armour, the clothing and Outlaw's shields in the repo ("How it works", step 18, batches 2b and 2c and the
+  remakes): 3,690 garments on the six fit bodies as 11,260 shared models in 96 packs, 1,337 MB, every pack under 50 MB;
+  `forge.garment` 3 and eight bones a point; the clothing's 21 sheets, the light armour's 8 and Outlaw's 3 held to
+  Blender beside the 18 heavy and the 15 others; Q342's limits; the Vampiric women's mended cape (Q383). The user's
+  Q211–Q343 and Q383 recorded ("Questions from the steps"; between them step 19's, still to come, Q382 open). 11,932 +
+  4,008 = 15,940 tests on the GPU and on lavapipe, in parts, tested on `5473ea4a` (the commit's files but the docs), and
+  the end-to-end flow 752 of 752 on the GPU (1323 s); breaks 19, 18 caught, one that the committed packs can't show.

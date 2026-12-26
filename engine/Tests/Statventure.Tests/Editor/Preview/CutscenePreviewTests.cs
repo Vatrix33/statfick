@@ -38,11 +38,15 @@ public class CutscenePreviewTests(GpuFixture gpu)
     static readonly string[] GameParts = [.. TestPaths.FamilyPackNames.SelectMany(name =>
     {
         using var pack = PackFile.Open(System.IO.Path.Combine(TestPaths.Packs, name));
-        return pack.Entries.Select(e => e.Path).Where(path => !IsGarment(path)).ToList();
+        return pack.Entries.Select(e => e.Path).Where(path => !IsGarment(path) && !IsLook(path)).ToList();
     }).Order(StringComparer.Ordinal)];
 
+    /// <summary>A thing's record (<c>models/things/&lt;name&gt;/look</c>, GM6), beside its model.</summary>
+    static bool IsLook(string path) => path.StartsWith("models/things/", StringComparison.Ordinal) && path.EndsWith("/look", StringComparison.Ordinal);
+
     /// <summary>A garment's record (<c>models/garments/&lt;maker&gt;/&lt;body&gt;/&lt;type&gt;/&lt;rarity&gt;</c>, GM3 step 18, batch 2a): the list of its pieces' models, no model itself.</summary>
-    static bool IsGarment(string path) => path.StartsWith("models/garments/", StringComparison.Ordinal) && path.Split('/')[4] != "pieces";
+    static bool IsGarment(string path) => path.StartsWith("models/garments/", StringComparison.Ordinal) && path.Split('/')[4] is not ("pieces" or "pieces-light" or "pieces-clothing");
+
     /// <summary>The game's clip libraries (models with animations in models.pak: the humanoid family's, GM2 step 4b), which every clips role offers too.</summary>
     static readonly string[] GameLibraries = ["models/humanoid/clips"];
 
@@ -402,7 +406,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
 
     /// <summary>
     /// The part families' models (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>, pieces the game
-    /// puts together into items; since batch 2a the armour's pieces and the shields) are models of the data, but no
+    /// puts together into items; since batch 2a the armour's pieces and the shields, since 2c the clothing's, since GM6 what a town sells) are models of the data, but no
     /// role's select offers them, an actor's figure or clips nor a model role's model (the manager's ruling, 2026-12-14:
     /// part models are not offered as a cutscene role's model).
     /// </summary>
@@ -417,7 +421,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(8500, GameParts.Length);
+        Assert.Equal(14654 + 140, GameParts.Length);
         Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })
@@ -425,7 +429,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             var offered = RoleSelect(p, role, select).Options.Select(o => o.TextContent).ToList();
             Assert.Contains(offers, offered);
             Assert.Contains(NotAPart, offered);
-            Assert.DoesNotContain(offered, o => new[] { "models/weapon-parts/", "models/caster-parts/", "models/garments/", "models/shields/" }.Any(f => o.StartsWith(f, StringComparison.Ordinal)));
+            Assert.DoesNotContain(offered, o => new[] { "models/weapon-parts/", "models/caster-parts/", "models/garments/", "models/shields/", "models/things/" }.Any(f => o.StartsWith(f, StringComparison.Ordinal)));
         }
         // Previewed (the user's Q195): the game's models a select offers were read for it; the parts, listed by their kind
         // and offered by none, stay unread.

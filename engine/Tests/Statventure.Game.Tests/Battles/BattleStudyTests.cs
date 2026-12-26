@@ -114,10 +114,10 @@ public class BattleStudyTests
         Assert.Equal((heals ? "blessed" : "", ""), (Borne(friend), Borne(weak)));
     }
 
-    /// <summary>A Mana Storm's tenth that fails is paid for all the same.</summary>
+    /// <summary>A Mana Storm's twentieth that fails is paid for all the same.</summary>
     [Theory]
-    [InlineData(0.09, 0)]
-    [InlineData(0.10, 1)]
+    [InlineData(0.04, 0)]
+    [InlineData(0.05, 1)]
     public void ASpellCanFail(double draw, int hits)
     {
         var (battle, caster, _, weak, _) = Field(TestWeatherInBattle.Of("mana-storm"));
@@ -336,10 +336,10 @@ public class BattleStudyTests
             var path = Path.Combine(folder.FullName, "data", "battle", "statuses", "shocked.json");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var text = File.ReadAllText(Path.Combine(Data, "data", "battle", "statuses", "shocked.json"));
-            Assert.Contains("\"actionPoints\": 1,", text);
-            File.WriteAllText(path, text.Replace("\"actionPoints\": 1,", "\"actionPoints\": 3,"));
+            Assert.Contains("\"actionPoints\": 2,", text);
+            File.WriteAllText(path, text.Replace("\"actionPoints\": 2,", "\"actionPoints\": 3,"));
             var changed = StudyRules.Load(Data, folder.FullName).Rules.Elements;
-            Assert.Equal((1.0, 3.0), (Game.Rules.Elements.Statuses["shocked"].ActionPoints, changed.Statuses["shocked"].ActionPoints));
+            Assert.Equal((2.0, 3.0), (Game.Rules.Elements.Statuses["shocked"].ActionPoints, changed.Statuses["shocked"].ActionPoints));
             Assert.Equal(Game.Rules.Elements.Statuses.Keys, changed.Statuses.Keys);
             Assert.Equal(Game.Rules.Elements.Reactions.Keys, changed.Reactions.Keys);
         }

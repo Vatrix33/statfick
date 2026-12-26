@@ -27,8 +27,8 @@ public class LibraryRecordLayoutTests
     /// part and its model, the preset); since GM3 step 3 the forge's eleven kinds with their parts and helpers (21 types);
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
-    /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body);
-    /// since GM6 step A3 the shops' goods, since its step A8 what a save keeps of the towns;
+    /// GM3 step 18 a stone's tones (its cut and colours), since its batch 2a the garment (an armour's pieces on a body) and
+    /// since its batch 2b the garment's piece; since GM6 step A3 the shops' goods, since its step A8 what a save keeps of the towns;
     /// since GM6 step A2 the union's 27 kinds of the consumables (153), the applied effect with its aftermath, the consumable,
     /// the ingredient and the recipe;
     /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
@@ -37,7 +37,8 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
-    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in.
+    /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in;
+    /// since GM6 step C4 the look of a thing a town sells or works with, with its colours.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -53,7 +54,7 @@ public class LibraryRecordLayoutTests
              "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
-             "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
+             "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.garment.piece", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
              "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
              "forge.material.handle", "forge.material.tones", "forge.material.weapon", "forge.natural-weapon", "forge.rune", "forge.scaling", "forge.shape",
              "forge.stone", "forge.stone.tones", "forge.tone", "forge.weapon",
@@ -61,6 +62,7 @@ public class LibraryRecordLayoutTests
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "thing.look", "thing.tone",
              "town.state"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);

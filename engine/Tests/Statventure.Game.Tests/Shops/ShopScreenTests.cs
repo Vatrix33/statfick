@@ -215,6 +215,49 @@ public class ShopScreenTests
         Assert.Empty(w.Rows);
     }
 
+    /// <summary>
+    /// The carriage's row shows its details as a ware's does (GM6-93), though the first ware's are shown at first; where there is no
+    /// ware, the carriage's are.
+    /// </summary>
+    [Fact]
+    public void TheCarriageHasDetailsOfItsOwn()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6)));
+        var horse = new ShopWindow.Horse();
+        w.Towns.Carriage = horse;
+        w.Stock(ShopKind.General, (Trap, 3), (Tripwire, 1));
+        w.Open("general");
+        string Heading() => w.Q("#shop-detail h3").TextContent;
+        Assert.Equal("Spring Trap", Heading());
+        w.H.Move(w.H.Middle(w.Rows[0]));
+        w.H.Frame();
+        string[] what = ["TRANSPORT", "Horse Carriage", "Transport", "Bought once", "Twice as fast on roads, half again as fast on open land", "Shop price", "5 Platinum",
+            "A covered wagon and the horse that draws it. You switch to it on the map."];
+        Assert.Equal(["Price 5 Platinum", .. what], Words());
+        Assert.Equal("large horse-carriage on ", w.Views.Shown[w.Q("#shop-detail surface")]);
+        Assert.Equal("still horse-carriage", w.Views.Shown[w.Rows[0].Descendants().First(e => e.Tag == "surface")]);
+        // Bought, they stay, and say so, though the pointer is elsewhere.
+        w.H.Move(w.H.Middle(w.Q("#shop-detail h3")));
+        w.H.Frame();
+        w.Press("[data-buy-carriage]");
+        Assert.Equal(["Owned", .. what], Words());
+        // They are gone with the row: in the pack's list, and in another shop.
+        w.Click("#shop-sell-mode");
+        Assert.Equal("Nothing to sell here.", w.Q("#shop-detail").TextContent);
+        w.Click("#shop-buy-mode");
+        w.H.Move(w.H.Middle(w.Q(Row(Tripwire))));
+        w.H.Frame();
+        Assert.Equal("Tripwire", Heading());
+
+        // Before there is a map, with nothing else to sell: its own, and why it isn't for sale.
+        w.Towns.Carriage = null;
+        w.Stock(ShopKind.General);
+        w.Click("#shop-buy-mode");
+        Assert.Equal(["Not sold yet", .. what], Words());
+
+        List<string> Words() => [.. w.Q("#shop-detail").Descendants().Where(e => !e.ElementChildren.Any() && e.TextContent.Trim().Length > 0).Select(e => e.TextContent)];
+    }
+
     // ---------- Selling ----------
 
     [Fact]
@@ -482,7 +525,7 @@ public class ShopScreenTests
         using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, ShopWindow.Crown, "consumable-antidote", "consumable-viper-flask", "consumable-camping-supplies", "ingredient-meadowmint", ShopWindow.Dagger, ShopWindow.Shield]));
         _ = kind == "apothecary" ? w.OpenApothecary(mode) : w.Open(kind, mode);
         var said = new List<string>();
-        foreach (var row in w.Rows.Where(row => row.HasAttribute("data-shop-entry")))
+        foreach (var row in w.Rows.Where(row => row.GetAttribute("data-shop-entry") is { } entry && entry != ShopMarkup.Carriage.Id))
         {
             var item = ItemRulesTests.Rules.GetOrUnavailable(row.GetAttribute("data-shop-entry")!);
             var words = string.Join(" · ", ItemRules.ItemWords(item));
@@ -597,12 +640,17 @@ public class ShopScreenTests
         Assert.Equal(scrolls, hall.ScrollHeight > hall.ClientHeight);
     }
 
-    /// <summary>In every window wide enough for two lists beside each other a row's words stay in their column, whatever the price beside them is.</summary>
+    /// <summary>In every window a row's words stay in their column beside its picture, whatever the price beside them is.</summary>
     [Theory]
+    [InlineData("blacksmith", 560)]
+    [InlineData("blacksmith", 610)]
+    [InlineData("blacksmith", 700)]
+    [InlineData("blacksmith", 820)]
     [InlineData("blacksmith", 821)]
     [InlineData("blacksmith", 900)]
     [InlineData("blacksmith", 1240)]
     [InlineData("blacksmith", 1241)]
+    [InlineData("apothecary", 820)]
     [InlineData("apothecary", 821)]
     [InlineData("apothecary", 1240)]
     [InlineData("apothecary", 1241)]
@@ -630,8 +678,10 @@ public class ShopScreenTests
             var words = main.Descendants().First(one => one.Tag == "small");
             Assert.True(words.ScrollWidth <= words.ClientWidth, $"{row.TextContent}: {words.ScrollWidth} in {words.ClientWidth}");
             Assert.True(main.ClientWidth >= 100, $"{row.TextContent}: {main.ClientWidth}");
+            Assert.Equal(Part("shop-row-art").GetBoundingClientRect().Right + 10, main.GetBoundingClientRect().X, 0.1);
             Assert.True(price.Height < 30, $"{row.TextContent}: a price {price.Height} px high");
-            Assert.True(price.X >= main.GetBoundingClientRect().X, $"{row.TextContent}: {price} below the picture");
+            // Not in the picture's column; where two narrow lists stand beside each other the longest price is wider than the words' and begins under the picture.
+            Assert.True(price.X >= main.GetBoundingClientRect().X || width < 820 && price.Y >= Part("shop-row-art").GetBoundingClientRect().Bottom, $"{row.TextContent}: {price} beside the picture");
             Assert.True((price.Right <= actions.X || price.Bottom <= actions.Y) && actions.Right <= row.GetBoundingClientRect().Right, $"{row.TextContent}: {price} {actions}");
         }
     }
@@ -641,6 +691,7 @@ public class ShopScreenTests
     [InlineData(1240, "10 Gold", true)]
     [InlineData(1240, "12 Platinum · 88 Gold · 88 Silver", false)]
     [InlineData(960, "10 Gold", false)]
+    [InlineData(820, "10 Gold", false)]
     [InlineData(1240, null, true)]
     public void ARowsPriceGoesUnderTheNameOnlyWhereItMust(int width, string? price, bool beside)
     {

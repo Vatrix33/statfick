@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "wire-snaps",
+      "every": 0.075,
+      "size": 0.95,
+      "place": [
+        0.72,
+        0.36,
+        0.35
+      ],
+      "colours": {
+        "wood": "#8a5a30",
+        "cord": "#efe0b8",
+        "bell": "#ffd45a"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.15,
+  "stillFor": 0.6
+}

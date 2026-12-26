@@ -9,7 +9,8 @@ namespace Statventure.Tests.Animation;
 /// Bone masks (GM5 step B1; Docs/Animation.md, "Bone masks"): a layer with a mask plays on its mask's bones alone, there as
 /// it would without one, and leaves every other node to the layers below to the bit, whatever it blends by, through its
 /// fades and with its own time running. Blender's NLA has no masks, so the engine's own evaluation without the mask, which
-/// is held to Blender's (<see cref="AnimationReferenceTests"/>), is the reference on both sides.
+/// is held to Blender's, is the reference on both sides; Blender's own of a layer whose actions have only the mask's bones'
+/// curves: <see cref="AnimationReferenceTests"/>, <c>nla-mask</c>.
 /// </summary>
 public class BoneMaskTests
 {

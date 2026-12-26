@@ -115,6 +115,43 @@ static class BattleTexts
         : effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $"{effect.Name} · {(turns == 1 ? "1 turn" : $"{turns} turns")}"
         : effect.Name;
 
+    /// <summary>
+    /// What a weather does, in plain words, a line each (GM5-154): what each element's spells deal more or less (those with the same
+    /// on one line, the best first), then what else it changes for everybody, worded as what a consumable does (<see cref="EffectWords"/>).
+    /// </summary>
+    public static IReadOnlyList<string> Weather(BattleWeather weather, BattleRules rules)
+    {
+        static string Deal(string spells, double percent) =>
+            $"{spells} deal {(percent == 0 ? "the usual" : $"{Number(Math.Abs(percent))}% {(percent > 0 ? "more" : "less")}")} damage";
+        var does = weather.Does;
+        // (What every spell has and its element's are added.)
+        var lines = does.SpellDamage.Where(spell => spell.Value != 0).GroupBy(spell => does.EverySpellDamage + spell.Value, spell => Element(spell.Key))
+            .OrderByDescending(group => group.Key).Select(group => Deal(BattleStory.All([.. group]) + " spells", group.Key)).ToList();
+        if (does.EverySpellDamage != 0)
+            lines.Add(Deal(lines.Count > 0 ? "All other spells" : "Spells", does.EverySpellDamage));
+        lines.AddRange(does.Effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).Select(effect => effect switch
+        {
+            // (Those are worded for whoever drinks something: "spells aimed at you", a weapon's damage.)
+            IncomingSpellMissChance misses => $"Spells miss {Number(misses.Amount)}% of the time",
+            OutgoingAttackDamagePercent { AttackKinds.Count: 0 } all => Deal("Attacks and spells", all.Amount),
+            IncomingRaceDamagePercent => rules.Items.EffectLabel(effect, rules.Sheets),
+            _ => EffectLabels.Capital(EffectWords.Of(effect)),
+        }));
+        return lines.Count > 0 ? lines : ["Changes nothing in battle"];
+    }
+
+    /// <summary>
+    /// How long the weather still lasts, if somebody made it (GM5-177): "2 turns left"; none: it is the place's own. Not who made it, and
+    /// not whose turns they are: those of whoever made it, or of another of that side.
+    /// </summary>
+    public static string? WeatherLasts(Battle battle) => battle.WeatherTurnsLeft switch
+    {
+        null => null,
+        0 => "Less than 1 turn left",
+        1 => "1 turn left",
+        { } turns => $"{turns} turns left",
+    };
+
     /// <summary>What a piece of armour has gathered: "Stormplate · 2/5 charges · +20% next damage" (the old card's line).</summary>
     public static string Charges(Gathered gathered) =>
         $"{gathered.Item} · {gathered.Charges}/{Number(gathered.Most)} charges · +{Number(gathered.Percent)}% next damage";

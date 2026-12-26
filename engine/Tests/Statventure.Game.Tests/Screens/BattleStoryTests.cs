@@ -107,7 +107,7 @@ public class BattleStoryTests
         Says("You struggles against the binding roots and loses 1 AP.", "You struggle against the binding roots and lose 1 AP.", new ActionPointsLost(You, 1, ActionPointLoss.Roots)),
         Says("Enemy 1 reels and loses 2 AP.", "Bandit Captain reels and loses 2 AP.", new ActionPointsLost(Foe, 2, ActionPointLoss.Stagger)),
         Says("You is caught in the traps and loses 1 AP.", "You are caught in the traps and lose 1 AP.", new ActionPointsLost(You, 1, ActionPointLoss.Traps)),
-        Says(None, "Bandit Captain is shocked and loses 1 AP.", new ActionPointsLost(Foe, 1, ActionPointLoss.Shock)),
+        Says(None, "Bandit Captain is shocked and loses 2 AP.", new ActionPointsLost(Foe, 2, ActionPointLoss.Shock)),
         Says("You gains 1 AP from the Hourglass of Haste.", "You gain 1 AP from the Hourglass of Haste.", new ActionPointsGained(You, 1, Worn("hourglass-of-haste"))),
         Says(None, "You gain 1 AP from Warden's Bell.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "Warden's Bell"))),
         Says(None, "You gain 1 AP from The Last Word.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "The Last Word"))),
@@ -181,8 +181,8 @@ public class BattleStoryTests
         Says("Burning Brand sets Enemy 5 burning.", "Burning Brand sets Gaian, Avatar of the Land, burning.", Began(Gaian, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You)),
         Says("Second Chance Locket: Enemy 5 clings on at 1 HP.", "Second Chance Locket: Gaian, Avatar of the Land, clings on at 1 HP.", new Saved(Gaian, 1, Worn("second-chance-locket"))),
         Says("Thunderhead Crown stuns Enemy 5.", "Thunderhead Crown stuns Gaian, Avatar of the Land.", Began(Gaian, "artifact-stun:player", "Stunned", new BattleEffect.Stun(), 1, You)),
-        Says("Tripwire trips Enemy 5: 1 AP lost on its next turn.", "Tripwire trips Gaian, Avatar of the Land: 1 AP lost on their next turn.",
-            new TrapSprung(You, Gaian, TrapKind.Tripwire, Trap("Tripwire")), new LossAwaits(Gaian, 1, ActionPointLoss.Traps, Trap("Tripwire"))),
+        Says("Tripwire trips Enemy 5: 1 AP lost on its next turn.", "Tripwire trips Gaian, Avatar of the Land: 2 AP lost on their next turn.",
+            new TrapSprung(You, Gaian, TrapKind.Tripwire, Trap("Tripwire")), new LossAwaits(Gaian, 2, ActionPointLoss.Traps, Trap("Tripwire"))),
         Says(None, "You set off Melt on Gaian, Avatar of the Land (Chilled): +40% damage.", new ElementsReacted(You, Gaian, new(CauseKind.Reaction, "melt", "Melt"), ["chilled"], 40)),
         Says("Exalted Kugelblitz marks Enemy 5, Enemy 4, Enemy 1: spells cost 20% more Mana.", "Kugelblitz marks Gaian, Avatar of the Land, Goblin Boss and Bandit Captain: spells cost 20% more Mana.",
             Marked(Gaian), Marked(Boss), Marked(Foe)),
@@ -313,6 +313,10 @@ public class BattleStoryTests
         Says("Enemy 1 shrugs off Viper Flask.", "Bandit Captain shrugs off Viper Flask.", new EffectRefused(Foe, new("x", "Viper Flask", new BattleEffect.Poison(5)), Pack("viper-flask")), new EffectRefused(Foe, new("x", "Viper Flask", new BattleEffect.HealingPercent(-25)), Pack("viper-flask"))),
         Says("Rootbind Net roots Enemy 1: 1 AP lost on their next turn.", "Rootbind Net roots Bandit Captain: 1 AP lost on their next turn.", new LossAwaits(Foe, 1, ActionPointLoss.Roots, new(CauseKind.Item, "x", "Rootbind Net"))),
         Says(None, "Sonic Clap staggers you: 1 AP lost on your next turn.", new LossAwaits(You, 1, ActionPointLoss.Stagger, Class("x", "Sonic Clap"))),
+        Says(None, "You set off Topple on Bandit Captain (Off-Balance): +30% damage. / Topple staggers Bandit Captain: 2 AP lost on their next turn.",
+            new ElementsReacted(You, Foe, new(CauseKind.Reaction, "topple", "Topple"), ["off-balance"], 30), new LossAwaits(Foe, 2, ActionPointLoss.Stagger, new(CauseKind.Reaction, "topple", "Topple"))),
+        Says(None, "You set off Steam on Bandit Captain (Burning). / Steam deals 30 Fire damage to Bandit Captain.",
+            new ElementsReacted(You, Foe, new(CauseKind.Reaction, "steam", "Steam"), ["burning"], 0), Lost(Foe, 30, new(CauseKind.Reaction, "steam", "Steam"), You, element: "fire")),
         Says("Enemy 1 resists Rootbind Net's binding.", "Bandit Captain resists Rootbind Net's binding.", new LossRefused(Foe, ActionPointLoss.Roots, new(CauseKind.Item, "x", "Rootbind Net"))),
         Says(None, "You shrug off Sonic Clap.", new LossRefused(You, ActionPointLoss.Stagger, Class("x", "Sonic Clap"))),
 
@@ -342,7 +346,7 @@ public class BattleStoryTests
         Says("Spring Trap triggers against Enemy 1 and deals 12 damage.", "Spring Trap triggers against Bandit Captain and deals 12 damage.", Sprung(TrapKind.Spring, "Spring Trap"), Lost(Foe, 12, Trap("Spring Trap"), You)),
         Says("Spell Rune Trap prevents 6 damage and deals 6 damage to Enemy 1.", "Spell Rune Trap prevents 6 damage and deals 6 damage to Bandit Captain.", Sprung(TrapKind.SpellRune, "Spell Rune Trap"),
             new DamageSoftened(You, 6, Trap("Spell Rune Trap")), Lost(Foe, 6, Trap("Spell Rune Trap"), You)),
-        Says("Tripwire trips Enemy 1: 1 AP lost on its next turn.", "Tripwire trips Bandit Captain: 1 AP lost on their next turn.", Sprung(TrapKind.Tripwire, "Tripwire"), new LossAwaits(Foe, 1, ActionPointLoss.Traps, Trap("Tripwire"))),
+        Says("Tripwire trips Enemy 1: 1 AP lost on its next turn.", "Tripwire trips Bandit Captain: 2 AP lost on their next turn.", Sprung(TrapKind.Tripwire, "Tripwire"), new LossAwaits(Foe, 2, ActionPointLoss.Traps, Trap("Tripwire"))),
         Says("Weighted Net entangles Enemy 1: stunned for 1 turn.", "Weighted Net entangles Bandit Captain: stunned for 1 turn.", Sprung(TrapKind.WeightedNet, "Weighted Net"), Began(Foe, "trap:player:net-stun", "Stunned", new BattleEffect.Stun(), 1, You)),
         Says("Enemy 1 tears free of Weighted Net.", "Bandit Captain tears free of Weighted Net.", Sprung(TrapKind.WeightedNet, "Weighted Net"), new EffectRefused(Foe, new("trap:player:net-stun", "Stunned", new BattleEffect.Stun()), Trap("Weighted Net"))),
         Says("Frost Glyph freezes Enemy 1: Speed −25% for 2 turns.", "Frost Glyph freezes Bandit Captain: Speed −25% for 2 turns.", Sprung(TrapKind.FrostGlyph, "Frost Glyph"),
@@ -365,6 +369,9 @@ public class BattleStoryTests
         Says($"You steals {Rules.Items.Get(Sword)!.Name} from Enemy 1.", $"You steal {Rules.Items.Get(Sword)!.Name} from Bandit Captain.", new WeaponStolen(You, Foe, Sword, Rally)),
         Says("You changes the weather to Heavy Rain with Control Weather.", "You change the weather to Heavy Rain with Control Weather.", new WeatherSet(You, TestWeatherInBattle.Of("heavy-rain"), new(CauseKind.Item, "x", "Control Weather"))),
         Says("Enemy 1 changes the weather to Blizzard with Control Weather.", "Bandit Captain changes the weather to Blizzard with Control Weather.", new WeatherSet(Foe, TestWeatherInBattle.Of("blizzard"), new(CauseKind.Item, "x", "Control Weather"))),
+        // Its end, whatever is back (GM5-155; the old game said nothing of it).
+        Says(None, "The Heavy Rain passes.", new WeatherOver(TestWeatherInBattle.Of("heavy-rain"), null)),
+        Says(None, "The Blizzard passes.", new WeatherOver(TestWeatherInBattle.Of("blizzard"), TestWeatherInBattle.Of("snowfall"))),
         Says("You summons Grey Wolf for 3 turns with Rally the Line.", "You summon Grey Wolf for 3 turns with Rally the Line.", new Summoned(Wolf, You, Rally)),
         Says("Mira Fenwick raises a vulnerable Battle Standard (1187 HP).", "Mira Fenwick raises a vulnerable Battle Standard (1187 HP).", new Summoned(Standard, Mira, Rally)),
         Says("You spends 50 Mana on Greater Hellish Rebuke, returning 12 Fire damage to Enemy 1.", "You spend 50 Mana on Greater Hellish Rebuke, returning 12 Fire damage to Bandit Captain.",
@@ -400,6 +407,27 @@ public class BattleStoryTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} of {Table.Count} differ\n{string.Join("\n", wrong)}");
     }
 
+    /// <summary>GM5-155: the end of a weather somebody made, in one form for every kind; not told where the place's own is the same and goes on.</summary>
+    [Fact]
+    public void EveryWeatherPassesInAWord()
+    {
+        Assert.Equal(["The Clear Weather passes.", "The Overcast passes.", "The Light Rain passes.", "The Heavy Rain passes.", "The Torrential Rain passes.", "The Thunderstorm passes.", "The Fog passes.", "The Gale passes.",
+            "The Snowfall passes.", "The Blizzard passes.", "The Drought passes.", "The Sandstorm passes.", "The Hail passes.", "The Frost passes.", "The Ashfall passes.", "The Heavy Ash passes.", "The Abyssal Gloom passes.",
+            "The Spore Bloom passes.", "The Marsh Miasma passes.", "The Mana Storm passes.", "The Aurora passes.", "The Blood Moon passes.", "The Starfall passes."],
+            TestWeatherInBattle.Kinds.Keys.SelectMany(kind => Told([new WeatherOver(TestWeatherInBattle.Of(kind), null)])));
+        Assert.Empty(Told([new WeatherOver(TestWeatherInBattle.Of("fog") with { By = You, Ends = 3 }, TestWeatherInBattle.Of("fog"))]));
+        // A mod's, whose name has its article or somebody's name in it.
+        Assert.Equal(["The Long Night passes.", "Hadar's Hunger passes."], Told([.. new[] { "The Long Night", "Hadar's Hunger" }.Select(name => new WeatherOver(new("x", name, new()), null))]));
+        // Another over it says so itself; one told change is enough.
+        var (battle, control) = (Field(), new Cause(CauseKind.Item, "x", "Control Weather"));
+        var changed = battle.Happened(() =>
+        {
+            battle.SetWeather(battle.Find(You)!, TestWeatherInBattle.Of("gale"), 3, control);
+            battle.SetWeather(battle.Find(You)!, TestWeatherInBattle.Of("hail"), 3, control);
+        });
+        Assert.Equal(["You change the weather to Gale with Control Weather.", "You change the weather to Hail with Control Weather."], BattleStory.Tell(battle, changed).Select(line => line.Text));
+    }
+
     /// <summary>GM5-133: a number is part of a name, of a Battle Standard's too. A battle begins against so many of a name, whoever of that name has come since.</summary>
     [Fact]
     public void ANumberIsPartOfTheName()
@@ -428,7 +456,6 @@ public class BattleStoryTests
         [typeof(Charged)] = "the card counts the charges, and what they are let go for has a sentence",
         [typeof(ReactionOffered)] = "the window asks",
         [typeof(SkillEnded)] = "its icon goes",
-        [typeof(WeatherOver)] = "what runs out isn't told (GM5-103)",
     };
 
     /// <summary>

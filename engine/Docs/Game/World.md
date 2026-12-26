@@ -551,7 +551,8 @@ Corrected in `Docs/Game-Plan.md` with this doc:
 | Nocturne Keep | closed to every hero | opens with the Vampire class: GM8; its forced fight: GM10 |
 | Hourly HP and Mana | the hero's | companions': GM11 |
 | New day, 12-hour windows (GM6-3) | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
-| Rest, camp, forage | nothing (GM4-P2) | GM6, GM6, GM10 |
+| Rest, camp, forage | nothing (GM4-P2); the hours heal nobody whom nothing heals, companions too (GM6-99) | GM6, GM6, GM10 |
+| The shops' painted rooms | a field in the region's record, the rooms' family (GM6-151; which region has which: GM6-157, `Towns.md`); the world's check names a family without pictures | GM6 |
 | Paying | `spend`, for the caravan's fare | the shops: GM6 |
 | Defeat carrying the party to a settlement | the nearest settlement, the retreat region in the data | the defeat: GM5 |
 | Battle stopping the clock and travel | the refusal as an input, never true yet | GM5 |
@@ -1178,7 +1179,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   approved. *Owns:* `Assets/Audio/themes/`, `make-music-data.sh`. *Checked by:* the theme check, the level, renders of
   the old composer.
 - **B10 The 20 climates as data** (a worker, S). *After:* A3, A5, A6. *Waits for* GM4-20 to GM4-22 and GM4-24 to GM4-26.
-  *Checked by:* the long simulation within the tolerance.
+  *Checked by:* the long simulation within the tolerance. And the battle's side of it: `Docs/Game/Combat.md`, step A7's seams (the
+  battle's weather, `BattleRules.Weather`, the choice in Dev Mode's combat test).
 
 ### Wave C
 

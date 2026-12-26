@@ -123,7 +123,7 @@ public sealed partial class Battle
         if (status.Kind.MostStacks > 1)
             return laid with
             {
-                Effect = StatusOf(status.Id, status.Kind, Math.Min(status.Kind.MostStacks, old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter),
+                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter),
                 Ends = longer ? laid.Ends : there.Ends,
             };
         var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));

@@ -29,8 +29,11 @@ public sealed record LogLine([property: Field(1)] LineKind Kind, [property: Fiel
 [Record("battle.page", 1)]
 public sealed record BattlePage
 {
-    /// <summary>The most lines the log holds, as the old one: the last ones.</summary>
+    /// <summary>The most lines the page's log holds, as the old one: the last ones.</summary>
     public const int MostLines = 200;
+
+    /// <summary>The most of them a save holds: the last ones (GM5-147).</summary>
+    public const int MostSavedLines = 20;
 
     public static BattlePage Empty { get; } = new();
 
@@ -42,8 +45,8 @@ public sealed record BattlePage
     [Field(2)] [Help("The chance of the last try to escape, in percent (none: nobody tried).")]
     public double? EscapeChance { get; init; }
 
-    /// <summary>The log's lines, the latest last, those the page hasn't shown yet too.</summary>
-    [Field(3)] [Help("The log's lines, the latest last.")]
+    /// <summary>The log's last lines, the latest last, those the page hasn't shown yet too.</summary>
+    [Field(3)] [Help("The log's last lines, the latest last.")]
     public IReadOnlyList<LogLine> Log { get; init; } = [];
 
     /// <summary>Whose turn the battle ended in, which the turn order still shows; none: it goes on, and the rules know whose turn it is.</summary>

@@ -57,6 +57,24 @@ public class ModelPackTests(TestModelPack pack) : IClassFixture<TestModelPack>
     [Fact]
     public void TheModelRecordFixtureIsRecorded() => RecordFixtures.Ensure("model", ModelRecordSamples.Small());
 
+    /// <summary>The fixture of <c>model.primitive</c> version 2 (GM3 step 18): a vertex's next four joints and their weights.</summary>
+    [Fact]
+    public void TheEightJointsFixtureIsRecorded() => RecordFixtures.Ensure("eight", ModelRecordSamples.Eight());
+
+    /// <summary>The model fixture, written at <c>model.primitive</c> version 1 (M9), reads upgraded to version 2 as the small model, four joints a vertex.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void TheVersion1PrimitivesReadWithFourJointsAVertex(string form)
+    {
+        var (value, table) = RecordFixtures.Load("model", "model", form);
+        Assert.Equal(1, table.First(e => e.Name == "model.primitive").Version);
+        var model = Assert.IsType<ModelData>(value);
+        RecordAssert.Equal(ModelRecordSamples.Small(), model);
+        Assert.Equal([4, 0], model.Meshes[0].Primitives.Select(p => p.Influences));
+        Assert.All(model.Meshes[0].Primitives, p => Assert.Null(p.MoreJoints ?? (object?)p.MoreWeights));
+    }
+
     /// <summary>The fixture of <c>model.animation</c> version 2 (GM2-P22): a clip measured by a chain of joints.</summary>
     [Fact]
     public void TheMeasuredClipsFixtureIsRecorded() => RecordFixtures.Ensure("clips", ModelRecordSamples.Measured());
@@ -104,7 +122,7 @@ public class ModelPackTests(TestModelPack pack) : IClassFixture<TestModelPack>
         Assert.Equal(TestModelPack.Names.Select(n => "models/" + n), file.Entries.Select(e => e.Path));
         Assert.All(file.Entries, e => Assert.True(e.IsRecord, $"{e.Path} isn't a record"));
         Assert.All(file.Entries, e => Assert.Equal("model", Statventure.Records.RecordSerializer.RootTypeName(file.Read(e))));
-        Assert.Equal(34, TestModelPack.Names.Count);
+        Assert.Equal(35, TestModelPack.Names.Count);
     }
 
     [Fact]
@@ -462,6 +480,29 @@ public static class ModelRecordSamples
                 new ModelAnimation("rest", []),
             ],
             Roots = [0],
+        };
+    }
+
+    /// <summary>
+    /// The small model with its first primitive's vertices following a second set of joints too (<c>model.primitive</c>
+    /// version 2, GM3 step 18): their next four joints and weights.
+    /// </summary>
+    public static ModelData Eight()
+    {
+        var small = Small();
+        var p = small.Meshes[0].Primitives[0];
+        var eight = new ModelPrimitive
+        {
+            Positions = p.Positions, Normals = p.Normals, TexCoords = p.TexCoords, Indices = p.Indices, Material = p.Material,
+            Joints = p.Joints,
+            Weights = [new(0.5f, 0, 0, 0), new(0.25f, 0.25f, 0, 0), new(0.125f, 0.125f, 0.125f, 0.125f)],
+            MoreJoints = [new(1, 0, 0, 0), new(1, 0, 1, 0), new(0, 1, 1, 0)],
+            MoreWeights = [new(0.5f, 0, 0, 0), new(0.25f, 0, 0.25f, 0), new(0.25f, 0.125f, 0.125f, 0)],
+        };
+        return new ModelData
+        {
+            Nodes = small.Nodes, Materials = small.Materials, Skins = small.Skins, Animations = small.Animations, Roots = small.Roots,
+            Meshes = [small.Meshes[0] with { Primitives = [eight, small.Meshes[0].Primitives[1]] }],
         };
     }
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
@@ -30,6 +31,77 @@ sealed class ShopWindow : IDisposable
         public void Hide(UiElement surface) => Assert.True(Shown.Remove(surface), "a surface hidden that shows nothing");
     }
 
+    /// <summary>What the windows told the cauldron's and the anvil's pictures, a line each time it was something new, and the surfaces that show one.</summary>
+    public sealed class RecordingFixtures : IFixtureViews
+    {
+        public List<string> Told { get; } = [];
+        public HashSet<UiElement> Shown { get; } = [];
+
+        void Tell(UiElement surface, string what)
+        {
+            Shown.Add(surface);
+            if (Told.LastOrDefault() != what)
+                Told.Add(what);
+        }
+
+        static string Words(PotContents contents) => string.Join(", ", contents.In.Select(NameOf)) + (contents.Makes is { } made ? " → " + NameOf(made) : "");
+
+        public void ShowPot(UiElement surface, PotContents contents) => Tell(surface, "pot: " + Words(contents));
+        public void Brew(UiElement surface, PotContents contents) => Tell(surface, "brewed: " + Words(contents));
+        public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables, LookHero? hero) => Tell(surface, "anvil: " + piece?.Name);
+        public void ShowTable(UiElement surface) => Tell(surface, "table");
+        public void Strike(UiElement surface) => Tell(surface, "struck");
+        public void Hide(UiElement surface) => Shown.Remove(surface);
+    }
+
+    /// <summary>What the windows asked for of the rooms' pictures; a test says when one is there (<see cref="Come"/>).</summary>
+    public sealed class RecordingRooms : IRoomPictures
+    {
+        readonly Dictionary<string, Action<bool>> _waiting = [];
+
+        /// <summary>Whether a picture is there as soon as it is asked for.</summary>
+        public bool AtOnce { get; set; }
+
+        /// <summary>In order: "+ smithy-oak-day" asked for, "- smithy-oak-day" let go.</summary>
+        public List<string> Told { get; } = [];
+
+        static string Name(string path)
+        {
+            Assert.StartsWith("ui/images/rooms/", path);
+            Assert.EndsWith(".jpg", path);
+            return Path.GetFileNameWithoutExtension(path);
+        }
+
+        public void Load(string path, Action<bool> there)
+        {
+            Told.Add("+ " + Name(path));
+            if (AtOnce)
+                there(true);
+            else
+                Assert.True(_waiting.TryAdd(path, there), $"{path} asked for twice");
+        }
+
+        public void LetGo(string path)
+        {
+            Told.Add("- " + Name(path));
+            _waiting.Remove(path);
+        }
+
+        public void Come(string name, bool there = true)
+        {
+            Assert.True(_waiting.Remove($"ui/images/rooms/{name}.jpg", out var told), $"nobody waits for {name}");
+            told!(there);
+        }
+
+        /// <summary>What was told since the last look.</summary>
+        public string Since()
+        {
+            var said = string.Join(", ", Told);
+            Told.Clear();
+            return said;
+        }
+    }
+
     public sealed class Horse : ICarriage
     {
         public bool Owned { get; set; }
@@ -43,18 +115,25 @@ sealed class ShopWindow : IDisposable
         public void Keep(IReadOnlyList<GearOwner> companions) => Now = companions;
     }
 
-    public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null)
+    public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null, string? extra = null)
+        : this(new ScreensHarness(width, height, scale, theme, extra: extra), hero, place)
     {
-        S = new ScreensHarness(width, height, scale, theme);
+    }
+
+    /// <summary>The shops on a document that is there already (a screen fixture's).</summary>
+    public ShopWindow(ScreensHarness harness, ActorSheet? hero = null, ShopPlace? place = null)
+    {
+        S = harness;
         Screen = new ShopScreen(Towns);
         Screen.Attach(S.Parts);
-        Screen.Views = Views;
+        (Screen.Views, Screen.Fixtures) = (Views, Fixtures);
         Apothecary = new ApothecaryScreen(Towns);
         Apothecary.Attach(S.Parts);
-        Apothecary.Views = Views;
+        (Apothecary.Views, Apothecary.Fixtures) = (Views, Fixtures);
         SheetHeroes.Open(S, "Ser Alrik", hero ?? Hero(), SheetHeroes.Look("human"));
         Towns.Place = place ?? Alderkeep;
         Towns.Minutes = 600;
+        Towns.Rooms.Pictures = Rooms;
     }
 
     public ScreensHarness S { get; }
@@ -66,6 +145,8 @@ sealed class ShopWindow : IDisposable
     /// <summary>What the open window's ids begin with.</summary>
     public string Prefix { get; private set; } = "shop";
     public RecordingViews Views { get; } = new();
+    public RecordingFixtures Fixtures { get; } = new();
+    public RecordingRooms Rooms { get; } = new();
     public UiDocument Document => S.Document;
 
     static ItemRules Rules => ItemRulesTests.Rules;
@@ -95,7 +176,7 @@ sealed class ShopWindow : IDisposable
     /// <summary>The Bloody Mary that Ravenwatch's smith gives for Blood Crystals.</summary>
     public const string Offer = "weapon-masterwork-bloody-mary-30-bbmyt-bbmyt-hmmyt-s0";
 
-    static IEnumerable<string> Some(int count, string id) => Enumerable.Repeat(id, count);
+    internal static IEnumerable<string> Some(int count, string id) => Enumerable.Repeat(id, count);
 
     /// <summary>The captures' packs: arms (a second of the sword that is worn, three daggers alike, a robe no smith takes), clothes, and wares for the road.</summary>
     public static IReadOnlyList<string> Arms => [Forged("longsword", 11), Bow, .. Some(3, Dagger), Forged("staff", 1), Forged("greathammer", 4), Shield, Robe];
@@ -160,6 +241,13 @@ sealed class ShopWindow : IDisposable
         Option(material, maker).Descendants().First(e => e.Tag == "button").Click();
         H.Frame();
     }
+
+    /// <summary>
+    /// Takes off what the painted rooms change in the windows' layout (GM6 step C2: the panels over the lower half, the line about the goods
+    /// on a dark strip, side by side in the small window, a line of its own for a price: GM6-45, GM6-113, GM6-114), so that all else can be
+    /// compared with the old window; <see cref="ShopRoomLayoutTests"/> has the rooms' own.
+    /// </summary>
+    public void WithoutTheRoomsLayout() => Document.RemoveStylesheet(Document.Styles.Sheets.Single(sheet => sheet.Name == ShopFrame.RoomsStylesheet));
 
     /// <summary>Opens a shop as the map's button will, on a tab.</summary>
     public ShopWindow Open(string shop, string tab = "buy")

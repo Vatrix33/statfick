@@ -6,7 +6,7 @@ A test without a class belongs to the class named before it, or its name is the 
 
 ## 1. The old checks
 
-166 rows: 109 held, 25 open, 16 new test, 11 changed on purpose, 5 stale.
+166 rows: 110 held, 24 open, 16 new test, 11 changed on purpose, 5 stale.
 
 | Check | What it asserts | State | By what |
 | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | `potion-rework-browser.js` `checkAlchemyContent` | a new character knows the two Lesser recipes | held | ItemDataTests.EachIngredientAndRecipeIsItsOldEntry, OldApothecaryTests |
 | … `checkApothecaryShop` | every settlement has an Apothecary | held | OldStockTests.AnApothecarysGoodsAreTheOldGamesDrawByDraw; the map's button B5 |
 | … `checkApothecaryShop` | her key is O | open | word and key held by TownButtonsTests.TheButtonsAreTheOldMaps; on the map with B5 |
-| … `checkApothecaryShop` | castle and town have banners of their own (4) | open | C (GM6-1) |
+| … `checkApothecaryShop` | castle and town have banners of their own (4) | held | ShopRoomsTests (C2); the pictures aren't in the repo yet |
 | … `checkApothecaryShop` | the level's Health and Mana Potions and all weaker ones | held | OldStockTests.TheHealthAndManaPotionsFollowTheLevel, ApothecaryScreenTests.HerPotionsFollowTheHerosLevel |
 | … `checkApothecaryShop` | they never run out | held | ApothecaryScreenTests.WhatSheAlwaysHasNeverRunsOutAndTheRestDoes |
 | … `checkApothecaryShop` | 8 others in a castle, 3–6 of each | held | OldStockTests |
@@ -179,12 +179,12 @@ A test without a class belongs to the class named before it, or its name is the 
 
 ## 2. The faults of the old game
 
-49 rows: 35 mended, 11 open ("but for the save's field" and "held as a record" count as open), 3 kept on purpose.
+49 rows: 38 mended, 8 open ("but for the save's field" and "held as a record" count as open), 3 kept on purpose.
 
 | Fault | What | State | By what |
 | --- | --- | --- | --- |
 | T 1 | every load makes all goods anew | mended but for the save's field (B3) | TownStateTests.GoodsLastThroughAnOpenedSave, AGameOpenedAgainGoesOnAsIfItHadNeverBeenClosed |
-| T 2 | the rooms are always lit by day | open | C1, GM6-P12 |
+| T 2 | the rooms are always lit by day | mended | ShopRoomsTests, TownRoomsTests (C2); GM4's clock moves the hour |
 | T 3 | anvils add up | mended | one `AnvilTab` a window, told whose; AnotherTabOrShopOrVisitBeginsWithAnEmptyAnvil, OldAnvilTests |
 | T 4 | money from nothing with Treasure Seeker | mended | GM6-5, 30, P8; TradeRulesTests.AShopNeverPaysMoreThanThePieceCostsTheHero, AMasterworkSellsForUpToItsFullPrice |
 | T 5 | the anvil's options are squeezed | mended | TheWordsOfAPartHaveTheRowsWidth at both sizes |
@@ -192,7 +192,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | T 7 | Escape stops after a purchase | mended | APurchaseTakesTheCoinsAndTheGoodAndIsSaved, AReforgeNeedsNoMouse |
 | T 8 | two prices for one thing | mended | TheDetailsNameTheHerosOwnPrices, ATreasureSeekerCountsInTheShopAndInThePacksDetails |
 | T 9 | too poor to rest, no word of it | words held | open: on the map (B5). TownButtonsTests, RestRulesTests |
-| T 10 | the room's seed holds the light | open | C |
+| T 10 | the room's seed holds the light | mended | the rooms are pictures (C2) |
 | T 11 | selling doesn't ask for a waiting encounter | mended | one lock, `MayTrade`; ItShutsWhenTheHeroCanTradeHereNoMore, APurchaseIsOfTheGoodsOfNow, on the game's own screens NoShopCanBeUsedInABattle; the encounter itself GM10 |
 | T 12 | a favourite's mark outlives the last copy | mended | OldTradeTests, TheFavouritesMarkGoesWithThePiece, PackPotionTests; resting: OldRestTests |
 | T 13 | "Sell one" sells a favourite without a question | mended | GM6-7, 27; AFavouriteIsAskedForAndKeptOnCancel; `town_runs` |
@@ -231,15 +231,15 @@ A test without a class belongs to the class named before it, or its name is the 
 | A 28 | the Ultimate Mana Potion's worth | kept on purpose | balance ("Told, not asked") |
 | A 29 | three zones without forage | open | GM10 |
 | A 30 | one bad consumable keeps all out | mended | GM6-P6; ConsumableRecordTests.OneBadEntryKeepsOnlyItselfOut |
-| A 31 | pictures that mistake things | open | C4, C5 |
+| A 31 | pictures that mistake things | mended | ThingLookTests, ThingGoldenTests (C4, C5) |
 
 ## 3. The decisions
 
-62 rows: 56 built and held, 5 open, 1 new test.
+62 rows: 58 built and held, 3 open, 1 new test.
 
 | Decision | What | State | By what |
 | --- | --- | --- | --- |
-| GM6-1, 2, 15 | rooms and ingredients made new, sounds | open | C1–C7 |
+| GM6-1, 2, 15 | rooms and ingredients made new, sounds | built and held | ShopRoomsTests, ThingLookTests, C7's tests; the rooms' pictures aren't in the repo yet |
 | GM6-3 | goods new every 12 hours | built and held | StockRulesTests.NewGoodsComeAtMidnightAndAtNoon, both windows' tests |
 | GM6-4 | a brew goes into the pack at once | built and held | ApothecaryScreenTests, OldApothecaryTests |
 | GM6-5 | never more than the cheapest price | built and held | TradeRulesTests, OldTradeTests |
@@ -274,7 +274,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-42 | both parts of a healing | built and held | ConsumableTextsTests; seen in GM8 |
 | GM6-43 | "No non-favorites to sell" on the button | built and held | ShopScreenTests.SellAllNonFavoritesLeavesTheFavouritesAndWhatIsWorn |
 | GM6-44 | lines for one and none | built and held | ItSaysWhatIsLeft, ItSaysHowManyPotions |
-| GM6-45, 58 | the rooms' height at 820 × 600 | open | with C's pictures; now a list shows less than one row |
+| GM6-45, 58 | the rooms' height at 820 × 600 | built and held | ShopRoomLayoutTests (list and details side by side) |
 | GM6-46 | Brew and Clear in the window's dress | built and held | BrewAndClearWearTheWindowsDressAndWhatIsOffIsFaint |
 | GM6-47 | what is off can be pressed and says why | built and held | WhatIsOffKeepsTheFocusAndSaysWhy |
 | GM6-48 | the pot bubbles 1.2 s, the potion over it | built and held | ThePotBubblesForAMomentAndNothingWaitsForIt, WhatWasBrewedComesUpOverThePot |
@@ -299,7 +299,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-P9 | the region's ingredients from the data | built and held | TheRegionsIngredientsAreTheTablesAlone, ARegionsIngredientsDontWaitForABattle |
 | GM6-P10 | the counts are fields of the save | built and held | open: its field in the save (B3). TownStateTests, TownShopsTests |
 | GM6-P11 | one frame, a dark ground for the room | built and held | ShopScreenTests and ApothecaryScreenTests over one `ShopFrame` |
-| GM6-P12 | a picture's hour from GM4's clock | open | C1, GM4 |
+| GM6-P12 | a picture's hour from GM4's clock | open | `ShopRooms.HourOf` until GM4 |
 | GM6-P13 | the Magic Tower draws too | built and held | OldStockTests |
 | GM6-64 | the texts say "Accuracy" | built and held | ConsumableTextsTests.WhatChangesAccuracySaysSo |
 | GM6-65 | "Consumable · Potion", "· Poison", "· Trap" | built and held | ConsumableTextsTests.AConsumablesKindIsItsUse |

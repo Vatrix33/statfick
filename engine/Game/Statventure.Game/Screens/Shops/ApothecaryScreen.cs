@@ -41,6 +41,13 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         set => Frame.Views = value;
     }
 
+    /// <summary>The cauldron's pictures: none until the live views; a test's own.</summary>
+    internal IFixtureViews Fixtures
+    {
+        get => Frame.Fixtures;
+        set => Frame.Fixtures = value;
+    }
+
     public bool IsOpen => _frame is { IsOpen: true };
 
     public void Attach(GameParts parts)
@@ -52,7 +59,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         parts.Ui.UseStylesheet(ShopScreen.Stylesheet);
         parts.Ui.UseStylesheet(Stylesheet);
         // The two panels lie as in a shop's Buy, in Sell as in its Sell.
-        var frame = _frame = new ShopFrame(parts.Ui, "apothecary", "Close the Apothecary", "Apothecary menus",
+        var frame = _frame = new ShopFrame(parts.Ui, towns.Rooms, "apothecary", "Close the Apothecary", "Apothecary menus",
             [new(PotionsTab, "Potions", "buy"), new(IngredientsTab, "Ingredients", "buy"), new(BrewingTab, "Brewing"), new(RecipesTab, "Recipes", "buy"), new(SellTab, "Sell")]);
         frame.Workspace.AddClass("apothecary-workspace");
         _pot = new CauldronPanel(frame);
@@ -77,7 +84,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             if (closed != frame.Layer)
                 return;
             _cauldron = Cauldron.Empty;
-            _pot.Rest();
+            _pot.Close();
         };
     }
 
@@ -87,7 +94,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         if (!towns.MayTrade)
             return;
         _place = towns.Place;
-        Frame.Open(Render);
+        Frame.Open(ShopKind.Apothecary, Render);
         _parts!.Ui.Sound(SoundNames.ShopDoor);
         Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons; {towns.PurseSaid}");
     }
@@ -238,17 +245,17 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             Answer(step.Message, step.Refusal is null);
     }
 
-    /// <summary>Brews what lies in the boxes: it goes straight into the pack (GM6-4), and the pot bubbles for a moment and shows it (GM6-48).</summary>
+    /// <summary>Brews what lies in the boxes: it goes straight into the pack (GM6-4), and the pot shows it being made (GM6-48).</summary>
     void Brew()
     {
         if (towns.Look() is not { } state)
             return;
-        var brewing = state.Alchemy.Brew(_cauldron, state.Hero, towns.Learned);
+        var (brewed, brewing) = (_cauldron, state.Alchemy.Brew(_cauldron, state.Hero, towns.Learned));
         _cauldron = brewing.Cauldron;
         if (brewing.Refusal is null)
         {
             towns.Keep(brewing);
-            _pot!.Bubble(state.Items.GetOrUnavailable(brewing.Product!), state.Pack.Context.Limitless);
+            _pot!.Brew(brewed, state.Items.GetOrUnavailable(brewing.Product!));
         }
         Answer(brewing.Message, brewing.Refusal is null, SoundNames.PotionBrewed);
     }

@@ -34,7 +34,7 @@ public static class PartModelPaths
     /// <summary>The casters' parts' family.</summary>
     public const string Casters = "caster-parts";
 
-    /// <summary>The armour's garments' family (GM3 step 18, batch 2: step 13's heavy armour on the six fit bodies).</summary>
+    /// <summary>The armour's garments' family (GM3 step 18, batch 2: step 13's heavy and light armour and clothing on the six fit bodies).</summary>
     public const string Garments = "garments";
 
     /// <summary>The shields' family (GM3 step 18, batch 2: step 13's shields).</summary>
@@ -84,9 +84,14 @@ public static class PartModelPaths
     /// A garment (a <c>forge.garment</c> record, its pieces' models): the armour type <paramref name="type"/> by
     /// <paramref name="maker"/> at <paramref name="rarity"/>'s step on the fit body <paramref name="body"/>
     /// (<c>human-&lt;sex&gt;-&lt;build&gt;</c>, a mannequin's name); its pieces are at
-    /// <c>garments/&lt;maker&gt;/&lt;body&gt;/pieces/&lt;piece&gt;/&lt;first use&gt;</c>.
+    /// <c>garments/&lt;maker&gt;/&lt;body&gt;/pieces/&lt;piece&gt;/&lt;first use&gt;</c> (a light armour's in
+    /// <c>pieces-light</c>, clothing's in <c>pieces-clothing</c>), the maker and the garment those that wear the shape first
+    /// (the user's Q276). Clothing's garments are two by its trim's kind <paramref name="trimKind"/> (metal: braid on it,
+    /// Q208; else fabric; null for armour, which has no trim), <c>…/&lt;rarity&gt;-metal</c> or <c>-fabric</c>, and two by its
+    /// hood, down or <paramref name="hoodUp"/> (Q201): <c>…-hood-up</c>.
     /// </summary>
-    public static string Garment(string type, string maker, string rarity, string body) => $"{Garments}/{maker}/{body}/{type}/{Rarity(rarity)}";
+    public static string Garment(string type, string maker, string rarity, string body, string? trimKind = null, bool hoodUp = false) =>
+        $"{Garments}/{maker}/{body}/{type}/{Rarity(rarity)}" + (trimKind is null ? "" : (trimKind == "metal" ? "-metal" : "-fabric") + (hoodUp ? "-hood-up" : ""));
 
     /// <summary>
     /// A shield of the type <paramref name="type"/> by <paramref name="maker"/> at <paramref name="rarity"/>'s step, its

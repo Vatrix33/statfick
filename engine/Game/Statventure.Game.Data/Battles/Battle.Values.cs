@@ -126,9 +126,12 @@ public sealed partial class Battle
 
     static Weapon Armed(GameItem item) => new(item.Name, item.Type, item.Handed ?? 1, item);
 
-    // A race may name its bare hands (the Half-Beast's claws).
-    Weapon BareHands(ActorSheet sheet) =>
-        new(ActorRules.RaceTotalsOf(sheet, Rules.Sheets).UnarmedName is { Length: > 0 } name ? name : "Unarmed", "melee", 1, null);
+    // A race may name its bare hands, and say what they strike like (the Half-Beast's claws).
+    Weapon BareHands(ActorSheet sheet)
+    {
+        var race = ActorRules.RaceTotalsOf(sheet, Rules.Sheets);
+        return new(race.UnarmedName is { Length: > 0 } name ? name : "Unarmed", "melee", 1, null) { Strikes = race.UnarmedStrikes };
+    }
 
     /// <summary>
     /// The numbers <paramref name="weapon"/> has in the fighter's hand, from the numbers it fights with now: every bonus

@@ -5,13 +5,15 @@
        "place": [region, settlement],                  settlement null: out in the country
        "minutes": 600,                                 the clock, in minutes from the start of day 1
        "stock": { shelf: [[id, count], …], … },        what is on the shelves already (else drawn when first looked at)
+       "dev": false,                                   the Dev Mode off (on where a visit doesn't say, as a new game has it)
        "draws": [0.5, …], "seed": 123,                 the first draws; then short ones (thousandths) from mulberry32
        "actions": [{ "do": …, … }, …] }
 
    A person: { race, level, attributes, classes, equipment: { primaryHand, offHand, armor, artifact1, artifact2 }, items:
    [id, …] (what is worn stands among them), hp, mana (full without them), used: { "class:skill": { lastUsedDay:
    "world-day-1", active, charges } } }; the hero also: favourites, purse [silver, gold, platinum], recipes (known beyond the
-   first two), brewed, sold (items so far), carriage, walked (kilometres so far).
+   first two), brewed, sold (items so far), carriage, walked (kilometres so far). Anything else in a visit or a person is
+   refused, so no case says what the old game isn't told.
 
    The shelves: blacksmith, tailor, general, tower and spells (a castle city's, GM7's), potions, ingredients, recipes.
 
@@ -23,9 +25,11 @@
      lay owner id (the anvil emptied, its slot clicked, this piece chosen where the list has it; without id the list stays),
        part index maker material (a part clicked, this one chosen where the list has it), reforge, lift (off the anvil)
      use id on (a potion outside battle, on "player" or a companion), favourite id
-     rest, camp, wait minutes, go region settlement, level to, hurt hp mana, spend silver (what is left in the purse)
-     load (the game shut and opened again: its last save read)
+     rest, camp, wait minutes, go region settlement, level to (with the attributes it brings, if given), hurt hp mana,
+     spend silver (what is left in the purse)
+     load (the game shut and opened again: its last save read, the spells that spells.json doesn't have dropped)
      look (the open window as it reads; with "map" the map's buttons), at which nothing happens
+   What the Magic Tower, the Institute of Magic and the spell book add stands in tower.cjs.
 
    play(visit) gives { start, steps }. start is what isn't 0, false or empty, "max" each person's full HP and Mana. Each step
    has what there is of: nothing (true where the window showed no such button), draws (by what took them, kit.cjs's traced),
@@ -45,22 +49,31 @@ const slots = worn => Object.fromEntries(SLOTS.map(key => [key, worn?.[key] || n
 
 const companion = (person, index) => ({ id: "companion-" + (index + 1), name: person.name || "Companion " + (index + 1), gender: "female", character: {
   raceId: person.race || "human", level: person.level || 1, stats: person.attributes || PLAIN, equipment: slots(person.equipment), inventory: person.items || [],
-  classLevels: person.classes || {}, activeSkills: person.used || {}, startingPerkPointGranted: true, currentHp: 1e9, currentMana: 1e9 } });
+  knownSpells: person.spells || [], classLevels: person.classes || {}, activeSkills: person.used || {}, startingPerkPointGranted: true, currentHp: 1e9, currentMana: 1e9 } });
 
 const entries = shelf => shelf.map(entry => Array.isArray(entry) ? { id: entry[0], quantity: entry[1] } : entry);
 
 function travel(region, settlement) {
-  const point = settlement ? `WorldRules.settlementsForRegion(${json(region)}).find(place => place.id === ${json(settlement)})` : "{ x: 700, y: 700 }";
+  const point = settlement ? `[...WorldRules.settlementsForRegion(${json(region)}), ...WorldRules.getRegion(${json(region)}).sites || []].find(place => place.id === ${json(settlement)})` : "{ x: 700, y: 700 }";
   run(`WorldRules.setActiveRegion(${json(region)}); { const point = ${point}; worldState.regionId = ${json(region)}; worldState.position = { x: point.x, y: point.y }; }`);
-  if (read("WorldRules.landmarkAt(worldState.position)?.id || null") !== settlement) throw new Error("not in " + settlement);
+  if (read("(WorldRules.landmarkAt(worldState.position) || WorldRules.siteAt(worldState.position))?.id || null") !== settlement) throw new Error("not in " + settlement);
+}
+
+// What a visit and a person may say (tower.cjs's among them).
+const VISIT = ["name", "seed", "draws", "dev", "hero", "companions", "place", "minutes", "stock", "actions", "early", "again", "prices", "used"];
+const PERSON = ["name", "race", "level", "attributes", "classes", "equipment", "items", "hp", "mana", "used", "spells"], HERO = [...PERSON.slice(1), "favourites", "purse", "recipes", "brewed", "sold", "carriage", "walked"];
+function only(said, known, what) {
+  const other = Object.keys(said).filter(key => !known.includes(key));
+  if (other.length) throw new Error(what + " can't say " + other.join(", "));
 }
 
 function begin(visit) {
+  only(visit, VISIT, "a visit"); only(visit.hero, HERO, "the hero"); (visit.companions || []).forEach(person => only(person, PERSON, "a companion"));
   const { hero, companions = [], place: [region, settlement], minutes = 600, stock } = visit;
   town.restart();
   town.hero({ level: hero.level || 1, race: hero.race || "human", stats: hero.attributes || PLAIN, classes: hero.classes || {}, equipment: slots(hero.equipment), inventory: hero.items || [] });
   const [silver, gold, platinum] = hero.purse || [0, 0, 0];
-  run(`permanentBonuses = defaultCharacter().permanentBonuses; permanentDefenseBonuses = defaultCharacter().permanentDefenseBonuses; limitless = LimitlessRules.normalize(null);`
+  run(`knownSpells = ${json(hero.spells || [])}; permanentBonuses = defaultCharacter().permanentBonuses; permanentDefenseBonuses = defaultCharacter().permanentDefenseBonuses; limitless = LimitlessRules.normalize(null);`
     + `activeSkills = ${json(hero.used || {})}; favoriteItems = ${json(hero.favourites || [])}; currencies = ${json({ silver, gold, platinum })}; itemsSold = ${hero.sold || 0};`
     + `alchemy = normalizeAlchemy(${json({ known: hero.recipes || [], brewed: hero.brewed || 0 })});`
     + `worldState = { ...defaultCharacter().worldState, minutes: ${minutes}, distanceTraveledKm: ${hero.walked || 0}, carriage: ${json({ owned: Boolean(hero.carriage), active: false, parkedAt: null })} };`
@@ -69,9 +82,10 @@ function begin(visit) {
   inside("shop", "normalizeState()");
   if (stock) {
     const shelf = key => key === "spells" ? stock[key] || [] : entries(stock[key] || []);
-    run(`shopState.locations[${json(settlement)}] = ${json(Object.fromEntries(SHELVES.map(key => [key, shelf(key)])))};`);
+    run(`shopState.locations[${json(settlement)}] = ${json(Object.fromEntries((stock.clothing ? ["tower", "clothing", "spells"] : SHELVES).map(key => [key, shelf(key)])))};`);
     if (stock.potions) run(`shopState.locations["apothecary:" + ${json(settlement)}] = { apothecary: ${json({ potions: shelf("potions"), ingredients: shelf("ingredients"), recipes: stock.recipes || [] })} };`);
   }
+  if (visit.dev !== undefined) run(`editingEnabled = ${visit.dev}`);
   run("currentHp = calculateMaxHpWithArtifacts(currentStats()); currentMana = calculateMaxManaWithEffects(currentStats());"
     + "for (const entry of companions) { const full = Companions.preview(entry); entry.character.currentHp = full.maxHp; entry.character.currentMana = full.maxMana; }");
   const max = read("({ hero: [currentHp, currentMana], companions: companions.map(entry => [entry.character.currentHp, entry.character.currentMana]) })");
@@ -91,15 +105,15 @@ function begin(visit) {
 
 const STATE = `(() => {
   const worn = gear => Object.fromEntries(Object.entries(gear).filter(([, id]) => id));
-  const place = WorldRules.settlementAt(worldState.position)?.id, here = shopState.locations?.[place] || {}, shelves = shopState.locations?.["apothecary:" + place]?.apothecary || {};
-  const used = states => Object.keys(states || {}).length ? { used: states } : {};
+  const place = (WorldRules.settlementAt(worldState.position) || WorldRules.siteAt(worldState.position))?.id, here = shopState.locations?.[place] || {}, shelves = shopState.locations?.["apothecary:" + place]?.apothecary || {};
+  const used = states => Object.keys(states || {}).length ? { used: states } : {}, known = spells => spells?.length ? { spells } : {};
   const list = shelf => shelf.map(entry => typeof entry === "string" ? entry : [entry.id, entry.quantity]);
   return {
     purse: [currencies.silver, currencies.gold, currencies.platinum], pack: inventory, favourites: favoriteItems, worn: worn(equipment), sold: itemsSold,
     recipes: alchemy.known, brewed: alchemy.brewed, minutes: worldState.minutes, hp: currentHp, mana: currentMana, carriage: worldState.carriage?.owned === true,
-    restedAt: worldState.lastRestKm, ...used(activeSkills),
-    companions: Object.fromEntries(companions.map(({ id, character }) => [id, { hp: character.currentHp, mana: character.currentMana, worn: worn(character.equipment), pack: character.inventory, ...used(character.activeSkills) }])),
-    stock: Object.fromEntries([...${json(SHELVES)}.map(key => [key, here[key]]), ...${json(APOTHECARY)}.map(key => [key, shelves[key]])].filter(([, shelf]) => shelf).map(([key, shelf]) => [key, list(shelf)])),
+    restedAt: worldState.lastRestKm, ...used(activeSkills), ...known(knownSpells),
+    companions: Object.fromEntries(companions.map(({ id, character }) => [id, { hp: character.currentHp, mana: character.currentMana, worn: worn(character.equipment), pack: character.inventory, ...used(character.activeSkills), ...known(character.knownSpells) }])),
+    stock: Object.fromEntries([...${json([...SHELVES, "clothing"])}.map(key => [key, here[key]]), ...${json(APOTHECARY)}.map(key => [key, shelves[key]])].filter(([, shelf]) => shelf).map(([key, shelf]) => [key, list(shelf)])),
   };
 })()`;
 
@@ -110,6 +124,7 @@ function changes(before, now) {
   for (const key of new Set([...Object.keys(before), ...Object.keys(now)])) {
     if (same(before[key], now[key])) continue;
     if (key === "used") changed[key] = now[key] || {};
+    else if (key === "spells") changed[key] = now[key] || [];
     else if (key === "companions") changed[key] = Object.fromEntries(Object.entries(now[key]).map(([id, state]) => [id, before[key][id] ? changes(before[key][id], state) : state]).filter(([, change]) => Object.keys(change).length));
     else if (key === "stock") changed[key] = shelves(before[key], now[key]);
     else changed[key] = now[key];
@@ -156,12 +171,16 @@ function lookAtApothecary() {
     pack: [...html.matchAll(/<button type="button" class="cauldron-chip[^>]*>[\s\S]*?<\/button>/g)].map(([chip]) => texts(chip).join(" ") + (/ disabled/.test(chip.slice(0, chip.indexOf(">"))) ? " (off)" : "")),
     buttons: ["brew", "collect", "clear"].filter(name => !off`data-cauldron-${name}`) } };
 }
+const MAP_BUTTONS = ["rest", "camp", "blacksmith", "item-shop", "tailor", "apothecary"];
 function lookAtMap() {
   inside("map", "modal.hidden = false; try { render(); } finally { modal.hidden = true; }");
-  return { map: Object.fromEntries(["rest", "camp", "blacksmith", "item-shop", "tailor", "apothecary"].map(name => [name, button("map-" + name)])) };
+  return { map: Object.fromEntries(MAP_BUTTONS.map(name => [name, button("map-" + name)])) };
 }
 
 /* ---------- The actions ---------- */
+// What a further window adds (tower.cjs), beside its actions: the status line an action writes to, how it reads when open,
+// what else an action's result says.
+const further = { status: () => null, look: () => null, tell: () => ({}) };
 const inApothecary = () => shown("apothecary-modal");
 const offered = {
   buy: () => inApothecary() ? inside("apothecary", 'menu === "potions" ? [...standingPotions(), ...stock().potions] : stock().ingredients') : inside("shop", "stockFor(place)[kind]"),
@@ -178,6 +197,20 @@ function press(id, key, value) {
   if (!town.html(id).includes(value ? `${name}="${value}"` : name)) return NOTHING;
   click(id, { [key]: value });
 }
+/** The four actions of an anvil that lies in this element, its lists in that one. */
+const anvil = (stage, list) => ({
+  lay({ owner = "player", id }) {
+    if (/data-reforge-clear/.test(town.html(stage))) click(stage, { reforgeClear: "" });
+    if (!/aria-pressed="true"/.test(town.html(stage))) press(stage, "reforgeSlot", "");
+    if (id) return press(list, "reforgePiece", owner + "|" + id);
+  },
+  part({ index, maker, material }) {
+    press(stage, "reforgePart", String(index));
+    if (maker) return press(list, "reforgeChoose", [index, maker, material].join("|"));
+  },
+  reforge: () => click(stage, { id: "reforge-button" }),
+  lift: () => click(stage, { reforgeClear: "" }),
+});
 const ACTIONS = {
   open: ({ shop }) => run(shop === "apothecary" ? "Apothecary.open()" : `Shop.open(${json(shop)})`),
   close: () => run(inApothecary() ? "Apothecary.close()" : "Shop.close()"),
@@ -194,27 +227,18 @@ const ACTIONS = {
   "choose-recipe": ({ id }) => click("apothecary-list", { apothecaryPick: id }),
   brew: () => click("apothecary-cauldron", { cauldronBrew: "" }),
   collect: () => click("apothecary-cauldron", { cauldronCollect: "" }),
-  lay({ owner = "player", id }) {
-    if (/data-reforge-clear/.test(town.html("shop-detail"))) click("shop-detail", { reforgeClear: "" });
-    if (!/aria-pressed="true"/.test(town.html("shop-detail"))) press("shop-detail", "reforgeSlot", "");
-    if (id) return press("shop-stock-list", "reforgePiece", owner + "|" + id);
-  },
-  part({ index, maker, material }) {
-    press("shop-detail", "reforgePart", String(index));
-    if (maker) return press("shop-stock-list", "reforgeChoose", [index, maker, material].join("|"));
-  },
-  reforge: () => click("shop-detail", { id: "reforge-button" }),
-  lift: () => click("shop-detail", { reforgeClear: "" }),
+  ...anvil("shop-detail", "shop-stock-list"),
   use: ({ id, on = "player" }) => run(`usePotionOutsideBattle(${json(id)}, ${json(on)})`),
   favourite: ({ id }) => run(`toggleItemFavorite(${json(id)})`),
   rest: () => inside("map", "rest()"),
   camp: () => inside("map", "camp()"),
   wait: ({ minutes }) => run(`advanceWorldTime(${minutes})`),
   go: ({ region, settlement }) => { travel(region, settlement); run("saveCharacter()"); },
-  level: ({ to }) => run(`level = ${to}; saveCharacter();`),
+  level: ({ to, attributes }) => run(`level = ${to};${attributes ? ` stats = ${json(attributes)};` : ""} saveCharacter();`),
   hurt: ({ hp, mana }) => run(`currentHp = ${hp}; currentMana = ${mana}; saveCharacter();`),
   spend: ({ silver }) => run(`currencies = ShopRules.walletFromValue(${silver}); saveCharacter();`),
-  load: () => { town.restart(); run("applyCharacter(normalizeCharacter(JSON.parse(localStorage.getItem(STORAGE_KEY))));"); },
+  // The start reads the spells' file after the save (applySpellsText), which drops the known ones it doesn't have.
+  load: () => { town.restart(); run("applyCharacter(normalizeCharacter(JSON.parse(localStorage.getItem(STORAGE_KEY)))); { const text = loadedSpellText; loadedSpellText = null; applySpellsText(text, 'automatic'); }"); },
 };
 const PACK = "q:#inventory-status";   // app.js finds it by a selector, which the stand-in page keeps apart
 const STATUS = { use: PACK, favourite: PACK, rest: "map-status", camp: "map-status" };
@@ -222,16 +246,16 @@ const STATUS = { use: PACK, favourite: PACK, rest: "map-status", camp: "map-stat
 function act(action) {
   if (!ACTIONS[action.do]) throw new Error("no action " + action.do);
   if (action.pick !== undefined) {
-    const list = offered[action.do]();
+    const list = offered[action.do](action);
     if (!list.length) return NOTHING;
     action = { ...action, id: list[action.pick % list.length].id };
   }
-  const status = element(STATUS[action.do] || (inApothecary() || action.shop === "apothecary" ? "apothecary-status" : "shop-status"));
+  const status = element(further.status(action) || STATUS[action.do] || (inApothecary() || action.shop === "apothecary" ? "apothecary-status" : "shop-status"));
   status.textContent = ""; status.className = "";
   town.answer(!action.no);
   if (ACTIONS[action.do](action) === NOTHING) return NOTHING;
   const asked = town.asked(), said = status.textContent;
-  return { ...(action.pick !== undefined ? { id: action.id } : {}), ...(asked.length ? { asked: asked.join("\n") } : {}), ...(said ? { said } : {}), ...(/is-error/.test(status.className) ? { refused: true } : {}) };
+  return { ...(action.pick !== undefined ? { id: action.id } : {}), ...(asked.length ? { asked: asked.join("\n") } : {}), ...(said ? { said } : {}), ...(/is-error/.test(status.className) ? { refused: true } : {}), ...further.tell(action) };
 }
 
 /** Plays a visit (above). */
@@ -241,12 +265,11 @@ async function play(visit) {
   let known = read(STATE);
   const output = { start: { max, ...Object.fromEntries(Object.entries(known).filter(([, value]) => value && Object.keys(value).length !== 0 || value > 0)) }, steps: [] };
   for (const action of visit.actions || []) {
-    if (action.do === "look") { output.steps.push(action.at === "map" ? lookAtMap() : inApothecary() ? lookAtApothecary() : lookAtShop()); continue; }
-    const result = act(action), draws = town.traced(), now = read(STATE);
+    const result = action.do !== "look" ? act(action) : action.at === "map" ? lookAtMap() : further.look(action) || (inApothecary() ? lookAtApothecary() : lookAtShop()), draws = town.traced(), now = read(STATE);
     output.steps.push({ ...(draws.length ? { draws } : {}), ...result, ...changes(known, now) });
     known = now;
   }
   return output;
 }
 
-module.exports = { ...town, play, begin, travel, STATE, SHELVES };
+module.exports = { ...town, play, begin, travel, STATE, SHELVES, ACTIONS, MAP_BUTTONS, NOTHING, offered, further, anvil, press, rows, list, note, between, button, shown };

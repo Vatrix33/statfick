@@ -168,15 +168,19 @@ internal sealed record ReferenceLimits
     /// <summary>
     /// The item pictures (GM3 step 14; Docs/Game/Arms.md, "How it works", step 14; ItemPictureReferenceTests' ten scenes:
     /// each of five stand-ins' still, its scene at four times its 106 px, and its details' picture at its box at 1.65, on
-    /// the boxes' dark ground, in the pictures' own light): M6's limits with four widened and one added, each the worst
+    /// the boxes' dark ground, in the pictures' own light): M6's limits with three widened and one added, each the worst
     /// measured on the PC's GPU and on lavapipe (2026-12-13; the same on both to a tenth) plus about a tenth. What parts
     /// the engine from Blender: on the thin limbs, blades and rims seen against the dark ground the pixels along the
     /// edges weigh more in the edges' average, where the engine's MSAA and Blender's filter smooth an edge differently (as
     /// <see cref="CarouselFigure"/>'s); and an item's own shadows in its picture are a few small patches (the sceptre's
     /// head, the breastplate's rims), where the fringes' sampling weighs more against the shadows' whole. Set by the step
     /// (worker-rules: a new test's limits), shown to the user with the step's report. M6's: the lines (measured at most
-    /// 2.43 % unlike, 0.67 % missed, 0.95 % extra, 2.2 % off the total ink, 0.064 coverage) and the inside pixels off by
-    /// more than 16 (at most 102 of 175,626).
+    /// 2.43 % unlike, 0.67 % missed, 0.95 % extra, 2.2 % off the total ink, 0.064 coverage), the inside pixels off by
+    /// more than 16 (at most 102 of 175,626) and the stray edge pixels of the pictures without own shadows in view (none:
+    /// the user's Q330, 2026-12-19, "Narrow it back"; widened to one in 160,000 for the breastplate's still and its one
+    /// such pixel until GM3 step 18 made the plate again on the raised bust, where it shades itself and is compared with
+    /// its shadows: a limit stays widened only where a sample measures past M6's; measured 2026-12-19, all ten pictures
+    /// are compared with their shadows, so the limit judges none of them now).
     /// </summary>
     public static readonly ReferenceLimits ItemPicture = M6 with
     {
@@ -185,15 +189,13 @@ internal sealed record ReferenceLimits
         // Measured 0–12 edge pixels beyond of 76,593–179,776 (the sceptre's details, 12 of 76,593, one in 6,383): one in
         // 5,800 allows 13 there.
         StrayEvery = 5800,
-        // The pictures without own shadows in view (compared as scenes without shadows): measured 0–1 edge pixels beyond
-        // (the breastplate's still, 1 of 179,776): one in 160,000 allows 1 there.
-        EdgeEvery = 160000,
         // Measured 3.9–12.8 % where judged (the sceptre's still on lavapipe, 12.1 % on the GPU).
         LeftOver = 0.14,
         // The shadows' own difference averages 0.0008–0.034 levels a pixel inside surfaces in five of the ten (their
         // left over 5.6–100 % of next to nothing: the sword's still has 134 levels in all over 170,997 pixels), 0.30
         // and 0.46 in the sceptre's still and the breastplate's details: judged from 0.1. (The bows' two and the
-        // breastplate's still have no own shadow in view and are compared as scenes without shadows.)
+        // breastplate's still had no own shadow in view at GM3 step 14 and were compared as scenes without shadows; on
+        // 2026-12-19 all ten have some, the bows' 15 and 13 pixels and the breastplate's still 2 since step 18's plate: Q330.)
         ShadowFloor = 0.1,
     };
 
@@ -249,35 +251,39 @@ internal sealed record ReferenceLimits
     };
 
     /// <summary>
-    /// The heavy armour worn (GM3 step 18's batch 2a; Docs/Game/Arms.md, "How it works", step 18; GarmentReferenceTests'
-    /// 18 sheets, each heavy type by each maker on one fit body, the five rarity steps from the front at three-quarters
-    /// and from behind, 1600 px wide): M6's limits with three widened, each the worst measured on the PC's GPU and on
-    /// lavapipe plus about a tenth, by the rule of GM2's Q55, Q70 and Q81: the user's Q210 ("Own set each", 2026-12-14).
-    /// The worst are the chainmail's (its rings finer than a pixel on the sheets, which the engine's MSAA and Blender's
-    /// filter smooth differently) and the splint's edges. M6's: unlike ink (measured 0.23–2.56 %, the Dwarven full plate on
-    /// the slender woman, both drivers), missed lines (0–0.16 %), extra lines (0.05–2.16 %, the same sheet on lavapipe),
-    /// the total ink (1.13–7.87 % off Freestyle's, the Roundtable chainmail on the slender man, lavapipe) and the coverage
-    /// (0.083–0.109).
+    /// The armour and the clothing worn (GM3 step 18's batches 2a to 2c; Docs/Game/Arms.md, "How it works", step 18;
+    /// GarmentReferenceTests' 47 sheets, each heavy and clothing type and the light armour by each maker on one fit body,
+    /// the five rarity steps from the front at three-quarters and from behind, 1600 px wide): M6's limits with three
+    /// widened, each the worst measured on the PC's GPU and on lavapipe plus about a tenth, by the rule of GM2's Q55, Q70
+    /// and Q81: the user's Q210 ("Own set each", 2026-12-14). The worst are the chainmail's (its rings finer than a pixel
+    /// on the sheets, which the engine's MSAA and Blender's filter smooth differently), a highlight on a mail skirt (the
+    /// user's Q342, 2026-12-21) and the edges' mean of the splint mail and the clothing. Measured on the remade armour
+    /// (2026-12-22). M6's: unlike ink (0.24–2.95 %, the Hearthforge full plate on the slender man, on lavapipe; 2.92 % on
+    /// the GPU; 3.18 % until Q343 took its hidden rolls away), missed lines (0–0.06 %), extra lines (0.05–2.59 %, the same
+    /// sheet on lavapipe), the total ink (0.38–7.68 % off Freestyle's, the Dwarven chainmail on the strong man, lavapipe)
+    /// and the coverage (0.080–0.110, Outlaw's light armour on the strong man, both drivers).
     /// </summary>
     public static readonly ReferenceLimits Garment = M6 with
     {
-        // Measured 1–78 inside pixels off by more than 2 levels; the worst share 78 of 1,510,400 (the Dwarven chainmail on
-        // the strong man, on lavapipe; 49 on the GPU; one in 19,364): one in 17,500 allows 86 there.
-        InsideEvery = 17500,
-        // Measured 231–2,536 edge pixels beyond; the worst share 2,536 of 1,510,400 (the same sheet, on the GPU; 2,472 on
-        // lavapipe; one in 595): one in 540 allows 2,797 there.
+        // Measured 0–157 inside pixels off by more than 2 levels; the worst share 157 of 1,849,600 (the highlight on the back
+        // of the Roundtable full plate's mail skirt on the average woman, on lavapipe; 123 on the GPU; one in 11,781): one
+        // in 10,500 allows 176 there (the user's Q342; one in 17,500 before the remakes).
+        InsideEvery = 10500,
+        // Measured 247–2,493 edge pixels beyond; the worst share 2,493 of 1,510,400 (the Dwarven chainmail on the strong man,
+        // on the GPU; 2,426 on lavapipe; one in 606; 2,536 before the remakes): one in 540 allows 2,797 there.
         EdgeEvery = 540,
-        // Measured 2.96–4.38 levels (the Church of Talos's splint mail on the slender woman, 4.384 on lavapipe and 4.382
-        // on the GPU).
+        // Measured 2.4–4.8 levels (the Boreal Bolt robe on the slender woman, both drivers; of the heavy armour 4.6, the
+        // Church of Talos's splint mail on the slender woman).
         EdgeMean = 4.8,
     };
 
     /// <summary>
-    /// The shields (GM3 step 18's batch 2a; GarmentReferenceTests' 15 sheets, each shield type by each maker, the five
-    /// rarity steps with a wooden face and with a metal one, the long side 640 px): M6's limits with five widened, each the
-    /// worst measured on the PC's GPU and on lavapipe plus about a tenth, the user's Q210 ("Own set each", 2026-12-14).
-    /// M6's: missed lines (measured 0–0.13 %), the total ink (0.39–6.06 % off Freestyle's, the Hearthforge buckler on
-    /// lavapipe) and the coverage (0.078–0.107).
+    /// The shields (GM3 step 18's batch 2a, Outlaw's with the remakes; GarmentReferenceTests' 18 sheets, each shield type by
+    /// each maker, the five rarity steps with a wooden face and with a metal one, the long side 640 px): M6's limits with six
+    /// widened, each the worst measured on the PC's GPU and on lavapipe plus about a tenth, the user's Q210 ("Own set each",
+    /// 2026-12-14); the edges' mean, the extra lines and the coverage by Outlaw's buckler, the user's Q342 (2026-12-21).
+    /// M6's: missed lines (measured 0–0.13 %) and the total ink (0.39–6.06 % off Freestyle's, the Hearthforge buckler on
+    /// lavapipe).
     /// </summary>
     public static readonly ReferenceLimits Shield = M6 with
     {
@@ -287,10 +293,12 @@ internal sealed record ReferenceLimits
         // Measured 6–421 edge pixels beyond; the worst share 421 of 149,760 (the Hearthforge buckler, on the GPU; 418 on
         // lavapipe; one in 355): one in 320 allows 468 there.
         EdgeEvery = 320,
-        // Measured 2.77–4.71 levels (the Roundtable kite shield, 4.705 on the GPU and 4.698 on lavapipe).
-        EdgeMean = 5.2,
-        // Measured 0.01–3.48 % (the Roundtable kite shield, on lavapipe; 3.42 % on the GPU).
-        Extra = 0.038,
+        // Measured 2.8–5.4 levels (Outlaw's buckler, both drivers; 4.7 of the others, the Roundtable kite shield).
+        EdgeMean = 5.9,
+        // Measured 0.01–3.81 % (Outlaw's buckler, on lavapipe; 3.77 % on the GPU).
+        Extra = 0.042,
+        // Measured 0.078–0.122 (Outlaw's buckler, both drivers).
+        Coverage = 0.134,
         // Measured 0.10–4.29 % (the Hearthforge kite shield, on the GPU; 4.19 % on lavapipe).
         Unlike = 0.047,
     };

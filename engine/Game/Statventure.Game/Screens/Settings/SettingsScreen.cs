@@ -61,6 +61,8 @@ public sealed class SettingsScreen : IGameScreen
         pace.AddEventListener("change", _ => parts.Settings.BattlePace = pace.Value == "slow" ? BattlePace.Slow : BattlePace.Fast);
         var animations = Find("combat-animations");
         animations.AddEventListener("change", _ => parts.Settings.CombatAnimations = animations.Checked);
+        var shops = Find("shop-animations");
+        shops.AddEventListener("change", _ => parts.Settings.ShopAnimations = shops.Checked);
         var theme = Find("game-theme");
         theme.AddEventListener("change", _ => parts.Settings.Theme = theme.Value == "light" ? GameTheme.Light : GameTheme.Dark);
         Find("zoom-out").AddEventListener("click", _ => parts.Ui.Commands.Run("zoom-out"));
@@ -92,7 +94,7 @@ public sealed class SettingsScreen : IGameScreen
 
     /// <summary>
     /// What the window shows, as the log says it, read from its elements (so the log can't say one thing and the screen
-    /// another): the values ("master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, theme Dark, zoom 100%,
+    /// another): the values ("master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, shop animations on, theme Dark, zoom 100%,
     /// full screen off, Dev Mode off": the percentages' texts, the chosen options, the boxes), then the mod list: "the mod list: none" when it says there
     /// are none, else a line per row in its order, "mod &lt;file&gt;: &lt;its state's words&gt;", and "; &lt;the next-start
     /// line&gt;" where the row shows it.
@@ -102,7 +104,7 @@ public sealed class SettingsScreen : IGameScreen
         static string OnOff(bool on) => on ? "on" : "off";
         yield return $"master {Find("master-volume-value").TextContent}, music {Find("music-volume-value").TextContent}, " +
             $"effects {Find("effects-volume-value").TextContent}, battle pace {Find("battle-pace").SelectedOption?.TextContent}, " +
-            $"combat animations {OnOff(Find("combat-animations").Checked)}, theme {Find("game-theme").SelectedOption?.TextContent}, " +
+            $"combat animations {OnOff(Find("combat-animations").Checked)}, shop animations {OnOff(Find("shop-animations").Checked)}, theme {Find("game-theme").SelectedOption?.TextContent}, " +
             $"zoom {Find("zoom-value").TextContent}, full screen {OnOff(Find("game-fullscreen").Checked)}, Dev Mode {OnOff(Find("dev-mode").Checked)}";
         var list = Find("settings-mod-list");
         if (list.ElementChildren.Any(e => e.HasClass("settings-mods-empty")))
@@ -152,6 +154,9 @@ public sealed class SettingsScreen : IGameScreen
             case SettingKey.CombatAnimations:
                 Find("combat-animations").Checked = settings.CombatAnimations;
                 break;
+            case SettingKey.ShopAnimations:
+                Find("shop-animations").Checked = settings.ShopAnimations;
+                break;
             case SettingKey.Theme:
                 ShowTheme();
                 break;
@@ -180,6 +185,7 @@ public sealed class SettingsScreen : IGameScreen
         Find("settings-current-track").TextContent = NoTheme;
         ShowPace();
         Find("combat-animations").Checked = settings.CombatAnimations;
+        Find("shop-animations").Checked = settings.ShopAnimations;
         ShowTheme();
         ShowZoom();
         Find("game-fullscreen").Checked = settings.Fullscreen;
@@ -351,6 +357,10 @@ public sealed class SettingsScreen : IGameScreen
               <div class="settings-section">
                 <label class="settings-check" for="combat-animations"><input id="combat-animations" type="checkbox" checked aria-describedby="combat-animations-help" />Combat animations</label>
                 <p id="combat-animations-help">Turn off spell cinematics, boss transitions and battle UI animations. Combat effects still apply.</p>
+              </div>
+              <div class="settings-section">
+                <label class="settings-check" for="shop-animations"><input id="shop-animations" type="checkbox" checked aria-describedby="shop-animations-help" />Shop animations</label>
+                <p id="shop-animations-help">Turn off the simmering cauldron, the brewing and the blows of the hammer. Everything still works.</p>
               </div>
               <div class="settings-section">
                 <label for="game-theme">Theme</label>

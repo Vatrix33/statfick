@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.04,
+      "drawing": "sunburst",
+      "every": 0.06,
+      "size": 1.6,
+      "place": [
+        0.05,
+        1.15,
+        0.9
+      ],
+      "colours": {
+        "light": "#fff3c4"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.6
+}

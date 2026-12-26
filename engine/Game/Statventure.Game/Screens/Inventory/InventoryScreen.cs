@@ -53,6 +53,9 @@ public sealed class InventoryScreen : IGameScreen
     string _filter = "all";
     string? _html;
     EquipmentSlot? _slot;
+    List<UiElement> _stills = [];   // The rows' surfaces that show a picture.
+    UiElement? _picture;            // The details' that does.
+    GameItem? _detailed;            // Whose details are shown.
 
     /// <summary>The item pictures (GM3-P36): none until the live views (step 20); a test's own.</summary>
     internal IItemViews Views { get; set; } = NoItemViews.Instance;
@@ -105,6 +108,15 @@ public sealed class InventoryScreen : IGameScreen
                 Render(onlyIfChanged: true);
         };
         parts.Session.Closed += () => ui.Windows.Close(layer);
+        // However it was closed, no picture goes on turning behind it; opened again, it shows them again.
+        ui.Windows.Closed += closed =>
+        {
+            if (closed != layer)
+                return;
+            LetGo(_stills);
+            _stills = [];
+            ShowPicture(null);
+        };
         parts.Settings.Changed += key =>
         {
             if (key == SettingKey.DevMode && IsOpen)
@@ -137,7 +149,10 @@ public sealed class InventoryScreen : IGameScreen
         }
         Render();
         if (!IsOpen)
+        {
             parts.Ui.Windows.Open(Layer);
+            ShowPicture(_detailed);
+        }
         else
             Layer.Descendants().FirstOrDefault(e => e.HasClass("modal-close"))?.Focus();
         Log.Info("Inventory", $"the inventory opened{(slot is { } s ? $" for the {EquipmentSlots.Label(s)} slot" : "")}: {Shown()}");
@@ -204,13 +219,20 @@ public sealed class InventoryScreen : IGameScreen
         var (html, shown) = InventoryMarkup.List(state, _filter, _slot);
         if (onlyIfChanged && html == _html)
             return;
-        foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
-            Views.Hide(surface);
-        _html = html;
+        var before = _stills;
+        (_stills, _html) = ([], html);
         FocusKept.OverRows(_list, ItemKey, () => Markup.SetInnerHtml(_list, html), otherwise: Filters.First(button => button.HasClass("is-active")));
         var rows = _list.ElementChildren.Where(e => e.HasClass("inventory-entry")).ToList();
         for (var i = 0; i < rows.Count; i++)
             Wire(rows[i], shown[i]);
+        // After the new ones show: with the last still of all, those that were drawn would go too, and every row be drawn anew.
+        LetGo(before);
+    }
+
+    void LetGo(List<UiElement> surfaces)
+    {
+        foreach (var surface in surfaces)
+            Views.Hide(surface);
     }
 
     /// <summary>A row's handlers (4278–4292): its details on the pointer's entering it and its button's focus, ★/☆, Use, the equip buttons.</summary>
@@ -229,7 +251,10 @@ public sealed class InventoryScreen : IGameScreen
             else if (element.HasClass("item-equip-button"))
                 element.AddEventListener("click", _ => parts.Ui.Commands.Run(EquipCommand, $"{element.GetAttribute("data-equip-slot")} {item.Id}"));
             else if (element.Tag == "surface")
+            {
                 Views.ShowStill(element, item);
+                _stills.Add(element);
+            }
         }
     }
 
@@ -303,8 +328,8 @@ public sealed class InventoryScreen : IGameScreen
     {
         if (_details is null)
             return;
-        foreach (var surface in _details.Descendants().Where(e => e.Tag == "surface").ToList())
-            Views.Hide(surface);
+        ShowPicture(null);
+        _detailed = item;
         if (item is null)
         {
             Markup.SetInnerHtml(_details, InventoryMarkup.DetailsEmpty);
@@ -313,7 +338,16 @@ public sealed class InventoryScreen : IGameScreen
         if (State() is not { } state)
             return;
         Markup.SetInnerHtml(_details, InventoryMarkup.Details(item, state));
-        if (_details.Descendants().FirstOrDefault(e => e.Tag == "surface") is { } view)
-            Views.ShowLarge(view, item, _parts!.Session.Current?.Look);
+        ShowPicture(item);
+    }
+
+    /// <summary>The details' picture shows <paramref name="item"/>, while the window is open; none: it is let go.</summary>
+    void ShowPicture(GameItem? item)
+    {
+        if (_picture is { } shown)
+            Views.Hide(shown);
+        _picture = item is null || !IsOpen ? null : _details!.Descendants().FirstOrDefault(e => e.Tag == "surface");
+        if (_picture is { } surface)
+            Views.ShowLarge(surface, item!, _parts!.Session.Current?.Look);
     }
 }

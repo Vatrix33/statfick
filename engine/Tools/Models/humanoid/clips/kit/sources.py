@@ -4,9 +4,15 @@
 # their sha256, so the kit can't drift from the data: `check` (plain Python, no Blender) proves the sources the modules
 # write now are the ones the committed clips were baked from and the committed clips are the ones baked; make-humanoid.sh
 # keys --check bakes them again in Blender and compares byte for byte; the engine's tests hold the committed clips to it
-# (HumanoidKeyingKitTests). Plain Python, run by Tools/Scripts/make-humanoid.sh:
+# (HumanoidKeyingKitTests).
+# A module may also give samples(): clips that wait for the user's word. They are written, baked, measured and shown when
+# they are named (keys --out, measure, clip-video), and are none of the family's clips: they have no data in clips/ and no
+# record, and list and check leave them out. A clip that is approved moves from its module's samples() to its sources(),
+# then make-humanoid.sh keys <clip> and measure --record give it both.
+# Plain Python, run by Tools/Scripts/make-humanoid.sh:
 #   python3 -I sources.py list                                    every clip's name, in the modules' order
-#   python3 -I sources.py write <folder> [clip ...]               the sources (all by default) as <folder>/<clip>.json
+#   python3 -I sources.py write <folder> [clip ...]               the sources (all by default) as <folder>/<clip>.json; a
+#                                                                 sample by its name only
 #   python3 -I sources.py record <sources> <clips> [clip ...]     keyed.json's entries for those clips from the sources and
 #                                                                 the clips baked from them (after keys bakes into clips/)
 #   python3 -I sources.py compare <sources> <baked> [clip ...]    each source's and baked clip's hash keyed.json's, and each
@@ -26,14 +32,15 @@ sys.dont_write_bytecode = True  # no __pycache__ in the repo
 CLIPS = os.path.dirname(HERE)                 # the family's clips' data, clips/<name>.json
 RECORD = os.path.join(HERE, "keyed.json")
 # The clip modules, each a family of the clip table (Hero.md, step 4b): sources() gives their sources in order.
-MODULES = ["standing", "moving", "reacting", "melee", "acting"]
+MODULES = ["standing", "moving", "reacting", "rising", "melee", "acting"]
 
 
-def every():
-    """Every clip's source, {name: source}, in the modules' order."""
+def every(samples=False):
+    """Every clip's source, {name: source}, in the modules' order; `samples`: with the clips that wait for the user's word."""
     out = {}
     for module in MODULES:
-        for spec in importlib.import_module(module).sources():
+        given = importlib.import_module(module)
+        for spec in given.sources() + (given.samples() if samples and hasattr(given, "samples") else []):
             if spec["name"] in out:
                 raise SystemExit(f"{module}: a second clip named {spec['name']}")
             out[spec["name"]] = spec
@@ -75,12 +82,13 @@ def main(argv):
     if command == "list":
         print("\n".join(every()))
     elif command == "write" and len(argv) >= 2:
-        specs = every()
+        specs = every(samples=len(argv) > 2)
+        names = chosen(list(specs), argv[2:])
         os.makedirs(argv[1], exist_ok=True)
-        for name in chosen(list(specs), argv[2:]):
+        for name in names:
             with open(os.path.join(argv[1], name + ".json"), "w") as f:
                 f.write(text(specs[name]))
-        print(f"wrote {len(chosen(list(specs), argv[2:]))} sources into {argv[1]}")
+        print(f"wrote {len(names)} sources into {argv[1]}")
     elif command == "record" and len(argv) >= 3:
         record = read_record() if os.path.exists(RECORD) else {}
         for name in chosen(list(every()), argv[3:]):

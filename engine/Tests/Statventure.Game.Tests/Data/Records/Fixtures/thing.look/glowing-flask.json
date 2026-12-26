@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "thing.look": 1,
+    "thing.tone": 1
+  },
+  "model": "models/things/flask/model",
+  "turn": -12,
+  "fromAbove": 8.5,
+  "tones": {
+    "cork": {
+      "lit": "#b98a56",
+      "shadow": "#6d4a30",
+      "band": 0.3,
+      "shineRoughness": 0.3,
+      "shineThreshold": 0.9,
+      "glowStrength": 1,
+      "castsNoShadow": false
+    },
+    "glass": {
+      "lit": "#dff2f4",
+      "shadow": "#8fb6c4",
+      "band": 0.1,
+      "shine": "#ffffff",
+      "shineRoughness": 0.15,
+      "shineThreshold": 0.8,
+      "glowStrength": 1,
+      "castsNoShadow": true
+    },
+    "liquid": {
+      "lit": "#e0415c",
+      "shadow": "#7c1a38",
+      "band": 0.3,
+      "shineRoughness": 0.3,
+      "shineThreshold": 0.9,
+      "glow": "#ff5a70",
+      "glowStrength": 0.35,
+      "castsNoShadow": false
+    }
+  },
+  "brew": "#c8324a"
+}

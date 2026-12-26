@@ -18,7 +18,8 @@ session, so its first steps are the ones that need neither the PC's GPU, nor Ble
 ### The user's decisions (2026-12-23, the question tool)
 
 - **GM6-1 The rooms, not the recommendation: "Finished pictures".** Pictures made in Blender for each room and time of day;
-  nothing in them moves. (Not live 3D rooms.) The user was told that the old rooms never changed with the hour, by a fault.
+  nothing in them moves. (Not live 3D rooms.) The user was told that the old rooms never changed with the hour, by a fault. Since
+  2026-12-25 fire, sparks, steam and the lanterns' glow are to move (GM6-115), and each time of day has a scene of its own (GM6-164).
 - **GM6-2 Sounds: "The full set (Recommended)".** Coins on buying and selling, the anvil, the cauldron, the door; all new,
   approved by ear. (Not coins and cauldron only; not none.)
 - **GM6-3 New goods, in the user's own words: "Up the goods cycle from 6 hours to 12. Change at once with a message".** Every
@@ -100,7 +101,7 @@ Eighteen from step B1 and the review of the rules, asked the same day:
 - **GM6-44 The line about the goods with one or none left: "Keep them (Recommended)".** "1 weapon or armor piece is on the racks.", "The racks are
   empty.", and the like in each shop. (Not the old plural with 1 or 0.)
 - **GM6-45 The room above a shop at 820 × 600: "When the rooms exist (Recommended)".** It keeps its 90 px for now, though the list then shows barely
-  one row; asked again with the pictures of the rooms, C1 to C6.
+  one row; asked again with the pictures of the rooms, C1 to C6. Answered on 2026-12-25: list and details side by side (below).
 
 **The questions of the night of 2026-12-24, answered the same day.** In the night each was built as the first option ("Use my pick for now"; GM6-64 to GM6-67 left as in the old game);
 then the user went through a page with all of them: "All as built, except: …". The last column has the answer. What is "changed" was built the same day ("What the answers change").
@@ -109,7 +110,7 @@ then the user went through a page with all of them: "All as built, except: …".
 | --- | --- | --- | --- | --- | --- |
 | GM6-46 | The look of Brew and Clear (B4) | in the window's dress, like the menus and "Sell all non-favorites" | the browser's plain grey buttons (old) | `apothecary.css`, `.cauldron-action` | as built |
 | GM6-47 | A button that is off at the cauldron (B4) | faint; pressed, it says why; also as a tooltip | the reason on the button, as in GM6-43; it can't be pressed at all (old) | `CauldronPanel.SetOff` | as built |
-| GM6-48 | After a brew (B4) | the message, and the pot bubbles for 1.2 s | also the potion shown on the pot for that time (with C3) | `CauldronPanel.Bubble` | **changed:** the potion also appears over the pot |
+| GM6-48 | After a brew (B4) | the message, and the pot bubbles for 1.2 s | also the potion shown on the pot for that time (with C3) | `CauldronPanel.Brew`, `PotView` | **changed:** the potion also appears over the pot |
 | GM6-49 | The window's new lines (B4) | "You have learned every recipe here. New goods bring others.", "You know all 62 recipes.", "One recipe you don't know yet. …", "Every common ingredient. This region has no rarer ones of its own.", "1 other potion or poison, …", "Sold out" in the details | other words | `ApothecaryMarkup` | as built |
 | GM6-50 | How low the pot may get (B4) | 160 px, 108 px in a window up to 700 px high: Brew shows without scrolling | 160 px always, Brew then below the fold in a small window | `apothecary.css` | as built |
 | GM6-51 | Inks that can't be read in the old window (B4) | light rarity colours on the dark pot, dark green and red for a recipe's counts on parchment | the old ones | `apothecary.css` | as built |
@@ -119,7 +120,7 @@ then the user went through a page with all of them: "All as built, except: …".
 | GM6-55 | The line "Becomes …" when the name stays (B3) | shown, as in the old window | hidden; it names the changed parts instead | `AnvilMarkup.Stage` | **changed:** it names the changed parts |
 | GM6-56 | The free slot's words while a piece is chosen (B3) | "Choose a piece from the list", for in a narrow window the list is above | "… on the left" (old) | `AnvilMarkup.EmptyStage` | as built |
 | GM6-57 | A part whose list is open, with the keyboard on it (B3) | the old ember outline alone | the outline and the keyboard's ring | `shop.css` | as built |
-| GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` | as built |
+| GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` | as built; since 2026-12-25 side by side, with GM6-45 |
 | GM6-59 | A potion's Use during a battle (B5) | grey, "Locked during a battle", as everything else the battle locks | the old words, "In battle, use it from the battle's item menu" | `InventoryMarkup.Use`, `InventoryScreen.Drink` | as built |
 | GM6-60 | The details once the last copy is drunk (B5) | those of the item now in its place in the list, which has the focus; the pane's first words when the list is empty | the list's first item, as in the shops (GM6-33); the potion that is gone stays (old) | `InventoryScreen.Drink` | as built |
 | GM6-61 | The focus when Use can't keep it (B5) | after the last copy on the row in its place (when the hero is full, Use keeps it: GM6-62); never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` | as built |
@@ -159,6 +160,151 @@ then the user went through a page with all of them: "All as built, except: …".
   and "Travel consumable · …".)
 - **GM6-79 An artifact's badge in the pack's details: once,** as in the shops (GM6-32). (Not twice, as in the old game.)
 
+**The questions that had gathered until the morning of 2026-12-25, answered the same day,** together with GM5's (`Combat.md`), on one page: "All as recommended, except: …" (the exceptions are marked **changed**, the user's own words in quotes). "As built": it
+had been built so already. What had to be built or painted after the answer is in "What the answers change", 7 to 13.
+
+*Rest, camp and shelves* (steps A7, A8):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-95 | What a rest says when nothing heals somebody, for example an undead companion | "HP and Mana fully restored, but nothing heals Alda." | that only of the hero · always the old words | `RestRules` | **changed:** always "HP and Mana fully restored." |
+| GM6-96 | The Rest button when too poor | faint; the reason in its tooltip, and in the status line when pressed | the reason on the button · it can't be pressed | `TownButtons` | as built |
+| GM6-97 | The arrival when too poor to rest | "Arrived in Alderkeep. You need 25 Silver to rest here." | always "You can rest here." · only "Arrived in Alderkeep." | `TownButtons.Arrived` | **changed:** only "Arrived in Alderkeep." |
+| GM6-98 | A saved shelf with goods on it that are broken or no longer sold | only those go | the whole stock made anew, as in the old game · they stay | `TownState.Corrected` | as built |
+| GM6-99 | Do the clock's hours heal an undead companion? | no, the hero's rule for all, as GM6-16 | while travelling, not during a rest or camp · always, as in the old game | GM4's clock | as recommended |
+
+*Shops and pack in smaller windows:*
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-140 | A shop's row in a window up to 1,240 px, where a price of three coins ran over the words | price and buttons together, beside the name while the whole name fits, else under it | always under it · one line, the name cut off · one list under the other | `shop.css` | as built |
+| GM6-141 | The shops at 820 × 600 with a UI scale over 100 %, where the list was 20 px high at 120 % | the lists keep their height and the window scrolls | as before · the room above goes | `shop.css` | as built; with the rooms GM6-155 has its place |
+| GM6-142 | The pack in a small window, where no name could be read | the buttons under the name where it has no room beside them; the list keeps its height, the window scrolls | rows without pictures · the details under the list up to 1,120 px | `inventory.css` | as built |
+
+*Flasks, ingredients and traps* (steps C4 to C6; the user named none to be made again):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-80 | What the goods' pictures are | models the engine draws, turning in the details | finished pictures | `Tools/Models/things/` | as built |
+| GM6-81 | A flask's shape | says what it does | its rarity | `flasks.py` | as built |
+| GM6-82 | The sign on the label | on all but the ten Health and Mana Potions | on all · on none | `flasks.py` | as built |
+| GM6-83 | How a thing stands in its picture | flasks from the front, the others as each looks best | flasks turned as the other goods | `UPRIGHT` in `build.py` | as built |
+| GM6-84 | Liquids among the ingredients | in open vessels | in flasks | `beasts.py`, `plants.py`, `blooms.py` | as built |
+| GM6-94 | Dust and ash | the heap with a sign of what it comes from | the heap alone | `beasts.py`, `minerals.py` | as built |
+| GM6-120 | Signs in the air around a thing (music, cold, light) | yes | none · only from rare on | the slots marked `airy` | as built |
+| GM6-92 | The horse carriage | with its horse | the wagon alone | `vehicles.py` | as built |
+| GM6-85 | A picture in the pack's details of a potion or an ingredient | yes | none | `InventoryMarkup` | as built |
+| GM6-129 | Where it stands in the shops' details | under the name and the badges, as in the pack | over the name, as in the old shops | `ShopMarkup.Detail` | as built |
+| GM6-136 | The badges of artifacts and key items touch their picture's frame | a small gap, as potions have it | no gap, as in the old game | `inventory.css`, `.spell-badges + .goods-art` | as recommended |
+| GM6-93 | Details for the carriage's row | yes | none | `ShopMarkup.CarriageDetail` | as built |
+| GM6-128 | What the General Store opens with | the first ware's details | the carriage's, its first row | `ShopScreen.Render` | as built |
+| GM6-121 | A mod's item without a picture | its box with the rarity's glow | a plain flask, herb or trap by its kind | `LiveItemViews.PictureOf` | as built |
+
+*The cauldron and the anvil* (step C3):
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-86 | The brew's colour | by what goes in; a recipe the hero knows has its potion's | always green · only by what goes in | `BrewColours.Of` | as built |
+| GM6-87 | The cauldron's words | beside the pot | over it | `apothecary.css` | as built |
+| GM6-127 | An ingredient laid into a box | lies in the pot at once | falls in with a splash | `PotView` | as built |
+| GM6-122 | The cauldron while nothing happens | stands still | simmers all the time the tab is open | `PotView` | **changed:** simmers all the time |
+| GM6-88 | What lies on the anvil | the piece itself | the anvil alone | `AnvilTab.ShowPicture` | as built |
+| GM6-124 | A new part, chosen but not paid for | the anvil still shows the old one | the new one at once | `AnvilTab.ShowPicture` | as built |
+| GM6-125 | Metal armour, which has models only as it is worn | the anvil stays empty | the armour stands beside it on a stand | `AnvilView` | **changed:** on a stand beside it |
+| GM6-89 | The anvil's picture | 420 × 150, in low windows 88 high | 160 × 88 | `shop.css` | as built |
+| GM6-90 | A reforge | two blows of the hammer with sparks | only sparks · nothing | `AnvilView.Fill` | as built |
+| GM6-91 | At the Tailor's | a cutting table | the same anvil | `AnvilTab.ShowPicture` | as built |
+| GM6-126 | The Tailor's words | all say "table": "Place a piece on the table" | only the heading | `AnvilMarkup.PlaceOf` | as built |
+| GM6-123 | What stops the cauldron's and the hammer's movement | the system's "Reduce motion" | "Combat animations" off too · a setting of its own | `FixtureView.Unmoved` | **changed:** a setting of its own (GM6-165) |
+
+- **GM6-165 How that setting works: "Shop animations" (Recommended)** (asked after the page, 2026-12-25). A box under "Combat animations" in the settings, on at first; off, it stops the simmering, the brewing and the hammer. Whoever has
+  "Reduce motion" on in their system sees none of it either way.
+
+*The seven rooms* (steps C1, C2; the question to each: "Is this the one you want?"). The rooms themselves are approved, but the user wants another scene at each time of day:
+
+| | Question | Recommended | The others | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- |
+| GM6-110 | The town's Blacksmith | yes, as shown | with changes · another direction | **changed:** "A different scene for each time of day. The dusk scene can stay, the other two need to be changed accordingly" |
+| GM6-119 | Which Blacksmith | the new one: folds, a coat for the dog, a real tree and a farmhouse outside | the first one | as recommended |
+| GM6-116 | Who is in it | smith, apprentice, a farmer (a woman), the dog | the farmer a man · only smith and dog | **changed:** "Changes according to the time of day" |
+| GM6-117 | The town's General Store | yes, as shown | plain wood instead of the green paint · with changes · another direction | **changed:** "Same as Blacksmith, scene changes according to time of day. With the general store, the day scene can stay, the others change" |
+| GM6-118 | The town's Apothecary | yes, as shown, without an animal | an owl or a toad too · without the patient · another direction | **changed:** "Scene changes with daytime. Here, the day scene stays" |
+| GM6-134 | General Store and Apothecary painted again (the dog no longer black by night, faces and floor darker) | the new ones | as they were first | as recommended |
+| GM6-130 | The Tailor | yes, as shown | without the customer · with changes · another direction | **changed:** "Scene changes with time of day. Here, day scene stays. Also, the womans neck is too long" |
+| GM6-131 | The castle city's Blacksmith | yes, as shown | more visitors · with changes · another direction | **changed:** "Scene changes with time of day. Here, day scene stays" |
+| GM6-132 | The castle city's General Store | yes, as shown, with coloured lanterns | lanterns of one colour · with changes · another direction | **changed:** "Scene changes with time of day. Here, dusk scene stays" |
+| GM6-133 | The castle city's Apothecary | yes, as shown: the keeper alone | an owl too · an apprentice too · another direction | **changed:** "Scene changes with time of day. Here, night scene stays" |
+
+- **GM6-164 The scenes for the other hours: "These scenes (Recommended)"** (asked after the page, 2026-12-25). The room and the view stay the same, only people, actions and light change; the house folk are the same persons at all three hours. The user sees every
+  picture before it goes into the game. In bold the pictures that stay:
+
+  | Room | Day | Dusk | Night |
+  | --- | --- | --- | --- |
+  | `smithy` | the smith hammers an iron ring onto a farmer's cart wheel, the dog begs | **stays** | he sharpens a sword alone, the apprentice sleeps on the wood pile |
+  | `store` | **stays** | a traveller warms his hands at the stove, the keeper lights the lanterns | the keeper counts coins by lantern, the cat sleeps on the counter |
+  | `apothecary` | **stays** | a child brings a basket of herbs, she hangs bundles up to dry | she brews alone by the fire, the patient sleeps |
+  | `tailor` (towns and castle cities) | **stays,** the customer's neck shorter | the gown is on a dress form, the master cuts cloth, the apprentice sweeps | the apprentice sleeps over the sewing, the master sews on by candle |
+  | `armshall` | **stays** | two guards bring in dented shields after their watch | the master quenches a glowing blade in steam, the dwarf polishes a helm |
+  | `emporium` | a captain looks through the spyglass, the porter carries crates in | **stays** | the merchant writes in the ledger, the boy sleeps on the crates |
+  | `laboratory` | the master teaches an apprentice at the mortar, a messenger waits | the master reads from a great book while the apprentice stirs | **stays** |
+
+- **GM6-166 to GM6-187, the new scenes seen, and what was found while they were made** (a page with the pictures and nine questions, answered through the question tool, 2026-12-25): "All good, except: GM6-169 b “Dog should be asleep”."
+  So all scenes are approved but the General Store's night, where the dog is to sleep; it is painted anew for it.
+
+  | | Question | Recommended | The others | The user, 2026-12-25 |
+  | --- | --- | --- | --- | --- |
+  | GM6-166, 167 | The town's Blacksmith by day, by night | good | change it | good |
+  | GM6-168 | The General Store at dusk | good | change it | good |
+  | GM6-169 | The General Store by night | good | change it | **changed:** "Dog should be asleep" |
+  | GM6-170, 171 | The town's Apothecary at dusk, by night | good | change it | good |
+  | GM6-172 to 174 | The Tailor by day (the shorter neck), at dusk, by night | good | change it | good |
+  | GM6-175, 176 | The castle city's Blacksmith at dusk, by night | good | change it | good |
+  | GM6-177, 178 | The castle city's General Store by day, by night | good | change it | good |
+  | GM6-179, 180 | The castle city's Apothecary by day, at dusk | good | change it | good |
+  | GM6-181 | The armour on its stand beside the anvil (GM6-125) | good | change it | good |
+  | GM6-182 | How fire, sparks, steam and light move in the rooms (GM6-115; nine films) | good | change it | good |
+  | GM6-183 | Does "Shop animations" stop the rooms' movement too? | yes, one setting for everything that moves in the shops | no, only the cauldron and the hammer | as recommended |
+  | GM6-184 | A click on the open tooltip of a worn piece on the character sheet takes the piece off, as in the old game (it can lie over the buttons beside it) | a click on the tooltip does nothing; only the slot takes the piece off | as in the old game | as recommended. **The sheet is GM3's and GM4's part (the session on the user's PC): handed over, "What waits for others"** |
+  | GM6-185 | The shop's line over people's faces in the smallest window (820 × 600) | leave it | hide it in small windows · shorten it there | as recommended |
+  | GM6-186 | By day the dog in the town's Blacksmith begs from the apprentice at the door, on a block | yes | at the anvil, smaller and partly behind the lists | as recommended |
+  | GM6-187 | At night the hanging lanterns are out in the General Store and the Apothecary, so that one light tells the hour | yes | they burn too | as recommended |
+
+*The rooms' hours, regions and windows:*
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-15 | How many hours for each room (it followed from GM6-1) | three: day, dusk, night; dawn (5 to 6) shows dusk's | four, with a dawn · day and night · only day | `ShopRooms.HourOf` | as recommended |
+| GM6-111 | Rooms of the regions' own materials | four families: green lands (oak), desert (sandstone), mountains (granite), dark lands (basalt and bloodstone); 84 pictures, about 53 MB | all nine sets of the old game · one look everywhere | `tones.REGIONS` | as recommended |
+| GM6-157 | Which region has which | the list below | another family for a region | the regions' records (GM4) | as suggested |
+| GM6-112 | The size the pictures are kept in | 1920 × 1350 | 2560 × 1800 · 1280 × 900 | `pictures.py` | as recommended |
+| GM6-113 | The panels in a large window | half the height | 58 %, as it was · clearer panels | `shop-rooms.css` | as built |
+| GM6-154 | In a low window | half, but up to 58 % (at most 400 px), so that more rows stay | always half | `shop-rooms.css` | as built |
+| GM6-45 | At 820 × 600 (with GM6-58, the anvil's panel) | list and details side by side, the room above them | 90 px of room, one under the other, as before · no room above | `shop-rooms.css` | as built |
+| GM6-155 | The same with a UI scale of 125 or 150 % | side by side, the window scrolls over the room | one under the other, as before | `shop-rooms.css` | as built |
+| GM6-114 | The line of text over the picture | on a dark strip | as it was · the picture's top darker | `shop-rooms.css` | as built |
+| GM6-161 | The keyboard's ring over a room | cream, like the title | the leather's gold · as in every other window | `shop-rooms.css` | as built |
+| GM6-162 | "Sold 3 items …" where the whole window scrolls | stays at the window's lower edge on a dark strip | lower lists, so that it fits more often · below the edge, as it was | `shop-rooms.css`, `ShopFrame` | as built |
+| GM6-163 | A shop's title that needs two lines | the shadow behind it reaches as low as the title | always 220 px, as it was | `shop-rooms.css` | as built |
+| GM6-152 | The hour changes in an open shop | the next picture comes over the last within a second | at once · only when the shop is opened again | `RoomScene` | as built |
+| GM6-115 | Does anything move in the rooms? | yes: fire, sparks, steam and the lanterns' glow; people stand still | a still picture | a step after the rooms | as recommended; to be built (12) |
+
+  The families (GM6-157; the Summit and the Ancient Battlefield have no shops):
+  - *Green lands* (`oak`): the Alder Vale, the Verdant Reach, the Sunward Coast, Stormwake Hills, Gloamfen Marsh, Verdigris Jungle, Mirrormere Basin, the Starpit Plain, the Low City.
+  - *Desert* (`sandstone`): the Saffron Expanse, the Deep Desert.
+  - *Mountains* (`granite`): the Stoneveil Foothills, the High Stoneveil, the Hollow Tors.
+  - *Dark lands* (to be made): Cinder Isle, the Crimson Divide, the Bloodstone Coast, Duskpine Forest.
+
+*Technical:*
+
+| | Question | Recommended | The others | Where | The user, 2026-12-25 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-135 | Where the data of the things' pictures lies | in a pack of its own, each look beside its model | among the items' data | `models-things.pak` | as built |
+| GM6-150 | Where the rooms' pictures lie | in a pack of their own, `rooms.pak` | in `ui.pak` · one pack for each family | `make-rooms-pack.sh` | as built |
+| GM6-151 | How the game knows which room a place has | by the picture's name and one new field in the region's record | a table in the data · in the code | `ShopRooms`, `ShopPlace.RoomFamily` | as built |
+| GM6-153 | When the pictures are loaded | a settlement's four on arriving (53 MB while in town) | each as its shop opens (13 MB, a dark ground for a moment) | `TownRooms` | as built |
+| GM6-160 | How large a picture from a mod may be | up to 33 million pixels | up to 16 million, so that a mod's four rooms take at most 320 MB of the graphics card's memory, not 670 · no limit | `UiResources.MostPixels` | **changed:** up to 16 million pixels |
+| CLOUD-1 | Blender in the setup of the cloud sessions (some 400 MB more to download at each start) | yes, so that every new session can make models and rooms at once | no, a session gets it when it needs it | `Tools/Scripts/cloud-setup.sh` | as recommended |
+
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). The sounds in** (GM6-68, 69, 71), leaving by the door (GM6-73).
@@ -167,6 +313,13 @@ then the user went through a page with all of them: "All as built, except: …".
 4. **Done (2026-12-24). The potion over the pot** after a brew (GM6-48).
 5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
 6. **Done (2026-12-24). Of the fifteen:** a word said once in the rows (GM6-74), "Trap" and "Supplies" in the details (GM6-75); the same words in the shops' rows (GM6-77) and in the details' first line (GM6-78), an artifact's badge once in the pack too (GM6-79).
+7. **Done (2026-12-25). Words:** a rest always says "HP and Mana fully restored." (GM6-95), the arrival only "Arrived in Alderkeep." to one too poor (GM6-97).
+8. **Done (2026-12-25):** "Shop animations" in the settings (GM6-165), the cauldron that simmers (GM6-122), armour on a stand beside the anvil (GM6-125), images up to 16 million pixels (4096 × 4096; GM6-160), the gap between the badges and the picture of artifacts and key items (GM6-136).
+9. **Painted in the green lands' materials and approved (2026-12-25):** the 14 new scenes and the Tailor's day with the shorter neck (GM6-164, GM6-166 to GM6-180). One is changed: the General Store's dog sleeps at night (GM6-169).
+10. **After that:** the family of the dark lands, the final renders of all 84 pictures (GM6-111, GM6-112), `rooms.pak` into the repo: "What is left of the rooms".
+11. **Done (2026-12-25). CLOUD-1:** Blender into `cloud-setup.sh`.
+12. **After the rooms:** fire, sparks, steam and the lanterns' glow in the rooms (GM6-115, approved as films, GM6-182; stopped by "Reduce motion" and by "Shop animations", GM6-183).
+13. **With GM4:** the regions' families in their records (GM6-151, GM6-157), hours that don't heal an undead companion (GM6-99): "What is left of A7, A8 and B5 …".
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -205,7 +358,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   ones of their own until then.
 - **GM6-P10 The counts** (items sold, potions brewed, items reforged, bows reforged) are fields of the save from the first
   version that has a shop.
-- **GM6-P11 The window is one frame** with a room behind it, used again by GM7, GM11 and GM13. Until the pictures exist the
+- **GM6-P11 The window is one frame** with a room behind it, used again by GM7, GM11 and GM13. Without its picture the
   room is a plain dark ground.
 - **GM6-P12 A picture's hour** comes from GM4's clock through the one function that names day, dusk and night.
 - **GM6-P13 The Magic Tower draws too.** A castle city's shelves are all made in one go, the Tower's staffs, wands and spells
@@ -238,20 +391,15 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-- GM6-15, how many pictures of each room: asked with samples before the rooms are begun. GM6-46 to GM6-73 were answered on 2026-12-24 ("Decisions").
-- **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
-- **Asked for the morning of 2026-12-25, built for now as the first answer** (steps A7 and A8, below; GM6-140 to GM6-142: `shop.css`, `inventory.css`, found by the random player, `Combat.md`):
+GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). Open since the night to 2026-12-26, and what they touch is left as it was:
 
-  | # | Question | Answers (first: recommended) |
-  |---|---|---|
-  | GM6-95 | What a rest says when nothing heals somebody | "HP and Mana fully restored, but nothing heals you and Alda." / that only of the hero / always the old words |
-  | GM6-96 | Rest while too poor | faint, the reason in its tooltip, and in the status line when pressed / the reason on the button, as GM6-43 / it can't be pressed |
-  | GM6-97 | The arrival's sentence while too poor | "Arrived in X. You need 25 Silver to rest here." / always "You can rest here." / only "Arrived in X." |
-  | GM6-98 | A saved shelf with something broken or no longer sold on it | only that goes / the whole stock is made anew, as in the old game / it stays |
-  | GM6-140 | A shop's row in a window between 821 and 1,240 px, where a price of three coins ran over the words | price and buttons together, beside the name while the whole name fits, else under it / always under it / the old one line, the name cut off / one list under the other already up to 1,240 px |
-  | GM6-141 | The shops at 820 × 600 with a UI scale over 100 %, where the list was 20 px high at 120 % | the two panels keep 240 px and the window scrolls / as before / the room above goes there (GM6-45) |
-  | GM6-142 | The pack in a small window: at 820 × 600 no name could be read, with a larger UI scale the list was gone | the buttons under the name where it has no room beside them, the list keeps its height and the window scrolls / the rows without their pictures there / the details under the list already up to 1,120 px |
-  | GM6-99 | Do the clock's hours heal an undead companion? (not built; GM4's clock) | no, the hero's rule for all, as GM6-16 / yes, but not during a rest or camp / always, as in the old game |
+| No. | Question | Recommended | Else |
+|---|---|---|---|
+| GM6-188 | The shop's line ("Health and Mana Potions are always in stock …") lies over faces in the castle city's Apothecary in an ordinary window (1440 × 900) too: by day over the messenger's brow, at dusk over the top of the apprentice's head. (GM6-185 was asked with the words that all scenes read well at that size; for these two that was wrong.) | shorten it to "New goods in 2 hours" wherever it would reach the people | hide it in small windows and shorten it in this Apothecary · leave it |
+| GM6-189 | Where the data of what moves in the rooms lies (GM6-115; a folder layout) | beside each picture in `rooms.pak`, under the picture's name: a mod that brings a picture brings its movement in the same place | a folder of its own |
+| GM6-190 | The General Store's dog sleeps at night now (GM6-169), on its rug in the middle of the floor. In the shop's window the lists cover the rug at every size, so it shows only in the whole picture | leave it there | on the counter's end or a shelf's foot, where it shows beside the shopkeeper |
+
+What a step finds is asked then and added above.
 
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -300,12 +448,12 @@ do all of it.
 
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
-| C1 | One room as a picture by day, dusk and night (GM6-15) | L | | no: Blender |
-| C2 | The other six rooms | XL | C1 approved | no |
-| C3 | The anvil and the cauldron | M | C1 | no |
-| C4 | 62 flasks | L | | no |
-| C5 | 56 ingredients | L | | no |
-| C6 | Traps, Camping Supplies, the carriage, the shops' goods | M | | no |
+| **C1** | **Done 2026-12-24, approved 2026-12-25.** One room as a picture by day, dusk and night: the town's Blacksmith | L | | yes, with Blender |
+| C2 | The other six rooms: **approved 2026-12-25, but each hour gets a scene of its own (GM6-164): being painted. The rooms in the windows: done 2026-12-25.** Then the four families and the final pictures ("What is left of the rooms") | XL | C1 approved | yes, with Blender |
+| **C3** | **Done 2026-12-25, approved the same day.** The anvil, the cauldron, the Tailor's table; what the answers changed in them: "What the answers change", 8 | M | C1 | yes, with Blender |
+| **C4** | **Done 2026-12-25, approved the same day.** 62 flasks | L | | yes, with Blender |
+| **C5** | **Done 2026-12-25, approved the same day.** 56 ingredients | L | | yes, with Blender |
+| **C6** | **Done 2026-12-25, approved the same day.** Eight traps, Camping Supplies, the carriage with details of its own | M | | yes, with Blender |
 | **C7** | **Done 2026-12-24.** The sounds: coins, a sale, a recipe, anvil, cauldron, door, a potion from the pack | M | B2, B3, B4 | made anywhere, heard on the PC |
 
 ### Wave D: the end
@@ -316,6 +464,8 @@ do all of it.
 
 ### What waits for others
 
+- **The character sheet (GM3, GM4; the session on the user's PC):** a click on the open tooltip of a worn weapon or armour piece takes the piece off today (the old game's rule: the tooltip lies in the slot). The user, 2026-12-25
+  (GM6-184): a click on the tooltip does nothing; only the slot itself takes the piece off. Found by the towns' random player, which wanted a button under the tooltip and lost its sword.
 - **GM4:** real settlements, the clock, the map's buttons (B2, B3, C1). Until then a made-up settlement opens the windows.
 - **GM5:** what a potion, poison or trap does in battle (its step A5, which needs A2's records), ingredients won in battle
   (its A9).
@@ -510,7 +660,7 @@ them. In `Game/Statventure.Game.Data/`:
   stand-in** with the old tables in it (GM6-P9) until GM9 and GM10 bring theirs.
 
 The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
-the old order. Use is B5's; a picture's box stays dark until C4 to C6. The details' "Sell price" is
+the old order. Use is B5's; the pictures are C4 to C6's. The details' "Sell price" is
 the hero's own since B2 (T 8, GM6-29).
 
 **The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
@@ -644,7 +794,7 @@ captured files of the old game are today's, and that the engine lays out each st
 
 **The states.** What changes in every one of them isn't repeated in the table:
 
-- the room is a finished picture and nothing in it moves (GM6-1); until it is there, a plain dark ground (GM6-P11);
+- the room is a finished picture (GM6-1); until it is there, a plain dark ground (GM6-P11);
 - "every 6 hours" is 12 (GM6-3), and the next time is a countdown in hours (GM6-26);
 - `#shop-refresh`, the potion's name on the pot and the recipes' counts can be read (T 15, A 20);
 - every button that is off says why, and messages have a line of their own that moves nothing (A 21, A 22): in the old
@@ -797,8 +947,8 @@ catalogue is another. A smith's own offer names its place in the shop ("5 × Blo
 its row says "Not sold yet"; the goods live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
 **Without a map** Dev Mode opens the shops in a made-up castle city, "Nowhere", at 08:00.
 
-**Left out, each where it belongs:** the "Reforge" tab (B3), the room and the pictures of traps, supplies and the carriage (C1 to C6), the coins'
-sounds (C7), the live pictures of forged pieces (GM3 step 20: the boxes show their ground until then).
+**Left out, each where it belongs:** the "Reforge" tab (B3), the room (C2) and the pictures of traps, supplies and the carriage (C6), the coins'
+sounds (C7): all done since; the live pictures of forged pieces (GM3 step 20: the boxes show their ground until then).
 
 **What the engine painted differently.** Side by side with the captures, a panel's shadow fell on the wrong panel. The two change places by
 `order`, and Chromium lists the layers of flex and grid items by it too, out of flow ones as order 0
@@ -841,8 +991,7 @@ shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 we
 `Reforged`, the counts (GM6-11), in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3). A reforge changes purse, gear, counts
 and companions in one save.
 
-**Left out, each where it belongs:** the anvil and its sparks (C3: a plain dark box, `.reforge-anvil-art`, has its place), the sounds (C7: a piece placed, a
-reforge done), "15% off here" (GM13), the live pictures of the pieces (GM3).
+**Left out, each where it belongs:** the anvil and its sparks (C3) and the sounds (C7), both done since; "15% off here" (GM13), the live pictures of the pieces (GM3).
 
 **What differs from the old window on purpose:** the worn copies and the spare ones have rows of their own (GM6-10); why Reforge is off is always written
 under it, not only in a tooltip (A 21); an option's words use the row's width (T 5); the card isn't cut off (GM6-34); the message when a name
@@ -892,10 +1041,8 @@ pot needs; the drawing is as high as its row, at most the old 210 px; the panel 
 at 820 × 600 without scrolling, with all 56 ingredients too.
 
 **The seams:** `Learned` and her stock live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the counts
-go up in `ApothecaryScreen.Brew` (one potion) and `Sell` (`Sale.Count`). The room's place is `#apothecary-scene` (C1, C2). The pot is the old drawing
-in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the moment it bubbles, and the potion over it. The potions' and ingredients' pictures
-are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
-show their ground with the rarity's glow.
+go up in `ApothecaryScreen.Brew` (one potion) and `Sell` (`Sale.Count`). The room's place is `#apothecary-scene` (C2). The pot is a `surface` (`IFixtureViews`, step C3). The potions' and ingredients' pictures
+are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes and among the ingredients.
 
 **Left out, each where it belongs:** what Alchemists read and Assimilators ate in an ingredient's details (GM8), Use in the pack (B5), the save (A8).
 
@@ -983,7 +1130,7 @@ Each rule, fault and decision with the test that holds it: `Docs/Game/Survey/tow
   purpose and held so, 5 ask for what the old game itself no longer had, 26 belong to steps that aren't built (A7, A8, B5's rest, C, GM4, GM5, GM7 to GM13).
 - **The faults** (T 1 to T 18, A 1 to A 31): 34 mended and held, 3 kept on purpose (A 10, A 27, A 28), 11 open with their steps, and **A 8 came over**: "+10% hit chance with
   weapons" (Hawkeye Drops) and "-15% hit chance" (Blinding Powder) change Accuracy, not the chance. (Mended since: GM6-64.)
-- **The decisions**: all that can be built today are built as worded, each held by a test; GM6-57 was the only one without. Open: GM6-1, 2, 9, 15, 16, 45, 58, P10, P12.
+- **The decisions**: all that can be built today are built as worded, each held by a test; GM6-57 was the only one without. Open then: GM6-1, 2, 9, 15, 16, 45, 58, P10, P12.
 
 New tests: `ShopScreenTests.ACitysOwnOfferIsPaidInCrystalsAlone` (Ravenwatch's Bloody Mary, from the refusal to its resale), `AlchemyContentTests` (what potions, poisons,
 ingredients and recipes keep to whatever their numbers; `ItemDataTests` holds them equal to the old files only as long as nobody changes one on purpose),
@@ -1034,7 +1181,7 @@ What eight of the user's answers change (GM6-48, 52, 55, 62, 64 to 67; "What the
   pointer has moved to another point (or comes back into the window). A move while a scrollbar is held counts.
 - **The potion over the pot** (GM6-48): `CauldronPanel.Bubble` shows what was brewed for the 1.2 seconds the pot bubbles, 42 × 42 as in the boxes, above the field's one line. It
   comes up from behind that line, stands, and fades; with reduced motion it only stands there. It covers no word, button or box, and the pointer goes through it. If all three boxes
-  are filled again before that, it goes at once, for the field then shows what they make. Until C5's pictures it is the rarity's glow, stronger than in the boxes so that it can be seen over the brew; C3's model replaces it (`Bubble`, `LetBrewedGo`).
+  are filled again before that, it goes at once, for the field then shows what they make. Since C3 it is the flask's model that comes up out of the brew (`PotView`).
 
 **Checked.** Every item has tests of its own (`ConsumableTextsTests`, `AnvilTabTests`, `PackPotionTests`, `ShopScreenTests`, `ApothecaryScreenTests`, `UiTooltipTests`); the comparisons with the
 old game name what now says something else (`OldGameReference.Reworded`, `PackReferenceTests`, `ShopReferenceTests`, `ApothecaryReferenceTests`, `CatalogueTextsTests`). Three of the catalogue's pictures were made
@@ -1066,14 +1213,14 @@ Rules and words only; the map isn't there yet (B5's rest).
   line, the minutes to pass (600, 480) and why not (`RestRefusal`, then the very same party and 0 minutes). `WhyNoRest` and `WhyNoCamp` ask the same without doing it.
 - **Who may.** Rest: in a settlement with 15 Silver (town) or 25 (castle city), whoever travels along. Camp: with Camping Supplies in the pack, anywhere, in a settlement too. Neither during a battle, a
   waiting encounter or a journey (the shops' one lock, `TownShops.Busy`). At full strength both work: they pass the time.
-- **What it gives.** Everybody all HP and Mana, but no HP to whom nothing heals, hero or companion (GM6-16). The words say so: "HP and Mana fully restored, but nothing heals you and Alda.", and
-  "Mana fully restored" when nobody can be healed (fault T 16). The buttons' tooltips promise the same (`GivesBack`).
+- **What it gives.** Everybody all HP and Mana, but no HP to whom nothing heals, hero or companion (GM6-16). The words and the buttons' tooltips are the
+  old ones for every party: "HP and Mana fully restored." (GM6-95).
 - **Camping Supplies:** one set goes, the first in the pack, a favourite's star with the last (T 12). `keepChance` is the classes' (GM8); the draw is always taken, as in the old game (GM6-P2).
 - **`TownButtons`** (`Game/Statventure.Game/Screens/Shops/`), pure: `Shown` gives the bar's buttons in the old order with ids, keys (C R B G O U), words, tooltips and commands (`rest`, `camp`, `open-shop …`,
-  `open-apothecary`); `Html` writes one; `Arrived` is the arrival's sentence (GM4-P2). Too poor, Rest stays, faint, with "You need 25 Silver to rest here" as its tooltip; pressed, it says so (GM6-9, as GM6-47).
+  `open-apothecary`); `Html` writes one; `Arrived` is the arrival's sentence (GM4-P2; to one too poor to rest only "Arrived in Alderkeep.", GM6-97). Too poor, Rest stays, faint, with "You need 25 Silver to rest here" as its tooltip; pressed, it says so (GM6-9, as GM6-47).
 
-**Checked.** `OldRestTests`: the old game's cases of `town-rest`, step by step: 25 rests, 87 camps, 55 refused; 101 with the same words. Otherwise on purpose: 22 too poor (GM6-9: the old button was
-gone), 9 undead companions (GM6-16), 11 wordings (T 16), 1 star (T 12), 33 refusals that were silent. `RestRulesTests`; `TownButtonsTests`: the 17 looks at the old map, 4 of them too poor.
+**Checked.** `OldRestTests`: the old game's cases of `town-rest`, step by step: 25 rests, 87 camps, 55 refused; all with the same words. Otherwise on purpose: 22 too poor (GM6-9: the old button was
+gone), 9 undead companions (GM6-16), 1 star (T 12), 33 refusals that were silent. `RestRulesTests`; `TownButtonsTests`: the 17 looks at the old map, 4 of them too poor.
 
 ### Step A8: what a save keeps of the towns (2026-12-24)
 
@@ -1093,6 +1240,144 @@ alone. `ModFaultTests.ASavedShelfHasOnlyWhatIsStillSoldThere`: shelves opened wi
 **Looked over a second time** by another helper the same night: a saved shelf kept what no shop sells any more (a masterwork whose offer went with its mod, an Outlaw's piece, an offer that costs nothing);
 mended, with two tests that failed before. 132 rules broken on purpose in both rounds, all noticed but one, a variant of the check for an offer without a price that wasn't run against `ModFaultTests`, the class that holds it. All of the shops' and towns' test classes, the pack's potions, the consumables' texts and the record layouts together on lavapipe: 421 passed.
 
+### Steps C3 to C6: what a town sells and works with, as models (2026-12-25)
+
+Made and judged on three pages by the user (GM6-80 to GM6-94, GM6-120 to GM6-129, GM6-135, GM6-136).
+
+**The models** (`Tools/Models/things/`; its README has the flasks' system, what holds for ingredients and traps, and the files): 62 flasks from one system, 56 ingredients, eight traps, Camping Supplies, the horse carriage; the cauldron
+with its brew, ladle, fire, bubble, ring and steam; the anvil, its hammer, a spark; the Tailor's table: 139. `Tools/Scripts/make-parts.sh build things` makes them in Blender and packs them (`Assets/Packs/models-things.pak`, 5.0 MB). In short:
+
+- *A flask's* shape says what it does, the sign on its label exactly what, its finish the rarity; the colour only repeats it.
+- *An ingredient* is the thing its name and text say, whole, as it was found, never in a flask. No two look alike at 50 × 32 pixels, for ordinary eyes, for green-blind and red-blind ones, or in grey. That settles the survey's fault A 31 (the
+  placeholder pictures mistook some things).
+- *A trap* lies on the ground, open, seen from above, what sets it off in the middle.
+- *Glass* is a shell of which only the far side is drawn (`Docs/Renderer-3D.md`, "Glass").
+
+**As data:** `models/things/<name>/model` and beside it `models/things/<name>/look` (record `thing.look`, with `thing.tone`: `Data/Things/ThingLook.cs`): the model, its turn and how far from above it is seen, the colours by slot, and the
+colour of its brew. An item's name is its id. A mod gives its item a picture, or changes one of the game's, by records at these paths.
+
+**The pictures** (`Figures/`): `ScreenPictures`, made by the game on its window, gives every screen the same set: `LiveItemViews` (the rows, the boxes, the details; through GM3's `ItemPictureViews`, so stills, their cache and the rocking are the one
+way of all items; the kind `ItemPictureKind.Thing` stands from the front, seen from as far above as its look says) and `LiveFixtureViews` (the pot, the anvil). What has no look keeps its box's dark ground with the rarity's glow: a mod's item
+without one (GM6-121), and **until GM3's step 20 every weapon, armour piece, artifact, key item and rune: `LiveItemViews.PictureOf` is where that step adds them.** The details of a consumable and an ingredient have a picture in the pack, in the
+catalogue and in the shops alike, under the badges, 12 px below them (`inventory.css`).
+
+- A list that is written again (a purchase, a tab, a star, a filter) shows its new pictures before it lets the old ones go (`ShopFrame.ShowList`, `InventoryScreen.Render`, `CatalogueScreen.Render`): with the last still shown,
+  `StillPictures` gives everything back, and every row would be drawn anew. The pack and its catalogue let their pictures go when they close, as the shops do; opened again, the pack shows its details' picture again.
+- A mod's model without a mesh, which the mod check lets pass, isn't seen in the cauldron, and the log says so (`FixtureParts.Of`).
+
+**The cauldron** (`PotView`): what lies in the boxes floats half sunk, its colour water at first, tinted by each ingredient (62, 80 and 95 of a hundred of the way to their mixture, in OKLab: `BrewColours`); a recipe the hero knows has its
+potion's colour; three others stay the mixture, so the colour gives no unknown recipe away. A brew takes the old 1.2 seconds: stirred twice round, the ingredients melt, the potion comes up. The words stand beside the pot. It
+simmers all the time the tab is open (GM6-122), 30 pictures a second: the fire flickers, the brew heaves a little, what floats bobs, bubbles and steam rise; with nothing in it, water over a low fire.
+
+**The anvil** (`AnvilView`): the hero's own weapon or shield lies on it, put together by the item pictures' own code; reforged, it has the new part and the hammer strikes twice (0.9 s, blows at 0.22 and 0.54, on the sound). Armour, which has
+models only as it is worn, stands beside it on a low round of oak (GM6-125, `armour-stand`), on the plain mannequin of the hero's sex and build that the details have (Q8), whole; the hammer strikes the anvil all the same. The Tailor has a table, and every word there says "table". The picture is 420 × 150, in a window lower than 700 px 88 high. At rest the anvil isn't drawn again.
+
+Both are told what to show by `IFixtureViews` (`Screens/Shops/`), which a window without pictures leaves empty. Nothing waits for a movement: the next brew or reforge begins at once, its movement anew. With "Shop animations" off (GM6-165) or the
+system's reduced motion there is no movement: the pot stands still, a brew shows its potion over it for the 1.2 seconds, a reforge only the new piece; switched on in the middle of a movement, the same from then on.
+
+**The carriage's details** (GM6-93): "Price 5 Platinum" (or "Owned", "Not sold yet"), "TRANSPORT", "Horse Carriage", the badges "Transport" and "Bought once", its picture, "Twice as fast on roads, half again as fast on open land", its price, "A covered
+wagon and the horse that draws it. You switch to it on the map." The shop still opens with the first ware's details; with an empty shelf, the carriage's.
+
+**What it costs** (lavapipe on a cloud machine's CPU, 1440 × 900 at 1 and 1.65; no real GPU measured). A still is drawn once, when its row first comes into view, at most six a frame. Scrolled from top to bottom for the first time in 60 frames, a
+frame with new stills takes 60 to 104 ms on average (a still 22 to 80 ms; the flasks take the most), the longest 390. Every later pass: at most 0.1 ms in the middle, single frames up to 7, nothing drawn. Kept: all 62 potions 0.6 MB (1.7 at 1.65),
+everything the Apothecary buys (118) 1.2 (3.2), the pack with all 127 1.9 (5.2; the bound is 8). Device memory with the window open: 17 to 39 MB more, with the cauldron 50 to 67; all of it back when it closes. The pot, or a turning flask, is drawn
+while it moves: on the CPU about 0.1 s a picture, up to 0.26 for a glowing flask.
+
+**Checked:** `ThingLookTests` (every ware has a look and a model and nothing else does; the brews; the record), `LiveItemViewsTests`, `FixtureViewTests`, `ThingGoldenTests` (18 pictures looked at one by one, compared box by box: every ware in a
+row, twelve in the details at three moments, the pot in 14 states, the anvil in 12 and low in 5, the table, twelve windows, some also in the light theme and at 820 × 600), and in the windows' own tests what each picture is told. A box of a
+golden may differ in one pixel of twenty, and in one of eight in any 32 px square of it (chosen without a real GPU: if one differs more at the edges, `ThingGoldenTests.Match` is the place). 87 rules broken on purpose, one at a time; 17 went unnoticed
+at first and have their test now. The old captures: the words over the pot, the small anvil, the picture over the heading and the Tailor's "anvil" are put back before the comparison (`LikeTheOld`), each named there. The program itself was started
+and captured in all five windows, on the CPU. Not run: Windows, the user's PC, a real GPU.
+
+### Steps C1 and C2: how the rooms are made (2026-12-24 and 25)
+
+`Tools/Scripts/make-room.sh <room> --out <folder>` makes a room's pictures; how, with which files, and how to add a room: `Tools/Models/rooms/README.md`. No picture is in the repo until the user has seen the new scenes (GM6-164).
+
+- **Two halves.** Blender (`make.py`, Cycles on the CPU) renders the room not as a picture but as measurements: each thing's two tones (GP-11's cel material), how much light each group of lamps throws on every point, place and direction, and, at
+  twice the size, which part of which thing stands there. `paint.py` (numpy, scipy, Pillow) paints the hour from that: light in clean steps, shadow tones, the country and the sky, ink, shafts, sparks, steam, glow. A region is a row of
+  `tones.REGIONS` (oak, sandstone, granite) and one short render of the tones.
+- **Composition:** 1280 × 900 points; what matters stands at y 130 to 350, under the title and above the panels.
+- **People:** GP-11's fit bodies (`Tools/Models/anime/`), dressed and posed for each room, the study's heads and hair, faces drawn by `faces.py`, bolder than the study's because a head is only about 45 points high. The game's garments are armour and the
+  packs hold no plain clothes, so shirts, aprons and skirts are the rooms' own.
+- **What is on the shelves is what the shops sell:** flasks, ingredients, traps, Camping Supplies, the carriage, the cauldron and the Tailor's table are the models of `Tools/Models/things/`; the arms in the castle city's Blacksmith are the game's own.
+- **The seven rooms** (survey 8.2; `towerSanctum`, `stormChapel` and the guild halls belong to GM7, GM11 and GM13). What was new when they were first painted; the kept pictures show it:
+
+  | Room | What it is |
+  | --- | --- |
+  | `smithy`, the town's Blacksmith | all the old room had, where it had it; new a window, two lanterns, a wheel, a crate, flags; the farmer is a woman, the apprentice works the bellows |
+  | `store`, the town's General Store | sage-green shelves and counter, the stove, an open shop front with the street in it; the keeper with spectacles and a lantern, the pointing traveller, a girl who reaches for the black cat, the dog |
+  | `apothecary`, the town's | (the old room was a stand-in) a niche with 24 flasks, a leaded window over her herb garden, the cauldron on a brick hearth, a chest of small drawers; a patient with a bandaged head and an arm in a sling holds a healing potion |
+  | `tailor`, both kinds of place | (a stand-in) a workroom under the slope of the roof, lit through a skylight; the old master pins the sleeve of a customer on the stool, the apprentice sews on the cutters' table |
+  | `armshall`, the castle city's Blacksmith | a stone hall, the forge behind a pointed arch, three lancets of coloured glass; a dwarf keeps the counter, a woman is the master at the anvil, a knight tries a sword, the page holds the helm |
+  | `emporium`, the castle city's General Store | shelves to the rafters, a great window with the castle in it, ten lanterns of coloured paper, a model ship, a globe, a spyglass; the merchant shows the gravity well to a wizard, a boy on the ladder, a porter |
+  | `laboratory`, the castle city's Apothecary | (a stand-in) the round chamber at the top of a tower, the great cauldron on three steps at its heart, two niches of shining flasks on a painted night sky; only the old master, who lets one drop fall into a flask |
+
+- **Time and memory** on the cloud machine (four cores, shared): at 2560 × 1800 with 32 samples a room is measured in 423 to 894 s (4.9 to 5.6 GB of memory, 700 MB of disk, deleted afterwards), its tones in another region in some 4 min; an hour is painted in
+  11 to 23 s. At size 0.75 for a look about a minute, 1.5 to 2.3 GB. Two runs on one machine gave the same passes byte for byte (at size 0.3). No test covers the scripts.
+- All seven were tried in sandstone and granite at a small size, by day, and work as they are; only the Tailor in granite is too like the green lands' one. Dusk, night and full size weren't tried there.
+
+### Step C2: the rooms in the windows (2026-12-25)
+
+Behind each shop's window stands its painted room: by shop and kind of settlement one of seven, by region its materials, by the clock its light and its scene.
+
+- **Which picture:** `ShopRooms` (`Statventure.Game.Data/Shops/`), a pure function: `PictureOf(shop, castleCity, family, minutes, exists)`. A picture is the file `ui/images/rooms/<room>-<family>-<hour>.jpg`: hours `day` (6 to 18), `dusk` (18 to 20, and
+  dawn, 5 to 6) and `night`. A family without this picture, or whose name can't be a file's, shows `oak`'s; without that the window keeps its dark ground, with no word in the log.
+- **Memory:** `TownRooms` (on `TownShops.Rooms`). As soon as the hero is in a settlement the pictures of its four shops for this hour are loaded beside the frame, one after the other, an open shop's first; with the hour come the next ones; when the hero
+  leaves the settlement, closes the character or the hour has covered them, they are let go. A picture that doesn't decode is reported once by the UI and not asked for again.
+- **Showing it:** `RoomScene`, the element `#shop-scene` or `#apothecary-scene`: a `.shop-room` for each picture. A window opens with its room; one that comes later, and the next hour's, comes over the last within a second (GM6-152), with "Reduce motion"
+  at once.
+- **The layout** is a sheet of its own, `Assets/UI/styles/shop-rooms.css`, so that all of it can be taken back in one place; but for the rows' rule (GM6-140) and the words beside the pot, `shop.css` and `apothecary.css` are as they were. The panels take
+  half the height (GM6-113), in a low window up to 58 % or 400 px (GM6-154); the line about the goods and the purse lie on a dark strip (GM6-114); in the small window list and details stand side by side, 54 % high (GM6-45, GM6-58); with a large UI
+  scale they are at least 288 px high and the window scrolls over a room that stays where it is (GM6-155). A part's card stays inside a narrow window (`AnvilTab.PlaceCard`).
+- **What stands over the picture itself** (GM6-161): the tabs, the button beside their line and the × have a ring of their own when the keyboard is on them: the title's cream, 3 px, on a dark edge that reaches 8 px round the button, because no one
+  colour can be seen beside every picture. Measured over 21 pictures at 1440 × 950 and at 820 × 600 with 150 %, in both themes: at least 8.5 : 1 along every side. Buttons on a panel and all other windows have the rings they had.
+- **The message** (GM6-162): where a window is too low for its parts it scrolls as a whole; `ShopFrame` then gives the hall the class `is-scrolling` (a `UiResizeObserver`; one pixel, the parts' rounding, doesn't count), and the message's line stays at the
+  lower edge, on a dark strip, as long as it has words. It is as high as the line, so nothing moves. While it is there, what Tab goes to stays clear of it, and when a message comes, the button that has the focus moves out from under it.
+- **The shadow at the top** (GM6-163) is the heading's (`.dialog-header::before`), measured from the heading's lower edge: with a title of one line the old one of 220 px, with two longer by the second line. It scrolls away with the heading. The gold word
+  of the title over all 21 pictures and six sizes: at least 3.5 : 1, at most sizes 4.5 and more; every other word over a picture keeps 4.5 : 1 at the darkest twentieth of its ground.
+- **Where the pictures lie:** `Assets/Packs/rooms.pak`, an area pack like `ui` (`Application.AreaPacks`; it may be missing: the game, the tests and the packages do without it), made by `Tools/Scripts/make-rooms-pack.sh <folder>` from what `make-room.sh`
+  painted (`Tools/Models/rooms/pictures.py` makes the JPEGs: 1920 × 1350, quality 90, no colour subsampling). Not in the repo yet.
+- **A mod** gives another picture under the same path, or a family of its own by naming it for a region.
+- **In the engine:** JPEG images and large pictures decoded beside the frame (`Docs/Assets.md`, "UI images", "Large pictures").
+
+**What it costs** (the real program, Release, a hidden window on lavapipe, other agents on the machine; no real GPU measured):
+
+| | with rooms | without |
+| --- | --- | --- |
+| the rooms' own code on the frame's thread, arriving / the hour changes | 0.3 to 0.45 ms / 0.1 to 0.25 ms | |
+| a frame while they load (median) | 1.5 to 1.8 ms | 1.7 to 1.8 ms |
+| the first frame of a window that opens | 16.6 to 29 ms | 16 to 21.7 ms |
+| the first frame of a new hour, the window open | 12.3 to 54 ms | 11.5 to 26.3 ms |
+| the process's memory after leaving the town, first / second / third visit | 785 / 736 / 701 MB | 724 to 762 / 669 to 680 / 650 to 654 MB |
+
+The large first frames are the window's own (all its rows and styles made anew). A picture takes 22 to 38 ms to decode, beside the frame, 0.6 MB in the pack, 13 MB in memory (itself and its half). Each has memory of its own, which goes back when it is let
+go, and one thread decodes all that wait, and ends. Some 50 MB more than without rooms stay, most of it in the C library, and from the third visit on it is the same. A graphics card (reckoned, not measured) holds 52 MB in a town and none of it on the
+road; 13 MB more for each picture until its copy is made.
+
+**Checked.** The choice (`ShopRoomsTests`), the pictures' life (`TownRoomsTests`), the layout in ten windows and scales, every tab (`ShopRoomLayoutTests`), the large pictures and the JPEGs (`UiPicturesTests`, `UiHostResourceTests`, `UiResourcesTests`). Five
+windows over a test picture are drawn as Chromium draws them, at 1 and 1.65 (`GameScreenTests`; they have `ui/styles/shop-rooms` among their sheets, so a change of `shop.css` or `shop-rooms.css` wants `make-game-screen-references.sh shop-smith-buy-dark …`
+again), and the same in the program's own window (`ProgramPathScreenTests`). The comparisons with the old game's shops leave the rooms' sheet out by name (`ShopWindow.WithoutTheRoomsLayout`) and put its rows back (`ShopReferenceTests.OldNarrowRows`).
+About 120 rules broken on purpose, one at a time: each is caught, but for two that only cost time. *A second look* mended: a mod's JPEG with an EXIF offset past 2 GB ended the frame that showed it; a file of 700 bytes that says 23,000 × 23,000 took
+2.8 GB, one of 12 kB with a thousand scans 12 s; a region whose family can't be a file's name stopped the arrival; `licenses.txt` had no line for `rooms.pak`. The end-to-end run looks for the rooms by itself once the pack is there (`room_seen` in
+`Tools/Packaging/end_to_end.py`: `armshall` behind the smith's, `laboratory` behind the Apothecary's). Not run: a real GPU, Windows, the user's PC.
+
+**Mended (2026-12-25):** at 820 × 600 the Blacksmith in a castle city (tab Sell, its line in two rows) was one pixel higher than the window, and had a scroll bar for it: the panels' least height was 290 px, now 288.
+
+### What is left of the rooms
+
+1. **The 14 scenes** (GM6-164). A room is built and measured for one hour now (`build(region, people, hour)`, `<room>_people.build(room, hour)`, `facts(hour)`); what belongs to an hour's scene hangs on `hour` there. The kept hour's picture must not change by a
+   pixel (the Tailor's customer apart). The user sees every picture before it goes into the game.
+2. **The dark lands' family** (basalt and bloodstone) doesn't exist: a row in `tones.REGIONS` and one in each room's own tables (`store.FLOORS`; `apothecary.LIME`, `TILES`; `tailor.WALLS`, `ROSE`, `FLOORS`; `armshall.STONE`, `FLOOR`; `emporium.BOARD`,
+   `PLANK`; `laboratory.STONE`, `FLOOR`), its name in `make-room.sh`. The land outside is `tones.REGIONS`' too; the desert still has the green lands' houses and trees.
+3. **A look at every room in every family,** first small (`--size 0.75 --samples 10`), then the finished ones: 84 pictures of 1920 × 1350 (`--size 1.5` is enough for that). Since each hour is a scene of its own, each is measured for itself: 21 times 7 to
+   15 min and 63 times some 4 min at size 2, so about 8 hours of the cloud machine (reckoned from the times above; less at 1.5). About 53 MB together.
+4. **A script that makes them all,** room by room, family by family, the passes deleted after each. Its check can't be "the same bytes" on another machine; a list of the files with their sizes can be.
+5. **`rooms.pak` into the repo:** `make-rooms-pack.sh <folder>`; `git add` it (a cloud session's checkout may name it in `.git/info/exclude`: take the line out); then `make-data-pack.sh`, since the mod check's results hash every pack (with the pack in
+   the folder and not committed `GameCheckResultsTests` fail); a line `file packs/rooms.pak` in `Tools/Packaging/listings/stat-fick-linux.txt` and `stat-fick-windows.txt` (the licence's line is there).
+6. **What moves in them** (GM6-115): fire, sparks, steam and the lanterns' glow, drawn over the picture by the game; people stand still.
+7. **Tests:** `ShopRoomsTests.ThePackHasEveryRoomAtEveryHour` looks at the pack once it is there: every room and hour in `oak`, each picture 1920 × 1350. With the other families it has to ask for theirs too.
+8. **Later rooms** (the Magic Tower, the Institute, the church, two Guild Halls, Hearth Home; GM7, GM11, GM13) take the same function and script; `masonry.py`, `arms.py` and the round chamber of `laboratory.py` will serve them.
+
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
 
 **B3, the save.**
@@ -1108,8 +1393,10 @@ mended, with two tests that failed before. 132 rules broken on purpose in both r
 **C1, the clock.**
 1. `Rested.Minutes` passes in one go on the `WorldClock`, only when `Refusal` is null. **Write the party first, then let the minutes pass:** what the hours and a new day change in the hero (the daily skills, GM8) would be undone by a
    party made before them. (The old game's order was the other one, but it changed the hero in place.) The hours' 5 % then finds everybody full.
-   **The hours mustn't heal an undead companion either (GM6-99, the recommended answer for now):** the old ones did (only the hero was left out: `app.js` 5554–5560, `World.md`, "The clock."), and ten of them would give back half of what GM6-16 withholds.
-2. `TownShops.Minutes` follows the clock, `Place` the settlement (null in Nocturne Keep for who isn't a Vampire), `Busy` is battle, waiting encounter or journey. New goods, the open window's message and the pruning then come by themselves.
+   **The hours mustn't heal an undead companion either (GM6-99):** the old ones did (only the hero was left out: `app.js` 5554–5560, `World.md`, "The clock."), and ten of them would give back half of what GM6-16 withholds.
+2. `TownShops.Minutes` follows the clock, `Place` the settlement (null in Nocturne Keep for who isn't a Vampire), `Busy` is battle, waiting encounter or journey. New goods, the open window's message and the pruning then come by themselves,
+   and the rooms: `Place = null` on the way lets their pictures go. The region's record gets a field for its rooms' family, a text (GM6-151, the list in GM6-157), "oak" where it is missing: `new ShopPlace(settlement, name) { RoomFamily = … }`. A region that names a family no
+   picture has shows the usual rooms and says nothing: the check of the world's data should name it. The clock's one function for day, dusk and night (GM6-P12) takes the place of `ShopRooms.HourOf`, which has the old game's hours until then.
 3. A rest over midnight raises DayChanged once.
 
 **D1 and B5's rest, the map.**
@@ -1133,12 +1420,16 @@ Each step that shows or sounds something adds its part here.
   Point at a part: its card is whole, at the window's lower edge too. Escape closes the card, then the window.
 - **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
   Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
-  not. The potion appears over the pot for a moment; with the mouse left still on Brew no tooltip comes until it moves. Make the window as small as it goes (820 × 600; the first Buy on the shelves is below the fold until the list is scrolled, GM6-45, GM6-58): boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
+  not. The potion appears over the pot for a moment; with the mouse left still on Brew no tooltip comes until it moves. Make the window as small as it goes (820 × 600): boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
 - **B5, Use in the pack:** with Dev Mode on in the settings, buy a Potion of Lesser Health (`--run continue --run open-apothecary`), put on something that gives HP (Titan's Band
   from the catalogue), open the inventory: Use is on. Press it with the keyboard: the HP behind the window go up, the line says how many. At full HP Use is faint; pressed (mouse or
   Enter) it says "Already at full strength." with the refusal's sound.
 - **D1, a day in a town:** `Tools/Scripts/end-to-end.sh --publish --version <v>`, or with the two archives already made: the lines from "the town's hero: made" on say "ok", and
   `run/captures/` has a picture of each of the nine starts.
+- **C3 to C6, the pictures:** as B2's, B3's and B4's visits. On a real graphics card: the cauldron simmers, the brew (1.2 seconds) and the hammer's two blows run smoothly and fit their sounds; the long lists scroll without a stutter the first time.
+  Then "Shop animations" off in the settings: nothing moves, a brew still shows its potion.
+- **C2, the rooms:** with `rooms.pak` in the packs, Dev Mode on: `--run continue --run open-shop=blacksmith` (then `tailor`, `general`, `open-apothecary`): the castle city's rooms at 08:00. Without the pack: the dark ground, nothing red. Make the
+  window as small as it goes, set the UI scale to 150 %, scroll; sell something there: the message stays in sight.
 
 ## Status
 
@@ -1164,5 +1455,9 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the answers in the windows and the pack** (the same cloud session; not run on Windows or the user's PC): GM6-48, 52, 55, 62, 64 to 67 built. Merged with GM5's answers of the same day: 1,252 tests of both on lavapipe, all passed.
 - **2026-12-24, two of the fifteen answers** (the same cloud session; not run on Windows or the user's PC): GM6-74 and GM6-75 built.
 - **2026-12-25, the shops played at random** (the same cloud session, at night; not run on Windows or the user's PC): `Combat.md`, "The random player". Of its ten mends the shops' are: HP held to the maximum after a reforge, the row of a
-  medium window, the panels of the smallest, a mod's long word. GM6-140 and GM6-141 asked. In the afternoon the pack's names in a small window, which had no room beside the pictures: GM6-142 asked.
-- **2026-12-24, the parts of A7 and A8 that don't wait for GM4 done** (the same cloud session, at night; not run on Windows or the user's PC): rest and camp as rules, the map's buttons and words, the towns' record. GM6-95 to GM6-99 asked.
+  medium window, the panels of the smallest, a mod's long word. GM6-140 and GM6-141 asked. In the afternoon the pack's names in a small window, which had no room beside the pictures: GM6-142 asked. All three answered the same day.
+- **2026-12-24, the parts of A7 and A8 that don't wait for GM4 done** (the same cloud session, at night; not run on Windows or the user's PC): rest and camp as rules, the map's buttons and words, the towns' record. GM6-95 to GM6-99 asked, answered on 2026-12-25.
+- **2026-12-25, C3 to C6 done** (the same cloud session; not run on Windows, the user's PC or a real GPU): 139 models, the pictures of all goods, the cauldron, the anvil, the Tailor's table, the carriage's details.
+- **2026-12-25, C1 and C2: all seven rooms painted in the green lands' materials and shown behind the windows** (the same cloud session, with a Blender of its own; not run on Windows, the user's PC or a real GPU). Their pictures aren't in the repo.
+- **2026-12-25, everything open answered** (GM6-15 to GM6-163, on one page with GM5's, then GM6-164 and GM6-165): GM6-95, 97, 110, 116 to 118, 122, 123, 125, 130 to 133 and 160 not the recommendation. Things and rooms are approved; each hour of a room
+  gets a scene of its own. What is left of GM6: "What the answers change", 8 to 13, and what waits for GM4.
