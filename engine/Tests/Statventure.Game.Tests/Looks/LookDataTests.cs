@@ -235,7 +235,7 @@ public class LookDataTests
             ForgeNames.ArmorsFolder, ForgeNames.StonesFolder, ForgeNames.InksFolder, ForgeNames.RunesFolder, ForgeNames.MasterworksFolder, ForgeNames.NaturalWeaponsFolder,
             Data.Items.ItemNames.ArtifactsFolder, Data.Items.ItemNames.KeyItemsFolder,
             Data.Items.ItemNames.ConsumablesFolder, Data.Items.ItemNames.IngredientsFolder, Data.Items.ItemNames.RecipesFolder,
-            Data.Battles.BattleStatus.Folder, Data.Battles.BattleReaction.Folder, Data.Battles.StageEffect.Folder, Data.Battles.StageDrawing.Folder];
+            Data.Battles.BattleStatus.Folder, Data.Battles.BattleReaction.Folder, Data.Battles.StageEffect.Folder, Data.Battles.StageDrawing.Folder, Data.Magic.Spell.Folder];
         foreach (var file in Directory.GetFiles(DataFolder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(DataFolder, f).Replace('\\', '/')))
             Assert.True(file.StartsWith("data/races/", StringComparison.Ordinal) || file.StartsWith("data/looks/bodies/", StringComparison.Ordinal)
                 || file.StartsWith("data/looks/parts/", StringComparison.Ordinal) || file.StartsWith("data/looks/presets/", StringComparison.Ordinal)

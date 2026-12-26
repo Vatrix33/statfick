@@ -70,7 +70,7 @@ public sealed partial class Battle
         var used = Current?.Classes.Kit.Skill(skill);
         var user = Pay(used?.ActionPoints ?? 0, WhyNotUseSkill(skill, target, foretelling), $"the skill {skill}");
         var cause = Of(used!);
-        if (used!.Target == ClassSkill.Enemy && Redirected(user, target!, guarded: false) is var struck && (used.TargetRaces.Count == 0 || IsOfRace(struck, used.TargetRaces)))
+        if (used!.Target == ClassSkill.Enemy && Redirected(user, target!, attack: null) is var struck && (used.TargetRaces.Count == 0 || IsOfRace(struck, used.TargetRaces)))
             target = struck;
         Tell(new SkillUsed(user.Id, used.Target.Length > 0 ? target!.Id : null, cause, ActionPoints));
         TakeMana(user, ManaCostOf(user, used), cause, user);
@@ -134,7 +134,7 @@ public sealed partial class Battle
             return;
         var weapon = LoadoutOf(user).Primary;
         if (sweep)
-            target = Redirected(user, target, guarded: true);
+            target = Redirected(user, target, KindOf(weapon));
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
         var landed = Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
         if (landed)

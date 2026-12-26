@@ -1,0 +1,56 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.max-hp-percent": 1,
+    "effect.outgoing-attack-damage-percent": 1
+  },
+  "name": "Summon - Imp Retinue",
+  "element": "dark",
+  "tier": 3,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 40,
+  "priceSilver": 0,
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "void-imp-monster-level-12",
+      "count": 3,
+      "mostActive": 4,
+      "fromFallen": false,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "summon",
+          "effect": {
+            "$type": "effect.max-hp-percent",
+            "amount": 100
+          }
+        },
+        {
+          "$type": "spell.lasting",
+          "to": "summon",
+          "effect": {
+            "$type": "effect.outgoing-attack-damage-percent",
+            "amount": 30,
+            "attackKinds": [
+              "melee",
+              "ranged"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Summon {count} Void Imps to protect you in combat. These Void Imps gain {1.1.amount} increased max HP and their attacks deal {1.2.amount} more damage.",
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 1300
+}

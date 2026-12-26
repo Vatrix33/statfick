@@ -112,6 +112,7 @@ public sealed class UiHost : IDisposable
             ImageTexture = Drawn,
             TextResource = _resources.Text,
             SurfaceTexture = Views.Texture,
+            SurfacePicture = Views.PictureOf,
         };
         _canvas = new CanvasRenderer(gpu);
         _input = new UiHostInput(document.Input, Window.KeyName)

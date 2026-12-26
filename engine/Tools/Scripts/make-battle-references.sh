@@ -70,9 +70,18 @@ if start < 0:
     sys.exit("the capture failed: " + error[:2000])
 data, _ = json.JSONDecoder().raw_decode(error[start + 3:])
 failed = data.pop("failed")
-# The old game's files that make the battle's screen, as they were (BattleReferenceTests).
-data["sources"] = {name: hashlib.sha256(open(os.path.join(old_game, name), "rb").read()).hexdigest()
-                   for name in ["index.html", "styles.css", "scripts/combat.js", "scripts/battle-stage.js", "scripts/battle-effects.js"]}
+# The old game's files that make the battle's screen and write its words and numbers, as they were (BattleReferenceTests): the
+# rules, the spells and goods, the classes the captured heroes have, the enemies they meet and those enemies' classes.
+scripts = "combat battle-stage battle-effects combat-engine combat-ai app forge-engine alchemy-data alchemy-engine world-engine boss-intros settings"
+objects = "spells consumables artifacts races"
+classes = """Aeromancer, Archer, Barbarian, Beast, Botanomancer, Brawler, Bulwark, Diviner, Dragonkin, Great Beast, Hunter, Ki Warrior, Knight,
+             Mage, Mirror Mage, Monster, Raid Boss, Rogue, Spellcaster, Warrior"""
+enemies = """Bandit, Bandit Archer, Bandit Captain, Dire Wolf, Earth Spirit, Elder Troll, Goblin, Goblin Archer, Goblin Boss, Goblin Warrior,
+             Harpy Skirmisher, Highland Wolf, Highway Bandit, Highway Bandit Archer, Hill Troll, Juila the Grand Forest Matriarch, Juvenile Bear,
+             Mountain Wyrm, Young Treant"""
+files = ["index.html", "styles.css", *(f"scripts/{name}.js" for name in scripts.split()), *(f"objects/{name}.json" for name in objects.split()),
+         *(f"classes/{name.strip()}.json" for name in classes.split(",")), *(f"enemies/{name.strip()}.json" for name in enemies.split(","))]
+data["sources"] = {name: hashlib.sha256(open(os.path.join(old_game, name), "rb").read()).hexdigest() for name in files}
 at = "" if scale == "1" else "@" + scale
 # The states whose picture at 1.65 shows no part that another's doesn't: kept only at 1, so that the set stays under 15 MB.
 only_at_1 = {"paused", "field", "enemy-turn", "companion-turn", "escaped", "crowd", "fallen", "log-open", "fast", "refused", "lament", "lament-target"}

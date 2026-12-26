@@ -68,14 +68,15 @@ def eye(face, side, f):
     at = lambda x, z: (side * (ex + x), ez + z)                                         # noqa: E731
     tilt = f.get("tilt", 0.0)
     line = rgb(f.get("line", "#3a2226"))
-    if f.get("closed"):
+    if f.get("closed") or f.get("wink") == side:
         lid = curve([at(-wide, 0.0), at(-wide * 0.5, -high * 0.9), at(wide * 0.5, -high * 0.9), at(wide * 1.1, 0.001)])
         stroke(draw, lid, 0.0034, line)
         for k in (0.55, 0.85):
             x, z = lid[int(len(lid) * k)]
             stroke(draw, [(x, z), (x + side * 0.0030, z - 0.0036)], 0.0018, line, (0.0, 0.8))
     else:
-        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15), at(wide * 0.55, high * 1.25 + tilt),
+        lid = 1.0 - f.get("low", 0.0)                                                   # how far the upper lid has come down
+        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15 * lid), at(wide * 0.55, high * 1.25 * lid + tilt),
             at(wide * 1.05, high * 0.10 + tilt)])
         low = curve([at(-wide, -high * 0.15), at(-wide * 0.5, -high * 1.05), at(wide * 0.6, -high * 1.10), at(wide * 1.05, high * 0.10 + tilt)])
         shape = Image.new("L", face.size, 0)
@@ -83,7 +84,7 @@ def eye(face, side, f):
         inside = Image.new("RGB", face.size, rgb("#fffaf4"))
         d = ImageDraw.Draw(inside)
         look = f.get("look", 0.0)                                                       # where the eyes look: along x, both alike
-        ix, iz, irx, irz = side * ex + look, ez + high * 0.06, wide * f.get("iris", 0.60), high * 1.02
+        ix, iz, irx, irz = side * ex + look, ez + high * 0.06 - f.get("down", 0.0), wide * f.get("iris", 0.60), high * 1.02
         dark, light = rgb(f["colour"][0]), rgb(f["colour"][1])
         ellipse(d, ix, iz, irx, irz, dark)
         ellipse(d, ix, iz - irz * 0.34, irx * 0.74, irz * 0.56, light)
@@ -228,6 +229,95 @@ FACES = {
     "alchemist": dict(skin="#a8765a", shade="#774c44", hair="#d9d4d6", eye=(0.0345, 1.4790, 0.0160, 0.0096), colour=("#4a3426", "#b08a4e"),
         brow=(0, 0.0185, 0.0050, 0.0020), lid=0.0044, look=-0.0032, nose_size=1.10, cheek=("#b86a52", 0.34), smile=(0.0130, 0.0040), mouth=1.4195,
         lines=((0.056, 1.488, 0.066, 1.494), (0.057, 1.481, 0.068, 1.481), (0.030, 1.448, 0.036, 1.430)), cheek_x=0.043),
+}
+
+# The same people at another hour (GM6-164): what differs from the face above.
+FACES["stitcher-asleep"] = FACES["stitcher"] | dict(closed=True, open=0.0036, smile=(0.0080, 0.0010))
+FACES["shopboy-asleep"] = FACES["shopboy"] | dict(closed=True, open=0.0034, smile=(0.0085, 0.0016))
+FACES |= {
+    # The castle's guards after their watch: the sergeant grim, one eye narrowed; his comrade worn out.
+    "sergeant": dict(skin="#e9b48c", shade="#b27260", hair="#4a3632", eye=(0.0345, 1.4805, 0.0162, 0.0088), colour=("#3a3a30", "#8a8a64"),
+        brow=(0, 0.0165, 0.0030, 0.0070), lid=0.0046, look=0.0030, nose_size=1.35, cheek=("#d3765c", 0.44), smile=(0.0130, -0.0010), mouth=1.4190,
+        lines=((0.056, 1.488, 0.065, 1.492),)),
+    "guard": dict(skin="#f3cfae", shade="#cb9078", hair="#3a2e3a", eye=(0.0358, 1.4765, 0.0180, 0.0104), colour=("#3b2c24", "#8a6644"),
+        brow=(0, 0.0225, 0.0040, 0.0036), lid=0.0050, iris=0.66, look=0.0030, lashes=True, nose=1.4400, nose_size=0.85, mouth=1.4180,
+        smile=(0.0112, 0.0008), lips="#a8504a", cheek=("#e88f78", 0.42)),
+    # The captain at the spyglass: burnt by the sun, the eye that doesn't look shut.
+    "captain": dict(skin="#dd9f77", shade="#a5654f", hair="#a8763e", eye=(0.0345, 1.4810, 0.0162, 0.0096), colour=("#2f5a78", "#7fc0dc"),
+        brow=(0, 0.0175, 0.0055, 0.0040), lid=0.0044, wink=1, look=0.0, nose_size=1.30, cheek=("#cf6d50", 0.50), smile=(0.0145, 0.0044), mouth=1.4190,
+        lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.482))),
+    # The old master's apprentice: pale, all eyes behind her glasses.
+    "novice": dict(skin="#fbe0cb", shade="#e0a494", hair="#5c3e36", eye=(0.0368, 1.4745, 0.0184, 0.0150), colour=("#3c4a2c", "#8fae5c"),
+        brow=(0, 0.0275, 0.0055, 0.0038), lid=0.0042, iris=0.68, look=0.0, lashes=True, nose=1.4388, nose_size=0.72, mouth=1.4180,
+        smile=(0.0112, 0.0026), cheek=("#f29a90", 0.50)),
+    # The messenger: wind in his face, a gap of boredom, one brow up.
+    "messenger": dict(skin="#efc39c", shade="#c78a70", hair="#a8683a", eye=(0.0350, 1.4790, 0.0172, 0.0122), colour=("#3a5a34", "#86b45c"),
+        brow=(0, 0.0230, 0.0050, 0.0040), lid=0.0044, iris=0.64, look=0.0030, nose_size=1.0, cheek=("#e88a72", 0.48), smile=(0.0118, 0.0030),
+        mouth=1.4195, freckles=((0.026, 1.4580), (0.033, 1.4545), (0.040, 1.4580))),
+}
+# The scenes' (GM6-164): the same people otherwise (asleep, looking down), and the guests of the other hours.
+FACES |= {
+    # A farmer at the smithy: sunburnt, sandy, watching the hammer on his wheel.
+    "wheel-farmer": dict(skin="#e9b18a", shade="#bf7a60", hair="#8a5a34", eye=(0.0345, 1.4815, 0.0164, 0.0098), colour=("#35507e", "#7ba6d8"),
+        brow=(0, 0.0180, 0.0058, 0.0040), lid=0.0042, iris=0.62, look=0.0034, nose_size=1.35, cheek=("#dc7559", 0.52), smile=(0.0140, 0.0036),
+        mouth=1.4195, lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.482)), cheek_x=0.043),
+    # The smith late in the day, his eyes down on the blade; his apprentice asleep.
+    "smith-late": FACES["smith"] | dict(low=0.38, down=0.0028),
+    "keeper-lamps": FACES["keeper"] | dict(low=0.20, down=0.0016, look=-0.0022),
+    "keeper-coins": FACES["keeper"] | dict(low=0.16, down=0.0012, look=-0.0024),
+    # One who has come far on foot: wind-burnt, a red-brown beard, glad of the stove.
+    "wayfarer": dict(skin="#eebf9c", shade="#bf7d68", hair="#8a452c", eye=(0.0345, 1.4810, 0.0162, 0.0094), colour=("#2f5a48", "#79b48c"),
+        brow=(0, 0.0180, 0.0060, 0.0034), lid=0.0044, iris=0.62, look=0.0026, low=0.14, nose_size=1.30, cheek=("#e2705a", 0.62), smile=(0.0134,
+            0.0040), mouth=1.4200, lines=((0.056, 1.489, 0.065, 1.494), (0.057, 1.482, 0.066, 1.482)), cheek_x=0.043),
+    "apothecary-down": FACES["apothecary"] | dict(low=0.26, down=0.0020),
+    "apothecary-up": FACES["apothecary"] | dict(look=0.0024),
+    "patient-asleep": FACES["patient"] | dict(closed=True, brow=(0, 0.0185, 0.0052, 0.0050), smile=(0.0095, 0.0010)),
+    # The child with the herbs: eight, brown, all pride.
+    "herb-child": dict(skin="#e6b48c", shade="#b87c62", hair="#3d2a2e", eye=(0.0372, 1.4740, 0.0194, 0.0172), colour=("#3a2a20", "#8a5c34"),
+        brow=(0, 0.0290, 0.0060, 0.0036), lid=0.0044, iris=0.70, look=0.0020, lashes=False, nose=1.4385, nose_size=0.75, mouth=1.4175, open=0.0050,
+        smile=(0.0128, 0.0052), cheek=("#dd7c62", 0.50)),
+    "apprentice-asleep": FACES["apprentice"] | dict(closed=True, brow=(0, 0.0190, 0.0050, 0.0046), open=0.0036, smile=(0.0074, 0.0004)),
+}
+
+# The Magic Tower's and the Institute's (GM7 step D8).
+FACES |= {
+    # The archmage: as old as his books, a long nose, kind eyes among their lines, his mouth open over a word.
+    "archmage": dict(skin="#f3cfb4", shade="#cc937e", hair="#efeae6", eye=(0.0345, 1.4815, 0.0160, 0.0090), colour=("#2f5a8c", "#86bce6"),
+        brow=(0, 0.0170, 0.0055, 0.0016), lid=0.0044, iris=0.62, look=0.0022, low=0.10, down=0.0006, nose_size=1.55, cheek=("#e08a78", 0.42),
+        smile=(0.0120, 0.0024), open=0.0050, mouth=1.4190, lines=((0.056, 1.489, 0.066, 1.496), (0.057, 1.483, 0.068, 1.484),
+            (0.055, 1.477, 0.064, 1.472), (0.026, 1.4620, 0.034, 1.4560)), cheek_x=0.043),
+    # The runecarver: brown and broad, his eyes narrowed on the chisel's edge.
+    "runecarver": dict(skin="#d9a37c", shade="#a86c54", hair="#3f3640", eye=(0.0345, 1.4815, 0.0162, 0.0092), colour=("#3a2a20", "#8a5c34"),
+        brow=(0, 0.0160, 0.0050, 0.0076), lid=0.0046, iris=0.62, look=0.0, low=0.30, down=0.0034, nose_size=1.45, cheek=("#c8745a", 0.42),
+        smile=(0.0130, 0.0016), lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.481)), cheek_x=0.043),
+    # The young woman from the road: she has waited long for this and misses no word.
+    "seeker": dict(skin="#c08a63", shade="#8a5844", hair="#2f2430", eye=(0.0362, 1.4760, 0.0184, 0.0146), colour=("#33502e", "#8cb45a"),
+        brow=(0, 0.0260, 0.0058, 0.0040), lid=0.0048, iris=0.66, look=-0.0026, lashes=True, nose=1.4400, nose_size=0.9, mouth=1.4180,
+        smile=(0.0122, 0.0038), lips="#93483f", cheek=("#cf6f5a", 0.44)),
+    # The boy she brought: nothing but eyes and a mouth.
+    "tower-boy": dict(skin="#fbdcc4", shade="#e2a08c", hair="#b98a44", eye=(0.0370, 1.4745, 0.0194, 0.0178), colour=("#2f5a8c", "#7fbce8"),
+        brow=(0, 0.0310, 0.0062, 0.0036), lid=0.0042, iris=0.66, look=-0.0026, nose=1.4385, nose_size=0.75, mouth=1.4170, open=0.0078,
+        smile=(0.0096, 0.0030), cheek=("#f29482", 0.54), freckles=((0.027, 1.4570), (0.035, 1.4535), (0.043, 1.4575))),
+    # The Institute's teacher: dark, calm, a question on her lips.
+    "teacher": dict(skin="#96613f", shade="#643e30", hair="#241c26", eye=(0.0362, 1.4755, 0.0182, 0.0132), colour=("#3a2418", "#8a5630"),
+        brow=(0, 0.0235, 0.0060, 0.0050), lid=0.0052, iris=0.66, look=0.0024, lashes=True, nose=1.4400, nose_size=1.0, mouth=1.4180, open=0.0040,
+        smile=(0.0130, 0.0040), lips="#8f4440", cheek=("#a85a48", 0.36)),
+    # The healer: round and warm, crow's feet from much laughing.
+    "healer": dict(skin="#f0c3a2", shade="#c98c76", hair="#9a9098", eye=(0.0362, 1.4750, 0.0178, 0.0124), colour=("#3f5f34", "#94bc62"),
+        brow=(0, 0.0250, 0.0060, 0.0030), lid=0.0048, iris=0.66, look=-0.0014, lashes=True, nose=1.4395, nose_size=1.05, mouth=1.4175,
+        smile=(0.0150, 0.0052), lips="#b8564c", cheek=("#e8826e", 0.52), lines=((0.0575, 1.4840, 0.0655, 1.4875), (0.0575, 1.4790, 0.0655, 1.4780))),
+    # The girl with the answer.
+    "pupil-girl": dict(skin="#fcdcc6", shade="#e2a08e", hair="#9c4c30", eye=(0.0370, 1.4742, 0.0194, 0.0174), colour=("#2f6a48", "#7cc27a"),
+        brow=(0, 0.0310, 0.0060, 0.0032), lid=0.0044, iris=0.66, look=-0.0024, lashes=True, nose=1.4385, nose_size=0.75, mouth=1.4170, open=0.0070,
+        smile=(0.0118, 0.0044), cheek=("#f29482", 0.56), freckles=((0.026, 1.4570), (0.034, 1.4535), (0.042, 1.4572))),
+    # The quiet boy, all his mind in his hand.
+    "pupil-lad": dict(skin="#f2cba4", shade="#c8967a", hair="#2b2432", eye=(0.0370, 1.4745, 0.0190, 0.0142), colour=("#33221c", "#7a5236"),
+        brow=(0, 0.0285, 0.0062, 0.0034), lid=0.0046, iris=0.66, look=-0.0010, low=0.10, down=0.0014, nose=1.4385, nose_size=0.75, mouth=1.4175,
+        open=0.0030, smile=(0.0090, 0.0024), cheek=("#e08a70", 0.42)),
+    # The new one: proud, and a little afraid to breathe.
+    "newcomer": dict(skin="#eebf9a", shade="#c48c72", hair="#94623c", eye=(0.0370, 1.4745, 0.0190, 0.0156), colour=("#2f5a7c", "#7ab4d8"),
+        brow=(0, 0.0310, 0.0062, 0.0036), lid=0.0044, iris=0.66, look=0.0014, down=0.0010, nose=1.4385, nose_size=0.75, mouth=1.4172,
+        smile=(0.0122, 0.0046), cheek=("#ec8a74", 0.56), freckles=((0.027, 1.4568), (0.036, 1.4535))),
 }
 
 

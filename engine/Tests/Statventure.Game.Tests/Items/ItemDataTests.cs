@@ -168,8 +168,12 @@ public class ItemDataTests
         Assert.Equal([("consumable-tripwire", 2.0), ("consumable-gravity-well", 2.0), ("consumable-paralytic-toxin", 2.0)],
             items.Consumables.SelectMany(one => one.Value.Effects.Select(applied => (one.Key, Amount: Taken(applied.Effect)))).Where(one => one.Amount is not null).Select(one => (one.Key, one.Amount!.Value)));
         Assert.Equal("Triggers when an enemy uses a melee attack on you: it loses 2 AP on its next turn.", items.Consumables["consumable-tripwire"].Description);
-        Assert.Equal("Thrown at an enemy: 35% chance to stun it for 1 turn, and it loses 2 AP on its next turn. Lasts 1 turn. Bosses take it at half strength.",
+        Assert.Equal("Thrown at an enemy: 35% chance to stun it for 1 turn, and it loses 2 AP on its next turn. Lasts 1 turn. Bosses are only half as likely to be stunned.",
             items.Consumables["consumable-paralytic-toxin"].Description);
+        // Of it alone a boss doesn't take half of everything (GM5-194).
+        Assert.All(items.Consumables.Where(one => one.Value.Use == ItemConsumable.Poison && one.Key != "consumable-paralytic-toxin"), one => Assert.EndsWith(" Bosses take it at half strength.", one.Value.Description));
+        Assert.Equal(["consumable-paralytic-toxin"], items.Consumables.Where(one => one.Value.Use == ItemConsumable.Poison && !ItemRules.ConsumableUsage(one.Value).EndsWith(" · half strength on bosses")).Select(one => one.Key));
+        Assert.Equal("Poison · thrown at an enemy · 1 AP in battle", ItemRules.ConsumableUsage(items.Consumables["consumable-paralytic-toxin"]));
         Assert.Equal("35% chance to stun, −2 AP next turn", string.Join(", ", items.Consumables["consumable-paralytic-toxin"].Effects.Select(applied => EffectWords.Of(applied.Effect))));
         Assert.DoesNotContain(items.Consumables.Values, one => one.Description.Contains("1 AP on"));
     }

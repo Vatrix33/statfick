@@ -2,7 +2,7 @@
   "$types": {
     "item.consumable": 1,
     "effect.applied": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.debuff-immune": 1
   },
   "name": "Elixir of the Unbroken",

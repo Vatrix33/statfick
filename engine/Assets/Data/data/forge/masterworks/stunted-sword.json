@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.damage-percent-vs-wounded": 1
   },
   "name": "Stunted Sword",

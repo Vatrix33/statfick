@@ -1,6 +1,11 @@
 # What stands out of doors before a room's window or door (GM6 step C2): trees with leaves, timbered houses, garden beds, hives, walls and
 # hills. All of it is in materials with `figure` 0.5: the painter gives them the hour's own sun, haze by distance and, by night, someone's
 # lit windows (`panes`, gathered here for the room's facts). Heights are the ground's: 0 is the room's floor.
+#
+# A room asks for a tree, a bush, a wood, a house or ranges of hills; which it gets hangs on the room's region (LAND, at the end): the desert
+# has palms, agaves, clay houses with flat roofs and dunes with table hills, the mountains firs and peaks, the dark lands pines and ash with a
+# burning mountain. Each takes the place of the green lands' thing one for one, as as many objects, so that whatever comes into the room after
+# it keeps its number: then another region's passes can be laid into the green lands' (make.py's `--after`).
 import math
 
 from mathutils import Matrix, Vector
@@ -10,6 +15,12 @@ from kit import Shape, X, Y, Z, block, ellipsoid, lathe, place, spline_path, tim
 from tones import M, add
 
 panes = []                                          # the lit windows' middles and half sizes, for facts()
+LAND = {}                                           # region: {what: the function that makes its own}, filled at the end
+
+
+def own(room, what):
+    """What the room's region puts in the place of the green lands' tree, house ...; None: the same thing in its own colours."""
+    return LAND.get(room.region, {}).get(what)
 
 
 def tones():
@@ -74,6 +85,8 @@ def crown(s, centre, size, leaves=900, seed=0, mats=None, grain=0.16):
 
 def tree(room, base, high=4.6, wide=1.7, seed=0, leaves=1500, mats=None):
     """A broad tree: a trunk with its boughs, the crown over them."""
+    if own(room, "tree"):
+        return own(room, "tree")(room, base, high, wide, seed)
     base = Vector(base)
     s = Shape("tree-trunk", seed)
     top = base + Vector((0.05, 0, high * 0.62))
@@ -92,6 +105,8 @@ def tree(room, base, high=4.6, wide=1.7, seed=0, leaves=1500, mats=None):
 
 def bush(room, base, size, seed=0, leaves=420, bloom=None, mats=None):
     """A bush sitting on the ground, with flowers in it if asked."""
+    if own(room, "bush"):
+        return own(room, "bush")(room, base, size, seed, bloom)
     s = Shape("bush", seed)
     base = Vector(base)
     size = Vector(size)
@@ -142,6 +157,8 @@ def house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, roof=2.6
         flank=False):
     """A timbered house, its gable toward us: a stone foot, storeys that jut a little, posts and braces, a tiled roof, its window boxes.
     `flank`: it stands with its left side toward us, which then has posts and windows too (a house of one floor)."""
+    if own(room, "house"):
+        return own(room, "house")(room, base, turn, wide, deep, high, floors, seed, door, tile, sign, flank)
     t = tones()
     s = Shape("house", seed)
     m = Matrix.Translation(Vector(base)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
@@ -239,8 +256,11 @@ def ground(room, rect, mat=None, high=lambda x, y: 0.0, cols=40, rows=30, name="
     room.put(s)
 
 
-def hills(room, rows, spread=(-0.30, 0.95)):
-    """Ranges behind ranges: (its material's name, its distance, its height, how it waves, seed)."""
+def hills(room, rows, spread=(-0.30, 0.95), cone=(0.33, 0.062)):
+    """Ranges behind ranges: (its material's name, its distance, its height, how it waves, seed). `cone`: where the dark lands' burning mountain
+    stands and how high it is, both by its distance."""
+    if own(room, "hills"):
+        return own(room, "hills")(room, rows, spread, cone)
     for name, y, high, wave, seed in rows:
         s = Shape(f"hill-{seed}", seed)
         s.part(0.04 * (2 - seed), smooth=True)
@@ -256,6 +276,8 @@ def hills(room, rows, spread=(-0.30, 0.95)):
 
 def wood(room, line, high=5.0, seed=0, mats=None):
     """A row of far trees as rounded crowns side by side: `line` their (x, y, ground)."""
+    if own(room, "wood"):
+        return own(room, "wood")(room, line, high, seed)
     s = Shape("wood", seed)
     for i, (x, y, z) in enumerate(line):
         k = s.rng.uniform(0.75, 1.2)
@@ -347,3 +369,353 @@ def garden_bed(room, x0, x1, y0, y1, seed=0, kinds=("deep", "light"), high=0.22,
                 s.part(vary=0.1, smooth=True, line=False)
                 ellipsoid(s, (x, y - 0.05, z + 0.12 + high), X * 0.05, Y * 0.03, Z * 0.05, bloom, 8, 5)
     room.put(s)
+
+
+# ---- What only one region's country has -----------------------------------------------------------------------------------------------
+SUNNY = Vector((-0.62, -0.42, 0.66)).normalized()                         # the way to the painter's sun by day (paint.HOURS)
+
+
+def frond(s, root, out, length, rise, mats, count=13):
+    """A palm's leaf: a rib that goes up and out and falls, narrow leaflets hanging from it on both sides."""
+    light, middle, deep = mats
+    side = Vector((-out.y, out.x, 0)).normalized()
+    rib = [root + out * (length * 0.94 * q) + Z * (length * (rise * q - (0.62 + 0.35 * rise) * q * q)) for q in (i / count for i in range(count + 1))]
+    s.part(vary=0.07, smooth=True, line=False)
+    for i in range(count):
+        a, b, q = rib[i], rib[i + 1], (i + 0.5) / count
+        along = (b - a).normalized()
+        reach = length * 0.40 * math.sin(math.pi * (0.10 + 0.86 * q)) ** 0.75
+        for sign in (-1, 1):
+            tip = a.lerp(b, 0.5) + side * (sign * reach * 0.80) + along * (reach * 0.62) - Z * (reach * (0.34 + 0.25 * q))
+            ids = s.add([a, a.lerp(b, 1.25), tip])
+            normal = (Z * 0.78 + out * 0.42 + side * (sign * 0.30)).normalized()
+            for k in ids:
+                s.normals[k] = normal
+            s.face(ids, light if rise > 0.62 and sign * side.x < 0.2 else deep if rise < 0.05 else middle)
+
+
+def palm_into(s, base, high, wide, fronds=15, count=13, trunk=True, crown_=True):
+    """A palm's leaning trunk and its crown of leaves, with dates under it, into a shape."""
+    t = tones()
+    lean = s.rng.uniform(0.05, 0.11) * high * (-1 if s.rng.random() < 0.5 else 1)
+    top = base + Vector((lean, 0, high * 0.80))
+    if trunk:
+        tube(s, [base, base + Vector((lean * 0.08, 0, high * 0.26)), base + Vector((lean * 0.42, 0, high * 0.54)), top],
+            lambda q: high * (0.044 - 0.018 * q) * (1.12 if (q * 17) % 1 > 0.62 else 1.0), 10, M.trunk, 52 if trunk is True else 8, tint=0.0)
+    if not crown_:
+        return
+    for i in range(fronds):
+        a, rise = 2.399 * i + s.rng.uniform(-0.2, 0.2), 1.05 - 1.15 * i / (fronds - 1)
+        frond(s, top, Vector((math.cos(a), 0.85 * math.sin(a), 0)), wide * s.rng.uniform(0.98, 1.22), rise, (t["light"], t["leaf"], t["deep"]), count)
+    for i in range(9 if count > 9 else 0):                                # dates
+        a = 2.399 * i
+        s.part(vary=0.10, smooth=True, line=False)
+        ellipsoid(s, top + Vector((0.13 * wide * math.cos(a), -0.10 * wide, -0.06 * wide - 0.022 * wide * i)), X * 0.05 * wide, Y * 0.05 * wide,
+            Z * 0.06 * wide, t["gold"], 8, 5)
+
+
+def palm(room, base, high=4.6, wide=1.7, seed=0):
+    base = Vector(base)
+    for name, trunk in (("tree-trunk", True), ("tree-crown", False)):
+        s = Shape(name, seed)
+        s.rng.seed(f"palm/{seed}")                                        # both shapes lean the same way
+        palm_into(s, base, high * 1.12, wide * 0.92, trunk=trunk, crown_=not trunk)
+        room.put(s)
+
+
+def palms(room, line, high=5.0, seed=0):
+    """A far grove: every other tree of the green lands' wood is a palm, low scrub between them."""
+    t = tones()
+    s = Shape("wood", seed)
+    for i, (x, y, z) in enumerate(line):
+        k = s.rng.uniform(0.75, 1.15)
+        if i % 2:
+            palm_into(s, Vector((x, y, z)), high * 1.25 * k, high * 0.42 * k, 9, 6, trunk=1)
+        crown(s, (x + high * 0.45, y, z + high * 0.10 * k), (high * 0.34 * k, high * 0.25 * k, high * 0.17 * k), 90, i, (t["light"], t["leaf"],
+            t["deep"]), 0.30)
+    room.put(s)
+
+
+def agave(room, base, size, seed=0, bloom=None):
+    """Thick pointed leaves in a rosette; flowers on low stalks between them if asked."""
+    t = tones()
+    s = Shape("bush", seed)
+    base, size = Vector(base), Vector(size)
+    count = 30
+    for i in range(count):
+        q = i / (count - 1)
+        a, up = 2.399 * i, 0.10 + 1.30 * q                                # the outer leaves lie, the inner stand
+        out = Vector((math.cos(a) * math.cos(up), math.sin(a) * math.cos(up) * 0.8, math.sin(up)))
+        side = Vector((-math.sin(a), math.cos(a) * 0.8, 0)).normalized()
+        long_, broad = 1.18 * (1 - 0.25 * q), 0.17 * min(size.x, size.z * 1.4)
+        at = lambda k, w: base + Vector((out.x * size.x * long_ * k, out.y * size.y * long_ * k, (out.z * k + 0.16 * k * (1 - k)) * size.z * 1.5)) \
+            + side * (w * broad)                                          # noqa: E731
+        s.part(vary=0.08, smooth=True)
+        rows = [s.add([at(k, -w), at(k, 0) - Z * 0.02, at(k, w)]) for k, w in ((0.0, 0.55), (0.35, 1.0), (0.70, 0.72))]
+        tip = s.add([at(1.0, 0)])[0]
+        normal = (out * 0.35 + Z * 0.6 + Vector((0, -0.45, 0))).normalized()
+        for k in [v for row in rows for v in row] + [tip]:
+            s.normals[k] = (normal + side * 0.0).normalized()
+        mat = t["light"] if q > 0.55 else t["leaf"] if q > 0.2 else t["deep"]
+        for r0, r1 in zip(rows, rows[1:]):
+            s.bridge(r0, r1, mat, closed=False)
+        for k in (0, 1):
+            s.face([rows[2][k], rows[2][k + 1], tip], mat)
+    if bloom is not None:
+        for i in range(9):
+            a = 2.399 * i
+            top = base + Vector((0.55 * size.x * math.cos(a), -0.3 * size.y, size.z * s.rng.uniform(1.3, 1.9)))
+            tube(s, [base + Z * size.z * 0.4, top], 0.012 + 0.01 * size.z, 5, t["deep"], 2, tint=0.0)
+            for k in range(3):
+                s.part(vary=0.1, smooth=True, line=False)
+                r = 0.085 * size.x + 0.015
+                ellipsoid(s, top + Vector((r * (k - 1) * 0.9, -0.02, r * (1.0 if k == 1 else 0.2))), X * r, Y * r * 0.6, Z * r, bloom, 8, 5)
+    room.put(s)
+
+
+def clay_house(room, base, turn=0.0, wide=5.0, deep=6.0, high=2.7, floors=2, seed=0, door=0.0, tile="tile", sign=None, flank=False):
+    """A house of clay: thick smooth walls, a flat roof behind a rim, the ends of its beams under it, small deep windows with painted shutters. The
+    second floor stands back on a part of the first; some have a dome. `flank`: seen from its left side."""
+    t = tones()
+    s = Shape("house", seed)
+    m = Matrix.Translation(Vector(base)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
+    flat = m.to_3x3()
+    right, back = flat @ X, flat @ Y
+    at = lambda x, y, z: m @ Vector((x, y, z))                                                                # noqa: E731
+    half, high = wide / 2, high * 1.12
+    lefts = (-half, -half if seed % 2 else -half * 0.10)
+    rights = (half, half * 0.25 if seed % 2 else half)
+    for f in range(floors):
+        x0, x1, y0, y1 = lefts[f], rights[f], (0.0, deep * 0.22)[f], (deep, deep * 0.9)[f]
+        z0, z1, c = f * high, (f + 1) * high, (lefts[f] + rights[f]) / 2
+        block(s, at(c, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, high), flat, t["wall"], bevel=0.10, tint=0.0, edge=0.0)
+        for x_, y_, w, d in ((c, y0, x1 - x0, 0.30), (c, y1, x1 - x0, 0.30), (x0, (y0 + y1) / 2, 0.30, y1 - y0), (x1, (y0 + y1) / 2, 0.30, y1 - y0)):
+            block(s, at(x_, y_, z1 + 0.20), (w + (0.30 if d == 0.30 else 0), d + (0.30 if w == 0.30 else 0), 0.46), flat, t[tile], bevel=0.09,
+                tint=0.0, edge=0.05)                                      # the rim of the roof
+        n = round((x1 - x0) / 0.75)
+        for i in range(n):
+            x = x0 + (x1 - x0) * (i + 0.5) / n
+            tube(s, [at(x, y0 + 0.1, z1 - 0.30), at(x, y0 - 0.34, z1 - 0.32)], 0.075, 8, t["beam"], 2)
+        for i, x in enumerate((x0 + (x1 - x0) * 0.22, x1 - (x1 - x0) * 0.22) if x1 - x0 > 3 else (c,)):
+            if f == 0 and door is not None and abs(x - door) < 1.0:
+                continue
+            window(s, at(x, y0 - 0.02, z0 + high * 0.58), right, wide * 0.13, high * 0.30, t, True, False)
+    if door is not None:
+        for k in range(4):
+            x = door - 0.36 + 0.24 * k
+            timber(s, at(x, -0.04, 0.05), at(x, -0.04, 1.95), 0.23, 0.05, up=back, mat=t["door"], bevel=0.01)
+        s.part(0.0, line=False)
+        turns = [math.pi * k / 10 for k in range(1, 10)]
+        arch = [(-0.62, 0.0), (-0.62, 1.95)] + [(-0.62 * math.cos(a), 1.95 + 0.62 * math.sin(a)) for a in turns] + [(0.62, 1.95), (0.62, 0.0)]
+        s.face(s.add([at(door + x, -0.015, z) for x, z in arch]), t[tile])
+        cloth, pale = M.cloth, t["wall"]                                  # a striped awning on two poles
+        for k in range(7):
+            u0, u1 = -1.15 + 2.3 * k / 7, -1.15 + 2.3 * (k + 1) / 7
+            s.part(0.0, line=False)
+            ids = s.add([at(door + u0, -0.03, 2.62), at(door + u1, -0.03, 2.62), at(door + u1, -1.25, 2.22), at(door + u0, -1.25, 2.22)])
+            hem = s.add([at(door + u0, -1.25, 2.22), at(door + u1, -1.25, 2.22), at(door + (u0 + u1) / 2, -1.26, 1.98)])
+            mat = t["shutter"] if k % 2 == 0 else pale
+            s.face(ids, mat)
+            s.face(hem, mat)
+        for q in (-1.1, 1.1):
+            tube(s, [at(door + q, -1.22, 0), at(door + q, -1.22, 2.24)], 0.035, 7, t["beam"], 2)
+        del cloth
+    if flank:
+        for k in range(5):
+            y = deep * (k + 0.5) / 5
+            tube(s, [at(-half + 0.1, y, high - 0.30), at(-half - 0.34, y, high - 0.32)], 0.075, 8, t["beam"], 2)
+        for k in (0.24, 0.72):
+            window(s, at(-half - 0.02, deep * k, high * 0.58), -back, deep * 0.12, high * 0.32, t, True, False)
+    if seed % 3 == 0 or (floors == 1 and seed == 1):                      # a dome over the back room
+        c, r = at(half * 0.30 if seed % 2 else -half * 0.45, deep * 0.62, floors * high if floors == 1 else high), wide * 0.27
+        lathe(s, [(r * 1.04, -0.2), (r * 1.04, 0.35)] + [(r * math.cos(math.pi / 2 * k / 8), 0.35 + r * 0.92 * math.sin(math.pi / 2 * k / 8))
+            for k in range(8)] + [(0.05, 0.36 + r * 0.93), (0.04, 0.75 + r), (0.0, 0.8 + r)], Matrix.Translation(c), 24, t["wall"], tint=0.06)
+    if sign is not None:
+        x = half * 0.86
+        tube(s, [at(x, -0.05, 2.62), at(x, -0.95, 2.66)], 0.025, 8, t["beam"], 3)
+        block(s, at(x, -0.56, 2.22), (0.06, 0.62, 0.56), flat, sign, bevel=0.02, tint=0.0)
+    room.put(s)
+
+
+def fir_into(s, base, high, wide, tiers=9, points=17, trunk=True, crown_=True):
+    """A fir: tiers of hanging branches, each a skirt with a ragged hem."""
+    t = tones()
+    if trunk:
+        tube(s, [base, base + Z * high * 0.5, base + Z * high * 0.94], lambda q: high * (0.034 - 0.028 * q), 9, M.trunk, 6, tint=0.0)
+    if not crown_:
+        return
+    for k in range(tiers):
+        u = k / (tiers - 1)
+        r = wide * (1 - u) ** 0.85 * s.rng.uniform(0.92, 1.06) + 0.10 * wide
+        z, h, turn = high * (0.13 + 0.72 * u), high * (0.25 - 0.09 * u), s.rng.uniform(0, 6)
+        s.part(vary=0.05, smooth=True)
+        rings = []
+        for share, up, ragged in ((0.10, 1.0, False), (0.48, 0.50, False), (0.80, 0.20, True), (1.0, 0.0, True)):
+            ring = []
+            for i in range(points * 2):
+                a = turn + math.pi * i / points
+                tip = i % 2 == 0
+                q = r * share * (s.rng.uniform(0.92, 1.10) if tip else 0.80 if ragged else 0.96)
+                ring.append(base + Vector((q * math.cos(a), q * math.sin(a), z + h * up + (0.0 if tip or not ragged else h * 0.13))))
+            ids = s.add(ring)
+            for i, v in enumerate(ids):
+                a = turn + math.pi * i / points
+                s.normals[v] = Vector((math.cos(a), math.sin(a), 0.45 + 0.35 * (i % 2 == 0))).normalized()
+            rings.append(ids)
+        for r0, r1, mat in zip(rings, rings[1:], (t["deep"], t["leaf"], t["light"])):
+            s.bridge(r1, r0, mat)
+
+
+def fir(room, base, high=4.6, wide=1.7, seed=0):
+    base = Vector(base)
+    for name, trunk in (("tree-trunk", True), ("tree-crown", False)):
+        s = Shape(name, seed)
+        fir_into(s, base, high * 1.30, wide * 0.80, trunk=trunk, crown_=not trunk)
+        room.put(s)
+
+
+def firs(room, line, high=5.0, seed=0):
+    """A far wood of firs: two for each of the green lands' crowns, one behind the other."""
+    s = Shape("wood", seed)
+    for i, (x, y, z) in enumerate(line):
+        for dx, dy in ((0.0, 0.0), (high * 0.42, 3.0)):
+            k = s.rng.uniform(0.75, 1.30)
+            fir_into(s, Vector((x + dx, y + dy, z)), high * 1.30 * k, high * 0.27 * k, 6, 7)
+    room.put(s)
+
+
+def ridge(x, wave, seed, octaves=5):
+    """A mountain range's height at x, 0 to 1: sharp crests, sharper ones on them."""
+    total, weight, sum_ = 0.0, 1.0, 0.0
+    for i in range(octaves):
+        total += weight * (1 - abs(math.sin(wave * x * 2.1 ** i + seed * 1.7 + 2.3 * i)))
+        sum_, weight = sum_ + weight, weight * 0.48
+    return total / sum_
+
+
+def range_(s, name, y, tops, xs, high):
+    """A soft range from its line of heights."""
+    rows = [s.add([(x, y + k * high * 1.6, top * math.sin(k * math.pi / 2)) for x, top in zip(xs, tops)]) for k in (0.0, 0.35, 0.65, 0.85, 1.0)]
+    for a, b in zip(rows, rows[1:]):
+        s.bridge(a, b, M[name], closed=False)
+
+
+def crags(s, name, y, tops, xs, high, cap=None, rough=0.16):
+    """A broken range from its line of heights, in facets that catch the sun or don't. `cap`: (a material, a height): what lies above that height is
+    of it (snow), its lower edge in points."""
+    rows, bands = [], []
+    if cap:
+        lines = [(lambda i, top, k=k: min(top, cap[1]) * k) for k in (0.0, 0.5)]
+    else:
+        lines = [(lambda i, top, k=k: top * k) for k in (0.0, 0.30, 0.58)]
+    if cap:                                                               # the snow line: down in the gullies, up on the ribs
+        lines.append(lambda i, top: min(top * 0.93, cap[1] * (0.90 + 0.24 * abs((i * 0.37) % 2 - 1) + 0.10 * math.sin(2.3 * i))))
+    lines += [(lambda i, top, k=k, low=lines[-1]: low(i, top) + (top - low(i, top)) * k) for k in (0.45, 1.0)]
+    for j, line in enumerate(lines):
+        aside, bent = 0.35 * (xs[1] - xs[0]) if j % 2 else 0, rough * high if 0 < j < len(lines) - 1 else 0
+        rows.append(s.add([(x + aside, y + top * 1.1 * (line(i, top) / max(top, 1e-6)) + bent * math.sin(2.1 * i + 2.7 * j), line(i, top))
+            for i, (x, top) in enumerate(zip(xs, tops))]))
+        bands.append(cap[0] if cap and j >= 3 else M[name])
+    for j, (a, b) in enumerate(zip(rows, rows[1:])):
+        for i in range(len(xs) - 1):
+            if (i + j) % 2:
+                s.face((a[i], a[i + 1], b[i]), bands[j + 1])
+                s.face((a[i + 1], b[i + 1], b[i]), bands[j + 1])
+            else:
+                s.face((a[i], a[i + 1], b[i + 1]), bands[j + 1])
+                s.face((a[i], b[i + 1], b[i]), bands[j + 1])
+
+
+def dunes(room, rows, spread, cone):
+    """Dunes with a sharp crest near by, table hills far off."""
+    for name, y, high, wave, seed in rows:
+        s = Shape(f"hill-{seed}", seed)
+        s.part(0.04 * (2 - seed), smooth=True)
+        p = s.rng.uniform(0, 6)
+        xs = [y * (spread[0] + (spread[1] - spread[0]) * i / 160) for i in range(161)]
+        if name == "far-hill":                                            # tables: steep to both sides, flat on top, at two heights
+            tops = []
+            for x in xs:
+                a, b = math.sin(wave * 1.9 * x + p), math.sin(wave * 4.3 * x + 1.3 * p)
+                step = lambda v, e: min(max((v - e) / 0.16 + 0.5, 0), 1)                                      # noqa: E731
+                tops.append(high * (0.30 + 0.05 * math.sin(wave * 9 * x) + 0.34 * step(a, 0.25) + 0.22 * step(b, 0.45)))
+        else:
+            tops = [high * (0.35 + 0.42 * (1 - abs(math.sin(wave * 0.9 * x + p))) ** 1.3 + 0.10 * math.sin(wave * 2.3 * x)) for x in xs]
+        range_(s, name, y, tops, xs, high)
+        room.put(s)
+
+
+def peaks(room, rows, spread, cone):
+    """Green shoulders near by, bare peaks with snow behind them."""
+    for name, y, high, wave, seed in rows:
+        s = Shape(f"hill-{seed}", seed)
+        far = name == "far-hill"
+        add("bare-rock", "#93a3bd", "#6a7aa2", apart=True, figure=0.5)
+        s.part(0.04 * (2 - seed), smooth=not far)
+        xs = [y * (spread[0] + (spread[1] - spread[0]) * i / 160) for i in range(161)]
+        tops = [high * (1.9 * ridge(x, wave * 0.8, seed) ** 1.6 + 0.10 if far else 0.45 + 0.8 * ridge(x, wave * 0.7, seed, 2)) for x in xs]
+        if far:
+            crags(s, "bare-rock", y, tops, xs, high, (M[name], high * 0.62))
+        else:
+            range_(s, name, y, tops, xs, high)
+        room.put(s)
+
+
+def ashen(room, rows, spread, cone):
+    """Ridges of ash, a burning mountain far off with fire in its crater and down its side, and small fires on the hills that tell by night."""
+    # Turned from the sun (`dim`), so that by day it has its shadow tone, a dull red among the ash, and its fire only as the light goes.
+    lava, dim = add("lava", "#ff8a3c", "#a8646a", apart=True, figure=0.5, glow=0.85), Vector((0.62, 0.42, -0.66)).normalized()
+    for name, y, high, wave, seed in rows:
+        s = Shape(f"hill-{seed}", seed)
+        far = name == "far-hill"
+        s.part(0.04 * (2 - seed), smooth=not far)
+        xs = [y * (spread[0] + (spread[1] - spread[0]) * i / 160) for i in range(161)]
+        middle, half, peak = cone[0] * y, cone[1] * y * 1.2, cone[1] * y
+        tops = []
+        for x in xs:
+            top = high * (0.30 + 0.75 * ridge(x, wave * 0.8, seed, 4 if far else 2) ** 1.4)
+            if far:
+                away = abs(x - middle) / half
+                slope = peak * max(0.0, (1 - away) / (1 - 0.13)) ** 1.35 if away > 0.13 else peak * (0.90 + 0.10 * (away / 0.13) ** 2)
+                top = max(top, slope)
+            tops.append(top)
+        if far:
+            crags(s, name, y, tops, xs, high)
+        else:
+            range_(s, name, y, tops, xs, high)
+        if far:                                                           # its smoke leans with the wind
+            smoke = add("plume", "#c9b4b4", "#94767f", apart=True, figure=0.5, glow=0.05)
+            for i in range(6):
+                s.part(0.03 * (i % 2), line=False, smooth=True)
+                at, size = Vector((middle + half * (0.02 + 0.012 * i * i), y + 6.0, peak * (0.98 + 0.085 * i))), half * (0.075 + 0.024 * i)
+                ellipsoid(s, at, X * size * 1.15, Y * size, Z * size * 0.80, smoke, 16, 9)
+        cold = len(s.v)
+        if far:
+            across = half / 9
+            for path in ([(0.10, 0.94), (0.40, 0.83), (0.15, 0.71), (0.50, 0.58), (0.45, 0.48)], [(-0.80, 0.94), (-1.05, 0.86), (-1.0, 0.80)],
+                    [(0.90, 0.94), (1.35, 0.85)]):
+                s.part(0.0, line=False)
+                rows_ = []
+                for i, (x, z) in enumerate(path):
+                    w = across * 0.26 * (1 - 0.9 * i / (len(path) - 1))
+                    rows_.append(s.add([(middle + across * x + d, y - 3.0, peak * z) for d in (-w, w)]))
+                for a, b in zip(rows_, rows_[1:]):
+                    s.face((a[0], a[1], b[1], b[0]), lava)
+            s.part(0.0, line=False)
+            ellipsoid(s, (middle, y - 2.0, peak * 0.915), X * half * 0.130, Y, Z * peak * 0.034, lava, 14, 6)
+        for i in range(7):
+            x = y * (spread[0] + (spread[1] - spread[0]) * ((0.137 + 0.618 * i + 0.21 * seed) % 1))
+            top = tops[min(int((x / y - spread[0]) / (spread[1] - spread[0]) * 160), 160)]
+            size = y * 0.0011
+            s.part(0.0, line=False)
+            ellipsoid(s, (x, y - 1.5, top * s.rng.uniform(0.35, 0.72)), X * size, Y * size, Z * size * 1.3, lava, 8, 5)
+        for v in range(cold, len(s.v)):
+            s.normals[v] = dim
+        room.put(s)
+
+
+LAND.update({
+    "sandstone": {"tree": palm, "wood": palms, "bush": agave, "house": clay_house, "hills": dunes},
+    "granite": {"tree": fir, "wood": firs, "hills": peaks},
+    "basalt": {"tree": fir, "wood": firs, "hills": ashen},
+})

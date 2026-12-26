@@ -1,0 +1,1627 @@
+{
+  "minor-fortify-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "rule": "Armor +15% for 4 turns on yourself (was +10% for 5 turns).",
+    "description": "Fortify yourself with earth, increasing your Armor by 15% for 4 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Minor Fortify",
+      "element": "earth",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 9,
+      "priceSilver": 650,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 140
+    }
+  },
+  "rock-bolt-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Crack** the target (1 stack) for 3 turns.",
+    "description": "A bolt of rocks that deals [X] Earth damage, with a 20% chance to Crack the target for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rock Bolt",
+      "element": "earth",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 13,
+      "priceSilver": 700,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.33,
+        "secondary": "strength",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 150
+    }
+  },
+  "knocked-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Your next weapon attack (melee or ranged, was melee) deals [X] more Earth damage, has a 40% chance to **Crack** the target (1 stack, 3 turns) and keeps its 10% chance to stun.",
+    "description": "Weigh your weapon with stone: your next attack deals [X] more Earth damage, with a 40% chance to Crack the target and a 10% chance to stun it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Knocked",
+      "element": "earth",
+      "tier": 1,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 10,
+      "priceSilver": 725,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "strength",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 160
+    }
+  },
+  "pebble-spray-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be **Cracked** (1 stack) for 2 turns.",
+    "description": "Spray all enemies with sharp stones for [X] Earth damage; each has a 25% chance to be Cracked for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pebble Spray",
+      "element": "earth",
+      "tier": 1,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 16,
+      "priceSilver": 780,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "strength",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 170
+    }
+  },
+  "pebble-shot-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 25% chance to **Crack** the target (1 stack) for 3 turns.",
+    "description": "Shoot a pebble at one enemy for [X] Earth damage, with a 25% chance to Crack it for 3 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pebble Shot",
+      "element": "earth",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "strength",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 171
+    }
+  },
+  "stoneskin-earth-support": {
+    "draft": "New-04-Earth.md",
+    "rule": "They take 15% less weapon damage for 3 turns.",
+    "description": "Harden the skin of yourself or an ally to stone: 15% less weapon damage for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Stoneskin",
+      "element": "earth",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 172
+    }
+  },
+  "rock-body-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "50% of the tier's reference, per unarmed hit; Strength and Vitality, for the unarmed fighters who use it",
+    "rule": "For 3 turns (was 2): Armor +20%, your unarmed attacks deal [X] more Earth damage and have a 30% chance to **Crack** the target (1 stack, 3 turns).",
+    "description": "Turn your skin to rock for 3 turns: Armor +20%, and your unarmed blows deal [X] more Earth damage, each with a 30% chance to Crack.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rock Body",
+      "element": "earth",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1450,
+      "power": {
+        "base": 4,
+        "primary": "strength",
+        "primaryRatio": 0.27,
+        "secondary": "vitality",
+        "secondaryRatio": 0.08
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 620
+    }
+  },
+  "dragonbreath-erode-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Its weakening effect stays (Armor −30% for 3 turns, which Dragon's Breath lengthens).",
+    "description": "Breathe a gust of eroding dust on one enemy for [X] Earth damage and reduce its Armor by 30% for 3 turns.",
+    "weakening": "Armor −30% for 3 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Erode",
+      "element": "earth",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1500,
+      "power": {
+        "base": 7,
+        "primary": "intelligence",
+        "primaryRatio": 0.43,
+        "secondary": "strength",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 630
+    }
+  },
+  "quick-drill-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell; a 25% chance to **Crack** the target (1 stack) for 3 turns.",
+    "description": "Shoot out a small earthen drill for [X] Earth damage, with a 25% chance to Crack the target for 3 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Quick Drill",
+      "element": "earth",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 16,
+      "priceSilver": 1425,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.35,
+        "secondary": "strength",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 640
+    }
+  },
+  "stone-spike-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Always **Cracks** the target (1 stack) for 3 turns (was Armor −10% for 2 turns).",
+    "description": "Drive stone into one enemy for [X] Earth damage and Crack it for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Stone Spike",
+      "element": "earth",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1470,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.46,
+        "secondary": "strength",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 650
+    }
+  },
+  "sandblast-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 30% chance to be **Cracked** (1 stack) for 3 turns. Each enemy also has a 25% chance to be put **Off-Balance** (Wind's status, borrowed, SP61) for 2 turns: blinding sand.",
+    "description": "Scour all enemies with blasting sand for [X] Earth damage; each has a 30% chance to be Cracked. Each also has a 25% chance to be blinded Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sandblast",
+      "element": "earth",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 5,
+        "primary": "intelligence",
+        "primaryRatio": 0.32,
+        "secondary": "strength",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 651
+    }
+  },
+  "earthen-wall-earth-support": {
+    "draft": "New-04-Earth.md",
+    "rule": "Ranged weapon attacks against your side deal 30% less for 3 turns (new).",
+    "description": "Raise an earthen wall before the party: for 3 turns, ranged attacks against them deal 30% less.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Earthen Wall",
+      "element": "earth",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 652
+    }
+  },
+  "faultline-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 40% chance to be **Cracked** (1 stack) for 3 turns (was Evasion −10%, which is Wind's now).",
+    "description": "Split the ground beneath all enemies for [X] Earth damage; each has a 40% chance to be Cracked for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Faultline",
+      "element": "earth",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3300,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.5,
+        "secondary": "strength",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1100
+    }
+  },
+  "stone-bastion-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "rule": "Armor +40% and Evasion −10% for 3 turns on yourself or an ally (was Armor +[X], which grew past what armor pieces give).",
+    "description": "Encircle yourself or an ally with stone for 3 turns, increasing Armor by 40% but decreasing Evasion by 10%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Stone Bastion",
+      "element": "earth",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3250,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1110
+    }
+  },
+  "petrifying-grasp-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Speed −15% for 3 turns (kept); a 30% chance to **Crack** the target (1 stack) for 3 turns.",
+    "description": "Stone creeps over one enemy for [X] Earth damage, decreasing its Speed by 15% for 3 turns, with a 30% chance to Crack it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Petrifying Grasp",
+      "element": "earth",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3200,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "strength",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1120
+    }
+  },
+  "fault-breaker-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always **Cracks** the target with 2 stacks for 3 turns (was Armor −15% for 2 turns).",
+    "description": "Crack one enemy's guard for [X] Earth damage, Cracking it twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Fault Breaker",
+      "element": "earth",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3340,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.62,
+        "secondary": "strength",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1130
+    }
+  },
+  "taunting-stone-earth-support": {
+    "draft": "New-04-Earth.md",
+    "rule": "For 2 turns, every enemy's single-target attack has a 50% chance to aim at them instead of its chosen target, and they take 15% less damage (new: a taunt).",
+    "description": "Mark yourself or an ally with a taunting stone for 2 turns: enemies' attacks are drawn to them half of the time, and they take 15% less damage.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Taunting Stone",
+      "element": "earth",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3300,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1131
+    }
+  },
+  "boulder-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to knock the target **Off-Balance** (Wind's status, borrowed, SP60) for 2 turns, ready for Earth's Topple, and a 30% chance to **Crack** it (1 stack) for 3 turns (the knock-down's AP loss becomes the Off-Balance).",
+    "description": "Roll a boulder into one enemy for [X] Earth damage, with a 40% chance to knock it Off-Balance and a 30% chance to Crack it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Boulder",
+      "element": "earth",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "strength",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1132
+    }
+  },
+  "summon-greater-earth-spirit-earth-summon": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Greater Earth Spirit (Level 18, 195 HP today, summoned with +30% HP and +20% damage); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Crack** their target (1 stack, 3 turns); it has a 25% chance to intercept a weapon attack aimed at its summoner (task 10's reworked Overprotective, on a spell). One at a time.",
+    "description": "Summon a friendly Greater Earth Spirit whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Crack; it has a 25% chance to step in front of a weapon attack aimed at you. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Greater Earth Spirit",
+      "element": "earth",
+      "tier": 4,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 56,
+      "priceSilver": 6700,
+      "power": {
+        "base": 16,
+        "primary": "intelligence",
+        "primaryRatio": 0.94,
+        "secondary": "strength",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1600
+    }
+  },
+  "mountain-crusher-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Deals 15% more for each **Cracked** stack the target already has (up to +45%), then Cracks it with 2 stacks for 3 turns (was: ignores 60% of Armor, which spells already ignore, and Armor −20%).",
+    "description": "Drop crushing stone on one enemy for [X] Earth damage, 15% more for each Crack it already has; it is Cracked twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mountain Crusher",
+      "element": "earth",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6100,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.75,
+        "secondary": "strength",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1610
+    }
+  },
+  "fortress-of-stone-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "rule": "Every ally's Armor +25% and Evasion −10% for 3 turns (was Armor +[X]).",
+    "description": "Raise protective stone around all allies, increasing their Armor by 25% and decreasing their Evasion by 10% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Fortress of Stone",
+      "element": "earth",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 42,
+      "priceSilver": 5600,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1620
+    }
+  },
+  "quake-hammer-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 20% chance to stun the target for 1 turn (was 10%); a 30% chance to **Crack** it (1 stack) for 3 turns.",
+    "description": "Crush one enemy with a quaking hammer for [X] Earth damage, with a 20% chance to stun it and a 30% chance to Crack it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Quake Hammer",
+      "element": "earth",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 51,
+      "priceSilver": 6070,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.8,
+        "secondary": "strength",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1630
+    }
+  },
+  "mudslide-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 30% chance to lose 1 AP at its next turn, a **Soaked** one for certain; then each has a 30% chance to be **Soaked** (Water's status, borrowed, SP60) for 2 turns (mud is earth and water).",
+    "description": "Bring a mudslide down on all enemies for [X] Earth damage; each has a 30% chance to lose 1 AP on its next turn (every Soaked one does), and then a 30% chance to be Soaked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mudslide",
+      "element": "earth",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 9,
+        "primary": "intelligence",
+        "primaryRatio": 0.52,
+        "secondary": "strength",
+        "secondaryRatio": 0.15
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1631
+    }
+  },
+  "crystal-shards-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "26% of the tier's reference, per shard; four, 104% in all",
+    "rule": "Four shards (new) each strike a random enemy for [X], each with a 30% chance to **Crack** it (1 stack, 3 turns) and a 15% chance to make it **Bleed** (Blood's status, borrowed, SP60) for 3 turns.",
+    "description": "Hurl four crystal shards at random enemies, each dealing [X] Earth damage with a 30% chance to Crack and a 15% chance to make its target Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crystal Shards",
+      "element": "earth",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.24,
+        "secondary": "strength",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1632
+    }
+  },
+  "sundering-rift-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Crack",
+    "rule": "Always **Cracks** every enemy struck (1 stack) for 3 turns (was Armor −15% for 2 turns).",
+    "description": "Split the ground beneath all enemies for [X] Earth damage and Crack every one of them for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sundering Rift",
+      "element": "earth",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8700,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "strength",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2110
+    }
+  },
+  "obsidian-spire-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A 25% chance to stun the target for 1 turn (was 20%).",
+    "description": "Impale one enemy with jagged obsidian for [X] Earth damage, with a 25% chance to stun it for 1 turn.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Obsidian Spire",
+      "element": "earth",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8900,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.1,
+        "secondary": "strength",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2120
+    }
+  },
+  "mountain-shelter-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "rule": "Every ally takes 25% less weapon damage for 3 turns (was Armor +[X] and 15% less weapon damage for 2 turns).",
+    "description": "Raise the mountain around all allies: for 3 turns they take 25% less weapon damage.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Mountain Shelter",
+      "element": "earth",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 71,
+      "priceSilver": 8500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2130
+    }
+  },
+  "avalanche-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be buried: it loses 1 AP at its next turn (was Evasion −20%). Each enemy also has a 30% chance to be **Chilled** (Ice's status, borrowed, SP61; 1 stack) for 2 turns: snow and ice.",
+    "description": "Bury all enemies under an avalanche for [X] Earth damage; each has a 25% chance to lose 1 AP on its next turn. Each also has a 30% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Avalanche",
+      "element": "earth",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "strength",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2140
+    }
+  },
+  "turn-to-stone-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "55% of the tier's reference",
+    "rule": "The target is turned to stone (new): it can't act on its next turn; when it wakes it is **Cracked** with 2 stacks for 3 turns. The same enemy can't be turned to stone again for 3 turns; a boss resists half the time.",
+    "description": "Turn one enemy to stone for [X] Earth damage: it can't act on its next turn and wakes Cracked twice over. It can't be petrified again for 3 turns, and a boss resists half the time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Turn to Stone",
+      "element": "earth",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 12,
+        "primary": "intelligence",
+        "primaryRatio": 0.67,
+        "secondary": "strength",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2141
+    }
+  },
+  "seismic-charge-earth-support": {
+    "draft": "New-04-Earth.md",
+    "reference": "35% of the tier's reference, per weapon attack",
+    "rule": "For 3 turns, the weapon attacks of yourself or an ally each deal [X] more Earth damage and have a 50% chance to **Crack** the target (1 stack, 3 turns).",
+    "description": "Charge the weapon of yourself or an ally with seismic force for 3 turns: each attack deals [X] more Earth damage, with a 50% chance to Crack.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seismic Charge",
+      "element": "earth",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 7,
+        "primary": "intelligence",
+        "primaryRatio": 0.43,
+        "secondary": "strength",
+        "secondaryRatio": 0.12
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2142
+    }
+  },
+  "summon-earth-elemental-earth-summon": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Earth Elemental (Level 25, 300 HP today, summoned with +30% HP); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Crack** their target (1 stack, 3 turns); while it stands, its side's Armor is 10% higher (new). One at a time.",
+    "description": "Summon a friendly Earth Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Crack; while it stands, your side's Armor is 10% higher. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Earth Elemental",
+      "element": "earth",
+      "tier": 6,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 13000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.47,
+        "secondary": "strength",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2600
+    }
+  },
+  "seismic-crown-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its Cracks",
+    "rule": "Always **Cracks** every enemy struck (1 stack) for 3 turns, with a 40% chance of a second stack (was Armor −20% for 2 turns).",
+    "description": "Fracture the ground under all enemies for [X] Earth damage, Cracking each for 3 turns, with a 40% chance to Crack it twice.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seismic Crown",
+      "element": "earth",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11300,
+      "power": {
+        "base": 15,
+        "primary": "intelligence",
+        "primaryRatio": 0.88,
+        "secondary": "strength",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2610
+    }
+  },
+  "meteor-spire-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "80% of the tier's reference",
+    "rule": "The falling spire splashes every other enemy for 25% of [X] (new); a 20% chance to stun the target for 1 turn (was 30%). A 30% chance to set the target **Burning** (Fire's status, borrowed, SP61) for 2 turns, for 15% of the hit each turn: a falling meteor.",
+    "description": "Bring a stone spire down on one enemy for [X] Earth damage, splashing every other enemy for 25% of that, with a 20% chance to stun the target. The target has a 30% chance to catch fire for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Meteor Spire",
+      "element": "earth",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 20,
+        "primary": "intelligence",
+        "primaryRatio": 1.18,
+        "secondary": "strength",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2620
+    }
+  },
+  "earthquake-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "95% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP quake; every enemy struck is always **Cracked** (1 stack) for 3 turns and has a 50% chance to lose 1 AP at its next turn.",
+    "description": "Shake the earth under all enemies for [X] Earth damage, Cracking every one of them; each has a 50% chance to lose 1 AP on its next turn. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Earthquake",
+      "element": "earth",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 24,
+        "primary": "intelligence",
+        "primaryRatio": 1.4,
+        "secondary": "strength",
+        "secondaryRatio": 0.4
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2621
+    }
+  },
+  "summon-stone-giant-earth-summon": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "As approved in the sample (SP31, SP32): the Level 48 Stone Giant; its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X]; each of its hits has a 40% chance to **Crack** the target (1 stack) for 3 turns. One at a time.",
+    "description": "Summon a friendly Stone Giant whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more. Each of its blows has a 40% chance to Crack its target for 3 turns. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Stone Giant",
+      "element": "earth",
+      "tier": 7,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 19000,
+      "power": {
+        "base": 31,
+        "primary": "intelligence",
+        "primaryRatio": 1.82,
+        "secondary": "wisdom",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2960
+    }
+  },
+  "faultline-burst-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Each enemy takes 10% more for each **Cracked** stack it has (up to +30%) (was Armor −25% for 2 turns).",
+    "description": "Burst the fault lines beneath all enemies for [X] Earth damage, 10% more against each for every Crack it carries.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Faultline Burst",
+      "element": "earth",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "intelligence",
+        "primaryRatio": 1.18,
+        "secondary": "strength",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2970
+    }
+  },
+  "obsidian-pillar-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "The pillar stays between you: you gain a **barrier** of 30% of the damage dealt for 2 turns (new; was a 15% chance to stun).",
+    "description": "Raise an obsidian pillar through one enemy for [X] Earth damage; it shields you with a barrier of 30% of the damage dealt for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Obsidian Pillar",
+      "element": "earth",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 26,
+        "primary": "intelligence",
+        "primaryRatio": 1.55,
+        "secondary": "strength",
+        "secondaryRatio": 0.44
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2980
+    }
+  },
+  "granite-bulwark-earth-support": {
+    "draft": "New-04-Earth.md",
+    "reference": "55% of the tier's reference, per ally, as a barrier",
+    "rule": "A **barrier** of [X] on every ally for 3 turns, and their Armor +20% for 3 turns.",
+    "description": "Raise a granite bulwark around the party: every ally gains a barrier that absorbs [X] damage and 20% more Armor for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Granite Bulwark",
+      "element": "earth",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 17,
+        "primary": "intelligence",
+        "primaryRatio": 1,
+        "secondary": "strength",
+        "secondaryRatio": 0.29
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2981
+    }
+  },
+  "continental-break-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Cracks",
+    "rule": "Always **Cracks** every enemy struck with 2 stacks for 3 turns (was Armor −30% for 2 turns).",
+    "description": "Break the continent beneath all enemies for [X] Earth damage, Cracking each twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Continental Break",
+      "element": "earth",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.26,
+        "secondary": "strength",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3290
+    }
+  },
+  "world-s-weight-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 1% more for every 2 Armor the target has, up to +50% (new); a 20% chance to stun it for 1 turn (was 25%).",
+    "description": "Crush one enemy under the world's weight for [X] Earth damage, more the heavier its Armor (up to half again), with a 20% chance to stun it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "World's Weight",
+      "element": "earth",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 32,
+        "primary": "intelligence",
+        "primaryRatio": 1.89,
+        "secondary": "strength",
+        "secondaryRatio": 0.54
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3300
+    }
+  },
+  "tectonic-spike-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always **Cracks** the target with 2 stacks for 3 turns.",
+    "description": "Drive a tectonic spike into one enemy for [X] Earth damage and Crack it twice over. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tectonic Spike",
+      "element": "earth",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "intelligence",
+        "primaryRatio": 1.37,
+        "secondary": "strength",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3301
+    }
+  },
+  "seismic-cathedral-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the AP loss",
+    "rule": "The ground heaves: every enemy struck loses 1 AP at its next turn (new; was Armor −20% for 2 turns).",
+    "description": "Shake the ground beneath all enemies for [X] Earth damage; every one of them loses 1 AP on its next turn.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seismic Cathedral",
+      "element": "earth",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 27,
+        "primary": "intelligence",
+        "primaryRatio": 1.57,
+        "secondary": "strength",
+        "secondaryRatio": 0.45
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3530
+    }
+  },
+  "mantlebreaker-earth-damage": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Cracks** the target to the full 3 stacks for 3 turns (was Evasion −25% for 2 turns).",
+    "description": "Break one enemy's mantle for [X] Earth damage and Crack it three times over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mantlebreaker",
+      "element": "earth",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 38,
+        "primary": "intelligence",
+        "primaryRatio": 2.23,
+        "secondary": "strength",
+        "secondaryRatio": 0.64
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3540
+    }
+  },
+  "shattered-earth-earth-damage": {
+    "draft": "New-04-Earth.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its sure Cracks",
+    "rule": "Every enemy struck is **Cracked** to the full 3 stacks for 3 turns.",
+    "description": "Shatter the earth under all enemies for [X] Earth damage, Cracking every one of them three times over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shattered Earth",
+      "element": "earth",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.44,
+        "secondary": "strength",
+        "secondaryRatio": 0.41
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3541
+    }
+  },
+  "worldheart-bastion-earth-support": {
+    "draft": "Batch-04-Earth.md",
+    "reference": "60% of the tier's reference, as a party heal, less its buffs",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP, and for 3 turns (was 2) their Armor is 50% higher and they take 20% less spell damage.",
+    "description": "Call on the world's heart: every ally regains [X] HP plus 10% of maximum HP and, for 3 turns, has 50% more Armor and takes 20% less spell damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Worldheart Bastion",
+      "element": "earth",
+      "tier": 10,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 41,
+        "primary": "intelligence",
+        "primaryRatio": 2.41,
+        "secondary": "strength",
+        "secondaryRatio": 0.69
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3740
+    }
+  }
+}

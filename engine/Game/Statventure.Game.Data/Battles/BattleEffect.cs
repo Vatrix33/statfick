@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
@@ -239,20 +240,40 @@ public abstract partial record BattleEffect
         internal override object Slot => (GetType(), string.Join('+', Elements));
     }
 
-    /// <summary>Percent for the power of its spells, or those of one element (GM7's to read).</summary>
+    /// <summary>Percent for the power of its spells, or of some (<see cref="Spells"/>).</summary>
     [NotAPackKind] [Record("battle.effect.spell-power-percent", 1)]
     public sealed record SpellPowerPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
+        [Field(3)] public double? MaxTier { get; init; }
+        [Field(4)] public IReadOnlyList<string>? Categories { get; init; }
+        [Field(5)] public string? ExcludeElement { get; init; }
+
+        /// <summary>The spells it is for.</summary>
+        internal SpellScope Spells => new() { Element = Element, MaxTier = MaxTier, Categories = Categories ?? [], ExcludeElement = ExcludeElement };
+
         public override bool Harmful => Amount < 0;
-        internal override object Slot => (GetType(), Element);
+        internal override object Slot => (GetType(), Spells);
     }
 
-    /// <summary>Percent its spells, or those of one element, cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
+    /// <summary>Percent its spells, or some (<see cref="Spells"/>), cost less Mana; below 0: more (Kugelblitz's mark).</summary>
     [NotAPackKind] [Record("battle.effect.spell-cost-percent", 1)]
     public sealed record SpellCostPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
+        [Field(3)] public string? NamePrefix { get; init; }
+        [Field(4)] public double? MinTier { get; init; }
+        [Field(5)] public double? MaxTier { get; init; }
+        [Field(6)] public bool SummonOnly { get; init; }
+        [Field(7)] public IReadOnlyList<string>? Categories { get; init; }
+        [Field(8)] public string? ExcludeElement { get; init; }
+
+        /// <summary>The spells it is for.</summary>
+        internal SpellScope Spells => new()
+        {
+            Element = Element, NamePrefix = NamePrefix, MinTier = MinTier, MaxTier = MaxTier, SummonOnly = SummonOnly, Categories = Categories ?? [], ExcludeElement = ExcludeElement,
+        };
+
         public override bool Harmful => Amount < 0;
-        internal override object Slot => (GetType(), Element);
+        internal override object Slot => (GetType(), Spells);
     }
 
     /// <summary>Whoever strikes it with a melee weapon takes a share of the damage back, as a spell of an element (Rootbark's autumn).</summary>

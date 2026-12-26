@@ -1,0 +1,1590 @@
+{
+  "frost-shard-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "45% of the tier's reference, per shard; two shards, 90% in all",
+    "rule": "Two shards (new) each strike the target for [X], each with a 25% chance to **Chill** it (1 stack) for 2 turns (was one hit and Speed −5%).",
+    "description": "Cut one enemy with two shards of ice, each dealing [X] Ice damage with a 25% chance to Chill it for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frost Shard",
+      "element": "ice",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 13,
+      "priceSilver": 720,
+      "power": {
+        "base": 3,
+        "primary": "intelligence",
+        "primaryRatio": 0.16,
+        "secondary": "mind",
+        "secondaryRatio": 0.05
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 220
+    }
+  },
+  "ice-bolt-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Chill** the target (1 stack) for 2 turns (was Speed −5%).",
+    "description": "A bolt of ice that deals [X] Ice damage, with a 20% chance to Chill the target for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ice Bolt",
+      "element": "ice",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 675,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.33,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 230
+    }
+  },
+  "minor-cold-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "rule": "Each enemy has a 30% chance to be **Chilled** (1 stack) for 2 turns (was Speed −5% for 2 turns).",
+    "description": "Send a small wind of frost over all enemies; each has a 30% chance to be Chilled for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Minor Cold",
+      "element": "ice",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 6,
+      "priceSilver": 600,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 240
+    }
+  },
+  "ice-shield-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "rule": "For 3 turns, the next 2 weapon attacks that hit you deal 30% less, and each melee attacker among them has a 50% chance to be **Chilled** (1 stack) for 2 turns (was +50% Armor against the next ranged attack).",
+    "description": "Raise a shield of ice for 3 turns: the next two weapon attacks that hit you deal 30% less, and melee attackers have a 50% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Ice Shield",
+      "element": "ice",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 725,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 250
+    }
+  },
+  "frost-nip-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 30% chance to **Chill** the target (1 stack) for 2 turns.",
+    "description": "Nip one enemy with frost for [X] Ice damage, with a 30% chance to Chill it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frost Nip",
+      "element": "ice",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "mind",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 251
+    }
+  },
+  "frost-weapon-ice-support": {
+    "draft": "New-07-Ice.md",
+    "reference": "30% of the tier's reference, per weapon attack",
+    "rule": "For 2 turns, the weapon attacks of yourself or an ally each deal [X] more Ice damage and have a 25% chance to **Chill** the target (1 stack, 2 turns).",
+    "description": "Rime the weapon of yourself or an ally for 2 turns: each attack deals [X] more Ice damage, with a 25% chance to Chill.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frost Weapon",
+      "element": "ice",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 2,
+        "primary": "intelligence",
+        "primaryRatio": 0.1,
+        "secondary": "strength",
+        "secondaryRatio": 0.03
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 252
+    }
+  },
+  "icy-burst-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be **Chilled** (1 stack) for 2 turns (was Speed −5%).",
+    "description": "An explosion of ice that deals [X] Ice damage to all enemies, each with a 25% chance to be Chilled for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Icy Burst",
+      "element": "ice",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1475,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.38,
+        "secondary": "mind",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 700
+    }
+  },
+  "dragonbreath-frost-form-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Its weakening effect stays (a 15% chance to stun for 1 turn); a 25% chance to **Chill** the target (1 stack) for 2 turns.",
+    "description": "Exhale a gust of ice at one enemy for [X] Ice damage, with a 15% chance to stun it and a 25% chance to Chill it.",
+    "weakening": "a 15% chance to stun for 1 turn",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Frost Form",
+      "element": "ice",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 27,
+      "priceSilver": 1525,
+      "power": {
+        "base": 7,
+        "primary": "intelligence",
+        "primaryRatio": 0.43,
+        "secondary": "mind",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 710
+    }
+  },
+  "sudden-spike-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell; a 30% chance to **Chill** the target (1 stack) for 2 turns.",
+    "description": "A sudden icy spike that deals [X] Ice damage, with a 30% chance to Chill the target. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sudden Spike",
+      "element": "ice",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 15,
+      "priceSilver": 1300,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 720
+    }
+  },
+  "freezing-spray-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its likely Chill",
+    "rule": "Each enemy struck has a 50% chance to be **Chilled** (1 stack) for 2 turns, and then a 30% chance to be **Soaked** (Water's status, borrowed, SP60) for 2 turns, setting up the next Ice or Lightning spell (was Speed −10%).",
+    "description": "Spray all enemies with freezing water for [X] Ice damage; each has a 50% chance to be Chilled and then a 30% chance to be Soaked for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Freezing Spray",
+      "element": "ice",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 26,
+      "priceSilver": 1510,
+      "power": {
+        "base": 5,
+        "primary": "intelligence",
+        "primaryRatio": 0.3,
+        "secondary": "mind",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 730
+    }
+  },
+  "icicle-volley-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "28% of the tier's reference, per icicle; three, 90% in all",
+    "rule": "Three icicles (new) each strike a random enemy for [X], each with a 20% chance to **Chill** it (1 stack, 2 turns). Each icicle also has a 15% chance to make its target **Bleed** (Blood's status, borrowed, SP61) for 3 turns.",
+    "description": "Loose three icicles at random enemies, each dealing [X] Ice damage with a 20% chance to Chill its target. Each icicle also has a 15% chance to make its target Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Icicle Volley",
+      "element": "ice",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 3,
+        "primary": "intelligence",
+        "primaryRatio": 0.15,
+        "secondary": "mind",
+        "secondaryRatio": 0.04
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 731
+    }
+  },
+  "frost-armor-ice-support": {
+    "draft": "New-07-Ice.md",
+    "rule": "For 3 turns: Armor +20%, and melee attackers have a 40% chance to be **Chilled** (1 stack, 2 turns).",
+    "description": "Coat yourself or an ally in frost armor for 3 turns: Armor +20%, and melee attackers have a 40% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Frost Armor",
+      "element": "ice",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 732
+    }
+  },
+  "dragonbreath-rimefang-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Its weakening effect stays (a 25% chance to stun for 1 turn); a 25% chance to **Chill** the target (1 stack) for 2 turns.",
+    "description": "Exhale a cone of killing frost at one enemy for [X] Ice damage, with a 25% chance to stun it and a 25% chance to Chill it.",
+    "weakening": "a 25% chance to stun for 1 turn",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Rimefang",
+      "element": "ice",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3500,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.62,
+        "secondary": "mind",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1180
+    }
+  },
+  "glacial-prison-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "75% of the tier's reference",
+    "rule": "Always **Chills** the target with 2 stacks for 3 turns (was Speed −20% for 3 turns).",
+    "description": "Encase one enemy in cracking ice for [X] Ice damage, Chilling it twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacial Prison",
+      "element": "ice",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.58,
+        "secondary": "mind",
+        "secondaryRatio": 0.17
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1190
+    }
+  },
+  "icebound-aegis-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "rule": "For 3 turns: Armor +30%, 25% less Fire damage, and melee attackers have a 40% chance to be **Chilled** (1 stack) for 2 turns (was Armor +[X], which outgrew armor pieces).",
+    "description": "Create a frozen aegis for 3 turns: your Armor rises by 30%, Fire damage against you drops by 25%, and melee attackers have a 40% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Icebound Aegis",
+      "element": "ice",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 32,
+      "priceSilver": 3100,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1200
+    }
+  },
+  "hail-curtain-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "25% of the tier's reference, per hailstorm; three, 75% in all",
+    "rule": "Three hailstorms (new) each strike every enemy for [X], each with a 15% chance to **Chill** it (1 stack) for 2 turns (was one strike and Speed −15%).",
+    "description": "Rake all enemies with three hailstorms, each dealing [X] Ice damage with a 15% chance to Chill each enemy for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hail Curtain",
+      "element": "ice",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3420,
+      "power": {
+        "base": 3,
+        "primary": "intelligence",
+        "primaryRatio": 0.19,
+        "secondary": "mind",
+        "secondaryRatio": 0.06
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1210
+    }
+  },
+  "ice-block-ice-support": {
+    "draft": "New-07-Ice.md",
+    "rule": "You encase yourself in ice (new): you take no damage until the end of your next turn, but you can't act on it; your debuffs don't count down meanwhile.",
+    "description": "Encase yourself in a block of ice: you take no damage until the end of your next turn, but you can't act on it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Ice Block",
+      "element": "ice",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 25,
+      "priceSilver": 3300,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1211
+    }
+  },
+  "numbing-frost-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always **Chills** the target (1 stack) for 3 turns, and its Accuracy −10% for 2 turns (numbed fingers).",
+    "description": "Numb one enemy with frost for [X] Ice damage: it is Chilled for 3 turns and its Accuracy drops by 10% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Numbing Frost",
+      "element": "ice",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.62,
+        "secondary": "mind",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1212
+    }
+  },
+  "absolute-zero-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Chill",
+    "rule": "Always **Chills** every enemy struck (1 stack) for 3 turns (was Speed −20% for 3 turns).",
+    "description": "Flash-freeze the enemy ranks for [X] Ice damage, Chilling every one of them for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Absolute Zero",
+      "element": "ice",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 54,
+      "priceSilver": 6000,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1680
+    }
+  },
+  "glacial-spear-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Its 20% chance to stun for 1 turn stays; a 50% chance to **Chill** the target with 2 stacks for 2 turns.",
+    "description": "Impale one enemy with ancient ice for [X] Ice damage, with a 20% chance to stun it and a 50% chance to Chill it twice over.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacial Spear",
+      "element": "ice",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 51,
+      "priceSilver": 6000,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1690
+    }
+  },
+  "frozen-sanctuary-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "80% of the tier's reference, as a barrier",
+    "rule": "A **barrier** of [X] for 3 turns, and 40% less Fire damage for 3 turns (was Armor +[X]).",
+    "description": "Shelter yourself or an ally in enchanted ice: a barrier that absorbs [X] damage and 40% less Fire damage for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frozen Sanctuary",
+      "element": "ice",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 45,
+      "priceSilver": 5700,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.75,
+        "secondary": "mind",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1700
+    }
+  },
+  "shatterstorm-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Frozen enemies **shatter**: they take 50% more and their Frozen ends; Chilled ones take 10% more per stack (new; was Evasion −15%).",
+    "description": "Shatter ice over all enemies for [X] Ice damage; Frozen ones shatter for 50% more, Chilled ones take 10% more for each stack of Chill.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shatterstorm",
+      "element": "ice",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6140,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1710
+    }
+  },
+  "ice-mirror-ice-support": {
+    "draft": "New-07-Ice.md",
+    "rule": "Raises a mirror of ice (new): the next 2 single-target attacks or spells aimed at you within 3 turns each have a 50% chance to strike the mirror instead.",
+    "description": "Raise a mirror of ice beside you: within 3 turns, the next two attacks or spells aimed at you each have an even chance to strike the mirror instead.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Ice Mirror",
+      "element": "ice",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1711
+    }
+  },
+  "frozen-ground-ice-support": {
+    "draft": "New-07-Ice.md",
+    "rule": "For 3 turns the ground freezes (new): at the start of each of its turns, every enemy has a 40% chance to be **Chilled** (1 stack, 2 turns).",
+    "description": "Freeze the ground under the enemies for 3 turns: at the start of each of their turns, each has a 40% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Frozen Ground",
+      "element": "ice",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1712
+    }
+  },
+  "dragonbreath-winter-dominion-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Speed −20% for 2 turns); each enemy struck has a 25% chance to be **Chilled** (1 stack) for 2 turns.",
+    "description": "Exhale killing frost across all enemies for [X] Ice damage, reducing their Speed by 20% for 2 turns, with a 25% chance to Chill each.",
+    "weakening": "Speed −20% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Winter Dominion",
+      "element": "ice",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 9300,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.79,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2200
+    }
+  },
+  "frost-prison-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "80% of the tier's reference",
+    "rule": "A target that is already **Chilled** is Frozen at once; any other is Chilled with 2 stacks for 2 turns (new; was a 25% stun chance).",
+    "description": "Lock one enemy in crushing ice for [X] Ice damage: if it is Chilled, it freezes; if not, it is Chilled twice over.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frost Prison",
+      "element": "ice",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 78,
+      "priceSilver": 8900,
+      "power": {
+        "base": 17,
+        "primary": "intelligence",
+        "primaryRatio": 0.98,
+        "secondary": "mind",
+        "secondaryRatio": 0.28
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2210
+    }
+  },
+  "crystal-bulwark-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "rule": "Every ally's Armor +20% and 30% less Fire damage for 3 turns (was Armor +[X] and Fire −35% for 2 turns).",
+    "description": "Raise a crystal bulwark around the party for 3 turns: every ally's Armor rises by 20% and Fire damage against them drops by 30%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Crystal Bulwark",
+      "element": "ice",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 70,
+      "priceSilver": 8400,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2220
+    }
+  },
+  "summon-ice-elemental-ice-summon": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Ice Elemental (Level 25, 273 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Chill** their target (1 stack, 2 turns); while it stands, enemies freeze at 2 stacks of Chill instead of 3 (new). One at a time.",
+    "description": "Summon a friendly Ice Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Chill; while it stands, enemies freeze at two stacks of Chill instead of three. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Ice Elemental",
+      "element": "ice",
+      "tier": 5,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 82,
+      "priceSilver": 9800,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.22,
+        "secondary": "mind",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2230
+    }
+  },
+  "cryostasis-ice-support": {
+    "draft": "New-07-Ice.md",
+    "rule": "Freezes an ally in stasis (new): they take no damage until the end of their next turn and can't act on it; when it ends they regain 25% of their maximum HP and all their debuffs end.",
+    "description": "Freeze an ally in stasis: until the end of their next turn they take no damage and can't act; then they thaw with 25% of their maximum HP restored and every debuff gone.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Cryostasis",
+      "element": "ice",
+      "tier": 5,
+      "kind": "support",
+      "target": "other-ally",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2231
+    }
+  },
+  "glacier-crash-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "130% of the tier's reference, the 4 AP rule",
+    "rule": "A heavy 4 AP strike; it always **Chills** the target with 2 stacks for 2 turns.",
+    "description": "Drop a glacier on one enemy for [X] Ice damage, Chilling it twice over. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacier Crash",
+      "element": "ice",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 4,
+      "mana": 90,
+      "priceSilver": 8800,
+      "power": {
+        "base": 27,
+        "primary": "intelligence",
+        "primaryRatio": 1.59,
+        "secondary": "mind",
+        "secondaryRatio": 0.45
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2232
+    }
+  },
+  "glacial-eclipse-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its Chills",
+    "rule": "Always **Chills** every enemy struck (1 stack) for 2 turns, with a 40% chance of a second stack (was Speed −25%).",
+    "description": "Blanket all enemies in black ice for [X] Ice damage, Chilling each for 2 turns, with a 40% chance to Chill it twice.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacial Eclipse",
+      "element": "ice",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11200,
+      "power": {
+        "base": 15,
+        "primary": "intelligence",
+        "primaryRatio": 0.88,
+        "secondary": "mind",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2660
+    }
+  },
+  "absolute-spear-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Its 30% chance to stun for 1 turn stays; a 30% chance to **Chill** the target (1 stack) for 2 turns.",
+    "description": "Skewer one enemy with absolute frost for [X] Ice damage, with a 30% chance to stun it and a 30% chance to Chill it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Absolute Spear",
+      "element": "ice",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.25,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2670
+    }
+  },
+  "frozen-mercy-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP, ends their Burning and Fire damage against them −35% for 2 turns (was [X] plus 15%).",
+    "description": "Restore [X] HP plus 10% of maximum HP to yourself or an ally, put out any Burning and reduce the Fire damage they take by 35% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frozen Mercy",
+      "element": "ice",
+      "tier": 6,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11600,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.25,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2680
+    }
+  },
+  "winters-embrace-ice-support": {
+    "draft": "New-07-Ice.md",
+    "reference": "55% of the tier's reference, 75% for all allies, less its wards",
+    "rule": "Heals every ally for [X]; for 3 turns they can't be Chilled and take 20% less Fire damage.",
+    "description": "Wrap the party in winter's embrace: every ally regains [X] HP, can't be Chilled, and takes 20% less Fire damage for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Winter's Embrace",
+      "element": "ice",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.81,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2681
+    }
+  },
+  "permafrost-torrent-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Always **Chills** every enemy struck (1 stack), and every enemy's Chill lasts 2 turns longer (new; was Speed −25%).",
+    "description": "Bury all enemies under a permafrost torrent for [X] Ice damage, Chilling each and making every Chill on them last 2 turns longer.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Permafrost Torrent",
+      "element": "ice",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.09,
+        "secondary": "mind",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3020
+    }
+  },
+  "glacial-lance-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A Frozen target **shatters**: it takes 50% more and its Frozen ends; any other has a 40% chance to be **Chilled** (1 stack) for 2 turns (was a 20% stun chance).",
+    "description": "Pierce one enemy with a glacial lance for [X] Ice damage; a Frozen one shatters for 50% more, any other has a 40% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacial Lance",
+      "element": "ice",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 28,
+        "primary": "intelligence",
+        "primaryRatio": 1.64,
+        "secondary": "mind",
+        "secondaryRatio": 0.47
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3030
+    }
+  },
+  "whiteout-veil-ice-support": {
+    "draft": "Batch-07-Ice.md",
+    "rule": "For 3 turns: Evasion +25% and 15% less weapon damage (was Armor +[X] and −15% weapon damage for 2 turns).",
+    "description": "Hide yourself or an ally in a whiteout for 3 turns: Evasion rises by 25% and weapon damage against them drops by 15%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Whiteout Veil",
+      "element": "ice",
+      "tier": 7,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3040
+    }
+  },
+  "frost-nova-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its Chills",
+    "rule": "Every enemy struck is always **Chilled** with one more stack for 2 turns, so any at 2 stacks freezes.",
+    "description": "Burst frost from you across all enemies for [X] Ice damage, Chilling every one of them once more.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frost Nova",
+      "element": "ice",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 17,
+        "primary": "intelligence",
+        "primaryRatio": 1,
+        "secondary": "mind",
+        "secondaryRatio": 0.29
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3041
+    }
+  },
+  "zero-horizon-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Chills",
+    "rule": "Always **Chills** every enemy struck with 2 stacks for 2 turns (was Speed −30%).",
+    "description": "Freeze the horizon over all enemies for [X] Ice damage, Chilling each twice over for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Zero Horizon",
+      "element": "ice",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.26,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3330
+    }
+  },
+  "everfrost-spike-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Always **Chills** the target (1 stack) for 3 turns; a Frozen target stays Frozen 1 turn longer instead (new; was a 25% stun chance).",
+    "description": "Pierce one enemy with an everfrost spike for [X] Ice damage, Chilling it for 3 turns; a Frozen one stays Frozen a turn longer.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Everfrost Spike",
+      "element": "ice",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 34,
+        "primary": "intelligence",
+        "primaryRatio": 1.99,
+        "secondary": "mind",
+        "secondaryRatio": 0.57
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3340
+    }
+  },
+  "rime-spike-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always **Chills** the target (1 stack) for 2 turns, and a Frozen target **shatters** (+50%, its Frozen ends).",
+    "description": "Drive a rime spike into one enemy for [X] Ice damage, Chilling it; a Frozen one shatters for 50% more. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rime Spike",
+      "element": "ice",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "intelligence",
+        "primaryRatio": 1.37,
+        "secondary": "mind",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3341
+    }
+  },
+  "glacial-silence-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the freezes",
+    "rule": "Every enemy that is already **Chilled** is Frozen at once (new; was Speed −20%).",
+    "description": "Bring a glacial silence over all enemies for [X] Ice damage; every one that is Chilled freezes.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Glacial Silence",
+      "element": "ice",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 27,
+        "primary": "intelligence",
+        "primaryRatio": 1.57,
+        "secondary": "mind",
+        "secondaryRatio": 0.45
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3570
+    }
+  },
+  "winters-needle-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Deals 15% more for each **Chill** stack on the target (up to +45%), then Chills it (1 stack) for 2 turns (was a 25% stun chance).",
+    "description": "Skewer one enemy with winter's needle for [X] Ice damage, 15% more for each stack of Chill on it; it is then Chilled for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Winter's Needle",
+      "element": "ice",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 43,
+        "primary": "intelligence",
+        "primaryRatio": 2.49,
+        "secondary": "mind",
+        "secondaryRatio": 0.71
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3580
+    }
+  },
+  "frozen-tomb-ice-damage": {
+    "draft": "New-07-Ice.md",
+    "reference": "70% of the tier's reference, now, and half of [X] again when it thaws",
+    "rule": "The target is entombed (new): Frozen for 2 turns instead of 1, and when it thaws it takes half of [X] again. A boss resists half the time (then it is Chilled twice over instead).",
+    "description": "Seal one enemy in a frozen tomb for [X] Ice damage: it stays Frozen for 2 turns and takes half of that again as it thaws. A boss resists half the time and is Chilled twice over instead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Frozen Tomb",
+      "element": "ice",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 31,
+        "primary": "intelligence",
+        "primaryRatio": 1.83,
+        "secondary": "mind",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3581
+    }
+  },
+  "the-unending-winter-ice-damage": {
+    "draft": "Batch-07-Ice.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Every enemy struck is Frozen, even one that has just thawed, and its Speed −40% for 3 turns stays (its 20% stun chance becomes the sure freeze).",
+    "description": "Bring the unending winter on all enemies for [X] Ice damage: every one of them freezes, and their Speed drops by 40% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "The Unending Winter",
+      "element": "ice",
+      "tier": 10,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 38,
+        "primary": "intelligence",
+        "primaryRatio": 2.21,
+        "secondary": "mind",
+        "secondaryRatio": 0.63
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3760
+    }
+  }
+}

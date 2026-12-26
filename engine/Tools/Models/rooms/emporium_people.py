@@ -12,6 +12,7 @@ import hair
 import kit
 import people
 import wares
+from acting import Actor, Ground, settle
 from kit import Shape, X, Y, Z, ellipsoid, kit2, lathe, oval, place, smoothstep, spline_path, sweep, tube
 from people import SLEEVE, Person, Pose, body_folds, skirt_folds
 from tones import M, add
@@ -32,7 +33,7 @@ def ring_of(p, mat, z, out, thick, tilt=0.0, name="ring", start=0, share=1.0, bo
     return p.add(made, mat, bone or weights.trunk_weights)
 
 
-def merchant(room):
+def merchant(left="open", right="open"):
     """Broad and beaming: a wine-red velvet cap, a forked grey beard, a long coat of deep green with fur at neck and sleeves, a gold chain."""
     p = Person("man", "strong", ("#f3c6a4", "#c37f69", "#dda28c"), "merchant", 1.0)
     coat, coat_ = p.cloth("merchant-coat", "#2f7a68", "#1f4a52")
@@ -41,7 +42,7 @@ def merchant(room):
     gold = add("merchant-gold", "#f0c75a", "#ab783a", figure=1.0, gloss=0.8)
     velvet, velvet_ = p.cloth("merchant-velvet", "#9c2f48", "#5a1c38")
     grey = add("merchant-beard", "#a59aa0", "#685c74", figure=1.0)
-    p.arms(left="open", right="open")
+    p.arms(left, right)
     belly = body.torso_shell("under", 0.93, 1.345, 0.016, 40, count=72)          # a stout man's front
     for i, v in enumerate(belly.v):
         k = 0.075 * math.exp(-((v[2] - 1.035) / 0.115) ** 2)
@@ -114,6 +115,12 @@ def merchant(room):
     ellipsoid(brooch, H(-38, 0.158, 0.046)[0], X * 0.013, Y * 0.010, Z * 0.013, 0, 14, 8)
     p.add(brooch, gold, "head")
     del velvet_
+    return p
+
+
+def showing(room):
+    """At dusk the merchant shows a well of gravity with both hands."""
+    p = merchant()
     at = Vector((-0.52, 8.06, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(24), 4, "Z")
     to = room_matrix.inverted()
@@ -233,15 +240,15 @@ def wizard(room):
     room.put(s, shadow=False)
 
 
-def boy(room):
-    """The shop's boy on the ladder, one hand on it, the other after a tin at the edge of its board."""
-    p = Person("man", "slender", ("#c98f68", "#8c5a48", "#ab7259"), "shopboy", 0.84, 1.16, 1.12)
+def boy(face="shopboy", left="grip", right="open"):
+    """The shop's boy: brown, black hair, an orange waistcoat."""
+    p = Person("man", "slender", ("#c98f68", "#8c5a48", "#ab7259"), face, 0.84, 1.16, 1.12)
     shirt, shirt_ = p.cloth("boy-shirt", "#f6ecd6", "#b5a4ac")
     vest, vest_ = p.cloth("boy-vest", "#d08a3c", "#87503a")
     trousers = add("boy-trousers", "#4f6a8c", "#2f3f63", figure=1.0)
     shoe = add("boy-shoe", "#5c3f34", "#362527", figure=1.0)
     black = add("boy-hair", "#4a3a42", "#271e2c", figure=1.0)
-    p.arms(right="open")
+    p.arms(left, right)
     p.trunk(shirt, 0.96, 1.350, 0.010, 34)
     sleeve = p.along_arm(shirt, 0.0, 0.62, 0.014, lambda t: 0.014 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8, closed=True, crumple=0.007)
     p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], shirt_, both=True)
@@ -253,6 +260,12 @@ def boy(room):
     study = people.study("man_head")
     p.add(study.cap_mesh(), black, "head")
     p.add(study.hair_mesh(), black, "head")
+    return p
+
+
+def climbing(room):
+    """At dusk the boy stands on the ladder, one hand on it, the other after a tin at the edge of its board."""
+    p = boy()
     a, b = emporium.LADDER
     rung = lambda k: a.lerp(b, 0.09 + 0.098 * k)                                                                                        # noqa: E731
     low, high = rung(2), rung(3)
@@ -271,8 +284,8 @@ def boy(room):
     p.put(room, pose, room_matrix, "shopboy")
 
 
-def porter(room):
-    """Coming in from the left with four parcels, his chin on the top one, his cap pushed back."""
+def porter():
+    """The porter: a red shirt, a sand-coloured apron, his cap pushed back."""
     p = Person("man", "average", ("#fad7bc", "#d5937e", "#e8b19d"), "porter", 0.97)
     shirt, shirt_ = p.cloth("porter-shirt", "#c9584a", "#7e3140")
     apron, apron_ = p.cloth("porter-apron", "#e6d3a6", "#a28c86")
@@ -307,6 +320,12 @@ def porter(room):
     cap.fan(rows[-1], H(0, 0.228, 0.040)[0] * 0.5 + H(180, 0.228, 0.040)[0] * 0.5)
     p.add(cap, felt, "head")
     del apron_
+    return p
+
+
+def with_parcels(room):
+    """At dusk the porter comes in from the left with four parcels, his chin on the top one."""
+    p = porter()
     at = Vector((-2.36, 6.55, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(46), 4, "Z")
     pose = Pose(hips=(0, 0, -0.015), hip=(-3, 0, 0), trunk=(-7, 0, 0), chest=(-3, 0, 0), head=(4, -22, 8),
@@ -335,8 +354,271 @@ def porter(room):
         z += high + 0.002
 
 
+def tricorn():
+    """A captain's hat for a head's crown at the origin: a round crown, its wide brim turned up on three sides, its edge to be of gold."""
+    s = kit2.MB("tricorn")
+    seg = 72
+
+    def up(a):                                                              # 0 at the three points, 1 between them
+        return 0.5 - 0.5 * math.cos(3 * a)
+    rings = []
+    for r, z in ((0.0, 0.066), (0.040, 0.063), (0.072, 0.050), (0.090, 0.022), (0.098, -0.012), (0.100, -0.030)):
+        rings.append(s.add([(r * math.sin(a) * 0.96, -r * math.cos(a) * 1.06, z) for a in (2 * math.pi * k / seg for k in range(seg))]))
+    for j in range(1, 11):
+        t = j / 10
+        ring = []
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            u = up(a)
+            out = 0.100 + (0.128 * t) * (1 - u) + 0.040 * math.sin(math.pi / 2 * min(1, 2 * t)) * u
+            z = -0.030 - 0.006 * t * (1 - u) + 0.122 * t ** 1.25 * u + 0.022 * t * t * (1 - u)
+            ring.append((out * math.sin(a) * 0.96, -out * math.cos(a) * 1.06, z))
+        rings.append(s.add(ring))
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        s.bridge(a, b, 1 if i >= len(rings) - 3 else 0)
+    inner = s.add([Vector(s.v[i]) * 0.97 + Vector((0, 0, -0.007)) for i in rings[-1]])
+    s.bridge(rings[-1], inner, 1)
+    lower = s.add([(0.098 * math.sin(a) * 0.96, -0.098 * math.cos(a) * 1.06, -0.040) for a in (2 * math.pi * k / seg for k in range(seg))])
+    s.bridge(inner, lower, 0)
+    s.f = [tuple(reversed(f)) for f in s.f]
+    return s
+
+
+def parted(mb, count, open_):
+    """A ring-woven garment opened down its front: each row's points moved together until they begin and end `open_(t)` points from the middle."""
+    rows = len(mb.v) // count
+    v, w = [Vector(q) for q in mb.v], mb.w
+    for r in range(rows):
+        low = open_(r / (rows - 1))
+        for i in range(count):
+            at = low + (count - 2 * low) * i / (count - 1)
+            k = int(at)
+            a, b = r * count + k % count, r * count + (k + 1) % count
+            mb.v[r * count + i] = tuple(v[a].lerp(v[b], at - k))
+            mb.w[r * count + i] = w[a] if at - k < 0.5 else w[b]
+    kept = [i for i in range(len(mb.f)) if i % count != count - 1]
+    mb.f, mb.m = [mb.f[i] for i in kept], [mb.m[i] for i in kept]
+
+
+def captain(room):
+    """By day: weathered, a fair moustache, his hair in a queue; a navy coat with gold on it, a tricorn, high boots. One fist on his hip, he looks
+    through the great spyglass, the other eye shut."""
+    p = Person("man", "average", ("#dd9f77", "#9c5f4c", "#bd7f63"), "captain", 1.06, 1.0, 1.04)
+    linen, linen_ = p.cloth("captain-linen", "#f8f1e2", "#b7a8b6")
+    coat, coat_ = p.cloth("captain-coat", "#34548f", "#1f2f5c")
+    gold = add("captain-gold", "#f0c75a", "#ab783a", figure=1.0, gloss=0.8)
+    waist, waist_ = p.cloth("captain-waistcoat", "#c8473f", "#7a2836")
+    white = add("captain-breeches", "#efe5d0", "#a8979e", figure=1.0)
+    boot, cuff = add("captain-boots", "#4b3a3c", "#2a2028", figure=1.0), add("captain-cuffs", "#7a5340", "#4a3030", figure=1.0)
+    fair = add("captain-hair", "#d2a055", "#8a5a3c", figure=1.0)
+    felt = add("captain-hat", "#3d4260", "#23253f", figure=1.0)
+    p.arms("grip", "grip")
+    p.trunk(linen, 0.96, 1.356, 0.010, 34)
+    p.trunk(linen, 1.340, 1.378, 0.018, 5)
+    vest = p.trunk(waist, 0.955, 1.318, 0.016, 34, "vest")
+    p.creases(vest, 72, body_folds(0.14, 1.0, 0.010), waist_)
+    sleeve = p.along_arm(coat, 0.0, 0.86, 0.018, lambda t: 0.014 * math.sin(math.pi * min(1, t * 0.8)) ** 0.8, closed=True, crumple=0.006)
+    p.creases(sleeve, sleeve.round, SLEEVE, coat_, both=True)
+    p.along_arm(coat, 0.72, 0.875, 0.036, lambda t: 0.006 * t)                                    # wide cuffs, a braid along them
+    p.along_arm(gold, 0.715, 0.745, 0.040)
+    p.along_arm(linen, 0.86, 0.945, 0.014, lambda t: 0.012 * t)
+    open_ = lambda k: 6 + 5 * smoothstep(12, 34, k)                                                                                    # noqa: E731
+    shell = body.torso_shell("coat", 0.93, 1.346, 0.028, 40, count=72)
+    p.add(shell, coat, weights.trunk_weights)
+    parted(shell, 72, lambda t: open_(40 * t))
+    p.creases(shell, 72, body_folds(0.14, 1.0, 0.011), coat_)
+    skirts = p.hang(coat, 0.985, 0.42, lambda t: 0.034 + 0.125 * t ** 0.9, folds=7, depth=0.020, rows=26, edge=gold, count=108)
+    parted(skirts, 108, lambda t: 10 + 8 * t)
+    for side in (1, -1):                                                                          # a braid down both edges, buttons beside it
+        edge, line = kit2.MB("coat-edge"), []
+        for k in range(14):
+            z = 1.335 - 0.36 * k / 13
+            line.append(Vector(body.torso_ring(z, 0.032, 180)[round(side * open_(40 * (z - 0.93) / 0.416) * 2.5) % 180]))
+        sweep(edge, line, [Z.cross(Vector((0, -1, 0)))] * 14, lambda i: oval(0.0105, 0.0055, 10))
+        for k in range(6):
+            q = Vector(body.torso_ring(1.300 - 0.055 * k, 0.033, 180)[round(side * (open_(40 * (0.37 - 0.055 * k) / 0.416) * 2.5 + 8)) % 180])
+            ellipsoid(edge, q, X * 0.0095, Y * 0.0060, Z * 0.0095, 0, 10, 6)
+        p.add(edge, gold, weights.trunk_weights)
+    p.trunk(gold, 0.975, 1.012, 0.024, 4, "belt")
+    shoulder = kit2.MB("epaulette")
+    top = body.ARM[1] + Vector((0.004, 0.0, 0.050))
+    ellipsoid(shoulder, top, Vector((0.052, 0, -0.012)), Y * 0.044, Vector((0.004, 0, 0.012)), 0, 20, 8)
+    for k in range(11):
+        a = math.radians(-100 + 20 * k)
+        q = top + Vector((0.048 * math.cos(a), 0.042 * math.sin(a), -0.012))
+        ellipsoid(shoulder, q + Vector((0.004 * math.cos(a), 0, -0.018)), X * 0.0072, Y * 0.0072, Z * 0.024, 0, 8, 6)
+    p.add(shoulder, gold, "shoulder.L", both=True)
+    knot = kit2.MB("cravat")
+    root = Vector(body.torso_ring(1.325, 0.022, 180)[0])
+    for k, (w, z) in enumerate(((0.026, 0.0), (0.030, -0.030), (0.034, -0.062))):
+        ellipsoid(knot, root + Vector((0, -0.003 + 0.002 * k, z)), X * w, Y * 0.012, Z * 0.022, 0, 16, 8)
+    p.add(knot, linen, "chest")
+    p.trousers(white, 0.26, 0.010)
+    p.boots(boot, cuff, 0.42)
+    del linen_
+    p.add(people.study("man_head").cap_mesh(), fair, "head")
+    fitbody.drape_on_shoulders()
+    p.add(people.study("man_head").hair_mesh(), fair, "head")
+    H = people.study("man_head").H
+    queue, bow = kit2.MB("queue"), kit2.MB("queue-bow")
+    root = H(180, 0.080, 0.014)[0]
+    for i in range(5):
+        a = 2 * math.pi * i / 5
+        out = Vector((0.012 * math.cos(a), 0.010 * math.sin(a), 0))
+        pts = [root + out * 0.4, root + out + Vector((0, 0.026, -0.030)), root + out * 1.3 + Vector((0, 0.036, -0.090)),
+            root + out * 0.6 + Vector((0, 0.030, -0.165))]
+        hair.lock(queue, [(q, Vector((math.cos(a) * 0.4, 1, 0.1)).normalized()) for q in pts], 0.030, 0.014, rings=20, taper=0.5, root=0.3)
+    ellipsoid(bow, root + Vector((0, 0.022, -0.022)), X * 0.020, Y * 0.018, Z * 0.011, 0, 14, 8)
+    for q in (-1, 1):
+        ellipsoid(bow, root + Vector((q * 0.026, 0.028, -0.022)), Vector((0.022, 0, q * 0.006)), Y * 0.008, Z * 0.014, 0, 12, 7)
+    p.add(queue, fair, hair.falls(1.37, 1.27))
+    p.add(bow, felt, "head")
+    p.add(hair.moustache(0.78, 0.013), fair, "head")
+    p.add(hair.brows(), fair, "head")
+    study = people.study("man_head")
+    hat, crown = tricorn(), study.CH + study.HH * study.K
+    tip = Matrix.Rotation(math.radians(4), 3, "X")
+    hat.v = [tuple(tip @ (Vector(v) * 1.20) + Vector((0, 0.008, crown - 0.006))) for v in hat.v]
+    p.add(hat, [felt, gold], "head")
+    eye, way = emporium.eyepiece("day")
+    flat_way = Vector((way.x, way.y, 0)).normalized()
+    side = Vector((-flat_way.y, flat_way.x, 0))                                                   # his left: away from us
+    at = Vector((eye.x, eye.y, 0)) - flat_way * 0.25 + side * 0.036
+    him = Actor(p, at, math.degrees(math.atan2(way.x, -way.y)))
+    him.body(hips=(0, 0, 0), hip=(4, 0, 0), trunk=(11, -10, 0), chest=(6, -8, 0), collar_L=(18, 18), collar_R=(2, -8))
+    him.bring("R", eye - way * 0.012, eye + way * 3.0)
+    him.grip("L", eye + way * 0.24 + Vector((0, 0, -0.012)), side * 0.6 - Z, side * -0.5 + Z * 0.8 + flat_way * 0.3, way)
+    hip = him.matrix @ (Vector((-0.262, 0.000, 1.085)) + him.given["hips"])
+    him.hand("R", hip, side * -0.9 - flat_way * 0.45, flat_way * 0.70 + side * 0.18 - Z * 0.50, side * 0.95 - Z * 0.2 + flat_way * -0.1)
+    him.put(room, "captain")
+
+
+def watching(room):
+    """By day the merchant leans on the counter and lets the captain look, one hand open toward the glass."""
+    p = merchant()
+    him = Actor(p, (-0.62, 8.06, 0), -26)
+    him.body(hips=(0, 0, 0), hip=(3, 0, 2), trunk=(9, -2, 2), chest=(4, -2, 0), collar_L=(10, 8), collar_R=(4, 10))
+    him.hand("L", (-0.32, 7.50, 1.012), (0.8, 0.4, 0.2), (-0.35, -0.93, 0.0), (0.05, 0.0, -1.0))
+    him.hand("R", (-1.08, 7.50, 1.335), (-0.6, 0.5, -0.8), (-0.88, -0.35, 0.10), (-0.10, -0.35, 0.93))
+    him.look((-1.95, 6.80, 1.50), -4)
+    him.put(room, "merchant")
+
+
+def carrying(room):
+    """By day the porter brings crates in: one on his shoulder, one under his arm, and those he has set down already."""
+    p = porter()
+    him = Actor(p, (0.98, 6.32, 0), -30)
+    turn_ = him.matrix.to_3x3()
+    him.body(hips=(0, 0, -0.016), hip=(1, 0, 0), trunk=(5, 4, -7), chest=(2, 3, -4), collar_L=(16, 6), collar_R=(-4, 4))
+    box = him.matrix @ Vector((0.215, 0.010, 1.545))                                        # the shoulder's crate: its middle
+    him.hand("L", box + turn_ @ Vector((0.188, -0.108, -0.010)), turn_ @ Vector((0.9, -0.5, -0.5)), turn_ @ Vector((-0.45, -0.10, 0.88)),
+        turn_ @ Vector((-0.95, 0.15, -0.20)))
+    low = him.matrix @ Vector((-0.330, -0.030, 1.010))                                      # the arm's: its middle
+    him.hand("R", low + turn_ @ Vector((-0.110, -0.110, -0.105)), turn_ @ Vector((-0.8, 0.7, -0.2)), turn_ @ Vector((0.55, -0.55, -0.30)),
+        turn_ @ Vector((0.45, 0.10, 0.88)))
+    him.foot("L", him.matrix @ Vector((0.10, -0.24, 0.112)), turn_ @ Vector((0.2, -1, 0)), 10, -8)
+    him.foot("R", him.matrix @ Vector((-0.10, 0.20, 0.135)), turn_ @ Vector((-0.2, -1, 0)), -8, 26)
+    him.look((-0.30, 5.6, 1.30), -5)
+    him.put(room, "porter")
+    yaw = him.matrix.to_euler().z * 57.29578
+    room.put(wares.crate_box(0.31, 0.46, 0.25, 3, None), place(box.x, box.y, box.z - 0.125, turn=yaw, tip=3, roll=-8))
+    room.put(wares.crate_box(0.24, 0.42, 0.22, 5, None), place(low.x, low.y, low.z - 0.11, turn=yaw, roll=-6))
+    emporium.crates(room, "day")
+
+
+def writing(room):
+    """By night the merchant sits up over his ledger, a goose quill in his hand, by the last candle."""
+    p = merchant("open", "grip")
+    him = Actor(p, (-0.86, 8.02, 0), -6)
+    him.body(hips=(0, 0, 0), hip=(4, 0, 0), trunk=(14, 0, 0), chest=(7, 0, 0), collar_L=(12, 14), collar_R=(6, 16))
+    nib = Vector((-0.965, 7.200, emporium.HIGH + 0.050))
+    him.hand("R", nib + Vector((-0.050, 0.110, 0.060)), (-0.9, 0.3, -0.3), (0.25, -0.85, -0.38), (0.55, 0.25, -0.75))
+    him.hand("L", (-0.61, 7.50, emporium.HIGH + 0.030), (0.9, 0.3, -0.1), (-0.78, -0.62, 0.02), (0.02, -0.02, -1.0))
+    him.look(nib + Vector((0.03, 0, 0)), -4)
+    him.put(room, "merchant")
+    held = him.held("R").translation
+    way = (held - nib).normalized() + Vector((0.10, 0.10, 0.35))
+    quill(room, nib, nib + way.normalized() * 0.40)
+
+
+def quill(room, nib, end):
+    """A goose quill from its nib to its end, its vane curved."""
+    s = Shape("quill", 1)
+    white, shaft = add("quill", "#fbf6ea", "#b3a9bf", figure=0.6), add("quill-shaft", "#e9d3a0", "#a58560")
+    way = (end - nib).normalized()
+    side = way.cross(Vector((0, -1, 0))).normalized()
+    bow = lambda t: nib.lerp(end, t) + side * 0.050 * math.sin(math.pi * t) * t                                                        # noqa: E731
+    tube(s, [bow(k / 10) for k in range(11)], lambda t: 0.0038 * (1 - 0.6 * t), 7, shaft, 20, tint=0.0)
+    n = 22
+    for q in (1, -1):
+        s.part(0.0, smooth=True)
+        rows = []
+        for k in range(n + 1):
+            t = 0.36 + 0.64 * k / n
+            wide = (0.034 if q > 0 else 0.022) * math.sin(math.pi * min(1, (k / n) * 0.86 + 0.14)) ** 0.7
+            wide *= 0.72 if k % 7 == 5 else 1.0                                              # where the barbs have parted
+            rows.append(s.add([bow(t), bow(t) + side * q * wide - way * wide * 0.8 + Vector((0, 0.004, 0))]))
+        for a, b in zip(rows, rows[1:]):
+            s.bridge(a, b, white, closed=False)
+    room.put(s)
+
+
+def asleep_on_the_crates(room):
+    """By night the boy has lain down on the crates, knees drawn up, his head on a sack, a rug over him."""
+    p = boy("shopboy-asleep", "open", "open")
+    x0, y, top = emporium.crates(room, "night")
+    half = 0.150                                                                              # half his shoulders' width: he lies on his right side
+    him = Actor(p, (0, 0, 0), 0)
+    him.matrix = Matrix.Translation((x0 + 1.52, y + 0.05, top + half + 0.004)) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+    him.to = him.matrix.inverted()
+    him.flat = him.to.to_3x3()
+    him.body(hips=(0, 0, 0), hip=(4, 0, 2), trunk=(16, 0, 4), chest=(12, 0, 4), collar_L=(4, 18), collar_R=(2, 26))
+    him.given |= {"hand.R": ((-0.105, -0.235, 1.165), (-0.35, -0.7, -1.0), (0.10, 0.45, 0.88), (0.85, 0.40, -0.20)),
+        "hand.L": ((-0.060, -0.320, 0.950), (0.8, -0.2, -0.6), (-0.55, -0.70, 0.35), (-0.80, 0.50, -0.20)),
+        "foot.L": ((0.030, 0.040, 0.345), (0.10, -1, 0), 6), "foot.R": ((-0.060, 0.100, 0.310), (-0.05, -1, 0), -6)}
+    him.face(10, 4, -4)
+    him.put(room, "shopboy")
+    s = Shape("pillow-sack", 3)                                                               # his pillow
+    linen = add("pillow-sack", "#dcc49a", "#94785f")
+    c = him.matrix @ (him.bones["head"][2] * p.size + Vector((-0.115, 0.0, 0.110)))
+    s.part(0.0, smooth=True)
+    ellipsoid(s, Vector((c.x - 0.02, c.y, top + 0.058)), Vector((0.20, 0.0, 0.0)), Y * 0.17, Z * 0.066, linen, 30, 14)
+    room.put(s)
+    rug(room, x0, y, top, him)
+
+
+def rug(room, x0, y0, top, him):
+    """A striped rug laid over a sleeper from his waist to his feet: it follows what lies under it and hangs over the crates' edge."""
+    a, b = x0 + 0.58, x0 + 1.32
+    red, pale = add("night-rug", "#b8483f", "#6a2838"), add("night-rug-pale", "#ecd9ae", "#a08a86")
+    cols, rows, grid = 56, 58, []
+    for j in range(rows + 1):
+        y = y0 + 0.250 - 0.62 * j / rows
+        edge = max(0.0, (y0 - 0.296) - y)                                                     # beyond the crates' edge: down
+        grid.append([Vector((a + (b - a) * i / cols, y if edge == 0 else y0 - 0.314 - 0.06 * edge - 0.010 * math.sin(i / 3.4),
+            top + 0.010 - 1.9 * edge)) for i in range(cols + 1)])
+    settle(grid, Ground(him.points("spine", "hips", "thigh", "shin", "foot")), 0.012, 0.035, 8, lambda p: p.z > top)
+    s = Shape("night-rug", 1)
+    s.part(0.0, smooth=True)
+    ids = [s.add(row) for row in grid]
+    for j, (p_, q) in enumerate(zip(ids, ids[1:])):
+        for i in range(cols):
+            s.face([p_[i], q[i], q[i + 1], p_[i + 1]], pale if i % 9 == 4 or j >= rows - 2 or i in (0, cols - 1) else red)
+    room.put(s)
+
+
 def build(room, hour):
-    merchant(room)
-    wizard(room)
-    boy(room)
-    porter(room)
+    """At dusk (the scene the user kept) the merchant shows a wizard a well of gravity; by day a captain tries the spyglass and the porter
+    brings crates in; by night the merchant writes in his ledger and the boy sleeps on the crates."""
+    if hour == "dusk":
+        showing(room)
+        wizard(room)
+        climbing(room)
+        with_parcels(room)
+    elif hour == "day":
+        watching(room)
+        captain(room)
+        carrying(room)
+    else:
+        writing(room)
+        asleep_on_the_crates(room)

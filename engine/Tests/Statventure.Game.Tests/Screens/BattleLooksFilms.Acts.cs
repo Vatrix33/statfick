@@ -139,6 +139,7 @@ public partial class BattleLooksFilms
         studio.Sample("f-flask", .1, 2, 3, .2, two, b => Arm(b), (.1, b => Throw(b, BattleScenes.Viper, "enemy-1")));
         studio.Sample("f-bomb", .1, 2, 3, .2, all, b => Arm(b, enemies: 3), (.1, b => Throw(b, "consumable-plague-bomb", null)));
 
+        var net = new TimedEffect("trap:player:net-stun", "Weighted Net", new BattleEffect.Stun()) { By = "player" };
         // Stances, meditation, a flight.
         void Take(StagedBattle b, string who, Stance stance)
         {
@@ -152,6 +153,22 @@ public partial class BattleLooksFilms
         studio.Sample("a-evader-hit", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
         studio.Sample("a-meditate", .1, 1.9, 3, -.1, left, b => Arm(b), (.1, b => Report(b, new Meditated("player", 0), new ManaRestored("player", 34, new(CauseKind.Nature, "player", "Meditation")))));
         studio.Sample("a-flees", .1, 1.5, 3, -.3, new Cut(20, 100, 700, 450), b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
+        // An evade and a flight right after a blow of one's own (GM5-195): both begin once they are back. Whoever is stunned runs with the others (GM5-196).
+        studio.Sample("a-evade-after-blow", .7, 2, 3, -.1, new Cut(20, 130, 735, 380), b => Arm(b), (.1, b => { Report(b, Struck(b, "player", "enemy-1", 46)); Take(b, "player", Stance.Evade); }));
+        studio.Sample("a-flees-after-blow", .7, 2.4, 3, -.3, new Cut(20, 100, 700, 450), b => Arm(b, companions: 1), (.1, b => Report(b, [.. Struck(b, "player", "enemy-1", 46), new EscapeTried("player", 60, true, 0)])));
+        foreach (var (name, stuns) in new[] { ("net", net), ("frozen", new("status:frozen", "Frozen", new BattleEffect.Status("frozen", BattleElementsRecordTests.Game.Statuses["frozen"], 1, 1, 0, [new BattleEffect.Stun()]))) })
+            studio.Sample($"a-flees-{name}", .1, 1.5, 3, -.3, new Cut(20, 100, 700, 450), b =>
+            {
+                Arm(b, companions: 2);
+                b.S.Battle.Fighters.First(one => one.Side == BattleSide.Party && one.Id != "player").Effects = [stuns with { Ends = 99 }];
+                Report(b);
+            }, (.1, b =>
+            {
+                // (Over, a battle takes everything off everybody.)
+                foreach (var one in b.S.Battle.Fighters)
+                    one.Effects = [];
+                Report(b, new EscapeTried("player", 60, true, 0));
+            }));
         studio.Sample("a-stumbles", .1, 1.4, 3, 0, left, b => Arm(b), (.1, b => Report(b, new EscapeTried("player", 60, false, 0))));
 
         foreach (var kind in Enum.GetValues<TrapKind>())
@@ -190,7 +207,6 @@ public partial class BattleLooksFilms
             b.S.Battle.Find("enemy-1")!.Effects = [.. All(status), .. besides];
             Report(b);
         }
-        var net = new TimedEffect("trap:player:net-stun", "Weighted Net", new BattleEffect.Stun()) { By = "player" };
         studio.Sample("x-net-frozen", .1, 1.3, 3, .5, one, b => { Arm(b); Both(b, "frozen", net); }, (.1, _ => { }));
         studio.Sample("x-sparkling-blessed", .1, 1.3, 3, .5, one, b => { Golden(b); Both(b, "blessed"); }, (.1, _ => { }));
         studio.Sample("x-sparkling-frozen", .1, 1.3, 3, .5, one, b => { Golden(b); Both(b, "frozen"); }, (.1, _ => { }));

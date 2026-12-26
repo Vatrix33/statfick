@@ -47,6 +47,13 @@ public sealed record SkillPower
     [Field(3)] [Help("The power added for each point of it.")] public double PrimaryRatio { get; init; }
     [Field(4)] [Help("The second attribute it grows with (empty: none).")] public string Secondary { get; init; } = "";
     [Field(5)] [Help("The power added for each point of it.")] public double SecondaryRatio { get; init; }
+
+    /// <summary>What it is worth with somebody's attributes.</summary>
+    internal double With(AttributeValues attributes)
+    {
+        double Part(string attribute, double ratio) => AttributeValues.Has(attribute) ? attributes[attribute] * ratio : 0;
+        return Base + Part(Primary, PrimaryRatio) + Part(Secondary, SecondaryRatio);
+    }
 }
 
 // ---------- What lasts for some turns ----------

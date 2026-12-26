@@ -38,6 +38,11 @@ public class TextTests
         Assert.True(kerned.Width < a.Width + v.Width - 1, $"AV {kerned.Width} vs {a.Width + v.Width}");
     }
 
+    /// <summary>A space beside a character of a fallback font is the text's own font's, as Blink shapes it (GM7-38).</summary>
+    [Fact]
+    public void ASpaceBesideAFallbackCharacterIsTheTextsFonts() =>
+        Assert.Equal(["STIX Two Text", "Lato", "STIX Two Text"], TextLayout.Create(TestFonts.LibraryOfTwoFamilies, "ℵ ℵ", Lato(40)).Lines[0].Runs.Select(run => run.Font.Face.Family));
+
     [Fact]
     public void GlyphsRasterize()
     {

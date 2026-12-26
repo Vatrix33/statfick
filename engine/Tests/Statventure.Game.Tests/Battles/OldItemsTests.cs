@@ -231,7 +231,8 @@ public partial class OldItemsTests
                 EffectCured(var id, _, var cause) when at == 0 || happened[at - 1] is not EffectCured =>
                     [$"{cause.Name} removes {string.Join(", ", happened.OfType<EffectCured>().Where(cured => cured.Fighter == id).Select(cured => cured.Effect.Name))} from {L(id)}."],
                 NothingToCure(var id, var cause) => [$"{cause.Name} finds nothing to cure on {L(id)}."],
-                LossAwaits(var id, var amount, ActionPointLoss.Roots, var cause) => [$"{cause.Name} roots {L(id)}: {amount} AP lost on their next turn."],
+                // (Of a boss the old log said it with half the strength, though it lost all of it: GM5-194.)
+                LossAwaits(var id, var amount, ActionPointLoss.Roots, var cause) => [$"{cause.Name}{(battle.Find(id)!.Traits.Boss ? " (half strength)" : "")} roots {L(id)}: {amount} AP lost on their next turn."],
                 TrapSprung(var id, var attacker, var kind, var cause) => kind switch
                 {
                     TrapKind.Spring or TrapKind.Sentry => [$"{cause.Name} triggers against {L(attacker)} and deals {Lost(attacker, cause)} damage."],

@@ -213,7 +213,8 @@ public sealed partial class TextLayout
                 if (i < end)
                 {
                     var codepoint = char.IsHighSurrogate(Text[i]) && i + 1 < end ? char.ConvertToUtf32(Text[i], Text[i + 1]) : Text[i];
-                    font = Text[i] is ' ' or '\n' ? runFont ?? preferred : fonts.ResolveFor(codepoint, preferred) ?? preferred;
+                    // A space is the text's own font's, also beside a character of a fallback font (as in UI/Layout/InlineLayout.cs).
+                    font = Text[i] == '\n' || Text[i] == ' ' && runFont is { Face.IsIconFace: true } ? runFont ?? preferred : Text[i] == ' ' ? preferred : fonts.ResolveFor(codepoint, preferred) ?? preferred;
                     if (char.IsLowSurrogate(Text[i]))
                         font = runFont;
                 }

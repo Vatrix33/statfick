@@ -2817,7 +2817,7 @@ The seven of Q38 as effect patches of the engine's existing nodes and rules (not
   gets the growth too, as there). Each the old arithmetic in its order: `max(1, toInteger(interval, 1))`, `floor(level /
   interval) × amount`, `amount × max(0, enemyCount)`, a cap `min(cap, max(0, amount))`, names and elements lower-cased as
   JavaScript does (`JsValues.ToLowerCase`: İ and the final sigma included), the last unarmed name, a target the totals
-  don't have passed by. `RaceTotals.SheetSide` (16 types) and `BattleSide` (7) say which is which; a test holds every
+  don't have passed by. `RaceTotals.SheetSide` (17 types, `spell-power-percent` among them since GM7 step A7) and `BattleSide` (6) say which is which; a test holds every
   subtype to exactly one.
 - **What step 2 (and 6, 8) take:** `RaceCatalogue.Load(data)` (every race directly in `data/races`, by `order`, then id;
   an entry there of another kind is the data's refusal), `Race.Playable`, `RaceTotals.Of` (step 2's seam's (b): maximum HP
@@ -2826,10 +2826,11 @@ The seven of Q38 as effect patches of the engine's existing nodes and rules (not
   game's strings) and JavaScript's value rules (`JsValues`).
 
 **Which side reads what; where the table in "What exists" was wrong** (checked in the old code, 2026-11-15). The split
-holds: the fold's fifteen types and `all-stats-flat-per-level-up` on the sheet side, seven on the battle side. But:
+holds: the fold's fifteen types and `all-stats-flat-per-level-up` on the sheet side, six on the battle side since GM7 step A7 (seven before). But:
 1. `spell-power-percent` from a race (the dryad's) is read by **nothing** in the old game: the battle's spell power takes
    timed effects (`timedSpellPercent`, `combat.js` 2838) and the classes' totals; the passives' screen only shows its
-   label (`app.js` 5100, 5710). GM5 decides what it does.
+   label (`app.js` 5100, 5710). Decided in GM7 step A7: it counts, as the passive says (a Dryad's
+   Nature spells are 20 % stronger), on the sheet's side.
 2. `passiveEffectsOf` (`combat.js` 1837) is the classes' passives only (`passivesOf` = `calculateClassEffects().passives`,
    318): the battle reads a race's effects through `racePassiveEffectsOf` (174–175) and `getSelectedRace()` (1816) alone.
 3. `spellcasting-disabled` and `debuff-immunity` are folded, but nothing reads those totals: the battle reads the race's

@@ -72,8 +72,8 @@ public class ConsumableRecordTests
     }
 
     /// <summary>
-    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as today's, 4: every
-    /// effect kept, a restore's Mana share 0 and a resistance's elements none; written again at version 4. The 27 new kinds are
+    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as today's, 5: every
+    /// effect kept, a restore's Mana share 0 and a resistance's elements none; written again at version 5. The 27 new kinds are
     /// no kinds of version 2's: data that says it holds version 2 can't name one.
     /// </summary>
     [Fact]
@@ -92,14 +92,14 @@ public class ConsumableRecordTests
             Assert.Empty(resistance.Elements);
             Assert.NotEqual("", resistance.Element);
             var again = RecordSerializer.ToJson(typeof(ItemArtifact), read);
-            Assert.Contains("\"effect\": 4", again);
+            Assert.Contains("\"effect\": 5", again);
             Assert.Contains("\"effect.turn-start-restore-percent\": 2", again);
             Assert.Contains("\"effect.element-resistance-percent\": 2", again);
         }
         Assert.Equal(Version3Kinds.Select(e => e.GetType()), Effect.Types.Values.Skip(126).Take(27));
         var trap = RecordSerializer.ToJson(typeof(ItemConsumable), new ItemConsumable { Name = "Net", Use = "trap", Effects = [new AppliedEffect { Effect = new TrapWeightedNet() }] });
         Assert.Single(((ItemConsumable)RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap))).Effects);
-        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap.Replace("\"effect\": 4", "\"effect\": 2"))));
+        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap.Replace("\"effect\": 5", "\"effect\": 2"))));
     }
 
     /// <summary>The kinds as the editor sees them: their names, folders and fields in order, their lists of choices.</summary>

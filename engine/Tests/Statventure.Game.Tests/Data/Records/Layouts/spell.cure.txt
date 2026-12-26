@@ -1,0 +1,8 @@
+spell.cure 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 amount: int32? = null
+  5 newest: bool? = null
+  6 first: list<string>? = null
+  7 lowers: string? = null

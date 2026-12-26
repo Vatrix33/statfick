@@ -1,0 +1,9 @@
+spell.next-spell 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 turns: int32? = null
+  5 powerPercent: float64? = null
+  6 manaPercent: float64? = null
+  7 repeatPercent: float64? = null
+  8 elements: list<string>? = null

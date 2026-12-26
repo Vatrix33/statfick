@@ -81,6 +81,14 @@ public sealed record AppliedEffect
             check.Report(RecordPath.Root.Field("recipient"), $"a Sentry Trap is laid around whom the user picks: {FriendlyTarget}");
     }
 
+    /// <summary>Reports each number of <paramref name="effect"/> that isn't one.</summary>
+    internal static void Finite(Effect effect, RecordPath at, CheckContext check)
+    {
+        foreach (var field in RecordShape.Of(effect.GetType()).Fields)
+            if (field.Get(effect) is double number && !double.IsFinite(number))
+                check.Report(at.Field(field.JsonName), $"the {field.JsonName} is a number");
+    }
+
     /// <summary>
     /// Reports what the old battle refused of an effect that is applied (combat.js 2855–2879): a kind it can't apply, a number that
     /// isn't one, a share or a cap below 0, a target that isn't an attribute's or a defence's. Whether the kind lasts, or null
@@ -93,9 +101,7 @@ public sealed record AppliedEffect
             check.Report(at, $"{effect.Type} is an effect of a race or of what is worn: it can't be put on somebody for a while");
             return null;
         }
-        foreach (var field in RecordShape.Of(effect.GetType()).Fields)
-            if (field.Get(effect) is double number && !double.IsFinite(number))
-                check.Report(at.Field(field.JsonName), $"the {field.JsonName} is a number");
+        Finite(effect, at, check);
         void NotBelowZero(double number, string field)
         {
             if (number < 0)

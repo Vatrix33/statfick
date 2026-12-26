@@ -260,8 +260,8 @@ def stained(room, name, hole, y, border, field, badge=None, cell=0.115, band=0.0
     room.put(s, ink=False)
 
 
-def chandelier(room, x, y, z, radius=0.46, candles=8, seed=0):
-    """A ring of iron on chains with candles all round; returns where its flames are."""
+def chandelier(room, x, y, z, radius=0.46, candles=8, seed=0, lit=True):
+    """A ring of iron on chains with candles all round; returns where its flames are (none when it isn't `lit`)."""
     s, flames = Shape("chandelier", seed), Shape("chandelier-flames", seed)
     iron = M["iron-dark"]
     at = place(x, y, z)
@@ -290,6 +290,8 @@ def chandelier(room, x, y, z, radius=0.46, candles=8, seed=0):
     tube(s, [(x, y, z + 0.52), (x, y, z + 3.0)], 0.011, 6, iron, 2, tint=0.0)
     lathe(s, [(0.0, -0.10), (0.03, -0.06), (0.05, 0.0), (0.03, 0.05), (0.0, 0.06)], place(x, y, z + 0.52), 14, M.trim, tint=0.0)
     room.put(s)
+    if not lit:
+        return []
     room.put(flames, shadow=False)
     return spots
 

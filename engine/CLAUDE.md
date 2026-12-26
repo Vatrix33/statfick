@@ -46,8 +46,9 @@ the user and wait for their go-ahead before starting the next one.
   port's stylesheets from `Assets/UI/styles/*.css`, compiled as `ui/styles/<name>`; GM1 step 1a; since GM2 step 10 the race
   emblems' pictures `Assets/UI/emblems/<emblem>-<size>.png` at `ui/emblems/`, made from Blender's renders of the emblems
   by `Tools/Scripts/make-emblem-pictures.sh`: `Docs/Game/Hero.md`, "How it works", step 10).
-  `Tools/Scripts/make-rooms-pack.sh <folder>` makes `Assets/Packs/rooms.pak` (the shops' painted rooms, GM6 step C2; not in the
-  repo until the user has seen all the pictures; the game and the tests do without it).
+  `Tools/Scripts/make-rooms-pack.sh [--moves] <folder>` makes `Assets/Packs/rooms.pak` (the shops' painted rooms, GM6 step C2;
+  `--moves`: with what moves in them, GM6-115; without `--fresh` the pack's other pictures stay).
+  `Tools/Scripts/make-spells.sh` writes the new and reworked spells from their approved drafts (`Tools/Spells/README.md`; `--check` says what isn't as it writes it; GM7 steps A4 to A6), then `make-data-pack.sh`;
   `Tools/Scripts/make-data-pack.sh` makes `Assets/Packs/data.pak` afresh from `Assets/Data/` (the game's records as JSON
   forms at their paths: the 28 races, `data/races/<id>.json`, written from the old `races.json` by the game's tests'
   converter with `STATVENTURE_RACE_DATA=write`, each race's swatches, colour titles and size in the hand (`itemSize`, GM3 step
@@ -203,7 +204,8 @@ the user and wait for their go-ahead before starting the next one.
   `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed; `make-blender-references.sh [--parts <glb
   build>]`, which takes a build given instead of making one).
 - The shops' rooms as pictures (GM6 steps C1 and C2, `Docs/Game/Towns.md`, "How it works"): `Tools/Models/rooms/` (its README) through
-  `Tools/Scripts/make-room.sh <room> --out <folder>`: Blender measures a room, `paint.py` paints it.
+  `Tools/Scripts/make-room.sh <room> --out <folder>`: Blender measures a room, `paint.py` paints it, `moves.py` cuts out what
+  moves in it. `Tools/Scripts/make-rooms.sh --out <folder>`: all rooms, hours and families, and on again where it was cut off.
 - The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
   the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
   `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node

@@ -558,6 +558,39 @@ public class BattleFigureTests
         Assert.Equal("guard", stand.Machine.StateOf("base"));
     }
 
+    /// <summary>How long it is still on its way back, to the end of that clip: with it what it was told meanwhile begins, to the frame; nobody knows before it began.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(.7)]
+    [InlineData(5)]
+    public void ItSaysWhenItIsBack(double step)
+    {
+        var stand = new Stand();
+        Assert.Equal(0, stand.Figure.Returns);
+        foreach (var move in new[] { BattleMove.Advance, BattleMove.Hurt, BattleMove.Attack })
+        {
+            stand.Figure.Play(move);
+            stand.Play(3);
+            Assert.Equal(0, stand.Figure.Returns);
+        }
+        stand.Figure.Play(BattleMove.Return);
+        Assert.Equal(double.PositiveInfinity, stand.Figure.Returns);
+        stand.Step(step);
+        var length = Clip("return").Duration;
+        Assert.Equal(length, stand.Figure.Returns, 6);
+        stand.Step(step);
+        Assert.Equal(length - step * Frame, stand.Figure.Returns, 6);
+        while (stand.Figure.Returns > step * Frame + 1e-6)
+            stand.Step(step);
+        // Within the next frame: whatever it is told now begins then.
+        var over = stand.Figure.Animator.Time + stand.Figure.Returns;
+        stand.Figure.Take(Stance.Evade);
+        Assert.Equal("return", stand.Machine.StateOf("base"));
+        stand.Step(step);
+        Assert.Equal(("evade", 0.0), (stand.Machine.StateOf("base"), stand.Figure.Returns));
+        Assert.Equal(over, stand.Machine.FadesOf("base").Entries[^1].Strip!.Start, 5);
+    }
+
     /// <summary>It falls whatever it was at, is down at the marker and plays nothing more.</summary>
     [Fact]
     public void ItFallsAndStaysDown()

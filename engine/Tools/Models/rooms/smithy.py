@@ -355,12 +355,17 @@ def lanterns(room):
     room.put(s)
 
 
-def floor_things(room):
+TROUGH = {"day": Vector((-1.41, 8.94, 0)), "dusk": Vector((-0.99, 8.72, 0)), "night": Vector((-0.99, 8.72, 0))}  # by day the farmer needs its place
+
+
+def floor_things(room, hour):
     # By the anvil: the trough of water with irons cooling in it.
-    room.put(things.barrel(0.93, 0.30), place(-0.99, 8.72, 0, turn=12))
+    x, y = TROUGH[hour].x, TROUGH[hour].y
+    room.put(things.barrel(0.93, 0.30), place(x, y, 0, turn=12))
     s = things.tongs(0.40, 0.09, 0.42, seed=8)
-    room.put(s, place(-1.10, 8.60, 1.10, roll=196, tip=8))
-    room.put(things.sword(0.95, 0.055, 0.20, seed=9), place(-0.86, 8.76, 0.32, roll=9, tip=-4))
+    room.put(s, place(x - 0.11, y - 0.12, 1.10, roll=196, tip=8))
+    if hour == "dusk":                                            # its hilt would stand up at the farmer's hip, or between the sleeper's feet
+        room.put(things.sword(0.95, 0.055, 0.20, seed=9), place(x + 0.13, y + 0.04, 0.32, roll=9, tip=-4))
     room.put(things.anvil(), place(HAMMER_AT.x + 0.02, HAMMER_AT.y, 0, turn=5))
     # Lying in the anvil's shadow: a bucket, off-cuts; a heap of coal by the forge.
     room.put(things.bucket(), place(-0.62, 7.62, 0, turn=30))
@@ -460,6 +465,9 @@ def outside(room):
             (-8.0, 60.0, 1.0, None), (13.4, 61.0, 1.0, None), (19.0, 60.0, 1.4, None))):
         country.bush(room, (x, y, level(x, min(y, 60))), (r * 1.25, r * 0.8, r * 0.80), i, 380, flowers)
     country.house(room, (25.6, 88.0, 0.8), 52, 5.2, 7.5, 2.3, 1, 2.8, 1, flank=True)
+    if country.own(room, "hills"):
+        rows = (("hill", 95, 2.3, 0.075, 1), ("hill", 170, 5.6, 0.040, 2), ("far-hill", 420, 21, 0.0150, 3))
+        return country.hills(room, rows, cone=(-0.085, 0.041))
     for name, mat, y, high, wave, seed in (("hill-near", M.hill, 95, 2.3, 0.075, 1), ("hill-mid", M.hill, 170, 5.6, 0.040, 2),
             ("hill-far", M["far-hill"], 420, 21, 0.0150, 3)):
         s = Shape(name, seed)
@@ -478,7 +486,12 @@ def outside(room):
         room.put(s)
 
 
-def lights():
+# Where the hot iron's light stands at each hour, and each place's share: the work on the anvil at dusk; by day the glowing tyre, right and left.
+GLOWING = {"day": [(0.36, 8.16, 1.62, 0.8), (-0.62, 8.20, 1.52, 0.8)], "dusk": [(*(HAMMER_AT + Vector((-0.02, -0.02, 0.10))), 1.0)],
+    "night": [(0.55, 8.12, 1.13, 0.9)]}
+
+
+def lights(hour):
     sky = lambda at, toward, size, power: stage.lamp("sky", "AREA", at, power, toward, shape="RECTANGLE", size=size[0],
         size_y=size[1])      # noqa: E731
     x0, z0, x1, z1 = DOOR
@@ -493,8 +506,12 @@ def lights():
     for at in LAMPS:
         stage.lamp("lamp", "POINT", at + Vector((0, 0, -0.23)), 34, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", (FIRE.x + 0.72, HEARTH - 0.12, 1.94), 5, shadow_soft_size=0.02)
-    stage.lamp("iron", "POINT", HAMMER_AT + Vector((-0.02, -0.02, 0.10)), 11, shadow_soft_size=0.04)
+    for x, y, z, share in GLOWING[hour]:
+        stage.lamp("iron", "POINT", (x, y, z), 11 * share, shadow_soft_size=0.04)
     stage.lamp("fill", "AREA", (-1.6, 0.4, 2.5), 320, (-0.2, 9.5, 1.2), shape="RECTANGLE", size=4.5, size_y=2.0)
+    if hour != "dusk":
+        import smithy_scenes
+        smithy_scenes.lights(hour)
 
 
 def way(side, steep):
@@ -515,26 +532,31 @@ def build(region="oak", people=True, hour="dusk"):
     rope = bellows(room)
     wall_things(room)
     lanterns(room)
-    floor_things(room)
+    floor_things(room, hour)
     outside(room)
     if people:
         import smithy_people
         smithy_people.build(room, rope, hour)
-    lights()
+    lights(hour)
     return room
 
 
 def facts(hour="dusk"):
     """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark (README.md)."""
     x, y, z = FIRE
+    scene = {"iron": [[*HAMMER_AT, 1.0]], "work": list(HAMMER_AT), "halos": [[*HAMMER_AT, 0.85, 0.85, "#ffb85c"]], "steam": [], "more": {}}
+    if hour != "dusk":
+        import smithy_scenes
+        scene |= smithy_scenes.facts(hour)
+    trough = [{"at": [round(TROUGH[hour].x, 3), round(TROUGH[hour].y, 3), 0.90], "high": 74, "wide": 10}] if hour != "night" else []
     lamps = [[a.x, a.y, a.z - 0.23, 1.0] for a in LAMPS] + [[x + 0.72, HEARTH - 0.12, 1.94, 0.25]]
     return {"wall": WALL, "openings": [{"rect": DOOR, "sky": 1.0}, {"rect": WINDOW, "sky": 0.30, "air": 1.7,
             "bars": {"x": [0.5], "z": [0.36, 0.70], "wide": 0.034}}],
         "suns": {k: list(v) for k, v in SUNS.items()}, "moon_from": 0.4,
         "lights": {"fire": {"at": [[x, y, z, 1.0]], "size": 0.9, "power": 1.6}, "lamp": {"at": lamps, "size": 0.55, "power": 1.7},
-            "iron": {"at": [[*HAMMER_AT, 1.0]], "size": 0.5, "power": 1.5}},
-        "halos": [[*at[:3], 1.0, 1.0 if at[3] == 1 else 0.35, "#ffb85c"] for at in lamps] + [[*HAMMER_AT, 0.85, 0.85, "#ffb85c"]],
-        "work": list(HAMMER_AT), "steam": [{"at": [-0.99, 8.72, 0.90], "high": 74, "wide": 10}], "motes": [[x, y, z, 52, 62, 34, None]],
+            "iron": {"at": scene["iron"], "size": 0.5, "power": 1.5}},
+        "halos": [[*at[:3], 1.0, 1.0 if at[3] == 1 else 0.35, "#ffb85c"] for at in lamps] + scene["halos"],
+        "work": scene["work"], "steam": trough + scene["steam"], "motes": [[x, y, z, 52, 62, 34, None]],
         "moon": [971, 164, 13.5], "stars": [480, 100, 1280, 226],
         "clouds": [[1062, 186, 62, 1], [975, 206, 46, 2], [1130, 160, 40, 3], [560, 190, 50, 4], [596, 214, 40, 5]],
-        "panes": [list(p) for p in country.panes]}
+        "panes": [list(p) for p in country.panes]} | scene["more"]

@@ -141,9 +141,12 @@ sealed class StageEffects : IDisposable
                     Once(fighter, null, Moments.Stumbles);
                 else if (beat.Opening is StanceTaken { Stance: Stance.Evade })
                     Once(fighter, null, Moments.Evade);
-                else if (beat.Kind == BeatKind.Flight && _figures.Of(fighter) is { } first)
-                    foreach (var each in _figures.All.Where(each => each.Side == first.Side && !each.Moves.Fallen))
+                else if (beat.Kind == BeatKind.Flight)
+                    foreach (var each in _figures.RunWith(fighter))
+                    {
+                        EndDaze(each.Fighter.Id, stage.Fought);
                         Once(each.Fighter.Id, null, Moments.Flees);
+                    }
                 return;
             case CueKind.Flies when !skipped && beat is { Fighter: { } fighter, Aim: { } aim }:
                 if (beat.Parts[cue.Part].Weapon is { } weapon)
@@ -346,6 +349,15 @@ sealed class StageEffects : IDisposable
     {
         foreach (var name in Stacks(status))
             End(fighter, name);
+    }
+
+    // The net and what else dazes go with the pose as a dazed one runs (GM5-196).
+    void EndDaze(string fighter, Data.Battles.Battle? battle)
+    {
+        End(fighter, Moments.Holds(TrapKind.WeightedNet));
+        foreach (var (id, status) in battle?.Rules.Elements.Statuses.Where(one => one.Value.Stuns) ?? [])
+            for (var stack = 1; stack <= status.MostStacks; stack++)
+                End(fighter, Moments.Status(id, stack));
     }
 
     void EndAll(string fighter)

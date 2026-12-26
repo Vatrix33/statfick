@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.weapon-attack": 1
+  },
+  "name": "Vulcanic Charge",
+  "element": "fire",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 5,
+  "mana": 50,
+  "priceSilver": 0,
+  "parts": [
+    {
+      "$type": "spell.weapon-attack",
+      "to": "all-enemies",
+      "weaponPercent": 50
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Vulcanic Ram only. Melee attack every enemy with the equipped weapon, dealing an additional {weapon} Fire damage. Costs {actionPoints} AP.",
+  "casters": [
+    "vulcanic-ram-level-50"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3830
+}

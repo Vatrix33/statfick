@@ -1,0 +1,1601 @@
+{
+  "summon-lesser-imp-dark-summon": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Lesser Imp (Level 1, 11 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its hits have a 30% chance to **Hex** their target (1 stack) for 3 turns. One at a time.",
+    "description": "Summon a friendly Lesser Imp whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 30% chance to Hex. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Lesser Imp",
+      "element": "dark",
+      "tier": 1,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 850,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 340
+    }
+  },
+  "dark-bolt-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Hex** the target (1 stack) for 3 turns.",
+    "description": "A bolt of dark Mana that deals [X] Dark damage, with a 20% chance to Hex the target for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dark Bolt",
+      "element": "dark",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 10,
+      "priceSilver": 650,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.33,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 350
+    }
+  },
+  "dragonbreath-intimidate-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "Its weakening effect stays (Strength and Dexterity −5% for 3 turns on every enemy); each enemy has a 30% chance to be **Hexed** (1 stack) for 3 turns (16 Mana, from 19).",
+    "description": "Breathe a gust of dark dread over all enemies: they lose 5% Strength and Dexterity for 3 turns, and each has a 30% chance to be Hexed.",
+    "weakening": "Strength and Dexterity −5% for 3 turns on every enemy",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Dragonbreath - Intimidate",
+      "element": "dark",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 16,
+      "priceSilver": 750,
+      "dragonbreath": true,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 360
+    }
+  },
+  "shade-needle-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to **Hex** the target (1 stack) for 3 turns (was Evasion −10%, which is Wind's now).",
+    "description": "Strike one enemy from its own shadow for [X] Dark damage, with a 40% chance to Hex it for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shade Needle",
+      "element": "dark",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 5,
+        "primary": "intelligence",
+        "primaryRatio": 0.3,
+        "secondary": "mind",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 370
+    }
+  },
+  "shadow-flick-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 30% chance to **Hex** the target (1 stack) for 3 turns.",
+    "description": "Flick a shard of shadow at one enemy for [X] Dark damage, with a 30% chance to Hex it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shadow Flick",
+      "element": "dark",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "mind",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 371
+    }
+  },
+  "cloak-of-dusk-dark-support": {
+    "draft": "New-09-Dark.md",
+    "rule": "Evasion +15% for 2 turns.",
+    "description": "Wrap yourself in a cloak of dusk: your Evasion rises by 15% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Cloak of Dusk",
+      "element": "dark",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 10,
+      "priceSilver": 700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 372
+    }
+  },
+  "dark-siphon-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Steals Mana:** the target loses Mana equal to 25% of the damage and you gain it (was 10%).",
+    "description": "Siphon one enemy for [X] Dark damage; it loses Mana equal to a quarter of the damage, and you gain it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dark Siphon",
+      "element": "dark",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 27,
+      "priceSilver": 1525,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.46,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 820
+    }
+  },
+  "spellstop-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "The next enemy spell that hits you within 3 turns is swallowed: it has no effect on you and you gain Mana equal to its cost (the Abyss items' absorbing, on a spell; was 50% less from the next spell).",
+    "description": "Open a void before you for 3 turns: the next enemy spell that hits you is swallowed whole, and you gain Mana equal to its cost.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Spellstop",
+      "element": "dark",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1475,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 830
+    }
+  },
+  "hellstride-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "For 3 turns: Speed and Luck +15% and your weapon attacks deal 15% more (was +10% for 2 turns).",
+    "description": "Stride with hellish swagger for 3 turns: your Speed and Luck rise by 15%, and your weapon attacks deal 15% more.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Hellstride",
+      "element": "dark",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 19,
+      "priceSilver": 1375,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 840
+    }
+  },
+  "umbral-hook-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "80% of the tier's reference",
+    "rule": "**Steals** the target's newest buff: it ends on the target and you gain it for its remaining turns (new; was Speed −10%). A 30% chance to drag the target **Off-Balance** (Wind's status, borrowed, SP61) for 2 turns.",
+    "description": "Snare one enemy with a hook of shadow for [X] Dark damage and steal its newest buff for yourself. It has a 30% chance to drag the target Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Umbral Hook",
+      "element": "dark",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 23,
+      "priceSilver": 1450,
+      "power": {
+        "base": 7,
+        "primary": "intelligence",
+        "primaryRatio": 0.43,
+        "secondary": "mind",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 850
+    }
+  },
+  "dread-gaze-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "70% of the tier's reference",
+    "rule": "A 50% chance that the target cowers (new): on its next turn it can't attack or cast spells (it may still move, defend or use items). A boss resists half the time.",
+    "description": "Fix one enemy with a dread gaze for [X] Dark damage; it has an even chance to cower and neither attack nor cast on its next turn. A boss resists half the time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dread Gaze",
+      "element": "dark",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.38,
+        "secondary": "mind",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 851
+    }
+  },
+  "creeping-darkness-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be **Hexed** (1 stack) for 3 turns.",
+    "description": "Let darkness creep over all enemies for [X] Dark damage; each has a 25% chance to be Hexed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Creeping Darkness",
+      "element": "dark",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 852
+    }
+  },
+  "abyssal-bolt-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 15% more for each **Hex** stack on the target, up to +45% (new; was a 15% Mana siphon).",
+    "description": "Strike one enemy with compressed darkness for [X] Dark damage, 15% more for each Hex on it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Bolt",
+      "element": "dark",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3350,
+      "power": {
+        "base": 12,
+        "primary": "intelligence",
+        "primaryRatio": 0.69,
+        "secondary": "mind",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1310
+    }
+  },
+  "night-mantle-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "For 2 turns: Evasion +25% and 30% less Dark damage (was Evasion +[X]%, a power used as a percentage).",
+    "description": "Disappear beneath a mantle of night for 2 turns: your Evasion rises by 25% and Dark damage against you drops by 30%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Night Mantle",
+      "element": "dark",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3200,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1320
+    }
+  },
+  "curse-of-frailty-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "75% of the tier's reference",
+    "rule": "All of the target's basic stats −10% for 3 turns (was 2), and it is always **Hexed** (1 stack) for 3 turns.",
+    "description": "Curse one enemy with frailty for [X] Dark damage: all its basic stats drop by 10% and it is Hexed, both for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Curse of Frailty",
+      "element": "dark",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.58,
+        "secondary": "mind",
+        "secondaryRatio": 0.17
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1330
+    }
+  },
+  "night-drain-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Drains life:** you heal for 25% of the damage dealt (was a 20% Mana siphon).",
+    "description": "Drain one enemy's life for [X] Dark damage, healing yourself for a quarter of it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Night Drain",
+      "element": "dark",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3340,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "mind",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1340
+    }
+  },
+  "shadow-step-dark-support": {
+    "draft": "New-09-Dark.md",
+    "rule": "You step into the shadows (new): until your next turn, single-target attacks and spells can't target you.",
+    "description": "Step into the shadows: until your next turn, no single-target attack or spell can reach you. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Shadow Step",
+      "element": "dark",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 25,
+      "priceSilver": 3300,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1341
+    }
+  },
+  "cursed-mark-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "75% of the tier's reference",
+    "rule": "The target takes 10% more damage of every kind for 3 turns (Basic's Exposed is spells only).",
+    "description": "Curse one enemy with a mark for [X] Dark damage: for 3 turns it takes 10% more damage of every kind.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Cursed Mark",
+      "element": "dark",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.58,
+        "secondary": "mind",
+        "secondaryRatio": 0.17
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1342
+    }
+  },
+  "event-horizon-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the curse",
+    "rule": "All of every enemy's basic stats −10% for 2 turns (kept).",
+    "description": "Collapse darkness around all enemies for [X] Dark damage and decrease all their basic stats by 10% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Event Horizon",
+      "element": "dark",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 54,
+      "priceSilver": 6000,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1800
+    }
+  },
+  "void-lance-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Steals** the target's power: its Intelligence and Wisdom −10% and yours +10% for 3 turns (new; was: ignores 35% of Armor, which spells already ignore, and a 20% Mana siphon).",
+    "description": "Pierce one enemy with a lance of void for [X] Dark damage, stealing a tenth of its Intelligence and Wisdom for yourself for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Void Lance",
+      "element": "dark",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 5900,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1810
+    }
+  },
+  "black-sanctuary-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "For 3 turns: 30% less spell damage, and the next enemy that hits them is always **Hexed** (1 stack) for 3 turns (was Armor +[X], which outgrew armor pieces).",
+    "description": "Enshroud yourself or an ally in protective darkness for 3 turns: 30% less spell damage, and the next enemy to strike them is Hexed.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Black Sanctuary",
+      "element": "dark",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 46,
+      "priceSilver": 5700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1820
+    }
+  },
+  "summon-void-stalker-dark-summon": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Void Stalker (Level 16, 129 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). It is elusive: its Evasion is 30% higher (new); its hits have a 40% chance to **Hex** their target (1 stack, 3 turns). One at a time.",
+    "description": "Summon a friendly Void Stalker, an elusive Impid hunter whose maximum HP rises by twice [X], whose attacks and spells deal a quarter of [X] more, each with a 40% chance to Hex, and whose Evasion is 30% higher. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Void Stalker",
+      "element": "dark",
+      "tier": 4,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6800,
+      "power": {
+        "base": 16,
+        "primary": "intelligence",
+        "primaryRatio": 0.94,
+        "secondary": "mind",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1830
+    }
+  },
+  "shadow-rend-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "80% of the tier's reference",
+    "rule": "A 50% chance to **Hex** the target with 2 stacks for 3 turns, and a 30% chance to make it **Bleed** (Blood's status, borrowed, SP60) for 3 turns (was healing received −20%, which is Death's now).",
+    "description": "Tear through one enemy with shadow for [X] Dark damage, with a 50% chance to Hex it twice over and a 30% chance to leave it Bleeding.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shadow Rend",
+      "element": "dark",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 51,
+      "priceSilver": 6070,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.75,
+        "secondary": "mind",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1840
+    }
+  },
+  "shadow-clone-dark-support": {
+    "draft": "New-09-Dark.md",
+    "rule": "A shadow of you appears for 2 turns (new): it acts on your turns after you, with half your stats and your equipped weapon, attacking enemies only; it can't cast spells, and it vanishes when hit for 20% of your maximum HP.",
+    "description": "Call your shadow to fight beside you for 2 turns: it attacks with your weapon at half your strength, and vanishes after a heavy blow.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Shadow Clone",
+      "element": "dark",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1841
+    }
+  },
+  "void-grasp-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "You gain a **barrier** of 50% of the damage dealt for 2 turns (the void takes, and keeps it for you).",
+    "description": "Grasp one enemy with the void for [X] Dark damage; half of it becomes a barrier around you for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Void Grasp",
+      "element": "dark",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1842
+    }
+  },
+  "void-maw-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Hex",
+    "rule": "Always **Hexes** every enemy struck (1 stack) for 3 turns (was all stats −10%, as Event Horizon does).",
+    "description": "Open a hungry void beneath all enemies for [X] Dark damage, Hexing every one of them for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Void Maw",
+      "element": "dark",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8700,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "mind",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2330
+    }
+  },
+  "nightpiercer-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "90% of the tier's reference",
+    "rule": "**Steals Mana:** the target loses Mana equal to 30% of the damage and you gain it (was a siphon that only gave you Mana); a 30% chance to **Hex** it (1 stack) for 3 turns.",
+    "description": "Pierce one enemy with night for [X] Dark damage, stealing Mana equal to 30% of the damage, with a 30% chance to Hex it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Nightpiercer",
+      "element": "dark",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8800,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.1,
+        "secondary": "mind",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2340
+    }
+  },
+  "eclipse-mantle-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "For 2 turns: enemy spells aimed at you have a 25% chance to miss (was 20%), and melee attackers have a 50% chance to be **Hexed** (1 stack) for 3 turns (was retaliation damage).",
+    "description": "Wrap yourself in an eclipse for 2 turns: enemy spells have a 25% chance to miss you, and melee attackers have a 50% chance to be Hexed.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Eclipse Mantle",
+      "element": "dark",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 70,
+      "priceSilver": 8400,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2350
+    }
+  },
+  "eclipse-verdict-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Always **Hexes** the target for 3 turns: 1 stack, or 2 if it is already Hexed (was Wisdom −15%).",
+    "description": "Condemn one enemy under the eclipse for [X] Dark damage, Hexing it for 3 turns, twice over if it already is.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Eclipse Verdict",
+      "element": "dark",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 18,
+        "primary": "intelligence",
+        "primaryRatio": 1.04,
+        "secondary": "mind",
+        "secondaryRatio": 0.3
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2360
+    }
+  },
+  "dark-slumber-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "60% of the tier's reference",
+    "rule": "The target falls asleep (new): it can't act on its next turn; the first hit that lands on it wakes it and deals 30% more. A boss resists half the time.",
+    "description": "Draw one enemy into a dark slumber for [X] Dark damage: it sleeps through its next turn, and the first blow that wakes it deals 30% more. A boss resists half the time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dark Slumber",
+      "element": "dark",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "mind",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2361
+    }
+  },
+  "soul-bargain-dark-support": {
+    "draft": "New-09-Dark.md",
+    "rule": "Costs no Mana: you lose 15% of your maximum HP and regain 25% of your maximum Mana (new).",
+    "description": "Strike a bargain with the dark: you lose 15% of your maximum HP and regain 25% of your maximum Mana. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Soul Bargain",
+      "element": "dark",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 0,
+      "hpPercent": 15,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "strength"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2362
+    }
+  },
+  "nightfall-surge-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "All of every enemy's basic stats −12% for 2 turns (kept); each enemy struck has a 30% chance to be **Hexed** (1 stack) for 3 turns.",
+    "description": "Drown all enemies in nightfall for [X] Dark damage, reducing all their basic stats by 12% for 2 turns, with a 30% chance to Hex each.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Nightfall Surge",
+      "element": "dark",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11300,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.81,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2750
+    }
+  },
+  "oblivion-needle-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "85% of the tier's reference",
+    "rule": "The target forgets: its newest buff ends and its spells cost 30% more Mana for 2 turns (the Plasma Blade's dearer spells, on a spell; was a 35% Mana siphon).",
+    "description": "Pierce one enemy with oblivion for [X] Dark damage: its newest buff ends, and for 2 turns its spells cost 30% more Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Oblivion Needle",
+      "element": "dark",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.25,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2760
+    }
+  },
+  "umbral-veil-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "rule": "For 2 turns, enemy spells aimed at any ally have a 15% chance to miss (was retaliation and 25% on yourself, the same as Eclipse Mantle).",
+    "description": "Draw an umbral veil over the party: for 2 turns, enemy spells aimed at any of them have a 15% chance to miss.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Umbral Veil",
+      "element": "dark",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2770
+    }
+  },
+  "umbral-tide-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "95% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP tide; every enemy struck is always **Hexed** with 2 stacks for 3 turns.",
+    "description": "Raise an umbral tide over all enemies for [X] Dark damage, Hexing every one of them twice over. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Umbral Tide",
+      "element": "dark",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 24,
+        "primary": "intelligence",
+        "primaryRatio": 1.4,
+        "secondary": "mind",
+        "secondaryRatio": 0.4
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2771
+    }
+  },
+  "abyssal-wake-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 40% chance to be **Hexed** with 2 stacks for 3 turns (was Wisdom −20%).",
+    "description": "Engulf all enemies in an abyssal wake for [X] Dark damage; each has a 40% chance to be Hexed twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Wake",
+      "element": "dark",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.09,
+        "secondary": "mind",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3110
+    }
+  },
+  "nightspike-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "90% of the tier's reference",
+    "rule": "**Drains life:** you heal for 30% of the damage dealt (was 15%).",
+    "description": "Pierce one enemy with a nightspike for [X] Dark damage, healing yourself for 30% of it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Nightspike",
+      "element": "dark",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 28,
+        "primary": "intelligence",
+        "primaryRatio": 1.64,
+        "secondary": "mind",
+        "secondaryRatio": 0.47
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3120
+    }
+  },
+  "shroud-of-silence-dark-support": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "60% of the tier's reference, on the next weapon attack",
+    "rule": "For 2 turns: Evasion +25% and 20% less spell damage; your next weapon attack (melee or ranged, was melee) deals [X] more Dark damage and always **Hexes** (1 stack, 3 turns).",
+    "description": "Wrap yourself in a shroud of silence for 2 turns: Evasion +25% and 20% less spell damage; your next attack deals [X] more Dark damage and Hexes its target.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shroud of Silence",
+      "element": "dark",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.09,
+        "secondary": "strength",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3130
+    }
+  },
+  "endless-night-dark-support": {
+    "draft": "New-09-Dark.md",
+    "rule": "Night falls for 3 turns (new): every enemy's Accuracy −20% and every ally's Evasion +10%.",
+    "description": "Bring an endless night over the battle for 3 turns: enemies lose 20% Accuracy, and the party gains 10% Evasion.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Endless Night",
+      "element": "dark",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3131
+    }
+  },
+  "summon-black-dragon-dark-summon": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Black Dragon (Level 60, 1,639 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Hex** their target (1 stack, 3 turns); while it stands, enemy spells deal 10% less (new). One at a time.",
+    "description": "Summon a friendly Black Dragon whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Hex; while it stands, enemy spells deal 10% less. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Black Dragon",
+      "element": "dark",
+      "tier": 8,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 180,
+      "priceSilver": 27000,
+      "power": {
+        "base": 36,
+        "primary": "intelligence",
+        "primaryRatio": 2.1,
+        "secondary": "mind",
+        "secondaryRatio": 0.6
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3390
+    }
+  },
+  "void-crown-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the weakening",
+    "rule": "Every enemy's spells deal 25% less for 2 turns (was Wisdom −30%).",
+    "description": "Crown all enemies in void for [X] Dark damage; for 2 turns their spells deal 25% less.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Void Crown",
+      "element": "dark",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.26,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3400
+    }
+  },
+  "shadow-spike-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always **Hexes** the target (1 stack) for 3 turns and **steals Mana:** it loses 20% of the damage as Mana and you gain it.",
+    "description": "Drive a shadow spike into one enemy for [X] Dark damage, Hexing it and stealing Mana equal to 20% of the damage. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Shadow Spike",
+      "element": "dark",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "intelligence",
+        "primaryRatio": 1.37,
+        "secondary": "mind",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3401
+    }
+  },
+  "blackened-horizon-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its sure Hexes",
+    "rule": "Always **Hexes** every enemy struck with 2 stacks for 3 turns (was Wisdom −20%).",
+    "description": "Enshroud all enemies under a blackened horizon for [X] Dark damage, Hexing each twice over for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Blackened Horizon",
+      "element": "dark",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.44,
+        "secondary": "mind",
+        "secondaryRatio": 0.41
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3630
+    }
+  },
+  "sovereigns-nightlance-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "90% of the tier's reference",
+    "rule": "**Steals** every buff on the target: they end on it and you gain them for their remaining turns (new; was a 15% Mana drain).",
+    "description": "Pierce one enemy with the sovereign's nightlance for [X] Dark damage and take every one of its buffs for yourself.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sovereign's Nightlance",
+      "element": "dark",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 40,
+        "primary": "intelligence",
+        "primaryRatio": 2.36,
+        "secondary": "mind",
+        "secondaryRatio": 0.68
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3640
+    }
+  },
+  "dominate-dark-damage": {
+    "draft": "New-09-Dark.md",
+    "reference": "50% of the tier's reference",
+    "rule": "The target fights for your side for 2 turns (new): on its turns it attacks or casts at its own allies; the hold breaks early if your side damages it. Bosses and unique enemies can't be dominated.",
+    "description": "Dominate one enemy's mind for [X] Dark damage: for 2 turns it fights its own side, until your side harms it. Bosses can't be dominated.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dominate",
+      "element": "dark",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.31,
+        "secondary": "mind",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3641
+    }
+  },
+  "eventide-absolute-dark-damage": {
+    "draft": "Batch-09-Dark.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Every enemy struck is **Hexed** to the full 3 stacks for 3 turns, and **steals Mana:** each loses Mana equal to 20% of the damage it took and you gain it (was a 30% drain and Wisdom −25%).",
+    "description": "Cast the last night over all enemies for [X] Dark damage: each is Hexed three times over for 3 turns and loses Mana equal to a fifth of the damage, which you gain.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Eventide Absolute",
+      "element": "dark",
+      "tier": 10,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 38,
+        "primary": "intelligence",
+        "primaryRatio": 2.21,
+        "secondary": "mind",
+        "secondaryRatio": 0.63
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3790
+    }
+  }
+}

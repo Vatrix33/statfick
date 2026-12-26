@@ -6,6 +6,9 @@
 .shop-room { position: absolute; inset: 0; background-position: center top; background-size: cover; background-repeat: no-repeat; }
 .shop-room.is-coming { animation: shop-room-in 1s ease-in-out; }
 @keyframes shop-room-in { from { opacity: 0; } }
+/* What moves in the room lies over its picture (RoomMoves), which stays as it is painted without it; it comes softly once it is loaded. */
+.shop-room-moves { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.shop-room-moves.is-there { opacity: 1; transition: opacity 0.5s; }
 
 /* The shadow at the top is the heading's, not the room's: as deep under the title's last line however many it has (GM6-163). With one
    line it is the old one, 220 px, at the title's lower edge (27 px over the heading's own) as dark as there. */

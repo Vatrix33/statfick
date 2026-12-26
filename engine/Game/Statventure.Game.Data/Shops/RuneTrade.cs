@@ -63,7 +63,7 @@ public sealed class RuneTrade(ItemRules items, MagicPlace place)
 
     /// <summary>
     /// The question before a sale, or null when it is made at once: when it is asked is every shop's rule (GM6-7, GM6-27; the old Tower
-    /// asked before "Sell all" only, always). The words are the Tower's own, and GM6-27's for one favourite; one rune is called one (W 26).
+    /// asked before "Sell all" only, always). A favourite's words are every shop's (GM7-26), the rest the Tower's own; one rune is called one (W 26).
     /// </summary>
     public string? QuestionBefore(ActorSheet hero, IReadOnlyList<ShopEntry> wanted, SaleScope scope, TradeBonuses bonuses)
     {
@@ -71,10 +71,10 @@ public sealed class RuneTrade(ItemRules items, MagicPlace place)
             return null;
         var (count, price) = (wanted.Sum(entry => entry.Quantity), ShopRules.FormatPrice(_counter.SilverFor(wanted, bonuses)));
         var name = items.GetOrUnavailable(wanted[0].Item).Name;
-        return scope switch
+        return (starred ? "This item is favorited. " : "") + scope switch
         {
-            SaleScope.One => $"This item is favorited. Sell {name} for {price}?",
-            SaleScope.Row => $"{(starred ? "This rune is favorited. " : "")}Sell {(count == 1 ? name : $"all {count} copies of {name}")} for {price}?",
+            SaleScope.One => $"Sell {name} for {price}?",
+            SaleScope.Row => $"Sell {(count == 1 ? name : $"all {count} copies of {name}")} for {price}?",
             _ => $"Sell {(count == 1 ? "1 non-favorited rune" : $"all {count} non-favorited runes")} for {price}? Favorites are kept.",
         };
     }

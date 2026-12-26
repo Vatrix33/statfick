@@ -82,6 +82,7 @@ public class ItemKindTests
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("battle.reaction", "Reaction", "data/battle/reactions"));
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("battle.stage-effect", "Stage effect", "data/battle/stage-effects"));
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("battle.stage-drawing", "Stage drawing", "data/battle/stage-drawings"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("spell", "Spell", "data/spells"));
     }
 
     /// <summary>The game's items (its data.pak) are its entries, each of its kind and named by its id, beside a mod's own artifact.</summary>

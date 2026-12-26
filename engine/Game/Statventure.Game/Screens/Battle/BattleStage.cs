@@ -97,7 +97,7 @@ sealed class BattleStage : IUiFrameClient
         _field = Q("#battle-field");
         _fx = Q("#battle-fx");
         _banner = Q("#battle-banner");
-        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.ReadyIn(fighter) ?? 0 };
+        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.ReadyIn(fighter) ?? 0, Waits = beat => Figures?.HomeIn(beat) ?? 0 };
         Show.Cued += Cued;
         Show.Rested += () =>
         {

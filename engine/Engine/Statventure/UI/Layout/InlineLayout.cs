@@ -67,6 +67,13 @@ internal sealed class InlineLayout
         return new Metrics(ascent, descent, lineHeight, XHeight(font.Face, style.FontSize));
     }
 
+    /// <summary>The metrics of a fallback font in a <c>line-height: normal</c> line: its own ascent, descent and line gap.</summary>
+    static Metrics NormalMetrics(FontFace face, ComputedStyle style)
+    {
+        var (ascent, descent, gap) = TextLayout.Metrics(face, style.FontSize, style.SubpixelPositioning);
+        return new Metrics(ascent, descent, ascent + descent + gap, 0);
+    }
+
     /// <summary>
     /// ch and ex in the style's font at its zoomed size: the advance of "0" in the first font that has it (half the size when
     /// none does) and the font's x-height (<c>SimpleFontData::ZeroInlineSize</c>, <c>PlatformInit</c>).
@@ -444,7 +451,9 @@ internal sealed class InlineLayout
         var anywhereMin = wraps && (style.WordBreak == WordBreak.BreakWord || style.OverflowWrap == OverflowWrapping.Anywhere);
         // (MarkBreaks gives pieces that don't wrap no opportunity at all, break-all's among them.)
         var breakAll = style.WordBreak == WordBreak.BreakAll;
-        // Runs of characters one font can show.
+        // Runs of characters one font can show. A space is the text's own font's, also beside a character of a fallback font: Blink
+        // shapes the whole text with it and only what it lacks with the next (harfbuzz_shaper.cc). An icon's run keeps the space after
+        // it, which its face takes from the text's font.
         var runStart = 0;
         ResolvedFont? runFont = null;
         for (var i = 0; i <= text.Length; i++)
@@ -455,7 +464,7 @@ internal sealed class InlineLayout
                 if (char.IsLowSurrogate(text[i]))
                     continue;
                 var codepoint = char.IsHighSurrogate(text[i]) && i + 1 < text.Length ? char.ConvertToUtf32(text[i], text[i + 1]) : text[i];
-                font = text[i] == ' ' ? runFont ?? preferred : Fonts.ResolveFor(codepoint, preferred) ?? preferred;
+                font = text[i] == ' ' ? (runFont is { Face.IsIconFace: true } ? runFont : preferred) : Fonts.ResolveFor(codepoint, preferred) ?? preferred;
             }
             if (i == text.Length || (runFont is { } current && font is { } next && next.Face != current.Face))
             {
@@ -848,8 +857,14 @@ internal sealed class InlineLayout
         /// <summary>vertical-align: top (true) or bottom (false).</summary>
         public bool? AlignEdge;
         public bool HasContent;
-        /// <summary>The tallest ascent of fallback fonts used in the box (line-height: normal).</summary>
-        public float FallbackAscent;
+        /// <summary>
+        /// The box's layout bounds around its baseline: its own font's and, where line-height is normal, those of every fallback font its
+        /// text used, each with its own line gap shared out (Blink's <c>AccumulateUsedFonts</c>).
+        /// </summary>
+        public float Above => MathF.Max(Metrics.Above, _usedAbove);
+        public float Below => MathF.Max(Metrics.Below, _usedBelow);
+        public void Unite(Metrics used) => (_usedAbove, _usedBelow) = (MathF.Max(_usedAbove, used.Above), MathF.Max(_usedBelow, used.Below));
+        float _usedAbove = float.NegativeInfinity, _usedBelow = float.NegativeInfinity;
         public float FragmentStart, FragmentEnd = float.NaN;
         public bool StartsHere, EndsHere;
         public LineItem? Item;
@@ -1052,9 +1067,8 @@ internal sealed class InlineLayout
                                 items.Add(text);
                                 placed.Add(new Placed(text, state, 0));
                             }
-                            // Fallback fonts with taller ascents enlarge a line-height: normal box.
                             if (shaped.Font.Face != FontFor(piece.Style).Face && piece.Style.LineHeight.Kind == LineHeightKind.Normal)
-                                state.FallbackAscent = MathF.Max(state.FallbackAscent, shaped.Ascent);
+                                state.Unite(NormalMetrics(shaped.Font.Face, piece.Style));
                         }
                         var cluster = piece.Cluster!;
                         var origin = shaped.Glyphs[cluster.GlyphStart].X;
@@ -1138,9 +1152,7 @@ internal sealed class InlineLayout
 
             // Vertical alignment: the line's extent around the root's baseline.
             var hasContent = rootState.HasContent || states.Values.Any(st => st.HasContent);
-            float minTop = -rootMetrics.Above, maxBottom = rootMetrics.Below;
-            if (rootState.FallbackAscent > rootMetrics.Ascent)
-                minTop = MathF.Min(minTop, -(rootState.FallbackAscent + rootMetrics.Above - rootMetrics.Ascent));
+            float minTop = -rootState.Above, maxBottom = rootState.Below;
             var edgeAligned = new List<(float Height, bool Top)>();
             foreach (var state in states.Values)
             {
@@ -1149,12 +1161,11 @@ internal sealed class InlineLayout
                 ComputeShift(state);
                 if (state.AlignEdge is { } isTop)
                 {
-                    edgeAligned.Add((state.Metrics.LineHeight, isTop));
+                    edgeAligned.Add((state.Above + state.Below, isTop));
                     continue;
                 }
-                var above = MathF.Max(state.Metrics.Above, state.FallbackAscent + state.Metrics.Above - state.Metrics.Ascent);
-                minTop = MathF.Min(minTop, state.Shift - above);
-                maxBottom = MathF.Max(maxBottom, state.Shift + state.Metrics.Below);
+                minTop = MathF.Min(minTop, state.Shift - state.Above);
+                maxBottom = MathF.Max(maxBottom, state.Shift + state.Below);
             }
             var atomicShift = new Dictionary<LineItem, float>();
             foreach (var (item, parent, ascent) in placed)
@@ -1209,7 +1220,7 @@ internal sealed class InlineLayout
             {
                 if (state == rootState || state.AlignEdge is not { } isTop)
                     continue;
-                state.Shift = (isTop ? top + state.Metrics.Above : top + lineHeight - state.Metrics.Below) - line.Baseline;
+                state.Shift = (isTop ? top + state.Above : top + lineHeight - state.Below) - line.Baseline;
             }
             foreach (var (item, parent, ascent) in placed)
             {
@@ -1304,7 +1315,6 @@ internal sealed class InlineLayout
             return;
         var parent = state.Parent;
         ComputeShift(parent);
-        var m = state.Metrics;
         var subShift = SubShift(parent.Box.Style.FontSize);
         var superShift = SuperShift(parent.Box.Style.FontSize);
         var p = parent.Metrics;
@@ -1314,10 +1324,10 @@ internal sealed class InlineLayout
         {
             VerticalAlignKind.Sub => parent.Shift + subShift,
             VerticalAlignKind.Super => parent.Shift - superShift,
-            VerticalAlignKind.TextTop => parent.Shift - p.Ascent + m.Above,
-            VerticalAlignKind.TextBottom => parent.Shift + p.Descent - m.Below,
-            VerticalAlignKind.Middle => parent.Shift + MiddleShift(m.Above, m.Below, p.XHeight),
-            VerticalAlignKind.Length => parent.Shift - LayoutUnit.Truncate(style.VerticalAlignLength.ResolveOr(m.LineHeight, 0)),
+            VerticalAlignKind.TextTop => parent.Shift - p.Ascent + state.Above,
+            VerticalAlignKind.TextBottom => parent.Shift + p.Descent - state.Below,
+            VerticalAlignKind.Middle => parent.Shift + MiddleShift(state.Above, state.Below, p.XHeight),
+            VerticalAlignKind.Length => parent.Shift - LayoutUnit.Truncate(style.VerticalAlignLength.ResolveOr(state.Metrics.LineHeight, 0)),
             _ => parent.Shift,
         };
         if (style.VerticalAlign is VerticalAlignKind.Top or VerticalAlignKind.Bottom)

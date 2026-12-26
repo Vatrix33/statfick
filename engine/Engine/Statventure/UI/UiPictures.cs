@@ -109,6 +109,9 @@ public sealed class UiPictures : IDisposable
     /// <summary>The pictures that are there (tests, measurements).</summary>
     internal int Count => _asked.Values.Count(asked => asked.Picture is not null);
 
+    /// <summary>Whether the picture asked for at <paramref name="url"/> can be drawn.</summary>
+    public bool IsThere(string url) => Find(url) is not null;
+
     /// <summary>The picture a url names, once it can be drawn.</summary>
     internal CanvasImage? Find(string url) => _asked.TryGetValue(url, out var asked) ? asked.Picture : null;
 

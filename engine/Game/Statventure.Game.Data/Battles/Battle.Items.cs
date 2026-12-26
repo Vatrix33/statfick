@@ -93,13 +93,13 @@ public sealed partial class Battle
         fighter.Sheet = fighter.Sheet with { Gear = fighter.Sheet.GearOrEmpty.Without(item) };
 
     // A poison strikes one enemy, or everyone who can act if any part of it is for all; whoever it strikes gets all of it, a
-    // boss at half strength.
+    // boss at half strength, but for the Action Points it takes (GM5-194), which is said as of the whole of it.
     void Throw(Fighter user, Fighter? target, GameItem poison, IReadOnlyList<AppliedEffect> effects)
     {
         var struck = effects.Any(applied => applied.Recipient == AppliedEffect.AllEnemies) ? [.. OpponentsOf(user).Where(foe => !foe.Traits.Inert)] : new List<Fighter> { target! };
         foreach (var foe in struck)
             foreach (var applied in effects)
-                Apply(user, foe, applied with { Recipient = AppliedEffect.Target }, SourceOf(poison, halved: foe.Traits.Boss));
+                Apply(user, foe, applied with { Recipient = AppliedEffect.Target }, SourceOf(poison, halved: foe.Traits.Boss && applied.Effect is not RootAp));
     }
 
     static Source SourceOf(GameItem item, bool halved = false) =>

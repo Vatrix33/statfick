@@ -1,0 +1,6 @@
+ui.picture-layer.flame 1
+  1 place: vector4 (required)
+  2 sheet: vector2 (required)
+  3 foot: float32 (required)
+  4 high: float32 (required)
+  5 strength: float32 (required)

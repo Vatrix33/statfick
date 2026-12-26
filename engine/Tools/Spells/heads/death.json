@@ -1,0 +1,1652 @@
+{
+  "dimming-touch-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to **Wither** the target for 2 turns (was Strength −5%).",
+    "description": "Drain one enemy with a dimming touch for [X] Death damage, with a 40% chance to Wither it for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dimming Touch",
+      "element": "death",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 740,
+      "power": {
+        "base": 5,
+        "primary": "wisdom",
+        "primaryRatio": 0.3,
+        "secondary": "mind",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 460
+    }
+  },
+  "sudden-heart-attack-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "rule": "Kept as it is (1 Mana; the target has a chance in 1000 equal to a tenth of your Luck to die at once), except that bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule).",
+    "description": "Send out a small burst of Death Mana. The target has a [X] in 1000 chance to die instantly. Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Sudden Heart Attack",
+      "element": "death",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 1,
+      "priceSilver": 800,
+      "dragonbreath": false,
+      "augments": [
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 470
+    }
+  },
+  "deadly-glare-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "85% of the tier's reference",
+    "rule": "It can't flee for 4 turns (kept); a 30% chance to **Wither** it for 2 turns.",
+    "description": "Glare at one enemy with Death magic for [X] Death damage; it can't flee for 4 turns and has a 30% chance to be Withered.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Deadly Glare",
+      "element": "death",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 5,
+        "primary": "wisdom",
+        "primaryRatio": 0.3,
+        "secondary": "mind",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 480
+    }
+  },
+  "death-bolt-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Wither** the target for 3 turns.",
+    "description": "A bolt of Death Mana that deals [X] Death damage, with a 20% chance to Wither the target for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Death Bolt",
+      "element": "death",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 750,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.33,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 490
+    }
+  },
+  "grave-touch-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 30% chance to **Wither** the target for 2 turns.",
+    "description": "Touch one enemy with the grave's cold for [X] Death damage, with a 30% chance to Wither it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Touch",
+      "element": "death",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "mind",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 491
+    }
+  },
+  "wail-death-support": {
+    "draft": "New-11-Death.md",
+    "rule": "Each enemy has a 25% chance to be **Withered** for 2 turns.",
+    "description": "Let out a deathly wail; each enemy has a 25% chance to be Withered for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Wail",
+      "element": "death",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 8,
+      "priceSilver": 700,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 492
+    }
+  },
+  "summon-call-of-the-dead-death-summon": {
+    "draft": "Batch-11-Death.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Undead Thrall (Level 10, 94 HP today) from a fallen enemy, which it uses up (kept); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 30% chance to **Wither** their target for 2 turns. One at a time.",
+    "description": "Consume a defeated enemy to raise a friendly Undead Thrall whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 30% chance to Wither. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Call of the Dead",
+      "element": "death",
+      "tier": 2,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 18,
+      "priceSilver": 1550,
+      "power": {
+        "base": 9,
+        "primary": "wisdom",
+        "primaryRatio": 0.54,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 940
+    }
+  },
+  "health-grasp-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always **Withers** the target for 3 turns (was healing received −50% for 2 turns).",
+    "description": "Grasp one enemy's health for [X] Death damage and Wither it for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Health Grasp",
+      "element": "death",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1475,
+      "power": {
+        "base": 7,
+        "primary": "wisdom",
+        "primaryRatio": 0.43,
+        "secondary": "mind",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 950
+    }
+  },
+  "eerie-shock-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell; a 25% chance to **Wither** the target for 2 turns.",
+    "description": "Create a sudden strike of Death Mana for [X] Death damage, with a 25% chance to Wither the target. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Eerie Shock",
+      "element": "death",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 15,
+      "priceSilver": 1425,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 960
+    }
+  },
+  "soul-leech-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Against a **Withered** target you regain Mana equal to 30% of the damage (new; was a 20% siphon against anyone).",
+    "description": "Leech one enemy's soul for [X] Death damage; if it is Withered, you regain Mana equal to 30% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Soul Leech",
+      "element": "death",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1490,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 970
+    }
+  },
+  "rot-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "50% of the tier's reference, now; 30% of the reference at each of its next 3 turns",
+    "rule": "Rot takes hold (new): at the start of each of its next 3 turns the target takes 60% of [X] again; it is **Withered** for those turns.",
+    "description": "Set rot in one enemy for [X] Death damage; it rots for 60% of that at the start of each of its next 3 turns, Withered all the while.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rot",
+      "element": "death",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.27,
+        "secondary": "mind",
+        "secondaryRatio": 0.08
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 971
+    }
+  },
+  "bone-armor-death-support": {
+    "draft": "New-11-Death.md",
+    "rule": "For 3 turns: Armor +25%, plus 5% for every enemy defeated this battle (up to +25% more).",
+    "description": "Clad yourself or an ally in bone for 3 turns: Armor +25%, and 5% more for every enemy that has fallen this battle.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Bone Armor",
+      "element": "death",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 972
+    }
+  },
+  "soul-rend-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 30% more to a **Withered** target (was healing received −60% for 3 turns).",
+    "description": "Tear at one enemy's life force for [X] Death damage, 30% more if it is Withered.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Soul Rend",
+      "element": "death",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3400,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.69,
+        "secondary": "mind",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1440
+    }
+  },
+  "grave-chill-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 30% chance to be **Withered** for 2 turns and a 30% chance to be **Chilled** (Ice's status, borrowed, SP60; 1 stack) for 2 turns (was Speed −10%).",
+    "description": "Release the chill of the grave over all enemies for [X] Death damage; each has a 30% chance to be Withered and a 30% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Chill",
+      "element": "death",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 37,
+      "priceSilver": 3400,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.5,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1450
+    }
+  },
+  "death-ward-death-support": {
+    "draft": "Batch-11-Death.md",
+    "rule": "For 3 turns: 20% less spell damage, and you can't be Withered or defeated outright (new; was Armor +[X] and −20% spell damage).",
+    "description": "Surround yourself with grave energy for 3 turns: 20% less spell damage, and neither Withering nor instant death can touch you.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Death Ward",
+      "element": "death",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 32,
+      "priceSilver": 3150,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1460
+    }
+  },
+  "pale-requiem-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the weakening",
+    "rule": "Every enemy's Strength −10% for 2 turns (kept: the one early Strength loss of the six Death spells that had one). Each enemy also has a 30% chance to be **Chilled** (Ice's status, borrowed, SP61; 1 stack) for 2 turns: grave-cold.",
+    "description": "Sweep all enemies with grave-cold for [X] Death damage and reduce their Strength by 10% for 2 turns. Each also has a 30% chance to be Chilled.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pale Requiem",
+      "element": "death",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3420,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.5,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1470
+    }
+  },
+  "corpse-burst-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "80% of the tier's reference, for all enemies, as it needs a corpse",
+    "rule": "Uses up a fallen enemy (as Call of the Dead does) and bursts it over every enemy (new); each struck has a 30% chance to be **Withered** for 2 turns.",
+    "description": "Burst a fallen enemy's corpse over all enemies for [X] Death damage, each with a 30% chance to be Withered. Needs a fallen enemy, which it uses up.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Corpse Burst",
+      "element": "death",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "usesFallen": 1,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.62,
+        "secondary": "mind",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1471
+    }
+  },
+  "plague-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "70% of the tier's reference",
+    "rule": "Always **Withers** the target for 3 turns; at the start of each of its turns while Withered, the plague spreads to another random enemy, Withering it for 2 turns (new).",
+    "description": "Infect one enemy with plague for [X] Death damage: it is Withered for 3 turns, and at each of its turns the plague spreads to another enemy.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Plague",
+      "element": "death",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 9,
+        "primary": "wisdom",
+        "primaryRatio": 0.54,
+        "secondary": "mind",
+        "secondaryRatio": 0.15
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1472
+    }
+  },
+  "deathwave-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Wither",
+    "rule": "Always **Withers** every enemy struck for 2 turns (was healing received −50%).",
+    "description": "Release a wave of deathly force on all enemies for [X] Death damage, Withering every one of them for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Deathwave",
+      "element": "death",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 55,
+      "priceSilver": 6200,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1930
+    }
+  },
+  "soul-extinction-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 20 in 1000 chance to defeat it outright, 40 if it is **Withered** (was 10); bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule).",
+    "description": "Tear deeply into one enemy's soul for [X] Death damage, with a 20 in 1000 chance to defeat it outright (40 if it is Withered). Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Soul Extinction",
+      "element": "death",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1940
+    }
+  },
+  "grave-aegis-death-support": {
+    "draft": "Batch-11-Death.md",
+    "reference": "80% of the tier's reference, as a barrier",
+    "rule": "A **barrier** of [X] for 3 turns and 30% less Holy damage (was Armor +[X] on yourself).",
+    "description": "Wrap yourself or an ally in grave energy for 3 turns: a barrier that absorbs [X] damage, and 30% less Holy damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Aegis",
+      "element": "death",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 45,
+      "priceSilver": 5700,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.75,
+        "secondary": "mind",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1950
+    }
+  },
+  "grave-lance-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Vitality −10% for 2 turns (kept); a 30% chance to **Wither** the target for 2 turns.",
+    "description": "Pierce one enemy with a grave lance for [X] Death damage, reducing its Vitality by 10% for 2 turns, with a 30% chance to Wither it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Lance",
+      "element": "death",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6140,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1960
+    }
+  },
+  "harvest-of-souls-death-support": {
+    "draft": "New-11-Death.md",
+    "rule": "For 3 turns, whenever an enemy dies, you regain 10% of your maximum HP and 10% of your maximum Mana (new).",
+    "description": "Ready yourself to harvest souls for 3 turns: whenever an enemy dies, you regain 10% of maximum HP and Mana. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Harvest of Souls",
+      "element": "death",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 35,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1961
+    }
+  },
+  "grim-toll-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Deals 30% more to enemies below half of their HP.",
+    "description": "Ring a grim toll over all enemies for [X] Death damage, 30% more against those below half of their HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grim Toll",
+      "element": "death",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1962
+    }
+  },
+  "summon-undead-hulk-death-summon": {
+    "draft": "Batch-11-Death.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Undead Hulk (Level 23, 297 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). It takes 20% less weapon damage (new); its hits have a 40% chance to **Wither** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Undead Hulk whose maximum HP rises by twice [X], whose attacks deal a quarter of [X] more, each with a 40% chance to Wither, and who takes 20% less weapon damage. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Undead Hulk",
+      "element": "death",
+      "tier": 5,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 82,
+      "priceSilver": 10000,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.22,
+        "secondary": "mind",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2460
+    }
+  },
+  "withering-choir-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its likely Wither",
+    "rule": "Each enemy struck has a 50% chance to be **Withered** for 3 turns (was Strength −15%).",
+    "description": "Sweep all enemies with a withering choir for [X] Death damage; each has a 50% chance to be Withered for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Withering Choir",
+      "element": "death",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8800,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.73,
+        "secondary": "mind",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2470
+    }
+  },
+  "grave-sentence-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Sentenced: if the target is below 20% of its maximum HP at the start of its next turn, it is defeated (new; was a 20 in 1000 chance); bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule).",
+    "description": "Condemn one enemy for [X] Death damage; if it is below 20% of its maximum HP when its next turn begins, it dies. Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Sentence",
+      "element": "death",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 9100,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.1,
+        "secondary": "mind",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2480
+    }
+  },
+  "dragonbreath-sepulchral-miasma-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (healing received −20% for 2 turns); each enemy struck has a 25% chance to be **Withered** for 2 turns.",
+    "description": "Exhale a sepulchral miasma over all enemies for [X] Death damage, reducing their healing received by 20% for 2 turns, with a 25% chance to Wither each.",
+    "weakening": "healing received −20% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Sepulchral Miasma",
+      "element": "death",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 78,
+      "priceSilver": 8900,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2490
+    }
+  },
+  "mourning-bell-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Enemies that are **Withered** take 25% more (was Intelligence −15%).",
+    "description": "Sound a deathly toll over all enemies for [X] Death damage, 25% more against those that are Withered.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mourning Bell",
+      "element": "death",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2500
+    }
+  },
+  "raise-dead-death-summon": {
+    "draft": "New-11-Death.md",
+    "reference": "100% of the tier's reference, as a summon, for each thrall",
+    "rule": "Uses up to two fallen enemies and raises each as an Undead Thrall for your side (Call of the Dead's thrall, at this spell's [X]: its maximum HP rises by 200% of [X] and its attacks by 25% of [X]); its hits have a 30% chance to **Wither**. Up to two at a time.",
+    "description": "Raise up to two fallen enemies as friendly Undead Thralls whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 30% chance to Wither. Up to two may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Raise Dead",
+      "element": "death",
+      "tier": 5,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.22,
+        "secondary": "mind",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2501
+    }
+  },
+  "requiem-mark-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "75% of the tier's reference",
+    "rule": "Marks the target for 3 turns: every chance your side has to defeat it outright is tripled; bosses can't be defeated outright (SP46).",
+    "description": "Mark one enemy for a requiem for [X] Death damage: for 3 turns, your side's chances to defeat it outright are tripled. Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Requiem Mark",
+      "element": "death",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.92,
+        "secondary": "mind",
+        "secondaryRatio": 0.26
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2502
+    }
+  },
+  "dragonbreath-grave-tempest-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Strength −20% for 3 turns); each enemy struck has a 30% chance to be **Withered** for 2 turns.",
+    "description": "Exhale a deathly storm across all enemies for [X] Death damage, reducing their Strength by 20% for 3 turns, with a 30% chance to Wither each.",
+    "weakening": "Strength −20% for 3 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Grave Tempest",
+      "element": "death",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 12300,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.96,
+        "secondary": "mind",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2840
+    }
+  },
+  "sepulcher-verdict-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A 30 in 1000 chance to defeat it outright (was 25); bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule). If the spell defeats its target, an Undead Thrall rises from it for your side (Call of the Dead's thrall, at this spell's [X]; new).",
+    "description": "Condemn one enemy to the sepulcher for [X] Death damage, with a 30 in 1000 chance to defeat it outright (bosses can't be); whatever it kills rises as your Undead Thrall.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sepulcher Verdict",
+      "element": "death",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 12000,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.32,
+        "secondary": "mind",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2850
+    }
+  },
+  "necropolis-aegis-death-support": {
+    "draft": "Batch-11-Death.md",
+    "rule": "For 3 turns, every ally takes 20% less weapon damage and can't be Withered (was Armor +[X] and −20% for 2 turns).",
+    "description": "Raise the necropolis around the party for 3 turns: 20% less weapon damage, and no Withering can take hold.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Necropolis Aegis",
+      "element": "death",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2860
+    }
+  },
+  "necrotic-wave-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "95% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP wave; every enemy struck is always **Withered** for 3 turns.",
+    "description": "Send a necrotic wave through all enemies for [X] Death damage, Withering every one of them for 3 turns. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Necrotic Wave",
+      "element": "death",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 24,
+        "primary": "wisdom",
+        "primaryRatio": 1.4,
+        "secondary": "mind",
+        "secondaryRatio": 0.4
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2861
+    }
+  },
+  "grave-chorus-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Deals 10% more for every enemy defeated this battle, up to +50% (new; was Strength −20%).",
+    "description": "Batter all enemies with the grave's chorus for [X] Death damage, 10% more for every enemy that has fallen this battle (up to half again).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Grave Chorus",
+      "element": "death",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.09,
+        "secondary": "mind",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3200
+    }
+  },
+  "pallbearer-s-touch-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Marks the target for 3 turns: if it dies while marked, every ally heals 10% of their maximum HP (new; was a 20 in 1000 chance).",
+    "description": "Lay the pallbearer's touch on one enemy for [X] Death damage; if it dies within 3 turns, every ally regains 10% of maximum HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pallbearer's Touch",
+      "element": "death",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 29,
+        "primary": "wisdom",
+        "primaryRatio": 1.73,
+        "secondary": "mind",
+        "secondaryRatio": 0.49
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3210
+    }
+  },
+  "tomb-ward-death-support": {
+    "draft": "Batch-11-Death.md",
+    "rule": "For 2 turns, every ally takes 15% less damage of every kind (was Armor +[X]).",
+    "description": "Seal the party in a tomb ward for 2 turns: they take 15% less damage of every kind.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Tomb Ward",
+      "element": "death",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3220
+    }
+  },
+  "summon-wraith-death-summon": {
+    "draft": "New-11-Death.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Wraith (the game's Duskpine Wraith, Level 69, 451 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Being incorporeal, it takes 30% less weapon damage (new); its hits have a 40% chance to **Wither** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Wraith whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Wither; weapons pass half through it, dealing 30% less. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Wraith",
+      "element": "death",
+      "tier": 7,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 31,
+        "primary": "wisdom",
+        "primaryRatio": 1.82,
+        "secondary": "mind",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3221
+    }
+  },
+  "ossuary-storm-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Every enemy's Strength −25% for 2 turns (kept); each has a 30% chance to be **Withered** for 2 turns.",
+    "description": "Pummel all enemies with an ossuary storm for [X] Death damage, lowering their Strength by 25% for 2 turns, with a 30% chance to Wither each.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ossuary Storm",
+      "element": "death",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.26,
+        "secondary": "mind",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3450
+    }
+  },
+  "last-requiem-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "100% of the tier's reference",
+    "rule": "A 40 in 1000 chance to defeat it outright, 80 if it is **Withered** (was 30); bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule).",
+    "description": "Sing the last requiem over one enemy for [X] Death damage, with a 40 in 1000 chance to defeat it outright (80 if it is Withered). Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Last Requiem",
+      "element": "death",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 36,
+        "primary": "wisdom",
+        "primaryRatio": 2.1,
+        "secondary": "mind",
+        "secondaryRatio": 0.6
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3460
+    }
+  },
+  "reapers-scythe-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; a 20 in 1000 chance to defeat the target outright, 40 if it is **Withered**; bosses can't be defeated outright (SP46).",
+    "description": "Swing the reaper's scythe at one enemy for [X] Death damage, with a 20 in 1000 chance to defeat it outright (40 if it is Withered). Bosses can't be. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Reaper's Scythe",
+      "element": "death",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "wisdom",
+        "primaryRatio": 1.37,
+        "secondary": "mind",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3461
+    }
+  },
+  "gravesong-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Each enemy struck has a 50% chance to be **Withered** for 3 turns, and every enemy that is Withered has a 30 in 1000 chance to be defeated outright (new; was Strength −20%); bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule).",
+    "description": "Sing the gravesong over all enemies for [X] Death damage; each has a 50% chance to be Withered, and every Withered one has a 30 in 1000 chance to die outright. Bosses can't be.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Gravesong",
+      "element": "death",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 25,
+        "primary": "wisdom",
+        "primaryRatio": 1.44,
+        "secondary": "mind",
+        "secondaryRatio": 0.41
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3690
+    }
+  },
+  "summon-pale-monarch-death-summon": {
+    "draft": "Batch-11-Death.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons the Pale Monarch (Level 80, 730 HP today), an ancient undead sovereign; its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Wither** their target for 2 turns; while it stands, every chance its side has to defeat an enemy outright is doubled (new). One at a time.",
+    "description": "Summon the Pale Monarch, an ancient undead sovereign whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Wither; while it stands, your side's chances to defeat enemies outright are doubled. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Pale Monarch",
+      "element": "death",
+      "tier": 9,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 45,
+        "primary": "wisdom",
+        "primaryRatio": 2.62,
+        "secondary": "mind",
+        "secondaryRatio": 0.75
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3700
+    }
+  },
+  "danse-macabre-death-damage": {
+    "draft": "New-11-Death.md",
+    "reference": "50% of the tier's reference, 75% for all enemies, less its raising",
+    "rule": "Every enemy struck is **Withered** for 3 turns, and every fallen enemy rises to fight for your side (up to 4 at a time, as Undead Thralls at this spell's [X]).",
+    "description": "Begin the danse macabre over all enemies for [X] Death damage: every one is Withered for 3 turns, and every fallen enemy rises to dance for you (up to four).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Danse Macabre",
+      "element": "death",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.31,
+        "secondary": "mind",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3701
+    }
+  },
+  "silence-at-the-end-death-damage": {
+    "draft": "Batch-11-Death.md",
+    "reference": "90% of the tier's reference",
+    "rule": "An 80 in 1000 chance to defeat it outright (kept; bosses can't be defeated outright (new: today they can; Basic's Axiom Lance follows the same rule)); it is always **Withered** for 3 turns (was healing received −50% for 2); if it dies, every other enemy is Withered for 3 turns (new).",
+    "description": "Bring the silence at the end on one enemy for [X] Death damage, with an 80 in 1000 chance to defeat it outright (bosses can't be); it is Withered for 3 turns, and if it falls, every other enemy is Withered too.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Silence at the End",
+      "element": "death",
+      "tier": 10,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 62,
+        "primary": "wisdom",
+        "primaryRatio": 3.62,
+        "secondary": "mind",
+        "secondaryRatio": 1.03
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3820
+    }
+  }
+}

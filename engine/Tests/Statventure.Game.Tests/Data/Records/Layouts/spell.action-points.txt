@@ -1,0 +1,5 @@
+spell.action-points 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 amount: int32 = 0

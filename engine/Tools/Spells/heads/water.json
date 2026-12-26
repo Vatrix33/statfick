@@ -1,0 +1,1633 @@
+{
+  "water-bolt-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Soak** the target for 2 turns.",
+    "description": "A bolt of water that deals [X] Water damage, with a 20% chance to Soak the target for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Water Bolt",
+      "element": "water",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 11,
+      "priceSilver": 600,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.33,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 100
+    }
+  },
+  "mending-spring-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "100% of the tier's reference",
+    "rule": "Heals [X]; healing past their maximum HP **overflows** to the most wounded other ally (new).",
+    "description": "Cover yourself or an ally in healing water, restoring [X] HP; whatever they can't take flows on to your most wounded ally.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mending Spring",
+      "element": "water",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 10,
+      "priceSilver": 650,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 110
+    }
+  },
+  "summon-water-spirit-water-summon": {
+    "draft": "Batch-03-Water.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Water Spirit (Level 3, 50 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its attacks and spells have a 30% chance to **Soak** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Water Spirit whose maximum HP rises by twice [X] and whose attacks and spells deal a quarter of [X] more, each with a 30% chance to Soak its target. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Water Spirit",
+      "element": "water",
+      "tier": 1,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 17,
+      "priceSilver": 850,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 120
+    }
+  },
+  "tide-ward-water-support": {
+    "draft": "Batch-03-Water.md",
+    "rule": "Removes one debuff (Burning first) and wards them for 3 turns: the next debuff put on them is washed away at once (new). Was 5 Armor for 2 turns.",
+    "description": "Wrap yourself or an ally in a tide that washes away one debuff and, for 3 turns, the next one that would take hold.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Tide Ward",
+      "element": "water",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 670,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 130
+    }
+  },
+  "splash-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 30% chance to **Soak** the target for 2 turns.",
+    "description": "Splash one enemy for [X] Water damage, with a 30% chance to Soak it for 2 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Splash",
+      "element": "water",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 131
+    }
+  },
+  "healing-mist-water-support": {
+    "draft": "New-03-Water.md",
+    "reference": "45% of the tier's reference, per ally; 75% for all allies, less again for the low tier",
+    "rule": "Heals every ally for [X].",
+    "description": "Spread a healing mist over the party: every ally regains [X] HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Healing Mist",
+      "element": "water",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 700,
+      "power": {
+        "base": 3,
+        "primary": "wisdom",
+        "primaryRatio": 0.16,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.05
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 132
+    }
+  },
+  "seablade-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A quick 2 AP slice; a 30% chance to **Soak** the target for 2 turns (was Vitality −5% for 2 turns).",
+    "description": "Shoot out a quick slice of seawater for [X] Water damage, with a 30% chance to Soak the target for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seablade",
+      "element": "water",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 17,
+      "priceSilver": 1450,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 580
+    }
+  },
+  "soothing-rain-water-support": {
+    "draft": "Batch-03-Water.md",
+    "rule": "Ends every Burning on your side, removes one debuff from each ally, and each enemy has a 40% chance to be **Soaked** for 2 turns (was one debuff off a random ally and 30% less Fire damage for every combatant).",
+    "description": "Bring a soothing rain over the field: every ally is cleansed of one debuff and any Burning, and each enemy has a 40% chance to be Soaked for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Soothing Rain",
+      "element": "water",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1500,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 590
+    }
+  },
+  "lesser-cascade-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Each cast in a row (yours, without another spell between) adds 15% damage and 10% Mana (was 10% and 10%); a 25% chance to **Soak** the target for 2 turns.",
+    "description": "A building torrent of water that deals [X] Water damage, with a 25% chance to Soak the target. Each cast in a row deals 15% more and costs 10% more Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Lesser Cascade",
+      "element": "water",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 20,
+      "repeatManaPercent": 10,
+      "priceSilver": 1400,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 600
+    }
+  },
+  "rainveil-water-support": {
+    "draft": "Batch-03-Water.md",
+    "rule": "Every ally's Evasion +15% for 3 turns (was 2).",
+    "description": "Veil all allies in rain, increasing their Evasion by 15% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Rainveil",
+      "element": "water",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1420,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 610
+    }
+  },
+  "bubble-shield-water-support": {
+    "draft": "New-03-Water.md",
+    "reference": "85% of the tier's reference, as a barrier",
+    "rule": "A **barrier** of [X] for 3 turns; while it holds, they can't be set Burning.",
+    "description": "Wrap yourself or an ally in a bubble of water: a barrier that absorbs [X] damage within 3 turns, and no Burning while it holds.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Bubble Shield",
+      "element": "water",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 611
+    }
+  },
+  "riptide-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "75% of the tier's reference",
+    "rule": "Always **Soaks** the target for 2 turns, and has a 30% chance to put it **Off-Balance** (Wind's status, borrowed, SP60) for 2 turns.",
+    "description": "Drag one enemy into a riptide for [X] Water damage, Soaking it for 2 turns, with a 30% chance to drag it Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Riptide",
+      "element": "water",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 7,
+        "primary": "wisdom",
+        "primaryRatio": 0.41,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.12
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 612
+    }
+  },
+  "tidal-spear-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A 50% chance to **Soak** the target for 2 turns (was Speed −15%, which Soaked covers).",
+    "description": "Launch a pressurized spear of water for [X] Water damage, with a 50% chance to Soak the target for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tidal Spear",
+      "element": "water",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3150,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.69,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1060
+    }
+  },
+  "mending-current-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 5% of maximum HP, then **flows on** to the most wounded other ally for 40% of [X] (new; was [X] plus 10%).",
+    "description": "Wash a restorative current over yourself or an ally for [X] HP plus 5% of maximum HP; it flows on to your most wounded other ally for 40% of [X].",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mending Current",
+      "element": "water",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3400,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.65,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1070
+    }
+  },
+  "mana-spring-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "50% of the tier's reference, as Mana restored",
+    "rule": "Restores [X] Mana plus 5% of maximum Mana to an ally, no longer to yourself (was yourself or an ally).",
+    "description": "Call up a clear spring around an ally, restoring [X] Mana plus 5% of their maximum Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mana Spring",
+      "element": "water",
+      "tier": 3,
+      "kind": "support",
+      "target": "other-ally",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3250,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.39,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1080
+    }
+  },
+  "surging-cure-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 5% of maximum HP, 50% more on a target below 30% of its HP (new; was [X] plus 10%).",
+    "description": "Restore [X] HP plus 5% of maximum HP to yourself or an ally, half again as much if they are below 30% HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Surging Cure",
+      "element": "water",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3290,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.65,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1090
+    }
+  },
+  "purifying-spring-water-support": {
+    "draft": "New-03-Water.md",
+    "reference": "30% of the tier's reference, per ally",
+    "rule": "Removes one debuff from every ally and heals each for [X].",
+    "description": "Raise a purifying spring among the party: every ally is cleansed of one debuff and regains [X] HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Purifying Spring",
+      "element": "water",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1091
+    }
+  },
+  "tidal-lash-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "80% of the tier's reference, on the target; 40% of [X] on every Soaked enemy",
+    "rule": "Also strikes every other **Soaked** enemy for 40% of [X] (new).",
+    "description": "Lash one enemy with the tide for [X] Water damage; the water carries on to every other Soaked enemy for 40% of that.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tidal Lash",
+      "element": "water",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.62,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1092
+    }
+  },
+  "summon-greater-water-spirit-water-summon": {
+    "draft": "Batch-03-Water.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Greater Water Spirit (Level 13, 133 HP today, summoned with +40% HP and +25% damage); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Soak** their target for 2 turns; when it falls, it heals every ally for half of [X] (new). One at a time.",
+    "description": "Summon a friendly Greater Water Spirit whose maximum HP rises by twice [X] and whose attacks and spells deal a quarter of [X] more, each with a 40% chance to Soak its target; when it falls, it heals all allies for half of [X]. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Greater Water Spirit",
+      "element": "water",
+      "tier": 4,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 55,
+      "priceSilver": 6500,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.94,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1560
+    }
+  },
+  "deluge-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its likely soak",
+    "rule": "Each enemy struck has a 60% chance to be **Soaked** for 2 turns (was Speed −10%).",
+    "description": "Crash a flood over all enemies for [X] Water damage; each has a 60% chance to be Soaked for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Deluge",
+      "element": "water",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 5800,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.61,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1570
+    }
+  },
+  "restoration-tide-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP and removes two debuffs (was [X] plus 20% and one).",
+    "description": "Surround yourself or an ally with a restoring tide for [X] HP plus 10% of maximum HP, washing away two debuffs.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Restoration Tide",
+      "element": "water",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 45,
+      "priceSilver": 5900,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1580
+    }
+  },
+  "pressure-wave-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Enemies that are **Soaked** take 25% more (was Armor −10% for 2 turns).",
+    "description": "Crash a pressure wave through all enemies for [X] Water damage, 25% more to those already Soaked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pressure Wave",
+      "element": "water",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6140,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.66,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1590
+    }
+  },
+  "mana-tide-water-support": {
+    "draft": "New-03-Water.md",
+    "rule": "Every ally but you regains 5% of their maximum Mana (new).",
+    "description": "Raise a tide of Mana around your companions: every ally but you regains 5% of their maximum Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Mana Tide",
+      "element": "water",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1591
+    }
+  },
+  "swirling-eddy-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure Soak",
+    "rule": "Always **Soaks** every enemy struck for 2 turns, and none of them can flee for 2 turns.",
+    "description": "Catch all enemies in a swirling eddy for [X] Water damage: every one of them is Soaked and can't flee for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Swirling Eddy",
+      "element": "water",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.56,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1592
+    }
+  },
+  "abyssal-torrent-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure soak",
+    "rule": "Every enemy struck is always **Soaked** for 2 turns (was Speed −15%).",
+    "description": "Crush all enemies beneath deep water for [X] Water damage and Soak every one of them for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Torrent",
+      "element": "water",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8700,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.73,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2060
+    }
+  },
+  "life-current-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP; for 3 turns, the current washes one debuff off them at the start of each of their turns (new; was [X] plus 25% and one debuff off).",
+    "description": "Set a living current around yourself or an ally: it heals [X] HP plus 10% of maximum HP and, at the start of each of their next 3 turns, washes away one debuff.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Life Current",
+      "element": "water",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 74,
+      "priceSilver": 8700,
+      "power": {
+        "base": 18,
+        "primary": "wisdom",
+        "primaryRatio": 1.04,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.3
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2070
+    }
+  },
+  "undertow-spear-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "90% of the tier's reference",
+    "rule": "If the target is **Soaked**, the undertow drags it: it loses 1 AP at its next turn (new; was Mind −15%).",
+    "description": "Drive a spear of deep water through one enemy for [X] Water damage; if it is Soaked, the undertow costs it 1 AP on its next turn.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Undertow Spear",
+      "element": "water",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 71,
+      "priceSilver": 8400,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.1,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2080
+    }
+  },
+  "dragonbreath-drowning-torrent-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Wisdom −10% for 2 turns); each enemy struck has a 25% chance to be **Soaked** for 2 turns.",
+    "description": "Unleash a crushing torrent across all enemies for [X] Water damage, reducing their Wisdom by 10% for 2 turns, with a 25% chance to Soak each for 2 turns.",
+    "weakening": "Wisdom −10% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Drowning Torrent",
+      "element": "water",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8700,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2090
+    }
+  },
+  "tidal-sanctuary-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP, ends their Burning and reduces the spell damage they take by 20% for 2 turns (was [X] plus 20%).",
+    "description": "Shelter yourself or an ally in a tidal sanctuary: [X] HP plus 10% of maximum HP restored, any Burning put out, and 20% less spell damage for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tidal Sanctuary",
+      "element": "water",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8830,
+      "power": {
+        "base": 17,
+        "primary": "wisdom",
+        "primaryRatio": 0.98,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.28
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2100
+    }
+  },
+  "water-prison-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "70% of the tier's reference",
+    "rule": "The target is held in water: it can't act on its next turn, but takes 50% less damage until then (new); it is **Soaked** for 3 turns.",
+    "description": "Seal one enemy in a prison of water for [X] Water damage: it can't act on its next turn but takes half damage while held, and it is Soaked for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Water Prison",
+      "element": "water",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.85,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.24
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2101
+    }
+  },
+  "wellspring-water-support": {
+    "draft": "New-03-Water.md",
+    "rule": "For 3 turns, every heal your side gives also restores Mana to the healer equal to 10% of the healing (new).",
+    "description": "Open a wellspring under the party: for 3 turns, every heal also returns a tenth of its healing to the healer as Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Wellspring",
+      "element": "water",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2102
+    }
+  },
+  "summon-water-elemental-water-summon": {
+    "draft": "Batch-03-Water.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Water Elemental (Level 25, 228 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its hits have a 40% chance to **Soak** their target for 2 turns; while it stands, at the start of its turn it washes one debuff off the most afflicted ally (new). One at a time.",
+    "description": "Summon a friendly Water Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Soak its target; at the start of each of its turns it washes one debuff off an ally. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Water Elemental",
+      "element": "water",
+      "tier": 6,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 13000,
+      "power": {
+        "base": 25,
+        "primary": "wisdom",
+        "primaryRatio": 1.47,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2570
+    }
+  },
+  "tidal-rupture-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less the Evasion loss",
+    "rule": "Every enemy's Evasion −20% for 2 turns (kept).",
+    "description": "Crush all enemies in a surging tide for [X] Water damage and reduce their Evasion by 20% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tidal Rupture",
+      "element": "water",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11200,
+      "power": {
+        "base": 18,
+        "primary": "wisdom",
+        "primaryRatio": 1.03,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.29
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2580
+    }
+  },
+  "abyssal-pressure-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Siphons Mana: you regain 20% of the damage dealt (kept); a 40% chance to **Soak** the target for 2 turns.",
+    "description": "Compress one enemy beneath deep water for [X] Water damage, regaining Mana equal to 20% of the damage dealt, with a 40% chance to Soak it for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Pressure",
+      "element": "water",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11800,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.32,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2590
+    }
+  },
+  "tsunami-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "90% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP wave; every enemy struck is always **Soaked** for 2 turns, and Burning ones are Steamed (the reaction). Each enemy also has a 30% chance to be knocked **Off-Balance** (Wind's status, borrowed, SP61) for 2 turns.",
+    "description": "Bring a tsunami down on all enemies for [X] Water damage, Soaking every one of them. Each also has a 30% chance to be knocked Off-Balance. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tsunami",
+      "element": "water",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.32,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2591
+    }
+  },
+  "dragonbreath-tidal-maw-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Speed −20% for 2 turns); each enemy struck has a 30% chance to be **Soaked** for 2 turns.",
+    "description": "Crash over all enemies with the tide's maw for [X] Water damage, lowering their Speed by 20% for 2 turns, with a 30% chance to Soak each for 2 turns.",
+    "weakening": "Speed −20% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Tidal Maw",
+      "element": "water",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2930
+    }
+  },
+  "deepcurrent-spear-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "The target is always **Soaked** for 3 turns (was Evasion −25% for 2 turns).",
+    "description": "Strike one enemy with the deep current for [X] Water damage and Soak it for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Deepcurrent Spear",
+      "element": "water",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 26,
+        "primary": "wisdom",
+        "primaryRatio": 1.55,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.44
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2940
+    }
+  },
+  "reservoir-blessing-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, 75% for all allies, less the cleanse",
+    "rule": "Heals every ally for [X] plus 5% of maximum HP and ends their Burning (was [X] plus 10%).",
+    "description": "Open a reservoir over the party: every ally regains [X] HP plus 5% of maximum HP and any Burning is put out.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Reservoir Blessing",
+      "element": "water",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2950
+    }
+  },
+  "oceans-embrace-water-support": {
+    "draft": "New-03-Water.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 30% of maximum HP; any healing beyond full HP becomes a **barrier** for 3 turns (new).",
+    "description": "Hold yourself or an ally in the ocean's embrace: [X] HP plus 30% of maximum HP restored, and whatever goes past full becomes a barrier for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ocean's Embrace",
+      "element": "water",
+      "tier": 7,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 26,
+        "primary": "wisdom",
+        "primaryRatio": 1.55,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.44
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2951
+    }
+  },
+  "ocean-s-mercy-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "70% of the tier's reference, 75% for all allies, less the cleanse",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP and removes one debuff from each (was [X] plus 20%).",
+    "description": "Pour the ocean's mercy over the party: every ally regains [X] HP plus 10% of maximum HP and is cleansed of one debuff.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ocean's Mercy",
+      "element": "water",
+      "tier": 8,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 25,
+        "primary": "wisdom",
+        "primaryRatio": 1.47,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3270
+    }
+  },
+  "abyssal-spear-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Evasion −30% for 2 turns (kept); a 40% chance to **Soak** the target for 2 turns.",
+    "description": "Strike one enemy with an abyssal spear for [X] Water damage, lowering its Evasion by 30% for 2 turns, with a 40% chance to Soak it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Spear",
+      "element": "water",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 34,
+        "primary": "wisdom",
+        "primaryRatio": 1.99,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.57
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3280
+    }
+  },
+  "drowning-depths-water-damage": {
+    "draft": "New-03-Water.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the AP loss",
+    "rule": "Every enemy that is **Soaked** is dragged down: it loses 1 AP at its next turn (new).",
+    "description": "Pull all enemies into the drowning depths for [X] Water damage; every Soaked one loses 1 AP on its next turn.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Drowning Depths",
+      "element": "water",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 180,
+      "priceSilver": 25000,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.26,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3281
+    }
+  },
+  "tideborn-refuge-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "65% of the tier's reference, 75% for all allies, less its effects",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP, removes all of their debuffs and reduces the spell damage they take by 15% for 2 turns (was one debuff each).",
+    "description": "Raise a tideborn refuge around the party: every ally regains [X] HP plus 10% of maximum HP, is cleansed of every debuff and takes 15% less spell damage for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tideborn Refuge",
+      "element": "water",
+      "tier": 9,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 29,
+        "primary": "wisdom",
+        "primaryRatio": 1.7,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.49
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3510
+    }
+  },
+  "abyssal-compression-water-damage": {
+    "draft": "Batch-03-Water.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Deals 50% more to a **Soaked** target, and its Soaked ends (was Speed −25%).",
+    "description": "Crush one enemy under the abyss for [X] Water damage, half again as much if it is Soaked (which ends it).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Abyssal Compression",
+      "element": "water",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 43,
+        "primary": "wisdom",
+        "primaryRatio": 2.49,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.71
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3520
+    }
+  },
+  "eternal-spring-water-support": {
+    "draft": "New-03-Water.md",
+    "rule": "For 3 turns, every ally regains 8% of their maximum HP and 4% of their maximum Mana at the start of each of their turns, and can't be set Burning (new).",
+    "description": "Let an eternal spring flow through the party for 3 turns: every ally regains 8% of maximum HP and 4% of maximum Mana at the start of each of their turns, and no fire takes hold.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Eternal Spring",
+      "element": "water",
+      "tier": 9,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3521
+    }
+  },
+  "ocean-without-shores-water-support": {
+    "draft": "Batch-03-Water.md",
+    "reference": "80% of the tier's reference, as a party heal",
+    "rule": "Heals every ally for [X] plus 25% of maximum HP, restores 10% of their maximum Mana and removes all of their debuffs (was one each); every enemy is always **Soaked** for 3 turns (new).",
+    "description": "Call an ocean without shores: every ally regains [X] HP plus 25% of maximum HP and 10% of maximum Mana and is cleansed of every debuff, and every enemy is Soaked for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ocean Without Shores",
+      "element": "water",
+      "tier": 10,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 55,
+        "primary": "wisdom",
+        "primaryRatio": 3.22,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.92
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3730
+    }
+  }
+}

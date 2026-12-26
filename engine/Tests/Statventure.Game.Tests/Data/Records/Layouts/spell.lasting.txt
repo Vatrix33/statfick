@@ -1,0 +1,8 @@
+spell.lasting 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 effect: effect (required)
+  5 turns: int32? = null
+  6 more: list<spell.more>? = null
+  7 weakening: bool? = null

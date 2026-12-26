@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -88,7 +89,7 @@ public sealed partial class Battle
     static IEnumerable<BattleEffect> LastingIn(Effect effect, Fighter? bearer, Source source)
     {
         double Of(double amount) => source.Of(amount);
-        static string? Only(string element) => element is "" or "all" ? null : element;
+        static IReadOnlyList<string>? Named(IReadOnlyList<string> kinds) => kinds.Count == 0 ? null : kinds;
         return effect switch
         {
             StatPercent e => [new BattleEffect.AttributePercent(e.Target, Of(e.Amount))],
@@ -103,12 +104,18 @@ public sealed partial class Battle
             OutgoingAttackDamagePercent e => DealtWith(e.AttackKinds, Of(e.Amount)),
             EliteDamagePercent e => [new BattleEffect.EliteDamagePercent(Of(e.Amount))],
             IncomingWeaponDamagePercent e => [new BattleEffect.WeaponPowerTakenPercent(Of(e.Amount))],
-            IncomingSpellDamagePercent e => [new BattleEffect.SpellDamageTakenPercent(Of(e.Amount), Only(e.Element))],
+            IncomingSpellDamagePercent e => [new BattleEffect.SpellDamageTakenPercent(Of(e.Amount), SpellScope.ElementIn(e.Element))],
             IncomingSpellMissChance e => [new BattleEffect.SpellsMissPercent(Of(e.Amount))],
             IncomingRaceDamagePercent e => [new BattleEffect.RaceDamageTakenPercent(e.RaceIds, Of(e.Amount))],
             ElementResistancePercent e => [new BattleEffect.ResistancePercent(e.Elements, Of(e.Amount))],
-            SpellPowerPercent e => [new BattleEffect.SpellPowerPercent(Of(e.Amount), Only(e.Element))],
-            SpellCostPercent e => [new BattleEffect.SpellCostPercent(Of(e.Amount), Only(e.Element))],
+            SpellPowerPercent e when SpellScope.Of(e) is var its => [new BattleEffect.SpellPowerPercent(Of(e.Amount), its.Element)
+            {
+                MaxTier = its.MaxTier, Categories = Named(its.Categories), ExcludeElement = its.ExcludeElement,
+            }],
+            SpellCostPercent e when SpellScope.Of(e) is var its => [new BattleEffect.SpellCostPercent(Of(e.Amount), its.Element)
+            {
+                NamePrefix = its.NamePrefix, MinTier = its.MinTier, MaxTier = its.MaxTier, SummonOnly = its.SummonOnly, Categories = Named(its.Categories), ExcludeElement = its.ExcludeElement,
+            }],
             HealingReceivedPercent e => [new BattleEffect.HealingPercent(Of(e.Amount))],
             TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
             TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],

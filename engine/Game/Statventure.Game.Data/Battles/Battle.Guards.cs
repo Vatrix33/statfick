@@ -36,8 +36,8 @@ public sealed partial class Battle
     /// guard the one it is meant for takes it, or somebody steps in by chance, the one with the best chance. A draw is made where
     /// somebody could, and only once it is sure that the attack happens (fault 18).
     /// </summary>
-    /// <param name="guarded">An attack or a spell; a skill only a taunt draws.</param>
-    Fighter Redirected(Fighter attacker, Fighter target, bool guarded)
+    /// <param name="attack">What kind of attack it is; none: a skill, which only a taunt draws.</param>
+    Fighter Redirected(Fighter attacker, Fighter target, HitKind? attack)
     {
         if (target.Side == attacker.Side)
             return target;
@@ -47,15 +47,19 @@ public sealed partial class Battle
             if (Roll(ClassEffects<TauntChance>(taunter).Max(taunt => taunt.Effect.Amount)))
                 target = StepsIn(taunter, cause);
         }
-        if (!guarded)
+        if (attack is not { } kind)
             return target;
         var able = OpponentsOf(attacker).Where(other => other != target).ToList();
         if (target.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Guarded && able.Any(other => other.Id == timed.By)) is { } sworn)
             return StepsIn(Find(sworn.By!)!, Of(sworn));
-        var best = able.SelectMany(other => ClassEffects<InterceptAllyAttackChance>(other).Where(guard => guard.Effect.Amount > 0).OrderByDescending(guard => guard.Effect.Amount).Take(1)
+        var best = able.SelectMany(other => ClassEffects<InterceptAllyAttackChance>(other).Where(guard => Guards(guard.Effect, other)).OrderByDescending(guard => guard.Effect.Amount).Take(1)
                 .Select(guard => (Fighter: other, guard.Effect.Amount, guard.Cause)))
             .OrderByDescending(guard => guard.Amount).ThenByDescending(guard => ArmorOf(guard.Fighter)).Take(1).ToList();
         return best is [var guardian] && Roll(guardian.Amount) ? StepsIn(guardian.Fighter, guardian.Cause) : target;
+
+        // One can be sworn to whoever called it alone, and against some kinds of attack.
+        bool Guards(InterceptAllyAttackChance guard, Fighter by) =>
+            guard.Amount > 0 && Counts(guard.AttackKinds, kind) && (!guard.OnlySummoner || by.SummonedBy == target.Id);
 
         double ArmorOf(Fighter fighter) => ValuesOf(fighter).Armor;
 

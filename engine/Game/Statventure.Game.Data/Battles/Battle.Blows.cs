@@ -136,7 +136,7 @@ public sealed partial class Battle
         var attacker = Current!;
         var loadout = LoadoutOf(attacker);
         ActionPoints -= loadout.Cost;
-        target = Redirected(attacker, target, guarded: true);
+        target = Redirected(attacker, target, KindOf(loadout.Primary));
         Tell(new AttackBegan(attacker.Id, target.Id, ActionPoints));
         Acted(attacker, ActionRestriction.Attack);
         var ranForIt = AttackersOf(attacker, loadout.Primary);
@@ -177,6 +177,8 @@ public sealed partial class Battle
     }
 
     static bool IsRanged(Weapon weapon) => ArtifactFold.NormalizeWeaponType(weapon.Type) == "ranged";
+
+    static HitKind KindOf(Weapon weapon) => IsRanged(weapon) ? HitKind.Ranged : HitKind.Melee;
 
     bool NeverMisses(Fighter target, WeaponNumbers numbers) => numbers.AlwaysHits || ClassEffects<IncomingWeaponHitAlways>(target).Any();
 
@@ -224,7 +226,6 @@ public sealed partial class Battle
     /// <param name="attack">The number this attack has with a weapon that counts them.</param>
     Hit BlowOf(Fighter attacker, Fighter target, Weapon weapon, WeaponNumbers numbers, bool offHand, double factor, double charge, bool critical, int attack)
     {
-        var ranged = IsRanged(weapon);
         var (own, theirs) = (ValuesOf(attacker), ValuesOf(target));
         var race = target.Sheet.Race ?? "";
         var percent = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount)
@@ -254,7 +255,7 @@ public sealed partial class Battle
         var share = weapon.Item?.ElementShare;
         var element = attacker.Traits.AttackElement ?? weapon.Item?.Element ?? Physical;
         return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice), share is null ? [element] : [element, share.Element],
-            ranged ? HitKind.Ranged : HitKind.Melee, attacker, CauseOf(attacker, weapon))
+            KindOf(weapon), attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),
             ArmorPierce = pierce, SecondShare = share?.Percent ?? 0, Charge = charge, Weapon = weapon,

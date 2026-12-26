@@ -145,6 +145,31 @@ public class BattleGuardsTests
         Assert.Single(foe.Effects);
     }
 
+    /// <summary>One who only guards whoever called it, and against some attacks alone (the Greater Earth Spirit).</summary>
+    [Fact]
+    public void SomebodyStepsInForItsSummonerAlone()
+    {
+        static ClassKit Guards(bool summoner, params string[] kinds) => Kit(new InterceptAllyAttackChance { Amount = 100, AttackKinds = kinds, OnlySummoner = summoner });
+        // Whoever called it, nobody else, nor one that nobody called. Nothing is drawn where nobody could.
+        double[] steps = [0, .. Lands];
+        Assert.Equal("spirit", Struck(steps, Foe(), Foe(Guards(true), "spirit", summonedBy: "foe")));
+        Assert.Equal("foe", Struck(Lands, Foe(), Foe(id: "other"), Foe(Guards(true), "spirit", summonedBy: "other")));
+        Assert.Equal("foe", Struck(Lands, Foe(), Foe(Guards(true), "spirit")));
+        Assert.Equal("spirit", Struck(steps, Foe(), Foe(id: "other"), Foe(Guards(false), "spirit", summonedBy: "other")));
+        // Against the kinds it says: a sword's blow is melee, a bow's shot ranged, and so is a skill's sweep.
+        foreach (var (kinds, melee, ranged) in new[] { (new[] { "melee", "ranged" }, true, true), (["melee"], true, false), (["ranged"], false, true), (["spell"], false, false) })
+        {
+            foreach (var (weapon, guards) in new[] { (Sword, melee), (Bow, ranged) })
+            {
+                Fighter Armed(ClassKit? kit = null) => Hero(kit, new() { PrimaryHand = weapon });
+                var (foe, draws, struck) = (Foe(), guards ? steps : Lands, guards ? "guard" : "foe");
+                Assert.Equal(struck, Struck(Begun(Armed(), foe, Foe(Guards(false, kinds), "guard")), foe, draws));
+                var swept = Begun(Armed(Skills(Does(To(AppliedEffect.AllEnemies, new WeaponStrike())))), Foe(), Foe(Guards(false, kinds), "guard")).Use(null, [.. draws, .. Lands]);
+                Assert.Equal([struck, "guard"], swept.OfType<StrikeLanded>().Select(landed => landed.Target));
+            }
+        }
+    }
+
     [Fact]
     public void WhoCantBeChosenSplashesNobody()
     {

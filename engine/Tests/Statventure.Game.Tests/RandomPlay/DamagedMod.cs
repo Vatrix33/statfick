@@ -15,7 +15,7 @@ static class DamagedMod
     /// <summary>The ways to damage one: records that can't be read, so that what a save carries isn't there; texts far too long; numbers at and past their limits.</summary>
     public static readonly string[] Kinds = ["missing", "long", "numbers"];
 
-    static readonly string[] Folders = ["items/consumables", "items/ingredients", "items/artifacts", "alchemy/recipes", "battle/statuses", "battle/reactions"];
+    static readonly string[] Folders = ["items/consumables", "items/ingredients", "items/artifacts", "alchemy/recipes", "battle/statuses", "battle/reactions", "spells"];
 
     /// <summary>Writes it to <paramref name="file"/>.</summary>
     public static void Write(string file, string kind, int seed)

@@ -165,6 +165,81 @@ public class BattleShowTests
         Assert.Equal("d", _show.Beat!.Fighter);
     }
 
+    /// <summary>A beat that has to wait begins at the very moment that is over, whatever the frames, and everything after it waits with it (GM5-195).</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ABeatWaitsUntilItMayBegin(bool slow)
+    {
+        _pace.Slow = slow;
+        // As the clip of whoever comes home, on the show's clock: it goes on once the show has.
+        var home = 1.0;
+        _show.Waits = beat => beat.Fighter == "b" ? home : 0;
+        void Frame(double seconds)
+        {
+            _show.Advance(seconds / _pace.Rate);
+            home = Math.Max(0, home - seconds);
+        }
+        _show.Add([Turn("a"), Drinks("b"), Turn("c")]);
+        Frame(.5);
+        Assert.Equal(("a Begins, a Shows", null, true, 0), (Seen(), _show.Beat?.Fighter, _show.Busy, _rested));
+        Frame(.4999);
+        // The page may stand still meanwhile.
+        Frame(0);
+        Assert.Equal("", Seen());
+        // The rest of the frame is the beat's: the drink shows 32 frames after it began.
+        Frame(.0001 + 32 / 60.0 - .001);
+        Assert.Equal("b Begins", Seen());
+        Frame(.002);
+        Assert.Equal("b Shows", Seen());
+        Frame(1);
+        Assert.Equal(("c Begins, c Shows", 1, false), (Seen(), _rested, _show.Busy));
+
+        // It is no pause: whoever is home before the beat before is over loses no time.
+        home = .05;
+        _show.Add([Turn("a"), Drinks("b")]);
+        Frame(.12 + 32 / 60.0 - .001);
+        Assert.Equal("a Begins, a Shows, b Begins", Seen());
+        Frame(.002);
+        Assert.Equal("b Shows", Seen());
+        Frame(1);
+        // Over with the frame, to a millionth of a second, it begins in it.
+        _seen.Clear();
+        (home, var frame) = (.1 + 5e-7, .1);
+        _show.Add([Drinks("b")]);
+        Frame(frame);
+        Assert.Equal("b Begins", Seen());
+        _show.Clear();
+        (home, _rested) = (.1 + 1e-5, 0);
+        _show.Add([Drinks("b")]);
+        Frame(frame);
+        Assert.Equal(("", 0), (Seen(), _rested));
+        // One long frame has room for all of it, but not while nobody knows when it is over.
+        home = double.PositiveInfinity;
+        Frame(100);
+        Assert.Equal("", Seen());
+        home = 2;
+        Frame(100);
+        Assert.Equal(("b Begins, b Shows", 1), (Seen(), _rested));
+    }
+
+    /// <summary>What waits is shown at once or dropped like all that is left.</summary>
+    [Fact]
+    public void ABeatThatWaitsIsSkippedAndDroppedLikeAnyOther()
+    {
+        _show.Waits = _ => 5;
+        _show.Add([Drinks("a"), Turn("b")]);
+        _show.Advance(.1);
+        Assert.Equal(("", true), (Seen(), _show.Busy));
+        _show.Skip();
+        Assert.Equal(("a Begins at once, a Shows at once, b Begins at once, b Shows at once", 1, false), (Seen(), _rested, _show.Busy));
+        _show.Add([Drinks("a")]);
+        _show.Advance(.1);
+        _show.Clear();
+        _show.Advance(10);
+        Assert.Equal(("", 2, false), (Seen(), _rested, _show.Busy));
+    }
+
     [Fact]
     public void WhoeverHearsItRestMayAddMore()
     {

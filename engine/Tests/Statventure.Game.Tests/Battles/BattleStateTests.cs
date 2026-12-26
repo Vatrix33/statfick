@@ -27,7 +27,7 @@ public class BattleStateTests
     /// <summary>A battle with a value of its own in every field, two fighters in it.</summary>
     static Battle Filled(ClassKit kit)
     {
-        var filler = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = kit } };
+        var filler = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = kit } };
         // The place's own is nobody's.
         var (sky, set) = ((BattleWeather)filler.Make(typeof(BattleWeather)) with { By = null, Ends = null }, (BattleWeather)filler.Make(typeof(BattleWeather)));
         var battle = new Battle(RulesOf(kit, sky, set), [Hero(), Foe()], () => 0.5);
@@ -77,7 +77,7 @@ public class BattleStateTests
         foreach (var type in Parts)
         {
             // The classes a sheet has are asked again; EverythingABattleHoldsIsThereAgain sees that they are.
-            var value = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = ClassKit.None } }.Make(type);
+            var value = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = ClassKit.None } }.Make(type);
             Assert.True(BattleWhole.Difference(value, RecordSerializer.FromBinary(type, RecordSerializer.ToBinary(type, value))) is null,
                 $"{type.Name}: {BattleWhole.Difference(value, RecordSerializer.FromBinary(type, RecordSerializer.ToBinary(type, value)))}");
             Assert.Null(BattleWhole.Difference(value, RecordSerializer.FromJson(type, RecordSerializer.ToJsonUtf8(type, value))));
@@ -218,7 +218,7 @@ public class BattleStateTests
     {
         get
         {
-            var state = (BattleState)new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = ClassKit.None } }.Make(typeof(BattleState));
+            var state = (BattleState)new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = ClassKit.None } }.Make(typeof(BattleState));
             return state with { Fighters = [state.Fighters[0] with { Effects = [state.Fighters[0].Effects[0], .. LastingEffects().Select((effect, i) => new TimedEffect($"key {i}", "Effect", effect))] }] };
         }
     }

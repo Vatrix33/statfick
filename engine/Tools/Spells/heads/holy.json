@@ -1,0 +1,1599 @@
+{
+  "holy-bolt-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Bless** you for 2 turns, regaining 15% of the hit at the start of each of your turns (was 8 Mana, plain damage).",
+    "description": "A bolt of holy Mana that deals [X] Holy damage, with a 20% chance to Bless you: you regain 15% of that at the start of each of your next 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Holy Bolt",
+      "element": "holy",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 10,
+      "priceSilver": 625,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.33,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 300
+    }
+  },
+  "lesser-heal-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "100% of the tier's reference",
+    "rule": "Heals [X]; a 30% chance to **Bless** them for 2 turns, for 20% of [X] each turn.",
+    "description": "Heal yourself or an ally by [X] HP, with a 30% chance to Bless them: they regain 20% of that at the start of each of their next 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Lesser Heal",
+      "element": "holy",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 310
+    }
+  },
+  "lesser-restoration-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "A 2 AP spell now; removes Hexed or Withered first, otherwise the newest debuff (was a random debuff, 3 AP).",
+    "description": "Restore yourself or an ally, removing one debuff: Hexed or Withered first, otherwise the newest. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Lesser Restoration",
+      "element": "holy",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 2,
+      "mana": 7,
+      "priceSilver": 650,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 320
+    }
+  },
+  "blessing-of-dawn-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "Every ally is **Blessed** for 3 turns, regaining 3% of their maximum HP at the start of each of their turns (was every ally's Wisdom +10% for 2 turns).",
+    "description": "Bless every ally with the dawn: for 3 turns, each regains 3% of maximum HP at the start of each of their turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Blessing of Dawn",
+      "element": "holy",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 690,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 330
+    }
+  },
+  "hallowed-strike-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Deals 30% more to Devils, Demons and Undead.",
+    "description": "Strike one enemy with hallowed light for [X] Holy damage, 30% more against Devils, Demons and Undead. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hallowed Strike",
+      "element": "holy",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 331
+    }
+  },
+  "bless-weapon-holy-support": {
+    "draft": "New-08-Holy.md",
+    "reference": "30% of the tier's reference, per weapon attack",
+    "rule": "For 2 turns, the weapon attacks of yourself or an ally each deal [X] more Holy damage, 50% more against Devils, Demons and Undead.",
+    "description": "Bless the weapon of yourself or an ally for 2 turns: each attack deals [X] more Holy damage, half again against Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Bless Weapon",
+      "element": "holy",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 2,
+        "primary": "wisdom",
+        "primaryRatio": 0.1,
+        "secondary": "strength",
+        "secondaryRatio": 0.03
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 332
+    }
+  },
+  "minor-ward-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "Every ally takes 25% less damage from Devils, Demons and Undead for 3 turns (was 20%).",
+    "description": "Ward the party: for 3 turns, you and your allies take 25% less damage from Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Minor Ward",
+      "element": "holy",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1475,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 780
+    }
+  },
+  "contempt-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "The target deals 15% less damage to you for 2 turns (was 5% less from its spells).",
+    "description": "Veil a creature in holy light for [X] Holy damage; for 2 turns it deals 15% less damage to you.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Contempt",
+      "element": "holy",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 21,
+      "priceSilver": 1400,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 790
+    }
+  },
+  "holy-target-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Marks the target: the next 2 weapon attacks against it deal 20% more (was the next one, 10%).",
+    "description": "Mark one enemy with holy light for [X] Holy damage; the next two weapon attacks against it deal 20% more.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Holy Target",
+      "element": "holy",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1475,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 800
+    }
+  },
+  "radiant-seal-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "Every ally takes 15% less spell damage and can't be Hexed for 3 turns (was −10% for 2 turns).",
+    "description": "Seal the party in radiance for 3 turns: 15% less spell damage, and no Hex can take hold.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Radiant Seal",
+      "element": "holy",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1420,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 810
+    }
+  },
+  "ward-of-light-holy-support": {
+    "draft": "New-08-Holy.md",
+    "reference": "80% of the tier's reference, as a barrier",
+    "rule": "A **barrier** of [X] for 3 turns; while it holds they are **Blessed**, regaining 2% of their maximum HP at the start of each of their turns.",
+    "description": "Ring yourself or an ally with a ward of light: a barrier that absorbs [X] damage within 3 turns, healing them a little each turn while it holds.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ward of Light",
+      "element": "holy",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 7,
+        "primary": "wisdom",
+        "primaryRatio": 0.43,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 811
+    }
+  },
+  "reprimand-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "The target's next attack or spell against your side deals 30% less.",
+    "description": "Reprimand one enemy with holy light for [X] Holy damage; its next attack or spell against the party deals 30% less.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Reprimand",
+      "element": "holy",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 812
+    }
+  },
+  "radiant-judgment-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 80% more to Devils, Demons and Undead (kept).",
+    "description": "Call down judgment on one enemy for [X] Holy damage, 80% more against Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Radiant Judgment",
+      "element": "holy",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3350,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.69,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1260
+    }
+  },
+  "greater-heal-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "91% of the tier's reference, as approved in the sample",
+    "rule": "As approved in the sample (SP31, SP32): heals [X] plus 5% of maximum HP and always **Blesses** them for 2 turns, for 20% of [X] each turn; ends Hexed and Withered on them (Purify).",
+    "description": "Restore [X] HP plus 5% of maximum HP to yourself or an ally and Bless them: they regain 20% of [X] at the start of each of their next 2 turns. Ends Hexed and Withered.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Greater Heal",
+      "element": "holy",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.7,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1270
+    }
+  },
+  "consecrated-ward-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "For 3 turns, every ally's Armor +15% and 25% less damage from Devils, Demons and Undead (was Armor +[X], which outgrew armor pieces).",
+    "description": "Bless all allies for 3 turns, increasing their Armor by 15% and reducing damage from Devils, Demons and Undead by 25%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Consecrated Ward",
+      "element": "holy",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1280
+    }
+  },
+  "luminous-verdict-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Deals 30% more to Devils, Demons and Undead (kept).",
+    "description": "Strike all enemies with a luminous verdict for [X] Holy damage, 30% more against Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Luminous Verdict",
+      "element": "holy",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3420,
+      "power": {
+        "base": 9,
+        "primary": "wisdom",
+        "primaryRatio": 0.54,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.15
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1290
+    }
+  },
+  "sacred-flame-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "55% of the tier's reference, its Burning is the rest",
+    "rule": "Holy fire clings to it: the target is always set **Burning** (Fire's status, borrowed, SP60) for 3 turns, for 45% of the hit each turn, twice as hot on Devils, Demons and Undead.",
+    "description": "Set one enemy alight with sacred flame for [X] Holy damage; it Burns for 45% of that at the start of each of its next 3 turns, twice as much against Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sacred Flame",
+      "element": "holy",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 7,
+        "primary": "wisdom",
+        "primaryRatio": 0.42,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.12
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1291
+    }
+  },
+  "mending-vow-holy-support": {
+    "draft": "New-08-Holy.md",
+    "reference": "100% of the tier's reference, as the heal when it triggers",
+    "rule": "A vow on an ally (new): the next time they take damage within 3 turns, they are healed for [X] at once.",
+    "description": "Lay a mending vow on an ally: the next time they are hurt within 3 turns, they are healed for [X] at once.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mending Vow",
+      "element": "holy",
+      "tier": 3,
+      "kind": "support",
+      "target": "other-ally",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.77,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1292
+    }
+  },
+  "solar-verdict-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Your most wounded ally is healed for 30% of the damage dealt (new); 50% more to Devils, Demons and Undead (was 100%, the same spell as Radiant Judgment).",
+    "description": "Strike one enemy with concentrated sunlight for [X] Holy damage, 50% more against Devils, Demons and Undead; your most wounded ally is healed for 30% of the damage dealt.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Solar Verdict",
+      "element": "holy",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1760
+    }
+  },
+  "divine-restoration-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP, removes Hexed and Withered and one more debuff, and **Blesses** them for 2 turns for 15% of [X] each turn (was [X] plus 20% and one random debuff).",
+    "description": "Restore [X] HP plus 10% of maximum HP to yourself or an ally, cleanse them of Hex, Withering and one more debuff, and Bless them for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Divine Restoration",
+      "element": "holy",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6100,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1770
+    }
+  },
+  "hallowed-ground-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "30% of the tier's reference, per turn, on each of the Devils, Demons and Undead",
+    "rule": "For 3 turns the field is hallowed (new): every ally is **Blessed**, regaining 4% of maximum HP at the start of each of their turns, and Devils, Demons and Undead take [X] Holy damage at the start of each of theirs (was every ally's Armor +[X] and 35% less damage from them).",
+    "description": "Consecrate the battlefield for 3 turns: every ally regains 4% of maximum HP at the start of each of their turns, and Devils, Demons and Undead take [X] Holy damage at the start of each of theirs.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hallowed Ground",
+      "element": "holy",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 48,
+      "priceSilver": 5900,
+      "power": {
+        "base": 5,
+        "primary": "wisdom",
+        "primaryRatio": 0.28,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.08
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1780
+    }
+  },
+  "summon-radiant-sentinel-holy-summon": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Radiant Sentinel (Level 18, 215 HP today), which fights and heals; its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). Its heals also **Bless** their target for 2 turns, for 20% of the heal each turn. One at a time.",
+    "description": "Summon a friendly Radiant Sentinel, which fights and heals; its maximum HP rises by twice [X], its attacks and heals by a quarter of [X], and its heals Bless their target. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Radiant Sentinel",
+      "element": "holy",
+      "tier": 4,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 56,
+      "priceSilver": 6700,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.94,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1790
+    }
+  },
+  "devoted-aura-holy-support": {
+    "draft": "New-08-Holy.md",
+    "rule": "For 4 turns, every ally's Armor +10% and they are **Blessed**, regaining 2% of their maximum HP at the start of each of their turns.",
+    "description": "Raise an aura of devotion around the party for 4 turns: every ally's Armor rises by 10% and they regain 2% of maximum HP each turn.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Devoted Aura",
+      "element": "holy",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1791
+    }
+  },
+  "radiant-burst-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "50% of the tier's reference, to each enemy; 40% of the reference healed on each ally",
+    "rule": "Deals [X] to every enemy and heals every ally for 80% of [X].",
+    "description": "Burst with radiance: every enemy takes [X] Holy damage, and every ally regains 80% of that as HP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Radiant Burst",
+      "element": "holy",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.47,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1792
+    }
+  },
+  "dawns-edict-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Deals 50% more to Devils, Demons and Undead (kept).",
+    "description": "Flood all enemies with radiance for [X] Holy damage, 50% more against Devils, Demons and Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dawn's Edict",
+      "element": "holy",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8900,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.85,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.24
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2280
+    }
+  },
+  "mercy-of-the-sun-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 15% of maximum HP, removes one debuff, and no debuff can take hold on them for 2 turns (new; was [X] plus 25% and one random debuff).",
+    "description": "Pour the sun's mercy on yourself or an ally: [X] HP plus 15% of maximum HP restored, one debuff removed, and no new debuff can take hold for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Mercy of the Sun",
+      "element": "holy",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8800,
+      "power": {
+        "base": 18,
+        "primary": "wisdom",
+        "primaryRatio": 1.04,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.3
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2290
+    }
+  },
+  "radiant-spear-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Blinds the target: Accuracy −25% for 2 turns (new; was 80% more to Devils, Demons and Undead, as two other spells do).",
+    "description": "Pierce one enemy with holy light for [X] Holy damage, blinding it: its Accuracy drops by 25% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Radiant Spear",
+      "element": "holy",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 72,
+      "priceSilver": 8700,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.1,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2300
+    }
+  },
+  "dragonbreath-dawnfire-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less the self-heal",
+    "rule": "Its self-heal stays (20 HP plus 5% of your maximum HP); a 30% chance to **Bless** you for 2 turns, for 10% of the damage dealt each turn. It has no weakening effect for Dragon's Breath to lengthen.",
+    "description": "Bathe all enemies in dawnfire for [X] Holy damage, then restore 20 HP plus 5% of your maximum HP, with a 30% chance to Bless yourself for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Dawnfire",
+      "element": "holy",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 80,
+      "priceSilver": 9000,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.85,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.24
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2310
+    }
+  },
+  "dawns-shelter-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "rule": "For 3 turns, every ally takes 20% less spell damage and has 10% more Armor (was Armor +[X] and −15% for 2 turns).",
+    "description": "Shelter the party in the dawn for 3 turns: 20% less spell damage and 10% more Armor.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Dawn's Shelter",
+      "element": "holy",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8830,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2320
+    }
+  },
+  "resurrection-holy-support": {
+    "draft": "New-08-Holy.md",
+    "reference": "100% of the tier's reference, as the HP they rise with",
+    "rule": "Raises a fallen ally with [X] plus 10% of their maximum HP. A 4 AP spell.",
+    "description": "Call a fallen ally back to life with [X] HP plus 10% of their maximum HP. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Resurrection",
+      "element": "holy",
+      "tier": 5,
+      "kind": "support",
+      "target": "fallen-ally",
+      "actionPoints": 4,
+      "mana": 90,
+      "priceSilver": 8800,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.22,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2321
+    }
+  },
+  "aegis-of-faith-holy-support": {
+    "draft": "New-08-Holy.md",
+    "rule": "For 3 turns, the next hit that would deal more than 20% of their maximum HP deals nothing (new).",
+    "description": "Raise an aegis of faith over yourself or an ally: within 3 turns, the next blow that would take more than a fifth of their HP is turned aside entirely. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Aegis of Faith",
+      "element": "holy",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 2,
+      "mana": 52,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2322
+    }
+  },
+  "judgment-of-noon-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "At noon nothing hides: every enemy's Evasion −20% for 2 turns (new); 55% more to Devils, Demons and Undead (kept).",
+    "description": "Scour all enemies with noon's light for [X] Holy damage, 55% more against Devils, Demons and Undead; for 2 turns their Evasion drops by 20%.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Judgment of Noon",
+      "element": "holy",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11400,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.96,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2720
+    }
+  },
+  "seraphic-lance-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Every ally is **Blessed** for 2 turns, regaining 10% of the damage dealt at the start of each of their turns (new; was 85% more to Devils, Demons and Undead).",
+    "description": "Pierce one enemy with a seraphic lance for [X] Holy damage; every ally is Blessed, regaining 10% of the damage dealt at the start of each of their next 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seraphic Lance",
+      "element": "holy",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.25,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2730
+    }
+  },
+  "sanctuary-hymn-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "25% of the tier's reference, per ally, each turn",
+    "rule": "Every ally is **Blessed** for 3 turns, regaining [X] at the start of each of their turns (was a heal and one debuff on one target, the same as Divine Restoration).",
+    "description": "Sing a sanctuary hymn: every ally regains [X] HP at the start of each of their next 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanctuary Hymn",
+      "element": "holy",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.37,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2740
+    }
+  },
+  "dawnbringer-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "125% of the tier's reference, the 4 AP rule",
+    "rule": "A heavy 4 AP strike; 50% more to Devils, Demons and Undead, and the target is blinded (Accuracy −25% for 2 turns). A 40% chance to set the target **Burning** (Fire's status, borrowed, SP61) for 2 turns, for 15% of the hit each turn: the dawn's fire.",
+    "description": "Bring the dawn down on one enemy for [X] Holy damage, half again against Devils, Demons and Undead, blinding it for 2 turns. It has a 40% chance to set the target Burning. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dawnbringer",
+      "element": "holy",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 31,
+        "primary": "wisdom",
+        "primaryRatio": 1.84,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.53
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2741
+    }
+  },
+  "consecrated-wave-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the healing",
+    "rule": "Your side is healed for 25% of all the damage dealt, shared out among the allies (new); 30% more to Devils, Demons and Undead (kept).",
+    "description": "Scour all enemies with a consecrated wave for [X] Holy damage, 30% more against Devils, Demons and Undead; a quarter of all the damage dealt heals your party, shared among them.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Consecrated Wave",
+      "element": "holy",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3080
+    }
+  },
+  "verdict-of-light-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Ignores barriers and ends the target's newest buff (new); 50% more to Devils, Demons and Undead (kept).",
+    "description": "Condemn one enemy with the verdict of light for [X] Holy damage, 50% more against Devils, Demons and Undead; no barrier stops it, and it ends the target's newest buff.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Verdict of Light",
+      "element": "holy",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 28,
+        "primary": "wisdom",
+        "primaryRatio": 1.64,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.47
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3090
+    }
+  },
+  "dawn-shelter-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "80% of the tier's reference, as the heal when it saves them",
+    "rule": "For 2 turns, the first blow that would defeat them leaves them at 1 HP instead and heals them for [X] (new; was a heal and −20% spell damage). Its name stays one letter from Tier 5's Dawn's Shelter.",
+    "description": "Shelter yourself or an ally in the dawn for 2 turns: the first blow that would defeat them leaves them at 1 HP and heals them for [X].",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dawn Shelter",
+      "element": "holy",
+      "tier": 7,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 25,
+        "primary": "wisdom",
+        "primaryRatio": 1.46,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3100
+    }
+  },
+  "hallowed-refuge-holy-support": {
+    "draft": "New-08-Holy.md",
+    "rule": "For 3 turns, every ally takes 25% less damage and is **Blessed**, regaining 5% of their maximum HP at the start of each of their turns.",
+    "description": "Open a hallowed refuge for the party for 3 turns: every ally takes 25% less damage and regains 5% of maximum HP each turn.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Hallowed Refuge",
+      "element": "holy",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3101
+    }
+  },
+  "summon-golden-dragon-holy-summon": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Golden Dragon (Level 60, 1,716 HP today); its maximum HP rises by 200% of [X] and every attack and spell it makes by 25% of [X] (SP29). While it stands, every heal its side gives is 15% stronger (new). One at a time.",
+    "description": "Summon a friendly Golden Dragon whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more; while it stands, your side's heals are 15% stronger. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Golden Dragon",
+      "element": "holy",
+      "tier": 8,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 180,
+      "priceSilver": 27000,
+      "power": {
+        "base": 36,
+        "primary": "wisdom",
+        "primaryRatio": 2.1,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.6
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3370
+    }
+  },
+  "celestial-judgment-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Deals 80% more to Devils, Demons and Undead (kept), and has a 25% chance to stun one of them for 1 turn (new).",
+    "description": "Strike one enemy with celestial judgment for [X] Holy damage; against Devils, Demons and Undead it deals 80% more and has a 25% chance to stun.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Celestial Judgment",
+      "element": "holy",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 34,
+        "primary": "wisdom",
+        "primaryRatio": 1.99,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.57
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3380
+    }
+  },
+  "piercing-radiance-holy-damage": {
+    "draft": "New-08-Holy.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; 50% more to Devils, Demons and Undead, and the target is blinded (Accuracy −30% for 2 turns).",
+    "description": "Pierce one enemy with radiance for [X] Holy damage, half again against Devils, Demons and Undead, blinding it for 2 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Piercing Radiance",
+      "element": "holy",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "wisdom",
+        "primaryRatio": 1.37,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3381
+    }
+  },
+  "seraphic-shelter-holy-support": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "65% of the tier's reference, 75% for all allies, less its effects",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP, **Blesses** them for 3 turns for 15% of [X] each turn, and raises their Armor by 15% for 2 turns (was the heal and the Armor).",
+    "description": "Raise a seraphic shelter over the party: every ally regains [X] HP plus 10% of maximum HP, is Blessed for 3 turns and has 15% more Armor for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seraphic Shelter",
+      "element": "holy",
+      "tier": 9,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 29,
+        "primary": "wisdom",
+        "primaryRatio": 1.7,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.49
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3610
+    }
+  },
+  "solar-condemnation-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "95% of the tier's reference",
+    "rule": "The target can't be healed for 2 turns (new); 40% more to Devils, Demons and Undead (kept).",
+    "description": "Condemn one enemy under the sun for [X] Holy damage, 40% more against Devils, Demons and Undead; for 2 turns nothing can heal it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Solar Condemnation",
+      "element": "holy",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 43,
+        "primary": "wisdom",
+        "primaryRatio": 2.49,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.71
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3620
+    }
+  },
+  "last-grace-holy-support": {
+    "draft": "New-08-Holy.md",
+    "rule": "For 2 turns, no ally can fall below 1 HP (new).",
+    "description": "Grant the party a last grace: for 2 turns, no ally can fall below 1 HP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Last Grace",
+      "element": "holy",
+      "tier": 9,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3621
+    }
+  },
+  "genesis-dawn-holy-damage": {
+    "draft": "Batch-08-Holy.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Doubled against Devils, Demons and Undead and 10% of maximum HP to every ally (kept), and every fallen ally rises with 20% of maximum HP (new).",
+    "description": "Bring the first dawn on all enemies for [X] Holy damage, doubled against Devils, Demons and Undead; every ally regains 10% of maximum HP, and every fallen ally rises with 20%.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Genesis Dawn",
+      "element": "holy",
+      "tier": 10,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 41,
+        "primary": "wisdom",
+        "primaryRatio": 2.41,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.69
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3780
+    }
+  }
+}
