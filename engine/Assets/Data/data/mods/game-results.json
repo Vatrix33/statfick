@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "38a93539e4b24832a371d842eaedd65a263bf8b0056dd564559f9cd73001aca6",
+  "data": "24f32274a9d0686dafcb2b28ed039204af4088feee7343da816ebcff40e0294e",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -1314,6 +1314,13 @@
     "data/races/troll": "race",
     "data/races/undead": "race",
     "data/races/wolf": "race",
+    "data/spells/call-the-storm-lightning-unique": "spell",
+    "data/spells/stonecrust-earth-unique": "spell",
+    "data/spells/summon-imp-retinue-dark-summon": "spell",
+    "data/spells/thunderbolt-of-talos-lightning-unique": "spell",
+    "data/spells/vulcanic-charge-fire-unique": "spell",
+    "data/spells/war-horn-basic-unique": "spell",
+    "data/spells/wheel-of-the-year-nature-unique": "spell",
     "data/springs/bust": "spring.preset",
     "data/springs/flail-chain-abyss": "spring.preset",
     "data/springs/flail-chain-dwarven": "spring.preset",
