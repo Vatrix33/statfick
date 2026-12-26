@@ -3,8 +3,9 @@
    early among them, when they are drawn anew and which saved shelves are kept; what a spell costs with every class's
    discount and the party's, for the hero at both places and for a companion; spells learned and unlearned, staffs, wands,
    robes and clothing and Doctor's Orders bought, the Institute's anvil, companions' spells, Use in the spell book, the map's
-   buttons, how each window reads; then visits at random. "W 2" and the like in a name is the fault it shows, as the survey of
-   the towers numbers them. How every settlement's shelves are drawn is town-stock's, every rule of the anvils town-reforge's. */
+   buttons, how each window reads, and that both places are shut while an encounter waits, in a battle and on a journey; then
+   visits at random. "W 2" and the like in a name is the fault it shows, as the survey of the towers numbers them. How every
+   settlement's shelves are drawn is town-stock's, every rule of the anvils town-reforge's. */
 const fs = require("node:fs"), path = require("node:path");
 const goods = require("../shared/town/goods.cjs");
 const INSTITUTE = ["mirrormere-basin", "institute-of-magic"], CASTLE = ["mirrormere-basin", "lakespire"], KEEP = ["alder-vale", "alderkeep"], TOWN = ["alder-vale", "millhaven"], NOCTURNE = ["bloodstone-coast", "nocturne-keep"];
@@ -14,6 +15,8 @@ const TEACHERS = fs.readdirSync(CLASSES).filter(file => file.endsWith(".json")).
   const { id, levels = [] } = JSON.parse(fs.readFileSync(path.join(CLASSES, file), "utf8"));
   return levels.filter(rank => /spell-learning-cost-percent/.test(JSON.stringify(rank.effects || []))).map(rank => ({ file, id, level: rank.level }));
 });
+// What these names promise, looked for in the result (else making the results fails).
+const VAMPIRIC = "some Vampiric", DROPPED = "gone at the next start", PROMISED = { [VAMPIRIC]: /weapon-forged-(staff|wand)-70-vp/, [DROPPED]: /"spells":\["fire-bolt-fire-damage"\],"companions":\{"companion-1":\{"spells":\["lesser-heal-holy-support"\]\}\}/ };
 
 module.exports = {
   where: "node",
@@ -22,19 +25,19 @@ module.exports = {
     const kit = goods(old), { FE, visit, shelves, institute, spells, generator } = kit, list = [];
     const find = name => spells.find(spell => spell.name === name).id, BOLT = find("Fire Bolt"), HEAL = find("Lesser Heal"), WEATHER = find("Control Weather"), CREATURES = spells.filter(spell => spell.shopAvailable === false).map(spell => spell.id);
     const tier = (number, index = 0) => spells.filter(spell => spell.tier === number && spell.shopAvailable !== false)[index].id;
-    const open = shop => ({ do: "open", shop }), menu = to => ({ do: "menu", to }), look = { do: "look" }, book = { do: "look", at: "book" }, load = { do: "load" }, wait = minutes => ({ do: "wait", minutes }), at = (what, no) => ({ ...what, ...(no ? { no } : {}) });
-    const chosen = what => typeof what === "number" ? { pick: what } : { id: what }, learn = what => ({ do: "learn", ...chosen(what) }), buy = what => ({ do: "buy", ...chosen(what) }), unlearn = (what, no) => at({ do: "unlearn", ...chosen(what) }, no), use = id => ({ do: "use-spell", id }), spend = silver => ({ do: "spend", silver }), go = ([region, settlement]) => ({ do: "go", region, settlement });
+    const open = shop => ({ do: "open", shop }), menu = to => ({ do: "menu", to }), look = { do: "look" }, book = { do: "look", at: "book" }, theirs = { do: "look", at: "companion-1" }, load = { do: "load" }, wait = minutes => ({ do: "wait", minutes }), at = (what, no) => ({ ...what, ...(no ? { no } : {}) });
+    const chosen = what => typeof what === "number" ? { pick: what } : { id: what }, learn = what => ({ do: "learn", ...chosen(what) }), buy = what => ({ do: "buy", ...chosen(what) }), unlearn = (what, no) => at({ do: "unlearn", ...chosen(what) }, no), teach = (id, owner = "companion-1") => ({ do: "teach", id, owner }), use = id => ({ do: "use-spell", id }), spend = silver => ({ do: "spend", silver }), go = ([region, settlement]) => ({ do: "go", region, settlement });
     const tower = [open("tower")], school = [open("institute")], RICH = [0, 0, 200];
 
     /* ---------- The goods ---------- */
-    const drawn = (name, place, level, rest = {}, actions = []) => list.push(visit(name, { hero: { level, purse: RICH, ...rest.hero }, place, ...rest, actions: [open(place === INSTITUTE ? "institute" : "tower"), ...actions] }));
+    const drawn = (name, place, level, { hero, ...rest } = {}, actions = []) => list.push(visit(name, { hero: { level, purse: RICH, ...hero }, place, ...rest, actions: [open(place === INSTITUTE ? "institute" : "tower"), ...actions] }));
     for (const level of [1, 9, 10, 15, 16, 30, 31, 60, 61, 89, 90, 91, 100, 101, 200]) drawn("goods: the Institute at level " + level, INSTITUTE, level);
     for (let round = 1; round <= 10; round++) drawn("goods: the Institute, round " + round, INSTITUTE, round * 11 - 8);
     drawn("goods: the Institute's forges repeat a piece", INSTITUTE, 45, { again: [2, 5, 9, 11, 14] });
     // A spell up to ten levels early in the last place: one chance in ten, and once more three in a hundred for a Tier 10.
     for (const [name, level, early] of [["none", 34, [0.1]], ["a Tier 2 at level 1", 1, [0.099]], ["a Tier 3 at level 10", 10, [0.05]], ["a Tier 4 at level 29", 29, [0]], ["a Tier 5 at level 34", 34, [0.099]], ["a Tier 5 at level 34, the last of its tier", 34, [0.02, 0.5, 0.999]], ["a Tier 9 at level 79", 79, [0.05]],
       ["a Tier 10 at level 80, held back", 80, [0.05, 0.4, 0.5, 0.03]], ["a Tier 10 at level 80", 80, [0.05, 0.4, 0.5, 0.029]], ["a Tier 10 at level 89", 89, [0.099, 0, 0, 0]], ["nothing early at level 90", 90, [0.05]], ["nothing early at level 100", 100, [0.05]]]) drawn("goods: early, " + name, CASTLE, level, { early });
-    drawn("goods: Nocturne Keep's staffs", NOCTURNE, 70, { hero: { classes: { vampire: 1 } } }, [look]);
+    drawn("goods: Nocturne Keep's staffs and wands, " + VAMPIRIC, NOCTURNE, 70, { hero: { classes: { vampire: 1 } } }, [look, buy(3), look]);
 
     /* ---------- Drawn anew ---------- */
     drawn("W 2: every loading brings other goods, the Tower", CASTLE, 34, {}, [menu("spells"), learn(0), load, ...tower, look]);
@@ -50,18 +53,20 @@ module.exports = {
     drawn("W 23: a lower level leaves the Institute's spells, some can't be learned", INSTITUTE, 34, {}, LOWER);
     drawn("W 23: a lower level draws the Tower's spells anew", CASTLE, 34, {}, LOWER);
     // Saved shelves looked at again: draws where they weren't kept.
-    const keep = (name, place, change, level = 34) => {
+    const keep = (name, place, change, level = 34, actions = []) => {
       const stock = place === INSTITUTE ? institute("kept", { level: 34 }) : shelves("kept tower", { castle: true, level: 34 });
       if (place !== INSTITUTE) stock.spells = kit.taught(34, 12, generator("kept spells").pick);
       for (const [shelf, edit] of Object.entries(change)) stock[shelf] = edit(stock[shelf]);
-      drawn("saved shelves: " + (place === INSTITUTE ? "the Institute's, " : "the Tower's, ") + name, place, level, { stock });
+      drawn("saved shelves: " + (place === INSTITUTE ? "the Institute's, " : "the Tower's, ") + name, place, level, { stock }, actions);
     };
+    // The Institute hardly looks at them: what stands there then, and what of it can be bought or learned.
+    const seen = change => [...(change.tower ? [look, buy(0), buy(1)] : []), ...(change.spells ? [menu("spells"), look, learn(0), learn(1), learn(11)] : []), ...(change.clothing ? [menu("clothing"), look, buy(0), buy(6)] : [])];
     const last = (...ids) => shelf => [...shelf.slice(0, 12 - ids.length), ...ids], swap = (index, id) => shelf => shelf.map((entry, at) => at === index ? [id, 1] : entry), none = index => shelf => shelf.map((entry, at) => at === index ? [entry[0], 0] : entry);
     const sword = kit.weapon("longsword", 34), robe = kit.armour("robe", 34), staff = kit.weapon("staff", 34);
     for (const place of [CASTLE, INSTITUTE]) for (const [name, change, level] of [["as they were", {}], ["sold out", { tower: none(0) }], ["a staff short", { tower: shelf => shelf.slice(1) }], ["the same staff twice", { tower: shelf => [shelf[0], shelf[0], ...shelf.slice(2)] }], ["a sword among the staffs", { tower: swap(0, sword) }],
       ["a robe among the staffs", { tower: swap(0, robe) }], ["eleven spells", { spells: shelf => shelf.slice(1) }], ["no spells", { spells: () => [] }], ["one spell twice", { spells: shelf => [shelf[0], ...shelf.slice(0, 11)] }], ["one spell early", { spells: last(tier(5)) }], ["two spells early", { spells: last(tier(5), tier(5, 1)) }],
-      ["a spell twenty levels early", { spells: last(tier(6)) }], ["a creature's spell", { spells: last(CREATURES[0]) }], ["a spell nobody knows", { spells: last("nothing") }], ["seven levels later", {}, 41], ["a level lower", {}, 21]]) keep(name, place, change, level);
-    keep("no Doctor's Orders", INSTITUTE, { clothing: shelf => shelf.slice(0, 6) }); keep("a staff among the clothes", INSTITUTE, { clothing: swap(0, staff) }); keep("a seventh robe for Doctor's Orders", INSTITUTE, { clothing: swap(6, robe) }); keep("two of one robe", INSTITUTE, { clothing: shelf => shelf.map((entry, at) => at ? entry : [entry[0], 2]) });
+      ["a spell twenty levels early", { spells: last(tier(6)) }], ["a creature's spell", { spells: last(CREATURES[0]) }], ["a spell nobody knows", { spells: last("nothing") }], ["seven levels later", {}, 41], ["a level lower", {}, 21]]) keep(name, place, change, level, place === INSTITUTE ? seen(change) : []);
+    for (const [name, clothing] of [["no Doctor's Orders", shelf => shelf.slice(0, 6)], ["a staff among the clothes", swap(0, staff)], ["a seventh robe for Doctor's Orders", swap(6, robe)], ["two of one robe", shelf => shelf.map((entry, at) => at ? entry : [entry[0], 2])]]) keep(name, INSTITUTE, { clothing }, 34, seen({ clothing }));
 
     /* ---------- Prices ---------- */
     // Of every element a spell of Tiers 1, 2 and 3 and a dearer one, and the dearest; then every spell without a discount.
@@ -93,7 +98,7 @@ module.exports = {
     here("a silver short of a spell, the Tower", { purse: [49, 6] }, [...tower, ...spelled, look, learn(BOLT), spend(700), learn(HEAL)]);
     here("a silver short of a spell, the Institute", { purse: [519] }, [...school, ...spelled, look, learn(BOLT), spend(560), learn(HEAL)], { place: INSTITUTE });
     both("a spell that isn't on the shelf", {}, [...spelled, learn(tier(1, 20)), learn(CREATURES[0]), learn("nothing")]);
-    here("a spell six levels early, learned and cast", {}, [...tower, ...spelled, { do: "point", id: tier(5, 8) }, learn(tier(5, 8)), look, book, use(tier(5, 8))]);
+    here("a spell six levels early, learned, and for battles alone", {}, [...tower, ...spelled, { do: "point", id: tier(5, 8) }, learn(tier(5, 8)), look, book, use(tier(5, 8))]);
     here("every spell of the shelf", { level: 34, purse: [0, 0, 60] }, [...tower, ...spelled, ...shelf.map(learn), look, book]);
     here("spells cost a Scholar less", { classes: { scholar: 3 } }, [...tower, ...spelled, look, { do: "point", id: HEAL }, learn(HEAL), learn(tier(2, 3))]);
     here("W 8: two prices side by side for a Scholar", { classes: { scholar: 3 } }, [...school, ...spelled, look, { do: "point", id: HEAL }, learn(HEAL)], { place: INSTITUTE });
@@ -101,7 +106,8 @@ module.exports = {
     here("unlearned, asked for", { spells: [BOLT, HEAL, tier(4)] }, [book, unlearn(BOLT, true), unlearn(BOLT), book, unlearn(BOLT), unlearn(tier(4)), unlearn(HEAL), book]);
     here("unlearned and learned again at the full price", { purse: [1400] }, [...tower, ...spelled, learn(BOLT), unlearn(BOLT), look, learn(BOLT), unlearn(BOLT), learn(BOLT)]);
     here("a creature's spell unlearned", { spells: [CREATURES[0]] }, [book, use(CREATURES[0]), unlearn(0)]);
-    here("a spell nobody knows any more", { spells: ["nothing", BOLT] }, [book, load, book]);
+    here("a spell nobody knows any more, " + DROPPED, { spells: ["nothing", BOLT] }, [book, use("nothing"), theirs, load, book, theirs], { companions: [{ level: 20, spells: ["nothing", HEAL] }] });
+    here("a spell nobody knows any more, unlearned", { spells: ["nothing", BOLT] }, [unlearn("nothing"), book]);
     here("W 21: what the details of a spell say", { attributes: { strength: 10, vitality: 20, mind: 60, dexterity: 10, intelligence: 150, wisdom: 90, speed: 10, luck: 10 } }, [...tower, ...spelled, ...shelf.map(id => ({ do: "point", id }))]);
 
     const GROWN = { strength: 40, vitality: 40, mind: 120, dexterity: 40, intelligence: 160, wisdom: 120, speed: 40, luck: 40 };
@@ -155,12 +161,19 @@ module.exports = {
     here("gone with the window open", {}, [...tower, ...spelled, go(TOWN), learn(BOLT), go(KEEP), learn(BOLT), look, ...tower, look]);
     here("the window opened again at its first menu", {}, [...tower, ...spelled, { do: "point", id: HEAL }, { do: "close" }, ...tower, look, menu("runes"), look, menu("clothing"), look]);
 
+    // Neither place opens before a waiting encounter, in a battle or on a journey, and nothing is bought or learned under a window that is open.
+    const map = { do: "look", at: "map" }, busy = by => ({ do: "busy", ...(by ? { by } : {}) }), pupil = [{ level: 5 }];
+    for (const [name, by] of [["an encounter waits", "encounter"], ["a battle is fought", "battle"], ["on a journey", "journey"]]) {
+      here("shut while " + name + ", the Tower", { spells: [HEAL] }, [busy(by), map, ...tower, look, busy(), map, ...tower, busy(by), buy(0), ...spelled, learn(BOLT), look, unlearn(HEAL), teach(BOLT), busy(), learn(BOLT), menu("casters"), buy(0)], { companions: pupil });
+      here("shut while " + name + ", the Institute", { items: [staff] }, [busy(by), map, ...school, look, busy(), map, ...forge, lay(staff), part(1, handle.maker, handle.material), busy(by), { do: "reforge" }, menu("casters"), buy(0), menu("clothing"), buy(0), ...spelled, learn(BOLT), look, busy(), learn(BOLT), menu("clothing"), buy(0), menu("casters"), buy(0)], { place: INSTITUTE });
+    }
+
     /* ---------- Companions' spells ---------- */
-    const teach = (id, owner = "companion-1") => ({ do: "teach", id, owner }), theirs = { do: "look", at: "companion-1" }, forget = (id, no) => at({ do: "unlearn", id, owner: "companion-1" }, no);
+    const forget = (id, no) => at({ do: "unlearn", id, owner: "companion-1" }, no);
     const novice = [{ level: 5, spells: [HEAL] }];
     here("W 19: a companion learns far above its level, and nothing is said", {}, [theirs, teach(tier(4)), theirs, teach(tier(5, 8)), teach(HEAL), teach(tier(1, 20)), teach("")], { companions: novice });
     here("W 19: a companion can't learn at the Institute", {}, [theirs, teach(BOLT)], { companions: novice, place: INSTITUTE });
-    here("a companion can't learn in a town or between", {}, [go(TOWN), theirs, teach(BOLT)], { companions: novice });
+    here("a companion can't learn in a town, nor out in the country, where nothing is said", {}, [go(TOWN), theirs, teach(BOLT), go([TOWN[0], null]), theirs, teach(BOLT)], { companions: novice });
     here("a companion's spell, exactly enough and a silver short", { purse: [650] }, [teach(BOLT), spend(699), teach(shelf[2]), theirs], { companions: novice });
     here("a companion's spell, unlearned", {}, [forget(HEAL, true), forget(HEAL), theirs, teach(HEAL)], { companions: novice });
     here("in the Dev Mode a companion is taught every spell for nothing, a creature's too", {}, [teach(CREATURES[0]), teach(tier(10))], { companions: novice, dev: true });
@@ -178,13 +191,17 @@ module.exports = {
         if (chance(0.15)) actions.push(wait(int(1, 200)));
       }
       actions.push(menu("spells"), look, book);
-      list.push(visit(name, { hero: { level, race: pick(kit.playable), purse: [int(0, 99), int(0, 99), int(0, chance(0.5) ? 40 : 4)], spells: known, classes, minutes: int(0, 3) * 360 + 100 }, ...(chance(0.4) ? { companions: [{ level: int(1, 80), classes: chance(0.6) ? { wizard: 7 } : {}, spells: stock.spells.filter(() => chance(0.4)) }] } : {}), place, stock, actions }));
+      list.push(visit(name, { hero: { level, race: pick(kit.playable), purse: [int(0, 99), int(0, 99), int(0, chance(0.5) ? 40 : 4)], spells: known, classes }, minutes: int(0, 3) * 360 + 100, ...(chance(0.4) ? { companions: [{ level: int(1, 80), classes: chance(0.6) ? { wizard: 7 } : {}, spells: stock.spells.filter(() => chance(0.4)) }] } : {}), place, stock, actions }));
     }
     return list;
   },
   async run(input) {
     const town = require("../shared/town/tower.cjs");
-    if (input.actions) return town.play(input);
+    if (input.actions) {
+      const output = await town.play(input);
+      for (const [name, sign] of Object.entries(PROMISED)) if (input.name.endsWith(name) && !sign.test(JSON.stringify(output))) throw new Error("not so: " + input.name);
+      return output;
+    }
     await town.ready();
     town.begin(input);
     if (input.used) {

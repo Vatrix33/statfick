@@ -1,10 +1,11 @@
 /* The old game's runes (old-game/scripts/forge-engine.js, magic-tower.js; GM7 step A2). By the forge's rules alone: which of
-   the 24 runes go beside what a piece holds already, on every kind of weapon and armour, staffs, masterworks with and without
-   fixed runes; runes fitted one after another and taken out again, with the new piece's id, name, price and numbers each time,
-   and what that costs. As visits (shared/town/tower.cjs): the magic circle of the Magic Tower and of the Institute of Magic,
-   which of several equal pieces changes, what follows it (hands, favourites), its refusals and questions, how it reads; runes
-   bought and sold; then circles and trades at random. "W 3" and the like in a name is the fault it shows, as the survey of
-   the towers numbers them. How each rune's numbers come out on every type is forge-items-*'s. */
+   the 24 runes go beside what a piece holds already, on every kind of weapon and armour, staffs, masterworks with and
+   without fixed runes; runes fitted one after another and taken out again, with the new piece's id, name, price and numbers
+   each time, and what that costs. As visits (shared/town/tower.cjs): the magic circle of the Magic Tower and of the
+   Institute of Magic, which of several equal pieces changes, what follows it (hands, favourites), its refusals and
+   questions, how it reads, that nothing is done while an encounter waits, in a battle or on a journey; runes bought and
+   sold; then circles and trades at random. "W 3" and the like in a name is the fault it shows, as the survey of the towers
+   numbers them. How each rune's numbers come out on every type is forge-items-*'s. */
 const goods = require("../shared/town/goods.cjs");
 const { lean } = require("../shared/forge-cases.cjs");
 const INSTITUTE = ["mirrormere-basin", "institute-of-magic"], CASTLE = ["mirrormere-basin", "lakespire"];
@@ -121,11 +122,18 @@ module.exports = {
     // Taking out: all at once, with a question.
     add("W 26: one rune taken out, all 1 runes", { items: [withRunes(sword, "heft")] }, [...circle, choose(withRunes(sword, "heft")), look, remove(true), look, remove(), look]);
     add("three runes taken out, then one put back", { items: [axe, withRunes(sword, "muscle", "cinder", "heft")], equipment: { primaryHand: withRunes(sword, "muscle", "cinder", "heft") } }, [...circle, choose(withRunes(sword, "muscle", "cinder", "heft")), slot(0), remove(), look, place("cinder", 1), fitted]);
-    add("a fixed rune stays when the others are taken out", { items: [withRunes(spear, "heft", "wit")] }, [...circle, choose(withRunes(spear, "heft", "wit")), look, remove(), look]);
+    add("a fixed rune stays when the others are taken out", { items: [withRunes(spear, "heft", "wit"), ...pack("humidity", "cinder", "muscle")] }, [...circle, choose(withRunes(spear, "heft", "wit")), { do: "point", id: withRunes(spear, "heft", "wit") }, look, slot(0), look, remove(), slot(0), look, { do: "place", id: "humidity" }, { do: "place", id: "cinder" }, { do: "point", id: spear }]);
     add("a rune placed beside a fitted one, then all taken out", { items: [withRunes(sword, "cinder"), ...pack("heft")] }, [...circle, choose(withRunes(sword, "cinder")), place("heft"), look, remove(), look, fitted]);
     const go = settlement => ({ do: "go", region: "alder-vale", settlement });
     add("gone with a piece in the circle", { items: [sword, ...pack("heft")] }, [...circle, choose(sword), place("heft"), go("millhaven"), fitted, go("alderkeep"), fitted, look, ...circle, look]);
     add("gone with a runed piece in the circle", { items: [piece("longsword", 85, 3, ["heft"])] }, [...circle, choose(piece("longsword", 85, 3, ["heft"])), go("millhaven"), remove(), go("alderkeep"), remove(), look]);
+
+    // Shut (blocked), the window left open: runes are still placed, nothing is fitted, taken out, bought or sold.
+    const busy = by => ({ do: "busy", ...(by ? { by } : {}) }), runed = withRunes(sword, "heft"), twice = withRunes(sword, "cinder", "heft");
+    for (const [name, by] of [["an encounter waits", "encounter"], ["a battle is fought", "battle"], ["on a journey", "journey"]]) for (const at of [CASTLE, INSTITUTE]) {
+      const trade = at === CASTLE ? [menu("runes"), { do: "buy-rune", id: "wit" }, menu("sell"), { do: "sell", id: rune("day") }, { do: "sell-all", id: rune("day") }, { do: "sell-rest" }, menu("fitting")] : [];
+      add("nothing done while " + name + (at === CASTLE ? "" : ", at the Institute"), { items: [runed, ...pack("cinder", "day", "day")] }, [{ do: "open", shop: at === CASTLE ? "tower" : "institute" }, menu("fitting"), choose(runed), busy(by), place("cinder"), fitted, remove(), look, ...trade, busy(), fitted, choose(twice), remove()], { at });
+    }
 
     /* ---------- Buying and selling runes ---------- */
     const buy = id => ({ do: "buy-rune", id }), sell = id => ({ do: "sell", id: rune(id) }), all = (id, no) => ({ do: "sell-all", id: rune(id), ...(no ? { no } : {}) }), rest = no => ({ do: "sell-rest", ...(no ? { no } : {}) });
@@ -185,6 +193,7 @@ module.exports = {
       return found;
     }
     const said = id => { const item = id && FE.item(id); return item ? { id, name: item.name, rarity: item.rarity, price: item.priceSilver } : { nothing: true }; };
+    const counted = id => { const item = FE.item(id), { name, rarity, priceSilver, ...numbers } = lean(FE, item, { lean: item.category === "armor" ? "armor" : "weapon" }); return numbers; };
     if (input.take) return said(FE.withoutRune(input.take, input.rune));
     let id = input.fit;
     const fitted = [], steps = input.runes.map(rune => {
@@ -194,7 +203,8 @@ module.exports = {
       return said(id);
     });
     if (!fitted.length) return { steps };
-    const item = FE.item(id), sum = price => fitted.reduce((total, rune) => total + price(rune), 0), { name, rarity, priceSilver, ...numbers } = lean(FE, item, { lean: item.category === "armor" ? "armor" : "weapon" });
-    return { steps, numbers, fitting: sum(FE.runeFitPrice), removal: sum(FE.runeRemovalPrice), out: fitted.map(rune => said(id = FE.withoutRune(id, rune))) };
+    const numbers = counted(id), sum = price => fitted.reduce((total, rune) => total + price(rune), 0), out = fitted.map(rune => said(id = FE.withoutRune(id, rune)));
+    // Taken out again, a masterwork's fixed rune still counts: the bare piece's numbers have it.
+    return { steps, numbers, fitting: sum(FE.runeFitPrice), removal: sum(FE.runeRemovalPrice), out, ...(FE.MASTERWORKS[FE.decode(id).masterwork]?.fixedRunes ? { bare: counted(id) } : {}) };
   },
 };

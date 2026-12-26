@@ -12,7 +12,8 @@
    A person: { race, level, attributes, classes, equipment: { primaryHand, offHand, armor, artifact1, artifact2 }, items:
    [id, …] (what is worn stands among them), hp, mana (full without them), used: { "class:skill": { lastUsedDay:
    "world-day-1", active, charges } } }; the hero also: favourites, purse [silver, gold, platinum], recipes (known beyond the
-   first two), brewed, sold (items so far), carriage, walked (kilometres so far).
+   first two), brewed, sold (items so far), carriage, walked (kilometres so far). Anything else in a visit or a person is
+   refused, so no case says what the old game isn't told.
 
    The shelves: blacksmith, tailor, general, tower and spells (a castle city's, GM7's), potions, ingredients, recipes.
 
@@ -26,7 +27,7 @@
      use id on (a potion outside battle, on "player" or a companion), favourite id
      rest, camp, wait minutes, go region settlement, level to (with the attributes it brings, if given), hurt hp mana,
      spend silver (what is left in the purse)
-     load (the game shut and opened again: its last save read)
+     load (the game shut and opened again: its last save read, the spells that spells.json doesn't have dropped)
      look (the open window as it reads; with "map" the map's buttons), at which nothing happens
    What the Magic Tower, the Institute of Magic and the spell book add stands in tower.cjs.
 
@@ -58,7 +59,16 @@ function travel(region, settlement) {
   if (read("(WorldRules.landmarkAt(worldState.position) || WorldRules.siteAt(worldState.position))?.id || null") !== settlement) throw new Error("not in " + settlement);
 }
 
+// What a visit and a person may say (tower.cjs's among them).
+const VISIT = ["name", "seed", "draws", "dev", "hero", "companions", "place", "minutes", "stock", "actions", "early", "again", "prices", "used"];
+const PERSON = ["name", "race", "level", "attributes", "classes", "equipment", "items", "hp", "mana", "used", "spells"], HERO = [...PERSON.slice(1), "favourites", "purse", "recipes", "brewed", "sold", "carriage", "walked"];
+function only(said, known, what) {
+  const other = Object.keys(said).filter(key => !known.includes(key));
+  if (other.length) throw new Error(what + " can't say " + other.join(", "));
+}
+
 function begin(visit) {
+  only(visit, VISIT, "a visit"); only(visit.hero, HERO, "the hero"); (visit.companions || []).forEach(person => only(person, PERSON, "a companion"));
   const { hero, companions = [], place: [region, settlement], minutes = 600, stock } = visit;
   town.restart();
   town.hero({ level: hero.level || 1, race: hero.race || "human", stats: hero.attributes || PLAIN, classes: hero.classes || {}, equipment: slots(hero.equipment), inventory: hero.items || [] });
@@ -227,7 +237,8 @@ const ACTIONS = {
   level: ({ to, attributes }) => run(`level = ${to};${attributes ? ` stats = ${json(attributes)};` : ""} saveCharacter();`),
   hurt: ({ hp, mana }) => run(`currentHp = ${hp}; currentMana = ${mana}; saveCharacter();`),
   spend: ({ silver }) => run(`currencies = ShopRules.walletFromValue(${silver}); saveCharacter();`),
-  load: () => { town.restart(); run("applyCharacter(normalizeCharacter(JSON.parse(localStorage.getItem(STORAGE_KEY))));"); },
+  // The start reads the spells' file after the save (applySpellsText), which drops the known ones it doesn't have.
+  load: () => { town.restart(); run("applyCharacter(normalizeCharacter(JSON.parse(localStorage.getItem(STORAGE_KEY)))); { const text = loadedSpellText; loadedSpellText = null; applySpellsText(text, 'automatic'); }"); },
 };
 const PACK = "q:#inventory-status";   // app.js finds it by a selector, which the stand-in page keeps apart
 const STATUS = { use: PACK, favourite: PACK, rest: "map-status", camp: "map-status" };

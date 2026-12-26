@@ -21,6 +21,8 @@
      lay, part, reforge, lift (the Institute's anvil)
      unlearn id, use-spell id (in the spell book), teach id owner, unlearn id owner (on a companion's sheet)
      look, also at "map", "book" and "companion-1" (what is known and what is offered there)
+     busy by: "encounter" (one waits on the map), "battle" (one is fought) or "journey" (the hero travels), which shut both
+     places; without by it is over. Only that it is so counts: a battle's own draws aren't among the results
 
    What changed also has "spells" (known now), and among the stock the Institute's "clothing". */
 const town = require("./visit.cjs");
@@ -50,6 +52,16 @@ const onSheet = (owner, part) => {
   inside("companions", `modal.hidden = false; selectedId = ${json(owner)}; render(true);`);
   try { return part(); } finally { inside("companions", "modal.hidden = true;"); }
 };
+
+/** What the hero is busy with (the action of that name), with an enemy the tests know. */
+const ENEMY = ["forest-orc-level-8", "Forest Orc"];
+function busy(by) {
+  town.inBattle("if (battle) { battle.active = false; battle = null; }");
+  inside("map", `travelling = ${by === "journey"}`);
+  run(`worldState.pendingEncounter = ${by === "encounter" ? json({ zone: "Plains", enemies: [ENEMY[1]], objective: null, sparkling: [] }) : null}`);
+  if (by === "battle" && !town.start([ENEMY[0]])) throw new Error("no battle");
+  if (by && !its("Boolean(blocked())")) throw new Error("not busy with " + by);
+}
 
 const MODAL = "magic-tower-modal", LIST = "magic-tower-list", DETAIL = "magic-tower-detail", CIRCLE = "magic-tower-circle";
 town.screen("magic-tower", [MODAL, LIST, DETAIL, "magic-tower-sell-unfavorited"],
@@ -104,6 +116,7 @@ Object.assign(ACTIONS, {
   ...Object.fromEntries(Object.entries(anvil).map(([name, its]) => [name, own(shops[name], its)])),
   unlearn: ({ id, owner }) => owner ? onSheet(owner, () => press("companion-sheet", "compUnlearn", id)) : fromBook(".spell-unlearn-button")({ id }),
   "use-spell": fromBook(".spell-use-button"),
+  busy: ({ by }) => busy(by),
   teach: ({ id, owner }) => onSheet(owner, () => { element("companion-spell-choice").value = id; click("companion-sheet", { id: "companion-learn-spell" }); }),
 });
 const ids = code => its(`(${code}).map(id => ({ id }))`);
@@ -157,6 +170,7 @@ further.look = look;
 /** Plays a visit (above). */
 async function play(visit) {
   await town.ready();
+  busy();
   let early = visit.early, forged = 0;
   if (visit.again) town.beforeEach((name, trace) => { if (["caster", "clothing"].includes(name) && visit.again.includes(forged++)) town.next(...trace.at(-1)[1]); });
   town.afterEach(name => { if (name === "spells" && early) { town.next(...early); early = null; } });
@@ -164,4 +178,4 @@ async function play(visit) {
 }
 
 const INSTITUTE = ["mirrormere-basin", "institute-of-magic"], CASTLE = ["mirrormere-basin", "lakespire"];
-module.exports = { ...town, play, begin: visit => town.begin({ dev: false, ...visit }), INSTITUTE, CASTLE };
+module.exports = { ...town, play, begin: visit => { busy(); return town.begin({ dev: false, ...visit }); }, INSTITUTE, CASTLE };
