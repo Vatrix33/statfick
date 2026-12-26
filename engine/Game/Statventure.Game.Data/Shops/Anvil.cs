@@ -16,9 +16,6 @@ namespace Statventure.Game.Data.Shops;
 /// <param name="rarityAbove"><see cref="ForgeRules.ReforgeOptions"/>'.</param>
 public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPercent = 0, int rarityAbove = 0)
 {
-    // Only these three slots hold forged pieces.
-    static readonly EquipmentSlot[] Slots = [EquipmentSlot.PrimaryHand, EquipmentSlot.OffHand, EquipmentSlot.Armor];
-
     /// <summary>
     /// What this anvil can take (R4): the hero's pack in its order, then what each companion wears (not what lies in their packs).
     /// Every worn copy is an entry of its own, before the spare ones of the same piece, which share one (GM6-10); a two-handed
@@ -27,16 +24,15 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
     public IReadOnlyList<AnvilPiece> Pieces(AnvilParty party)
     {
         var pieces = new List<AnvilPiece>();
-        foreach (var id in party.Gear.Items.Distinct(StringComparer.Ordinal).Where(Takes))
+        foreach (var copies in PieceCopies.InPack(items, party.Gear, Takes).GroupBy(copy => copy.Id))
         {
-            var worn = Worn(party.Gear.Equipment).Where(one => one.Id == id).ToList();
-            pieces.AddRange(worn.Select(one => new AnvilPiece(null, id, one.Slot, 1, "Your pack · " + (worn.Count > 1 ? Hand(one.Slot) : "equipped"))));
-            if (party.Gear.Count(id) - worn.Count is > 0 and var spare)
-                pieces.Add(new AnvilPiece(null, id, null, spare, "Your pack"));
+            var bothHands = copies.Count(copy => copy.Slot is not null) > 1;
+            pieces.AddRange(copies.Select(one => new AnvilPiece(null, one.Id, one.Slot, one.Count,
+                "Your pack" + (one.Slot is not { } slot ? "" : " · " + (bothHands ? Hand(slot) : "equipped")))));
         }
         foreach (var (owner, name, gear) in party.Companions)
         {
-            var worn = Worn(gear.Equipment).Where(one => Takes(one.Id)).ToList();
+            var worn = PieceCopies.Worn(items, gear.Equipment).Where(one => Takes(one.Id)).ToList();
             pieces.AddRange(worn.Select(one => new AnvilPiece(owner, one.Id, one.Slot, 1, $"{name} · " + (worn.Count(other => other.Id == one.Id) > 1 ? Hand(one.Slot) : "worn"))));
         }
         return pieces;
@@ -49,12 +45,6 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
     ForgeSpec? SpecOf(string id) => items.Get(id)?.ForgedSpec;
 
     bool Takes(string id) => items.Forge.ReforgeReason(SpecOf(id), kind).Length == 0;
-
-    // A two-handed weapon lies in the primary hand's slot alone.
-    IEnumerable<(EquipmentSlot Slot, string Id)> Worn(ActorEquipment equipment) =>
-        from slot in Slots
-        where !string.IsNullOrEmpty(equipment[slot]) && !(slot == EquipmentSlot.OffHand && items.IsTwoHandedEquipped(equipment))
-        select (slot, equipment[slot]!);
 
     double Discounted(double cost) => JsNumbers.Round(cost * (1 - Math.Max(0, discountPercent) / 100));
 
@@ -105,8 +95,8 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
         var after = party with
         {
             Purse = purse,
-            Gear = piece.Companion is null ? Replaced(party.Gear, piece, id) : party.Gear,
-            Companions = [.. party.Companions.Select(one => one.Id == piece.Companion ? one with { Gear = Replaced(one.Gear, piece, id) } : one)],
+            Gear = piece.Companion is null ? PieceCopies.Replaced(items, party.Gear, piece.Id, piece.Slot, id) : party.Gear,
+            Companions = [.. party.Companions.Select(one => one.Id == piece.Companion ? one with { Gear = PieceCopies.Replaced(items, one.Gear, piece.Id, piece.Slot, id) } : one)],
             Counts = new ReforgeCounts(party.Counts.Items + 1, party.Counts.Bows + (made.Forge is ForgeWeaponItem { IsBow: true } ? 1 : 0)),
         };
         return new AnvilResult(after, Find(after, piece with { Id = id }), Told(items.GetOrUnavailable(piece.Id), made, offer.Price), true);
@@ -136,25 +126,6 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
     // The entry for this owner's copy in this slot, or for their spare ones, as it is now.
     AnvilPiece? Find(AnvilParty party, AnvilPiece piece) =>
         Pieces(party).FirstOrDefault(one => (one.Companion, one.Id, one.Slot) == (piece.Companion, piece.Id, piece.Slot));
-
-    ActorGear Replaced(ActorGear gear, AnvilPiece piece, string id)
-    {
-        var pack = gear.Items.ToList();
-        // A companion may wear what their pack doesn't list.
-        if (pack.IndexOf(piece.Id) is >= 0 and var at)
-            pack[at] = id;
-        var equipment = gear.Equipment;
-        if (piece.Slot is { } slot)
-        {
-            if (slot == EquipmentSlot.PrimaryHand && items.IsTwoHandedEquipped(equipment))
-                equipment = equipment.With(EquipmentSlot.OffHand, id);
-            equipment = equipment.With(slot, id);
-        }
-        var favourites = gear.Favourites;
-        if (favourites.Contains(piece.Id))
-            favourites = [.. favourites.Where(one => one != piece.Id || pack.Contains(piece.Id)).Append(id).Distinct(StringComparer.Ordinal)];
-        return gear with { Items = pack, Equipment = equipment, Favourites = favourites };
-    }
 }
 
 /// <summary>A companion as the anvil sees one: their id, name and gear (GM11 makes them).</summary>

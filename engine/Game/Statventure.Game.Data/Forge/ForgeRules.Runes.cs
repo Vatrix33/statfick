@@ -1,8 +1,35 @@
 namespace Statventure.Game.Data.Forge;
 
-// Which rune goes beside which in a piece (FE 752–770 and 933–940).
+// The runes in a piece (GM7 step A18; FE 752–770 and 933–940): what goes beside what, and the piece with one more or one fewer.
 public sealed partial class ForgeRules
 {
+    /// <summary>
+    /// FE's <c>runeConflict</c> (753–760): why a rune can't go into the piece as it is, or "" when it can. A weapon takes one rune of
+    /// each group; armour one of each too, but as many element runes as it has slots, all different. A masterwork's fixed runes count and
+    /// take no slot; a staff or wand has none. A rune whose code names another in an id (two mods with one code) is unknown: no piece could keep it.
+    /// </summary>
+    public string RuneConflict(ForgeSpec spec, string runeId)
+    {
+        if (!Runes.TryGetValue(runeId, out var rune) || _runeByCode[rune.Code] != runeId)
+            return "Unknown rune";
+        if (IsArmorSpec(spec))
+            return ArmorRuneConflict(spec.Slots, spec.Runes, FixedRunes(spec), runeId);
+        if (spec.Runes.Count >= spec.Slots)
+            return "No empty rune slot";
+        return AllRunes(spec).Any(owned => Runes[owned].Group == rune.Group) ? "A rune of this kind is already slotted" : "";
+    }
+
+    /// <summary>
+    /// FE's <c>withRune</c> (761–765): the id of the piece with the rune in its next slot, or none where it can't go in or the id is no
+    /// piece's. An id lists its runes in the runes' order, so the order they are fitted in doesn't show (W 14).
+    /// </summary>
+    public string? WithRune(string? id, string runeId) =>
+        Decode(id) is { } spec && RuneConflict(spec, runeId).Length == 0 ? Encode(spec with { Runes = [.. spec.Runes, runeId] }) : null;
+
+    /// <summary>FE's <c>withoutRune</c> (766–770): the id of the piece without the rune, or none when it isn't in a slot of it (a fixed one never is).</summary>
+    public string? WithoutRune(string? id, string runeId) =>
+        Decode(id) is { } spec && spec.Runes.Contains(runeId) ? Encode(spec with { Runes = [.. spec.Runes.Where(owned => owned != runeId)] }) : null;
+
     /// <summary>
     /// FE's <c>armorRuneConflict</c> (933–940): why a rune can't go into armour with these slots, runes and fixed runes
     /// ("" when it can): an unknown rune, no empty slot, the same rune there, another of its group there (but element runes).

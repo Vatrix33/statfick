@@ -5,6 +5,7 @@ using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Battle;
+using Statventure.Game.Screens.Inventory;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -289,6 +290,90 @@ public class ModFaultTests
             (ForgeNames.WeaponsFolder, "club", Weapon("club") with { OnlyMaker = "sun-lodge" }));
         Assert.Same(goblin, mod.Rules.Armed(goblin, Draws.From(1).Next));
         Assert.Equal("club", ItemRulesTests.Rules.Get(ItemRulesTests.Rules.Armed(goblin, Draws.From(1).Next).Gear!.Equipment.PrimaryHand)!.ForgedSpec!.Type);
+    }
+
+    // ---- Runes (GM7 step A18) ----
+
+    /// <summary>
+    /// A rune whose mod is gone, and a piece that holds one: they lie in the pack as what the game doesn't know, no one buys, fits or takes
+    /// them, and whatever else the hero has can be worked on as ever.
+    /// </summary>
+    [Fact]
+    public void ARuneThatIsGoneIsLeftAlone()
+    {
+        const string bare = "weapon-forged-longsword-50-abdam-hfoak-hfque-s1", held = bare + "spq", spark = "rune-spark", heft = "rune-heft";
+        var hero = Hero(100000, held, spark, bare, heft);
+        hero = hero with { Gear = hero.GearOrEmpty with { Equipment = new() { PrimaryHand = held }, Favourites = [spark] } };
+        using (var mod = new Modded((ForgeNames.RunesFolder, "spark", Game<ForgeRune>(ForgeNames.RunesFolder, "muscle") with { Name = "Rune of the Spark", Code = "spq" })))
+        {
+            var with = new RuneTrade(mod.Rules, MagicPlace.Tower);
+            Assert.Equal([held, bare], with.Pieces(hero).Select(one => one.Id));
+            Assert.Equal([spark, heft], with.Choices(hero, bare, []).Select(one => one.Id));
+            Assert.Equal([spark, heft], with.Sellable(hero).Select(one => one.Item));
+            Assert.Equal(held, with.Fit(hero, new(bare, null, 1), [spark]).Piece?.Id);
+        }
+        var trade = new RuneTrade(ItemRulesTests.Rules, MagicPlace.Tower);
+        Assert.Equal([new RunePiece(bare, null, 1)], trade.Pieces(hero));
+        Assert.Equal([new RuneChoice(heft, 1, 3000, "")], trade.Choices(hero, bare, []));
+        Assert.Equal([], trade.Choices(hero, held, []));
+        // Even one that lay in the circle's slot.
+        Assert.Equal([new RuneChoice(heft, 1, 3000, "")], trade.Choices(hero, bare, [spark]));
+        Assert.Equal([new ShopEntry { Item = heft, Quantity = 1 }], trade.Sellable(hero));
+        Assert.Equal((3000, 0), (trade.FitPrice([spark, heft]), trade.RemovalPrice(held)));
+        foreach (var (work, why) in new[]
+        {
+            (trade.Fit(hero, new(bare, null, 1), [spark]), "Those runes no longer fit."), (trade.Fit(hero, new(held, EquipmentSlot.PrimaryHand, 1), [heft]), "That piece is no longer there."),
+            (trade.TakeOut(hero, new(held, EquipmentSlot.PrimaryHand, 1)), "That piece is no longer there."),
+        })
+        {
+            Assert.Equal((why, false), (work.Message, work.Success));
+            Assert.Same(hero, work.Hero);
+        }
+        Assert.Same(hero, trade.Sell(hero, [new() { Item = spark, Quantity = 1 }], TradeBonuses.None).Hero);
+        Assert.Equal(PurchaseRefusal.NotThere, trade.Buy(spark, hero, TradeBonuses.None).Refusal);
+        var fitted = trade.Fit(hero, new(bare, null, 1), [heft]);
+        Assert.True(fitted.Success);
+        Assert.Equal(hero.GearOrEmpty with { Items = [held, spark, bare + "hef"] }, fitted.Hero.GearOrEmpty);
+    }
+
+    /// <summary>A masterwork whose fixed rune is gone is there without it: it reads, has a price and its details, and takes the runes it kept away.</summary>
+    [Fact]
+    public void AFixedRuneThatIsGoneIsLeftOut()
+    {
+        var (spear, plate) = (Masterwork("tidepiercer"), Masterwork("avalanche"));
+        using var gone = new Modded((ForgeNames.MasterworksFolder, "gift", spear with { Name = "Gift", FixedRunes = ["spark"] }), (ForgeNames.MasterworksFolder, "coat", plate with { Name = "Coat", FixedRunes = ["spark", "still"] }));
+        using var without = new Modded((ForgeNames.MasterworksFolder, "gift", spear with { Name = "Gift", FixedRunes = [] }), (ForgeNames.MasterworksFolder, "coat", plate with { Name = "Coat", FixedRunes = ["still"] }));
+        Assert.Equal(2, gone.Problems.Count);
+        Assert.Empty(without.Problems);
+        foreach (var (key, rune) in new[] { ("gift", "cinder"), ("coat", "muscle") })
+        {
+            var spec = gone.Rules.Forge.GenerateMasterwork(key, 60, Draws.From(4).Next)! with { Slots = 2, Runes = [] };
+            var id = gone.Rules.Forge.Encode(spec);
+            string Told(ItemRules rules) => $"{rules.Get(id)!.Name} {rules.Get(id)!.PriceSilver} {InventoryMarkup.Runes(rules.Get(id)!.ForgedSpec!, key == "coat", rules.Forge)}";
+            Assert.Equal(Told(without.Rules), Told(gone.Rules));
+            var hero = Hero(100000, id, "rune-" + rune);
+            Assert.Equal([new RuneChoice("rune-" + rune, 1, 3000, "")], new RuneTrade(gone.Rules, MagicPlace.Tower).Choices(hero, id, []));
+            Assert.True(new RuneTrade(gone.Rules, MagicPlace.Tower).Fit(hero, new(id, null, 1), ["rune-" + rune]).Success);
+        }
+    }
+
+    /// <summary>Two mods' runes with one code: an id can only mean one of them, so only that one is fitted; the other goes nowhere, for nothing, and says so before.</summary>
+    [Fact]
+    public void ARuneTheNewIdWouldNotNameIsNotFitted()
+    {
+        const string bare = "weapon-forged-longsword-50-abdam-hfoak-hfque-s1", spark = "rune-spark", spur = "rune-spur";
+        var muscle = Game<ForgeRune>(ForgeNames.RunesFolder, "muscle");
+        using var mods = new Modded((ForgeNames.RunesFolder, "spark", muscle with { Name = "Rune of the Spark", Code = "spq" }), (ForgeNames.RunesFolder, "spur", muscle with { Name = "Rune of the Spur", Code = "spq" }));
+        Assert.Equal(2, mods.Problems.Count);
+        var trade = new RuneTrade(mods.Rules, MagicPlace.Tower);
+        var hero = Hero(100000, bare, spark, spur);
+        Assert.Equal([new RuneChoice(spark, 1, 3000, "Unknown rune"), new(spur, 1, 3000, "")], trade.Choices(hero, bare, []));
+        var refused = trade.Fit(hero, new(bare, null, 1), [spark]);
+        Assert.Equal((false, "Those runes no longer fit."), (refused.Success, refused.Message));
+        Assert.Same(hero, refused.Hero);
+        var fitted = trade.Fit(hero, new(bare, null, 1), [spur]);
+        Assert.Equal([bare + "spq", spark], fitted.Hero.GearOrEmpty.Items);
+        Assert.Equal([bare, spark, spur], trade.TakeOut(fitted.Hero, fitted.Piece!).Hero.GearOrEmpty.Items);
     }
 
     // ---- Makers found only as loot (GM6-39) ----
