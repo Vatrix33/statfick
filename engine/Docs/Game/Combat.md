@@ -322,6 +322,9 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-194 | Does a boss lose both AP to a Paralytic Toxin (GM5-193)? Its text says "Bosses take it at half strength", which holds for the stun's chance alone | both AP, as with Shocked and Topple, and the text says that only the stun is halved | both AP, the text as it is · 1 AP, which takes no attack from a boss with weapons | the item | as recommended |
 | GM5-195 | Somebody evades or flees while they still walk back from their own blow: sound, dust and the dashed outline come at once, the leap or the run up to some 0.37 s later | they wait until the leap or the run begins | leave it · the way back is cut short | `BattleStage` | as recommended |
 | GM5-196 | A stunned ally (a summoned creature; companions from GM11 on) as the party flees: it slides off in the dazed pose | it runs like the others | slides off, as now · stays behind | `StageFigures` | as recommended |
+| GM5-197 | The same gap is left elsewhere (by the clips' lengths, not filmed): an evade or a flight right after a critical hit (up to 0.31 s) or a failed escape's stumble (up to 0.39 s), and a guard right after one's own blow (0.2 s) | all of them wait too | only the evade and the flight, the guard stays · all stay as they are | `BattleShow`, `StageFigures` | as recommended |
+| GM5-198 | The party flees while one of them is on the way back from a blow | all run together, those who stand ready wait for the last one (0.37 s at most; as built with GM5-195) | each as soon as they are ready | `StageFigures` | as recommended |
+| GM5-199 | The line under Paralytic Toxin's picture said "half strength on bosses", which isn't so | nothing about bosses there; the description says that the stun's chance is halved (as built with GM5-194) | the line says it too | `ItemRules.ConsumableUsage` | as recommended |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -341,7 +344,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194 (15).
 14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
-15. **Being built (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196).
+15. **Being built (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196); then the guard, the critical hit and the failed escape wait too (GM5-197).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -422,7 +425,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-196 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
+GM5-1 to GM5-199 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
