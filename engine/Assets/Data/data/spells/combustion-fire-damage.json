@@ -31,7 +31,7 @@
       "$type": "spell.spend-status",
       "to": "target",
       "status": "burning",
-      "percent": 150
+      "morePercent": 50
     }
   ],
   "dragonbreath": false,
@@ -41,7 +41,7 @@
     "strength",
     "mana"
   ],
-  "description": "Make one enemy's fire combust for {power} Fire damage; if it is Burning, {2.percent} of the rest of its burn is dealt at once.",
+  "description": "Make one enemy's fire combust for {power} Fire damage; if it is Burning, the rest of its burn is dealt at once, {2.more} again as much.",
   "inShops": true,
   "inCatalogue": true,
   "order": 1551

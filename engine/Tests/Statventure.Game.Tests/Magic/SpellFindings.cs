@@ -113,7 +113,7 @@ static class SpellFindings
                 yield return Said("status-renewed", [StatusName(renewed.Status), $"if target has {renewed.Status}", on], "to", "status", "renews");
                 break;
             case (SpellPart.SpendStatus spent, []):
-                yield return Said("status-spent", [$"{spent.Percent} % of its remaining damage", StatusName(spent.Status), on], "to", "status", "percent");
+                yield return Said("status-spent", [$"{100 + (spent.MorePercent ?? 0)} % of its remaining damage", StatusName(spent.Status), on], "to", "status", "morePercent");
                 break;
             case (SpellPart.EndStatuses ends, []):
                 yield return Said("end-statuses", [.. ends.Statuses, on], "to", "statuses");

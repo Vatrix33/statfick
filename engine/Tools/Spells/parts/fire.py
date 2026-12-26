@@ -1,7 +1,7 @@
 """The parts and the texts of the 45 Fire spells (GM7 step A5), in their drafts' order: Batch-02-Fire.md, then New-02-Fire.md.
 
 What Burning takes each turn stands in most rule lines. Six spells left it open, and the answers N1 and N2 gave it (THE_HIT, THE_POWER).
-Which numbers of the texts stay words is asked, as for Basic.
+A number that no rank raises stays the word the approved text has (GM7-49).
 """
 from words import ALL, Whole, answered, effect, hit, lasting, of_level, part, said, summon, trigger
 
@@ -73,11 +73,13 @@ SPELLS = {
     "Phoenix Mantle": Whole(
         "For {turns} turns: {less}% less Fire damage taken, can't be set Burning, and any Chill or Frozen on them ends at once and can't return.",
         lambda turns, less: [
-            part("end-statuses", "ally", statuses=["chilled", "frozen"]),
+            part("end-statuses", "ally", statuses=["burning", "chilled", "frozen"]),
             # Fire damage of every kind: spells, weapons, statuses.
             lasting("ally", effect("incoming-element-damage-percent", amount=-less, elements=["fire"]), turns),
             lasting("ally", effect("status-immune", statuses=["burning", "chilled", "frozen"]), turns)],
-        "Wrap yourself or an ally in a phoenix's warmth for {turns} turns: {amount} less Fire damage, no Burning, and any Chill or Freeze thawed and kept away."),
+        "Wrap yourself or an ally in a phoenix's warmth for {turns} turns: {amount} less Fire damage, no Burning, and any Chill or Freeze thawed and kept away.",
+        # The rule says "can't be set Burning", the text "no Burning".
+        open=("asked by step A5: does it also end a Burning they have already (recommended: yes, as its text says \"no Burning\")",)),
 
     "Flame Spiral": Whole(
         "Every enemy already **Burning** is struck a second time for {share}% of [X].",
@@ -230,10 +232,12 @@ SPELLS = {
 
     "Combustion": Whole(
         "If the target is **Burning**, all of its remaining Burning is dealt at once, {more} again as much, and the Burning ends.",
-        lambda more: [hit(), part("spend-status", "target", status="burning", percent=(more * 100).plus(100))],
+        lambda more: [hit(), part("spend-status", "target", status="burning", morePercent=more * 100)],
         "Make one enemy's fire combust for {power} Fire damage; if it is Burning, the rest of its burn is dealt at once, half again as much.",
         # Ranks of Effect strength raise it, and "half" couldn't follow them.
-        changed={"the rest of its burn is dealt at once, half again as much": "{2.percent} of the rest of its burn is dealt at once"}),
+        changed={"half again as much": "{2.more} again as much"},
+        # The record is the same with either answer.
+        open=("asked by step A5: what does a rank of Effect strength raise (recommended: the 50 % it adds, up to 75 %; not the whole 150 %, up to 225 %)",)),
 
     "Burning Ground": Whole(
         "For {turns} turns the ground burns: every enemy takes [X] Fire damage at the start of each of its turns, with {status}.",
@@ -273,7 +277,8 @@ SPELLS = {
 
     "Sunfire Brand": Whole(
         "Brands the target for {turns} turns: whenever it takes Fire damage, every other enemy takes {share}% of it; it is {status}.",
-        # What a spell puts on somebody comes after its hit (Combat.md, "A spell strikes"): the others take nothing of that one.
+        # The link comes after the hit, as a spell's statuses do (Combat.md, "A spell strikes"): the others take nothing of that one.
         lambda turns, share, status: [hit(), status.on("target"), part("link", "target", onto="other-enemies", turns=turns, percent=share, elements=["fire"])],
-        "Brand one enemy with sunfire for {power} Fire damage: for {turns} turns it Burns, and every time it takes Fire damage, every other enemy takes {3.percent} of it."),
+        "Brand one enemy with sunfire for {power} Fire damage: for {turns} turns it Burns, and every time it takes Fire damage, every other enemy takes {3.percent} of it.",
+        open=("asked by step A5: do the others take their share of its own hit too (recommended: no, only of the Fire damage after it, its Burning's too)",)),
 }

@@ -302,7 +302,7 @@
       "$type": "spell.spend-status",
       "to": "target",
       "status": "burning",
-      "percent": 150
+      "morePercent": 50
     },
     {
       "$type": "spell.end-statuses",

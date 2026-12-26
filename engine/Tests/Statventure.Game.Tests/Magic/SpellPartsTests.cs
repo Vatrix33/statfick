@@ -23,10 +23,10 @@ public partial class SpellPartsTests
     /// <summary>The approved texts that changed, as they read now: those that had to, to stay true, which the user approves as one list, and those an answer added to.</summary>
     static readonly IReadOnlyDictionary<string, string> Changed = new Dictionary<string, string>
     {
-        // Ranks of Effect strength raise all four numbers, and "half", "half again as much" and "halved" couldn't follow them.
+        // Ranks of Effect strength raise all four numbers, and "half" and "halved" couldn't follow them.
         ["Mana Fracture"] = "Fracture one enemy's Mana flow for [X] Basic damage; it loses Mana equal to 50% of the damage.",
         ["Spellward Dome"] = "Raise a dome of wards over the party: for 3 turns, the next enemy spell aimed at each of them deals 50% less damage.",
-        ["Combustion"] = "Make one enemy's fire combust for [X] Fire damage; if it is Burning, 150% of the rest of its burn is dealt at once.",
+        ["Combustion"] = "Make one enemy's fire combust for [X] Fire damage; if it is Burning, the rest of its burn is dealt at once, 50% again as much.",
         ["The First Flame"] = "Call down the first flame on all enemies for [X] Fire damage; they burn for 25% of that at the start of each of their next 3 turns, even those fire can't touch, and their healing received is reduced by 50% for 3 turns.",
         // As Holy it leaves Exposed: Holy's own status would heal the enemy (GM7-48, answered 2026-12-26).
         ["Prismatic Bolt"] = "Split a bolt of Mana through a prism at one enemy for [X] damage of whichever element it resists least. It has a 30% chance to leave that element's status (Exposed for Holy) for 2 turns.",
@@ -123,17 +123,7 @@ public partial class SpellPartsTests
             if (record.Where(number => number.Number is not { Value: 1, Unit: "stacks" } && !rule.Any(number.Number.Says)).Select(number => $"{number.Field} {number.Number}").ToList() is { Count: > 0 } more)
                 added.Add(Line(spell.Name, more));
             // What the head has: "your whole turn (5 AP)".
-            record.Add(("actionPoints", new(spell.ActionPoints, "AP")));
-            var lost = new List<string>();
-            foreach (var number in rule)
-            {
-                var at = record.FindIndex(one => one.Number.Says(number));
-                if (at < 0)
-                    lost.Add(number.ToString());
-                else
-                    record.RemoveAt(at);
-            }
-            if (lost.Count > 0)
+            if (Without(rule, [.. record.Select(number => number.Number), new(spell.ActionPoints, "AP")]) is { Count: > 0 } lost)
                 missing.Add(Line(spell.Name, lost));
         }
         AreThese(missing,
@@ -148,7 +138,6 @@ public partial class SpellPartsTests
             "Summon - Greater Fire Spirit: 8, 25%, half", // the old one's Level and its 50% and 25% more than the Fire Spirit; the burst's half is the 50% that is left then
             "Summon - Fire Elemental: 25, 225",
             "Flame Rebirth: once", "Wings of the Phoenix: once", // whoever has risen has lost it
-            "Combustion: half", // "half again as much" is 150%
             "Sunforge Lance: 25%", "The First Flame: 20%", // what the old ones took of Armor
         ]);
         AreThese(added,
@@ -163,19 +152,32 @@ public partial class SpellPartsTests
             // What Burning takes each turn where the rule doesn't say it: N1 and N2 (GM7-8).
             "Summon - Greater Fire Spirit: sharePercent 15%", "Summon - Fire Elemental: sharePercent 15%", "Flame Blade: sharePercent 15%", "Fireball: sharePercent 15%",
             "Phoenix Ward: percent 15%", "Burning Ground: percent 15%",
-            "Combustion: percent 150%",
         ]);
     }
 
-    /// <summary>Every number of a rule line but a single stack is in the text too, as its reader sees it.</summary>
+    /// <summary>The numbers that have none among the others that says the same. Each of those is taken once, so what stands twice must be there twice.</summary>
+    static List<string> Without(IEnumerable<Number> numbers, List<Number> others)
+    {
+        var lost = new List<string>();
+        foreach (var number in numbers)
+        {
+            var at = others.FindIndex(number.Says);
+            if (at < 0)
+                lost.Add(number.ToString());
+            else
+                others.RemoveAt(at);
+        }
+        return lost;
+    }
+
+    /// <summary>Every number of a rule line but a single stack is in the text too, as its reader sees it, and as often as the rule line has it.</summary>
     [Fact]
     public void ATextHasTheNumbersOfItsRule()
     {
         var missing = new List<string>();
         foreach (var (draft, spell) in Whole)
         {
-            var text = NumbersIn(SpellDataTests.Shown(spell));
-            if (NumbersIn(RuleOf(draft)).Where(number => number is not { Value: 1, Unit: "stacks" } && !text.Any(number.Says)).Select(number => number.ToString()).ToList() is { Count: > 0 } lost)
+            if (Without(NumbersIn(RuleOf(draft)).Where(number => number is not { Value: 1, Unit: "stacks" }), NumbersIn(SpellDataTests.Shown(spell))) is { Count: > 0 } lost)
                 missing.Add(Line(spell.Name, lost));
         }
         AreThese(missing,
@@ -184,17 +186,18 @@ public partial class SpellPartsTests
             "Aether Verdict: two", // "counts double" is 20% and 60% there
             "Glyph of Exposure: 3 stacks", // "at the start of each of its next 3 turns … once more"
             "Summon - Mana Golem: 18, 18, 200, 2 turns", // the creature's own; for how long its hits Expose isn't told
-            "Arcane Overload: 2 turns",
+            "Arcane Overload: 2 turns", "Null Star: 2 turns",
+            // One "for 3 turns" for two things that last.
+            "Axiom Unbound: 3 turns", "Sunfire Brand: 3 turns, 15%",
             "Grand Resonance: three",
             // What Burning takes each turn, where the text doesn't tell; the last one's is 20%.
             "Minor Firewall: 15%", "Dragonbreath - Minor Ignition: 15%", "Fire Whip: 15%", "Burning Cloak: 15%", "Dragonbreath - Cinderstorm: 15%", "Inferno Orb: 15%", "Dragonbreath - Starfire: 15%", "Solar Lance: 15%",
-            "Burning Horizon: 15%", "Dragonbreath - Crown of Embers: 15%", "Dragonbreath - Worldfire: 15%", "Cinder Flick: 15%", "Starburst: 15%", "Sunfire Brand: 15%", "Hellfire Pillar: 20%",
-            // Nor for how long one burns.
-            "Searing Ray: 2 turns, 15%", "Inferno Strike: 3 turns, 15%", "Fireball: 2 turns", "Burning Ground: 2 turns",
+            "Burning Horizon: 15%", "Dragonbreath - Crown of Embers: 15%", "Dragonbreath - Worldfire: 15%", "Cinder Flick: 15%", "Starburst: 15%", "Hellfire Pillar: 20%",
+            // Nor for how long one burns, or is Hexed.
+            "Flame Blade: 2 turns", "Hellfire Wave: 3 turns", "Searing Ray: 2 turns, 15%", "Inferno Strike: 3 turns, 15%", "Fireball: 2 turns", "Burning Ground: 2 turns",
             // The creatures' own, and what their hits do.
-            "Summon - Fire Spirit: 8, 68, 2 turns, 15%", "Summon - Greater Fire Spirit: 8, 2 turns", "Summon - Fire Elemental: 25, 225, 2 turns",
+            "Summon - Fire Spirit: 8, 68, 2 turns, 15%", "Summon - Greater Fire Spirit: 8, 25%, 2 turns, half", "Summon - Fire Elemental: 25, 225, 2 turns",
             "Flame Rebirth: once", "Wings of the Phoenix: once",
-            "Combustion: half",
             "Sunforge Lance: 25%", "The First Flame: 20%",
         ]);
     }
@@ -223,12 +226,81 @@ public partial class SpellPartsTests
         Assert.Equal(Changed.Keys.Order(StringComparer.Ordinal), changed.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>A spell that doesn't cost 3 Action Points says so, all in the same words; one that does says nothing (GM7-47).</summary>
+    /// <summary>
+    /// A place whose number the spell has elsewhere too leads to what its words are about. The text would read right with the other one as well, but only until a rank raises one of the two, or a Dragonkin's breath lengthens
+    /// the weakening alone. Each such place is named here by its clause, the number in braces, and by what changes in the spell when that number alone does (the kind of its line in <see cref="SpellFindings"/>).
+    /// </summary>
+    [Fact]
+    public void APlaceLeadsToWhatItsWordsAreAbout()
+    {
+        var found = new List<string>();
+        foreach (var (_, spell) in Whole)
+        {
+            var numbers = NumbersAt(spell, "").Where(number => number.At.StartsWith(".parts[", StringComparison.Ordinal) || number.At is ".mana" or ".hpPercent" or ".repeatManaPercent").ToList();
+            var others = Otherwise(spell.Parts).Where(other => numbers.Any(number => $".parts{other.What}" == $"{number.At} another")).Select(other => spell with { Parts = [.. other.List.Cast<SpellPart>()] }).ToList();
+            // The Action Points' own place is held below.
+            foreach (var place in SpellPlaces.In(spell.Description).Where(place => place is not (SpellPlaces.Power or "actionPoints")))
+            {
+                var its = SpellPlaces.Of(spell, place)!.Value;
+                var shown = SpellPlaces.Shown(its.Value, its.Field);
+                if (numbers.Count(number => number.Shown == shown) == 1)
+                    continue;
+                var text = SpellPlaces.Fill(spell.Description, one => one == place ? $"{{{shown}}}" : one == SpellPlaces.Power ? "[X]" : SpellPlaces.Of(spell, one) is { } other ? SpellPlaces.Shown(other.Value, other.Field) : one);
+                var about = others.Where(other => SpellPlaces.Of(other, place)!.Value.Value != its.Value).SelectMany(other => SpellFindings.Of(spell).Except(SpellFindings.Of(other))).Select(line => line.Split(": ")[0]).ToList();
+                found.Add($"{spell.Name}: {ClauseEnds().Split(text).First(clause => clause.Contains('{'))} → {(about.Count > 0 ? string.Join(", ", about) : $"the spell's {its.Field.JsonName}")}");
+            }
+        }
+        AreThese(found,
+        [
+            "Reinforce: raising Strength and Dexterity by {8%} for 3 turns. → strength, dexterity",
+            "Reinforce: raising Strength and Dexterity by 8% for {3} turns. → strength, dexterity",
+            "Arcane Infusion: with a 50% chance to Expose the target for {2} turns. → Exposed",
+            "Mana Bastion: for {3} turns every ally takes 25% less spell damage and 10% less weapon damage. → spell-damage-taken",
+            "Dragonbreath - Aether Storm: reducing their Evasion by 15% for {2} turns → evasion",
+            "Dragonbreath - Aether Storm: with a 25% chance to Expose each for {2} turns. → Exposed",
+            "Null Star: at the start of each of your next {2} turns it strikes them again for 55% of that and Exposes them. → damage-later",
+            "Axiom Unbound: reducing all their basic stats by 15% and Exposing each three times over for {3} turns. → Exposed",
+            "Burning Cloak: Wrap yourself in a cloak of flame for {2} turns → retaliation",
+            "Burning Cloak: with a 50% chance to be set Burning for {2} turns. → Burning",
+            "Dragonbreath - Cinderstorm: reducing their Vitality by 8% for {2} turns → vitality",
+            "Dragonbreath - Cinderstorm: with a 25% chance to set each Burning for {2} turns. → Burning",
+            "Summon - Greater Fire Spirit: each with a {50%} chance to set its target Burning → Burning",
+            "Phoenix Mantle: Wrap yourself or an ally in a phoenix's warmth for {3} turns → spell-damage-taken",
+            "Inferno Orb: Hurl an orb of fire at one enemy for [X] Fire damage that splashes every other enemy for {30%} of that → splash",
+            "Inferno Orb: with a {30%} chance to set the target Burning for 2 turns. → Burning",
+            "Hellfire Wave: each has a 40% chance to burn for 20% of that at the start of each of its next {3} turns and a 30% chance to be Hexed. → Burning",
+            "Dragonbreath - Starfire: reducing their Vitality by 10% for {2} turns → vitality",
+            "Dragonbreath - Starfire: with a 25% chance to set each Burning for {2} turns. → Burning",
+            "Phoenix Ward: Ward the whole party with phoenix fire for {2} turns → retaliation",
+            "Phoenix Ward: with a 30% chance to be set Burning for {2} turns. → Burning",
+            "Dragonbreath - Worldfire: reducing their healing received by 30% for {2} turns → healing-received",
+            "Dragonbreath - Worldfire: with a 35% chance to set each Burning for {2} turns. → Burning",
+            "The First Flame: they burn for 25% of that at the start of each of their next {3} turns → Burning",
+            "The First Flame: and their healing received is reduced by 50% for {3} turns. → healing-received",
+            "Flame Blade: Wreathe the weapon of yourself or an ally in flame for {2} turns → weapon-charge",
+            "Immolate: Set yourself alight for {3} turns → spell-power",
+            "Sunfire Brand: for {3} turns it Burns → Burning",
+        ]);
+    }
+
+    [GeneratedRegex(@"[,;:.] ")]
+    private static partial Regex ClauseEnds();
+
+    /// <summary>Every number in a record, however deep, with where it stands (as <see cref="Otherwise(object)"/> says it) and as a text shows it.</summary>
+    static IEnumerable<(string At, string Shown)> NumbersAt(object? value, string at, FieldShape? field = null) => value switch
+    {
+        null or string or bool => [],
+        int or double => [(at, SpellPlaces.Shown(Convert.ToDouble(value, CultureInfo.InvariantCulture), field!))],
+        IReadOnlyList<object> list => list.SelectMany((one, i) => NumbersAt(one, $"{at}[{i}]")),
+        _ => RecordShape.Of(value.GetType()).Fields.SelectMany(inside => NumbersAt(inside.Get(value), $"{at}.{inside.JsonName}", inside)),
+    };
+
+    /// <summary>A spell that doesn't cost 3 Action Points says so, all in the same words, and its number is the cost, not another that is as large; one that does says nothing (GM7-47).</summary>
     [Fact]
     public void AnUnusualCostIsInTheText() =>
-        Assert.All(Whole.Select(one => one.Spell), spell => Assert.Equal((spell.Name, spell.ActionPoints == 3 ? "" : $"This spell costs {spell.ActionPoints} AP."), (spell.Name, ItsCost().Match(SpellDataTests.Shown(spell)).Value)));
+        Assert.All(Whole.Select(one => one.Spell), spell => Assert.Equal((spell.Name, spell.ActionPoints == 3 ? "" : "This spell costs {actionPoints} AP."), (spell.Name, ItsCost().Match(spell.Description).Value)));
 
-    [GeneratedRegex(@"This spell costs \d+ AP\.")]
+    [GeneratedRegex(@"This spell costs [^ ]+ AP\.")]
     private static partial Regex ItsCost();
 
     /// <summary>Whom a spell's first part is for is whom its heading names.</summary>
@@ -276,6 +348,8 @@ public partial class SpellPartsTests
             ["Fireball: Burning: the target, 30 %, 2 t, 15 %"] = "Fireball: Burning: the target, 30 %, 2 t",
             ["Phoenix Ward: Burning: who attacks the bearer, 30 %, 2 t, 15 % of [X]"] = "Phoenix Ward: Burning: who attacks the bearer, 30 %, 2 t",
             ["Burning Ground: Burning: every enemy, 30 %, 2 t, 15 % of [X], as field"] = "Burning Ground: Burning: every enemy, 30 %, 2 t, as field",
+            // Its text says "no Burning", so one they have already ends too (asked by step A5).
+            ["Phoenix Mantle: end-statuses: burning, chilled, frozen, on an ally or the caster"] = "Phoenix Mantle: end-statuses: chilled, frozen, on an ally or the caster",
             // A creature of its own: N9.
             ["Summon - Greater Fire Spirit: summon: Greater Fire Spirit, Level 13"] = "Summon - Greater Fire Spirit: summon: Greater Fire Spirit, no level named",
         };

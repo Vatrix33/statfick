@@ -75,3 +75,5 @@ instead of all, or a guard against arrows instead of spells, is as good to it. T
   (`Docs/Game/Survey/magic-content.md`, 6 and 7), which other scripts and hands made. `SpellFindings.cs` says a record in the survey's words. The first
   spell with a new kind of part, or with a known one in a new place, fails there until it has words for it; `NothingInARecordGoesUnseen` changes
   every field of every part and fails if the words don't tell it. Don't take the words from the record: they are the survey's.
+- A place of a text may lead to another number of the spell that is as large (a weakening's 2 turns, a Burning's 2 turns). The text reads right then until a rank or a
+  class raises one of the two. `APlaceLeadsToWhatItsWordsAreAbout` names each such place with its clause and with what it leads to: read both before you add a line there.

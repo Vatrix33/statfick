@@ -1,7 +1,6 @@
 """The parts and the texts of the 47 Basic spells (GM7 step A5), in their drafts' order: Batch-01-Basic.md, then New-01-Basic.md.
 
-Asked, and written as recommended: a number that no rank raises stays the word the approved text has, `<five|strikes>`. "Told, not asked" in
-Magic.md says "always digits". make.py names the spells it is about.
+A number that no rank raises stays the word the approved text has, `<five|strikes>` (GM7-49).
 """
 from drafts import ELEMENTS
 from words import ALL, Whole, answered, barrier, effect, hit, lasting, of_level, part, reaction, said, summon, trigger

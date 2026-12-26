@@ -52,7 +52,7 @@ public class SpellRecordTests
                 new SpellPart.Barrier { To = SpellPart.Ally, Percent = 100, DamagePercent = 30, PaidPercent = 200, SurplusPercent = 100, Turns = 3, While = inside },
                 new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", Stacks = 2, Turns = 3, SharePercent = 15, Percent = 20, MaxHpPercent = 4, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures], BossResistsPercent = 50, More = more, OfElement = true, While = inside },
                 new SpellPart.ChangeStatus { To = SpellPart.Target, Status = "chilled", MoreTurns = 2, Renews = true, Strength = 2 },
-                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", Percent = 150 },
+                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", MorePercent = 50 },
                 new SpellPart.EndStatuses { To = SpellPart.Ally, Statuses = ["bleeding"] },
                 new SpellPart.Cure { To = SpellPart.MostAfflictedAlly, Amount = 2, Newest = true, First = ["hexed", "withered"], Lowers = "speed" },
                 new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true },

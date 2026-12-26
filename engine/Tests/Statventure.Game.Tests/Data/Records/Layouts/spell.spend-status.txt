@@ -3,4 +3,4 @@ spell.spend-status 1
   2 when: spell.condition? = null
   3 chance: float64? = null
   4 status: string = ""
-  5 percent: float64 = 100
+  5 morePercent: float64? = null

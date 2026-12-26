@@ -85,7 +85,7 @@ public abstract partial record SpellPart
     public sealed record SpendStatus : SpellPart
     {
         [Field(4)] [Help("The status, by id (burning).")] [References(typeof(BattleStatus))] public string Status { get; init; } = "";
-        [Field(5)] [Help("How much of what it has left it deals (150: half as much again).")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double Percent { get; init; } = 100;
+        [Field(5)] [Help("What is added to what it has left, in percent of it (50: half as much again; not set: nothing).")] [Unit("%")] [Limits(-100, 1_000_000, MinExclusive = true)] public double? MorePercent { get; init; }
     }
 
     /// <summary>Some statuses end, whoever put them on; no cure (what counts cures doesn't count it).</summary>

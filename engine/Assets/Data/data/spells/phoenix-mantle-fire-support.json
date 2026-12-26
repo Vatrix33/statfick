@@ -21,6 +21,7 @@
       "$type": "spell.end-statuses",
       "to": "ally",
       "statuses": [
+        "burning",
         "chilled",
         "frozen"
       ]
