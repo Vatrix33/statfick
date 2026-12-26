@@ -57,11 +57,20 @@ support otherwise.
 - **Each number of a part** must be from the rule, from words of the draft that say it without a number (`said(1, "your next turn")`), or
   from an answer (`answered(2, "GM7-8, row N7 …")`). A plain number in the parts stops the script.
 - **The text** is the approved one to the letter; its places (`SpellPlaces` in the game) must have the numbers that stand there. A number may
-  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it. If one can, `fixed` says why it doesn't
-  raise this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an answer
+  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it (asked: digits there too?). If one can,
+  `fixed` says why it doesn't raise this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an answer
   put behind the approved text.
 - `open` names a question the user hasn't answered yet. The script lists them each time it runs.
 
 The committed files must be exactly what `make.py` writes: run `--check` after any change here, in the drafts, in `Spell-Augmentation.md` or in
-the old game's `spells.json`. The game's tests (`SpellDraftTests`) don't trust this folder: they read the drafts by code of their own and
-compare every spell, what is written of its parts too (`SpellPartsTests`).
+the old game's `spells.json`.
+
+**What the script can't see.** It holds the numbers and the words of a draft. It doesn't know what a part means: a wave that strikes one enemy
+instead of all, or a guard against arrows instead of spells, is as good to it. The game's tests hold that, and don't trust this folder:
+
+- `SpellDraftTests` and `SpellPartsTests` read the drafts by code of their own: the heads, each number of a rule line in the record and in the
+  text, whom the first part is for, the text letter by letter.
+- What a part does, to whom, when, with which element or kinds of attack and on which condition, they compare with the survey of the drafts
+  (`Docs/Game/Survey/magic-content.md`, 6 and 7), which other scripts and hands made. `SpellFindings.cs` says a record in the survey's words. The first
+  spell with a new kind of part, or with a known one in a new place, fails there until it has words for it; `NothingInARecordGoesUnseen` changes
+  every field of every part and fails if the words don't tell it. Don't take the words from the record: they are the survey's.

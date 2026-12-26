@@ -7,10 +7,10 @@ using Statventure.Records;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The spells made anew that have their parts and their text (GM7 step A5; Docs/Game/Magic.md, "How it works", step A5) are what the user approved: each number of a draft's rule line is in the
-/// record and in the text, no number of the record is from elsewhere, who gets a status, how likely, how often and for how long is what the survey of the drafts found, and the text with its numbers in it is the
-/// approved one, letter by letter. All of it is read here by code of its own (<see cref="SpellDrafts"/>), not by the script that wrote the records (<c>Tools/Spells/</c>). What isn't so stands in a list with its
-/// reason, and the lists are exact: an entry that isn't needed any more fails too.
+/// The spells made anew that have their parts and their text (GM7 step A5; Docs/Game/Magic.md, "How it works", step A5) are what the user approved. Each number of a draft's rule line is in the record and in the text,
+/// and no number of the record is from elsewhere. What each part does, to whom, when, with which element or kinds of attack and under which condition is what the survey of the drafts found; no field of a
+/// record can say something else without that being seen. The text with its numbers in it is the approved one, letter by letter. The drafts and the survey are read here by code of the tests' own (<see cref="SpellDrafts"/>,
+/// <see cref="SpellSurvey"/>), not by the script that wrote the records (<c>Tools/Spells/</c>). What isn't so stands in a list with its reason, and the lists are exact: an entry that isn't needed any more fails too.
 /// </summary>
 public partial class SpellPartsTests
 {
@@ -227,123 +227,145 @@ public partial class SpellPartsTests
     private static partial Regex SideAndMarks();
 
     /// <summary>
-    /// The statuses are those of the survey of the drafts ("magic-content" 6.3), which other scripts and hands found there: which, for whom, how likely, how many stacks, for how long, how much each turn.
+    /// What a spell does is what the survey of the drafts found ("magic-content" 6 and 7): every kind of thing, whom it is for, when, how much, how likely, for how long, which element or kinds of attack, on which
+    /// condition. A part that is something else is a line too many here and one too few there. The plain hit isn't named there: a heading that names those struck has it.
     /// </summary>
     [Fact]
-    public void ItsStatusesAreThoseOfTheSurvey()
+    public void ItDoesWhatTheSurveyFound()
     {
-        var whole = Whole.Select(one => one.Spell.Name).ToHashSet();
-        var survey = Survey().Where(line => whole.Contains(line.Spell)).Select(line => $"{line.Spell}: {line.Status}, {line.Whom}, {line.How}").Order(StringComparer.Ordinal);
-        var records = Whole.SelectMany(one => one.Spell.PartLists.SelectMany(list => list.Parts).SelectMany(part => Statuses(part, one.Spell.Parts, null)).Select(status => $"{one.Spell.Name}: {status}")).Order(StringComparer.Ordinal);
-        Assert.Equal(survey, records.Select(status => status switch
+        var later = new Dictionary<string, string>
         {
             // The survey found no turns there; N7 (GM7-8) gave it two.
-            "Glyph of Exposure: Exposed, the target, always, 2 t, start of each of target's next turns, 3 times" => "Glyph of Exposure: Exposed, the target, always, start of each of target's next turns, 3 times",
+            ["Glyph of Exposure: Exposed: the target, always, 2 t, start of each of target's next turns, 3 times"] = "Glyph of Exposure: Exposed: the target, always, start of each of target's next turns, 3 times",
             // What Burning takes when it strikes as Fire is GM7-46's.
-            "Prismatic Bolt: The status of the element it strikes as, the target, 30 %, 2 t, 15 %" => "Prismatic Bolt: The status of the element it strikes as, the target, 30 %, 2 t",
-            _ => status,
-        }));
-        Assert.Equal(318, Survey().Count());
+            ["Prismatic Bolt: The status of the element it strikes as: the target, 30 %, 2 t, 15 %"] = "Prismatic Bolt: The status of the element it strikes as: the target, 30 %, 2 t",
+        };
+        var records = Whole.SelectMany(one => SpellFindings.Of(one.Spell).Select(line => $"{one.Spell.Name}: {line}")).ToList();
+        Assert.Subset(records.ToHashSet(), later.Keys.ToHashSet());
+        records = [.. records.Select(line => later.GetValueOrDefault(line, line)).Order(StringComparer.Ordinal)];
+        var survey = Whole.SelectMany(one => SpellSurvey.Lines[one.Spell.Name].Concat(Struck(one.Draft) is { } whom ? [$"damage: {whom}"] : []).Select(line => $"{one.Spell.Name}: {line}")).Order(StringComparer.Ordinal).ToList();
+        Assert.True(survey.SequenceEqual(records), $"The survey found:\n{string.Join('\n', survey.Except(records))}\nThe records say instead:\n{string.Join('\n', records.Except(survey))}");
+
+        static string? Struck(SpellDrafts.Draft draft) => !draft.Whom.StartsWith("offensive, ", StringComparison.Ordinal) ? null
+            : SideAndMarks().Replace(draft.Whom, "") switch { "one target" => "the target", "all enemies" => "every enemy", "random enemies" => "a random enemy", _ => null };
     }
 
-    /// <summary>A line of the survey: "borrowed" says whose status it is, and no record needs it.</summary>
-    static IEnumerable<(string Status, string Whom, string Spell, string How)> Survey()
+    /// <summary>The survey is read to its last entry, and names the drafts' spells: 383 things that aren't in a table of their own, nine that strike more than once, 43 ways to do more damage, 44 heals, 34 summons, 318 statuses, 103 percentages.</summary>
+    [Fact]
+    public void TheSurveyIsReadWhole()
     {
-        var lines = File.ReadAllLines(Path.Combine(RaceOracle.Engine, "Docs", "Game", "Survey", "magic-content.md")).SkipWhile(line => !line.StartsWith("### 6.3 ", StringComparison.Ordinal)).Skip(1).TakeWhile(line => !line.StartsWith('#'));
-        var status = "";
-        foreach (var line in lines)
-            if (SurveyStatus().Match(line) is { Success: true } heading)
-                status = heading.Groups["status"].Value;
-            else if (SurveyWhom().Match(line) is { Success: true } whom)
-            {
-                var spells = whom.Groups["spells"].Value.Split("; ");
-                Assert.Equal(int.Parse(whom.Groups["count"].Value), spells.Length);
-                foreach (var spell in spells)
-                {
-                    var found = SurveySpell().Match(spell);
-                    Assert.True(found.Success, spell);
-                    yield return (status, whom.Groups["whom"].Value, found.Groups["name"].Value, found.Groups["how"].Value.Replace(", borrowed", "", StringComparison.Ordinal).Replace(", as damage-later", "", StringComparison.Ordinal));
-                }
-            }
+        var lines = SpellSurvey.Lines.SelectMany(spell => spell).ToList();
+        int Of(string kind) => lines.Count(line => line.StartsWith(kind + ": ", StringComparison.Ordinal));
+        Assert.Equal((9, 43, 44, 34, 34, 383 + 9 + 43 + 44 + 2 * 34 + 318 + 103), (Of("strikes"), Of("damage-more"), Of("heal"), Of("summon"), Of("summon-grows"), lines.Count));
+        Assert.Subset(SpellDrafts.All.Select(draft => draft.Name).ToHashSet(), SpellSurvey.Lines.Select(spell => spell.Key).ToHashSet());
     }
-
-    [GeneratedRegex(@"^- \*\*(?<status>[^*]+)\*\*: \d+ spells$")]
-    private static partial Regex SurveyStatus();
-
-    [GeneratedRegex(@"^  - \*(?<whom>[^*]+)\* \((?<count>\d+)\): (?<spells>.+)$")]
-    private static partial Regex SurveyWhom();
-
-    [GeneratedRegex(@"^(?<name>.+?) (?<how>(\d+ %|always)(, .+)?)$")]
-    private static partial Regex SurveySpell();
 
     /// <summary>
-    /// What raises or lowers attributes, Armor, Evasion, Accuracy, healing received and maximum HP for a while is that of the survey (6.4): of what, for whom, by how much, for how long.
+    /// Whatever is otherwise in a record is seen by <see cref="ItDoesWhatTheSurveyFound"/>: each field of each part, of its effect and of its conditions, set or not, with another value or without its own; each part left out; a
+    /// hit behind what goes by it. So a kind of part whose words don't tell all of it fails here, before a spell can be wrong in just that.
     /// </summary>
     [Fact]
-    public void ItsPercentagesAreThoseOfTheSurvey()
+    public void NothingInARecordGoesUnseen()
     {
-        var whole = Whole.Select(one => one.Spell.Name).ToHashSet();
-        var survey = SurveyPercentages().Where(line => whole.Contains(line.Spell)).Select(line => $"{line.Spell}: {line.Of}, {line.Whom}, {line.How}").Order(StringComparer.Ordinal);
-        var records = Whole.SelectMany(one => one.Spell.PartLists.SelectMany(list => list.Parts).OfType<SpellPart.Lasting>().Select(part => (part, Of: PercentageOf(part.Effect))).Where(lasting => lasting.Of is not null)
-            // Strength and Dexterity by the same are one line there, and two parts.
-            .GroupBy(lasting => (lasting.part.To, lasting.Of!.Value.Amount, lasting.part.Turns)).Select(same =>
-                $"{one.Spell.Name}: {string.Join(", ", same.Select(lasting => lasting.Of!.Value.What))}, {Whom(same.Key.To)}, {(same.Key.Amount > 0 ? "+" : "−")}{Math.Abs(same.Key.Amount)} %, {same.Key.Turns} t")).Order(StringComparer.Ordinal);
-        Assert.Equal(survey, records);
-        Assert.Equal(103, SurveyPercentages().Count());
-
-        static string Whom(string? to) => to switch
+        var unseen = new List<string>();
+        foreach (var (_, spell) in Whole)
         {
-            SpellPart.AllEnemies => "every enemy", SpellPart.Target => "the target", SpellPart.Self => "the caster", SpellPart.Ally => "an ally or the caster", SpellPart.AllAllies => "every ally", _ => $"nobody here knows {to}",
-        };
+            string Found(Spell one) => string.Join("\n", SpellFindings.Of(one).Order(StringComparer.Ordinal));
+            var before = Found(spell);
+            foreach (var (what, parts) in Otherwise(spell.Parts))
+                if (Found(spell with { Parts = [.. parts.Cast<SpellPart>()] }) == before)
+                    unseen.Add($"{spell.Name}: parts{what}");
+        }
+        Assert.True(unseen.Count == 0, string.Join('\n', unseen));
     }
 
-    static (string What, double Amount)? PercentageOf(Effect effect) => effect switch
+    /// <summary>What <see cref="NothingInARecordGoesUnseen"/> tries: each field, however deep it lies.</summary>
+    [Fact]
+    public void EachFieldOfARecordIsTried() => Assert.Equal(
+        [
+            "[0].to another", "[0].to not set", "[0].when set", "[0].chance set", "[0].percent set", "[0].damagePercent set", "[0].strikes another", "[0].strikes not set", "[0].penetration set",
+            "[0].ignores one more", "[0].ignores without barriers", "[0].ignores not set", "[0].element set",
+            "[0].more[0].percent another", "[0].more[0].when.status set", "[0].more[0].when.without set", "[0].more[0].when.hpBelowPercent set", "[0].more[0].when.races set", "[0].more[0].when.noBuff another",
+            "[0].more[0].when.noBuff not set", "[0].more[0].when.defeated set", "[0].more[0].when.resisted set", "[0].more[0].when.attackKinds set", "[0].more[0].when not set", "[0].more[0].per set", "[0].more[0].status set",
+            "[0].more[0].every set", "[0].more[0].most set", "[0].more[0] left out", "[0].more not set", "[0].reactionStrength set", "[0] left out",
+            "[1].to another", "[1].to not set", "[1].when set", "[1].chance set", "[1].effect.target another", "[1].effect.amount another", "[1].turns set", "[1].more set", "[1].weakening set", "[1] left out",
+            ": the hit last",
+        ],
+        Otherwise([
+            new SpellPart.Damage { To = SpellPart.Target, Strikes = 2, Ignores = [SpellPart.Barriers], More = [new() { Percent = 20, When = new() { NoBuff = true } }] },
+            new SpellPart.Lasting { To = SpellPart.Target, Effect = new StatPercent { Target = "speed", Amount = 5 } },
+        ]).Select(other => other.What));
+
+    /// <summary>A list of records with one thing of one of them otherwise, each thing in turn; one of them left out; the first one last.</summary>
+    static IEnumerable<(string What, IReadOnlyList<object> List)> Otherwise(IReadOnlyList<object> list)
     {
-        StatPercent of => (of.Target, of.Amount),
-        DefensePercent of => (of.Target, of.Amount),
-        AllStatsPercent of => ("all", of.Amount),
-        HealingReceivedPercent of => ("healing-received", of.Amount),
-        MaxHpPercent of => ("max-hp", of.Amount),
-        _ => null,
+        for (var i = 0; i < list.Count; i++)
+        {
+            foreach (var (what, record) in Otherwise(list[i]))
+                yield return ($"[{i}]{what}", [.. list.Take(i), record, .. list.Skip(i + 1)]);
+            yield return ($"[{i}] left out", [.. list.Take(i), .. list.Skip(i + 1)]);
+        }
+        if (list is [SpellPart.Damage hit, _, ..])
+            yield return (": the hit last", [.. list.Skip(1), hit]);
+    }
+
+    /// <summary>A record with one of its fields otherwise.</summary>
+    static IEnumerable<(string What, object Record)> Otherwise(object record)
+    {
+        var shape = RecordShape.Of(record.GetType());
+        for (var i = 0; i < shape.Fields.Count; i++)
+        {
+            var (field, type) = (shape.Fields[i], record.GetType().GetProperty(shape.Fields[i].Name)!);
+            var value = field.Get(record);
+            var others = new List<(string What, object? Value)>();
+            // A list has the type its field has, whatever it is made of here.
+            object ListOf(IReadOnlyList<object> some)
+            {
+                var made = Array.CreateInstance(type.PropertyType.GetGenericArguments()[0], some.Count);
+                for (var at = 0; at < some.Count; at++)
+                    made.SetValue(some[at], at);
+                return made;
+            }
+            switch (value)
+            {
+                case null:
+                    others.Add((" set", Something(type.PropertyType)));
+                    break;
+                case bool or int or double or string:
+                    others.Add((" another", value is bool yes ? !yes : value is int whole ? whole + 1 : value is double number ? number + 1 : value + "-another"));
+                    break;
+                case IReadOnlyList<string> words:
+                    others.Add((" one more", ListOf([.. words, "another"])));
+                    others.AddRange(words.Select((word, at) => ($" without {word}", (object?)ListOf([.. words.Where((_, one) => one != at)]))));
+                    break;
+                case IReadOnlyList<object> records:
+                    others.AddRange(Otherwise(records).Select(other => (other.What, (object?)ListOf(other.List))));
+                    break;
+                default:
+                    others.AddRange(Otherwise(value).Select(other => (other.What, (object?)other.Record)));
+                    break;
+            }
+            if (value is not null && new System.Reflection.NullabilityInfoContext().Create(type).WriteState == System.Reflection.NullabilityState.Nullable)
+                others.Add((" not set", null));
+            foreach (var (what, other) in others)
+            {
+                var values = shape.Fields.Select(one => one == field ? other : one.Get(record)).ToArray();
+                yield return ($".{field.JsonName}{what}", shape.Make(values, [.. values.Select(_ => true)]));
+            }
+        }
+    }
+
+    /// <summary>A value for a field that has none.</summary>
+    static object Something(Type type) => type switch
+    {
+        _ when type == typeof(string) => "something",
+        _ when type == typeof(bool?) => true,
+        _ when type == typeof(int?) => 7,
+        _ when type == typeof(double?) => 7.0,
+        _ when type == typeof(IReadOnlyList<string>) => new[] { "something" },
+        _ when type == typeof(SpellCondition) => new SpellCondition { Defeated = true },
+        _ when type == typeof(IReadOnlyList<SpellMore>) => new[] { new SpellMore { Percent = 7 } },
+        _ when type == typeof(IReadOnlyList<SpellPart>) => new SpellPart[] { new SpellPart.Drain { Percent = 7 } },
+        _ => throw new InvalidOperationException($"what is a {type}?"),
     };
-
-    /// <summary>The table's lines, one for each spell. "Each one struck" is every enemy who wasn't missed, as every part of such a spell has it (GM7-4); "(D)" marks a Dragonbreath's.</summary>
-    static IEnumerable<(string Of, string Whom, string Spell, string How)> SurveyPercentages() =>
-        from row in File.ReadAllLines(Path.Combine(RaceOracle.Engine, "Docs", "Game", "Survey", "magic-content.md")).SkipWhile(line => !line.StartsWith("### 6.4 ", StringComparison.Ordinal)).Skip(1).TakeWhile(line => !line.StartsWith('#'))
-        where row.StartsWith("| ", StringComparison.Ordinal) && !row.StartsWith("| What ", StringComparison.Ordinal)
-        let cells = row.Split('|', StringSplitOptions.TrimEntries)
-        from whom in cells[3].Split(" <br> ")
-        let named = whom.IndexOf(":* ", StringComparison.Ordinal)
-        from spell in whom[(named + 3)..].Split("; ")
-        let found = SurveyPercentage().Match(spell)
-        select (cells[1], whom[1..named].Replace("each one struck", "every enemy", StringComparison.Ordinal), found.Groups["name"].Value, found.Groups["how"].Value);
-
-    [GeneratedRegex(@"^(?<name>.+?) (?<how>[+−]\d+ %.*?)( \(D\))?$")]
-    private static partial Regex SurveyPercentage();
-
-    /// <summary>The statuses of a part and of those inside it, in the survey's words. A case it hasn't met yet stops it.</summary>
-    static IEnumerable<string> Statuses(SpellPart part, IReadOnlyList<SpellPart> beside, SpellPart? around)
-    {
-        foreach (var inside in part.Parts)
-            foreach (var status in Statuses(inside, part.Parts, part is SpellPart.Trigger && around is not null ? around : part))
-                yield return part is SpellPart.Trigger { At: SpellPart.Trigger.TurnStart, To: SpellPart.Target } again ? $"{status}, start of each of target's next turns, {again.Turns} times" : status;
-        if (part is not SpellPart.PutStatus put)
-            yield break;
-        Assert.True(put is { Percent: null, MaxHpPercent: null, Strength: null, Ignores: null, BossResistsPercent: null, More: null, When: null }, $"{put}");
-        var strikes = beside.OfType<SpellPart.Damage>().Any(hit => hit.To == put.To && hit.Strikes > 1);
-        var whom = (around, put.To) switch
-        {
-            (null, SpellPart.Target or SpellPart.RandomEnemy) when strikes => "each single strike",
-            (null, SpellPart.Target) or (SpellPart.Trigger { To: SpellPart.Target }, SpellPart.Bearer) => "the target",
-            (null or SpellPart.Trigger { To: SpellPart.Self }, SpellPart.AllEnemies) => "each one struck (every target of an all-enemies spell)",
-            (SpellPart.Charge, SpellPart.Other) => "whom the charged blow hits",
-            (SpellPart.Summon, SpellPart.Other) => "whom the summon hits",
-            _ => $"nobody here knows {around?.GetType().Name}, {put.To}",
-        };
-        var name = put.OfElement is true ? "The status of the element it strikes as" : string.Join('-', put.Status!.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
-        yield return $"{name}, {whom}, " + string.Join(", ", new[]
-        {
-            put.Chance is { } chance ? $"{chance} %" : "always", put.Stacks is { } stacks ? $"{stacks} stacks" : null, put.Turns is { } turns ? $"{turns} t" : null, put.SharePercent is { } share ? $"{share} %" : null,
-        }.Where(one => one is not null));
-    }
 }

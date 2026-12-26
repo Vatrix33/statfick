@@ -138,7 +138,10 @@ def main(arguments):
     if wrong:
         sys.exit("\n".join(wrong))
     print(f"{len(spells)} spells are whole, {len(heads)} wait in Tools/Spells/heads/ for their parts")
-    if asked := [f"  {name}: {question}" for name, (_, whole, _) in wholes.items() for question in whole.open]:
+    asked = [f"  {name}: {question}" for name, (_, whole, _) in wholes.items() for question in whole.open]
+    if worded := [name for name, (_, whole, _) in wholes.items() if whole.worded]:
+        asked.append(f"  {', '.join(worded)}: does a number that no rank raises stay a word (recommended), or are there digits too?")
+    if asked:
         print("Written as recommended, and not answered yet:\n" + "\n".join(asked))
 
 

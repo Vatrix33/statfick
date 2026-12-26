@@ -244,6 +244,10 @@ def main():
         make.HEADS, make.DATA = Path(scratch) / "heads", Path(scratch) / "spells"
         case("written", *run())
         case("checked", *run("--check"))
+        ok, said = run("--check")
+        asked = [f"  {name}: {question}\n" for name, (_, whole, _) in wholes.items() for question in whole.open]
+        words = ", ".join(name for name, (_, whole, _) in wholes.items() if "|" in whole.text)
+        case("what is asked", ok and len(asked) > 0 and all(line in said for line in asked) and f"  {words}: does a number that no rank raises stay a word" in said, said)
         fire = make.HEADS / "fire.json"
         written = fire.read_bytes()
         fire.write_bytes(written.replace(b'"mana": 12', b'"mana": 13', 1))

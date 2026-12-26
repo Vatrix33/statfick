@@ -39,6 +39,11 @@ class Whole:
     # Questions the user hasn't answered yet; the record is written as recommended.
     open: tuple[str, ...] = ()
 
+    @property
+    def worded(self):
+        """The numbers of its text that stay words, `<twice|stacks>`."""
+        return re.findall(r"<([\w-]+)\|", self.text)
+
 
 @dataclass(frozen=True)
 class Number:
