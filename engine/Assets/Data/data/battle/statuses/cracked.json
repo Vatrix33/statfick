@@ -1,7 +1,7 @@
 {
   "$types": {
     "battle.status": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.defense-percent": 1
   },
   "name": "Cracked",

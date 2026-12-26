@@ -1,0 +1,91 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Statventure.Game.Data.Effects;
+using Statventure.Records;
+
+namespace Statventure.Game.Data.Magic;
+
+/// <summary>
+/// The places for numbers in a spell's text (GM7 step A3): <c>{power}</c>, and any number of its parts by the name of its field, a
+/// <c>…Percent</c> without that word (<c>{share}</c> is <c>sharePercent</c>; <c>{percent}</c> alone stays). A place names the first part that
+/// has such a number, those inside a part after the part itself; numbers before it lead to one part: <c>{2.turns}</c> the second part's,
+/// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
+/// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what its condition asks of the HP
+/// <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
+/// </summary>
+static partial class SpellPlaces
+{
+    /// <summary>The spell's power.</summary>
+    public const string Power = "power";
+
+    /// <summary>A number a place stands for: the field that holds it, with its unit, and what stands there.</summary>
+    internal readonly record struct Found(FieldShape Field, double Value);
+
+    [GeneratedRegex(@"\{([^{}]*)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex Places();
+
+    /// <summary>The places of a text, as written between the braces.</summary>
+    public static IEnumerable<string> In(string text) => Places().Matches(text).Select(match => match.Groups[1].Value);
+
+    /// <summary>The text with each place filled.</summary>
+    public static string Fill(string text, Func<string, string> with) => Places().Replace(text, match => with(match.Groups[1].Value));
+
+    /// <summary>A number as a text shows it: without its sign, which the words say (<c>loses 10%</c>), and with "%" where the field is a percentage.</summary>
+    public static string Shown(double value, FieldShape field) => JsValues.ToJsString(Math.Abs(value)) + (field.Unit == "%" ? "%" : "");
+
+    /// <summary>What is wrong with a place, or null.</summary>
+    public static string? Problem(Spell spell, string place) =>
+        place == Power ? spell.Power is null ? "the text names the spell's power {power}, but it has none" : null
+        : Of(spell, place) is null ? $"nothing fills the place {{{place}}} of the text: no part has such a number there"
+        : null;
+
+    /// <summary>The number a place stands for as the record has it, or null when nothing fills it (<see cref="Power"/> is worked out, so it is none here).</summary>
+    public static Found? Of(Spell spell, string place)
+    {
+        var words = place.Split('.');
+        var (parts, at) = (spell.Parts, 0);
+        if (spell.Seasons?.FirstOrDefault(season => season.Season == words[0]) is { } named)
+            (parts, at) = (named.Parts, 1);
+        SpellPart? one = null;
+        for (; at < words.Length - 1; at++)
+        {
+            if (!int.TryParse(words[at], NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 1 || number > parts.Count)
+                return null;
+            one = parts[number - 1];
+            parts = one.Parts;
+        }
+        if (at != words.Length - 1)
+            return null;
+        var name = words[at];
+        if (one is not null)
+            return InPart(one, name);
+        return parts.Select(part => InPart(part, name)).FirstOrDefault(found => found is not null) ?? (words.Length == 1 ? InFields(spell, name) : null);
+    }
+
+    static Found? InPart(SpellPart part, string name) =>
+        InFields(part, name)
+        ?? (part is SpellPart.Lasting lasting ? InFields(lasting.Effect, name) : null)
+        ?? (part.When is { } when ? InFields(when, name) : null)
+        ?? InMore(part, name)
+        ?? part.Parts.Select(inside => InPart(inside, name)).FirstOrDefault(found => found is not null);
+
+    static Found? InMore(SpellPart part, string name)
+    {
+        if (name is not ("more" or "most") || RecordShape.Of(part.GetType()).Field("more")?.Get(part) is not IReadOnlyList<SpellMore> { Count: > 0 } more)
+            return null;
+        return InFields(more[0], name == "more" ? "percent" : "most");
+    }
+
+    static Found? InFields(object record, string name)
+    {
+        foreach (var field in RecordShape.Of(record.GetType()).Fields)
+            if (WordOf(field) == name && field.Get(record) is { } value and (double or int))
+                return new(field, Convert.ToDouble(value, CultureInfo.InvariantCulture));
+        return null;
+    }
+
+    const string Percent = "Percent";
+
+    /// <summary>What a place calls a field.</summary>
+    static string WordOf(FieldShape field) => field.JsonName.EndsWith(Percent, StringComparison.Ordinal) ? field.JsonName[..^Percent.Length] : field.JsonName;
+}

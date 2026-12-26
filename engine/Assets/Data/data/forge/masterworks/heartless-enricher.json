@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.offhand-armor-pierce-percent": 1
   },
   "name": "Heartless Enricher",

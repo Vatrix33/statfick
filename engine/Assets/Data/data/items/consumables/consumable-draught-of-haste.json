@@ -2,7 +2,7 @@
   "$types": {
     "item.consumable": 1,
     "effect.applied": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.turn-start-ap": 1
   },
   "name": "Draught of Haste",

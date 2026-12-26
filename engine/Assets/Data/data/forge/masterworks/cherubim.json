@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.per-rune-damage-pierce": 1,
     "forge.bonus": 1
   },

@@ -19,6 +19,9 @@ public class LibraryRecordLayoutTests
     static IEnumerable<string> LastingEffects => typeof(Data.Battles.BattleEffect).GetCustomAttributes<SubtypeAttribute>()
         .Select(subtype => subtype.Type.GetCustomAttribute<RecordAttribute>()!.Name).Order(StringComparer.Ordinal);
 
+    static IEnumerable<string> SpellParts => typeof(Data.Magic.SpellPart).GetCustomAttributes<SubtypeAttribute>()
+        .Select(subtype => subtype.Type.GetCustomAttribute<RecordAttribute>()!.Name);
+
     static int CurrentVersion(Type type) => type.GetCustomAttribute<RecordAttribute>()!.Version;
 
     /// <summary>
@@ -38,7 +41,9 @@ public class LibraryRecordLayoutTests
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
     /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in;
-    /// since GM6 step C4 the look of a thing a town sells or works with, with its colours.
+    /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
+    /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
+    /// that only spells have (259).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -62,10 +67,12 @@ public class LibraryRecordLayoutTests
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "spell", .. SpellParts.Concat(["spell.condition", "spell.more", "spell.part", "spell.season"]).Order(StringComparer.Ordinal),
              "thing.look", "thing.tone",
              "town.state"],
             LibraryRecords.Types.Keys);
-        Assert.Equal(244, Data.Effects.Effect.Types.Count);
+        Assert.Equal(259, Data.Effects.Effect.Types.Count);
+        Assert.Equal(40, SpellParts.Count());
         Assert.Equal(46, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
