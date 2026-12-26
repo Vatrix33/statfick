@@ -1,0 +1,9 @@
+spell.condition 1
+  1 status: string? = null
+  2 without: string? = null
+  3 hpBelowPercent: float64? = null
+  4 races: list<string>? = null
+  5 noBuff: bool? = null
+  6 defeated: bool? = null
+  7 resisted: bool? = null
+  8 attackKinds: list<string>? = null

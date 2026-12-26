@@ -57,22 +57,22 @@ public class ShopRoomsTests
         Assert.Null(Shown("oak"));
     }
     /// <summary>
-    /// The pack of the painted rooms, where it is built (<c>make-rooms-pack.sh</c>; the game runs without it): nothing but pictures the
-    /// game asks for, every room at every hour in the family that serves for all, each in the size the windows are measured with; and what moves in
-    /// them (GM6-115), if it was made with that: sound, for a picture that is there, its cut-outs on its sheet.
+    /// The pack of the painted rooms (<c>make-rooms-pack.sh --moves</c>): nothing but pictures the game asks for, every room at every hour in each
+    /// of the four families, in the size the windows are measured with; and beside each what moves in it (GM6-115, GM6-189): sound, its cut-outs on
+    /// its sheet.
     /// </summary>
     [Fact]
     public void ThePackHasEveryRoomAtEveryHour()
     {
-        var file = Path.Combine(TestPaths.Packs, "rooms.pak");
-        if (!File.Exists(file))
-            return;
-        using var pack = PackFile.Open(file);
+        using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, "rooms.pak"));
         var rooms = (from shop in Enum.GetValues<ShopKind>() from castle in new[] { false, true } select ShopRooms.RoomOf(shop, castle)).Distinct().ToList();
         Assert.Equal(7, rooms.Count);
-        var usual = (from room in rooms from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, ShopRooms.Family, hour)).ToHashSet();
-        Assert.Empty(usual.Except(pack.Entries.Select(e => e.Path)));
+        string[] families = [ShopRooms.Family, "sandstone", "granite", "basalt"];
+        var pictures = (from room in rooms from family in families from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, family, hour)).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(84, pictures.Count);
+        Assert.Equal(pictures, pack.Entries.Select(e => e.Path).Where(path => path.EndsWith(".jpg")).Order(StringComparer.Ordinal));
         var moving = pack.Entries.Where(e => e.IsRecord).ToList();
+        Assert.Equal(pictures.Select(path => path[..^".jpg".Length] + "-moves"), moving.Select(e => e.Path).Order(StringComparer.Ordinal));
         foreach (var entry in moving)
         {
             Assert.EndsWith("-moves", entry.Path);

@@ -20,6 +20,8 @@ public struct Space : IEquatable<Space>
     public bool ShrinkToFit;
     /// <summary>Measure the content's height: the box's height and min-height properties are ignored.</summary>
     public bool ContentHeightOnly;
+    /// <summary>The fixed height is the one aspect-ratio gives (min-height: auto): the content still makes the box taller.</summary>
+    public bool ContentMinimum;
 
     public static Space For(float width, float percentHeight = float.NaN) => new()
     {
@@ -33,11 +35,12 @@ public struct Space : IEquatable<Space>
     // NaN equals NaN here (float.Equals): an indefinite height is the same space as another indefinite height.
     public readonly bool Equals(Space other) =>
         AvailableWidth.Equals(other.AvailableWidth) && PercentWidth.Equals(other.PercentWidth) && PercentHeight.Equals(other.PercentHeight)
-        && FixedWidth.Equals(other.FixedWidth) && FixedHeight.Equals(other.FixedHeight) && ShrinkToFit == other.ShrinkToFit && ContentHeightOnly == other.ContentHeightOnly;
+        && FixedWidth.Equals(other.FixedWidth) && FixedHeight.Equals(other.FixedHeight) && ShrinkToFit == other.ShrinkToFit && ContentHeightOnly == other.ContentHeightOnly
+        && ContentMinimum == other.ContentMinimum;
 
     public override readonly bool Equals(object? obj) => obj is Space other && Equals(other);
 
-    public override readonly int GetHashCode() => HashCode.Combine(AvailableWidth, PercentWidth, PercentHeight, FixedWidth, FixedHeight, ShrinkToFit, ContentHeightOnly);
+    public override readonly int GetHashCode() => HashCode.Combine(AvailableWidth, PercentWidth, PercentHeight, FixedWidth, FixedHeight, ShrinkToFit, ContentHeightOnly, ContentMinimum);
 }
 
 /// <summary>The environment of a layout: fonts, the viewport, images, scrollbar sizes.</summary>
@@ -535,21 +538,14 @@ public sealed partial class LayoutEngine
         }
         var available = space.AvailableWidth - box.Margin.Left - box.Margin.Right;
         width = SpecifiedWidth(box, s.Width, space.PercentWidth, available);
-        var widthAuto = float.IsNaN(width);
-        if (widthAuto && s.AspectRatio > 0)
+        if (float.IsNaN(width))
         {
-            var height = SpecifiedHeight(box, s.Height, space.PercentHeight);
-            if (!float.IsNaN(height))
-            {
-                width = RatioWidth(box, height);
-                widthAuto = false;
-            }
-        }
-        if (widthAuto)
-        {
-            width = space.ShrinkToFit
-                ? MathF.Min(MathF.Max(IntrinsicWidth(box, true), available), IntrinsicWidth(box, false))
+            var height = s.AspectRatio > 0 ? SpecifiedHeight(box, s.Height, space.PercentHeight) : float.NaN;
+            width = !float.IsNaN(height) ? MathF.Max(RatioWidth(box, height), RatioLeastWidth(box))
+                : space.ShrinkToFit ? MathF.Min(MathF.Max(IntrinsicWidth(box, true), available), IntrinsicWidth(box, false))
                 : available;
+            if (s.AspectRatio > 0)
+                width = ClampTransferred(box, width, space.PercentHeight);
         }
         width = ClampWidth(box, width, space.PercentWidth, available);
         box.Width = width;
@@ -609,6 +605,24 @@ public sealed partial class LayoutEngine
         return LayoutUnit.MulDiv(borderBoxHeight - edgesV, terms.X, terms.Y) + edgesH;
     }
 
+    /// <summary>
+    /// An auto width within the limits aspect-ratio hands over from the height's (Blink's ComputeMinMaxInlineSizesFromAspectRatio,
+    /// <c>length_utils.cc</c>); the width's own limits come after and win.
+    /// </summary>
+    float ClampTransferred(LayoutBox box, float width, float heightBasis)
+    {
+        var s = box.Style;
+        var max = s.MaxHeight.IsNone ? float.NaN : SpecifiedHeight(box, s.MaxHeight, heightBasis);
+        if (!float.IsNaN(max))
+            width = MathF.Min(width, RatioWidth(box, max));
+        var min = s.MinHeight.IsAuto ? float.NaN : SpecifiedHeight(box, s.MinHeight, heightBasis);
+        return MathF.Max(width, RatioWidth(box, float.IsNaN(min) ? VerticalEdges(box) : min));
+    }
+
+    /// <summary>The least width of a box whose width the ratio takes from its height: its content's, unless it scrolls or has a min-width (CSS Sizing 4, aspect-ratio-minimum).</summary>
+    float RatioLeastWidth(LayoutBox box) =>
+        box.Style.MinWidth.IsAuto && !box.Style.IsOverflowValueScrollableX ? IntrinsicWidth(box, min: true, ignoreSpecified: true) : 0;
+
     /// <summary>The border-box height aspect-ratio gives a width (Blink's BlockSizeFromAspectRatio), as <see cref="RatioWidth"/>.</summary>
     internal static float RatioHeight(LayoutBox box, float borderBoxWidth)
     {
@@ -644,7 +658,7 @@ public sealed partial class LayoutEngine
             return;
         }
         if (!float.IsNaN(definite))
-            box.Height = definite;
+            box.Height = space.ContentMinimum ? ClampHeight(box, MathF.Max(definite, contentBased), space.PercentHeight) : definite;
         else if (box.Style.AspectRatio > 0 && box.Style.Height.IsAuto)
         {
             // aspect-ratio with min-height: auto: the ratio's height, or the content's if that is taller
@@ -959,13 +973,15 @@ public sealed partial class LayoutEngine
             box.VerticalScrollbar = 0;
             box.HorizontalScrollbar = 0;
             var width = box.Type == BoxType.Replaced ? float.NaN : SpecifiedWidth(box, s.Width, cbWidth, cbWidth);
-            if (float.IsNaN(width) && s.AspectRatio > 0)
+            var ratioWidth = float.IsNaN(width) && s.AspectRatio > 0 && box.Type != BoxType.Replaced;
+            if (ratioWidth)
             {
+                // From the height: its own, or the insets' where the width has no two insets itself (absolute_utils.cc, ComputeOofInlineDimensions).
                 var h = SpecifiedHeight(box, s.Height, cbHeight);
-                if (float.IsNaN(h) && !float.IsNaN(top) && !float.IsNaN(bottom) && box.Type != BoxType.Replaced)
-                    h = cbHeight - top - bottom - box.Margin.Vertical;
+                if (float.IsNaN(h) && !float.IsNaN(top) && !float.IsNaN(bottom) && (float.IsNaN(left) || float.IsNaN(right)))
+                    h = MathF.Max(0, cbHeight - top - bottom - box.Margin.Vertical);
                 if (!float.IsNaN(h))
-                    width = RatioWidth(box, h);
+                    width = MathF.Max(RatioWidth(box, h), RatioLeastWidth(box));
             }
             if (box.Type != BoxType.Replaced)
             {
@@ -981,6 +997,8 @@ public sealed partial class LayoutEngine
                         width = MathF.Min(MathF.Max(IntrinsicWidth(box, true), available), IntrinsicWidth(box, false));
                     }
                 }
+                if (ratioWidth)
+                    width = ClampTransferred(box, width, cbHeight);
                 width = ClampWidth(box, width, cbWidth, cbWidth);
                 space.FixedWidth = width;
             }
@@ -988,7 +1006,10 @@ public sealed partial class LayoutEngine
             // Lay out with the width fixed; the height is fixed when both insets (or height) determine it.
             var height = SpecifiedHeight(box, s.Height, cbHeight);
             if (float.IsNaN(height) && s.AspectRatio > 0 && !float.IsNaN(width) && box.Type != BoxType.Replaced)
+            {
                 height = RatioHeight(box, width);
+                space.ContentMinimum = s.MinHeight.IsAuto && !s.IsOverflowValueScrollableY;
+            }
             if (float.IsNaN(height) && !float.IsNaN(top) && !float.IsNaN(bottom) && box.Type != BoxType.Replaced && s.AspectRatio <= 0)
                 height = MathF.Max(0, cbHeight - top - bottom - box.Margin.Vertical);
             if (!float.IsNaN(height) && box.Type != BoxType.Replaced)

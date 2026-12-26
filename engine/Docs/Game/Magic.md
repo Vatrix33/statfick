@@ -122,6 +122,53 @@ four families of regions (GM6-111), so it needs 12 pictures, the Institute 3.
 
 The sanctum: a round chamber of dark stone, books up to the ceiling, an orrery, a blue circle on the floor. The hall: white stone, tall windows on the water, a desk, a cabinet of robes.
 
+### The user's answers (2026-12-26, one page with GM5's and GM6's)
+
+"All as recommended, except: GM6-188 c; GM7-35 b; GM7-41 b; GM7-26 c." The recommended answer stands first, the others after "·"; what some of them are about stands under the table.
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-11 | Do Undead creatures cast the spells they know? | **yes, by a mark in their file; an Undead hero still can't** · no, as in the old game | as recommended | B3 |
+| GM7-23 | Do a spell's own shares on others and its later strikes set off reactions? | **yes, every strike of the spell's own** · only its first strike, and Chain Resonance's arcs | as recommended | A9 |
+| GM7-24 | "Nothing can slow them": Chilled and Soaked lower Speed and do something else | **they take hold without the loss of Speed** · they don't take hold at all | as recommended | A11 |
+| GM7-25 | The old summons owe a part of their strength to old classes, which don't come over | **HP and attributes as they came out in the old game** · HP as approved, weaker blows and spells | as recommended | B3 |
+| GM7-26 | The words before a favourite rune is sold at the Tower | **"This rune is favorited." for one and for all its copies** · one: "This item is favorited.", as in every shop (GM6-27), all: "This rune is favorited.", as at the old Tower (built so) · "This item is favorited." in both | **changed:** "This item is favorited." for both, as in every other shop | C5 |
+| GM7-27 | Basic's and Death's colours (circles, then the spells' looks) | **steel blue; mauve with bone, as their statuses and texts** · violet; bone and green, as their spells in the old game's battles · violet; mauve · steel blue; bone and green | as recommended | C7, D1, D2 |
+| GM7-28 | How the circles are drawn | **ink and flat tones, as everything a battle shows** · lines of light only | as recommended | C7 |
+| GM7-29 | The twelve | **all as drawn** · all but named ones · Death without its skulls | as recommended | C7 |
+| GM7-30 | How a spot shows its ranks | **a filled gem and a bead a rank, a rim that grows** · gems only · beads only · a thicker outline only | as recommended | C7 |
+| GM7-31 | What moves | **slow turning, breathing light, sparks, a flicker of the bolts** · only the light · nothing after the lighting up | as recommended | C7 |
+| GM7-32 | The lighting up | **about a second: light, ring, crown, the spots one after another** · a plain fade of a third of a second | as recommended | C7, D3 |
+| GM7-33 | How a spot says what it raises | **a small sign, its name beside the circle and under the pointer** · its name beside every spot too | as recommended | C7 |
+| GM7-34 | The empty circle | **the twelve elements' signs on its ring** · a plain ring | as recommended | C7 |
+| GM7-35 | The two lists | **one under the other at every size** · two tabs in a small window · always two tabs | **changed:** "Two tabs in a small window" | C7 |
+| GM7-36 | A list's row in a small window | **without the element's word, which the seal and the edge show** · with it, on a second line | as recommended | C7 |
+| GM7-37 | Sides | **lists left, circle right, as in Rune Fitting** · the circle left | as recommended | C7 |
+| GM7-38 | A symbol deeper than its line stands up to 1.5 px lower than in Chromium (Engine-Plan.md, "a `line-height: normal` line …", found in GM1 step 7) | **mend the engine now, before windows with symbols in their lines are built** · with the companions' milestone, whose sheet is the only captured window that meets it · leave it, named in the test | as recommended | C2, C5, C6 |
+| GM7-39 | The disc of Eventide Absolute's scene | **darkness closes over it until a crescent is left, as the old drawing meant** · it stays full, as the old game showed it · it is covered wholly, only its rim is left | as recommended | D7 |
+| GM7-40 | The Tower's sanctum and the Institute's hall by day, with their films | **as shown; dusk and night in the same way** · with changes the user names · another direction for one of them | as recommended | D8, C5, C8 |
+| GM7-41 | In a small window (820 × 600) the line of text lay over the archmage's face | **lectern, readers and staffs stand further to the right, his face is free (shown)** · he stays, as in the shops (GM6-185) · the line is shortened there | **changed:** "He stays where he was" | D8 |
+| GM7-42 | The books and candles in the air of the sanctum | **they stand still; flames, lights and sparks move (shown)** · they bob slowly, which needs a second picture of what lies behind them | as recommended | D8 |
+| GM7-43 | The Institute's hall | **looks the same whatever the land, as the Institute stands in one place (shown)** · it takes the land's stone, wood and cloth, as the Tower does | as recommended | D8 |
+
+**What follows from the three that changed:**
+
+- *GM7-26:* one question for a favourite, "This item is favorited.", at the old Tower too, for one rune and for all its copies.
+- *GM7-35:* at the sizes where the window is small ("your spells" and "your companions' spells") two tabs; else one list under the other.
+- *GM7-41:* lectern, readers and staffs go back to where they stood before the sample was changed for it; the shop's line lies over the archmage's face at 820 × 600, as over others in the shops (GM6-185, GM6-188). All else in the picture stays as shown (GM7-40).
+
+- **GM7-40.** What the pictures decide with it, if they stay: the archmage reads to a young woman from the road and a boy; by day only the three candles over his book burn; the circle bears the twelve elements'
+  signs; the teacher draws Holy's sign; the hall has a floor of pale and blue tiles with a star, one banner, and in front a basket of bandages, a crate of robes and the pupils' books. The scripts of the
+  rooms are in the repo with the shops' rooms.
+- **GM7-11.** Fifteen kinds of enemy, vampires and wraiths among them, know spells and never cast, since no Undead can (R 21). The Pale Monarch, the dearest summon (250 Mana), knows 20.
+- **GM7-23.** The shares: Inferno Orb, Starfire Spear, Meteor Spire, Chain Lightning, Fireball, Inferno Strike, Tidal Lash; Flame Spiral's second strike; later strikes: Ball Lightning (it has no other), Arcane
+  Cataclysm, Null Star, Prism Aegis's burst. By the first answer a Fireball's flames set off a reaction on every enemy that bears a fitting status. It can't go on without an end: what a reaction spreads never
+  reacts (GM7-P9). What nine spells take from a target at its own turns (Thorn Prick, Rot, Suffocate and others) is a toll like Burning's and doesn't react either way.
+- **GM7-24.** Eye of the Gale ("no Speed loss") and Calm Within ("nothing can slow them"). Chilled also counts towards Frozen, Soaked lowers Evasion too and lets
+  Lightning and Ice react; by the first answer all that stays.
+- **GM7-25.** The Stone Giant has 1,518 HP and 381 Strength with its old classes, 675 and 231 without; its HP are approved (SP31). The first answer writes the numbers that came out into its sheet; the classes'
+  skills and passives fall away either way, until GM9 gives enemies the new classes.
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -247,36 +294,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with the summoned creatures. The recommended answer stands first, the others after "·"; what each is about stands under the table.
-**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, GM7-27 to GM7-37 with the circles' samples (step D4 under "How it works"; the pictures are on the morning's page and are made by `samples.py`), and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
-
-| | Question | Recommended · the others | For |
-| --- | --- | --- | --- |
-| GM7-11 | Do Undead creatures cast the spells they know? | **yes, by a mark in their file; an Undead hero still can't** · no, as in the old game | B3 |
-| GM7-23 | Do a spell's own shares on others and its later strikes set off reactions? | **yes, every strike of the spell's own** · only its first strike, and Chain Resonance's arcs | A9 |
-| GM7-24 | "Nothing can slow them": Chilled and Soaked lower Speed and do something else | **they take hold without the loss of Speed** · they don't take hold at all | A11 |
-| GM7-25 | The old summons owe a part of their strength to old classes, which don't come over | **HP and attributes as they came out in the old game** · HP as approved, weaker blows and spells | B3 |
-| GM7-26 | The words before a favourite rune is sold at the Tower | **"This rune is favorited." for one and for all its copies** · one: "This item is favorited.", as in every shop (GM6-27), all: "This rune is favorited.", as at the old Tower (built so) · "This item is favorited." in both | C5 |
-| GM7-27 | Basic's and Death's colours (circles, then the spells' looks) | **steel blue; mauve with bone, as their statuses and texts** · violet; bone and green, as their spells in the old game's battles · violet; mauve · steel blue; bone and green | C7, D1, D2 |
-| GM7-28 | How the circles are drawn | **ink and flat tones, as everything a battle shows** · lines of light only | C7 |
-| GM7-29 | The twelve | **all as drawn** · all but named ones · Death without its skulls | C7 |
-| GM7-30 | How a spot shows its ranks | **a filled gem and a bead a rank, a rim that grows** · gems only · beads only · a thicker outline only | C7 |
-| GM7-31 | What moves | **slow turning, breathing light, sparks, a flicker of the bolts** · only the light · nothing after the lighting up | C7 |
-| GM7-32 | The lighting up | **about a second: light, ring, crown, the spots one after another** · a plain fade of a third of a second | C7, D3 |
-| GM7-33 | How a spot says what it raises | **a small sign, its name beside the circle and under the pointer** · its name beside every spot too | C7 |
-| GM7-34 | The empty circle | **the twelve elements' signs on its ring** · a plain ring | C7 |
-| GM7-35 | The two lists | **one under the other at every size** · two tabs in a small window · always two tabs | C7 |
-| GM7-36 | A list's row in a small window | **without the element's word, which the seal and the edge show** · with it, on a second line | C7 |
-| GM7-37 | Sides | **lists left, circle right, as in Rune Fitting** · the circle left | C7 |
-
-- **GM7-11.** Fifteen kinds of enemy, vampires and wraiths among them, know spells and never cast, since no Undead can (R 21). The Pale Monarch, the dearest summon (250 Mana), knows 20.
-- **GM7-23.** The shares: Inferno Orb, Starfire Spear, Meteor Spire, Chain Lightning, Fireball, Inferno Strike, Tidal Lash; Flame Spiral's second strike; later strikes: Ball Lightning (it has no other), Arcane
-  Cataclysm, Null Star, Prism Aegis's burst. By the first answer a Fireball's flames set off a reaction on every enemy that bears a fitting status. It can't go on without an end: what a reaction spreads never
-  reacts (GM7-P9). What nine spells take from a target at its own turns (Thorn Prick, Rot, Suffocate and others) is a toll like Burning's and doesn't react either way.
-- **GM7-24.** Eye of the Gale ("no Speed loss") and Calm Within ("nothing can slow them"). Chilled also counts towards Frozen, Soaked lowers Evasion too and lets
-  Lightning and Ice react; by the first answer all that stays.
-- **GM7-25.** The Stone Giant has 1,518 HP and 381 Strength with its old classes, 675 and 231 without; its HP are approved (SP31). The first answer writes the numbers that came out into its sheet; the classes'
-  skills and passives fall away either way, until GM9 gives enemies the new classes.
+GM7-1 to GM7-43 are answered ("Decisions", the last on 2026-12-26). None is open. What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -523,14 +541,14 @@ larger, what would be is cut in two. "Here" is this cloud session; "Blender" a n
 
 ### Wave A: the rules and the data (no other milestone needed)
 
-Two steps wait for an answer in one part (A9 for GM7-23, A11 for GM7-24); the rest of them doesn't. What an answer leaves open is left out by name, not built on a guess.
+No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2026-12-26). What a new question touches is left out by name, not built on a guess.
 
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | A0 | the four surveys, this design | M | | done |
 | A1 | the old game's results: a spell's numbers; casting | M | | done 2026-12-26 |
 | A2 | the old game's results: runes; Tower and Institute | M | | done 2026-12-26 |
-| A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | here |
+| A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | done 2026-12-26 |
 | A4 | the script that reads the drafts; the 549 files without their parts | M | A3 | here |
 | A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
@@ -550,7 +568,7 @@ Two steps wait for an answer in one part (A9 for GM7-23, A11 for GM7-24); the re
 | A20 | the 16 class kinds that change a cast: cost, power, elements, AP, the next spell, how many summons | M | A8, A14 | here |
 | A21 | Control Weather in a battle, with the tests' 23 kinds | S | A8 | here |
 | A22 | the 11 class kinds a cast sets off: repeated, copied, interrupted, paid back, points; "a spell was cast" as a trigger | M | A9, A20 | here |
-| A23 | the known spells on the sheet, with ranks and money paid | S | A3 | here |
+| A23 | the known spells on the sheet, with ranks and money paid | S | A3 | done 2026-12-26 |
 | A24 | effects 6: numbers of a fighter for some turns, turns and Action Points, who may act on whom | M | A8 | here |
 
 - **A1.** `Tools/OldGameOracle/modules/magic-numbers.cjs` and `magic-casting.cjs`, over `shared/battle/kit.cjs`: power, Mana, AP and elements of the 388 old spells on heroes with races, artifacts and
@@ -628,7 +646,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
-| C1 | captures of the old spell book, Tower, Institute and vignettes | M | | here |
+| C1 | captures of the old spell book, Tower, Institute and vignettes | M | | done 2026-12-26 |
 | C2 | the spell book; Dev Mode's list | M | A17, B4, C1; GM7-14, 15 | here |
 | C3 | the battle's picker | M | A8, A12, A13, A15, A21, A23, C1; GM7-15 | here |
 | C4 | the battle's beats and the outlook; two casters in the combat test | M | A8, A16 | here |
@@ -655,7 +673,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
 | D2 | the other eleven elements, in three parts of four, four and three | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
-| D4 | the twelve circles, the three signs, the reinforced spots | M | | samples done 2026-12-26; the user (GM7-27 to 37) |
+| D4 | the twelve circles, the three signs, the reinforced spots | M | | done and approved 2026-12-26 (GM7-27 to 37); they come into the game with C7 |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
 | D6 | one Tier 10 scene: The First Flame | M | D5; GM7-16, 17 | Blender; then the user |
 | D7 | the other eleven scenes | S each | D6 approved | Blender; then the user |
@@ -1037,6 +1055,226 @@ after it out. The window is C5 and C6.
 - **For the Rune Knight's "fit 10 runes"** (GM8) `RuneWork.Runes` says how many went in; the save has no count of it yet (A19,
   B3).
 
+### Step A3: the `spell` record and the seven old spells (2026-12-26)
+
+A spell is a record of the game's data, written so that all 549 learnable spells fit into it; the seven spells SP4 keeps are the first
+seven files. Nothing casts them yet (A8). In `Game/Statventure.Game.Data/Magic/`:
+
+- **`spell`** (`Spell.cs`; `data/spells/<id>`): name, element, tier, kind (damage, support, summon), whom the caster picks (`target`: nobody, an
+  enemy, an ally with or without the caster, a fallen ally, any of these three, an enemy or an ally), Action Points, Mana, a price in HP, silver, the
+  power (`effect.skill-power`), the parts, a season's four variants (`spell.season`), whether it is a Dragonbreath, what the Augmentation Circle offers
+  for it, the text, who alone can cast it, whether a tower teaches it and the catalogue shows it, its place in the order. Two fields are one spell's
+  each: `repeatManaPercent` (Lesser Cascade is dearer with each cast in a row) and `usesFallen` (Corpse Burst uses up a fallen enemy without a summon).
+- **`spell.part`** (`SpellPart.cs` and four files beside it): 40 kinds, one after another. Each says whom it is for (`to`, 17 words), and may say when
+  (`spell.condition`) and how likely (`chance`). **`percent` alone is always a share of the power**; every other share says in its name of
+  what it is (`damagePercent`, `maxHpPercent`, `paidPercent`). What grows by something is `spell.more`: a percentage, once, for each stack,
+  enemy defeated, cast in a row and so on, or if a condition holds.
+- **Parts lie inside parts.** A barrier, a hold, a field, a shape and a summon hold others *while* they stand; those need no turns of their own. A trigger
+  and a weapon charge do theirs (`then`) at each of their moments, twelve in all. There `bearer` is whoever has the part around, `other` the
+  other one of the moment; a field and a summon have no bearer. A status holds others too (`while`): Plague spreads while its bearer is Withered, and whoever thaws out of
+  Frozen Tomb takes its last damage then. What happens once is never held: it needs a trigger that says when. So Bloodbrand and Static Field need no kind of their own.
+- **What a part goes by.** A share of a hit (`damagePercent`, a drain) means the hits before it in the same list; without one inside a part that waits for a blow it means
+  that blow. A condition asks each one the part is for, as they were before the spell, inside a trigger as they are then. Two ask what the spell has just done, whoever the part is
+  for: `defeated` and `resisted` ask the one it struck. `attackKinds` asks what kind of attack it was (Ice Shield chills only after a melee attack).
+- **`spell.lasting`** is a number, a ban or an immunity for some turns: a bare `effect` and how long. Besides the kinds a potion can put on somebody
+  it takes 25: 10 that only races, classes and things worn had, and the 15 new ones. One that has a number needs one that changes something, and its words must be known (elements,
+  types of weapon, races). What an older kind says is refused in a new one, so a spell can be written in one way only.
+- **The `effect` union is version 5** with those 15 (245 to 259, `Effects/SpellEffects.cs`): only what lasts on a fighter and no kind had. Version
+  4 is frozen beside it. No race, item or class can use the new ones. 239 files that name the union's version were
+  written again with 5; nothing else in them changed. The recorded fixtures of version 4 stay and read as 5.
+- **`effect.intercept-ally-attack-chance` is version 2**: only against some kinds of attack, and only for whoever summoned its bearer (the Greater Earth Spirit). The battle
+  knows both. Version 1 reads as before: against everything, for every ally.
+- **The text has places** (`SpellPlaces.cs`): `{power}`, and any number of the parts by its field's name without "Percent": `{turns}` is the first part's that
+  has one, `{2.turns}` the second part's, `{2.1.turns}` that of the first inside the second, `{autumn.turns}` a season's; `{more}`, `{most}`, `{hpBelow}`,
+  and the spell's own `{mana}`, `{actionPoints}`, `{hp}`. A percentage brings its "%", a loss goes without its sign (the words say it).
+- **`SpellCatalogue`** reads them in their order: `Load` stops at an error, `Read` leaves out only the bad one. An unknown status is an error, an unknown
+  creature or caster isn't.
+- **The order** is ten times the old file's place (Imp Retinue 1300, the others 3830 to 3880), so the new spells find room between the old 388.
+
+**The checks** (`SpellRules.cs` and each part's own) refuse, each in a sentence: an unknown element, status, race or attribute; a chance of 0 or over 100;
+what lasts without turns (a status with a time of its own needs none: Frozen, Shocked); what happens once and is held; a part for nobody, or for somebody the caster doesn't pick; one
+the caster may pick and no part is for; a share of a power, of HP paid, of a hit or of a healing where there is none; `defeated`, `resisted` or `attackKinds` where nothing could have
+done it; Burning or Blessed without its amount, any other status with one, one spent that takes no HP; a part or an effect that does nothing; a place in the text
+that nothing fills; a season left out or there twice. The catalogue asks the same of the parts, the statuses and the races, so such a spell never gets into the game.
+
+**The shape follows from the drafts.** Every parsed draft was written in it (`draft.py`, not in the repo): all 549, with the seven, pass every check, the ones added
+after the critic too, and are taken by the catalogue. `kinds.md` has for each of the 116 kinds the part that says it. One needs nothing here: what a summoned creature casts is in the
+creature's file (GM9). A spell's file is 1 KB on the average.
+
+**What that trial does not show.** It shows that every kind has a part. The first time its numbers were not compared with the drafts, and for some spells the records said something else than
+the draft: Frozen Ground (its 40 %), Static Field (Shocked at 50 %), Frozen Tomb (half of the power), Grand Resonance (three times), Hallowed Ground (Blessed on allies), Endless Night (10 % Evasion on
+allies), Frost Armor (on its bearer for 3 turns), Chain Lightning (only the one struck), Ball Lightning and Null Star (their statuses at each strike), Phoenix Ward and Burning
+Cloak (on the attacker), what Burning takes by the answers N1 and N2, the second stack of Glacial Eclipse (2 turns). These are right in `draft.py` now. Four the record could not say at all: Ice Shield (only after a melee attack),
+Plague (while Withered), the Greater Earth Spirit (only for its summoner), Calm Within (weapons aimed at its bearer miss more often). It can now.
+`compare.py` puts the numbers of each record beside those of its draft. 39 of the 556 have a number on one side only, and each has its reason: a share split between two attributes; a reaction's strength
+(2 for "20 % for each status"); 15 % from N1 and N2; turns the draft left out (Bloodbrand 3, Raise Dead, High Griffon, Permafrost Torrent, Glyph and Frozen Tomb 2 each); "every 2" of World's Weight and
+Sanguine Pike; 200 % for "plus twice what was paid"; a field's turns, said once. **It compares numbers, not what they are of. A4, A5 and A6 must hold each file they write against its draft's row by eye as well.**
+
+**The seven** are written by a converter in the tests (`OldSpells`, `STATVENTURE_SPELL_DATA=write`; it never touches other files there), from
+`old-game/objects/spells.json`, which the tests read for this. The numbers in their texts became places; the texts read as before.
+
+**Two lists in the tests** (`SpellKindsTests`): every kind of part, and each of the 25 effects, that no battle rule puts on somebody yet, each with its step (A8 to A14, A21, A24; ten of the 25 are
+old kinds whose rule only asks what somebody is, has learned or wears; a test puts every one on a fighter and sees which last; Nygheir's
+sealed wound and the storm of Talos are GM13's); and the 33 creatures that are missing, 28 by the old spells' ids, two old enemies for the Dryad and
+the Wraith, three new ones by name.
+
+**Checked** (`SpellDataTests`, `SpellRecordTests`, `SpellKindsTests`): each of the seven, written back in its old form by code of its own, is its
+old record field by field, its text with the numbers filled in the old text; Imp Retinue leaves its Action Points out in the old file, 3 to the old
+reader. Every check refuses a spell made to break it and takes one that doesn't. Every kind of part and every new effect has a fixture with every
+field set, in both forms. With the first building 104 broken rules were tried (several to a build, each in a test
+method of its own): 101 noticed at once; the other three (a part's own number before those inside it, a season without the spell's own Mana, a summon
+two parts deep) now have their case and are noticed. The editor's list of folders has a row more: eight of its screens were captured anew in
+Chromium at both scales (`list-marks` is 1140 px tall), as the tree behind them moved down.
+
+**Changed against the design:** `spell.lasting` holds an `effect`, not an `effect.applied`: whom and how long are the part's own and would have stood there
+twice. `data/creatures` isn't in any list yet: the editor shows a folder only when a kind or an entry is in it (A14 or B3 brings the record). The list of parts is `parts`,
+as "The records" says, where the survey's example had `effects`.
+
+**After the critic** (17 points, all of them right): the checks from "what happens once" to "one spent" above, the condition `attackKinds`, the status's `while`, the guard's version 2, `incoming-weapon-hit-percent`
+as a 25th effect. The moment `status-ends` is gone: no draft uses it, and a trigger at `ends` inside the status says it. One fault more came out of the tests: a status or a race that isn't there ended the whole
+check with an error instead of being named. 72 broken rules were tried in the tests of these points, and each is noticed
+by its own test; those that shared a build with another that the same test could have noticed were tried again alone.
+
+**Left to the steps that build the rules:**
+
+- What the battle puts on somebody for some turns today passes over a few fields (`Battle.Applied`): of `spell-power-percent` and `spell-cost-percent` the tiers, categories, the beginning of the name, "summons only"
+  and the element left out; of `turn-start-restore-percent` "unless damaged by"; and `weapon-hit-percent` only tells ranged weapons from others, so the check takes no other type. A7 and A24 bring them.
+- Frozen for 2 turns (Frozen Tomb) needs `FixedTurns` to give way to a spell's turns (A8, A9, A13).
+- Prismatic Bolt's draft doesn't say what Burning takes when it strikes as Fire. The record must say it: a question to the user before A5 or A6 writes the file.
+
+**Not checked, and for later steps:** nothing does what a part says. Whether a text's words fit its numbers is A5's and A6's to see. Sudden Heart Attack's
+"[X] in 1000" is a tenth of the caster's Luck: `{perThousand}` can only show it once A7 works the numbers out for a caster, as it does
+the power. The seven round their power down (A7 has to know which they are).
+
+### Step A23: the known spells on the sheet (2026-12-26)
+
+- **`actor.sheet` is version 3** with one field more, `spells` (13): the spells known, in the order they were learned. Version 2 is frozen beside it as `ActorSheet.V2`, as version 1 is; each says what it
+  becomes, so a character from GM2 or GM3 opens as before and knows none.
+- **`actor.known-spell`** (`Magic/KnownSpell.cs`, version 1) is one of them: `id`; `ranks`, a number for each thing that was raised, by the nine words the `spell` record offers (`power`, `penetration`, `strength`,
+  `duration`, `chance`, `mana`, `vitality`, `might`, `speed`), what isn't named has none; `paidSilver`, one sum for all ranks (GM7-P15). GM8's weavings come into it as its version 2, without a new version of the sheet.
+- **Not set means none**, as for the gear (GM3 step 12): a new hero's sheet writes no key, so `save.game` stays at version 2 with the same layout. A hero with spells is in it all the same.
+- **A spell whose mod is gone** (GM7-P14) stays with its ranks and what was paid. Its id is not marked as a reference: a character file would be refused for it. `SpellCatalogue.KnownBy(sheet)` gives the spells
+  somebody knows, each with its record, and passes over what the data doesn't have; it is what the book, the picker and `WhyNotCast` are to ask. With the mod back the spell is there as it was. (The old game dropped it for good.)
+- **As a character opens** (`SheetCorrection`, silently, for a battle's sheets too): each spell once, the first of two; an empty id goes; no attribute above 5 ranks, the duration 3; ten together. Where there are more, those at the end
+  of the list above go first (an edited file only: the game can't make it). None below 1, none in a word that isn't one of the nine; what was paid isn't below 0, and stays when ranks go.
+- **`ActorSheet` compares its fields itself**, since two lists are only equal when they are the same one: without it every opening of a character with spells would count as a correction. A test goes through all 13 fields, so one that
+  is added later and forgotten there is found.
+
+**Checked** (`KnownSpellTests`, `ActorSheetTests`, `LibraryRecordLayoutTests`, `BattleStateTests`): the version 1 and version 2 files kept from GM2 and GM3 open with everything they had and no spells; the new version in both forms, in the save and in a
+saved battle, with fixtures and layouts (`learned`, `ser-alrik-learned`; `battle.state`'s `every-part` recorded anew with spells, as nothing saves a battle yet); each limit at it, one above and far above; a character file with a lost mod's spell loaded, saved
+and opened twice through the real session, then with the mod back (the old check "known spells survive a save read again" too). 41 rules broken on purpose (one of them the editor's count of the record kinds), each noticed by the
+test that holds it; two of them (how two spells are compared) only after the test was made sharper.
+
+**Made anew:** the fixtures and layouts by the recorder, as every record's (`STATVENTURE_RECORD_FIXTURES=1`: it writes only what is missing). No pack holds a sheet: made anew, they came out the same byte for byte.
+
+**Not checked:** an enemy's or companion's ranks in a battle's own sheets are held by the same correction, but no test of the battle asks for it.
+
+**Not settled** (for A7 and A17): what ranks do in something the spell no longer offers, because a mod or a new version of the game changed its `augments`. They stay in the file.
+
+**Not there:** learning, prices and buying (A17), who asks for a spell's ranks (A7).
+
+### Step C1: captures of the old windows of magic (2026-12-26)
+
+`Tools/Scripts/make-magic-references.sh` plays the old game, unchanged, in Chromium and captures the Magic Tower with its
+rune circle, the Institute of Magic with its anvil, the spell book with Dev Mode's catalogue, a companion's spells and the
+twelve Tier 10 scenes in 76 states at the scales 1 and 1.65: `Golden/magic-ui[@1.65].json.gz` (every state) and
+`Golden/magic-<state>[@1.65].png`, 13.3 MB together (the towns' 62 states: 11.0 MB). At 1.65 only four states have their
+picture (`LARGE` in the script): `tower-spells-learned` (a faded row, a message), `fitting-narrow` (the circle with a golden
+slot), `book-details`, `book-small`.
+`Reference/magic-capture.js` makes the hero, puts them in Alderkeep or on the Institute's island, opens the window as its
+button does and presses the window's own buttons; each state is a line in its `STATES` and checks that it got where it says.
+With a folder, and state names if wanted, the script writes there instead, all pictures at both scales, and also the pictures
+as a player saw them (`magic-<state>-whole.png`), which aren't committed.
+
+- **Shared with the towns' captures** (Towns.md, "Step B1", whose rules hold here too): what both need is in
+  `Reference/window-capture.js` (the seeded draws, the clock at 10:00 on day 1, the question answered and written down, the
+  hero, taking and measuring a window) and `Tools/Scripts/capture-windows.sh` (Chromium, the fonts, the files).
+  `town-capture.js` and `make-town-references.sh` keep only what is the towns'. Made anew with them, the 69 pictures of
+  the towns are byte for byte as they were, and so are their two data files but for the hashes added (next point).
+- **The hashed files of the old game** (`SOURCES` in each script) are those that make a window and those that write its words
+  and numbers: beside the window's own script the forge's and the shops' rules (`forge-engine.js`: every rune's and piece's
+  name, effect and price; `shop-engine.js`), `world-engine.js` (the places' names), and for the companion's sheet
+  `combat.js`, `races.json` and `Warrior.json`. The towns' list lacked such files too. It has gained `shop-engine.js`,
+  `forge-engine.js`, `alchemy-data.js`, `alchemy-engine.js`, `world-engine.js`, `world-region-data.js`, `consumables.json` and
+  `artifacts.json`. A sentence changed in one of them fails `TheCapturesAreOfTheOldGameAsItIsNow`.
+- **The same every run:** every state starts its own draws, so it doesn't depend on those before it. A second run gave every
+  committed file byte for byte, and the 76 states played backwards gave the same states and pictures at both scales. One
+  thing in the old page is drawn anew, by the order in which its class files arrive: the companion's sheet shows the first
+  class of that order (once in six runs the Archer instead of the Warrior). `magic-capture.js` puts the classes in the order
+  the game lists their files; with the files arriving the other way round every state is the same.
+- **What the states stand on:** Ser Alrik, a human of Level 30, with 1 Platinum 40 Gold 75 Silver. For the rune circle he is
+  of Level 85 with 12 Platinum, a longsword with three slots (a Rune of Cinder in the first) and a full plate with two empty
+  ones worn; in the pack two bows alike with two slots, a greataxe and a robe whose slots are full, a dagger and a staff
+  without any, and six kinds of rune. For `tower-spells-mythical-dark` he is of Level 90, and the draws are those of seed
+  163: about one shelf in seventy has a spell of tier 10. The book holds 14 spells of all twelve elements, a summon among
+  them; 40 of 94 Mana.
+- **Masked in the committed pictures:** the room, the anvil, every drawing of goods and the parchment's grain, as in the
+  towns'. The rune circle with its signs and the runes in its slots, the slots' small marks in a list and the Tier 10
+  drawings stay, since they are what C6, D6 and D7 build. In the markup their insides are out too.
+- **A Tier 10 scene** stands at 45 % of its 1.9 s (0.855 s), its six animations paused there; the timer that ends it is left
+  out. It is played over the character sheet, by the game's own `TierTenCinematics.play`. In the flat picture its ground is
+  `#080b17` without the page behind, which the old one lets through by a third.
+- **Not in the captures:** what only `:hover` shows. A row pointed at has its details and its small window, not the colour
+  under the pointer (as in the towns'). `book-refused` shows that colour, since a pressed button inside a row gives it too.
+  The circle's turning is stopped at its beginning. Spells on the battle's stage are left out (the survey marks them as
+  unsure).
+- **What they found in the engine, mended after Blink's source** (`length_utils.cc`, `absolute_utils.cc`, `block_node.cc`): a
+  box with an `aspect-ratio` keeps to the limits of its other side too. The rune circle (`height: 100%; max-height: 380px;
+  aspect-ratio: 1`) was as wide as its height before the limit, 383 px instead of 380. And a box whose size comes from the
+  ratio isn't smaller than its content, also where it is positioned: a slot of the circle with its rune is 0.53 px taller
+  than wide. The new layout fixture `aspect-limits` (71 boxes, measured in Chromium at 1, 1.65 and a page zoom) holds this;
+  every other layout fixture and capture is as it was.
+- **One known difference:** symbols of the companion's sheet in `companion-spells`. ▣ and ◈ stand up to 1.5 px lower than
+  Chromium's, and the box round the ▣ of a tab is 1 px less tall (2.4 px at 1.65). At 1.65 the box round ♟ is 0.6 px, one
+  pixel of the screen, taller and that round ✦ 0.6 px less tall. It is the gap "a `line-height: normal` line takes a
+  fallback run's ascent but not its descent or line gap" (Engine-Plan.md, found in GM1 step 7, waits for the user's go),
+  and the first captured line that meets it. The test names each of these nine boxes and lines with how far it is off, to a
+  tenth of a pixel (`KnownDifference`): one more, one less or one off by another amount fails it.
+
+`MagicWindowReferenceTests` (in `Statventure.Tests`) checks, as `TownReferenceTests` does (both through `WindowCaptures`),
+that both scales have every state, that the pictures are the ones the files name and have the state's size, that the captured
+files of the old game are today's, and that the engine lays out each state as Chromium did (but for the symbols named above).
+
+**The states.** What changes in every one of them isn't repeated: the room (GM7's own pictures), the message that pushes the
+panels up by 9.5 px, the focus lost after a press (survey, fault 1), the next goods as a time and not a countdown, the words
+over the bright window (fault 16).
+
+| State | What it shows | What the port does otherwise, or fault |
+| --- | --- | --- |
+| `tower-casters`, `-dark`, `-poor`, `-bought`, `-small` | six staffs and wands, one too dear; the same in the dark, opened with the key (the ring on "×"), the third pointed at; 5 Silver: "Cannot afford" on each; the first bought: "Sold out", the message; at 820 × 600 | |
+| `tower-spells`, `-end`, `-poor`, `-learned`, `-narrow` | twelve spells with their rings, a summon's details with four faded boxes; the list's end; 5 Silver; one learnt: "Known", "Already known"; at 900 × 700, names cut by "…" | what matters for choosing is missing (fault 21) |
+| `tower-spells-mythical-dark` | the survey's `-scale`: Worldheart Bastion, "Tier 10 · Mythical", 6 Platinum 50 Gold | |
+| `tower-runes`, `-details`, `-bought` | 24 runes, "×1 owned" and "×2 owned"; the details of the Rune of Crimson scrolled to their end, a rune too dear; one bought | |
+| `fitting-empty`, `fitting-none` | the empty circle and its hint; "None of your forged weapons or armor has a rune slot." | |
+| `fitting-pieces`, `fitting-pieces-dark` | five pieces with their slots' marks, "Equipped", "×2"; the small window of the sword and, in the dark, of the robe | |
+| `fitting-piece` | the sword in the middle, one rune and two empty slots, "Remove all runes" | an epic name in dark violet on dark blue (fault 16) |
+| `fitting-runes`, `fitting-runes-armor-dark`, `fitting-norune` | an empty slot chosen: the four kinds that fit the sword; the six that fit the armour; none | nothing says why a rune is missing (fault 13) |
+| `fitting-placed`, `fitting-placed-one`, `fitting-poor` | two runes placed, "Fit 2 runes · 60 Gold"; one placed and another slot chosen; 10 Silver: both buttons faint | |
+| `fitting-fitted`, `fitting-removed` | fitted: the message, the circle empty again; both runes removed, asked "Remove all 2 runes from the …": the piece stays | |
+| `fitting-small`, `fitting-narrow` | one rune placed at 820 × 600: the circle covers "Fit rune", its lower half is below the window; at 900 × 700 all of it is there | fault 15 |
+| `tower-sell`, `-empty`, `-small` | four kinds, a favourite's ★, "Sell all non-favorites · 3 Platinum · 30 Gold"; none; at 820 × 600 | |
+| `tower-sold`, `tower-sold-copies`, `tower-sold-rest` | the survey's `-sold` and `-question`: one sold, without a question; both copies of a favourite, asked; all but favourites, asked | |
+| `institute-casters`, `institute-spells` | the Institute's five tabs, 15 % and 20 % off | "Price 1 Gold · 62 Silver" over "Shop price 1 Gold · 90 Silver" (fault 8); "the tower's masters" (fault 9) |
+| `institute-clothing`, `institute-clothing-end-dark` | seven pieces; the last one, Doctor's Orders, 30 Platinum, too dear | no word of when they change (fault 10) |
+| `institute-fitting` | one rune placed, another slot chosen | "Fit 30 Gold" in the list, "Fit rune · 24 Gold" on the button (fault 7) |
+| `institute-anvil`, `-pieces`, `-options`, `-chosen`, `institute-reforged` | the free slot; a staff, two wands alike and a companion's worn one; 26 handles; a handle and an ink changed; reforged: a new name | as the shops' anvil (Towns.md) |
+| `book-empty`, `book-one`, `book-list`, `book-details`, `book-end` | no spell; one; fourteen; a spell's details; the list's end with a spell of tier 10, "Use" faint for want of Mana | |
+| `book-damage`, `book-none` | the filter Damage: seven; "No damage spells known." | |
+| `book-used`, `book-refused`, `book-unlearned` | Fire Bolt used: 12 Mana gone for nothing; Lesser Heal refused, "can only be cast during combat", both with the pressed spell's details, since "Use" can't be reached without them; Fire Bolt unlearnt, asked: its details are gone | fault 5 |
+| `book-dark`, `book-small`, `book-narrow` | in the dark, a spell without power (faded boxes); at 820 × 600; at 900 × 700 | |
+| `book-dev`, `book-catalogue`, `book-catalogue-search-dark` | Dev Mode: the "+"; the 380 spells not yet known; those with "bolt" in their name, in the dark | |
+| `companion-spells`, `companion-learn`, `companion-book` | Mira Fenwick's part "Training & abilities" at its end: three spells and "Browse available spells"; what the Tower teaches her; her book | "[X]" instead of the number (fault 19) |
+| `vignette-axiom`, `-flame`, `-ocean`, `-bastion`, `-sky`, `-winter`, `-storm`, `-dawn`, `-eclipse`, `-worldseed`, `-bloodsun`, `-silence` | the twelve scenes, for D6 and D7 | only in the classic battle view (fault 6); the aura stands beside the drawing (below) |
+
+**Found here, in no survey:**
+- The aura behind a Tier 10 drawing isn't round it. It grows from the picture's upper left corner, since its rule has no
+  `transform-box` (the drawing's own has one), so at this moment it stands about 33 px to the right and 13 px below.
+  Nothing for the port to keep: the scenes are new.
+- Eventide Absolute's disc never becomes a crescent, though the survey (7.3) says so. The drawing has a dark cover for it,
+  but the cover's second arc has a radius of 64 for a chord of 148. An arc too small for its chord is scaled up, here to 74,
+  so it runs back along the first one and covers nothing: the old disc stays full. Whether the new scene shows the crescent
+  that was meant is a question for D7.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; not chosen yet: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -1118,6 +1356,55 @@ radius of 7 for a chord of 18, so SVG widens it until it covers the outer one (`
 **Not done:** the sound of the lighting up (D3); the small changes when a rank is bought; the 36 circles of all elements and kinds side by side (C7); the tower's room behind the panels, which has no picture yet, so the mock-ups
 show a dark ground there. Not measured on a graphics card.
 
+### Step D8, first part: the Tower's sanctum and the Institute's hall, by day (2026-12-26; approved the same day: GM7-40 to GM7-43)
+
+The two rooms of GM7-18, each by day with its people. Nothing is in a pack yet, no window shows them (C5, C8). They are built and painted as the shops' rooms are (`Towns.md`, "Steps C1 and C2:
+how the rooms are made"; `Tools/Models/rooms/README.md`): the same camera, size, light and line, by `make-room.sh sanctum` and `make-room.sh hall`.
+
+| Room | What stands in it | By day |
+| --- | --- | --- |
+| `sanctum` | a round chamber of dark stone; bookcases on two storeys with a gallery and a ladder; a tall pointed window with leaded panes and a rose of twelve panes in the elements' colours; a brass orrery; the blue circle on the floor with the twelve elements' signs; the bench with rune stones; an open crate of blank stones beside it; a rack of six staffs whose stones glow, clear of the gallery; a lectern; twelve candles and two open books in the air; a globe | the archmage (wide hat, long white beard) reads at the lectern to a young woman from the road and a boy; the runecarver cuts the sign of Wind into a stone |
+| `hall` | white ashlar; three tall windows on the lake with sails, a wood and hills; a desk with a lamp; a cabinet with three white and four coloured robes; a slate on a stand with the sign of Holy in light; a banner with the Institute's crest; a star laid into the floor; a bench; in front, clear of the star, a basket of bandages and herbs, a crate of folded robes, the pupils' books with a satchel | the teacher draws the sign with a wand for two pupils, the girl holds up her hand, the boy tries a small sign over the palm he holds out between them; the healer kneels and ties the girdle of a new boy's white robe, which he wears over his clothes |
+
+**What the game's data settles in the pictures** (`magic.py`): the twelve signs are those of the elements' runes (Tarot for Basic, Cinder for Fire and so on; Dark has a crescent of its own, since the old Night
+rune's fills nothing: step D4). The six staffs are the game's own parts, each a stone, an element and a maker that `Assets/Data/data/forge/stones/` allows: ruby for Fire, sapphire for Lightning, jade for Nature,
+obsidian for Dark, lapis lazuli for Ice, topaz for Holy. The light in their stones is drawn bolder than such small stones would show it.
+
+**The four families** (the sanctum only): stone, floor, wood, brass and the land behind the window come from the family's rows (`tones.REGIONS`), the stone and the floor drawn toward the shadows' violet until they are dark
+enough (`sanctum.dimmed`). Basalt has its bloodstones, as in the castle city's rooms. Magic's light, the books and the people are the same everywhere. The Institute stands in one place, so the hall has its own white stone and
+is made with `--region oak` alone.
+
+**What moves:** the candles' flames, the light of circle, candles and orrery (it breathes), motes over the circle and round the books in the air, dust of light at the chisel; in the hall the motes at the sign and over the
+boy's palm, the steam of a cup, a faint breath of both signs' light. Magic's light is in the painter's group `fire`, with its colour from the room's own facts, so `moves.py` and the game need nothing new. The books and candles
+in the air **stand still** (GM7-42): a book that bobs would need what lies behind it painted, a second picture.
+
+**Dusk and night** exist as coarse drafts without people: the light alone gives them. From dusk on all twelve candles burn, in the hall the desk's lamp, at dusk also the two lights on the pillars; by night the moon stands over the lake.
+The house folk (`archmage`, `runecarver`, `teacher`, `healer`) are functions of their own that take a face and how the hands are, so the other hours can dress the same persons.
+
+**Behind the panels** (the General Store's window, since the towers have none yet): at 1440 × 900 every person is seen above the panels, in both themes, and the window's words read well over the white hall. At 820 × 600
+all faces of the hall are free; in the sanctum the shop's line lay over the archmage's face, so that only his hat and beard were seen. For the shops that was left (GM6-185); here it is the main person, so the sample shows lectern, readers and
+rack further to the right, where the line ends before his face. The user wants him where he stood (GM7-41): they go back with the next pictures; the rack stays clear of the gallery.
+
+**The sun on the floor** falls by day so that windows with their bars can be made out on it: in the hall one on the free tiles before the class and the round top of another on the star, in the sanctum faintly the rose window over the circle's right rim. The directions were found by
+casting rays from the floor for a grid of them. White stone and white cloth take the sun as a warm tone below white (`beam`, `floor` and the sun's own colour in the hall's `facts`): of the floor between y 690 and 1000 of the
+finished picture 0.002 % is white, before it was 1.4 %. Both suns are small (0.2 degrees), or the bars would melt.
+
+**New in the shared files**, each with a default that leaves the shops' rooms as they are: `Person.along_arm(edge=...)` colours the last of a wide sleeve as its trim (a ring of its own sank into the cloth); `Actor.step` puts a
+foot a little forward, so that its tip shows under a long hem; `clothes.garment(cuff=...)` widens the cuffs of the hanging robes; the fact `fine` draws the ink thinner round a child's hand (`paint.py`).
+
+**Looked at:** both finished pictures (1920 × 1350) whole and enlarged in parts, eight pictures behind the panels, four frames of each film (the game's own painter, 4 s), dusk and night of both and the sanctum's other three families small
+and coarse. A first round was looked at by a critic and mended in fifteen points: hands and arms (the boy at the lectern, the runecarver's bent wrist, his mallet that wasn't on the chisel's line, the girl's raised finger, now an
+open hand), a knot that wasn't on the girdle, shoes that were missing under two hems, staffs cut by the gallery's edge, cloth that came through its trim, a sleeve without its line before the window (the lake was put without ink:
+what stands before such a thing loses its line too), sunlight burnt white, a small sign that read as a badge, an empty foreground, a crate that was a closed block, a banner hidden by the cabinet. Mended before that: two staffs had
+a stone of another element (aquamarine for Ice, emerald for Nature), Basic had the star of the Rune of Vital Hit, the banner's sign now is the Institute's own crest from the old game, stars that turned their back, a cloak torn open
+by an arm. `faces.py` has nine new faces; the 37 others are the same to the byte. `test.sh` was not run: no code or data of the game changed. The shops' rooms stay as they are: Tailor, Emporium, store by night and laboratory were built
+with the old and the new scripts, with the same points, faces and materials to the byte (the painter's only change reads `fine`, which they don't give).
+
+**Seen in step D4, not changed:** the circles' samples show Basic with the star of the Rune of Vital Hit too (`Tools/Models/magic-circles/elements.py`); Basic's rune is Tarot, a star of four points too, a little smaller, so it hardly shows.
+
+**Not done:** the people of dusk and night (four scenes); the sanctum's other three families at full size; the packs, the windows (C5, C8) and `ShopRoomsTests`' list. The Tower's and the Institute's windows don't exist yet, so the check
+pictures show the rooms behind the General Store's window with its words: whether the panels cover the same part there is for C5 and C8 to hold.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1128,5 +1415,10 @@ Each step that shows or sounds something adds its part here.
   came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked.
 - **2026-12-26, A1, A2 and A18 done** (a cloud session at night; not run on a graphics card, on Windows or on the user's PC): the old game's results for a spell's numbers, casting, runes and both magic places, and the runes' rules, each read by somebody else and
   mended (30 points, all held). Joined with GM5's and GM6's state and tested there: 1,191 tests of the runes, shops, forge, magic, inventory and looks, 1,190 passed; the other is this machine's known one, two pixels of `shield-buckler-roundtable`.
-  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1.
+  The whole suites have not been run again on this state. GM7-26 is asked.
 - **2026-12-26, D4's samples done:** the twelve circles, signs, spots, mock-ups and films, nothing in the game. GM7-27 to GM7-37 are asked.
+- **2026-12-26, C1 done** (the same session): the old windows of magic in 76 states at two scales, read by somebody else and mended (6 points, all held). It brought a mend of the engine's layout (a box with an `aspect-ratio`) and a longer list
+  of hashed files for the towns' captures too. GM7-38 and GM7-39 came of it.
+- **2026-12-26, A3 and A23 done** (the same session): the `spell` record with its 40 kinds of parts, the seven old spells, the `effect` union's version 5, the known spells on `actor.sheet` version 3. A3 was read by somebody else and
+  mended (17 points, all held); A23 is still to be read, with A4. D8's first samples are painted: both rooms by day (15 points of a second reader, all held and mended); GM7-40 to GM7-43 are asked. Being built: A4, A7, D1's samples.
+- **2026-12-26, everything open answered** (GM7-11, GM7-23 to GM7-43): three not the recommendation, GM7-26, GM7-35, GM7-41. The circles are approved, the two rooms by day too.

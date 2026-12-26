@@ -1,0 +1,12 @@
+spell.damage 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 percent: float64? = null
+  5 damagePercent: float64? = null
+  6 strikes: int32? = null
+  7 penetration: float64? = null
+  8 ignores: list<string>? = null
+  9 element: string? = null
+  10 more: list<spell.more>? = null
+  11 reactionStrength: float64? = null

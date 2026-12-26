@@ -1,0 +1,11 @@
+spell.summon 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 creature: string = ""
+  5 count: int32 = 1
+  6 mostActive: int32 = 1
+  7 fromFallen: bool = false
+  8 maxHpOfPower: float64? = null
+  9 hitsOfPower: float64? = null
+  10 while: list<spell.part>? = null

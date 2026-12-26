@@ -47,7 +47,7 @@ the user and wait for their go-ahead before starting the next one.
   emblems' pictures `Assets/UI/emblems/<emblem>-<size>.png` at `ui/emblems/`, made from Blender's renders of the emblems
   by `Tools/Scripts/make-emblem-pictures.sh`: `Docs/Game/Hero.md`, "How it works", step 10).
   `Tools/Scripts/make-rooms-pack.sh [--moves] <folder>` makes `Assets/Packs/rooms.pak` (the shops' painted rooms, GM6 step C2;
-  `--moves`: with what moves in them, GM6-115; not in the repo until the user has seen all the pictures; the game and the tests do without it).
+  `--moves`: with what moves in them, GM6-115; without `--fresh` the pack's other pictures stay).
   `Tools/Scripts/make-data-pack.sh` makes `Assets/Packs/data.pak` afresh from `Assets/Data/` (the game's records as JSON
   forms at their paths: the 28 races, `data/races/<id>.json`, written from the old `races.json` by the game's tests'
   converter with `STATVENTURE_RACE_DATA=write`, each race's swatches, colour titles and size in the hand (`itemSize`, GM3 step
@@ -331,7 +331,8 @@ the user and wait for their go-ahead before starting the next one.
   `open-shop <blacksmith|tailor|general>` and `open-apothecary`. Behind them the painted rooms (step C2: `ShopRooms`, `TownRooms`, the sheet `shop-rooms.css`);
   the cauldron and the anvil are models (step C3: `Figures/PotView.cs`, `AnvilView.cs`).
   The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 62 states (the pack's four among them), which
-  `TownReferenceTests` reads (`Golden/town-*`).
+  `TownReferenceTests` reads (`Golden/town-*`). The old windows of magic (GM7's step C1): `Tools/Scripts/make-magic-references.sh [<folder> [state ...]]`, 76 states, read by
+  `MagicWindowReferenceTests` (`Golden/magic-*`); what both share is in `capture-windows.sh` and `Reference/window-capture.js`.
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

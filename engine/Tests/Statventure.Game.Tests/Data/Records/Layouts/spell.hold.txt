@@ -1,0 +1,11 @@
+spell.hold 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 as: string = "stunned"
+  5 turns: int32? = null
+  6 bossResistsPercent: float64? = null
+  7 restTurns: int32? = null
+  8 endsWhenHit: bool? = null
+  9 while: list<spell.part>? = null
+  10 weakening: bool? = null

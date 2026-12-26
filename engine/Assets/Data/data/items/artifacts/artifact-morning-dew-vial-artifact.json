@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.turn-start-heal-percent": 1
   },
   "name": "Morning Dew Vial",

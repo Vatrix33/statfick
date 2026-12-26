@@ -2,7 +2,7 @@
   "$types": {
     "item.consumable": 1,
     "effect.applied": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.restore-mana": 1
   },
   "name": "Potion of Mana",

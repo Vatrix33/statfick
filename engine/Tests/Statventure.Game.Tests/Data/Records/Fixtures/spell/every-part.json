@@ -1,0 +1,815 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.condition": 1,
+    "spell.more": 1,
+    "spell.drain": 1,
+    "spell.mana-burn": 1,
+    "spell.heal": 1,
+    "spell.mana": 1,
+    "spell.give-mana": 1,
+    "spell.barrier": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.damage-immune": 1,
+    "spell.status": 1,
+    "spell.change-status": 1,
+    "spell.spend-status": 1,
+    "spell.end-statuses": 1,
+    "spell.cure": 1,
+    "spell.dispel": 1,
+    "effect.flee-disabled": 1,
+    "effect.status-immune": 1,
+    "effect.incoming-element-damage-percent": 1,
+    "effect.incoming-attack-miss-chance": 1,
+    "effect.damage-dealt-percent": 1,
+    "effect.speed-loss-immune": 1,
+    "effect.untargetable": 1,
+    "effect.drain-healing-percent": 1,
+    "effect.healing-mana-percent": 1,
+    "effect.defeat-chance-times": 1,
+    "effect.incoming-defeat-chance-times": 1,
+    "effect.defeat-immune": 1,
+    "effect.status-full-at": 1,
+    "effect.debuffs-wait": 1,
+    "effect.intercept-ally-attack-chance": 2,
+    "spell.hold": 1,
+    "spell.action-points": 1,
+    "spell.turn-meter": 1,
+    "spell.trigger": 1,
+    "spell.charge": 1,
+    "spell.next-spell": 1,
+    "spell.spell-guard": 1,
+    "spell.hit-guard": 1,
+    "spell.debuff-guard": 1,
+    "spell.death-guard": 1,
+    "spell.images": 1,
+    "spell.draw-spells": 1,
+    "spell.link": 1,
+    "spell.rise-again": 1,
+    "spell.revive": 1,
+    "spell.defeat": 1,
+    "spell.field": 1,
+    "spell.weather": 1,
+    "spell.summon": 1,
+    "spell.dominate": 1,
+    "spell.puppet": 1,
+    "spell.clone": 1,
+    "spell.shape": 1,
+    "spell.weapon-attack": 1,
+    "spell.seal-wound": 1,
+    "spell.storm-surge": 1,
+    "spell.season": 1
+  },
+  "name": "Every part",
+  "element": "fire",
+  "tier": 5,
+  "kind": "support",
+  "target": "enemy-or-ally",
+  "actionPoints": 4,
+  "mana": 120,
+  "hpPercent": 5,
+  "repeatManaPercent": 10,
+  "usesFallen": 1,
+  "priceSilver": 9000,
+  "power": {
+    "base": 11,
+    "primary": "intelligence",
+    "primaryRatio": 0.65,
+    "secondary": "vitality",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "when": {
+        "status": "burning",
+        "without": "frozen",
+        "hpBelowPercent": 30,
+        "races": [
+          "devil",
+          "undead"
+        ],
+        "noBuff": true,
+        "defeated": true,
+        "resisted": true,
+        "attackKinds": [
+          "melee"
+        ]
+      },
+      "chance": 40,
+      "percent": 100,
+      "damagePercent": 50,
+      "strikes": 3,
+      "penetration": 30,
+      "ignores": [
+        "resistance",
+        "barriers"
+      ],
+      "element": "least-resisted",
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "burning",
+            "without": "frozen",
+            "hpBelowPercent": 30,
+            "races": [
+              "devil",
+              "undead"
+            ],
+            "noBuff": true,
+            "defeated": true,
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
+          }
+        },
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "cracked",
+          "every": 2,
+          "most": 45
+        }
+      ],
+      "reactionStrength": 2
+    },
+    {
+      "$type": "spell.drain",
+      "when": {
+        "status": "burning",
+        "without": "frozen",
+        "hpBelowPercent": 30,
+        "races": [
+          "devil",
+          "undead"
+        ],
+        "noBuff": true,
+        "defeated": true,
+        "resisted": true,
+        "attackKinds": [
+          "melee"
+        ]
+      },
+      "chance": 12.5,
+      "percent": 15,
+      "manaPercent": 20
+    },
+    {
+      "$type": "spell.mana-burn",
+      "to": "target",
+      "percent": 50,
+      "steals": true
+    },
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 10,
+      "amount": 20,
+      "damagePercent": 30,
+      "paidPercent": 200,
+      "surplusPercent": 100,
+      "shared": true,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "burning",
+            "without": "frozen",
+            "hpBelowPercent": 30,
+            "races": [
+              "devil",
+              "undead"
+            ],
+            "noBuff": true,
+            "defeated": true,
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
+          }
+        },
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "cracked",
+          "every": 2,
+          "most": 45
+        }
+      ]
+    },
+    {
+      "$type": "spell.mana",
+      "to": "other-allies",
+      "percent": 100,
+      "maxManaPercent": 5,
+      "costPercent": 50,
+      "bearerMaxHpPercent": 10
+    },
+    {
+      "$type": "spell.give-mana",
+      "to": "ally",
+      "percent": 80,
+      "gainPercent": 120
+    },
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "percent": 100,
+      "damagePercent": 30,
+      "paidPercent": 200,
+      "surplusPercent": 100,
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "burning",
+      "stacks": 2,
+      "turns": 3,
+      "sharePercent": 15,
+      "percent": 20,
+      "maxHpPercent": 4,
+      "strength": 2,
+      "ignores": [
+        "immunity",
+        "cures"
+      ],
+      "bossResistsPercent": 50,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "burning",
+            "without": "frozen",
+            "hpBelowPercent": 30,
+            "races": [
+              "devil",
+              "undead"
+            ],
+            "noBuff": true,
+            "defeated": true,
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
+          }
+        },
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "cracked",
+          "every": 2,
+          "most": 45
+        }
+      ],
+      "ofElement": true,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.change-status",
+      "to": "target",
+      "status": "chilled",
+      "moreTurns": 2,
+      "renews": true,
+      "strength": 2
+    },
+    {
+      "$type": "spell.spend-status",
+      "to": "target",
+      "status": "burning",
+      "percent": 150
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "bleeding"
+      ]
+    },
+    {
+      "$type": "spell.cure",
+      "to": "most-afflicted-ally",
+      "amount": 2,
+      "newest": true,
+      "first": [
+        "hexed",
+        "withered"
+      ],
+      "lowers": "speed"
+    },
+    {
+      "$type": "spell.dispel",
+      "to": "target",
+      "amount": 1,
+      "steals": true
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.flee-disabled"
+      },
+      "turns": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "burning",
+          "chilled"
+        ]
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -20,
+        "elements": [
+          "fire",
+          "ice"
+        ],
+        "attackKinds": [
+          "spell"
+        ]
+      },
+      "turns": 3,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "burning",
+            "without": "frozen",
+            "hpBelowPercent": 30,
+            "races": [
+              "devil",
+              "undead"
+            ],
+            "noBuff": true,
+            "defeated": true,
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
+          }
+        },
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "cracked",
+          "every": 2,
+          "most": 45
+        }
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.incoming-attack-miss-chance",
+        "amount": 20,
+        "attackKinds": [
+          "ranged"
+        ]
+      },
+      "turns": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.damage-dealt-percent",
+        "amount": -15,
+        "attackKinds": [
+          "melee",
+          "spell"
+        ],
+        "againstCaster": true,
+        "hits": 2
+      },
+      "turns": 2,
+      "weakening": true
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.speed-loss-immune"
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.untargetable"
+      },
+      "turns": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.drain-healing-percent",
+        "amount": 50
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.healing-mana-percent",
+        "amount": 10
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.defeat-chance-times",
+        "times": 2
+      },
+      "turns": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.incoming-defeat-chance-times",
+        "times": 3
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.defeat-immune"
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.status-full-at",
+        "status": "chilled",
+        "stacks": 2
+      },
+      "turns": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "other-enemies",
+      "effect": {
+        "$type": "effect.damage-immune"
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.debuffs-wait"
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.intercept-ally-attack-chance",
+        "amount": 25,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ],
+        "onlySummoner": true
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "as": "ice",
+      "turns": 1,
+      "bossResistsPercent": 50,
+      "restTurns": 3,
+      "endsWhenHit": true,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        }
+      ],
+      "weakening": true
+    },
+    {
+      "$type": "spell.action-points",
+      "to": "all-enemies",
+      "amount": -1
+    },
+    {
+      "$type": "spell.turn-meter",
+      "to": "all-allies",
+      "percent": 25
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "puts-status",
+      "attackKinds": [
+        "melee"
+      ],
+      "element": "fire",
+      "status": "shocked",
+      "turns": 3,
+      "uses": 2,
+      "usesEachTurn": 1,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "other",
+          "damagePercent": 50
+        }
+      ]
+    },
+    {
+      "$type": "spell.charge",
+      "to": "self",
+      "percent": 90,
+      "attacks": 2,
+      "turns": 3,
+      "weaponType": "unarmed",
+      "armorPiercePercent": 35,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "burning",
+            "without": "frozen",
+            "hpBelowPercent": 30,
+            "races": [
+              "devil",
+              "undead"
+            ],
+            "noBuff": true,
+            "defeated": true,
+            "resisted": true,
+            "attackKinds": [
+              "melee"
+            ]
+          }
+        },
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "cracked",
+          "every": 2,
+          "most": 45
+        }
+      ],
+      "then": [
+        {
+          "$type": "spell.drain",
+          "percent": 25
+        }
+      ]
+    },
+    {
+      "$type": "spell.next-spell",
+      "to": "self",
+      "turns": 2,
+      "powerPercent": 15,
+      "manaPercent": -30,
+      "repeatPercent": 60,
+      "elements": [
+        "lightning"
+      ]
+    },
+    {
+      "$type": "spell.spell-guard",
+      "to": "self",
+      "turns": 3,
+      "reflectPercent": 60,
+      "manaPercent": 100
+    },
+    {
+      "$type": "spell.hit-guard",
+      "to": "ally",
+      "turns": 3,
+      "overMaxHpPercent": 20
+    },
+    {
+      "$type": "spell.debuff-guard",
+      "to": "ally",
+      "turns": 3
+    },
+    {
+      "$type": "spell.death-guard",
+      "to": "ally",
+      "turns": 2,
+      "percent": 80
+    },
+    {
+      "$type": "spell.images",
+      "to": "self",
+      "turns": 3,
+      "uses": 2,
+      "catchPercent": 40
+    },
+    {
+      "$type": "spell.draw-spells",
+      "to": "ally",
+      "turns": 3,
+      "elements": [
+        "lightning"
+      ],
+      "percent": -50,
+      "manaPercent": 20
+    },
+    {
+      "$type": "spell.link",
+      "to": "ally",
+      "onto": "self",
+      "turns": 3,
+      "percent": 50,
+      "elements": [
+        "fire"
+      ],
+      "moves": true
+    },
+    {
+      "$type": "spell.rise-again",
+      "to": "all-allies",
+      "turns": 3,
+      "percent": 80
+    },
+    {
+      "$type": "spell.revive",
+      "to": "all-fallen-allies",
+      "percent": 100,
+      "maxHpPercent": 20
+    },
+    {
+      "$type": "spell.defeat",
+      "to": "target",
+      "perThousand": 20,
+      "luckPercent": 10,
+      "hpBelowPercent": 15
+    },
+    {
+      "$type": "spell.field",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "all-enemies",
+          "at": "turn-start",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "bearer",
+              "percent": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "$type": "spell.weather",
+      "turns": 15
+    },
+    {
+      "$type": "spell.summon",
+      "creature": "stone-giant-level-48",
+      "count": 2,
+      "mostActive": 4,
+      "fromFallen": true,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "falls",
+          "then": [
+            {
+              "$type": "spell.heal",
+              "to": "all-allies",
+              "percent": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "$type": "spell.dominate",
+      "to": "target",
+      "turns": 2
+    },
+    {
+      "$type": "spell.puppet",
+      "to": "target"
+    },
+    {
+      "$type": "spell.clone",
+      "turns": 2,
+      "attributesPercent": 50,
+      "endsAtMaxHpPercent": 20
+    },
+    {
+      "$type": "spell.shape",
+      "form": "bear",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.weapon-attack",
+      "to": "all-enemies",
+      "weaponPercent": 50
+    },
+    {
+      "$type": "spell.seal-wound",
+      "maxHpPercent": 5
+    },
+    {
+      "$type": "spell.storm-surge",
+      "amount": 2
+    }
+  ],
+  "seasons": [
+    {
+      "season": "winter",
+      "name": "Hoarfrost",
+      "parts": [
+        {
+          "$type": "spell.action-points",
+          "to": "all-enemies",
+          "amount": -1
+        }
+      ]
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "{power}, {share}",
+  "casters": [
+    "somebody"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 55
+}

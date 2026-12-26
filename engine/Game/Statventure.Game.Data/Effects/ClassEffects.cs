@@ -571,13 +571,28 @@ public sealed record StunImmunity : Effect;
 [Help("No enemy can choose it as a target while one of its own summons stands.")]
 public sealed record UntargetableWhileOwnSummonAlive : Effect;
 
-/// <summary><c>intercept-ally-attack-chance</c>: a chance to take an attack meant for an ally (Interpose, combat.js 2434–2441).</summary>
-[Record("effect.intercept-ally-attack-chance", 1)]
+/// <summary>
+/// <c>intercept-ally-attack-chance</c>: a chance to take an attack meant for an ally (Interpose, combat.js 2434–2441). Version 2 (GM7 step
+/// A3) adds which attacks and for whom: the Greater Earth Spirit takes the weapon attacks aimed at whoever called it.
+/// </summary>
+[Record("effect.intercept-ally-attack-chance", 2)]
 [Kind("Steps between")]
 [Help("It sometimes takes an attack aimed at an ally.")]
 public sealed record InterceptAllyAttackChance : Effect
 {
     [Field(1)] [Help("The chance with each such attack.")] [Unit("%")] public double Amount { get; init; }
+    [Field(2)] [Help("Only attacks of these kinds (none: every attack and spell).")] [Choices("melee", "ranged", "spell")] public IReadOnlyList<string> AttackKinds { get; init; } = [];
+    [Field(3)] [Help("Only for whoever summoned it (else for every ally).")] public bool OnlySummoner { get; init; }
+
+    /// <summary>Version 1 (GM5 step A8): every attack on every ally.</summary>
+    [Record("effect.intercept-ally-attack-chance", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public double Amount { get; init; }
+
+        /// <summary>The chance kept, for every attack on every ally.</summary>
+        public InterceptAllyAttackChance Upgrade() => new() { Amount = Amount };
+    }
 }
 
 /// <summary><c>taunt-chance</c>: a chance that an enemy who chose an ally strikes one instead (Taunt, combat.js 2409–2419).</summary>

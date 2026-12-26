@@ -317,6 +317,12 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-187 | How the end-to-end run checks looks that later steps bring (statuses, reactions, weather, companions) | each step adds its line as it brings them | a check command that opens a battle from a file, now | `end_to_end.py`, `battle_shown` | as recommended |
 | GM5-191 | The lighter bodies for battles with many fighters (step B3, some 70 % fewer triangles) | made by the session on the user's PC, with its reworked bodies | made in a cloud session from today's bodies, and again after the rework | step B3 | as recommended |
 
+| | Question | Recommended | The others | Where | The user, 2026-12-26 |
+| --- | --- | --- | --- | --- | --- |
+| GM5-194 | Does a boss lose both AP to a Paralytic Toxin (GM5-193)? Its text says "Bosses take it at half strength", which holds for the stun's chance alone | both AP, as with Shocked and Topple, and the text says that only the stun is halved | both AP, the text as it is · 1 AP, which takes no attack from a boss with weapons | the item | as recommended |
+| GM5-195 | Somebody evades or flees while they still walk back from their own blow: sound, dust and the dashed outline come at once, the leap or the run up to some 0.37 s later | they wait until the leap or the run begins | leave it · the way back is cut short | `BattleStage` | as recommended |
+| GM5-196 | A stunned ally (a summoned creature; companions from GM11 on) as the party flees: it slides off in the dazed pose | it runs like the others | slides off, as now · stays behind | `StageFigures` | as recommended |
+
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
@@ -332,9 +338,10 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 11. **On the PC:** the clips `rise` (GM5-180) and `thrust-two-handed` (GM5-182) go into the clips' file: "The moves that waited for Blender" says how. The first is switched on then, the second once the stage's hands hold the
     real weapons. The lighter bodies there too (GM5-191, step B3).
 12. **Done (2026-12-25). The golden light on whoever is raised** (GM5-181): "The moves that waited for Blender".
-13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194.
+13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194 (15).
 14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
+15. **Being built (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -415,13 +422,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-193 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). Open since the night to 2026-12-26, and what they touch is left as it was:
-
-| No. | Question | Recommended | Else |
-|---|---|---|---|
-| GM5-194 | Does a boss lose both AP to a Paralytic Toxin (GM5-193)? Its text says "Bosses take it at half strength", which so far holds for the stun's chance alone; the old game took its whole 1 AP from a boss too | both AP, as with Shocked and Topple (so it is built), and the text says that only the stun is halved | both AP, the text as it is · 1 AP from a boss, which takes nothing from one with weapons |
-| GM5-195 | Somebody evades or flees while they still walk back from their own blow: the sound, the dust and the evade's dashed outline come at once, halfway back (seen on film), the leap or the run up to some 0.37 s later | they wait until the leap or the run begins | leave it · the way back is cut short |
-| GM5-196 | A stunned ally (a summoned creature; companions from GM11 on) as the party flees: it slides off in the dazed pose | it runs like the rest | slides off dazed, as now · stays behind |
+GM5-1 to GM5-196 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
@@ -1505,7 +1506,9 @@ of them at both scales, and also the pictures as a player saw them (`battle-<sta
   shows by it (`:focus-within`), so a test sets it before it compares.
 
 `BattleReferenceTests` checks that both scales have every state, that each picture the file names is there, that the
-captured files of the old game are today's, and that the engine lays out each state as Chromium did.
+captured files of the old game are today's, and that the engine lays out each state as Chromium did. Since 2026-12-26 those files are 57 (they were
+five): also the rules, the spells and goods, and the classes and enemies of the captured fights, whose words and numbers the
+screen shows. Their hashes were added without a new capture, as none of them has changed since before the first one.
 
 **The states.** In every one the 3D part is masked as said above; the numbers and names come from the old rules and items,
 so the port's differ where a mended rule or GM7's and GM9's new content does. The pickers and the log say "Enemy 1" where the

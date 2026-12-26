@@ -1,0 +1,8 @@
+spell.draw-spells 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 turns: int32? = null
+  5 elements: list<string>? = null
+  6 percent: float64 = 0
+  7 manaPercent: float64? = null

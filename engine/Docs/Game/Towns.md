@@ -269,6 +269,19 @@ had been built so already. What had to be built or painted after the answer is i
   | GM6-186 | By day the dog in the town's Blacksmith begs from the apprentice at the door, on a block | yes | at the anvil, smaller and partly behind the lists | as recommended |
   | GM6-187 | At night the hanging lanterns are out in the General Store and the Apothecary, so that one light tells the hour | yes | they burn too | as recommended |
 
+- **GM6-188 to GM6-201, the rooms in the other lands and four small ones** (one page with GM5's and GM7's, with all 84 finished pictures, 2026-12-26): "All as recommended, except: GM6-188 c; GM7-35 b; GM7-41 b; GM7-26 c." With it all 84 pictures are approved.
+
+  | | Question | Recommended | The others | The user, 2026-12-26 |
+  | --- | --- | --- | --- | --- |
+  | GM6-188 | The shop's line lies over faces in the castle city's Apothecary at 1440 × 900 too: by day over the messenger's brow, at dusk over the top of the apprentice's head (GM6-185 was asked with the words that all scenes read well there) | shorten it to "New goods in 2 hours" wherever it would reach people | hide it in small windows and shorten it in this shop · leave it | **changed:** "Leave it" |
+  | GM6-189 | Where the data of what moves in the rooms lies | beside each picture in `rooms.pak`, under the picture's name: a mod that brings a picture brings its movement in the same place | a folder of its own | as recommended |
+  | GM6-190 | The General Store's dog sleeps on its rug, which the shop's lists cover | it stays there | beside the shopkeeper, where it shows | as recommended |
+  | GM6-191 | The painted counters and shelves in the dark lands | a dark green | oxblood red or plum | as recommended |
+  | GM6-192 | The burning mountain before the dark lands' windows | in two shops, the town's Blacksmith's and the castle city's General Store | nowhere | as recommended |
+  | GM6-193 | The floor of the dark lands' Apothecary | red and grey squares | two greys | as recommended |
+  | GM6-194 | The Tailor in the mountains | blue-white walls and grey boards | the earlier cream | as recommended |
+  | GM6-195 to 201 | `smithy`, `store`, `apothecary`, `tailor`, `armshall`, `emporium`, `laboratory` in the desert, the mountains and the dark lands | good | change it | good |
+
 *The rooms' hours, regions and windows:*
 
 | | Question | Recommended | The others | Where | The user, 2026-12-25 |
@@ -316,7 +329,7 @@ had been built so already. What had to be built or painted after the answer is i
 7. **Done (2026-12-25). Words:** a rest always says "HP and Mana fully restored." (GM6-95), the arrival only "Arrived in Alderkeep." to one too poor (GM6-97).
 8. **Done (2026-12-25):** "Shop animations" in the settings (GM6-165), the cauldron that simmers (GM6-122), armour on a stand beside the anvil (GM6-125), images up to 16 million pixels (4096 × 4096; GM6-160), the gap between the badges and the picture of artifacts and key items (GM6-136).
 9. **Painted in the green lands' materials and approved (2026-12-25):** the 14 new scenes and the Tailor's day with the shorter neck (GM6-164, GM6-166 to GM6-180). One is changed: the General Store's dog sleeps at night (GM6-169).
-10. **After that:** the family of the dark lands, the final renders of all 84 pictures (GM6-111, GM6-112), `rooms.pak` into the repo: "What is left of the rooms".
+10. **Done (2026-12-26).** The family of the dark lands, the final renders of all 84 pictures (GM6-111, GM6-112), approved (GM6-191 to GM6-201), `rooms.pak` in the repo with what moves in them: "What is left of the rooms".
 11. **Done (2026-12-25). CLOUD-1:** Blender into `cloud-setup.sh`.
 12. **Built: what moves in the rooms:** fire, sparks, steam and the lanterns' glow (GM6-115, approved as films, GM6-182; "What moves in the rooms"; stopped by "Reduce motion" and by "Shop animations", GM6-183).
 13. **With GM4:** the regions' families in their records (GM6-151, GM6-157), hours that don't heal an undead companion (GM6-99): "What is left of A7, A8 and B5 …".
@@ -391,18 +404,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). Open since the night to 2026-12-26, and what they touch is left as it was:
-
-| No. | Question | Recommended | Else |
-|---|---|---|---|
-| GM6-188 | The shop's line ("Health and Mana Potions are always in stock …") lies over faces in the castle city's Apothecary in an ordinary window (1440 × 900) too: by day over the messenger's brow, at dusk over the top of the apprentice's head. (GM6-185 was asked with the words that all scenes read well at that size; for these two that was wrong.) | shorten it to "New goods in 2 hours" wherever it would reach the people | hide it in small windows and shorten it in this Apothecary · leave it |
-| GM6-189 | Where the data of what moves in the rooms lies (GM6-115; a folder layout) | beside each picture in `rooms.pak`, under the picture's name: a mod that brings a picture brings its movement in the same place | a folder of its own |
-| GM6-190 | The General Store's dog sleeps at night now (GM6-169), on its rug in the middle of the floor. In the shop's window the lists cover the rug at every size, so it shows only in the whole picture | leave it there | on the counter's end or a shelf's foot, where it shows beside the shopkeeper |
-| GM6-191 | The painted counters and shelves in the dark lands' shops | a dark bloodstone green (made) | oxblood red or plum |
-| GM6-192 | The burning mountain before the dark lands' windows | seen in two rooms, the town's Blacksmith's and the castle city's General Store (made) | nowhere: only hills of ash and far fires |
-| GM6-193 | The floor of the dark lands' Apothecary | red and grey squares (made) | two greys, calmer |
-| GM6-194 | The Tailor in the mountains, which was too like the green lands' one | blue-white lime and grey boards (made) | the earlier cream |
-| GM6-195 to GM6-201 | How each room looks in the desert, the mountains and the dark lands: `smithy`, `store`, `apothecary`, `tailor`, `armshall`, `emporium`, `laboratory`, in this order | good | change it |
+GM6-1 to GM6-201 are answered ("Decisions", the last on 2026-12-26; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
@@ -454,7 +456,7 @@ do all of it.
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
 | **C1** | **Done 2026-12-24, approved 2026-12-25.** One room as a picture by day, dusk and night: the town's Blacksmith | L | | yes, with Blender |
-| C2 | The other six rooms: **approved 2026-12-25, but each hour gets a scene of its own (GM6-164): being painted. The rooms in the windows: done 2026-12-25.** Then the four families and the final pictures ("What is left of the rooms") | XL | C1 approved | yes, with Blender |
+| **C2** | **Done 2026-12-26.** The other six rooms, a scene of its own for each hour (GM6-164), four families of lands, 84 pictures, approved; the rooms in the windows | XL | C1 approved | yes, with Blender |
 | **C3** | **Done 2026-12-25, approved the same day.** The anvil, the cauldron, the Tailor's table; what the answers changed in them: "What the answers change", 8 | M | C1 | yes, with Blender |
 | **C4** | **Done 2026-12-25, approved the same day.** 62 flasks | L | | yes, with Blender |
 | **C5** | **Done 2026-12-25, approved the same day.** 56 ingredients | L | | yes, with Blender |
@@ -766,7 +768,7 @@ of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutatio
 
 `Tools/Scripts/make-town-references.sh` plays the old game, unchanged, in Chromium and captures the shop window (with its
 anvil), the Apothecary's and, since B5, the pack with its Use in 62 states (58 at first) at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
-`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`also_large` in the
+`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`LARGE` in the
 script): `smith-bought` (a list with its details, a faded row, a message), `smith-small`, `smith-sell-small` (rows with two
 buttons), `anvil-options-dark`, `anvil-poor` (changed parts), `brewing-known`, `brewing-small`. The others show nothing there
 that these don't, and all of them would be three times the size.
@@ -775,6 +777,9 @@ the window's own buttons; each state is a line in its `STATES` and checks that i
 afford it."). With a folder, and state names if wanted, the script writes there instead, all of them at both scales, and also
 the pictures as a player saw them (`town-<state>-whole.png`), which aren't committed.
 
+- **Shared with magic's captures since GM7's step C1 (2026-12-26, `Magic.md`):** the draws, the clock, the hero and the taking of a window are in `Reference/window-capture.js`, Chromium and the files in
+  `Tools/Scripts/capture-windows.sh`, the test's part in `WindowCaptures.cs`. The hashed files of the old game (`SOURCES`) then gained those that write a window's words and numbers: `shop-engine.js`, `forge-engine.js`,
+  `alchemy-data.js`, `alchemy-engine.js`, `world-engine.js`, `world-region-data.js`, `consumables.json`, `artifacts.json`.
 - **The same every run:** the draws are seeded for each state, the clock stands at 10:00 on day 1, animations and transitions
   are off. The order of the states doesn't matter either: each begins with the lists scrolled back, the window shut and no
   anvil listening (in the old game every anvil once opened works in every other's tab, T 3).
@@ -1351,7 +1356,7 @@ Fire, sparks, steam and the lanterns' light move in the painted rooms; people st
 - **Whether anything moves** is decided in one place, `WindowRoomMoves.Moves` (`Screens/Shops/RoomMoves.cs`): not with the system's "Reduce motion", nor with "Shop animations" off. Both act at once; the picture then stands as it is painted.
 - **A mod:** a picture without a record and sheet stands still. Both count only when they come from the same or a later mod than the picture: another picture under the same path shows no fire of the old one's. A damaged record is named in the mod check
   and in the log ("Rooms"), a sheet smaller than its record says in the log ("UI"); the picture stands still.
-- **Not in the game's packs yet:** `make-rooms-pack.sh --moves <folder>` takes the data into `rooms.pak`; without `--moves` the pictures stand still, and a picture put in anew loses the old one's.
+- **In the game's packs** since 2026-12-26: `make-rooms-pack.sh --moves <folder>` takes the data into `rooms.pak`; without `--moves` the pictures stand still, and a picture put in anew loses the old one's.
 - **What doesn't lick:** a flame in the colour of what is round it (in a bright lantern's glass, behind the General Store's grate): there only the light breathes. The Tailor's has nothing but light.
 
 **What it costs** (the real program, Release, a hidden window of 1440 × 900 on lavapipe, the castle city's Blacksmith at dusk, which has the most: 18 flames, 29 cut-outs; other agents on the machine; no real GPU measured): a frame of the open window takes
@@ -1383,8 +1388,8 @@ Behind each shop's window stands its painted room: by shop and kind of settlemen
   lower edge, on a dark strip, as long as it has words. It is as high as the line, so nothing moves. While it is there, what Tab goes to stays clear of it, and when a message comes, the button that has the focus moves out from under it.
 - **The shadow at the top** (GM6-163) is the heading's (`.dialog-header::before`), measured from the heading's lower edge: with a title of one line the old one of 220 px, with two longer by the second line. It scrolls away with the heading. The gold word
   of the title over all 21 pictures and six sizes: at least 3.5 : 1, at most sizes 4.5 and more; every other word over a picture keeps 4.5 : 1 at the darkest twentieth of its ground.
-- **Where the pictures lie:** `Assets/Packs/rooms.pak`, an area pack like `ui` (`Application.AreaPacks`; it may be missing: the game, the tests and the packages do without it), made by `Tools/Scripts/make-rooms-pack.sh <folder>` from what `make-room.sh`
-  painted (`Tools/Models/rooms/pictures.py` makes the JPEGs: 1920 × 1350, quality 90, no colour subsampling). Not in the repo yet.
+- **Where the pictures lie:** `Assets/Packs/rooms.pak`, an area pack like `ui` (`Application.AreaPacks`; the game does without it), made by `Tools/Scripts/make-rooms-pack.sh <folder>` from what `make-room.sh`
+  painted (`Tools/Models/rooms/pictures.py` makes the JPEGs: 1920 × 1350, quality 90, no colour subsampling). In the repo since 2026-12-26 (62 MB; GitHub takes no file over 100).
 - **A mod** gives another picture under the same path, or a family of its own by naming it for a region.
 - **In the engine:** JPEG images and large pictures decoded beside the frame (`Docs/Assets.md`, "UI images", "Large pictures").
 
@@ -1414,14 +1419,14 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 ### What is left of the rooms
 
 1. **Done: the 14 scenes** (GM6-164), the dark lands' family (`basalt`), the desert's and the mountains' own land, and the script that makes them all (`make-rooms.sh`). All 84 were looked at small.
-2. **The user's look at the families:** the green lands' 21 pictures are approved; how the other three look now (above all the dark lands) is asked on the morning of 2026-12-26 (GM6-191 to GM6-201).
-3. **The 84 finished pictures:** `make-rooms.sh`, some five hours of the cloud machine; about 53 MB together in the pack.
-4. **The scenes' kept hours** have no passes any more, and a picture gets what moves in it from its passes: so all 21 of the green lands are made again.
-5. **`rooms.pak` into the repo:** `make-rooms-pack.sh --moves <folder>`; `git add` it (a cloud session's checkout may name it in `.git/info/exclude`: take the line out); then `make-data-pack.sh`, since the mod check's results hash every pack (with the pack in
-   the folder and not committed `GameCheckResultsTests` fail); a line `file packs/rooms.pak` in `Tools/Packaging/listings/stat-fick-linux.txt` and `stat-fick-windows.txt` (the licence's line is there).
-6. **What moves in them** (GM6-115) is built. `make-room.sh` cuts it out with every new picture; `make-rooms-pack.sh` takes it in with `--moves`. By hand, once the pack is there: the smithy's fire licks, sparks rise and now and then fly off the anvil, steam
+2. **Done: the user's look** at all 84 (GM6-191 to GM6-201, 2026-12-26).
+3. **Done: the 84 finished pictures** (`make-rooms.sh`, some five hours of the cloud machine, 2026-12-26), each looked at whole.
+4. The passes aren't kept, and a picture gets what moves in it from its passes: a changed picture is made again whole.
+5. **Done (2026-12-26): `rooms.pak` in the repo**, with its line in `Tools/Packaging/listings/stat-fick-linux.txt` and `stat-fick-windows.txt`. After a change: `make-rooms-pack.sh --moves <folder>` (without `--fresh`), then `make-data-pack.sh`, since the mod check's
+   results hash every pack. Every change of the pack adds its whole size to the repo's history, so rooms go in together where they can.
+6. **What moves in them** (GM6-115) is built. `make-room.sh` cuts it out with every new picture; `make-rooms-pack.sh` takes it in with `--moves`. By hand: the smithy's fire licks, sparks rise and now and then fly off the anvil, steam
    stands over the barrel, the lanterns breathe; change the hour, scroll at 150 %, make the window small: it stays on its place. "Shop animations" off, and the system's "Reduce motion": it stands still at once.
-7. **Tests:** `ShopRoomsTests.ThePackHasEveryRoomAtEveryHour` looks at the pack once it is there: every room and hour in `oak`, each picture 1920 × 1350. With the other families it has to ask for theirs too, and, once one picture has its moves, for a sound record and a sheet of the right size beside every one of them.
+7. **Tests:** `ShopRoomsTests.ThePackHasEveryRoomAtEveryHour`: every room and hour in all four families, 84 pictures of 1920 × 1350 and no other, beside each a sound record of what moves and a sheet of the right size.
 8. **Later rooms** (the Magic Tower, the Institute, the church, two Guild Halls, Hearth Home; GM7, GM11, GM13) take the same function and script; `masonry.py`, `arms.py` and the round chamber of `laboratory.py` will serve them.
 
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
@@ -1507,3 +1512,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25, C1 and C2: all seven rooms painted in the green lands' materials and shown behind the windows** (the same cloud session, with a Blender of its own; not run on Windows, the user's PC or a real GPU). Their pictures aren't in the repo.
 - **2026-12-25, everything open answered** (GM6-15 to GM6-163, on one page with GM5's, then GM6-164 and GM6-165): GM6-95, 97, 110, 116 to 118, 122, 123, 125, 130 to 133 and 160 not the recommendation. Things and rooms are approved; each hour of a room
   gets a scene of its own. What is left of GM6: "What the answers change", 8 to 13, and what waits for GM4.
+- **2026-12-26, the rooms are in the game** (the same cloud session; not run on a graphics card, Windows or the user's PC): the dark lands' family, all 84 pictures painted, seen and approved, `rooms.pak` with what moves in them. GM6-188 to GM6-201 are answered, none is open.
+  GM6 is done but for what waits for GM4.

@@ -1661,7 +1661,7 @@ parsing leaves out), `UI/Css/FontFaceDescriptors.cs`, `UI/Style/Stylesheet.cs` (
   draws it.
 - **The rooms' pack** (GM6 step C2): `rooms.pak`, the shops' painted rooms as JPEGs (`ui/images/rooms/<room>-<family>-<hour>.jpg`), made by
   `Tools/Scripts/make-rooms-pack.sh <folder>`. With `--moves` it also takes what moves in them (GM6-115): `<picture>-moves` (record
-  `ui.picture-moves`) and its sheet `<picture>-moves.png` (`Docs/Game/Towns.md`, "What moves in the rooms"). Not in the repo yet; everything
+  `ui.picture-moves`) and its sheet `<picture>-moves.png` (`Docs/Game/Towns.md`, "What moves in the rooms"). In the repo since 2026-12-26: 84 pictures; the game
   does without it (there, "What is left of the rooms").
 - **The pack** (Q1, S7-5, S7-6): `make-ui-pack.sh` empties `$STATVENTURE_CACHE/ui-data/`, copies the five
   faces and the two licence texts there under `ui/fonts/` (`lato-regular.ttf`, `lato-semibold.ttf`,

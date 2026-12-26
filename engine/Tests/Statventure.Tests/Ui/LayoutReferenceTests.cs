@@ -66,7 +66,9 @@ public class LayoutReferenceTests
     /// The differences between the engine's layout and the browser's measurements (CSS px; the
     /// engine's layout units are divided by the document's zoom).
     /// </summary>
-    public static List<string> Compare(UiDocument document, JsonElement reference, Func<UiText, bool>? skipText = null)
+    /// <param name="known">Whether a box or a line of text that lies otherwise than the browser's is known to and left out:
+    /// its whole text, where it lies, and where the browser has it.</param>
+    public static List<string> Compare(UiDocument document, JsonElement reference, Func<UiText, bool>? skipText = null, Func<string, RectF, RectF, bool>? known = null)
     {
         var zoom = document.Zoom;
         static RectF Unzoom(RectF r, float zoom) => zoom == 1 ? r : new RectF(r.X / zoom, r.Y / zoom, r.Width / zoom, r.Height / zoom);
@@ -94,7 +96,7 @@ public class LayoutReferenceTests
             // Chromium still lays out the hidden content of a closed <details> (content-visibility: hidden); the engine doesn't.
             if (InClosedDetails(element))
                 continue;
-            if (!Near(want, got))
+            if (!Near(want, got) && known?.Invoke(element.TextContent.Trim(), got, want) != true)
                 problems.Add($"#{i} {Describe(element)}: {Format(got)}, browser {Format(want)}");
             // Scroll containers: the client and scroll sizes.
             if (element.Box is { IsScrollContainer: true } box && e.GetArrayLength() > 8 && e[5].ValueKind == JsonValueKind.Number && e.GetArrayLength() == 9)
@@ -165,7 +167,7 @@ public class LayoutReferenceTests
                 continue;
             }
             for (var j = 0; j < want.Count; j++)
-                if (!Near(want[j], got[j]))
+                if (!Near(want[j], got[j]) && known?.Invoke(texts[i].Text.Trim(), got[j], want[j]) != true)
                     problems.Add($"{label} line {j}: {Format(got[j])}, browser {Format(want[j])}");
         }
         return problems;

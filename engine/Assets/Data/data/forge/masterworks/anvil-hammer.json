@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.bonus-damage-from-armor-percent": 1
   },
   "name": "Anvil Hammer",

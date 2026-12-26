@@ -1,0 +1,2 @@
+effect.incoming-defeat-chance-times 1
+  1 times: float64 = 1
