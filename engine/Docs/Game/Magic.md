@@ -248,7 +248,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 ## Open questions
 
 GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with the summoned creatures. The recommended answer stands first, the others after "·"; what each is about stands under the table.
-**GM7-23 and GM7-24 came up as the design was read by others and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
+**GM7-23 and GM7-24 came up as the design was read by others, GM7-26 as the runes' rules were built, GM7-27 to GM7-37 with the circles' samples (step D4 under "How it works"; the pictures are on the morning's page and are made by `samples.py`), and are collected for the morning of 2026-12-26** (the user's rule for that night); the parts they touch stay out until then. GM7-11 and GM7-25 are asked with GM9.
 
 | | Question | Recommended · the others | For |
 | --- | --- | --- | --- |
@@ -256,6 +256,18 @@ GM7-1 to GM7-22 are answered ("Decisions") but GM7-11, which goes to GM9 with th
 | GM7-23 | Do a spell's own shares on others and its later strikes set off reactions? | **yes, every strike of the spell's own** · only its first strike, and Chain Resonance's arcs | A9 |
 | GM7-24 | "Nothing can slow them": Chilled and Soaked lower Speed and do something else | **they take hold without the loss of Speed** · they don't take hold at all | A11 |
 | GM7-25 | The old summons owe a part of their strength to old classes, which don't come over | **HP and attributes as they came out in the old game** · HP as approved, weaker blows and spells | B3 |
+| GM7-26 | The words before a favourite rune is sold at the Tower | **"This rune is favorited." for one and for all its copies** · one: "This item is favorited.", as in every shop (GM6-27), all: "This rune is favorited.", as at the old Tower (built so) · "This item is favorited." in both | C5 |
+| GM7-27 | Basic's and Death's colours (circles, then the spells' looks) | **steel blue; mauve with bone, as their statuses and texts** · violet; bone and green, as their spells in the old game's battles · violet; mauve · steel blue; bone and green | C7, D1, D2 |
+| GM7-28 | How the circles are drawn | **ink and flat tones, as everything a battle shows** · lines of light only | C7 |
+| GM7-29 | The twelve | **all as drawn** · all but named ones · Death without its skulls | C7 |
+| GM7-30 | How a spot shows its ranks | **a filled gem and a bead a rank, a rim that grows** · gems only · beads only · a thicker outline only | C7 |
+| GM7-31 | What moves | **slow turning, breathing light, sparks, a flicker of the bolts** · only the light · nothing after the lighting up | C7 |
+| GM7-32 | The lighting up | **about a second: light, ring, crown, the spots one after another** · a plain fade of a third of a second | C7, D3 |
+| GM7-33 | How a spot says what it raises | **a small sign, its name beside the circle and under the pointer** · its name beside every spot too | C7 |
+| GM7-34 | The empty circle | **the twelve elements' signs on its ring** · a plain ring | C7 |
+| GM7-35 | The two lists | **one under the other at every size** · two tabs in a small window · always two tabs | C7 |
+| GM7-36 | A list's row in a small window | **without the element's word, which the seal and the edge show** · with it, on a second line | C7 |
+| GM7-37 | Sides | **lists left, circle right, as in Rune Fitting** · the circle left | C7 |
 
 - **GM7-11.** Fifteen kinds of enemy, vampires and wraiths among them, know spells and never cast, since no Undead can (R 21). The Pale Monarch, the dearest summon (250 Mana), knows 20.
 - **GM7-23.** The shares: Inferno Orb, Starfire Spear, Meteor Spire, Chain Lightning, Fireball, Inferno Strike, Tidal Lash; Flame Spiral's second strike; later strikes: Ball Lightning (it has no other), Arcane
@@ -516,8 +528,8 @@ Two steps wait for an answer in one part (A9 for GM7-23, A11 for GM7-24); the re
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | A0 | the four surveys, this design | M | | done |
-| A1 | the old game's results: a spell's numbers; casting | M | | here |
-| A2 | the old game's results: runes; Tower and Institute | M | | here |
+| A1 | the old game's results: a spell's numbers; casting | M | | done 2026-12-26 |
+| A2 | the old game's results: runes; Tower and Institute | M | | done 2026-12-26 |
 | A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | here |
 | A4 | the script that reads the drafts; the 549 files without their parts | M | A3 | here |
 | A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
@@ -533,7 +545,7 @@ Two steps wait for an answer in one part (A9 for GM7-23, A11 for GM7-24); the re
 | A15 | what is worn and waits for a cast: masterworks, artifacts, races, casters' percentages | M | A8 | here |
 | A16 | the others' choices with spells, and their time | M | A9, A14, A21, A24 | here |
 | A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | here |
-| A18 | the runes' rules: what fits, fitting, taking out, buying, selling | M | A2 | here |
+| A18 | the runes' rules: what fits, fitting, taking out, buying, selling | M | A2 | done 2026-12-26 |
 | A19 | the Tower's and the Institute's goods and prices | M | A2, A17 | here |
 | A20 | the 16 class kinds that change a cast: cost, power, elements, AP, the next spell, how many summons | M | A8, A14 | here |
 | A21 | Control Weather in a battle, with the tests' 23 kinds | S | A8 | here |
@@ -643,7 +655,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
 | D2 | the other eleven elements, in three parts of four, four and three | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
-| D4 | the twelve circles, the three signs, the reinforced spots | M | | here; then the user |
+| D4 | the twelve circles, the three signs, the reinforced spots | M | | samples done 2026-12-26; the user (GM7-27 to 37) |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
 | D6 | one Tier 10 scene: The First Flame | M | D5; GM7-16, 17 | Blender; then the user |
 | D7 | the other eleven scenes | S each | D6 approved | Blender; then the user |
@@ -780,6 +792,332 @@ Nothing there checks the rune circle, buying and selling runes, the early spell,
 
 Each step adds its part here.
 
+### Step A1: the oracle's magic modules (2026-12-26)
+
+Seven modules of the old game's oracle (`Tools/OldGameOracle/modules/magic-*.cjs`), all in plain Node, no Electron, their
+results in `Tests/Statventure.Game.Tests/Reference/old-game/magic-*.json` (4.6 MB, the largest 1.7):
+`Tools/Scripts/make-old-game-references.sh magic-numbers …`, all seven in about a minute.
+
+| Module | Cases | What | For |
+| --- | --- | --- | --- |
+| `magic-numbers` | 121 | power, Mana, Action Points and elements of all 388 old spells: for the hero on the sheet (each race, artifact, forged piece, masterwork, class and skill that changes them; 40 random heroes) and for a fighter in a battle (lasting effects, a streak, charges, a penalty, companions, an enemy) | A7 |
+| `magic-casting` | 250 | 51 spells that show every form an effect has in the old catalogue, each cast by the hero and by an enemy; refusals, costs, misses, damage, gear, instant death, healing, cures, weather, Lament, Echo Bell, the Impshield, the fork, archived spells (kept, a companion's, an enemy's), a General's mark, "Use" outside a battle with and without a skill that waits for a spell | A8, A10 to A13 |
+| `magic-casting-uniques` | 41 | the seven spells that stay (SP4) as their own creatures cast them, refused to everybody else; seven whole fights by the old judgement, in which each creature chooses its own spell | A8, A24, GM13 |
+| `magic-casting-summons` | 63 | each creature the spells call, its numbers and its first turn; the limit, the fallen it needs, what makes it stronger, what becomes of it | A9, A14 |
+| `magic-casting-classes` | 118 | repeated, copied, interrupted and random spells, Sorcery Points, storm charges, the sun, skills that wait for a spell, wards, Field Notes | A9, A22 |
+| `magic-casting-fights` | 50 | 30 fights in which everybody casts by number, 20 the old judgement plays on both sides, each choice with its score; no classes | A8, A9, A16 |
+| `magic-reliquary` | 8 | the last spell on the shelves of a Magic Tower and of the Storm Reliquary with the same draws | GM13 |
+
+**A scene** is the battle modules' (`shared/battle/scene.cjs`, its form in its head comment) with `"magic": true`: fighters
+know spells, and there are actions for a cast, the spell book's button, what the spell window says, the Field Notes and
+"turns pass until it is X's". Each step has more to say then:
+
+- **`asked`** beside `draws`: what each draw was for, in order (`miss`, `stun`, `death`, `echo bell`, `impshield`, `fork`, `which debuff`
+  …; `shared/battle/asked.cjs` reads the line of `combat.js` that asked; for one it doesn't know it writes "? " and the function's name, which the test refuses).
+- **`applied`**: each time a spell's effects were applied, with the spell's name (a repeat's own), its power, elements, target and caster.
+- **`battle`**: what changed of the weather, the season, the storm and the spells the enemies were seen to cast; and of each
+  fighter the fields only spells write.
+
+Notes for the steps that read them:
+
+- **A caster is the same in most scenes**, the enemies are sturdy and stand still, one thing is tried at a time. Draws that matter are scripted
+  (`next`), the rest are thousandths from the case's name.
+- **A creature from the old game's files** (`"creature"`) has its own sheet and phases. What it holds is forged with every draw a half, and those
+  draws aren't listed: the port's creatures come with their records (B3).
+- **`light`** (Golden Apex) is the old game's shuffle by a sort that draws as often as the sort compares; the port's three draws (GM5-P13) are another way
+  to the same thing, so those scenes are for their amounts.
+- **A step's scripted draws** (`next`) are all taken in that step; a test holds it, so a scene can't miss what it is named for because its cast was refused.
+- **Not all fights are of use to A16**: the old judgement didn't see what `magic-rules.md` 16 lists.
+- **Left out:** what the port has already in the other modules (blows, items, stances); the dreams' echo (GM14); the Magic Tower's window, prices
+  and runes (A2); the Storm Reliquary's shelves with real draws (GM13); the limit of 100 fighters, which no roster of the oracle reaches; the dead code of fault R 25 but for
+  the summon that stays some turns; what only potions, poisons and traps do in the same function (`battle-items` has it); the guards of a phylactery, who step before a blow (a creature's own rule).
+- **Checked:** two runs, the second with the modules in the opposite order, give the same bytes; each module's cases played backwards give the same
+  results; the 21 `battle-*` and `town-*` files, made again over the same shared scripts, are unchanged. `MagicReferenceTests` holds the files to what
+  the later steps need: all 388 spells in every list, every kind of effect cast from both sides and never refused, every creature called, the seven cast,
+  each of the seven creatures that know a spell of their own choosing it by the old judgement in a whole fight, every fault found by its number, a reason for every draw, every scripted draw taken, no refused cast in a scene of what a spell
+  does, twenty rules by the words of their scene's log, and the old file of every creature and class a result rests on among its sources. `OldGameReferenceTests` fails when one of those files changes.
+  Broken in the files: 18 things when the modules were made, 45 more after they were read again (several at a time, each for another test): each noticed. With the
+  results from before that reading 26 of the 35 tests fail.
+- **Not checked:** the results against the game in a window (the page isn't drawn, as in GM5's A1); nothing of the port's rules.
+
+**Where the old faults show** (R 1 to R 30, `Survey/magic-rules.md` 17): each case's name has the number, `r-8-an-instant-death-on-a-boss`.
+R 1 to R 5, R 7 to R 9, R 12, R 13, R 15 to R 18, R 21, R 22, R 24 and R 30 are in `magic-casting`; R 6, R 10, R 19, R 20, R 23 and R 28 in `magic-casting-classes`;
+R 14, R 25, R 26, R 29 and the Pale Monarch of R 21 in `magic-casting-summons`; R 11 and R 14's costs in `magic-numbers`; R 27 in `magic-reliquary`.
+All show what the survey says. R 18, R 22, R 24, R 26 and R 27 had only been read; they have now been seen. R 14's other half can't be seen: an old summon spell
+has no power.
+
+**What the scenes showed beside the survey** (the old code is right where they differ):
+
+- **War Horn's limit counts only trolls a spell has called** ("magic-rules" 9.1 says those of that kind on the side): trolls who came with Zik Lun don't count. So it is
+  with every summon.
+- Stonecrust when no wound is open, or after they burst, and Call the Storm without Tankina are cast for nothing: paid, nothing happens. After Tankina's fall the storm
+  goes on.
+- One who casts the Wheel of the Year and whose seasons aren't the battle's (a second Juila) always gets Bloom.
+- **Nobody ever pays for the Kugelblitz's mark**: it lasts one turn and is gone when the marked one's turn begins (`cost-the-kugelblitzs-mark-ends-too-early`). The survey says "50 % more for a turn", and
+  the old test looks at the forecast right after the blow only. The port counts whole turns (GM5-16), so there the mark stands through the marked one's next turn and will cost them, as its text says: a difference A7 meets.
+- Tankina may cast Call the Storm, but her file doesn't give it to her: only an Apostle ever does.
+- The old judgement chooses Vulcanic Charge against four heroes and not against two. Gorthok strikes; he throws his Thunderbolt only at heroes whose Armor stops his blows.
+- When the Ram falls by the thorns of the one it strikes, that one still gets the additional Fire damage; nobody further is struck. One who steps before another takes both blows, and
+  a fallen one is passed over.
+- An instant death at a phase's floor (Nygheir, a quarter of his HP) starts the phase; he heals and stands, and the log says "instantly defeats". The second one is his death.
+- Death is drawn for one whom the spell's own damage has just killed; "resists" or "instantly defeats" is said of the fallen (R 13).
+- A charged blow's stun (Knocked) replaces a longer one and is drawn on those it can't stun, as R 16's.
+- A General's Focus Fire sends the others ahead by 100 but never past 999: one whose turn is already due (1000) is set back by one.
+- "Use" outside a battle ends every active skill that waits for such a spell and says so; a refused spell leaves them. With Wild Thesis a Sorcerer gets a point though the spell misses.
+- An interrupted spell uses up the skill that waits for a spell and gives no Sorcery Point, but can be copied and stands in the Field Notes. A missed one gives its point.
+- A repeating skill also doubles an archived spell, and without its 2 AP more: it costs 1 as ever, and the skill is used up. A repeated Lament says "(Lament)" for every repeat, not "(repeat)".
+- A taunt can turn Lament's second target into the first: it is struck twice.
+- Silence at the End on an Undead: the damage asks for its save from death first, then death is drawn.
+- An enemy's Call of the Dead raises a creature the hero had called, never a hero.
+- The hero's fall ends the battle though a creature they called still stands.
+- The spell window offers "Cast" to an Undead, whose casts are all refused.
+
+### Step A2: the oracle's runes, Magic Tower and Institute (2026-12-26)
+
+Two modules of the old game's oracle in plain Node, no Electron, their results in
+`Tests/Statventure.Game.Tests/Reference/old-game/` (1.3 and 1.5 MB). Made anew with
+`Tools/Scripts/make-old-game-references.sh magic-runes magic-tower`, in a few seconds.
+
+| Module | Cases | What | For |
+| --- | --- | --- | --- |
+| `magic-runes`, "beside: …" | 187 | which of the 24 runes go into a piece, and why the others don't: every weapon, armour, staff, masterwork and exotic with its slots empty; a longsword, a full plate, a robe and a tower shield with each rune in them; full pieces; fixed runes | A18 |
+| `magic-runes`, "fit: …", "taken out: …" | 188 | runes fitted one after another and taken out again: the new id, name, rarity and price each time, the piece's numbers, what both cost by the forge's rules; the numbers of a bare piece with a fixed rune; every order of three; what takes none | A18 |
+| `magic-runes`, visits | 139 | the magic circle at both places: slots, the list, refusals, exact coins, which of several equal pieces changes, hands, favourites; runes bought and sold; nothing done while the hero is busy; 48 circles and 16 trades at random | A18, C6 |
+| `magic-tower`, "goods: …", "saved shelves: …" | 75 | the Institute's shelves at every band's ends, a spell learned early at the Tower, Nocturne Keep with two Vampiric staffs; which saved shelves are kept at each, and what the Institute's odd ones show and sell | A19 |
+| `magic-tower`, "prices: …" | 61 | every spell's price at the Tower, at the Institute and for a companion; each of the 23 classes that lower it, a level before and at the level where it does; several classes; a teacher in the party | A17, A19 |
+| `magic-tower`, visits | 119 | learning, unlearning, staffs, wands, robes, Doctor's Orders, the Institute's anvil, new goods, Use, the map's buttons, both places shut while the hero is busy, companions' spells, how each window reads; 40 at random, at four hours of the day | A17, A19, B4, C2, C5, C8 |
+
+**A visit** is one of `shared/town/visit.cjs` (step A1 of Towns.md), with what `shared/town/tower.cjs` adds: the windows of the
+Magic Tower and the Institute, the spell book and a companion's sheet. Its head comment has the form.
+
+- **New actions:** `learn`, `unlearn`, `teach`, `use-spell`, `buy-rune`, `choose` (the circle's middle), `slot`, `place`, `fit`,
+  `remove`, `point` (at a row, for its details), `busy` (an encounter waits, a battle is fought, a journey is on, or nothing of it
+  any more) and `look` at the book, the map or a companion. New in a result: the known spells, and the Institute's clothing among
+  the stock.
+- **Anything else in a visit or a person is refused:** `visit.cjs` stops at a word it doesn't know (an hour written into the hero,
+  say), for the `town-*` modules too. So no case says what the old game isn't told.
+- **`load`, the game shut and opened again, reads the spells' file after the save,** as the old start does. A known spell that
+  `spells.json` doesn't have is then gone, the hero's and the companions'. The `town-*` results don't change by it.
+- **The Dev Mode is off** unless a visit has `"dev": true`. The old game starts with it on, and then a companion gets every spell
+  for nothing. The `town-*` visits still run with it on, as before.
+- **The draws of the Tower** are one part of a castle city's, as in `town-stock`: after the smith's, the tailor's and the general
+  goods come twelve spells, the one learned early (`"early"` in a visit sets its draws), then six staffs and wands, then the
+  quantities of the general goods. The Institute's: six staffs and wands, six pieces of clothing, Doctor's Orders, twelve spells.
+  A look at a companion's sheet makes a town's stock too, and its draws stand with that look.
+- **`town-*` and `magic-*` visits can't be played in one process:** `tower.cjs` adds two buttons to what a look at the map tells.
+  The oracle starts each module by itself, so its results aren't touched.
+
+**What the old code does beyond the survey, or against it:**
+
+- **W 14, more than read:** fitted runes stand in the order of the runes' list, since the id holds them so, not in the order they
+  were fitted. Empower fitted, then Muscle: Muscle is first and Empower moves to the second slot. The port's ids do the same
+  already (`ForgeRules.Normalize`), so "in order from the first" (C6) means the order of the runes' list.
+- **W 4 needs a strong Treasure Seeker:** at level 1 (15 % more) the Institute's wand still sells at a loss; at base and at level
+  100 it sells for 8 Gold after 6 Gold 80.
+- **W 23, the other half:** at a lower level the Tower draws its spells anew; only the Institute keeps the old ones. A spell too
+  far above the level is on the shelf there, and learning it does nothing and says nothing.
+- **The Institute checks a saved shelf less than the Tower does:** six staffs and seven pieces of clothing, each id known, each
+  quantity 0 or 1. Which pieces they are isn't asked, so one staff twice or a sword is kept; and its spells aren't checked at all:
+  none, eleven, one twice, a creature's and one nobody knows are kept. With none its menu says "Nothing is on offer right now.". A
+  spell nobody knows is left out of the list; a creature's, or one twenty levels early, stands there and can't be learned, and
+  nothing is said. A sword or a staff among the clothes is sold like the rest. Of one staff twice the second can't be bought.
+- **Doctor's Orders** has the level the hero had when the shelves were filled, not the buyer's now. A19 changes that.
+- **W 18:** at 0 HP the Institute's button is missing. Its window itself would open.
+- **W 19:** at the Institute, and out in the country, the click on a companion's spell does nothing and says nothing; in a town it
+  says "That spell is not taught at this Magic Tower."
+- **W 13, more than read:** the small window beside the circle's list doesn't name the fixed rune either. It shows only in what
+  the list leaves out: with Humidity fixed, no other element is offered, also after every other rune was taken out.
+- **While an encounter waits, in a battle and on a journey** the map has neither button, neither window opens, and under an open
+  one nothing is bought, learned, fitted, taken out, sold or reforged, and nothing is said. Runes can still be placed. Selling all
+  runes still asks its question first. A companion's learning asks only for a battle, so it goes on in the other two; so does
+  unlearning from the spell book, in all three.
+- **W 5:** outside a battle 199 of the 388 spells take their Mana and do nothing, 183 "can only be cast during combat", 6 belong
+  to a creature.
+
+**Where the old faults show**, by a case's name (`grep '"W 3:'`): W 3, 7, 9, 11, 12, 13, 14 and 26 in `magic-runes`; W 2, 4, 5, 8,
+10, 17, 18, 19, 20, 21 and 23 in `magic-tower`. W 1 (Escape after a purchase), 6 (the Tier 10 scenes), 15 and 16 (a small window,
+unreadable names), 22 (element colours), 24 (the room by day) and 25 (numbers and looks on the stage) are pictures, focus or the
+stage and show in no result here; C1's captures have the windows among them.
+
+- **Checked:** two runs give the same bytes; every case played backwards, the modules in the other order, gives the same results;
+  the ten `town-*` files, made again over the changed `visit.cjs`, `kit.cjs` and `goods.cjs`, are unchanged. For the nine cases
+  with `load` the old scripts were also started anew over the same save, and knew the same afterwards. 89 rules of the old scripts
+  (prices, discounts, draws, what a shelf is held to, which copy changes, favourites, refusals, the busy hero) were broken one at
+  a time in a copy, and the results moved for 87. The other two never decide anything in the old game: a placed rune is counted
+  off the pack, but no rune goes into a piece twice; and the circle lets go of a piece that left the pack, which can't happen
+  while the window is open. Making the results fails when Nocturne Keep's case has no Vampiric staff, when the unknown spell
+  outlives the start, when `busy` doesn't shut the places, and at a word a visit doesn't know; each was tried.
+  `OldGameReferenceTests` fails when an old file they read changes. The rules' own tests come with the steps that build them.
+- **Left out:** each rune's numbers on every type (`forge-items-*`); the twenty-seven settlements' shelves (`town-stock`); every
+  rule of the anvils (`town-reforge`); a spell's own numbers in a battle (A1); the circle's picture and movement, the rooms,
+  sounds, focus, Escape.
+
+### Step A18: the runes' rules (2026-12-26)
+
+Which rune goes beside which, runes bought and sold, fitted into a piece and taken out of it. Rules only: a hero in, the hero
+after it out. The window is C5 and C6.
+
+- **`ForgeRules.Runes.cs`** (`D/Forge/`; the design's `RuneRules` is no class of its own, it is this part of `ForgeRules`):
+  - `RuneConflict(spec, rune)` says why a rune can't go in, or "": "Unknown rune", "No empty rune slot", "This rune is already
+    slotted", "A rune of this kind is already slotted". A weapon takes one rune of a kind; armour too, but its element runes
+    only have to be different ones. A masterwork's fixed runes count and take no slot. `ArmorRuneConflict` moved here in a
+    commit of its own.
+  - `CanBeInAnId(rune)`: whether an id can hold it. Its code is three small letters and means this rune, not another. All of the
+    game's can; a mod's may not (below). `RuneConflict` calls one that can't "Unknown rune", so no piece loses its id.
+  - `WithRune(id, rune)` and `WithoutRune(id, rune)` give the new piece's id, or none. An id lists its runes in the runes'
+    order, so a rune placed in the third slot stands in the first when it is fitted (W 14).
+- **`RuneTrade`** (`D/Shops/`), made for a place: `MagicPlace.Tower` or `MagicPlace.Institute`. Runes are named by their items
+  (`rune-cinder`), pieces by their copy.
+  - **Buying and selling, at the Tower only (R9):** `ForSale` (all 24, without end, and a mod's if a piece can keep it; at the
+    Institute none), `Buy`, `Sellable`, `Unstarred`, `Sell`, `QuestionBefore`. What a rune costs and brings is
+    `TradeRules.PriceOf` and `SalePriceOf`, so GM6-5 holds. When a sale is asked about is every shop's rule (GM6-7, GM6-27).
+  - **The circle:** `Pieces` (the pack's pieces with a slot; what companions wear isn't there, as before), `Choices` (each rune
+    the hero has, how many are left, what fitting one costs here, and the reason why it can't go in), `FitPrice`, `Fit`,
+    `RemovalPrice`, `QuestionBeforeTakingOut`, `TakeOut`. A quarter of each rune's price for fitting, three times its price for
+    taking out; four fifths of that at the Institute.
+  - `Fit` and `TakeOut` change exactly the chosen copy (W 3): the one in either hand, both hands for a two-handed weapon, or a
+    spare one. They give a `RuneWork`: the hero, the piece as it is now (for the circle after taking out), how many runes went
+    in or out, what is said, and whether it was done. When it wasn't, the hero is the very same.
+  - What was placed in the circle is given to `Sellable`, `Sell` and `Choices` as `placed` and counts as used (W 12).
+  - Whether anything may be done now (no battle, no encounter waiting, not on the way, the right settlement) is the caller's, as
+    with `TradeRules`.
+- **`PieceCopies`** (`D/Shops/`): what names a copy and changes exactly that one, out of `Anvil`, for both. The anvil does what
+  it did. `TradeRules` has three inner parts for any buyer now (`Sellable`, `Sold`, `AsksBefore`), its own rules unchanged.
+
+**Otherwise than in the old game**, each named in `OldRuneTests`:
+
+| | Old | Now |
+| --- | --- | --- |
+| W 3, GM6-10, GM6-19 | one rune and one price changed the equal weapons in both hands | the chosen copy only |
+| W 7 | the Institute's list had the Tower's price | its own |
+| W 12 | a placed rune could be sold under the circle | it is in use |
+| W 13 | a rune that can't go in was left out without a word | it is listed with the reason |
+| T 12, W 11 | a rune's star stayed when its last copy was sold or fitted | it goes with it; back from a piece the rune has none |
+| GM6-27 | one favourite was sold unasked | "This item is favorited. Sell Rune of Heft for 60 Gold?" |
+| W 26 | "Remove all 1 runes …", "Sell all 1 …", "Removing these runes costs …" of one | "Remove 1 rune from the … for …? The rune returns to your pack.", "Sell 1 non-favorited rune for …?", "Sell Rune of Day for …?", "Removing this rune costs …" |
+| GM6-31 | 15 % more than 60 Gold were 68 Gold 99 Silver | 69 Gold |
+
+**A mod's runes:**
+
+- One whose mod is gone: the rune in the pack and a piece that holds it are things the game doesn't know. They stay in the pack
+  and in the hand, with their stars; nobody buys them, and they can't be fitted, taken out or put into the circle. Everything
+  else goes on.
+- **Found and mended:** a masterwork whose fixed rune was gone stopped the game wherever it was read, also in the pack's
+  details. `ForgeRules.FixedRunes` leaves such a rune out now, and the details ask it (one line each in `ForgeRules.Totals.cs`
+  and `InventoryMarkup.cs`, two files of GM3's). The checks still tell the modder.
+- **A rune no piece can keep** isn't sold, stands in the circle's list as "Unknown rune" and can't be fitted, for nothing. Who
+  has one can sell it. It comes about in two ways. Two mods, each fine by itself, bring one code: an id can mean only one of
+  the two runes. Or a code isn't three small letters: the mod check leaves such a mod out, so only data mounted without it
+  can have one, the development folder's for example. Fitted, the first would become the other mod's rune, and the second would
+  make the piece an id nobody can read.
+- A mod's rune of another rarity than Rare, Epic or Legendary has no price: it costs nothing, brings nothing and is fitted for
+  nothing, as in the old game.
+
+- **Checked:**
+  - `RuneRulesTests`: A2's 187 cases of what goes beside what, its 184 pieces fitted rune by rune and emptied again (314 runes;
+    the new piece's id, name, rarity and price each time, its numbers, what both cost) and the 4 taken out. All as the old
+    forge's, no exception. And the old check `runMasterworkElementalRuneChecks` but for its last look at the window.
+  - `OldRuneTests`: the 139 visits click for click; after each click the purse, the pack, the stars, what is worn, how much was
+    sold, the question, the status line and whether there was such a button; at each `look` the lists with their prices. Fifteen
+    visits differ, each named with the decision, what the old game did, the place, and what the port has or says there: another
+    wrong answer at such a place fails too. Three differences come so often that the test takes them out and counts them: 44
+    sentences of one rune, 7 favourites asked about, 32 stars gone. W 13's runes with a reason are counted as well (18 at the
+    looks into an open slot); what the reasons say is held by `RuneRulesTests` and `RuneTradeTests`.
+  - `RuneTradeTests`: which copy changes (either hand, two hands, a spare one, in the pack's order), fixed runes, placed runes,
+    the questions, the Institute, refusals that change nothing and the order they come in (that runes don't fit is said before
+    the price), and that no rune ever brings more than it costs the same party, at eight sets of bonuses. `ModFaultTests`: a
+    mod's rune that is gone, a fixed one that is gone, two with one code, and seven codes no id can hold.
+  - 64 rules were broken one at a time (what goes beside what, prices, discounts, refusals, which copy, stars, placed runes,
+    questions, the Institute, runes that are gone or that no id can hold), and the tests noticed all 64. Four breaks that change
+    what the port says at the fifteen visits' places were tried on the visits alone, which noticed all four.
+- **Left out:** the window with its circle, sounds and movement, what a row says of a rune's effects, a placed rune's words (C5,
+  C6); the goods and hours of both places (A19); that nothing goes on in a battle, on the way or with an encounter waiting (the
+  caller's); companions' gear (GM11). A discount of the classes on fitting is GM8's: `FitPrice` and `RemovalPrice` know only the
+  place's.
+- **For the Rune Knight's "fit 10 runes"** (GM8) `RuneWork.Runes` says how many went in; the save has no count of it yet (A19,
+  B3).
+
+### Step D4: the Augmentation circles, samples (2026-12-26; not chosen yet: GM7-27 to GM7-37)
+
+A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
+them. `Tools/Models/magic-circles/` draws them by script as the stage's drawings are (its README says how), and makes six sheets, five mock-ups of the menu in the game's own stylesheets and three films:
+`samples.py --out <folder>`.
+
+| Element | The crown outside of the ring | On the ring | In the heart |
+| --- | --- | --- | --- |
+| Basic | gems and fine ticks | runes | a star of seven points |
+| Fire | flames, sparks | marks like flames | a triangle, four flames |
+| Water | breakers with foam | a wave line | ripples |
+| Earth | blocks of stone | a meander | two squares, one turned |
+| Wind | long gusts | curls | three arms that curl up |
+| Lightning | bolts on a jagged ring | a zigzag | a jagged star |
+| Ice | clusters of crystals | flakes | a snowflake |
+| Holy | the sun's rays over scallops | stars and dots | a rose window |
+| Dark | the moon's phases before smoke | eyes, crescents | an eclipse, stars |
+| Nature | a vine, leaves, five blossoms | leaves | a rosette of leaves |
+| Death | skulls and ribs | tallies, hourglasses | three scythe blades |
+| Blood | hanging drops between thorns | drops, thorns | three heavy drops |
+
+**Shape before colour:** Fire and Blood, Dark and Death, Water and Ice, Holy and Lightning can be told apart in a picture without colours (looked at). The tones are near those of the battle's statuses
+(steps D3 and D4 of `Combat.md`). **Basic and Death are asked,** since the sources disagree: their statuses (Exposed, Withered) and the elements' colours in the texts are steel blue and mauve, their old
+spells on the battle's stage were violet and green. The sheets show steel blue, and mauve with bone; `circles-two-tones.png` shows both ways (`STAGE_TONES` has the other).
+
+**The signs** lie on a disc in the middle: a sword on a burst (damage), a shield with a heart (support), a paw that comes through a gate (summon).
+
+**The spots** lie on the ring, evenly, the first at the top. Each shows a small sign of what it raises (nine of them: the list of AUG 5) and:
+
+| State | What is seen |
+| --- | --- |
+| empty | a broken rim, five hollow gems along the lower edge (three for the duration) |
+| open: its next rank can be bought | a light round it and a small gold plus |
+| reinforced | a gem is filled for each rank, the rim closes and grows a little, a round bead a rank lies on the line to the middle |
+| all ranks | the rim closes in points; no plus |
+| chosen | a cream ring with four small arrows |
+| not to be had | dull, no light, no plus |
+
+The five beads end before the ring round a chosen spot, so they can be counted there too. The hollow gems, the rim and the sign stand at least 3 to 1 from their ground in every element, and 2.2 to 1 where a rank
+isn't to be had: Where an element's own tone is too dark for that (Dark and Blood above all), it is mixed with the next brighter one (`parts.lines`).
+
+**The lists in a small window** (820 × 600): the ranks stand beside the name ("3/10"), and the element's word is left out, since the seal and the edge show it. The line below stays one line.
+
+**The panel is dark in both themes,** as the rune circle's and the cauldron's are: the circles stand on one ground only.
+
+**How the interface should draw them (recommended).** Each circle is six to eight drawings that lie over each other, each with one motion for the whole of it. The engine can draw them in three ways. Measured
+with its own painter (Release, CPU Vulkan, a busy cloud machine; two runs; a circle of 434 px; four elements; the processor's work a frame, without the drawing):
+
+| Way | standing | moving, scale 1 | moving, scale 1.65 | garbage a frame, moving |
+| --- | --- | --- | --- | --- |
+| inline SVG | 0.4 to 0.7 ms | 3 to 16 ms | 11 to 54 ms | 2.6 to 34 MB |
+| each drawing painted once into a texture of its exact size | 0.2 to 0.5 ms | 0.3 to 0.6 ms | 0.4 to 0.6 ms | 0.13 to 0.17 MB |
+| a fragment shader | not built | | | |
+
+- **Recommended: the second.** SVG files, one a drawing, which a mod can replace; a small new kind of `ISurfacePicture` paints each once with the canvas at the surface's device size, `surface` elements show them,
+  CSS turns, scales and fades them. Sharp at every scale, since it is painted anew when the size changes. It costs 4 to 6 MB of textures at scale 1, 12 to 16 MB at 1.65, and 60 to 770 ms once
+  here for all the drawings of a circle (with a copy back to the processor that the real one doesn't need). It should be painted before the circle lights up, or a drawing a frame.
+- *Inline SVG* is right for what stands still (the spots, the seals in the lists). What turns is cut into its pixels anew every frame, each path: `CanvasPaths` keeps a path by its transform.
+- *A shader* would move for nothing, but twelve circles of shapes would be written as formulas, no mod could change one, and it needs a pass of its own. Not worth it here.
+- **All twelve in the engine's painter:** drawn inline at 434 px with six spots, they look as in Chromium. 2.2 to 3.4 % of the pixels differ by more than 32 of 255. In Dark's picture, looked at closely, they all lie along edges, most of them at the spots, whose
+  boxes lie on parts of a pixel (Chromium moves them to whole ones). The costs above were measured on the first drawings, before their last changes.
+- **For whoever builds it (C7):** the canvas gives premultiplied colours, `DrawImage` for a surface expects straight ones: the new kind has to turn them back, as the measurement did, or say so to the painter. The
+  drawing's document needs `BaseBackground` transparent. A layer drawn as a texture differed from the inline one by 2 of 255 at most.
+
+**What moves:** the crown turns once in one to five minutes (Wind's in 46 s), or sways or breathes a little; the ring goes round in two and a half to five; the light breathes in 6 s; Fire's sparks rise, the bolts
+flicker once in 5 s, the drops beat like a heart.
+**Lighting up** (about a second, once): the empty circle fades, the light comes, the ring turns in, the crown opens, the spots light one after another. With "Shop animations" off (a class at the circle) or "Reduce
+motion" every part stands as it is drawn, and the circle is there at once: in the engine's painter, for all twelve, 0 of 188,356 pixels differed after 0.7 and 2.3 s, against 40,000 to 102,000 while it moves.
+**The films** last 6 s, one breath of the light. The parts turn too slowly to come round in that time, so a film's end fades into its beginning; that fade is the film's, not the menu's.
+
+**What the drawings may hold:** paths, circles, groups, round gradients, dashes, an opacity as an attribute. No filter, mask, clip, pattern or text: the painter leaves them out. A glow is a gradient or three wide faint lines.
+`samples.py --check` holds all 252 drawings to that and to their boxes, and also the contrast of a spot's lines in every element, the beads' number and places, and the spells of the mock-ups, whose tier, kind and
+attributes must be those of their approved drafts. The camera stops if a mock-up's circle isn't as wide as the sheets say or a row's line breaks, and `samples.py` ends with a fault if a film jumps when it starts
+over. Broken in 21 ways on a copy, each was noticed.
+
+**A fault of the old game found on the way** (read in its drawing and seen in the samples' first pictures, not looked up in the old game itself): the sign of the Night rune fills nothing. Its crescent's inner arc has a
+radius of 7 for a chord of 18, so SVG widens it until it covers the outer one (`old-game/scripts/forge-art.js`, `night`); only a hair of an outline is left. The samples have a crescent of their own; the rune's picture will need one here.
+
+**Not done:** the sound of the lighting up (D3); the small changes when a rank is bought; the 36 circles of all elements and kinds side by side (C7); the tower's room behind the panels, which has no picture yet, so the mock-ups
+show a dark ground there. Not measured on a graphics card.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -787,4 +1125,8 @@ Each step that shows or sounds something adds its part here.
 ## Status
 
 - **2026-12-25 and 26, A0 done (docs only, a cloud session):** the go, GM7-1 to GM7-3, four surveys (`Survey/magic-*.md`), this design, read by two others and mended (steps A23, A24 and B5 are new, GM7-19 to 25
-  came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked. Being built: A1, A2 and A3 beside each other.
+  came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked.
+- **2026-12-26, A1, A2 and A18 done** (a cloud session at night; not run on a graphics card, on Windows or on the user's PC): the old game's results for a spell's numbers, casting, runes and both magic places, and the runes' rules, each read by somebody else and
+  mended (30 points, all held). Joined with GM5's and GM6's state and tested there: 1,191 tests of the runes, shops, forge, magic, inventory and looks, 1,190 passed; the other is this machine's known one, two pixels of `shield-buckler-roundtable`.
+  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1.
+- **2026-12-26, D4's samples done:** the twelve circles, signs, spots, mock-ups and films, nothing in the game. GM7-27 to GM7-37 are asked.

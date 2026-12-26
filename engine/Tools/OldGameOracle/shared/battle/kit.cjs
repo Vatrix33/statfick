@@ -24,11 +24,11 @@ async function ready() {
     + "Math.random = () => { const value = __next.length ? __next.shift() : __source(); __draws.push(value); return value; };");
 }
 
-/** The hero as given (no attribute points, spells or active skills), its HP and Mana full. */
-function hero({ stats = ATTRIBUTES, level = 30, race = "human", classes = {}, equipment = {}, inventory = [] } = {}) {
+/** The hero as given (no attribute points or active skills), its HP and Mana full. */
+function hero({ stats = ATTRIBUTES, level = 30, race = "human", classes = {}, equipment = {}, inventory = [], spells = [] } = {}) {
   const json = JSON.stringify;
   run(`level = ${level}; stats = ${json(stats)}; selectedRaceId = ${json(race)}; classLevels = ${json(classes)}; activeSkills = {};`
-    + `equipment = ${json({ ...EMPTY, ...equipment })}; inventory = ${json(inventory)}; knownSpells = []; exp = 0; currentHp = 1e9; currentMana = 1e9;`);
+    + `equipment = ${json({ ...EMPTY, ...equipment })}; inventory = ${json(inventory)}; knownSpells = ${json(spells)}; exp = 0; currentHp = 1e9; currentMana = 1e9;`);
   run("currentHp = calculateMaxHpWithArtifacts(currentStats()); currentMana = calculateMaxManaWithEffects(currentStats());");
 }
 

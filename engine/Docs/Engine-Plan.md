@@ -83,7 +83,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others"). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
   anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
   B5 …").
-- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells. Open: GM7-23 and GM7-24. Being built: wave A's A1 to A4 and A23.
+- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells. Open: GM7-23, GM7-24 and GM7-26 to GM7-37. Done: A1, A2 (the old game's results), A18 (the runes' rules), D4's samples (the Augmentation circles). Being built: A3, A4, A23, C1.
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's

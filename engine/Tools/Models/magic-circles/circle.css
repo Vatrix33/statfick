@@ -1,0 +1,106 @@
+/* A lit circle in the Augmentation menu (GM7 step D4; README.md beside this): a sample, not the game's sheet. Every part is a picture of its
+   own, laid over the others; what moves is only turned, scaled or faded as a whole. */
+
+.augment-circle { position: relative; aspect-ratio: 1; }
+.circle-part, .circle-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.circle-layer { transform-origin: 50% 50%; }
+
+/* Going on. Slow, and never two alike side by side. */
+.moves-turn { animation: circle-turn var(--seconds) linear infinite; }
+.moves-back { animation: circle-turn var(--seconds) linear infinite reverse; }
+.moves-sway { animation: circle-sway var(--seconds) ease-in-out infinite alternate; }
+.moves-sway-late { animation: circle-sway var(--seconds) ease-in-out infinite alternate-reverse; }
+.moves-breathe { animation: circle-breathe var(--seconds) ease-in-out infinite; }
+.moves-breathe-late { animation: circle-breathe var(--seconds) ease-in-out calc(var(--seconds) / -2) infinite; }
+.moves-glow { animation: circle-glow var(--seconds) ease-in-out infinite; }
+.moves-shimmer { animation: circle-shimmer var(--seconds) ease-in-out infinite; }
+.moves-rise { animation: circle-rise var(--seconds) ease-out infinite; }
+.moves-flash { animation: circle-flash var(--seconds) linear infinite; }
+.moves-beat { animation: circle-beat var(--seconds) ease-in-out infinite; }
+@keyframes circle-turn { to { transform: rotate(360deg); } }
+@keyframes circle-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes circle-breathe { 0%, 100% { transform: scale(.985) rotate(-1deg); } 50% { transform: scale(1.012) rotate(1deg); } }
+@keyframes circle-glow { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@keyframes circle-shimmer { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .78; transform: scale(.975); } }
+@keyframes circle-rise { 0% { opacity: 0; transform: scale(.88) rotate(-2deg); } 25% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04) rotate(3deg); } }
+@keyframes circle-flash { 0%, 62%, 100% { opacity: 1; } 66% { opacity: .62; } 72% { opacity: .95; } 77% { opacity: .7; } 86% { opacity: 1; } }
+@keyframes circle-beat { 0%, 44%, 100% { transform: scale(1); } 12% { transform: scale(1.014); } 22% { transform: scale(1.003); } 31% { transform: scale(1.010); } }
+
+/* A spell is laid in: the empty circle goes, the light comes up from the middle, the ring turns in, the crown opens, the spots light one after
+   another. Under a second, once. */
+.is-lighting > .circle-part { animation: circle-comes .55s cubic-bezier(.2, .8, .3, 1.15) backwards; }
+.is-lighting > [data-part="light"] { animation: circle-lights .7s ease-out backwards; }
+.is-lighting > [data-part="ring"] { animation-name: circle-turns-in; animation-delay: .05s; }
+.is-lighting > [data-part="heart"] { animation-delay: .12s; }
+.is-lighting > [data-part^="crown"], .is-lighting > [data-part="sparks"] { animation-delay: .22s; }
+.is-lighting > [data-part="ties"] { animation: circle-lights .4s ease-out .45s backwards; }
+.is-lighting > [data-part="sign"] { animation-delay: .1s; }
+.is-lighting > .augment-spot { animation: circle-comes .35s cubic-bezier(.2, .8, .3, 1.3) calc(.42s + var(--number) * .07s) backwards; }
+.is-leaving { animation: circle-leaves .3s ease-in forwards; }
+@keyframes circle-comes { from { opacity: 0; transform: scale(.72); } }
+@keyframes circle-turns-in { from { opacity: 0; transform: scale(.86) rotate(-40deg); } }
+@keyframes circle-lights { from { opacity: 0; } }
+@keyframes circle-leaves { to { opacity: 0; } }
+
+/* Nothing moves with "Shop animations" off, nor with the system's "Reduce motion": every part stands as it is drawn. */
+.is-still :is(.circle-layer, .circle-part, .augment-spot, .augment-spot svg) { animation: none; }
+.is-still.is-leaving { opacity: 0; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .augment-circle :is(.circle-layer, .circle-part, .augment-spot, .augment-spot svg) { animation: none; }
+  .augment-circle.is-leaving { opacity: 0; animation: none; }
+}
+
+/* A spot: a round button, a fifth of the circle wide; what is drawn in it is a little smaller. */
+:root .augment-spot { position: absolute; width: 20%; height: 20%; margin: -10% 0 0 -10%; padding: 0; border: 0; border-radius: 50%; background: none; }
+.augment-spot svg { display: block; width: 100%; height: 100%; }
+
+/* The panel the circle stands on: the rune circle's, dark in both themes, with the element's light. */
+:root .augment-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; align-items: center; min-height: 0; padding: 10px 16px 10px 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--tone, #4a5a7a) 45%, #2a2632); border-radius: 3px;
+  color: #ece0c4; background: radial-gradient(ellipse at 32% 50%, color-mix(in srgb, var(--tone, #2a3a6a) 16%, transparent), transparent 65%), color-mix(in srgb, #0d0b14 90%, transparent); box-shadow: 0 0 0 1px #000, 0 18px 40px #000000b0; }
+.augment-panel > .augment-circle { height: 100%; max-height: 440px; }
+.augment-side { display: grid; align-content: center; gap: 12px; min-width: 0; }
+.augment-side h4 { margin: 0; color: var(--light, #ece0c4); font: 700 1.125rem/1.25 var(--font-ui); }
+.augment-side p { margin: 0; color: #c8bda6; font: .8125rem/1.45 var(--font-ui); }
+.augment-side .augment-total { color: #ece0c4; }
+.augment-attribute { display: grid; gap: 6px; padding: 12px 0; border: solid #ffffff1f; border-width: 1px 0; }
+.augment-attribute strong { color: #fff6de; font: 700 .9375rem/1.3 var(--font-ui); }
+.augment-attribute .augment-change { color: #fff6de; font: 700 1.0625rem/1.3 var(--font-ui); }
+.augment-attribute .augment-change span { color: var(--light, #dcb46c); }
+.augment-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+:root .augment-button { min-height: 34px; padding: 7px 14px; border: 1px solid #6e5538; border-radius: 3px; color: var(--leather-text); background: #0d0907c0; font: 700 .8125rem/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; }
+:root .augment-button.is-main { border-color: var(--leather-accent); color: #1a110b; background: var(--leather-accent); }
+
+/* The two lists. */
+.shop-workspace[data-mode="augmentation"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); }
+.augment-lists { overflow: hidden; }
+.augment-lists .shop-stock-list { flex: 1 1 0; }
+.augment-lists .shop-list-title + .shop-stock-list + .shop-list-title { border-top: 1px solid var(--line-strong); }
+:root .augment-lists .shop-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; padding: 5px 10px; }
+.augment-seal, .augment-seal svg { display: block; width: 38px; height: 38px; }
+.augment-ranks-short { display: none; }
+.augment-lists .shop-row-price small { display: block; color: var(--muted); font-weight: 400; font-size: .6875rem; }
+:root .augment-lists .shop-row.is-placed { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--paper)); }
+
+/* A small window. */
+@media (max-width: 820px) {
+  :root .shop-hall .shop-workspace[data-mode="augmentation"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
+  :root .augment-panel { gap: 6px 10px; padding: 6px 10px 6px 6px; }
+  .augment-side { gap: 7px; }
+  .augment-side h4 { font-size: .9375rem; }
+  .augment-side p { font-size: .75rem; }
+  .augment-attribute { gap: 3px; padding: 7px 0; }
+  .augment-attribute .augment-change { font-size: .875rem; }
+  :root .augment-button { min-height: 30px; padding: 5px 9px; font-size: .75rem; }
+  :root .augment-lists .shop-stock-list { padding: 6px; }
+  :root .augment-lists .shop-row { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 0 7px; padding: 4px 6px; }
+  .augment-seal, .augment-seal svg { width: 26px; height: 26px; }
+  .augment-lists .shop-row-main strong { font-size: .8125rem; }
+  .augment-lists .shop-row-main small { font-size: .625rem; letter-spacing: 0; }
+  /* The ranks stand beside the name. The seal and the edge say the element: its word goes, so the line below stays one line. */
+  .augment-lists :is(.shop-row-price, .augment-element) { display: none; }
+  :root .augment-lists .shop-row-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: baseline; max-width: none; }
+  .augment-lists .shop-row-main small { grid-column: 1 / -1; }
+  .augment-ranks-short { display: block; color: var(--ember-dark); font: 700 .75rem/1.2 var(--font-ui); }
+  :root .augment-lists .shop-row-actions { grid-column: 3; }
+  :root .augment-lists .shop-row-actions button { min-height: 26px; padding: 3px 7px; font-size: .6875rem; }
+}
