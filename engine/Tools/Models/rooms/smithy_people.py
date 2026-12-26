@@ -17,10 +17,10 @@ from people import SLEEVE, Person, Pose, body_folds, skirt_folds
 from tones import M, add
 
 
-def smith(room):
-    """Bald and bearded, sleeves rolled, a leather apron to his shins, the hammer over his shoulder for the next blow."""
+def smith_dressed(face="smith"):
+    """The smith, at every hour the same: bald and bearded, sleeves rolled, a leather apron to his shins. `face`: another of his (faces.py)."""
     skin = ("#eebd98", "#b9745f", "#d79a86")
-    p = Person("man", "strong", skin, "smith", 1.035)
+    p = Person("man", "strong", skin, face, 1.035)
     shirt, shirt_ = p.cloth("smith-shirt", "#e9dcc2", "#a58f92")
     apron = add("smith-apron", "#8d5638", "#52302d", figure=1.0, kind="stone", mark="#7d4a30", mark_shade="#472826", strength=0.6)
     edge = add("smith-apron-edge", "#6d3f2c", "#3f2425", figure=1.0)
@@ -82,6 +82,12 @@ def smith(room):
         a, b, c = (H(side * t, h, o) for t, h, o in ((84, 0.112, 0.003), (84, 0.085, 0.006), (78, 0.050, 0.008)))
         lock(beard, [a, b, c], 0.026, 0.007, rings=14, taper=0.4, root=0.3)
     p.add(beard, hair, "head")
+    return p
+
+
+def smith(room):
+    """At the anvil, the hammer over his shoulder for the next blow."""
+    p = smith_dressed()
     # He stands behind the anvil's heel, turned to it and half to us; his left holds the work in the tongs, his right the hammer.
     at = Vector((0.66, 8.62, 0))
     yaw = -54.0
@@ -113,17 +119,17 @@ def smith(room):
     room.put(blade, shadow=False)
 
 
-def apprentice(room, rope):
-    """A boy hanging his weight on the bellows' pole, looking over his shoulder at the fire he makes."""
+def apprentice_dressed(face="apprentice", left="grip", right="grip"):
+    """The apprentice, a boy of fourteen: shirt and vest, a red-brown mop. `face`: another of his faces (faces.py)."""
     skin = ("#fbdcc2", "#dc9a86", "#eab4a4")
-    p = Person("man", "slender", skin, "apprentice", 0.86)
+    p = Person("man", "slender", skin, face, 0.86)
     shirt, shirt_ = p.cloth("boy-shirt", "#f3e9d3", "#b3a0a6")
     vest, vest_tones = p.cloth("boy-vest", "#4f7a5c", "#2d4a48")
     trousers = add("boy-trousers", "#8c6a4c", "#523a39", figure=1.0)
     boot = add("boy-boots", "#6b4636", "#3c2729", figure=1.0)
     hair = add("boy-hair", "#c0703a", "#77392c", figure=1.0)
     belt = add("boy-belt", "#5a3a2c", "#35221f", figure=1.0)
-    p.arms()
+    p.arms(left, right)
     p.trunk(shirt, 0.96, 1.352, 0.010, 34)
     sleeve = p.along_arm(shirt, 0.0, 0.62, 0.015, lambda t: 0.015 * math.sin(math.pi * t) ** 0.7, closed=True, crumple=0.007)
     p.creases(sleeve, sleeve.round, SLEEVE[:2] + SLEEVE[3:], shirt_, both=True)
@@ -140,6 +146,12 @@ def apprentice(room, rope):
     study = people.study("man_head")
     p.add(study.cap_mesh(), hair, "head")
     p.add(study.hair_mesh(), hair, "head")
+    return p
+
+
+def apprentice(room, rope):
+    """A boy hanging his weight on the bellows' pole, looking over his shoulder at the fire he makes."""
+    p = apprentice_dressed()
     at = Vector((-3.16, 8.92, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(38), 4, "Z")
     to = room_matrix.inverted()
@@ -210,11 +222,15 @@ def farmer(room):
     room.put(things.basket(0.150, 0.135), room_matrix @ place(0.235, -0.16, 0.665, turn=20))
 
 
+def dog_tones():
+    """The hound's coat: (brown, pale, dark)."""
+    return (add("dog", "#b98350", "#704638", kind="stone", mark="#a9743f", mark_shade="#633c31", strength=0.45),
+        add("dog-pale", "#f0dcb8", "#ab8b80"), add("dog-dark", "#6e452f", "#412a29"))
+
+
 def dog(room):
     """The smith's old hound, asleep where the floor is warm: curled, his nose on his paws."""
-    coat = add("dog", "#b98350", "#704638", kind="stone", mark="#a9743f", mark_shade="#633c31", strength=0.45)
-    pale = add("dog-pale", "#f0dcb8", "#ab8b80")
-    dark = add("dog-dark", "#6e452f", "#412a29")
+    coat, pale, dark = dog_tones()
     s = Shape("dog", 1)
     # The body: a bent loaf from the haunch round to the shoulder.
     path, share = spline_path([Vector(q) for q in ((0.30, 0.05, 0.135), (0.20, 0.13, 0.155), (0.02, 0.17, 0.160), (-0.16, 0.12, 0.150),
@@ -283,6 +299,10 @@ def stage_spot(x, y, depth):
 
 
 def build(room, rope, hour):
+    if hour != "dusk":                                                # the hours with a scene of their own (GM6-164)
+        import smithy_scenes
+        getattr(smithy_scenes, hour)(room, rope)
+        return
     smith(room)
     apprentice(room, rope)
     farmer(room)

@@ -1311,7 +1311,7 @@ No pack is committed (Q1).
   a garment's pieces can lie under another maker's folder and in another pack) and the body's pieces it hides.
   **Since GM6 steps C3 to C6** (2026-12-25): what a town sells and works with, a family of its own, `models-things.pak`
   (`models/things/<name>/model` and beside each its look, a `thing.look` record), by the same script (`make-parts.sh build |
-  check things`), its `.glb` files only in scratch; 139 models, 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
+  check things`), its `.glb` files only in scratch; 140 models (the armour's stand the last, GM6-125), 5.0 MB (`Docs/Game/Towns.md`, "Steps C3 to C6").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
@@ -1660,7 +1660,9 @@ parsing leaves out), `UI/Css/FontFaceDescriptors.cs`, `UI/Style/Stylesheet.cs` (
   with one copy of half its size, from which it is drawn at half its size and less; past a quarter that is finer than Chromium
   draws it.
 - **The rooms' pack** (GM6 step C2): `rooms.pak`, the shops' painted rooms as JPEGs (`ui/images/rooms/<room>-<family>-<hour>.jpg`), made by
-  `Tools/Scripts/make-rooms-pack.sh <folder>`. Not in the repo yet; everything does without it (`Docs/Game/Towns.md`, "What is left of the rooms").
+  `Tools/Scripts/make-rooms-pack.sh <folder>`. With `--moves` it also takes what moves in them (GM6-115): `<picture>-moves` (record
+  `ui.picture-moves`) and its sheet `<picture>-moves.png` (`Docs/Game/Towns.md`, "What moves in the rooms"). In the repo since 2026-12-26: 84 pictures; the game
+  does without it (there, "What is left of the rooms").
 - **The pack** (Q1, S7-5, S7-6): `make-ui-pack.sh` empties `$STATVENTURE_CACHE/ui-data/`, copies the five
   faces and the two licence texts there under `ui/fonts/` (`lato-regular.ttf`, `lato-semibold.ttf`,
   `lato-bold.ttf`, `stixtwotext-regular.otf`, `stixtwotext-italic.otf`, `lato-ofl.txt`, `stix-ofl.txt`) and

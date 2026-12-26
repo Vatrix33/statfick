@@ -32,7 +32,8 @@ public class HumanoidMachineTests
     /// <summary>
     /// The machine loads from models.pak (checked as every machine is, M7's rules): one layer, replacing, entering `stand`,
     /// its one state looping the library's `stand` at its own speed; no parameters, no transitions. Its file is the record's
-    /// own JSON form (the serializer writes it back byte for byte), and it names only clips the family's library has.
+    /// own JSON form (the serializer writes it back byte for byte), and it names only clips the family's library has
+    /// or is to get (<see cref="HumanoidClipList.Awaited"/>).
     /// </summary>
     [Fact]
     public void TheFiguresMachineStandsRelaxed()
@@ -50,6 +51,9 @@ public class HumanoidMachineTests
         var file = Path.Combine(HumanoidFiles.Machines, "figure.json");
         Assert.Equal(File.ReadAllText(file).TrimEnd('\n'), RecordSerializer.ToJson(machine).TrimEnd('\n'));
         var clips = HumanoidClipList.Clips().Select(c => c.Name).ToHashSet();
+        // The battle's machine has two states whose clips are still to come; once one is there it is awaited no more.
+        Assert.All(HumanoidClipList.Awaited, e => Assert.DoesNotContain(e.Name, clips));
+        clips.UnionWith(HumanoidClipList.Awaited.Select(e => e.Name));
         foreach (var name in HumanoidFiles.MachineNames())
         {
             var each = StateMachineDefinition.Load(data, "models/humanoid/machines/" + name);

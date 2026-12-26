@@ -210,6 +210,48 @@ public class BattleTurnsTests
         Assert.Equal(3, short_.EndsAfter(two, new BattleEffect.DelayedLoss(5), 3));
     }
 
+    /// <summary>
+    /// The largest number a mod may write doesn't turn round, so that what was to last longest would be over at once: it lasts as long as anything does in
+    /// a saved battle (<see cref="BattleState.Corrected"/>), up to the bearer's thousandth turn from now, and comes out of one as it went in.
+    /// </summary>
+    [Fact]
+    public void TheLongestThatCanBeWrittenLasts()
+    {
+        BattleEffect[] effects = [new BattleEffect.Stun(), new BattleEffect.Poison(1), new BattleEffect.TurnActionPoints(1), new BattleEffect.AccuracyFlat(1)];
+        foreach (var turns in new[] { 1001, 1e6, int.MaxValue - 1.0, int.MaxValue, 1e300 })
+            foreach (var effect in effects)
+                foreach (var own in new[] { false, true })
+                {
+                    var (hero, foe) = (Hero(), Foe());
+                    var battle = New(hero, foe);
+                    var bearer = own ? hero : foe;
+                    var began = Assert.IsType<EffectBegan>(Assert.Single(battle.Happened(() => battle.Put(bearer, battle.Lasting(bearer, "test", "Test", effect, turns, null)))));
+                    Assert.Equal((effect, own, bearer.Turns + 1000), (effect, own, began.Effect.Ends));
+                    Assert.InRange(began.Turns!.Value, 999, 1000);
+                    Assert.Equal(began.Effect.Ends, Assert.Single(battle.ToState().Corrected(OldScenes.Rules)!.Fighters[own ? 0 : 1].Effects).Ends);
+                    while (bearer.Turns < 3)
+                        battle.EndTurn();
+                    Assert.Equal(began.Effect.Ends, Assert.Single(bearer.Effects).Ends);
+                }
+        // Shorter ones are as long as they say.
+        var (one, two) = (Hero(), Foe());
+        var usual = New(one, two);
+        Assert.Equal((1000, 1000, 1000), (usual.EndsAfter(two, new BattleEffect.AccuracyFlat(1), 999), usual.EndsAfter(two, new BattleEffect.Poison(1), 1000), usual.EndsAfter(one, new BattleEffect.AccuracyFlat(1), 999)));
+        // What it leaves too: here one of the most turns after one of a single turn.
+        two.Effects = [For(two.Turns + 1, new BattleEffect.AccuracyFlat(1), "elixir") with { Aftermath = [new(new BattleEffect.AccuracyFlat(-1), int.MaxValue)] }];
+        while (two.Turns < 3)
+            usual.EndTurn();
+        Assert.Equal(new BattleEffect.AccuracyFlat(-1), Assert.Single(two.Effects).Effect);
+        // Nor does a battle in which everybody is stunned for that long run on for hours.
+        var (first, second) = (Hero(), Foe());
+        var still = New(first, second);
+        foreach (var fighter in new[] { first, second })
+            still.Put(fighter, still.Lasting(fighter, "test", "Test", new BattleEffect.Stun(), int.MaxValue, null));
+        still.EndTurn();
+        Assert.NotNull(still.Current);
+        Assert.InRange(still.Current.Turns, 1000, 1002);
+    }
+
     [Fact]
     public void AFallAtATurnsStartIsTheEndOfIt()
     {

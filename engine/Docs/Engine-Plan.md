@@ -75,15 +75,12 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
   screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). GM5-1 to
-  GM5-193 are answered (the last on 2026-12-25). **Next:** what stands under 11 to 13 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  GM5-196 are answered (the last on 2026-12-26), none is open. **Next:** what stands under 11, 14 and 15 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
-- **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
-  (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. Every question is answered (GM6-1 to GM6-187, the last on 2026-12-25). **Painted and approved, not in the repo yet:** 14 new room scenes, one for each
-  hour of the day (GM6-164; one is changed: the General Store's dog sleeps at night) and what moves in them (GM6-115).
-  **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others"). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
-  anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and
-  B5 …").
-- **GM7** (`Docs/Game/Magic.md`, being written): started on 2026-12-25; GM7-1 to GM7-22 are answered ("User decisions") but GM7-11, which goes to GM9 with the summon spells.
+- **GM6** (`Docs/Game/Towns.md`): **done** but for what waits for GM4 (the towns in the save, clock, map and regions: "What is left of A7, A8 and B5 …"): the rules (wave A), the shops' windows, Use in the pack (wave B), sounds and models of all
+  goods, the cauldron, the anvil, the Tailor's table (wave C), the painted rooms behind the windows with what moves in them (C2: seven rooms, three hours, four families of lands, 84 pictures in `rooms.pak`). GM6-1 to GM6-201 are answered, none is open.
+  **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others").
+- **GM7** (`Docs/Game/Magic.md`): started on 2026-12-25, designed the same night; GM7-1 to GM7-43 are answered ("User decisions"), none is open. Done: A1, A2 (the old game's results), A3 (the `spell` record and the seven old spells), A18 (the runes' rules), A23 (known spells on the sheet), C1 (captures of the old windows), D4 (the Augmentation circles, approved; into the game with C7), the first part of D8 (the Tower's and the Institute's rooms by day, approved). Being built: A4, A7, D1's samples (Fire's spells on the stage).
 - Unfinished work of the running session, scenes and code, is saved now and then on the branch `claude/eloquent-planck-snimdz-wip` (never to be merged).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -649,7 +646,8 @@ what needs the user's machines):**
     `~/.cache/stat-fick-build/reference-src/chromium-152-source/icons/`.
   - *Where it matters:* lines with icons, which are fallback runs. Every icon but ▲ ▼ is deeper than Lato (Noto Sans
     Symbols 2's ♜ 0.63 em against Lato's 0.213), so such a line is shallower than Chromium's. The same held for the
-    fallback fonts before. No captured line meets it: every captured state lays out box for box with the icons.
+    fallback fonts before. The first captured line that meets it is the companion's sheet in `magic-companion-spells` (GM7's step C1, 2026-12-26): four symbols up to 1.5 px too low, each named
+    with its distance in `MagicWindowReferenceTests`. The user (GM7-38, 2026-12-26): mend it now, before windows with symbols in their lines are built.
   - *Where to start:* a layout fixture of Lato lines holding a deep fallback glyph (or an icon) at `line-height: normal`,
     then `InlineLayout`'s line metrics against `AccumulateUsedFonts`.
 - No scrollbars from a transformed box reaching past the page (found 2026-11-14 by GM1 step 7; open, no go yet).
@@ -1771,6 +1769,12 @@ the design and the tests):
   **GM7-19** a called weather is "As strong as the natural one"; **GM7-20** Puppet Strings "Never works on" bosses and unique enemies (they still take the damage); **GM7-21** Prismatic Bolt takes "One of them at random" where a target
   resists several elements equally little; **GM7-22** six spells that share their name with a skill, a weapon or a weather "Keep the names". GM7-11 (undead casters) wasn't asked: it goes to GM9 with the summon spells. The questions with the
   options not taken: `Docs/Game/Magic.md`, "Decisions".
+- **The night's 39 questions of GM5, GM6 and GM7 (2026-12-26, one page with all 84 pictures of the shops): "All as recommended, except: GM6-188 c; GM7-35 b; GM7-41 b; GM7-26 c."** So GM5-194 to GM5-196, GM6-188 to GM6-201, GM7-11 and
+  GM7-23 to GM7-43 are answered. Not the recommendation: **GM6-188** the shop's line over faces in the castle city's Apothecary "Leave it"; **GM7-35** the two spell lists beside the Augmentation circle "Two tabs in a small window"; **GM7-41** the
+  archmage in the Tower's room "He stays where he was", though the line hides his face in a small window; **GM7-26** before a favourite rune is sold "“This item is favorited.” for both". The recommendation, in short: all rooms and circles as
+  shown; a boss loses both AP to a Paralytic Toxin, its text says so; sound and dust wait for the leap; a stunned ally runs when the party flees; every strike of a spell may set off a reaction; "nothing can slow them" lets Chilled and Soaked take
+  hold without the loss of Speed; the engine's too low symbols are mended now; Eventide Absolute's disc closes to a crescent; Undead creatures cast; summoned creatures are as strong as in the old game. The questions with the options not taken:
+  `Combat.md`, `Towns.md`, `Magic.md`, "Decisions".
 - **CLOUD-1, Blender in the cloud sessions' setup (2026-12-25, the same page): yes (recommended).** `Tools/Scripts/cloud-setup.sh` gets it (some 400 MB more to download at a session's start), so that every new session can make models and
   rooms at once. Built the same day: Blender's own Python module from PyPI, where `env.sh` looks for the pinned Blender (17 s here). Since the evening of that day the
   user has an environment "statfick" of their own (made from the session, approved by them: package managers and MCP servers, no other host) that runs the script as it is in the checkout, so a change to it holds from the next session on;
@@ -5992,6 +5996,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Then 355 with the painted rooms too: HP above the sheet's maximum after a battle left in the middle, the battle's stage pushed aside by the Tab key just after the window changed its size (the engine let a box scroll that
   only clips), the rewards' buttons below the edge of a low window (GM5-190). All mended.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build at `b4f51ca0`, all of it mended: 114 of 114. The packaged program not.
+- **Four older faults of the battle mended, and 2 AP for Tripwire and Paralytic Toxin (2026-12-26, the cloud session, at night, on lavapipe):** `Docs/Game/Combat.md`, "Status". On the joined state 1,378 tests of the battles, the stage, the items, the mods and the machines pass; the
+  whole suites didn't run again after them. Not run on a GPU or on Windows. GM5-194 to GM5-196 are asked.
+- **GM3's step 18 joined, and the whole of it tested (2026-12-26, the cloud session, at night, on lavapipe, at `10ba3d39`).** `main` (`fb40253c`: the light armour, the clothing, all armour as remade, eight joints a point) and what was built here since pull request 27
+  opened: the looks, moves and things of GM5 and GM6, the user's answers of 2026-12-25, GM7's design. The model packs and `data.pak` made anew from both. The game's 4,496 tests, three failed; the engine's 12,086, five failed. Six are this machine's known ones (named under "Both
+  whole suites with the night's rules in"). Two were the join's: the picture of armour beside the anvil shows the armour as remade, and `HumanoidMachineTests` didn't know the two clips the battle's machine still waits for (`HumanoidClipList.Awaited`). Mended at `40949530`, where the 43 tests
+  of the two classes and their neighbours pass. The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of `40949530`: 131 of 131. Not run on a GPU or on Windows, nor the packaged program.
 - **The night's work read once more by fresh eyes (2026-12-25, the same cloud session):** four readers, each part's findings tried to be refuted by another reader; seven faults held and are mended. The double click's rule (GM5-189) had
   three gaps (`Docs/Game/Combat.md`, "The random player"); the Tab key and the focus scrolled the page for what is fixed to the window (the sheet's "Field tools" button: 10 px at every Tab), which Chromium never does; a saved battle whose
   maximum is broken kept HP above the one worked out anew; with a UI scale a window could be 820.8 px wide in the page, where neither the shops' rule for medium windows nor the one for narrow ones held (the pack's the same at 650);

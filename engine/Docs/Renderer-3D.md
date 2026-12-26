@@ -619,6 +619,9 @@ come up.
   (`Renderer3D.Render` returns it: an item's group, which `Model.Draw` and `Terrain.Draw` take as
   their owner, or the item); `SurfaceViews.Pick` maps a viewport point through the element's CSS
   transforms into its picture.
+  Since GM6-115 a picture in a `surface` can say that its colours are premultiplied (`ISurfacePicture.Premultiplied`: it may
+  add light) and that it is part of the ground it lies on (`PartOfGround`: no layer of its own, the text over it keeps its
+  smoothing); both are no for views and stills, which are painted as before.
 - **A view's memory** (GM2-P33, 2026-11-20, GM2 step 11; `View3DMemoryTests`): a view's `RenderTarget3D` makes the sun's
   4096² shadow atlas (64 MiB) only at its first shadow pass (`ShadowMap` on first use, `HasShadowMap`), so a view with
   nothing that receives shadows (a figure alone: the game's portraits and the carousel's emblem) never makes it; its

@@ -209,8 +209,9 @@ public class BattleMachineTests
     }
 
     /// <summary>
-    /// What a figure is told to be, it is again after each clip that breaks into it: a guard and an evade held, not taken up
-    /// from their beginning; dazed; fleeing; coming forward when it stands away from its place. The first that holds, in that order.
+    /// What a figure is told to be, it is again after each clip that breaks into it: a guard held, not taken up from its
+    /// beginning; an evade held where it has leapt from its place, else leapt; dazed; fleeing; coming forward when it stands away
+    /// from its place. The first that holds, in that order.
     /// </summary>
     [Fact]
     public void AClipPlayedOnceEndsInWhatTheFigureStillIs()
@@ -227,27 +228,32 @@ public class BattleMachineTests
                 foreach (var what in told)
                     fighter.Tell(what);
                 fighter.Play(60);
+                // The game says so once an evade has carried the figure from its place.
+                fighter.Machine.SetBool("away", held == "evade-hold");
                 fighter.Tell(once);
                 fighter.Play(HumanoidClipList.Of(once).Frames + 1);
                 Assert.Equal([.. begin, once, held], fighter.Entered);
             }
-        // The way forward ends so too, whatever it was told on it.
-        foreach (var (told, held) in new (string[], string)[]
-        {
-            ([], "idle"), (["guard"], "guard-hold"), (["evade"], "evade-hold"), (["stunned"], "stunned"), (["flee"], "flee"),
-            (["evade", "guard"], "evade-hold"), (["flee", "evade"], "flee"), (["stunned", "flee"], "stunned"),
-        })
-        {
-            var fighter = new Fighter("male");
-            fighter.Tell("away");
-            fighter.Play(5);
-            // The game says so once it is in its place.
-            fighter.Machine.SetBool("away", false);
-            foreach (var what in told)
-                fighter.Tell(what);
-            fighter.Play(HumanoidClipList.Of("advance").Frames - 3);
-            Assert.Equal(["evade-return", held], fighter.Entered);
-        }
+        // In its place all the same, whatever it was told in the midst of the clip; the way forward ends so too.
+        foreach (var once in new[] { "advance", "return", "hurt", "critical-hurt", "stumble", "evade-return" })
+            foreach (var (told, next) in new (string[], string[])[]
+            {
+                ([], ["idle"]), (["guard"], ["guard-hold"]), (["evade"], ["evade", "evade-hold"]), (["stunned"], ["stunned"]), (["flee"], ["flee"]),
+                (["evade", "guard"], ["evade", "evade-hold"]), (["flee", "evade"], ["flee"]), (["stunned", "flee"], ["stunned"]), (["stunned", "evade"], ["stunned"]),
+            })
+            {
+                var fighter = new Fighter("male");
+                fighter.Tell(once == "evade-return" ? "away" : once);
+                fighter.Play(5);
+                // The game says so once it is in its place.
+                fighter.Machine.SetBool("away", false);
+                foreach (var what in told)
+                    fighter.Tell(what);
+                fighter.Play(HumanoidClipList.Of(once == "evade-return" ? "advance" : once).Frames - 3);
+                Assert.Equal([once, next[0]], fighter.Entered);
+                fighter.Play(HumanoidClipList.Of("evade").Frames + 1);
+                Assert.Equal([once, .. next], fighter.Entered);
+            }
         // Away from its place and no longer evading: forward first, then its guard.
         var back = new Fighter("male");
         back.Tell("away");
@@ -259,13 +265,13 @@ public class BattleMachineTests
         Assert.Equal(["hurt", "evade-return", "guard-hold"], back.Entered);
     }
 
-    /// <summary>A guard and an evade are left at once, while they are taken as when they are held: for the daze, for the way forward, for idling.</summary>
+    /// <summary>A guard and an evade are left at once, while they are taken as when they are held: for the daze, for running away, for the way forward, for idling.</summary>
     [Fact]
     public void AStanceIsLeftAtOnce()
     {
         foreach (var stance in new[] { "guard", "evade" })
             foreach (var (frames, state) in new[] { (5, stance), (40, stance + "-hold") })
-                foreach (var next in new[] { "stunned", "evade-return", "idle" })
+                foreach (var next in new[] { "stunned", "flee", "evade-return", "idle" })
                 {
                     if (stance == "guard" && next == "evade-return")
                         continue;
@@ -273,15 +279,28 @@ public class BattleMachineTests
                     fighter.Tell(stance);
                     fighter.Play(frames);
                     Assert.Equal(state, fighter.Machine.StateOf("base"));
+                    if (next is "stunned" or "flee")
+                        fighter.Tell(next);
+                    // Dazed before running.
                     if (next == "stunned")
-                        fighter.Tell("stunned");
-                    else
+                        fighter.Tell("flee");
+                    if (next is "evade-return" or "idle")
                         fighter.Machine.SetBool(stance, false);
                     fighter.Machine.SetBool("away", next == "evade-return");
                     fighter.Play(1);
                     // Straight into it: the way forward doesn't pass through the idle's fade.
                     Assert.Equal(state == stance ? [stance, next] : [stance, state, next], fighter.Entered);
                 }
+    }
+
+    /// <summary>A leap begins as softly from any clip as from standing, and so does running away from whatever a figure stands in.</summary>
+    [Fact]
+    public void ALeapAndAFlightBeginAsFromStanding()
+    {
+        var ways = Definition.Layers[0].Transitions;
+        double Fade(string from, string to) => ways.Single(way => way.From == from && way.To == to).Duration;
+        Assert.All(new[] { "advance", "return", "hurt", "critical-hurt", "stumble", "evade-return" }, clip => Assert.Equal(Fade("idle", "evade"), Fade(clip, "evade")));
+        Assert.All(new[] { "guard", "guard-hold", "evade", "evade-hold" }, stance => Assert.Equal(Fade("idle", "flee"), Fade(stance, "flee")));
     }
 
     /// <summary>A figure whose weapon goes, or changes for another, lets the one hold go for the other's at once.</summary>

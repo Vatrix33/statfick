@@ -1,0 +1,66 @@
+ui.picture-moves "Picture's movement" in ui/images by PlainNames
+  help: What moves in a painted picture: its flames, steam, sparks and the light they throw. It lies beside the picture as <picture>-moves, with a sheet of cut-outs, <picture>-moves.png.
+  size "Size"
+    help: The picture's width and height, in its pixels: all places are in them.
+  layers "Layers"
+    help: What is laid over the picture, from the back to the front.
+  lights "Lights"
+    help: What throws the light, up to three: the first one's share of every point's light is the red of the sheet's map, the second's the green, the third's the blue.
+  map "Map"
+    help: The width and height of the map of light, which lies in the sheet's left upper corner and covers the whole picture (needed with lights).
+ui.picture-layer "Picture layer"
+  help: A layer over the picture.
+ui.picture-light "Picture light"
+  help: A light in the picture that wavers: never brighter than it is painted.
+  strength "Strength": limits 0 or more and at most 1
+    help: How much of its light is gone when it is at its dimmest.
+  quick "Quick": limits 0 or more and at most 10
+    help: How quickly it wavers: a fire 1, a lantern less.
+ui.picture-layer.still "Still"
+  help: A cut-out that stands still: the ground behind what moves, painted without it, or what stands before it.
+  place "Place"
+    help: Where it lies in the picture: left, top, right, bottom.
+  sheet "Sheet"
+    help: Where its left upper corner is on the sheet.
+ui.picture-layer.flame "Flame"
+  help: A painted flame, cut out: it licks, bent and drawn out from its foot up.
+  place "Place"
+    help: Where it lies in the picture: left, top, right, bottom.
+  sheet "Sheet"
+    help: Where its left upper corner is on the sheet.
+  foot "Foot"
+    help: How far down the picture its foot is, which stands still.
+  high "High"
+    help: How high it is painted.
+  strength "Strength": limits 0 or more and at most 2
+    help: How wildly it licks: an open fire 1, a candle's flame less than half of that.
+ui.picture-layer.steam "Steam"
+  help: Steam that rises from a place and thins out.
+  at "At"
+    help: Where it rises from.
+  wide "Wide"
+    help: How wide it is there.
+  high "High"
+    help: How high it rises.
+  colour "Colour": colour
+    help: Its colour (#rrggbb).
+  much "Much": limits 0 or more and at most 1
+    help: How thick it is.
+ui.picture-layer.rising "Rising"
+  help: Sparks that climb out of a fire, or glints out of a brew, and go out.
+  at "At"
+    help: The middle of where they come from.
+  wide "Wide"
+    help: How far to each side of it most of them begin.
+  high "High"
+    help: How high they climb.
+  count "Count": limits 1 or more and at most 60
+    help: How many are in the air at once.
+  colour "Colour": colour
+    help: Their colour when they cool (#rrggbb).
+ui.picture-layer.struck "Struck"
+  help: Sparks that fly off hot iron in low arcs, a few now and then.
+  at "At"
+    help: Where they fly off.
+  reach "Reach"
+    help: How far they fly.

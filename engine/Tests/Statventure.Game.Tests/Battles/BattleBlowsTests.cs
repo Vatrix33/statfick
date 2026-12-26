@@ -26,6 +26,7 @@ public class BattleBlowsTests
     const string Balancer = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1";
     const string Hexbane = "armor-masterwork-hexbane-coat-40-bbmyt-hmslk-hmsth-s1";
     const string Vampiric = "armor-forged-brigandine-1-vpiro-vplin-vpiro-s0";
+    const string Rootbark = "armor-masterwork-rootbark-100-elmyt-hmwma-elhel-s2";
     static string Artifact(string name) => $"artifact-{name}-artifact";
 
     static Fighter One(string id, BattleSide side, int speed, ActorEquipment? worn = null, string? race = null, FighterTraits? traits = null, int strength = 50, string? summonedBy = null)
@@ -438,6 +439,42 @@ public class BattleBlowsTests
         battle.EndTurn();
         Hurt(summon, 1);
         Assert.DoesNotContain(battle.Attack(summon), one => one is PlumeKindled);
+    }
+
+    /// <summary>GM5-7: whoever falls as their turn starts has no other season then (the old game turned it all the same); once raised it comes with their next turn, whole.</summary>
+    [Fact]
+    public void ASeasonDoesntTurnForTheFallen()
+    {
+        static string[] Season(Fighter fighter) => [.. fighter.Effects.Where(timed => timed.Key.StartsWith("wearer-season:", StringComparison.Ordinal)).Select(timed => timed.Key["wearer-season:".Length..])];
+        // Summer comes with the third turn, a poison's end before it.
+        List<BattleEvent> DiesAsSummerComes(Battle battle, Fighter wearer)
+        {
+            while (wearer.Turns < 2)
+                battle.EndTurn();
+            wearer.Effects = [.. wearer.Effects, For(3, new BattleEffect.Poison(1e6))];
+            var happened = new List<BattleEvent>();
+            while (wearer.Turns < 3)
+                happened.AddRange(battle.EndTurn());
+            Assert.Contains(happened, one => one is Fell fell && fell.Fighter == wearer.Id);
+            Assert.DoesNotContain(happened, one => one is SeasonTurned);
+            Assert.Equal(0, wearer.Tally.Season);
+            return happened;
+        }
+        var (hero, foe) = (Hero(new() { Armor = Rootbark }), Foe());
+        Assert.IsType<BattleEnded>(DiesAsSummerComes(New([], hero, foe), hero)[^1]);
+
+        var friend = Friend(new() { Armor = Rootbark });
+        var battle = New([], hero = Hero(new() { Artifact1 = Artifact("phoenix-plume") }), friend, Foe());
+        DiesAsSummerComes(battle, friend);
+        while (!friend.Alive)
+            battle.EndTurn();
+        Assert.Equal((hero, 3, "spring"), (battle.Current, friend.Turns, Assert.Single(Season(friend))));
+        var next = new List<BattleEvent>();
+        while (battle.Current != friend)
+            next.AddRange(battle.EndTurn());
+        Assert.Equal(("friend", "Summer"), Assert.Single(next.OfType<SeasonTurned>()) is var turned ? (turned.Fighter, turned.Season) : default);
+        Assert.Equal((4, 1), (friend.Turns, friend.Tally.Season));
+        Assert.Equal(["summer", "summer"], Season(friend));
     }
 
     [Fact]

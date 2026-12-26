@@ -15,8 +15,8 @@ contradict each other or leave a number out. How the old game casts is in `comba
 descriptions. **(D)** = the weakening effect of a Dragonbreath spell. "t" = turns.
 
 **How it was made.** Scripts parsed every spell's rule line, its table row, its description, its augments and its values by
-level into one file, `spells.json` (556 records: the 549 and the 7 unchanged ones), at
-`/tmp/claude-0/s/554588943032/scratchpad/work-magic/content/spells.json`, with the scripts beside it (`parse1.py`,
+level into one file, `spells.json` (556 records: the 549 and the 7 unchanged ones), in the
+cloud session's scratch (`work-magic/content/`), with the scripts beside it (`parse1.py`,
 `parse2.py`, `auto.py`, `hand*.txt`, `build.py`). It is a worker's scratch and isn't kept: whoever writes the spell records
 should start from it while it is there, or from the drafts. 556 spells were parsed; none is left out. What the scripts could
 not read (every effect that isn't a status, a summon, a barrier, a heal, a stun or a plain percentage) was written by hand

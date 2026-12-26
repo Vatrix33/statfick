@@ -62,7 +62,7 @@ cover packs/data.pak -
 cover packs/models.pak -
 # The races' own models beside them, a pack per race (GM2, the user's Q77): made the same way, ours.
 cover packs/models-*.pak -
-# The shops' painted rooms (GM6 step C2): made in Blender from the repo's scripts, ours. Not in the repo yet.
+# The shops' painted rooms (GM6 step C2): made in Blender from the repo's scripts, ours.
 cover packs/rooms.pak -
 cover packs/ui.pak licenses/Lato-OFL.txt licenses/STIX-OFL.txt
 # The game's data library beside the program (M12-9, Q19; ours, the editor loads it).

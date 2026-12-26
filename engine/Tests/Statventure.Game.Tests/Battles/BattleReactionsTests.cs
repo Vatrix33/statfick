@@ -696,4 +696,22 @@ public class BattleReactionsTests
         Assert.Equal(["Gash", "Grace"], happened.OfType<EffectCured>().Select(cured => cured.Effect.Name));
         Assert.Equal((1100, "jolt x2"), (Losses(happened, "foe")[0].Amount, Borne(foe)));
     }
+
+    /// <summary>Stacks of the largest number there is, one more or as many again: they stay the most, and don't turn round to one.</summary>
+    [Fact]
+    public void AModsMostStacksStayTheMost()
+    {
+        var elements = new BattleElements(new Dictionary<string, BattleStatus>
+        {
+            ["gash"] = new() { Name = "Gash", Element = "blood" }, ["jolt"] = new() { Name = "Jolt", Element = "lightning", MostStacks = int.MaxValue },
+        }, new Dictionary<string, BattleReaction> { ["feed"] = new() { Name = "Feed", Element = "ice", Statuses = ["gash"], Feeds = "jolt", MoreStacks = int.MaxValue } });
+        var rules = new BattleRules(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Elements = elements };
+        var (hero, foe) = (Hero(), Foe());
+        var table = new Table(rules, hero, foe);
+        table.Lay(hero, foe, "gash");
+        table.Strike(HitOf(hero, "ice"), [foe], new(Sure("jolt")), 0);
+        Assert.Equal(int.MaxValue, Status(foe, "jolt").Stacks);
+        table.Lay(hero, foe, "jolt");
+        Assert.Equal(int.MaxValue, Status(foe, "jolt").Stacks);
+    }
 }

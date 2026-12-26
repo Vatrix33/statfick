@@ -41,12 +41,13 @@ TOP = 1.20 * UNIT
 LAMP = Vector((0.33, 6.72, 2.36))
 FAR_LAMP = Vector((1.36, 6.55, 2.30))
 CANDLE = Vector((-0.02, 5.32, TOP))
+NIGHT_CANDLE = CANDLE + Z * 0.40                                  # by night on a tall stick: the only light but the moon
 
 WALLS = {"oak": ("#f4e2c4", "#b6958f", "#e8d2ae", "#a88784"), "sandstone": ("#f8e6bf", "#c29d82", "#edd5a4", "#b28d75"),
-    "granite": ("#e6e2d8", "#a09aa8", "#d5d0c4", "#908a9a")}
-ROSE = {"oak": ("#bf8278", "#74484f"), "sandstone": ("#4f9f98", "#305f6a"), "granite": ("#7f8db0", "#4b5474")}
+    "granite": ("#d2dbe5", "#8b94ae", "#c1ccd8", "#7c86a1"), "basalt": ("#b3a199", "#7a6875", "#a3918b", "#6d5b69")}
+ROSE = {"oak": ("#bf8278", "#74484f"), "sandstone": ("#4f9f98", "#305f6a"), "granite": ("#7f8db0", "#4b5474"), "basalt": ("#8f4445", "#562a36")}
 FLOORS = {"oak": ("#d0a878", "#83615a", "#be9465", "#75544f"), "sandstone": ("#dcb27c", "#94694f", "#caa068", "#835b45"),
-    "granite": ("#b39c82", "#6b5b57", "#a18a71", "#5e4f4d")}
+    "granite": ("#a99b8d", "#645b62", "#988a7d", "#585058"), "basalt": ("#98776a", "#5b4549", "#836459", "#4e3a40")}
 
 
 def back(x, z, out):
@@ -214,7 +215,24 @@ def forms(room):
     room.put(clothes.ribbon([m @ Vector(p) for p in line], tape, 0.013, 1, 60))
 
 
-def furniture(room):
+def table():
+    return goods.good("fixtures", "tailor-table").shape(place(*TABLE) @ Matrix.Rotation(math.radians(-3), 4, "Z") @ Matrix.Scale(UNIT / 0.05, 4))
+
+
+def bolts_on_the_table():
+    """Points on the bolts that lie at the table's back, in the room, close enough for a cloth to lie on them (acting.Ground)."""
+    s, points = table(), []
+    v = [Vector(p) for p in s.v]
+    for f in s.f:
+        q = [v[i] for i in f]
+        if all(p.y > 5.10 and p.z > TOP + 0.010 for p in q):
+            for a, b in zip(q, q[1:] + q[:1]):
+                n = max(1, round((b - a).length / 0.02))
+                points += [a.lerp(b, k / n) for k in range(n)]
+    return points
+
+
+def furniture(room, hour):
     room.put(clothes.mirror(1.72, 0.54), place(-2.45, 7.12, 0, turn=28, tip=-3))
     # The stool the customer stands on: a round step.
     s = Shape("step", 1)
@@ -225,15 +243,28 @@ def furniture(room):
     lathe(s, [(0.285, 0.0), (0.285, 0.035), (0.272, 0.042)], place(*STOOL), 40, M.trim, tint=0.0)
     room.put(s)
     # The table with everything on it, the things family's own.
-    thing = goods.good("fixtures", "tailor-table")
-    room.put(thing.shape(place(*TABLE) @ Matrix.Rotation(math.radians(-3), 4, "Z") @ Matrix.Scale(UNIT / 0.05, 4)))
+    room.put(table())
+    at = NIGHT_CANDLE if hour == "night" else CANDLE
     dish, flame = things.candle()
-    room.put(dish, place(*CANDLE, size=1.0))
-    room.put(flame, place(*CANDLE, size=1.0), shadow=False)
-    # The customer's own things on a chair by the glass: a cloak over its back, a sword in its sheath, a pair of gloves.
+    room.put(dish, place(*at, size=1.0))
+    room.put(flame, place(*at, size=1.0), shadow=False)
+    if hour == "night":
+        s = Shape("candlestick", 1)
+        lathe(s, [(0.0, 0.0), (0.075, 0.0), (0.078, 0.012), (0.040, 0.024), (0.018, 0.045), (0.015, 0.080), (0.026, 0.095), (0.015, 0.112),
+            (0.012, 0.230), (0.024, 0.250), (0.013, 0.270), (0.013, 0.350), (0.030, 0.385), (0.048, 0.398), (0.0, 0.398)], place(*CANDLE), 24,
+            M.brass, tint=0.0)
+        room.put(s)
+    # The customer's own things on a chair by the glass, while she is there: a cloak over its back, a sword in its sheath, a pair of gloves.
     at = spot(270, 640, 5.0)
     here = place(at.x, at.y, 0, turn=38)
     room.put(clothes.chair(), here)
+    if hour == "night":                                                   # the apprentice's broom leans there
+        import wares
+        foot = here @ Vector((0.33, 0.10, 0.0))
+        up = (here @ Vector((0.20, 0.235, 0.965)) - foot).normalized()
+        room.put(wares.broom(1.62, 4), Matrix.Translation(foot) @ Z.rotation_difference(up).to_matrix().to_4x4())
+    if hour != "day":
+        return
     s = Shape("laid-cloak", 1)
     mat, _ = clothes.cloth(3.0, -0.22)
     s.part(0.0, smooth=True)
@@ -273,7 +304,7 @@ def furniture(room):
     room.put(s, here)
 
 
-def hung(room):
+def hung(room, hour):
     """What hangs from the beam: paper patterns, a pair of shears, a ribbon board; and the lamps."""
     y, z = 6.86, 2.53
     s = Shape("pegs", 1)
@@ -288,7 +319,14 @@ def hung(room):
     for i, at in enumerate((LAMP, FAR_LAMP)):
         iron, glass = things.lantern(1.12 - 0.1 * i, 3 + i)
         room.put(iron, place(*at, turn=12 - 30 * i))
-        room.put(glass, place(*at, turn=12 - 30 * i), shadow=False)
+        if hour == "night":                                               # out: the master sews by a candle
+            glass = Shape("lantern-dark", i)
+            k = 1.12 - 0.1 * i
+            lathe(glass, [(0.060 * k, -0.318 * k), (0.064 * k, -0.300 * k), (0.064 * k, -0.160 * k), (0.058 * k, -0.140 * k)], seg=20,
+                mat=add("lantern-out", "#8f9a8c", "#4d5570", gloss=0.5), tint=0.0)
+            room.put(glass, place(*at, turn=12 - 30 * i))
+        else:
+            room.put(glass, place(*at, turn=12 - 30 * i), shadow=False)
         s = Shape("lamp-chain", i)
         chain(s, at, at + Vector((0, 0.02, 0.46 - 0.05 * i)), mat=M["iron-dark"])
         room.put(s)
@@ -369,7 +407,7 @@ def outside(room):
     lathe(s, [(0.09, 17.4), (0.09, 18.7), (0.22, 18.8), (0.22, 19.1), (0.0, 19.2)], place(*at), 10, t["sign"] if "sign" in t else M.trim, tint=0.0)
     room.put(s, ink=False)
     country.wood(room, [(-52 + 4.2 * i, 96 + 5 * math.sin(2.1 * i), -1.5) for i in range(13)], 7.0, 2)
-    country.hills(room, (("hill", 150, 9.0, 0.05, 2), ("far-hill", 420, 46, 0.015, 3)), (-0.60, -0.10))
+    country.hills(room, (("hill", 150, 9.0, 0.05, 2), ("far-hill", 420, 46, 0.015, 3)), (-0.60, -0.10), (-0.445, 0.062))
     # The bough: an old cherry leans over the roof.
     s = Shape("bough", 2)
     root = Vector((-7.4, 10.6, 3.55))
@@ -410,7 +448,7 @@ def way(side, steep):
 SUNS = {"day": way(-76, 44), "dusk": way(-72, 15), "night": way(-66, 42)}
 
 
-def lights():
+def lights(hour):
     y0, v0, y1, v1 = GLASS
     c = slope((y0 + y1) / 2, (v0 + v1) / 2, -0.25)
     lamp = stage.lamp("sky", "AREA", c, 330, c + INTO * 3 + Vector((0.6, 0, 0)), shape="RECTANGLE", size=1.7, size_y=3.4)
@@ -418,12 +456,17 @@ def lights():
     stage.sun("day", SUNS["day"], 3.2, 0.6)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
-    stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.28)), 42, shadow_soft_size=0.05)
-    stage.lamp("lamp", "POINT", FAR_LAMP + Vector((0, 0, -0.26)), 34, shadow_soft_size=0.05)
-    stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.24)), 14, shadow_soft_size=0.03)
-    # What the walls throw back into two faces and onto the bolts.
-    for at, power in (((0.62, 3.80, 1.95), 13), ((-1.05, 5.20, 1.80), 13), ((-0.02, 5.60, 1.50), 18)):
-        stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
+    if hour == "night":
+        burning = [(NIGHT_CANDLE + Vector((0, -0.03, 0.17)), 40, 0.03), (Vector((0.10, 4.55, 1.30)), 9, 0.30), (Vector((1.25, 4.70, 1.45)), 6, 0.30)]
+    else:
+        burning = [(LAMP + Vector((0, 0, -0.28)), 42, 0.05), (FAR_LAMP + Vector((0, 0, -0.26)), 34, 0.05), (CANDLE + Vector((0, -0.03, 0.24)), 14,
+            0.03)]
+        # What the walls throw back into two faces and onto the bolts.
+        burning += [((0.62, 3.80, 1.95), 13, 0.30), ((-1.05, 5.20, 1.80), 13, 0.30), ((-0.02, 5.60, 1.50), 18, 0.30)]
+    if hour == "dusk":                                                    # a little for the sweeper's bent face
+        burning.append(((-0.72, 4.10, 1.10), 7, 0.30))
+    for at, power, soft in burning:
+        stage.lamp("lamp", "POINT", at, power, shadow_soft_size=soft)
     stage.lamp("fill", "AREA", (-0.2, 0.4, 2.4), 260, (0.1, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
@@ -441,28 +484,35 @@ def build(region="oak", people=True, hour="day"):
     stock(room)
     rail(room)
     forms(room)
-    furniture(room)
-    hung(room)
+    furniture(room, hour)
+    hung(room, hour)
     floor_things(room)
     outside(room)
     if people:
         import tailor_people
         tailor_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
 def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.28, 1.0], [FAR_LAMP.x, FAR_LAMP.y, FAR_LAMP.z - 0.26, 0.85], [CANDLE.x, CANDLE.y, CANDLE.z + 0.21, 0.55]]
+    halos = [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"], [*lamps_[1][:3], 0.9, 0.9, "#ffb85c"], [*lamps_[2][:3], 0.6, 0.7, "#ffb85c"]]
+    if hour == "night":
+        lamps_ = [[NIGHT_CANDLE.x, NIGHT_CANDLE.y, NIGHT_CANDLE.z + 0.14, 1.0]]
+        halos = [[*lamps_[0][:3], 0.9, 1.1, "#ffb85c"]]
+    dusk = {"out": {"from": [-0.62, -0.42, 0.50]}}
+    if hour == "dusk":                                                    # less haze than elsewhere: the master and his shears stand at its far end
+        dusk["air"] = ["#ff9d50", 0.42]
     frame = {"at": [LEFT, 0, KNEE], "u": [0, 1, 0], "v": list(UP), "into": list(INTO)}
     return {"wall": WALL + 0.10, "sides": [LEFT - 0.3, RIGHT + 0.1],
         "openings": [{"frame": frame, "rect": GLASS, "sky": 1.25, "air": 1.0, "bars": {"x": [0.25, 0.5, 0.75], "z": [], "wide": 0.10}}],
         "suns": {k: list(v) for k, v in SUNS.items()},
         "lights": {"lamp": {"at": lamps_, "size": 0.60, "power": 1.6}},
-        "halos": [[*lamps_[0][:3], 1.0, 1.0, "#ffb85c"], [*lamps_[1][:3], 0.9, 0.9, "#ffb85c"], [*lamps_[2][:3], 0.6, 0.7, "#ffb85c"]],
+        "halos": halos,
         "dust": [150, 60, 1000, 640],
-        "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
+        "hours": {"dusk": dusk, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
             "air": ["#a9c0ff", 0.26], "floor": 0.80}},
         "moon": [206, 92, 13.0], "stars": [0, 0, 340, 250],
         "clouds": [[96, 150, 62, 1], [268, 96, 44, 2], [200, 34, 40, 3]], "panes": [list(p) for p in country.panes]}

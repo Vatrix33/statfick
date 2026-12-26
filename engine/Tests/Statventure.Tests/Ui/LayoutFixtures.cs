@@ -764,6 +764,63 @@ public static class LayoutFixtures
             <div class="g"><div></div><div></div><div></div></div>
             <div><div class="h" style="display:inline-block"></div></div>
             """),
+        // The limits a ratio hands over from one side to the other, and the content's least size under a ratio (the rune circle's
+        // and its slots', GM7 step C1).
+        new("aspect-limits", 700, 1500, """
+            .row { position: relative; display: grid; justify-items: center; width: 411px; height: 233px; margin-bottom: 6px; background: #eee; }
+            .circle { height: 100%; max-height: 171px; min-height: 120px; aspect-ratio: 1; background: #ccc; }
+            .slot { position: absolute; display: grid; place-items: center; box-sizing: border-box; width: 17%; aspect-ratio: 1; border: 2px solid; font: 13px/1 Lato; }
+            .slot svg { width: 78%; height: 78%; }
+            .area { position: relative; width: 411px; height: 233px; margin-bottom: 6px; background: #eee; }
+            .area > * { position: absolute; background: #aaa; }
+            .flow { width: 411px; margin-bottom: 6px; }
+            .flow > * { background: #aaa; margin-bottom: 3px; }
+            .tall { height: 90px; width: 20px; background: #777; }
+            .wide { height: 10px; width: 95px; background: #777; }
+            .full { height: 100%; background: #777; }
+            .fit { width: max-content; background: #eee; padding: 2px; margin-bottom: 6px; }
+            """, """
+            <div class="row"><div class="circle"><div class="slot" style="left:10%;top:13%"><svg viewBox="-17 -22 34 44"></svg></div><div class="slot" style="left:60%;top:13%"><svg viewBox="0 0 40 30"></svg></div>
+            <div class="slot" style="left:10%;top:60%">1</div><div class="slot" style="left:60%;top:60%;min-height:0"><svg viewBox="-17 -22 34 44"></svg></div></div></div>
+            <div class="row" style="height:97px"><div class="circle"></div></div>
+            <div class="area">
+              <div style="width:60px;aspect-ratio:1;left:0;top:0"><div class="tall"></div></div>
+              <div style="width:60px;aspect-ratio:1;left:70px;top:0;overflow:hidden"><div class="tall"></div></div>
+              <div style="width:60px;aspect-ratio:1;left:140px;top:0;max-height:71px"><div class="tall"></div></div>
+              <div style="width:60px;aspect-ratio:1;left:210px;top:0;padding:7px"><div class="full"><div class="tall"></div></div></div>
+              <div style="width:60px;aspect-ratio:1;left:300px;top:0;display:grid;grid-template-rows:1fr 1fr"><div class="tall"></div><div>b</div></div>
+              <div style="width:60px;aspect-ratio:1;left:0;top:120px;min-height:81px"></div>
+              <div style="height:200px;max-height:55px;aspect-ratio:3/2;left:70px;top:120px"></div>
+              <div style="height:20px;min-height:41px;aspect-ratio:3/2;left:160px;top:120px"></div>
+              <div style="height:20px;aspect-ratio:3/2;left:230px;top:120px"><div class="wide"></div></div>
+              <div style="height:20px;aspect-ratio:3/2;left:330px;top:120px;overflow:hidden"><div class="wide"></div></div>
+              <div style="width:30px;aspect-ratio:1;left:370px;top:0;min-height:20px"><div class="tall"></div></div>
+            </div>
+            <div class="area">
+              <div style="left:3px;right:200px;top:5px;bottom:100px;aspect-ratio:4"></div>
+              <div style="right:5px;top:5px;bottom:150px;aspect-ratio:2"></div>
+              <div style="left:3px;right:5px;top:150px;aspect-ratio:7;max-height:33px"></div>
+              <div style="left:3px;top:190px;aspect-ratio:3;min-height:31px"></div>
+            </div>
+            <div class="flow">
+              <div style="height:200px;max-height:47px;aspect-ratio:3/2;padding:3px 5px;border:1px solid"></div>
+              <div style="height:200px;max-height:47px;aspect-ratio:3/2;padding:3px 5px;border:1px solid;box-sizing:border-box"></div>
+              <div style="height:20px;min-height:37px;aspect-ratio:3/2"></div>
+              <div style="height:20px;aspect-ratio:3/2"><div class="wide"></div></div>
+              <div style="height:20px;aspect-ratio:3/2;min-width:0"><div class="wide"></div></div>
+              <div style="height:20px;aspect-ratio:3/2;max-width:71px"><div class="wide"></div></div>
+              <div style="aspect-ratio:3/2;max-height:43px"></div>
+              <div style="aspect-ratio:12;min-height:43px"></div>
+              <div style="aspect-ratio:7;padding:11px 0;box-sizing:border-box;width:20px"></div>
+            </div>
+            <div class="fit"><div style="height:200px;max-height:47px;aspect-ratio:3/2;background:#aaa"></div></div>
+            <div class="fit"><div style="height:20px;min-height:37px;aspect-ratio:3/2;background:#aaa"></div></div>
+            <div class="fit"><div style="height:20px;aspect-ratio:3/2;background:#aaa"><div class="wide"></div></div></div>
+            <div class="fit"><div style="max-height:20px;aspect-ratio:3/2;background:#aaa"><div class="wide"></div></div></div>
+            <div class="fit"><div style="width:50%;max-height:20px;aspect-ratio:3/2;background:#aaa"><div class="wide"></div></div></div>
+            <div class="fit"><div style="aspect-ratio:7;padding:11px 0;box-sizing:border-box;background:#aaa"></div></div>
+            <div class="fit"><div style="height:20px;aspect-ratio:3/2;overflow:hidden;background:#aaa"><div class="wide"></div></div></div>
+            """),
         new("lists", 600, 500, """
             ul, ol { width: 300px; }
             .none { list-style: none; padding: 0; margin: 0; }

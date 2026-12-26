@@ -34,12 +34,15 @@ sealed class OldGameReference
     /// <summary>
     /// Texts the user has changed since: the results are read with the new ones in their place, so whatever shows them is compared
     /// as before. Healing gear counts outside a battle too and says so (GM6-13, GM6-23, 2026-12-23); what changes Accuracy says
-    /// "Accuracy", which isn't the hit chance (GM6-64, 2026-12-24): two consumables, four artifacts, and an effect in words.
+    /// "Accuracy", which isn't the hit chance (GM6-64, 2026-12-24): two consumables, four artifacts, and an effect in words. Tripwire
+    /// and Paralytic Toxin take 2 AP where they took 1 (GM5-193, 2026-12-25; <see cref="OldItemFiles.Losses"/>): both texts, and the
+    /// toxin's effect in words. (The old battle's lines, "1 AP lost on its next turn", stay as they were.)
     /// </summary>
     public static readonly IReadOnlyList<(string Old, string New)> Reworded =
     [
         ("Healing you receive in battle", "Healing you receive"), ("Every heal you cause in battle", "Every heal you cause"),
         ("% hit chance", "% Accuracy"), ("eapon hit chance +", "eapon Accuracy +"), ("ranged hit chance +", "ranged Accuracy +"),
+        ("it loses 1 AP on its next turn", "it loses 2 AP on its next turn"), ("−1 AP next turn", "−2 AP next turn"),
     ];
 
     /// <summary>A text of the old game's as the port has it now.</summary>

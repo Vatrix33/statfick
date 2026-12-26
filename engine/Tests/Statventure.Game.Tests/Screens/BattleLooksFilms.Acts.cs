@@ -67,7 +67,7 @@ public partial class BattleLooksFilms
         BattleEvent[] then = kind switch
         {
             TrapKind.Spring or TrapKind.Sentry => [sprung, Hurts(b, "enemy-1", 38, cause, "player")],
-            TrapKind.Tripwire => [sprung, new LossAwaits("enemy-1", 1, ActionPointLoss.Traps, cause)],
+            TrapKind.Tripwire => [sprung, new LossAwaits("enemy-1", 2, ActionPointLoss.Traps, cause)],
             TrapKind.WeightedNet => [sprung, new EffectBegan("enemy-1", On("net-stun", new BattleEffect.Stun()))],
             TrapKind.Smoke => [sprung, .. b.S.Battle.Fighters.Where(one => one.Side == BattleSide.Party).Select(one => new EffectBegan(one.Id, On("smoke", new BattleEffect.DefensePercent("evasion", 20))))],
             TrapKind.GravityWell => [sprung, .. b.S.Battle.Fighters.Where(one => one.Side == BattleSide.Enemies).Select(one => new LossAwaits(one.Id, 1, ActionPointLoss.Traps, cause))],

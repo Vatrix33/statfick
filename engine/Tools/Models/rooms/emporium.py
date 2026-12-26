@@ -30,17 +30,19 @@ TOPS = (0.52, 0.96, 1.38, 1.80, 2.22, 2.66, 3.06)
 COUNTER = (-1.98, 0.72, 6.98, 7.60)
 HIGH = 0.98
 CANDLE = Vector((-1.68, 7.22, HIGH))
+NIGHT_CANDLE = Vector((-1.24, 7.14, HIGH))                        # by night beside the ledger
 LADDER = (Vector((1.98, 9.62, 0.0)), Vector((2.66, 9.80, 2.86)))
 LANTERNS = [((-3.30, 9.2, 2.36), 0.17, "rose"), ((-2.62, 9.2, 2.50), 0.13, "gold"), ((1.62, 9.2, 2.46), 0.16, "jade"),
     ((2.20, 9.2, 2.26), 0.13, "plum"),
     ((-2.96, 11.6, 2.62), 0.16, "jade"), ((-0.20, 11.6, 2.78), 0.15, "rose"), ((0.72, 11.6, 2.56), 0.18, "gold"), ((1.52, 11.6, 2.74), 0.14, "blue"),
     ((-3.86, 7.4, 2.24), 0.12, "blue"), ((1.02, 9.2, 2.62), 0.11, "gold")]
+LATE = (5, 6, 7)                                                  # which of them still burn by night: over the counter's end, small and few
 PAPER = {"rose": ("#ff8a72", "#e85d5c"), "gold": ("#ffd070", "#f2a344"), "jade": ("#8fdcaa", "#4fae86"), "plum": ("#d59af0", "#a067cc"),
     "blue": ("#8fc4ff", "#5b8fe0")}
 
-BOARD = {"oak": ("#d9b98c", "#8f7068"), "sandstone": ("#ecd09a", "#ad8568"), "granite": ("#bfb3a4", "#766c74")}
+BOARD = {"oak": ("#d9b98c", "#8f7068"), "sandstone": ("#ecd09a", "#ad8568"), "granite": ("#bfb3a4", "#766c74"), "basalt": ("#ab9285", "#6b5859")}
 PLANK = {"oak": ("#b57f50", "#6c4639", "#9d6c43", "#5c3a32"), "sandstone": ("#cf9d62", "#865c42", "#bb8a52", "#754f3a"),
-    "granite": ("#9a7a60", "#5b4540", "#866a53", "#4d3a38")}
+    "granite": ("#9a7a60", "#5b4540", "#866a53", "#4d3a38"), "basalt": ("#866253", "#503a3c", "#725145", "#432f34")}
 
 
 def back(x, z, out):
@@ -218,11 +220,11 @@ def shelves(room):
             turned.put(s)
 
 
-def paper_lantern(size, colour, seed=0):
+def paper_lantern(size, colour, seed=0, burning=True):
     """A lantern of coloured paper, ribbed, its caps of wood, a tassel under it; its middle at 0."""
     s = Shape("paper-lantern", seed)
     lit, shade = PAPER[colour]
-    paper = add("paper-" + colour, lit, shade, glow=0.85)
+    paper = add("paper-" + colour, lit, shade, glow=0.85) if burning else add("paper-out-" + colour, mixed(lit, "#e8dccb", 0.25), shade)
     ribs = 7
     s.part(0.0, smooth=True)
     profile = []
@@ -240,12 +242,18 @@ def paper_lantern(size, colour, seed=0):
     return s
 
 
-def hung(room):
+def burning(hour):
+    """The numbers of the lanterns that burn: by night, when the shop is shut, three of them."""
+    return LATE if hour == "night" else tuple(range(len(LANTERNS)))
+
+
+def hung(room, hour):
     """Under the ties: the lanterns, a ship under sail, a rug, herbs and a row of pans."""
     s = Shape("cords", 1)
-    for at, size, colour in LANTERNS:
+    for i, (at, size, colour) in enumerate(LANTERNS):
         at = Vector(at)
-        room.put(paper_lantern(size, colour, round(at.x * 10)), place(*at), shadow=False)
+        lit = i in burning(hour)
+        room.put(paper_lantern(size, colour, round(at.x * 10), lit), place(*at), shadow=not lit)
         tube(s, [at + Z * size * 1.1, (at.x, at.y, 3.3)], 0.004, 5, M.rope, 2, tint=0.0)
     room.put(s, ink=False)
     ship(room, place(-1.55, 9.2, 2.30, turn=-24, roll=-4, size=0.92))
@@ -320,15 +328,16 @@ def ladder(room):
     room.put(s)
 
 
-def counter(room):
+def counter(room, hour):
     x0, x1, y0, y1 = COUNTER
     wares.counter(room, x0, x1, y0, y1, HIGH, 6, front=M["shop-paint"], mat=M["dark-oak"])
     top = lambda x, y=y0 + 0.18, turn=0.0, z=HIGH: place(x, y, z, turn=turn)                                                              # noqa: E731
     room.put(wares.scales(0.36), top(-1.30, y0 + 0.36, 8))
     room.put(wares.open_book(0.34, 0.24, 1), top(-0.92, y0 + 0.19, 8))
     dish, flame = things.candle()
-    room.put(dish, place(*CANDLE, size=1.1))
-    room.put(flame, place(*CANDLE, size=1.1), shadow=False)
+    at = NIGHT_CANDLE if hour == "night" else CANDLE
+    room.put(dish, place(*at, size=1.1))
+    room.put(flame, place(*at, size=1.1), shadow=False)
     s = Shape("coins", 1)
     for i, (dx, dy, n) in enumerate(((0, 0, 7), (0.045, 0.02, 4), (0.02, -0.04, 2), (0.09, -0.02, 3), (-0.05, -0.03, 1), (0.13, 0.03, 1))):
         for k in range(n):
@@ -381,16 +390,31 @@ def globe(room, at, size=1.0):
     room.put(s)
 
 
-def spyglass(room, at, turn=0.0):
-    """A long spyglass of brass on three legs."""
+GLASS_AT = Vector((-1.4512, 6.90, 0.0))
+
+
+def spyglass_stands(hour):
+    """How the spyglass is set: (its turn, how much higher than at dusk, how far from upright): by day drawn up for the captain's eye."""
+    return {"day": (-10, 0.470, 81), "dusk": (24, 0.0, 66), "night": (125, 0.0, 66)}[hour]
+
+
+def eyepiece(hour):
+    """Where one looks into the spyglass, and the way one looks."""
+    turn, up, lean = spyglass_stands(hour)
+    m = place(*GLASS_AT, turn=turn) @ place(0, 0, 1.23 + up) @ Matrix.Rotation(math.radians(lean), 4, "Y")
+    return m @ Vector((0, 0, -0.40)), m.to_3x3() @ Z
+
+
+def spyglass(room, at, turn=0.0, up=0.0, lean=66):
+    """A long spyglass of brass on three legs, drawn `up` so much, `lean` degrees from upright."""
     s = Shape("spyglass", 1)
     m = place(*at, turn=turn)
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.4
-        tube(s, [m @ Vector((0.30 * math.cos(a), 0.30 * math.sin(a), 0)), m @ Vector((0.02 * math.cos(a), 0.02 * math.sin(a), 1.12))], 0.017, 9,
+        tube(s, [m @ Vector((0.30 * math.cos(a), 0.30 * math.sin(a), 0)), m @ Vector((0.02 * math.cos(a), 0.02 * math.sin(a), 1.12 + up))], 0.017, 9,
             M.wood, 2, tint=0.0)
-    lathe(s, [(0.0, 1.08), (0.045, 1.09), (0.045, 1.14), (0.02, 1.17), (0.0, 1.18)], m, 16, M.brass, tint=0.0)
-    lie = m @ place(0, 0, 1.23, tip=0) @ Matrix.Rotation(math.radians(66), 4, "Y")
+    lathe(s, [(0.0, 1.08 + up), (0.045, 1.09 + up), (0.045, 1.14 + up), (0.02, 1.17 + up), (0.0, 1.18 + up)], m, 16, M.brass, tint=0.0)
+    lie = m @ place(0, 0, 1.23 + up, tip=0) @ Matrix.Rotation(math.radians(lean), 4, "Y")
     for z0, z1, r, mat in ((-0.40, -0.10, 0.030, M.brass), (-0.12, 0.20, 0.040, M["leather"]), (0.18, 0.50, 0.050, M.brass)):
         lathe(s, [(0.0, z0), (r, z0), (r * 1.12, z0 + 0.012), (r, z0 + 0.024), (r, z1 - 0.024), (r * 1.12, z1 - 0.012), (r, z1), (0.0, z1)], lie, 22,
             mat, tint=0.0)
@@ -410,10 +434,24 @@ def spice(room, at, wide, high, colour, seed):
     room.put(s)
 
 
-def floor_things(room):
+CRATES = [(0.42, 0.0, 0), (1.18, 0.0, 0), (0.42, 0.52, 1), (1.18, 0.52, 1)]      # those the porter brings: along the pile, high, which row
+
+
+def crates(room, hour):
+    """The pile at the counter's end: by day the porter has set three of them down, by night all four lie there. Returns where it begins, how
+    far from the eye and how high it is."""
+    x, y = 0.84, 6.98
+    for i, (dx, z, _) in enumerate(CRATES):
+        if hour == "day" and i == 2:
+            continue
+        room.put(wares.crate_box(0.735, 0.54, 0.515, 11 + i, None), place(x + dx - 0.04, y, z, turn=(1, -2, -1, 1.5)[i]))
+    return x, y, 1.040
+
+
+def floor_things(room, hour):
     at = spot(150, 604, 5.6)
     globe(room, (at.x, at.y, 0), 1.12)
-    spyglass(room, (at.x + 0.62, at.y + 1.30, 0), 24)
+    spyglass(room, (at.x + 0.62, at.y + 1.30, 0), *spyglass_stands(hour))
     # The spices: four sacks with their cones, front right.
     for i, (x, y, d, wide, high, colour) in enumerate(((1096, 610, 5.30, 0.25, 0.46, ("#d8572e", "#8c3232")),
         (1226, 640, 4.95, 0.25, 0.46, ("#efb630", "#a86c2e")),
@@ -466,7 +504,7 @@ def outside(room):
     room.put(s, ink=False)
     castle(room, Vector((-24.5, 210.0, 3.0)))
     country.wood(room, [(-40 + 4.2 * i, 118 + 4 * math.sin(2.1 * i), -5.5) for i in range(14)], 6.5, 2)
-    country.hills(room, (("hill", 260, 9.0, 0.05, 2), ("far-hill", 460, 40, 0.015, 3)), (-0.45, 0.15))
+    country.hills(room, (("hill", 260, 9.0, 0.05, 2), ("far-hill", 460, 40, 0.015, 3)), (-0.45, 0.15), (-0.045, 0.062))
     del t
 
 
@@ -506,7 +544,7 @@ def way(side, steep):
 SUNS = {"day": way(-22, 21), "dusk": way(-19, 10), "night": way(-14, 25)}
 
 
-def lights():
+def lights(hour):
     x0, z0, x1, spring, r = WINDOW
     c = (x0 + x1) / 2
     stage.lamp("sky", "AREA", (c, WALL + 0.02, (z0 + spring + r * 0.7) / 2), 520, (c + 0.8, 7.0, 0.8), shape="RECTANGLE", size=x1 - x0 - 0.1,
@@ -514,12 +552,17 @@ def lights():
     stage.sun("day", SUNS["day"], 3.2, 0.6)
     stage.sun("dusk", SUNS["dusk"], 3.2, 0.8)
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
-    for at, size, _ in LANTERNS:
-        stage.lamp("lamp", "POINT", at, 900 * size * size, shadow_soft_size=size * 0.8)
-    stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.26)), 14, shadow_soft_size=0.03)
-    stage.lamp("lamp", "POINT", (-0.2, 5.0, 2.75), 64, shadow_soft_size=0.25)                          # one more lantern, over the picture's edge
-    for at, power in (((0.22, 5.90, 1.36), 10), ((-1.55, 5.30, 1.80), 9), ((-0.30, 6.55, 1.75), 9)):    # light on their faces
-        stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
+    for at, size, _ in (LANTERNS[i] for i in burning(hour)):
+        stage.lamp("lamp", "POINT", at, 900 * size * size * (0.6 if hour == "night" else 1.0), shadow_soft_size=size * 0.8)
+    if hour == "night":
+        stage.lamp("lamp", "POINT", NIGHT_CANDLE + Vector((0, -0.03, 0.26)), 60, shadow_soft_size=0.03)
+        for at, power in (((-0.80, 6.70, 1.35), 14), ((0.95, 6.10, 1.75), 7)):                # what the page throws back; a little for the sleeper
+            stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
+    else:
+        stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.26)), 14, shadow_soft_size=0.03)
+        stage.lamp("lamp", "POINT", (-0.2, 5.0, 2.75), 64, shadow_soft_size=0.25)              # one more lantern, over the picture's edge
+        for at, power in (((0.22, 5.90, 1.36), 10), ((-1.55, 5.30, 1.80), 9), ((-0.30, 6.55, 1.75), 9)):              # light on their faces
+            stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
     stage.lamp("fill", "AREA", (-0.6, 0.4, 2.6), 460, (-0.6, 11.0, 1.4), shape="RECTANGLE", size=5.0, size_y=2.2)
 
 
@@ -539,28 +582,32 @@ def build(region="oak", people=True, hour="dusk"):
     shell(room)
     window(room)
     shelves(room)
-    hung(room)
+    hung(room, hour)
     ladder(room)
-    counter(room)
-    floor_things(room)
+    counter(room, hour)
+    floor_things(room, hour)
     outside(room)
     if people:
         import emporium_people
         emporium_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
 def facts(hour="dusk"):
     """What the painter must know of the room's shape (README.md)."""
     x0, z0, x1, spring, r = WINDOW
-    lamps_ = [[*at, 6.0 * size] for at, size, _ in LANTERNS] + [[CANDLE.x, CANDLE.y, CANDLE.z + 0.23, 0.5], [-0.2, 5.0, 2.75, 1.0]]
+    hanging = [LANTERNS[i] for i in burning(hour)]
+    lamps_ = [[*at, 6.0 * size] for at, size, _ in hanging] + [[CANDLE.x, CANDLE.y, CANDLE.z + 0.23, 0.5], [-0.2, 5.0, 2.75, 1.0]]
+    if hour == "night":
+        lamps_ = [[*at, 3.0 * size] for at, size, _ in hanging] + [[NIGHT_CANDLE.x, NIGHT_CANDLE.y, NIGHT_CANDLE.z + 0.23, 1.0]]
+    candle = NIGHT_CANDLE if hour == "night" else CANDLE
     return {"wall": WALL + 0.10, "sides": [LEFT, RIGHT],
         "openings": [{"rect": [x0 + 0.05, z0, x1 - 0.05, spring + r * 0.72], "sky": 1.6, "air": 1.0,
             "bars": {"x": [1 / 3, 2 / 3], "z": [0.62], "wide": 0.07}}],
         "suns": {k: list(v) for k, v in SUNS.items()},
         "lights": {"lamp": {"at": lamps_, "size": 0.62, "power": 1.5}},
-        "halos": [[*at, 5.0 * size, 0.9, PAPER[colour][0]] for at, size, colour in LANTERNS] + [[CANDLE.x, CANDLE.y, CANDLE.z + 0.23, 0.6, 0.7,
+        "halos": [[*at, 5.0 * size, 0.9, PAPER[colour][0]] for at, size, colour in hanging] + [[candle.x, candle.y, candle.z + 0.23, 0.6, 0.7,
             "#ffb85c"]],
         "dust": [420, 60, 1200, 720],
         "hours": {"dusk": {"out": {"from": [-0.62, -0.42, 0.50]}}, "night": {"out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]},
