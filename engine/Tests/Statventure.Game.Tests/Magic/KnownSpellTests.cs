@@ -143,6 +143,83 @@ public class KnownSpellTests
         Assert.Null(SheetCorrection.Correct(new ActorSheet()).Spells);
     }
 
+    // ---------- Ranks in what a spell no longer offers (GM7-45) ----------
+
+    /// <summary>They go, with the same part of what was paid as they were of the ranks: every rank stands for as much, since which was bought when and for how much isn't kept.</summary>
+    [Fact]
+    public void RanksASpellNoLongerOffersGoWithTheirPartOfTheMoney()
+    {
+        static Spell Offering(params string[] augments) => new() { Augments = augments };
+        static (string Ranks, long Paid) Left(KnownSpell spell) => (string.Join(' ', spell.Ranks.OrderBy(rank => rank.Key).Select(rank => $"{rank.Key} {rank.Value}")), spell.PaidSilver);
+        var known = new KnownSpell { Id = Retinue, Ranks = Ranks(("power", 2), ("mana", 1), ("might", 2)), PaidSilver = 975 };
+        Assert.Same(known, known.OnlyOffered(Offering("might", "power", "mana", "speed")));
+        Assert.Equal(("mana 1 power 2", 585), Left(known.OnlyOffered(Offering("power", "mana"))));
+        Assert.Equal(("might 2", 390), Left(known.OnlyOffered(Offering("might"))));
+        // None is left: nothing is, and nothing comes back later.
+        Assert.Equal(("", 0), Left(known.OnlyOffered(Offering("speed"))));
+        Assert.Equal((0, 292, 487), (known.OnlyOffered(Offering()).PaidBack, known.OnlyOffered(Offering("power", "mana")).PaidBack, known.PaidBack));
+        // A part of a Silver goes with them; a sum beyond an int's is shared as well.
+        Assert.Equal(("mana 1", 33), Left((known with { Ranks = Ranks(("mana", 1), ("power", 2)), PaidSilver = 100 }).OnlyOffered(Offering("mana"))));
+        Assert.Equal(("power 2", 3_600_000_000_000_000_000), Left((known with { PaidSilver = 9_000_000_000_000_000_000 }).OnlyOffered(Offering("power"))));
+        // A spell without ranks, and money without ranks, which only a changed file has: it comes back to nobody.
+        Assert.Equal(("", 0), Left(new KnownSpell { Id = Retinue }.OnlyOffered(Offering())));
+        Assert.Equal((0, 0), (new KnownSpell { Id = Retinue, PaidSilver = 500 }.PaidBack, (known with { PaidSilver = -500 }).PaidBack));
+    }
+
+    /// <summary>As the character opens, with the spells' data: after the limits, for each spell the game has. One whose mod is gone keeps its ranks (GM7-P14), and without the data all do.</summary>
+    [Fact]
+    public void TheyGoAsTheCharacterOpensAndNothingIsLostWithoutTheData()
+    {
+        var spells = new SpellCatalogue(new Dictionary<string, Spell> { [Stonecrust] = new() { Augments = ["mana"] }, [Retinue] = new() { Augments = ["power", "might"] } });
+        KnownSpell stone = new() { Id = Stonecrust, Ranks = Ranks(("mana", 2)), PaidSilver = 30 }, lost = new() { Id = Lost, Ranks = Ranks(("power", 4), ("speed", 1)), PaidSilver = 4321 },
+            retinue = new() { Id = Retinue, Ranks = Ranks(("power", 9), ("might", 5)), PaidSilver = 1000 };
+        var hero = Knowing(stone, lost, retinue);
+        // Nine ranks of power are five first, so the ten that are left stay: nothing of the money goes with ranks nobody can have.
+        Assert.Equal(Knowing(stone, lost, retinue with { Ranks = Ranks(("power", 5), ("might", 5)) }), SheetCorrection.Correct(hero, spells: spells));
+        spells = new(new Dictionary<string, Spell> { [Stonecrust] = new() { Augments = [] }, [Retinue] = new() { Augments = ["might"] } });
+        var corrected = Knowing(stone with { Ranks = Ranks(), PaidSilver = 0 }, lost, retinue with { Ranks = Ranks(("might", 5)), PaidSilver = 500 });
+        Assert.Equal(corrected, SheetCorrection.Correct(hero, spells: spells));
+        Assert.Equal(corrected, new SaveGame { Hero = hero }.Corrected(spells: spells).Hero);
+        // Once is enough.
+        Assert.Equal(corrected, SheetCorrection.Correct(corrected, spells: spells));
+        foreach (var none in new[] { null, SpellCatalogue.None })
+            Assert.Equal(Knowing(stone, lost, retinue with { Ranks = Ranks(("power", 5), ("might", 5)) }), SheetCorrection.Correct(hero, spells: none));
+    }
+
+    /// <summary>The game with a mod that takes a spell's Might away: the ranks are gone as the slot opens, also once the mod is off again; a game without its data takes nothing.</summary>
+    [Fact]
+    public void AModThatTakesAnAttributeAwayTakesItsRanks()
+    {
+        using var mod = new ScratchFolder();
+        Directory.CreateDirectory(mod["data/spells"]);
+        var offered = SpellDataTests.Committed().Spells[Retinue].Augments;
+        File.WriteAllText(mod[$"data/spells/{Retinue}.json"], RecordSerializer.ToJson(SpellDataTests.Committed().Spells[Retinue] with { Augments = ["power"] }));
+        File.WriteAllText(mod["data/spells/another-spell.json"], RecordSerializer.ToJson(SpellDataTests.Committed().Spells[Retinue] with { Augments = ["power", "might"] }));
+        var hero = Knowing(new KnownSpell { Id = "another-spell", Ranks = Ranks(("power", 2), ("might", 3)), PaidSilver = 1000 }, new() { Id = Retinue, Ranks = Ranks(("power", 1), ("might", 1)), PaidSilver = 300 });
+        using var scratch = new ScratchFolder();
+        CharacterFile.Export(scratch["wren.json"], new SaveGame { Name = "Wren", Hero = hero });
+        IReadOnlyList<KnownSpell>? Opened(VirtualFileSystem? data, string player)
+        {
+            using var storage = new GameStorage(scratch[player]);
+            var session = new GameSession(storage, GameSettings.Load(storage), data);
+            Assert.Equal(new ImportResult("wren", null), session.Import(scratch["wren.json"]));
+            var known = session.Current!.Hero.Spells;
+            // The slot too: written, left and opened.
+            session.Change(save => save with { Hero = save.Hero with { FreePoints = 1 } });
+            session.Leave();
+            storage.Flush();
+            Assert.True(session.Open("wren").Opened);
+            Assert.Equal(known, session.Current!.Hero.Spells);
+            return known;
+        }
+        using var with = Data(mod[""]);
+        Assert.Equal([hero.Spells![0], new() { Id = Retinue, Ranks = Ranks(("power", 1)), PaidSilver = 150 }], Opened(with, "modded"));
+        Assert.Equal(hero.Spells, Opened(null, "without data"));
+        using var without = Data();
+        // The game's own Imp Retinue, whatever it offers; the mod's other spell isn't there.
+        Assert.Equal([hero.Spells[0], hero.Spells[1].OnlyOffered(new() { Augments = offered })], Opened(without, "without the mod"));
+    }
+
     // ---------- A spell whose mod is gone; the file and the slot ----------
 
     [Fact]
@@ -150,8 +227,8 @@ public class KnownSpellTests
     {
         using var mod = new ScratchFolder();
         Directory.CreateDirectory(mod["data/spells"]);
-        File.WriteAllText(mod[$"data/spells/{Lost}.json"], RecordSerializer.ToJson(SpellDataTests.Committed().Spells[Retinue] with { Name = "A Lost Mod's Spell" }));
-        KnownSpell lost = new() { Id = Lost, Ranks = Ranks(("power", 4), ("speed", 1)), PaidSilver = 4321 }, retinue = new() { Id = Retinue, Ranks = Ranks(("might", 5)), PaidSilver = 77 };
+        File.WriteAllText(mod[$"data/spells/{Lost}.json"], RecordSerializer.ToJson(SpellDataTests.Committed().Spells[Retinue] with { Name = "A Lost Mod's Spell", Augments = ["power", "speed"] }));
+        KnownSpell lost = new() { Id = Lost, Ranks = Ranks(("power", 4), ("speed", 1)), PaidSilver = 4321 }, retinue = new() { Id = Retinue };
         var hero = Knowing(new() { Id = Stonecrust }, lost, retinue);
 
         using var scratch = new ScratchFolder();
