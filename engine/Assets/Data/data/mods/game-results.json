@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "8630f384365da6a935037276ad2e971b735b585d3edaaaa8492223b29e34df29",
+  "data": "e1a1e2717c9f9abee0c511c85b9810969e9a667afa94e59a69b9f315970a691d",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -1314,13 +1314,151 @@
     "data/races/troll": "race",
     "data/races/undead": "race",
     "data/races/wolf": "race",
+    "data/spells/absolute-aether-basic-damage": "spell",
+    "data/spells/abyssal-compression-water-damage": "spell",
+    "data/spells/abyssal-pressure-water-damage": "spell",
+    "data/spells/abyssal-spear-water-damage": "spell",
+    "data/spells/abyssal-torrent-water-damage": "spell",
+    "data/spells/aether-cascade-basic-damage": "spell",
+    "data/spells/aether-nova-basic-damage": "spell",
+    "data/spells/aether-rupture-basic-damage": "spell",
+    "data/spells/aether-severance-basic-damage": "spell",
+    "data/spells/aether-verdict-basic-damage": "spell",
+    "data/spells/arcane-barrage-basic-damage": "spell",
+    "data/spells/arcane-cataclysm-basic-damage": "spell",
+    "data/spells/arcane-empowerment-basic-support": "spell",
+    "data/spells/arcane-infusion-basic-support": "spell",
+    "data/spells/arcane-intercept-basic-support": "spell",
+    "data/spells/arcane-lance-basic-damage": "spell",
+    "data/spells/arcane-missiles-basic-damage": "spell",
+    "data/spells/arcane-overload-basic-damage": "spell",
+    "data/spells/arcane-reversal-basic-support": "spell",
+    "data/spells/arcane-shrapnel-basic-damage": "spell",
+    "data/spells/arcane-sundering-basic-damage": "spell",
+    "data/spells/ashfall-crown-fire-damage": "spell",
+    "data/spells/ashfall-fire-damage": "spell",
+    "data/spells/axiom-lance-basic-damage": "spell",
+    "data/spells/axiom-unbound-basic-damage": "spell",
+    "data/spells/bubble-shield-water-support": "spell",
+    "data/spells/burning-cloak-fire-support": "spell",
+    "data/spells/burning-ground-fire-support": "spell",
+    "data/spells/burning-horizon-fire-damage": "spell",
     "data/spells/call-the-storm-lightning-unique": "spell",
+    "data/spells/cauterize-fire-support": "spell",
+    "data/spells/cinder-flick-fire-damage": "spell",
+    "data/spells/cinder-flood-fire-damage": "spell",
+    "data/spells/combustion-fire-damage": "spell",
+    "data/spells/deepcurrent-spear-water-damage": "spell",
+    "data/spells/deluge-water-damage": "spell",
+    "data/spells/dispel-magic-basic-support": "spell",
+    "data/spells/dragonbreath-aether-storm-basic-damage": "spell",
+    "data/spells/dragonbreath-cinderstorm-fire-damage": "spell",
+    "data/spells/dragonbreath-crown-of-embers-fire-damage": "spell",
+    "data/spells/dragonbreath-drowning-torrent-water-damage": "spell",
+    "data/spells/dragonbreath-minor-ignition-fire-damage": "spell",
+    "data/spells/dragonbreath-starfire-fire-damage": "spell",
+    "data/spells/dragonbreath-tidal-maw-water-damage": "spell",
+    "data/spells/dragonbreath-worldfire-fire-damage": "spell",
+    "data/spells/drowning-depths-water-damage": "spell",
+    "data/spells/elemental-screen-basic-support": "spell",
+    "data/spells/ember-brand-fire-damage": "spell",
+    "data/spells/ember-lance-fire-damage": "spell",
+    "data/spells/eternal-spring-water-support": "spell",
+    "data/spells/fire-bolt-fire-damage": "spell",
+    "data/spells/fire-whip-fire-damage": "spell",
+    "data/spells/fireball-fire-damage": "spell",
+    "data/spells/flame-blade-fire-support": "spell",
+    "data/spells/flame-rebirth-fire-support": "spell",
+    "data/spells/flame-spiral-fire-damage": "spell",
+    "data/spells/fracture-the-law-basic-damage": "spell",
+    "data/spells/glyph-of-exposure-basic-damage": "spell",
+    "data/spells/grand-mana-ward-basic-support": "spell",
+    "data/spells/grand-resonance-basic-damage": "spell",
+    "data/spells/healing-mist-water-support": "spell",
+    "data/spells/hellfire-pillar-fire-damage": "spell",
+    "data/spells/hellfire-wave-fire-damage": "spell",
+    "data/spells/immolate-fire-support": "spell",
+    "data/spells/inferno-orb-fire-damage": "spell",
+    "data/spells/inferno-strike-fire-damage": "spell",
+    "data/spells/lesser-cascade-water-damage": "spell",
+    "data/spells/life-current-water-support": "spell",
+    "data/spells/magic-shield-basic-support": "spell",
+    "data/spells/mana-bastion-basic-support": "spell",
+    "data/spells/mana-dart-basic-damage": "spell",
+    "data/spells/mana-focus-basic-support": "spell",
+    "data/spells/mana-fracture-basic-damage": "spell",
+    "data/spells/mana-needle-basic-damage": "spell",
+    "data/spells/mana-scatter-basic-damage": "spell",
+    "data/spells/mana-spring-water-support": "spell",
+    "data/spells/mana-tide-water-support": "spell",
+    "data/spells/mana-transfer-basic-support": "spell",
+    "data/spells/mana-ward-basic-support": "spell",
+    "data/spells/manastrike-basic-damage": "spell",
+    "data/spells/mending-current-water-support": "spell",
+    "data/spells/mending-spring-water-support": "spell",
+    "data/spells/minor-firewall-fire-damage": "spell",
+    "data/spells/null-star-basic-damage": "spell",
+    "data/spells/ocean-s-mercy-water-support": "spell",
+    "data/spells/ocean-without-shores-water-support": "spell",
+    "data/spells/oceans-embrace-water-support": "spell",
+    "data/spells/overcharge-cannon-basic-damage": "spell",
+    "data/spells/phoenix-mantle-fire-support": "spell",
+    "data/spells/phoenix-renewal-fire-support": "spell",
+    "data/spells/phoenix-spear-fire-damage": "spell",
+    "data/spells/phoenix-ward-fire-support": "spell",
+    "data/spells/power-shot-basic-damage": "spell",
+    "data/spells/pressure-wave-water-damage": "spell",
+    "data/spells/prism-aegis-basic-support": "spell",
+    "data/spells/prismatic-bolt-basic-damage": "spell",
+    "data/spells/purifying-spring-water-support": "spell",
+    "data/spells/rainveil-water-support": "spell",
+    "data/spells/recursion-basic-support": "spell",
+    "data/spells/reinforce-basic-support": "spell",
+    "data/spells/reservoir-blessing-water-support": "spell",
+    "data/spells/restoration-tide-water-support": "spell",
+    "data/spells/riptide-water-damage": "spell",
+    "data/spells/seablade-water-damage": "spell",
+    "data/spells/searing-ray-fire-damage": "spell",
+    "data/spells/smoke-screen-fire-support": "spell",
+    "data/spells/solar-lance-fire-damage": "spell",
+    "data/spells/solar-pike-fire-damage": "spell",
+    "data/spells/soothing-rain-water-support": "spell",
+    "data/spells/spell-bolt-basic-damage": "spell",
+    "data/spells/spellbreaker-lance-basic-damage": "spell",
+    "data/spells/spellward-dome-basic-support": "spell",
+    "data/spells/splash-water-damage": "spell",
+    "data/spells/starburst-fire-damage": "spell",
+    "data/spells/starfire-spear-fire-damage": "spell",
     "data/spells/stonecrust-earth-unique": "spell",
+    "data/spells/summon-fire-elemental-fire-summon": "spell",
+    "data/spells/summon-fire-spirit-fire-summon": "spell",
+    "data/spells/summon-greater-fire-spirit-fire-summon": "spell",
+    "data/spells/summon-greater-water-spirit-water-summon": "spell",
     "data/spells/summon-imp-retinue-dark-summon": "spell",
+    "data/spells/summon-mana-golem-basic-summon": "spell",
+    "data/spells/summon-water-elemental-water-summon": "spell",
+    "data/spells/summon-water-spirit-water-summon": "spell",
+    "data/spells/sunfire-brand-fire-damage": "spell",
+    "data/spells/sunforge-lance-fire-damage": "spell",
+    "data/spells/surging-cure-water-support": "spell",
+    "data/spells/swirling-eddy-water-damage": "spell",
+    "data/spells/the-first-flame-fire-damage": "spell",
     "data/spells/thunderbolt-of-talos-lightning-unique": "spell",
+    "data/spells/tidal-lash-water-damage": "spell",
+    "data/spells/tidal-rupture-water-damage": "spell",
+    "data/spells/tidal-sanctuary-water-support": "spell",
+    "data/spells/tidal-spear-water-damage": "spell",
+    "data/spells/tide-ward-water-support": "spell",
+    "data/spells/tideborn-refuge-water-support": "spell",
+    "data/spells/tsunami-water-damage": "spell",
+    "data/spells/undertow-spear-water-damage": "spell",
     "data/spells/vulcanic-charge-fire-unique": "spell",
     "data/spells/war-horn-basic-unique": "spell",
+    "data/spells/water-bolt-water-damage": "spell",
+    "data/spells/water-prison-water-damage": "spell",
+    "data/spells/wellspring-water-support": "spell",
     "data/spells/wheel-of-the-year-nature-unique": "spell",
+    "data/spells/wings-of-the-phoenix-fire-support": "spell",
     "data/springs/bust": "spring.preset",
     "data/springs/flail-chain-abyss": "spring.preset",
     "data/springs/flail-chain-dwarven": "spring.preset",
@@ -64302,6 +64440,1044 @@
         "folders": [
           "data/looks/parts"
         ],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/abyssal-compression-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/abyssal-pressure-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/abyssal-spear-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/abyssal-torrent-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/aether-nova-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/aether-rupture-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-barrage-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-infusion-basic-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-lance-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-missiles-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-overload-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/arcane-shrapnel-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ashfall-crown-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ashfall-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/axiom-unbound-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/bubble-shield-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/burning-cloak-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/burning-ground-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/burning-horizon-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/cauterize-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/cinder-flick-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/cinder-flood-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/combustion-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/deepcurrent-spear-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/deluge-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-aether-storm-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-cinderstorm-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-crown-of-embers-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-drowning-torrent-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-minor-ignition-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-starfire-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-tidal-maw-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-worldfire-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/drowning-depths-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ember-brand-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ember-lance-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/eternal-spring-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/fire-bolt-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/fire-whip-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/fireball-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/flame-blade-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/flame-spiral-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/fracture-the-law-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glyph-of-exposure-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hellfire-pillar-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hellfire-wave-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning",
+          "data/battle/statuses/hexed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/inferno-orb-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/inferno-strike-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/lesser-cascade-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/mana-dart-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/mana-scatter-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/manastrike-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/minor-firewall-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/null-star-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ocean-without-shores-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/phoenix-mantle-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning",
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/phoenix-ward-fire-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/pressure-wave-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/reservoir-blessing-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/riptide-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/seablade-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/searing-ray-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/solar-lance-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/solar-pike-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/soothing-rain-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/spell-bolt-basic-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/splash-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/starburst-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-fire-elemental-fire-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-fire-spirit-fire-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-greater-fire-spirit-fire-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-greater-water-spirit-water-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-mana-golem-basic-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-water-elemental-water-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-water-spirit-water-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/sunfire-brand-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/swirling-eddy-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/the-first-flame-fire-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tidal-lash-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tidal-sanctuary-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tidal-spear-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tide-ward-water-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tsunami-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/undertow-spear-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/water-bolt-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/water-prison-water-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
         "everything": false
       }
     },
