@@ -218,6 +218,9 @@ comes back with the mod.
 | GM7-66 | Tide Ward on an ally who burns and has another debuff | **the Burning is the one it takes** · the Burning goes as with any Water spell, and one more | as recommended | A9 |
 | GM7-67 | Wellspring: which healing gives Mana? | **the HP that came back by a spell, a skill or an item** · what was too much as well · only healing spells · everything, drains and HP each turn too | as recommended | A9 |
 | GM7-68 | From which tier do sky and ground change their light (GM7-56)? | **5, with the strong look; other elements tint the scene in their own colour** · 8 | as recommended | D1, D2, C4 |
+| GM7-69 | Superconductor links all enemies: what if a later Lightning spell strikes them all? | **the 30 % once a spell** · every hit spreads, with 4 enemies 90 % more, with 8 210 % · only spells at one enemy spread | **changed:** "Every hit spreads" | A5, A9 |
+| GM7-70 | Static Field: when does it strike an enemy that casts? | **after the spell** · before it, so whoever falls doesn't cast | as recommended | A13 |
+| GM7-71 | Turn to Stone: what becomes of a boss that resists? | **damage, and Cracked with 2 stacks at once** · only the damage | as recommended | A5, A13 |
 
 ### Earlier decisions that bind GM7
 
@@ -344,7 +347,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-68 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
+GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
 
 ## What exists (checked against the code, 2026-12-25)
 

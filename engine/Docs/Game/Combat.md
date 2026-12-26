@@ -325,6 +325,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-197 | The same gap is left elsewhere (by the clips' lengths, not filmed): an evade or a flight right after a critical hit (up to 0.31 s) or a failed escape's stumble (up to 0.39 s), and a guard right after one's own blow (0.2 s) | all of them wait too | only the evade and the flight, the guard stays · all stay as they are | `BattleShow`, `StageFigures` | as recommended |
 | GM5-198 | The party flees while one of them is on the way back from a blow | all run together, those who stand ready wait for the last one (0.37 s at most; as built with GM5-195) | each as soon as they are ready | `StageFigures` | as recommended |
 | GM5-199 | The line under Paralytic Toxin's picture said "half strength on bosses", which isn't so | nothing about bosses there; the description says that the stun's chance is halved (as built with GM5-194) | the line says it too | `ItemRules.ConsumableUsage` | as recommended |
+| GM5-200 | Whoever is stunned in the middle of their own turn (a Weighted Net springs as they strike) may act until it ends, but their figure is dazed at once: an evade or a guard is heard and nobody moves | the daze is seen only once that turn is over, until then they move as ever | "Dazed after the turn (Recommended)" |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -425,7 +426,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-199 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
+GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
