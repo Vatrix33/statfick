@@ -1035,4 +1035,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25 and 26, A0 done (docs only, a cloud session):** the go, GM7-1 to GM7-3, four surveys (`Survey/magic-*.md`), this design, read by two others and mended (steps A23, A24 and B5 are new, GM7-19 to 25
   came of it). GM7-4 to GM7-22 are answered (GM7-11 goes to GM9). GM7-23 and GM7-24 are still to be asked.
 - **2026-12-26, A1, A2 and A18 done** (a cloud session at night; not run on a graphics card, on Windows or on the user's PC): the old game's results for a spell's numbers, casting, runes and both magic places, and the runes' rules, each read by somebody else and
-  mended (30 points, all held). GM7-26 is asked. Being built: A3 with A23 and A4, C1, D4.
+  mended (30 points, all held). Joined with GM5's and GM6's state and tested there: 1,191 tests of the runes, shops, forge, magic, inventory and looks, 1,190 passed; the other is this machine's known one, two pixels of `shield-buckler-roundtable`.
+  The whole suites have not been run again on this state. GM7-26 is asked. Being built: A3 with A23 and A4, C1, D4.
