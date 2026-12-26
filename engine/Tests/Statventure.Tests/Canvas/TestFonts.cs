@@ -110,6 +110,8 @@ public static class TestFonts
         ['♜'] = "NotoSansSymbols2-Regular.ttf", ['♟'] = "NotoEmoji-Regular.ttf", ['⚔'] = "NotoEmoji-Regular.ttf", ['＋'] = "NotoSansCJK-Regular.ttc",
         // The shops' favourites (GM6 step B1), as measured on the PC (Docs/Game/Foundation.md, "The symbols as vector icons").
         ['★'] = "Adwaita Sans",
+        // The companion's sheet's folds (GM7 step C1), as the capture had it with the PC's fonts and order: 12.5 px wide at 16 px.
+        ['⌄'] = "Adwaita Sans",
     };
 
     static string? SystemFontFile(string name) => SystemFonts.File(name);
