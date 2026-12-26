@@ -1,0 +1,60 @@
+{
+  "$types": {
+    "ui.picture-moves": 1,
+    "ui.picture-layer": 1,
+    "ui.picture-layer.still": 1,
+    "ui.picture-layer.flame": 1,
+    "ui.picture-layer.steam": 1,
+    "ui.picture-layer.rising": 1,
+    "ui.picture-layer.struck": 1,
+    "ui.picture-light": 1
+  },
+  "size": [1920, 1350],
+  "layers": [
+    {
+      "$type": "ui.picture-layer.still",
+      "place": [379, 327, 660, 483],
+      "sheet": [570, 0]
+    },
+    {
+      "$type": "ui.picture-layer.flame",
+      "place": [380, 359, 659, 475],
+      "sheet": [277, 227],
+      "foot": 472,
+      "high": 107.5,
+      "strength": 0.9
+    },
+    {
+      "$type": "ui.picture-layer.steam",
+      "at": [786.4, 472.6],
+      "wide": 15,
+      "high": 111,
+      "colour": "#cec5b8",
+      "much": 0.42
+    },
+    {
+      "$type": "ui.picture-layer.rising",
+      "at": [513.3, 422.6],
+      "wide": 78,
+      "high": 93,
+      "count": 19,
+      "colour": "#ff8a2c"
+    },
+    {
+      "$type": "ui.picture-layer.struck",
+      "at": [993.5, 493.1],
+      "reach": 111
+    }
+  ],
+  "lights": [
+    {
+      "strength": 0.16,
+      "quick": 1
+    },
+    {
+      "strength": 0.09,
+      "quick": 0.6
+    }
+  ],
+  "map": [320, 225]
+}

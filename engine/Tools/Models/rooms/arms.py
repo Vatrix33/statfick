@@ -54,7 +54,7 @@ def weapon(kind, tier=2, maker="roundtable"):
             for im, sharp in part.pieces:
                 if im.f:
                     pieces.append((im.moved(own), sharp, False, False))
-                    tones.update({m: _tone(m, K, part.kind) for m in set(im.m)})
+                    tones.update({m: _tone(m, K, part.kind) for m in dict.fromkeys(im.m)})
         _made[key] = goods.Good(_Thing(kind, pieces, tones))
     return _made[key]
 
@@ -69,7 +69,7 @@ def shield(kind, tier=2, maker="roundtable"):
         for im in sh.SHIELDS[kind](tier, maker=maker):
             if im.f:
                 pieces.append((im, 34.0, False, False))
-                tones.update({m: _tone(m, K) for m in set(im.m)})
+                tones.update({m: _tone(m, K) for m in dict.fromkeys(im.m)})
         _made[key] = goods.Good(_Thing(kind, pieces, tones))
     return _made[key]
 
@@ -110,7 +110,7 @@ def armour(maker="roundtable", kind="full-plate", tier=2, body="human-male-avera
             out.append((name, points, faces, mats, bones))
         for obj in [o for o in bpy.data.objects if o not in before]:
             bpy.data.objects.remove(obj, do_unlink=True)
-        tones = {m: _tone(m, K) for piece in out for m in set(piece[3])}
+        tones = {m: _tone(m, K) for piece in out for m in dict.fromkeys(piece[3])}
         _made[key] = (out, tones)
     return _made[key]
 

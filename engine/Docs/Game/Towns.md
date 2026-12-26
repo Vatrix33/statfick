@@ -286,13 +286,13 @@ had been built so already. What had to be built or painted after the answer is i
 | GM6-162 | "Sold 3 items …" where the whole window scrolls | stays at the window's lower edge on a dark strip | lower lists, so that it fits more often · below the edge, as it was | `shop-rooms.css`, `ShopFrame` | as built |
 | GM6-163 | A shop's title that needs two lines | the shadow behind it reaches as low as the title | always 220 px, as it was | `shop-rooms.css` | as built |
 | GM6-152 | The hour changes in an open shop | the next picture comes over the last within a second | at once · only when the shop is opened again | `RoomScene` | as built |
-| GM6-115 | Does anything move in the rooms? | yes: fire, sparks, steam and the lanterns' glow; people stand still | a still picture | a step after the rooms | as recommended; to be built (12) |
+| GM6-115 | Does anything move in the rooms? | yes: fire, sparks, steam and the lanterns' glow; people stand still | a still picture | a step after the rooms | as recommended; built 2026-12-25 ("What moves in the rooms") |
 
   The families (GM6-157; the Summit and the Ancient Battlefield have no shops):
   - *Green lands* (`oak`): the Alder Vale, the Verdant Reach, the Sunward Coast, Stormwake Hills, Gloamfen Marsh, Verdigris Jungle, Mirrormere Basin, the Starpit Plain, the Low City.
   - *Desert* (`sandstone`): the Saffron Expanse, the Deep Desert.
   - *Mountains* (`granite`): the Stoneveil Foothills, the High Stoneveil, the Hollow Tors.
-  - *Dark lands* (to be made): Cinder Isle, the Crimson Divide, the Bloodstone Coast, Duskpine Forest.
+  - *Dark lands* (`basalt`): Cinder Isle, the Crimson Divide, the Bloodstone Coast, Duskpine Forest.
 
 *Technical:*
 
@@ -318,7 +318,7 @@ had been built so already. What had to be built or painted after the answer is i
 9. **Painted in the green lands' materials and approved (2026-12-25):** the 14 new scenes and the Tailor's day with the shorter neck (GM6-164, GM6-166 to GM6-180). One is changed: the General Store's dog sleeps at night (GM6-169).
 10. **After that:** the family of the dark lands, the final renders of all 84 pictures (GM6-111, GM6-112), `rooms.pak` into the repo: "What is left of the rooms".
 11. **Done (2026-12-25). CLOUD-1:** Blender into `cloud-setup.sh`.
-12. **After the rooms:** fire, sparks, steam and the lanterns' glow in the rooms (GM6-115, approved as films, GM6-182; stopped by "Reduce motion" and by "Shop animations", GM6-183).
+12. **Built: what moves in the rooms:** fire, sparks, steam and the lanterns' glow (GM6-115, approved as films, GM6-182; "What moves in the rooms"; stopped by "Reduce motion" and by "Shop animations", GM6-183).
 13. **With GM4:** the regions' families in their records (GM6-151, GM6-157), hours that don't heal an undead companion (GM6-99): "What is left of A7, A8 and B5 …".
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
@@ -398,6 +398,10 @@ GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 1
 | GM6-188 | The shop's line ("Health and Mana Potions are always in stock …") lies over faces in the castle city's Apothecary in an ordinary window (1440 × 900) too: by day over the messenger's brow, at dusk over the top of the apprentice's head. (GM6-185 was asked with the words that all scenes read well at that size; for these two that was wrong.) | shorten it to "New goods in 2 hours" wherever it would reach the people | hide it in small windows and shorten it in this Apothecary · leave it |
 | GM6-189 | Where the data of what moves in the rooms lies (GM6-115; a folder layout) | beside each picture in `rooms.pak`, under the picture's name: a mod that brings a picture brings its movement in the same place | a folder of its own |
 | GM6-190 | The General Store's dog sleeps at night now (GM6-169), on its rug in the middle of the floor. In the shop's window the lists cover the rug at every size, so it shows only in the whole picture | leave it there | on the counter's end or a shelf's foot, where it shows beside the shopkeeper |
+| GM6-191 | The painted counters and shelves in the dark lands' shops | a dark bloodstone green (made) | oxblood red or plum |
+| GM6-192 | The burning mountain before the dark lands' windows | seen in two rooms, the town's Blacksmith's and the castle city's General Store (made) | nowhere: only hills of ash and far fires |
+| GM6-193 | The floor of the dark lands' Apothecary | red and grey squares (made) | two greys, calmer |
+| GM6-194 | The Tailor in the mountains, which was too like the green lands' one | blue-white lime and grey boards (made) | the earlier cream |
 
 What a step finds is asked then and added above.
 
@@ -1295,7 +1299,7 @@ and captured in all five windows, on the CPU. Not run: Windows, the user's PC, a
 
 - **Two halves.** Blender (`make.py`, Cycles on the CPU) renders the room not as a picture but as measurements: each thing's two tones (GP-11's cel material), how much light each group of lamps throws on every point, place and direction, and, at
   twice the size, which part of which thing stands there. `paint.py` (numpy, scipy, Pillow) paints the hour from that: light in clean steps, shadow tones, the country and the sky, ink, shafts, sparks, steam, glow. A region is a row of
-  `tones.REGIONS` (oak, sandstone, granite) and one short render of the tones.
+  `tones.REGIONS` (oak, sandstone, granite, basalt) and of the rooms' own tables, its own land out of doors (`country.LAND`) and its own sky (`paint.SKIES`), made after the oak room.
 - **Composition:** 1280 × 900 points; what matters stands at y 130 to 350, under the title and above the panels.
 - **People:** GP-11's fit bodies (`Tools/Models/anime/`), dressed and posed for each room, the study's heads and hair, faces drawn by `faces.py`, bolder than the study's because a head is only about 45 points high. The game's garments are armour and the
   packs hold no plain clothes, so shirts, aprons and skirts are the rooms' own.
@@ -1314,7 +1318,50 @@ and captured in all five windows, on the CPU. Not run: Windows, the user's PC, a
 
 - **Time and memory** on the cloud machine (four cores, shared): at 2560 × 1800 with 32 samples a room is measured in 423 to 894 s (4.9 to 5.6 GB of memory, 700 MB of disk, deleted afterwards), its tones in another region in some 4 min; an hour is painted in
   11 to 23 s. At size 0.75 for a look about a minute, 1.5 to 2.3 GB. Two runs on one machine gave the same passes byte for byte (at size 0.3). No test covers the scripts.
-- All seven were tried in sandstone and granite at a small size, by day, and work as they are; only the Tailor in granite is too like the green lands' one. Dusk, night and full size weren't tried there.
+- **Every hour a scene of its own (GM6-164):** who does what stands in `Tools/Models/rooms/README.md` ("A scene for each hour"). `acting.py`: a scene says in the room's places what a person does (a hand to a place, a grip round a stick, the look at a thing,
+  a sleeper's head laid down), and lays a cloth over knees, bolts and sleepers. At 1920 × 1350 with 32 samples a green lands' picture takes 268 to 543 s (3.1 to 3.7 GB of memory, 373 MB of passes), another family's after it some 140 s (2.2 GB).
+- **All of them:** `Tools/Scripts/make-rooms.sh --out <folder>`: scene by scene the oak room and the other three families after it, what was measured deleted after each; run again, it goes on where it was cut off.
+
+**The four families (2026-12-26)**
+
+The dark lands have their family, `basalt`: dark volcanic stone and among it single stones of bloodstone red, charred timber with a worn warm edge, ash in the lime, ember red cloth; the gold trim and the painted counters (a dark bloodstone green) stay.
+Dark, not black: the pictures are 6 to 22 % darker than the green lands' ones on average (the emporium least, the armshall and the Apothecary most); people, clothes and goods keep their own tones and stand out from it. The first try had red veins in the flagstones: they looked like stains and went.
+
+Each family has its own land before the door and the windows now, not only its colours: the desert palms, agaves, flat clay houses with domes, dunes; the mountains firs, slate roofs, peaks with snow; the dark lands dark pines on a heath of ash and a burning
+mountain with its smoke (to be seen in the town's Blacksmith's and the castle city's General Store), whose fire and the small fires on the hills tell by night. `--after` makes that part of the picture anew (light and lines in the rectangle where the land is seen) and takes the rest from the oak room.
+
+All seven rooms were looked at in all four families by day, dusk and night at a small size (84 pictures). Mended on the way: straw that vanished on the desert's sand, the Tailor in granite, which was too like the green lands' one (its lime is blue-white now, its
+boards grey), the armshall's red squares, which ran together with the guards' coats at dusk. The oak rooms are what they were, byte for byte (one hour of each room, passes and picture).
+
+*Weak:* the light that falls into a room is the green lands' in every family, so the shadow of a round tree can fall in where a fir stands. In the desert's General Store by night the house over the way shows only slivers of its lit windows. The snowshoes hang on
+the wall in the desert too.
+
+### What moves in the rooms (GM6-115, 2026-12-25)
+
+Fire, sparks, steam and the lanterns' light move in the painted rooms; people stand still. The picture itself stays as it is painted, so that a room without this data, with it damaged or with the movement off shows the whole picture.
+
+- **Cels, as in a drawn film.** `Tools/Models/rooms/moves.py` (run by `make-room.sh` after `paint.py`) cuts from the finished picture what moves, out of the same passes and facts, so a new scene brings its own places. Beside `<picture>.jpg` lie
+  `<picture>-moves.png`, one sheet with the cut-outs (the ground without the flame, each flame whole, what stands before it) and a small map of light, 320 × 225: how much of each point's light the fire gives and how much the lamps, these in up to two
+  groups (three where no fire burns); and `<picture>-moves`, the record `ui.picture-moves`: the layers from back to front (`still`, `flame`, `steam`, `rising`, `struck`) in the picture's pixels, and up to three lights.
+- **The game** (`UI/MovingPicture.cs`, `picture_moves.frag`) draws all of it into one see-through picture over the room, in a `surface` element inside the `.shop-room`: so it goes with the room when the hour changes, scales with it (`cover`,
+  `center top`), lies under panels and title and takes no pointer. The painted flames are bent and drawn out from their foot up by noise that climbs; steam and sparks are computed; the light only ever becomes less than it is painted, by at most
+  24 % of the fire's and 22 % of a lamp's (a black veil whose strength comes from the map). Everything follows from the time by noise, not from a loop: it doesn't begin again. It starts as it is painted and goes over into movement within 1.5 s.
+- **At most 30 pictures a second** (`MovingPicture.Rate`), only while a shop's window is open and the room is in view. The sheet is loaded beside the frame once a window is open and something may move, and let go with the room.
+- **Whether anything moves** is decided in one place, `WindowRoomMoves.Moves` (`Screens/Shops/RoomMoves.cs`): not with the system's "Reduce motion", nor with "Shop animations" off. Both act at once; the picture then stands as it is painted.
+- **A mod:** a picture without a record and sheet stands still. Both count only when they come from the same or a later mod than the picture: another picture under the same path shows no fire of the old one's. A damaged record is named in the mod check
+  and in the log ("Rooms"), a sheet smaller than its record says in the log ("UI"); the picture stands still.
+- **Not in the game's packs yet:** `make-rooms-pack.sh --moves <folder>` takes the data into `rooms.pak`; without `--moves` the pictures stand still, and a picture put in anew loses the old one's.
+- **What doesn't lick:** a flame in the colour of what is round it (in a bright lantern's glass, behind the General Store's grate): there only the light breathes. The Tailor's has nothing but light.
+
+**What it costs** (the real program, Release, a hidden window of 1440 × 900 on lavapipe, the castle city's Blacksmith at dusk, which has the most: 18 flames, 29 cut-outs; other agents on the machine; no real GPU measured): a frame of the open window takes
+2.38 s of the processor (lavapipe draws all of it there) with the room still and 2.42 to 2.44 s with it moving, so some 50 ms, 2 %, for each moving picture, at most 30 of them a second; the frame's own thread takes 3.3 ms either way. With the window
+closed nothing is drawn. Memory: 5 to 9 MB more in the process while it moves, no growth over 110 frames; reckoned for a graphics card: the sheet up to 1020 × 645 with its half, 3.3 MB, and the picture it is drawn into, 4.4 MB at that size. In the
+pack 0.15 MB a picture (21 sheets: 3.1 MB). `moves.py` takes 20 to 60 s a picture.
+
+**Checked.** `PictureMovesTests` (the record: every field's check), `EngineKindMarksTests` (its marks), `MovingPictureTests` (drawn on the GPU device: where a cut-out lies in four windows, at most 30 a second, the flame's foot stands and its tip licks, the light
+only dims and where it falls, steam climbs and thins out, sparks, no moment comes again in two minutes), `RoomMovesTests` (the window: nothing loaded before it opens, both settings, the hours, a mod's picture, damaged data),
+`ShopRoomsTests.ThePackHasEveryRoomAtEveryHour` (once the pack has moves). 66 rules broken on purpose, one at a time: five went unnoticed at first and have their test now, two were lines that did nothing and are gone. The shops' windows still
+paint as Chromium does. Looked at: seven rooms, one hour each, large and frame by frame. No test covers `moves.py`. Not run: whole suites, end to end, a real GPU, Windows, the user's PC.
 
 ### Step C2: the rooms in the windows (2026-12-25)
 
@@ -1365,17 +1412,15 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 
 ### What is left of the rooms
 
-1. **The 14 scenes** (GM6-164). A room is built and measured for one hour now (`build(region, people, hour)`, `<room>_people.build(room, hour)`, `facts(hour)`); what belongs to an hour's scene hangs on `hour` there. The kept hour's picture must not change by a
-   pixel (the Tailor's customer apart). The user sees every picture before it goes into the game.
-2. **The dark lands' family** (basalt and bloodstone) doesn't exist: a row in `tones.REGIONS` and one in each room's own tables (`store.FLOORS`; `apothecary.LIME`, `TILES`; `tailor.WALLS`, `ROSE`, `FLOORS`; `armshall.STONE`, `FLOOR`; `emporium.BOARD`,
-   `PLANK`; `laboratory.STONE`, `FLOOR`), its name in `make-room.sh`. The land outside is `tones.REGIONS`' too; the desert still has the green lands' houses and trees.
-3. **A look at every room in every family,** first small (`--size 0.75 --samples 10`), then the finished ones: 84 pictures of 1920 × 1350 (`--size 1.5` is enough for that). Since each hour is a scene of its own, each is measured for itself: 21 times 7 to
-   15 min and 63 times some 4 min at size 2, so about 8 hours of the cloud machine (reckoned from the times above; less at 1.5). About 53 MB together.
-4. **A script that makes them all,** room by room, family by family, the passes deleted after each. Its check can't be "the same bytes" on another machine; a list of the files with their sizes can be.
-5. **`rooms.pak` into the repo:** `make-rooms-pack.sh <folder>`; `git add` it (a cloud session's checkout may name it in `.git/info/exclude`: take the line out); then `make-data-pack.sh`, since the mod check's results hash every pack (with the pack in
+1. **Done: the 14 scenes** (GM6-164), the dark lands' family (`basalt`), the desert's and the mountains' own land, and the script that makes them all (`make-rooms.sh`). All 84 were looked at small.
+2. **The user's look at the families:** the green lands' 21 pictures are approved; how the other three look now (above all the dark lands) is asked on the morning of 2026-12-26 (GM6-191 to GM6-194).
+3. **The 84 finished pictures:** `make-rooms.sh`, some five hours of the cloud machine; about 53 MB together in the pack.
+4. **The scenes' kept hours** have no passes any more, and a picture gets what moves in it from its passes: so all 21 of the green lands are made again.
+5. **`rooms.pak` into the repo:** `make-rooms-pack.sh --moves <folder>`; `git add` it (a cloud session's checkout may name it in `.git/info/exclude`: take the line out); then `make-data-pack.sh`, since the mod check's results hash every pack (with the pack in
    the folder and not committed `GameCheckResultsTests` fail); a line `file packs/rooms.pak` in `Tools/Packaging/listings/stat-fick-linux.txt` and `stat-fick-windows.txt` (the licence's line is there).
-6. **What moves in them** (GM6-115): fire, sparks, steam and the lanterns' glow, drawn over the picture by the game; people stand still.
-7. **Tests:** `ShopRoomsTests.ThePackHasEveryRoomAtEveryHour` looks at the pack once it is there: every room and hour in `oak`, each picture 1920 × 1350. With the other families it has to ask for theirs too.
+6. **What moves in them** (GM6-115) is built. `make-room.sh` cuts it out with every new picture; `make-rooms-pack.sh` takes it in with `--moves`. By hand, once the pack is there: the smithy's fire licks, sparks rise and now and then fly off the anvil, steam
+   stands over the barrel, the lanterns breathe; change the hour, scroll at 150 %, make the window small: it stays on its place. "Shop animations" off, and the system's "Reduce motion": it stands still at once.
+7. **Tests:** `ShopRoomsTests.ThePackHasEveryRoomAtEveryHour` looks at the pack once it is there: every room and hour in `oak`, each picture 1920 × 1350. With the other families it has to ask for theirs too, and, once one picture has its moves, for a sound record and a sheet of the right size beside every one of them.
 8. **Later rooms** (the Magic Tower, the Institute, the church, two Guild Halls, Hearth Home; GM7, GM11, GM13) take the same function and script; `masonry.py`, `arms.py` and the round chamber of `laboratory.py` will serve them.
 
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map

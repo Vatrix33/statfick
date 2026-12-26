@@ -11,13 +11,14 @@ using Statventure.Tests.Packs;
 using Statventure.Tests.Records;
 using Statventure.Tests.Render3D;
 using Statventure.Tests.Ui;
+using Statventure.UI;
 using Statventure.UI.Css;
 
 namespace Statventure.Tests.Scene;
 
 /// <summary>
 /// The marks and checks of the engine's scene, model, particle, terrain, state machine and stylesheet kinds
-/// (M11 step 6; Docs/Editor.md, "The engine's kinds: checks and marks"), and the render style's (GM2 step 5): every kind's names, folders, help
+/// (M11 step 6; Docs/Editor.md, "The engine's kinds: checks and marks"), the render style's (GM2 step 5) and what moves in a picture (GM6-115): every kind's names, folders, help
 /// texts, units, limits, colours, bulk fields and references as recorded in Data/Records/Marks (a changed
 /// mark fails until the file is written again, as a layout does); every declared limit one the kind's own
 /// check already holds, so the game refuses nothing it loaded before (G4); everything that loads today
@@ -31,6 +32,7 @@ public class EngineKindMarksTests
         ["scene.sequence"] = typeof(Sequence), ["scene.curve"] = typeof(FCurve), ["particle.effect"] = typeof(ParticleEffect),
         ["model"] = typeof(ModelData), ["terrain"] = typeof(TerrainData), ["animation.state-machine"] = typeof(StateMachineDefinition),
         ["ui.stylesheet"] = typeof(StylesheetRecord), ["render.style"] = typeof(RenderStyle), ["spring.preset"] = typeof(SpringPreset),
+        ["ui.picture-moves"] = typeof(PictureMoves),
     };
 
     public static TheoryData<string> KindNames => [.. Kinds.Keys];
@@ -160,6 +162,7 @@ public class EngineKindMarksTests
         ["the stage sample"] = () => StageRecordSamples.Stage(),
         ["the small terrain"] = () => TerrainSamples.Small(),
         ["a spring preset"] = () => SpringRecordSamples.Hair(),
+        ["what moves in a picture"] = () => PictureMovesTests.Full(),
     };
 
     public static TheoryData<string> SampleNames => [.. Samples.Keys];
@@ -263,7 +266,7 @@ public class EngineKindMarksTests
         var declared = Kinds.Values.SelectMany(Reachable).Distinct().SelectMany(s => s.Fields).Where(f => f.Limits != null).Select(f => f.ToString()).Order().ToList();
         var reached = Samples.Values.SelectMany(make => Limited(make(), RecordPath.Root)).Select(l => l.Field.ToString()).Distinct().Order().ToList();
         Assert.Equal(declared, reached);
-        Assert.Equal(39, reached.Count);
+        Assert.Equal(44, reached.Count);
     }
 
     // ---------- What loads today ----------

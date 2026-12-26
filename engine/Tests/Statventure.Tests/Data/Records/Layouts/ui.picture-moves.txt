@@ -1,0 +1,5 @@
+ui.picture-moves 1
+  1 size: vector2 (required)
+  2 layers: list<ui.picture-layer> = []
+  3 lights: list<ui.picture-light> = []
+  4 map: vector2 = [0, 0]

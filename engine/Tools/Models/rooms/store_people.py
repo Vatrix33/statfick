@@ -21,9 +21,9 @@ from tones import M, add
 weights = people.skeleton
 
 
-def keeper(room):
-    """Old, round-cheeked and bald, white beard to his chest: he holds a lantern up over the counter, his other hand on the wood."""
-    p = Person("man", "strong", ("#f8d3b6", "#cf8d76", "#e3b2a0"), "keeper", 0.985)
+def keeper_dressed(face="keeper", left="grip", right="open"):
+    """The keeper, at every hour the same: old, round-cheeked and bald, white beard to his chest. `face`: another of his (faces.py)."""
+    p = Person("man", "strong", ("#f8d3b6", "#cf8d76", "#e3b2a0"), face, 0.985)
     shirt, shirt_ = p.cloth("keeper-shirt", "#f4ead6", "#b5a1aa")
     vest, vest_ = p.cloth("keeper-vest", "#7b8a4a", "#48533f")
     apron, apron_ = p.cloth("keeper-apron", "#d9a94f", "#93643f")
@@ -31,7 +31,7 @@ def keeper(room):
     white = add("keeper-beard", "#f3eee8", "#b3a8bf", figure=1.0)
     wire = add("wire", "#e2b64e", "#9a6b36", figure=1.0)
     trousers = add("keeper-trousers", "#6d5a4a", "#3f3238", figure=1.0)
-    p.arms(right="open")
+    p.arms(left, right)
     p.trunk(shirt, 0.96, 1.356, 0.012, 34)
     p.trunk(shirt, 1.345, 1.368, 0.019, 4)
     sleeve = p.along_arm(shirt, 0.0, 0.90, 0.016, lambda t: 0.013 * math.sin(math.pi * min(1, t * 1.1)) ** 0.8, closed=True, crumple=0.0065)
@@ -52,6 +52,12 @@ def keeper(room):
     p.add(hair.wreath(), white, "head")
     p.add(hair.brows(), white, "head")
     p.add(people.spectacles(p.head, 0.0175, 0.0345, 1.4800), wire, "head")
+    return p
+
+
+def keeper(room):
+    """He holds a lantern up over the counter, his other hand on the wood."""
+    p = keeper_dressed()
     at = Vector((-0.42, 7.92, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(27), 4, "Z")
     to = room_matrix.inverted()
@@ -71,8 +77,9 @@ def keeper(room):
     print(f"checked the keeper's lantern hangs at ({grip.x:.2f}, {grip.y:.2f}, {grip.z:.2f}), its light at {tuple(round(v, 2) for v in store.HELD)}")
 
 
-def mantle(p, mat, tones, collar, off=0.020, count=96, low=1.0):
-    """A short cloak over the shoulders to the elbows, open in front, its folds deepening downward, the hood lying on the back."""
+def mantle(p, mat, tones, collar, off=0.020, count=96, low=1.0, follow=0.35):
+    """A short cloak over the shoulders to the elbows, open in front, its folds deepening downward, the hood lying on the back. `follow`: how much
+    of it goes with a raised arm."""
     fitbody.drape_on_shoulders()
     mb = kit2.MB("mantle")
     rows = 22
@@ -92,7 +99,7 @@ def mantle(p, mat, tones, collar, off=0.020, count=96, low=1.0):
         mb.bridge(a, b, 0, closed=False)
 
     def rule(q):
-        down = smoothstep(1.34, 1.20, q.z) * 0.35
+        down = smoothstep(1.34, 1.20, q.z) * follow
         side = smoothstep(0.10, 0.19, abs(q.x))
         arm = "upper_arm." + ("L" if q.x > 0 else "R")
         return weights.blend([("chest", 1 - down * side), (arm, down * side)])
@@ -263,6 +270,10 @@ def girl(room):
 
 
 def build(room, hour):
+    if hour != "day":                                             # the hours with a scene of their own (GM6-164)
+        import store_scenes
+        getattr(store_scenes, hour)(room)
+        return
     keeper(room)
     traveller(room)
     girl(room)

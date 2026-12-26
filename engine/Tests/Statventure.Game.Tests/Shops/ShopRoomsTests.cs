@@ -1,7 +1,9 @@
 using Statventure.Game.Data.Shops;
 using Statventure.Imaging;
 using Statventure.Packs;
+using Statventure.Records;
 using Statventure.Tests.Infrastructure;
+using Statventure.UI;
 
 namespace Statventure.Game.Tests;
 
@@ -56,7 +58,8 @@ public class ShopRoomsTests
     }
     /// <summary>
     /// The pack of the painted rooms, where it is built (<c>make-rooms-pack.sh</c>; the game runs without it): nothing but pictures the
-    /// game asks for, every room at every hour in the family that serves for all, each in the size the windows are measured with.
+    /// game asks for, every room at every hour in the family that serves for all, each in the size the windows are measured with; and what moves in
+    /// them (GM6-115), if it was made with that: sound, for a picture that is there, its cut-outs on its sheet.
     /// </summary>
     [Fact]
     public void ThePackHasEveryRoomAtEveryHour()
@@ -69,7 +72,25 @@ public class ShopRoomsTests
         Assert.Equal(7, rooms.Count);
         var usual = (from room in rooms from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, ShopRooms.Family, hour)).ToHashSet();
         Assert.Empty(usual.Except(pack.Entries.Select(e => e.Path)));
-        foreach (var entry in pack.Entries)
+        var moving = pack.Entries.Where(e => e.IsRecord).ToList();
+        foreach (var entry in moving)
+        {
+            Assert.EndsWith("-moves", entry.Path);
+            Assert.NotNull(pack.Find(entry.Path[..^"-moves".Length] + ".jpg"));
+            var moves = RecordSerializer.FromBinary<PictureMoves>(pack.Read(entry));
+            Assert.Empty(RecordChecks.Check(moves));
+            Assert.Equal(new(1920, 1350), moves.Size);
+            var (width, height) = ImageFile.Decode(pack.Read(pack.Find(entry.Path + ".png")!), (width, height, _) => (width, height));
+            Assert.True(moves.Map.X <= width && moves.Map.Y <= height, entry.Path);
+            foreach (var (place, sheet) in moves.Layers.Select(layer => layer switch
+            {
+                PictureLayer.Still still => (still.Place, still.Sheet),
+                PictureLayer.Flame flame => (flame.Place, flame.Sheet),
+                _ => default,
+            }))
+                Assert.True(place.X >= 0 && place.Y >= 0 && place.Z <= 1920 && place.W <= 1350 && sheet.X + place.Z - place.X <= width && sheet.Y + place.W - place.Y <= height, $"{entry.Path}: {place} at {sheet}");
+        }
+        foreach (var entry in pack.Entries.Except(moving).Where(e => !moving.Exists(moves => e.Path == moves.Path + ".png")))
         {
             var name = entry.Path[(ShopRooms.Folder.Length + 1)..^".jpg".Length].Split('-');
             Assert.Equal(3, name.Length);
