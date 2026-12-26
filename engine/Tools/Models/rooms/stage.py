@@ -121,9 +121,11 @@ def rgba(colour):
 
 
 def material(name, lit, shade, kind="plain", mark=None, mark_shade=None, figure=0.0, gloss=0.0, glow=0.0, number=None, picture=None,
-             strength=1.0, grain=1.0):
+             strength=1.0, grain=1.0, other=None, worn=None):
     """A material by its two tones. `kind`: how it is painted (plain, wood, stone, plaster, earth, metal, thatch); `mark`, `mark_shade`:
-    the grain's or the stains' tone in light and shadow. `picture`: a face's picture, laid on by the corner coordinates."""
+    the grain's or the stains' tone in light and shadow. `picture`: a face's picture, laid on by the corner coordinates. `other`: (share, its
+    two tones): so many of the parts (a wall's stones) are of another stone. `worn`: the two tones a timber shows where its edges are worn
+    (the parts `kit.timber` makes lighter)."""
     made = bpy.data.materials.new(name)
     made.use_backface_culling = False
     n = Nodes(made.node_tree)
@@ -162,6 +164,14 @@ def material(name, lit, shade, kind="plain", mark=None, mark_shade=None, figure=
         marked = n.math("MULTIPLY", n.step(blot, 0.52, 0.60), 0.7)
         wash = n.step(n.noise(where, seed, 5.0, 1.0), 0.35, 0.65)
     marked = n.math("MULTIPLY", marked, strength)
+    second_tones = []                                             # what lies over the grain: (where, its tone in the light, in the shadow)
+    if other:
+        dice = n.nodes.new("ShaderNodeTexWhiteNoise")
+        dice.noise_dimensions = "1D"
+        n.put(dice, "W", seed)
+        second_tones.append((n.math("MULTIPLY", n.math("LESS_THAN", dice.outputs["Value"], other[0]), 0.9), *other[1:]))
+    if worn:
+        second_tones.append((n.step(tint, 0.10, 0.17), *worn))
     tone = n.math("ADD", n.math("ADD", tint, 1.0), n.math("MULTIPLY", n.math("ADD", wash, -0.5), 0.16 * strength if kind != "plain" else 0.0))
     for aov, base, second in (("lit", lit, mark or shade), ("shade", shade, mark_shade or shade)):
         colour = rgba(base)
@@ -179,6 +189,8 @@ def material(name, lit, shade, kind="plain", mark=None, mark_shade=None, figure=
                 colour = n.mix(1.0, colour, rgba(shade), "MULTIPLY")
         if kind != "plain":
             colour = n.mix(marked, colour, rgba(second))
+        for there, in_light, in_shade in second_tones:
+            colour = n.mix(there, colour, rgba(in_light if aov == "lit" else in_shade))
         scale = n.nodes.new("ShaderNodeCombineXYZ")
         for i in range(3):
             n.put(scale, f"i{i}", tone)
@@ -266,9 +278,39 @@ def read_exr(path):
     return np.stack([out[k] for k in order], -1)
 
 
-def render(folder, size, samples, parts=("light", "lines")):
+def spread(mask, by):
+    """A mask grown by some pixels (or, `by` below 0, shrunk)."""
+    mask = ~mask if by < 0 else mask
+    for _ in range(abs(by)):
+        grown = mask.copy()
+        for axis in (0, 1):
+            a, b = [slice(None)] * 2, [slice(None)] * 2
+            a[axis], b[axis] = slice(None, -1), slice(1, None)
+            grown[tuple(a)] |= mask[tuple(b)]
+            grown[tuple(b)] |= mask[tuple(a)]
+        mask = grown
+    return ~mask if by < 0 else mask
+
+
+def abroad(folder, after):
+    """Where the country is seen, in these passes or in those of `after`: a mask, and the rectangle (x0, y0, x1, y1) round it, in pixels."""
+    seen_ = False
+    for passes in (folder, after):
+        cover = np.load(os.path.join(passes, "alpha.npy"))[..., 0].astype(np.float32)
+        kind = np.load(os.path.join(passes, "aux.npy"))[..., 1].astype(np.float32) / np.maximum(cover, 1e-3)
+        seen_ = seen_ | (np.abs(kind - 0.5) < 0.03) | (cover < 0.97)
+    seen_ = spread(spread(seen_, -2), 6) & spread(seen_, 3)               # without the odd pixel on a person's edge
+    if not seen_.any():
+        return None, None
+    ys, xs = np.nonzero(seen_)
+    x0, x1, y0, y1 = xs.min() - 8, xs.max() + 9, ys.min() - 8, ys.max() + 9
+    return seen_, (max(int(x0), 0), max(int(y0), 0), min(int(x1), seen_.shape[1]), min(int(y1), seen_.shape[0]))
+
+
+def render(folder, size, samples, parts=("light", "lines"), after=None):
     """The room's passes into `folder`, for a picture `size` times 1280 x 900. `parts`: "light" (the things' tones, the light on them, where
-    they lie), "lines" (what the ink is drawn from), "tones" (just the things' two tones: another region's, the rest being the same room's)."""
+    they lie), "lines" (what the ink is drawn from), "tones" (just the things' two tones: another region's, the rest being the same room's),
+    "country" (with "tones", for a region with a country of its own: the light and the lines out of doors anew, laid into those of `after`)."""
     os.makedirs(folder, exist_ok=True)
     scene, layer = bpy.context.scene, bpy.context.view_layer
     scene.render.engine = "CYCLES"
@@ -298,7 +340,14 @@ def render(folder, size, samples, parts=("light", "lines")):
     scene.compositing_node_group = tree
     scene.render.use_compositing = True
 
-    def shot(wanted, width, height, count, line):
+    def shot(wanted, width, height, count, line, within=None, mask=None):
+        """`within`: only this rectangle (in pixels), and of it only where `mask` says so; the rest is `after`'s."""
+        render_ = scene.render
+        render_.use_border = render_.use_crop_to_border = within is not None
+        if within:
+            x0, y0, x1, y1 = within
+            render_.border_min_x, render_.border_max_x = (x0 + 0.25) / width, (x1 + 0.25) / width
+            render_.border_min_y, render_.border_max_y = (height - y1 + 0.25) / height, (height - y0 + 0.25) / height
         tree.nodes.clear()
         layers = tree.nodes.new("CompositorNodeRLayers")
         out = tree.nodes.new("CompositorNodeOutputFile")
@@ -332,27 +381,51 @@ def render(folder, size, samples, parts=("light", "lines")):
                 picture = picture[..., :3]
             else:
                 picture = picture[..., :3]
-            np.save(os.path.join(folder, name + ".npy"), picture.astype(np.float16 if name not in ("line-numbers",) else np.float32))
+            picture = picture.astype(np.float16 if name not in ("line-numbers",) else np.float32)
+            path = os.path.join(folder, name + ".npy")
+            if within:
+                whole = np.load(os.path.join(after, name + ".npy"))
+                x0, y0, x1, y1 = within
+                if picture.shape[:2] != (y1 - y0, x1 - x0):
+                    raise ValueError(f"{name}: {picture.shape[1]} x {picture.shape[0]} pixels, asked for {x1 - x0} x {y1 - y0}")
+                there = mask[y0:y1, x0:x1]
+                whole[y0:y1, x0:x1][there] = picture[there]
+                picture = whole
+            if os.path.islink(path):                              # another region's pass: this one's own takes the link's place
+                os.remove(path)
+            np.save(path, picture)
 
     lamps = [o for o in scene.objects if o.type == "LIGHT"]
     tones = [("lit", "lit"), ("alpha", "Alpha"), ("shade", "shade"), ("aux", "aux")]
+    lit_ = [("place", "Position"), ("turn", "Normal")] + [("light-" + g, "Combined_" + g) for g in groups]
+    width, height = round(WIDTH * size), round(HEIGHT * size)
     if "light" in parts:
-        shot(tones + [("place", "Position"), ("turn", "Normal")] + [("light-" + g, "Combined_" + g) for g in groups],
-             round(WIDTH * size), round(HEIGHT * size), samples, False)
-    for obj in lamps:
-        obj.hide_render = True
-    cycles.max_bounces = 0
+        shot(tones + lit_, width, height, samples, False)
+
+    def lamps_on(on):
+        for obj in lamps:
+            obj.hide_render = not on
+        cycles.max_bounces = 3 if on else 0
+    lamps_on(False)
     if "tones" in parts:
-        shot(tones, round(WIDTH * size), round(HEIGHT * size), samples, False)
-    if "lines" not in parts:
+        shot(tones, width, height, samples, False)
+    within = mask = None
+    if "country" in parts:
+        mask, within = abroad(folder, after)
+        if within:
+            lamps_on(True)
+            shot(lit_, width, height, samples, False, within, mask)
+            lamps_on(False)
+            mask = np.repeat(np.repeat(mask, 2, 0), 2, 1)
+            within = tuple(2 * v for v in within)
+    if "lines" not in parts and not within:
         return
     # Four times the pixels: only what this shot writes is kept in memory (at size 2 the lamps' passes alone would be 2 GB).
     for name in groups:
         layer.lightgroups.remove(layer.lightgroups[name])
     for name in ("lit", "shade", "aux"):
         layer.aovs.remove(layer.aovs[name])
-    shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], round(WIDTH * size) * 2, round(HEIGHT * size) * 2, 1,
-        True)
+    shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], width * 2, height * 2, 1, True, within, mask)
 
 
 def burning():

@@ -19,7 +19,7 @@ import wares
 from kit import Shape, X, Y, Z, block, ellipsoid, lathe, place, rounded, stone, sweep, timber, tube
 from room import Room
 from stage import spot
-from tones import M, add, mixed
+from tones import M, OTHER, add, mixed
 
 MIDDLE, ROUND = Vector((-0.25, 5.50, 0)), 4.30                    # the chamber's middle and how far its wall stands from it
 TOPMOST = 3.9
@@ -39,10 +39,11 @@ CANDLES = (Vector((0.98, 7.02, HIGH)), Vector((2.40, 6.96, HIGH)))
 GREEN = "#7fd45a"
 
 STONE = {"oak": ("#bfb8a9", "#73738a", "#aea798", "#68677c"), "sandstone": ("#f0d8ab", "#ad8a72", "#e1c695", "#9e7b66"),
-    "granite": ("#aebaca", "#626a85", "#9da9ba", "#575e78")}
+    "granite": ("#aebaca", "#626a85", "#9da9ba", "#575e78"), "basalt": ("#8a8193", "#514a61", "#7a7284", "#474056")}
 FLOOR = {"oak": (("#aca79c", "#686678"), ("#6f8a8c", "#435668"), ("#d9b765", "#8f6d48")), "sandstone": (("#ecd3a4", "#a58269"),
     ("#58989a", "#386273"),
-    ("#e0a04a", "#96633f")), "granite": (("#a3adbc", "#5d647d"), ("#5a6c92", "#384566"), ("#cfd4da", "#868a9e"))}
+    ("#e0a04a", "#96633f")), "granite": (("#a3adbc", "#5d647d"), ("#5a6c92", "#384566"), ("#cfd4da", "#868a9e")),
+    "basalt": (("#928998", "#574f65"), ("#91403f", "#572a38"), ("#d9b765", "#8f6d48"))}
 
 
 def on_wall(u, z, out):
@@ -566,7 +567,7 @@ def outside(room):
     country.ground(room, (-60, 30, 60, 200), M.meadow, lambda x, y: -11.0, 20, 20)
     emporium.castle(room, Vector((-6.0, 185.0, -2.5)))
     country.wood(room, [(-34 + 3.8 * i, 120 + 4 * math.sin(2.1 * i), -7.5) for i in range(20)], 5.5, 2)
-    country.hills(room, (("hill", 190, 9.0, 0.05, 2), ("far-hill", 420, 44, 0.015, 3)), (-0.30, 0.30))
+    country.hills(room, (("hill", 190, 9.0, 0.05, 2), ("far-hill", 420, 44, 0.015, 3)), (-0.30, 0.30), (0.0, 0.062))
 
 
 def way(side, steep):
@@ -605,7 +606,7 @@ def lights(hour):
 def build(region="oak", people=True, hour="night"):
     room = Room(region)
     lit, shade, mark, mark_shade = STONE[region]
-    add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7)
+    add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7, other=OTHER.get(region))
     add("round-joint", mixed(lit, shade, 0.50), mixed(shade, "#241a30", 0.18))
     pale, dark, gold = FLOOR[region]
     for name, (a, b), deeper in (("flag-pale", pale, 0.0), ("flag-dark", dark, 0.0), ("flag-dark-deep", dark, 0.30), ("flag-gold", gold, 0.0),

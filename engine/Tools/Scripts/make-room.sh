@@ -2,7 +2,7 @@
 # A shop's room as finished pictures (GM6 steps C1 and C2; Tools/Models/rooms/, its README): Blender (Tools/Scripts/blender.sh, 5.2) builds the
 # room with that hour's scene (GM6-164: who is there and what they do) and measures its light, then the system's Python (numpy, scipy, Pillow)
 # paints the hour from that and cuts out what moves in it (GM6-115).
-#   make-room.sh <room> --out <folder> [--region oak|sandstone|granite] [--hours day,dusk,night] [--size 2] [--samples 64] [--paint-only]
+#   make-room.sh <room> --out <folder> [--region oak|sandstone|granite|basalt] [--hours day,dusk,night] [--size 2] [--samples 64] [--paint-only]
 # <room>: smithy, store, apothecary (the town's), armshall, emporium, laboratory (the castle city's Blacksmith, General Store and Apothecary) or
 # tailor (scripts of Tools/Models/rooms). All but smithy and armshall need the things family, Tools/Models/things/ or ROOM_THINGS.
 # The pictures: <folder>/<room>[-<region>]-<hour>.png, 1280 x 900 times --size; what Blender measured stays in <folder>/passes-<room>-<region>-<hour>/
@@ -38,7 +38,7 @@ for hour in ${hours//,/ }; do
   if [ -z "$paint_only" ]; then
     mkdir -p "$passes"
     python3 "$ROOMS/faces.py" "$passes"
-    # Another region after the oak one at the same size: only its tones are rendered, in a fifth of the time.
+    # Another region after the oak one at the same size: only its tones and what stands out of doors are rendered, in a third of the time.
     after=() oak="$out/passes-$room-oak-$hour"
     if [ "$region" != oak ] && grep -q "\"size\": $size\b" "$oak/facts.json" 2>/dev/null; then after=(--after "$oak"); fi
     find "$passes" -name '*.npy' -delete

@@ -16,6 +16,7 @@ sys.path.insert(0, HERE)
 
 import bpy                                          # noqa: E402
 
+import country                                      # noqa: E402
 import stage                                        # noqa: E402
 
 
@@ -27,8 +28,9 @@ def main():
     parser.add_argument("--region", default="oak")
     parser.add_argument("--size", type=float, default=1.0)
     parser.add_argument("--samples", type=int, default=32)
-    parser.add_argument("--after", help="the same room's passes at the same hour in another region: only the tones are made anew, the rest is linked from there")
-    parser.add_argument("--parts", help="which passes to make, others stay as they are: light,lines (all, the default) or tones")
+    parser.add_argument("--after", help="the same room's passes at the same hour in another region: only the tones and what stands out of doors "
+        "are made anew, the rest is taken from there")
+    parser.add_argument("--parts", help="which passes to make, others stay as they are: light,lines (all, the default), tones or tones,country")
     parser.add_argument("--no-people", action="store_true")
     parser.add_argument("--save", action="store_true")
     given = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -44,8 +46,13 @@ def main():
     if given.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(given.out, "room.blend"))
     begun = time.time()
-    stage.render(given.out, given.size, given.samples, (given.parts or ("tones" if given.after else "light,lines")).split(","))
+    # Another region's room is the same but for its tones and, out of doors, its own trees and houses.
+    other = "tones,country" if given.region in country.LAND else "tones"
+    parts = (given.parts or (other if given.after else "light,lines")).split(",")
+    stage.render(given.out, given.size, given.samples, parts, given.after)
     for name in os.listdir(given.after) if given.after else ():
+        if name == "ink.npy" and "country" in parts:              # drawn by the painter from the lines, which are others here
+            continue
         if name.endswith(".npy") and not os.path.exists(os.path.join(given.out, name)):
             os.symlink(os.path.join(os.path.abspath(given.after), name), os.path.join(given.out, name))
     with open(os.path.join(given.out, "facts.json"), "w") as file:

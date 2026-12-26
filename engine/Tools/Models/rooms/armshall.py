@@ -18,7 +18,7 @@ import wares
 from kit import Shape, X, Y, Z, block, bricks, chain, ellipsoid, lathe, place, rounded, sweep, timber, tube
 from room import Room
 from stage import spot
-from tones import M, add, mixed
+from tones import M, OTHER, add, mixed
 
 WALL, LEFT, RIGHT = 12.0, -5.6, 5.0
 TOPMOST = 4.4                                                     # higher than the picture sees
@@ -39,9 +39,9 @@ REGION = "oak"
 LIGHTS = (Vector((-0.92, 8.7, 2.50)), Vector((1.42, 8.7, 2.50)))
 
 STONE = {"oak": ("#ccbda4", "#877a84", "#bcab91", "#7a6d78"), "sandstone": ("#efd3a0", "#ad8468", "#e0c08a", "#9d755c"),
-    "granite": ("#b9c2cf", "#6b7189", "#a8b1bf", "#5f647c")}
+    "granite": ("#b9c2cf", "#6b7189", "#a8b1bf", "#5f647c"), "basalt": ("#8d8491", "#544b60", "#7d7482", "#494155")}
 FLOOR = {"oak": (("#c3b5a2", "#7b6c70"), ("#a3958c", "#655963")), "sandstone": (("#ecd0a0", "#a67f66"), ("#d3a878", "#8c6654")),
-    "granite": (("#a8b0bd", "#626880"), ("#868fa1", "#4e546c"))}
+    "granite": (("#a8b0bd", "#626880"), ("#868fa1", "#4e546c")), "basalt": (("#918893", "#564d60"), ("#6e5058", "#473242"))}
 
 
 def back(x, z, out):
@@ -424,7 +424,7 @@ def lights(hour):
 def tones(region):
     lit, shade, mark, mark_shade = STONE[region]
     add("hall-joint", mixed(lit, shade, 0.55), mixed(shade, "#241a30", 0.18))
-    add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7)
+    add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7, other=OTHER.get(region))
     add("forge-stone", mixed(lit, "#7a5a50", 0.42), mixed(shade, "#3a2830", 0.42), kind="stone", mark=mixed(mark, "#6a4a42", 0.45),
         mark_shade=mixed(mark_shade, "#33232a", 0.45), strength=0.7)
     add("forge-lime", mixed(lit, "#6a4c46", 0.55), mixed(shade, "#33232a", 0.55))

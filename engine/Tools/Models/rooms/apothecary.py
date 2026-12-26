@@ -35,9 +35,9 @@ CANDLES = (Vector((1.13, 7.24, TOP)), Vector((1.50, 4.50, 0.80)))
 GREEN = "#7fd45a"
 
 LIME = {"oak": ("#dfe2c0", "#8f9c90", "#cfd3ad", "#828f86"), "sandstone": ("#f3e4bd", "#b39a82", "#e8d4a5", "#a58c76"),
-    "granite": ("#d3dcd8", "#85909f", "#c0cac8", "#778292")}
+    "granite": ("#d3dcd8", "#85909f", "#c0cac8", "#778292"), "basalt": ("#ad9d96", "#766674", "#9d8d88", "#695968")}
 TILES = {"oak": (("#c67c55", "#7d4540"), ("#ecdcb8", "#a08c86")), "sandstone": (("#4f9a94", "#345f6c"), ("#f5e6c0", "#b39a86")),
-         "granite": (("#6f7f99", "#434c69"), ("#d9d9d2", "#8f8d9c"))}
+         "granite": (("#6f7f99", "#434c69"), ("#d9d9d2", "#8f8d9c")), "basalt": (("#7d3f3c", "#4c2a34"), ("#847b87", "#524a5d"))}
 
 
 def back(x, z, out):
@@ -560,7 +560,7 @@ def outside(room):
     country.tree(room, (-0.45, 25.6, level(0, 25.6)), 4.1, 1.55, 3, 1700)
     country.bush(room, (-4.6, 24.6, level(0, 24.6)), (0.9, 0.7, 0.75), 2, 460, t["bloom"])
     country.wood(room, [(-26 + 2.7 * i, 92 + 7 * math.sin(2.1 * i), 0.4) for i in range(11)], 6.0, 2)
-    country.hills(room, (("hill", 130, 8.0, 0.05, 2), ("far-hill", 420, 34, 0.015, 3)), (-0.35, 0.15))
+    country.hills(room, (("hill", 130, 8.0, 0.05, 2), ("far-hill", 420, 34, 0.015, 3)), (-0.35, 0.15), (-0.13, 0.060))
 
 
 def way(side, steep):

@@ -44,10 +44,10 @@ CANDLE = Vector((-0.02, 5.32, TOP))
 NIGHT_CANDLE = CANDLE + Z * 0.40                                  # by night on a tall stick: the only light but the moon
 
 WALLS = {"oak": ("#f4e2c4", "#b6958f", "#e8d2ae", "#a88784"), "sandstone": ("#f8e6bf", "#c29d82", "#edd5a4", "#b28d75"),
-    "granite": ("#e6e2d8", "#a09aa8", "#d5d0c4", "#908a9a")}
-ROSE = {"oak": ("#bf8278", "#74484f"), "sandstone": ("#4f9f98", "#305f6a"), "granite": ("#7f8db0", "#4b5474")}
+    "granite": ("#d2dbe5", "#8b94ae", "#c1ccd8", "#7c86a1"), "basalt": ("#b3a199", "#7a6875", "#a3918b", "#6d5b69")}
+ROSE = {"oak": ("#bf8278", "#74484f"), "sandstone": ("#4f9f98", "#305f6a"), "granite": ("#7f8db0", "#4b5474"), "basalt": ("#8f4445", "#562a36")}
 FLOORS = {"oak": ("#d0a878", "#83615a", "#be9465", "#75544f"), "sandstone": ("#dcb27c", "#94694f", "#caa068", "#835b45"),
-    "granite": ("#b39c82", "#6b5b57", "#a18a71", "#5e4f4d")}
+    "granite": ("#a99b8d", "#645b62", "#988a7d", "#585058"), "basalt": ("#98776a", "#5b4549", "#836459", "#4e3a40")}
 
 
 def back(x, z, out):
@@ -407,7 +407,7 @@ def outside(room):
     lathe(s, [(0.09, 17.4), (0.09, 18.7), (0.22, 18.8), (0.22, 19.1), (0.0, 19.2)], place(*at), 10, t["sign"] if "sign" in t else M.trim, tint=0.0)
     room.put(s, ink=False)
     country.wood(room, [(-52 + 4.2 * i, 96 + 5 * math.sin(2.1 * i), -1.5) for i in range(13)], 7.0, 2)
-    country.hills(room, (("hill", 150, 9.0, 0.05, 2), ("far-hill", 420, 46, 0.015, 3)), (-0.60, -0.10))
+    country.hills(room, (("hill", 150, 9.0, 0.05, 2), ("far-hill", 420, 46, 0.015, 3)), (-0.60, -0.10), (-0.445, 0.062))
     # The bough: an old cherry leans over the roof.
     s = Shape("bough", 2)
     root = Vector((-7.4, 10.6, 3.55))

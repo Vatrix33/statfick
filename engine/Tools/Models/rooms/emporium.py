@@ -40,9 +40,9 @@ LATE = (5, 6, 7)                                                  # which of the
 PAPER = {"rose": ("#ff8a72", "#e85d5c"), "gold": ("#ffd070", "#f2a344"), "jade": ("#8fdcaa", "#4fae86"), "plum": ("#d59af0", "#a067cc"),
     "blue": ("#8fc4ff", "#5b8fe0")}
 
-BOARD = {"oak": ("#d9b98c", "#8f7068"), "sandstone": ("#ecd09a", "#ad8568"), "granite": ("#bfb3a4", "#766c74")}
+BOARD = {"oak": ("#d9b98c", "#8f7068"), "sandstone": ("#ecd09a", "#ad8568"), "granite": ("#bfb3a4", "#766c74"), "basalt": ("#ab9285", "#6b5859")}
 PLANK = {"oak": ("#b57f50", "#6c4639", "#9d6c43", "#5c3a32"), "sandstone": ("#cf9d62", "#865c42", "#bb8a52", "#754f3a"),
-    "granite": ("#9a7a60", "#5b4540", "#866a53", "#4d3a38")}
+    "granite": ("#9a7a60", "#5b4540", "#866a53", "#4d3a38"), "basalt": ("#866253", "#503a3c", "#725145", "#432f34")}
 
 
 def back(x, z, out):
@@ -504,7 +504,7 @@ def outside(room):
     room.put(s, ink=False)
     castle(room, Vector((-24.5, 210.0, 3.0)))
     country.wood(room, [(-40 + 4.2 * i, 118 + 4 * math.sin(2.1 * i), -5.5) for i in range(14)], 6.5, 2)
-    country.hills(room, (("hill", 260, 9.0, 0.05, 2), ("far-hill", 460, 40, 0.015, 3)), (-0.45, 0.15))
+    country.hills(room, (("hill", 260, 9.0, 0.05, 2), ("far-hill", 460, 40, 0.015, 3)), (-0.45, 0.15), (-0.045, 0.062))
     del t
 
 

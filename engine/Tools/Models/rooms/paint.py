@@ -124,6 +124,24 @@ HOURS = {
             0.30), beam=0.05, glow=1.25, vignette=0.40, faint=1.10),
 }
 
+# What a region's air and sky are like where they aren't the green lands' (a row's entries go over HOURS', the room's own facts over both).
+SKIES = {
+    "sandstone": {
+        "day": dict(out=dict(haze=("#f1e2c0", 0.62)), sky=["#f4ecd2", "#c4e2e6", "#7cc0e6", "#4f9fdc"]),
+        "dusk": dict(out=dict(haze=("#ffbe80", 0.80))),
+        "night": dict(out=dict(haze=("#4c5688", 0.66))),
+    },
+    # Ash hangs over the dark lands: a pale rosy day, a red evening, and by night the glow of far fires under a violet sky.
+    "basalt": {
+        "day": dict(out=dict(light=("#fff2dc", 1.14), shade=("#bdb8de", 0.84), haze=("#ead6cf", 0.66)),
+            sky=["#fde4cf", "#e8d2d0", "#bcbcd4", "#8c9dc8"], cloud=("#fff1e4", "#b79fb0", 0.55)),
+        "dusk": dict(out=dict(light=("#ff9455", 1.10), shade=("#8a6aa6", 0.66), haze=("#e5805c", 0.74)),
+            sky=["#ffb066", "#f0704e", "#ac3f58", "#54305c"], cloud=("#ffb47c", "#8f3752", 0.60), air=("#ff8f4c", 0.80)),
+        "night": dict(amb=("#544f98", 0.32), out=dict(light=("#9a9fdc", 0.44), shade=("#54508f", 0.27), haze=("#33294c", 0.74)),
+            sky=["#84485c", "#4a3a68", "#28254e", "#171838"], cloud=("#86688a", "#40304f", 0.35)),
+    },
+}
+
 
 class Room:
     """A room's passes, and what every hour shares: where each pixel looks, how far it lies, the ink."""
@@ -347,10 +365,11 @@ class Room:
         return np.clip(shown(picture) + grain[..., None], 0, 1)
 
     def said(self, name):
-        """An hour as the room would have it: HOURS, and what the room's facts say otherwise."""
+        """An hour as the room would have it: HOURS, and what its region's sky and the room's facts say otherwise."""
         h = dict(HOURS[name])
-        for key, value in self.facts.get("hours", {}).get(name, {}).items():
-            h[key] = {**h[key], **value} if isinstance(value, dict) else value
+        for said in (SKIES.get(self.facts.get("region"), {}), self.facts.get("hours", {})):
+            for key, value in said.get(name, {}).items():
+                h[key] = {**h[key], **value} if isinstance(value, dict) else value
         return h
 
     def shine(self, picture, h, light):

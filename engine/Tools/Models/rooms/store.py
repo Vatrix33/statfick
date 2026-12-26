@@ -353,7 +353,8 @@ def outside(room):
     country.tree(room, (16.0, 52.0, 0.1), 6.6, 2.6, 3, 1700)
     country.tree(room, (6.2, 24.0, -0.1), 3.9, 1.25, 5, 1500)
     country.bush(room, (4.85, 16.0, -0.2), (0.60, 0.45, 0.50), 2, 420, country.tones()["bloom"])
-    country.hills(room, (("hill", 120, 6.0, 0.05, 2), ("far-hill", 420, 30, 0.015, 3)), (0.1, 0.8))
+    # The dark lands' burning mountain stands out of sight here: over the roofs its fire would look like a house's.
+    country.hills(room, (("hill", 120, 6.0, 0.05, 2), ("far-hill", 420, 30, 0.015, 3)), (0.1, 0.8), (0.62, 0.062))
 
 
 def way(side, steep):
@@ -408,7 +409,7 @@ def build(region="oak", people=True, hour="day"):
 
 
 FLOORS = {"oak": ("#c1925f", "#745142", "#a97a4c", "#634239"), "sandstone": ("#d6a86e", "#8c6249", "#c2935b", "#7a533f"),
-          "granite": ("#a98a6c", "#64504a", "#957659", "#554240")}
+          "granite": ("#a98a6c", "#64504a", "#957659", "#554240"), "basalt": ("#926d5a", "#5e4545", "#7c5a4d", "#50393b")}
 
 
 def facts(hour="day"):

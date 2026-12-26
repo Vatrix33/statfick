@@ -465,6 +465,9 @@ def outside(room):
             (-8.0, 60.0, 1.0, None), (13.4, 61.0, 1.0, None), (19.0, 60.0, 1.4, None))):
         country.bush(room, (x, y, level(x, min(y, 60))), (r * 1.25, r * 0.8, r * 0.80), i, 380, flowers)
     country.house(room, (25.6, 88.0, 0.8), 52, 5.2, 7.5, 2.3, 1, 2.8, 1, flank=True)
+    if country.own(room, "hills"):
+        rows = (("hill", 95, 2.3, 0.075, 1), ("hill", 170, 5.6, 0.040, 2), ("far-hill", 420, 21, 0.0150, 3))
+        return country.hills(room, rows, cone=(-0.085, 0.041))
     for name, mat, y, high, wave, seed in (("hill-near", M.hill, 95, 2.3, 0.075, 1), ("hill-mid", M.hill, 170, 5.6, 0.040, 2),
             ("hill-far", M["far-hill"], 420, 21, 0.0150, 3)):
         s = Shape(name, seed)

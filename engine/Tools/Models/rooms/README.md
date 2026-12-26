@@ -10,16 +10,17 @@ seen them all. The game shows them from `rooms.pak` (`Tools/Scripts/make-rooms-p
 | `armshall`, `emporium`, `laboratory` | the castle city's | `armsHall`, `grandEmporium`, `apothecaryHall` |
 | `tailor` | the Tailor (one room for both kinds of place) | `tailorShop` |
 
-    Tools/Scripts/make-room.sh <room> --out <folder> [--region oak|sandstone|granite] [--hours day,dusk,night] [--size 2] [--samples 64]
+    Tools/Scripts/make-room.sh <room> --out <folder> [--region oak|sandstone|granite|basalt] [--hours day,dusk,night] [--size 2] [--samples 64]
 
 Needs Blender 5.2 (`blender.sh`) and the system's Python with numpy, scipy and Pillow. All but the smithy and the arms hall also need the things
 family, `Tools/Models/things/` (what the shops sell, the cauldron, the tailor's table): beside this folder, or where `ROOM_THINGS` points. The arms
 hall takes arms and armour from `Tools/Models/weapon-parts/` and `garments/`. A picture is 1280 x 900 times `--size`.
 
-For a look: `--size 0.75 --samples 12`, a minute in all. Finished: `--size 2 --samples 32`, on the four shared cores of the cloud machine a quarter
-of an hour for the room, then some 15 seconds an hour of the day; another region after it at the same size 4 minutes (its tones alone). The room's
-render needs about 5 GB of memory at size 2 (4.9 to 5.1 GB measured, the arms hall with its 1.6 million triangles 5.6 GB), 1.6 to 2.3 GB at 0.75,
-and 700 MB of disk for what is measured. The same machine gives the same passes byte for byte (tried at size 0.3).
+For a look: `--size 0.75 --samples 12`, a minute in all. Finished: `--size 2 --samples 32`, on the four shared cores of the cloud machine a quarter of
+an hour for the room, then some 15 seconds an hour of the day; another region after it at the same size some 4 minutes. At `--size 1.5`, with the
+machine shared by others: 6 minutes, another region after it 2½, by itself 6. The room's render needs about 5 GB of memory at size 2 (4.9 to 5.1 GB
+measured, the arms hall with its 1.6 million triangles 5.6 GB), 1.6 to 2.3 GB at 0.75, and 700 MB of disk for what is measured. The same machine gives
+the same passes byte for byte (tried at size 0.3).
 
 ## How a picture is made
 
@@ -33,6 +34,37 @@ and 700 MB of disk for what is measured. The same machine gives the same passes 
    with distance, none on what glows); shafts of light with dust, steam, sparks, the glow about flames, the corners a little darker.
 
 So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a region is a row of `tones.REGIONS`.
+
+## The four families (GM6-111, GM6-157)
+
+The same room, the same people, the same scene and camera in another land's materials. `--region`:
+
+| Family | The land | The room | Out of doors |
+| --- | --- | --- | --- |
+| `oak` | the green lands | brown field stones, oak, cream lime, red cloth | broad trees, timbered houses, green hills |
+| `sandstone` | the desert | yellow dressed stones, acacia, burnt orange cloth | palms, agaves, flat clay houses with domes and painted shutters, dunes and table hills, a dusty sky |
+| `granite` | the mountains | blue granite, grey lime, blue cloth | firs, slate roofs, peaks with snow |
+| `basalt` | the dark lands | dark basalt and here and there a bloodstone, charred timber with worn warm edges, ash in the lime, ember red cloth, the gold kept | pines on a heath of ash, a burning mountain with its smoke, small fires on the hills that tell by night, a red evening |
+
+Where a family is said:
+
+- `tones.REGIONS`: a row for each material the family has in its own tones. It goes before what a room or `country.py` gives a material of that name
+  with `add`, so a family can also change the houses' walls or the castle's caps. `other=(share, lit, shade)`: so many stones of a wall or floor are
+  of another stone; `worn=(lit, shade)`: the tone of a timber's worn edges. `tones.OTHER`: the same for the castle cities' dressed stones.
+- The rooms' own tables: `store.FLOORS`; `apothecary.LIME`, `TILES`; `tailor.WALLS`, `ROSE`, `FLOORS`; `armshall.STONE`, `FLOOR`; `emporium.BOARD`,
+  `PLANK`; `laboratory.STONE`, `FLOOR`.
+- `country.LAND`: what the family puts in the place of the green lands' tree, bush, wood, house and hills, each with as many objects as theirs, so
+  that whatever comes into the room later keeps its number. A material only one family has is made with `add(..., apart=True)`, for the same reason.
+- `paint.SKIES`: its sky, its haze and its light out of doors, over HOURS.
+- `make-room.sh`'s usage. The game knows a family only by the pictures' names.
+
+A family is made **after** the oak room of the same scene and size (`make-room.sh` sees its passes in the same folder and gives `make.py --after`):
+only the tones are made anew and, inside the rectangle where the land is seen, the light and the lines; the rest is the oak room's. So the sun that
+falls into the room is the green lands' (what stands before the window there throws its shadow here too); nobody will see that.
+
+What to look at in a new family: dark things before dark walls (the black cat, the anvil, a dark beard), red things before red ones (the hearts
+among the flasks), the ink on dark wood (it is `#43282a`: a wood's shadow tone near it swallows the lines between the boards), and by night the
+corners.
 
 ## The files
 
@@ -54,7 +86,8 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `animals.py`: the shepherd's dog (its head up, or `asleep` with it on its paws), the black cat, and how a coat is drawn (tufts at the edge,
   strokes on the flank).
 - `room.py`: a room's shell (walls with their openings, joists, floor, flags) and putting things into it.
-- `tones.py`: every material's two tones; `REGIONS`: stone, mortar, brick, wood, beam, plaster, boards, paint, floor, cloth and trim by region.
+- `tones.py`: every material's two tones; `REGIONS`: stone, mortar, brick, wood, beam, plaster, boards, paint, floor, cloth, trim and the land by
+  region.
 - `stage.py`: the camera all rooms share (1280 x 900 points, the eye at 1.42 m, the vanishing point at (690, 232)), the materials' nodes, the
   lamps, the passes. `spot(x, y, depth)`: the place in the room behind a point of the picture.
 - `people.py`: the approved bodies of `Tools/Models/anime/` dressed and posed (trunk leaning, arms and legs reaching a place, hands closed, open or
