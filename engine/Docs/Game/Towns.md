@@ -391,7 +391,15 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-None: GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). What a step finds is asked then and added above.
+GM6-1 to GM6-187 are answered ("Decisions", the last on 2026-12-25; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). Open since the night to 2026-12-26, and what they touch is left as it was:
+
+| No. | Question | Recommended | Else |
+|---|---|---|---|
+| GM6-188 | The shop's line ("Health and Mana Potions are always in stock …") lies over faces in the castle city's Apothecary in an ordinary window (1440 × 900) too: by day over the messenger's brow, at dusk over the top of the apprentice's head. (GM6-185 was asked with the words that all scenes read well at that size; for these two that was wrong.) | shorten it to "New goods in 2 hours" wherever it would reach the people | hide it in small windows and shorten it in this Apothecary · leave it |
+| GM6-189 | Where the data of what moves in the rooms lies (GM6-115; a folder layout) | beside each picture in `rooms.pak`, under the picture's name: a mod that brings a picture brings its movement in the same place | a folder of its own |
+| GM6-190 | The General Store's dog sleeps at night now (GM6-169), on its rug in the middle of the floor. In the shop's window the lists cover the rug at every size, so it shows only in the whole picture | leave it there | on the counter's end or a shelf's foot, where it shows beside the shopkeeper |
+
+What a step finds is asked then and added above.
 
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
