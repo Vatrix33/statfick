@@ -31,6 +31,16 @@ module.exports = old => {
       ...given,
     };
   }
+  /** The Institute of Magic's shelves (GM7) from a name, all of its own make, with twelve spells the hero's level may learn. */
+  const taught = (level, count, pick) => { const ids = new Set(), pool = spells.filter(spell => spell.shopAvailable !== false && Math.max(1, (spell.tier - 1) * 10) <= level); while (ids.size < count) ids.add(pick(pool).id); return [...ids]; };
+  function institute(name, { level = 20, ...given } = {}) {
+    const { random, pick } = generator("institute", name), some = (count, make) => { const ids = new Set(); while (ids.size < count) ids.add(FE.encode(make())); return [...ids].map(id => [id, 1]); }, maker = "institute-of-magic";
+    return {
+      tower: some(6, () => FE.generate({ level, random, source: "shop", casterShare: 1, maker })),
+      clothing: [...some(6, () => FE.generateArmor({ level, random, source: "shop", maker, types: CLOTHES })), [kit.masterwork("doctors-orders", level, random), 1]],
+      spells: taught(level, 12, pick), ...given,
+    };
+  }
   const visit = (name, rest) => ({ name, seed: seedOf("visit", name), ...rest });
-  return { ...kit, ...ALCHEMY, SETTLEMENTS, HEAVY, CLOTHES, WEAPONS, forged, traps, shelves, visit, seedOf };
+  return { ...kit, ...ALCHEMY, SETTLEMENTS, HEAVY, CLOTHES, WEAPONS, forged, traps, spells, shelves, institute, taught, visit, seedOf };
 };
