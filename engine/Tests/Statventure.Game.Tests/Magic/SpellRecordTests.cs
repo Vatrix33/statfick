@@ -249,6 +249,7 @@ public class SpellRecordTests
         // A summon and what holds while it stands; a moment two parts deep.
         SpellPart.Summon golem = new() { Creature = "golem", While = [new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.Falls, Then = [mana] }] };
         Assert.Empty(Problems(With(golem)));
+        Assert.Empty(Problems(With(golem with { While = [new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.Hits, Then = [new SpellPart.Heal { To = SpellPart.Summoned, MaxHpPercent = 5 }] }] })));
         // Something's end is only waited for inside of it, without turns.
         Refused(At(SpellPart.Trigger.Ends, mana), "it isn't inside a part that could end (at $.parts[0].at)");
         Refused(new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 3, While = [At(SpellPart.Trigger.Ends, mana)] }, "it waits for the end of the part around it, whenever that is: leave its turns out (at $.parts[0].while[0].turns)");
@@ -515,13 +516,13 @@ public class SpellRecordTests
                 new SpellPart.Damage { To = SpellPart.Target, Percent = 80, Strikes = 3, More = [new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked", Most = 45 }, new() { Percent = 7 }] },
                 new SpellPart.PutStatus { To = SpellPart.Target, Status = "burning", Chance = 20, Turns = 2, SharePercent = 12.5 },
                 new SpellPart.Lasting { To = SpellPart.Self, Effect = new DefensePercent { Amount = -30 }, Turns = 3, When = new() { HpBelowPercent = 50 } },
-                new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 4, While = [new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new AllStatsPercent { Amount = 6 } }, new SpellPart.PutStatus { To = SpellPart.Bearer, Status = "blessed", MaxHpPercent = 2 }] },
+                new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 4, While = [new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new AllStatsPercent { Amount = 6 } }, new SpellPart.PutStatus { To = SpellPart.Bearer, Status = "blessed", MaxHpPercent = 2, Turns = 9 }] },
             ],
         };
         // The first part that has it, by its field without "Percent"; what is less loses its sign.
         Assert.Equal("80% 3 15% 45% 20% 2 12.5% 30% 50% 2%", Filled(spell, "{percent} {strikes} {more} {most} {chance} {turns} {share} {amount} {hpBelow} {maxHp}"));
-        // One part, and a part inside one.
-        Assert.Equal("2 3 4 30% 6% 2% 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.1.amount}"));
+        // One part, its own number before those inside it, and a part inside one.
+        Assert.Equal("2 3 4 30% 6% 2% 9 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.2.turns} {4.1.amount}"));
         // The spell's own.
         Assert.Equal("5% 12 4 10%", Filled(spell, "{hp} {mana} {actionPoints} {repeatMana}"));
         // Nothing fills these: no such field, no such part, none there, no part's word, and no number.
@@ -533,7 +534,8 @@ public class SpellRecordTests
         // A season's own.
         var wheel = SpellDataTests.Committed().Spells["wheel-of-the-year-nature-unique"];
         Assert.Equal("10% 2 1", Filled(wheel, "{autumn.amount} {autumn.turns} {winter.1.amount}"));
-        Refused(wheel with { Description = "{turns}" }, "nothing fills the place {turns} of the text: no part has such a number there (at $.description)");
+        foreach (var place in new[] { "turns", "winter.mana", "winter.turns" })
+            Refused(wheel with { Description = $"{{{place}}}" }, $"nothing fills the place {{{place}}} of the text: no part has such a number there (at $.description)");
     }
 
     // ---------- The catalogue ----------
