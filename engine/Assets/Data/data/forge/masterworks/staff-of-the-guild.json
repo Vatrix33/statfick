@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.spell-cost-percent": 2,
     "effect.summon-empowerment": 1
   },

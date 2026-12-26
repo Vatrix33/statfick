@@ -1,0 +1,5 @@
+effect.damage-dealt-percent 1
+  1 amount: float64 = 0
+  2 attackKinds: list<string> = []
+  3 againstCaster: bool = false
+  4 hits: int32 = 0

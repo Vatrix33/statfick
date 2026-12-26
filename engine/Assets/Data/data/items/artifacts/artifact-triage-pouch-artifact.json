@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.healing-received-percent": 1
   },
   "name": "Triage Pouch",

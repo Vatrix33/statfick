@@ -20,18 +20,18 @@ namespace Statventure.Tests.Editor.Opening;
 /// </summary>
 public sealed class OpeningScreens : IEditorFixtures
 {
-    // list-marks is 1120 px tall since GM6 step C4 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
+    // list-marks is 1140 px tall since GM7 step A3 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
     // step 5, 860 from GM3 step 3, 880 from GM3 step 8, 900 from GM3 step 5, 960 from step 18's batch 1, 1040 from its batch
-    // 2a, 1060 from GM6 step A2, 1100 from GM5 step A6): the repo's data.pak added the data/races folder, its models.pak the
+    // 2a, 1060 from GM6 step A2, 1100 from GM5 step A6, 1120 from GM6 step C4): the repo's data.pak added the data/races folder, its models.pak the
     // models/humanoid folder, then data.pak the data/looks and render/styles folders and (GM3 steps 3, 8 and 5) data/forge,
     // data/items and data/springs, the part families' packs (GM3 step 18) models/caster-parts and models/weapon-parts, batch
     // 2a's packs models/anime, models/garments, models/shields and data.pak's data/mods, GM6 step A2 data/alchemy and GM5
-    // step A6 data/battle, and GM6 step C4's pack models/things; where the tree overflows its pane Chromium scrolls the
-    // focused tree into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works", step 1). At 1120 the whole
+    // step A6 data/battle, GM6 step C4's pack models/things and GM7 step A3 data/spells; where the tree overflows its pane Chromium scrolls the
+    // focused tree into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works", step 1). At 1140 the whole
     // tree shows, as it did.
     public IEnumerable<EditorFixture> Fixtures =>
     [
-        new("list-marks", 1000, 1120, Marks),
+        new("list-marks", 1000, 1140, Marks),
         new("list-unreadable", 1000, 800, Unreadable),
         new("browser", 1000, 640, Browser),
     ];
