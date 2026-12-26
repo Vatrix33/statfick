@@ -18,7 +18,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "fire-gate",
-      "every": 0.1,
+      "every": 0.08,
       "size": 2.7,
       "place": [
         0,
@@ -34,7 +34,7 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.16,
+      "at": 0.14,
       "drawing": "fire-curtain",
       "every": 0.075,
       "size": 2.3,
@@ -50,14 +50,14 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.16,
+      "at": 0.14,
       "drawing": "fire-curtain-behind",
       "every": 0.075,
       "size": 2.3,
       "place": [
         0,
-        0.782,
-        -0.75
+        0.868,
+        -0.3
       ],
       "colours": {
         "deep": "#d8432f",
@@ -68,12 +68,12 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.1,
       "drawing": "fire-fingers",
-      "every": 0.1,
+      "every": 0.088,
       "size": 2.8,
       "place": [
         0,
-        1.44,
-        -0.9
+        1.535,
+        -0.5
       ],
       "colours": {
         "deep": "#d8432f",
@@ -91,8 +91,8 @@
         "startColor": "#ffd45a",
         "endColor": "#d8432f",
         "life": {
-          "min": 0.25,
-          "max": 0.5
+          "min": 0.2,
+          "max": 0.35
         },
         "size": {
           "min": 0.06,
@@ -129,7 +129,7 @@
       },
       "burst": 0,
       "rate": 40,
-      "lasts": 0.5,
+      "lasts": 0.4,
       "place": [
         0,
         0.1,
@@ -138,8 +138,8 @@
     },
     {
       "$type": "battle.stage-part.tint",
-      "at": 0.1,
-      "lasts": 0.9,
+      "at": 0.08,
+      "lasts": 0.68,
       "colour": "#7a2415",
       "share": 0.85,
       "eases": 0.3

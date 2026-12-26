@@ -10,11 +10,11 @@
       "at": 0,
       "drawing": "fire-ring",
       "every": 0.06,
-      "size": 1.9,
+      "size": 1.2,
       "place": [
-        0.75,
-        0.03,
-        0
+        0.6,
+        0.45999999999999996,
+        -1.56
       ],
       "colours": {
         "deep": "#d8432f",
@@ -25,13 +25,13 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "fire-surge",
+      "drawing": "fire-tongues",
       "every": 0.06,
-      "size": 1.1,
+      "size": 0.7,
       "place": [
-        0.75,
-        0.5,
-        0.5
+        0.6,
+        0.772,
+        -1.56
       ],
       "colours": {
         "deep": "#d8432f",
@@ -40,21 +40,21 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.2,
+      "at": 0.18,
       "drawing": "fire-smoke",
       "every": 0.08,
-      "size": 0.9,
+      "size": 0.85,
       "place": [
-        0.75,
-        0.6,
-        0.5
+        0.7,
+        0.9299999999999999,
+        -1.56
       ],
       "colours": {
-        "smoke": "#8d7b70",
-        "ash": "#c9b8a5"
+        "smoke": "#8f867d",
+        "ash": "#cfc7bd"
       },
       "moves": [
-        -0.4,
+        0,
         0.5,
         0
       ]

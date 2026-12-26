@@ -34,13 +34,13 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "fire-burst",
-      "every": 0.06,
-      "size": 2.3,
+      "drawing": "fire-pillar",
+      "every": 0.065,
+      "size": 1.8,
       "place": [
         0,
-        1.05,
-        -0.6
+        1.035,
+        -0.4
       ],
       "colours": {
         "deep": "#d8432f",
@@ -50,18 +50,35 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.04,
-      "drawing": "fire-surge",
-      "every": 0.07,
-      "size": 0.95,
+      "at": 0.045,
+      "drawing": "fire-tongues",
+      "every": 0.065,
+      "size": 0.9,
       "place": [
         0,
-        0.44,
-        0.65
+        0.434,
+        0.6
       ],
       "colours": {
         "deep": "#d8432f",
         "main": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "fire-break",
+      "every": 0.045,
+      "size": 1.2,
+      "place": [
+        0.1,
+        1.15,
+        0.8
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
       }
     },
     {
@@ -136,6 +153,6 @@
     }
   ],
   "repeats": 0,
-  "stillAt": 0.1,
+  "stillAt": 0.2,
   "stillFor": 0.7
 }

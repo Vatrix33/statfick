@@ -11,7 +11,7 @@
       "at": 0.0,
       "drawing": "fire-candles",
       "every": 0.085,
-      "size": 1.9,
+      "size": 1.8,
       "place": [
         0,
         0.05,
@@ -29,11 +29,11 @@
       "at": 0.0,
       "drawing": "fire-candles-behind",
       "every": 0.085,
-      "size": 1.9,
+      "size": 1.8,
       "place": [
         0,
-        0.05,
-        -0.8
+        0.122,
+        -0.25
       ],
       "colours": {
         "deep": "#c67a1b",
@@ -47,11 +47,11 @@
       "at": 0.04,
       "drawing": "fire-wings",
       "every": 0.085,
-      "size": 2.9,
+      "size": 2.0,
       "place": [
         0,
-        1.35,
-        -0.75
+        1.32,
+        -0.5
       ],
       "colours": {
         "deep": "#c67a1b",

@@ -24,12 +24,52 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.05,
+      "at": 0.03,
+      "drawing": "fire-wick",
+      "every": 0.06,
+      "size": 0.95,
+      "place": [
+        0.42,
+        1.3,
+        0.5
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.21,
+      "drawing": "fire-wick-lit",
+      "every": 0.060000000000000026,
+      "size": 0.95,
+      "place": [
+        0.34,
+        1.62,
+        0.5
+      ],
+      "colours": {
+        "deep": "#d8432f",
+        "main": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "moves": [
+        -7.667,
+        10.0,
+        0
+      ],
+      "grows": 1.25
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.27,
       "drawing": "fire-hoop",
-      "every": 0.075,
+      "every": 0.055,
       "size": 1.0,
       "place": [
-        0,
+        -0.12,
         2.3,
         0.3
       ],

@@ -16,13 +16,13 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "fire-burst",
+      "drawing": "fire-sweep",
       "every": 0.06,
-      "size": 2.2,
+      "size": 2.1,
       "place": [
-        0,
-        1.12,
-        -0.6
+        -0.5,
+        1.16,
+        -0.4
       ],
       "colours": {
         "deep": "#d8432f",
@@ -80,11 +80,11 @@
         "spawn": {
           "$type": "particle.cone",
           "axis": [
-            0,
-            1,
+            -1,
+            0.3,
             0
           ],
-          "halfAngle": 180
+          "halfAngle": 60
         },
         "outlineWidth": 1.2,
         "gravity": [
@@ -113,6 +113,6 @@
     }
   ],
   "repeats": 0,
-  "stillAt": 0.1,
+  "stillAt": 0.14,
   "stillFor": 0.7
 }

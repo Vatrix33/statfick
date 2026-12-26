@@ -10,7 +10,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "fire-gate",
-      "every": 0.085,
+      "every": 0.08,
       "size": 1.9,
       "place": [
         0,
@@ -32,7 +32,7 @@
       "size": 1.75,
       "place": [
         0,
-        0.5950000000000001,
+        0.595,
         0.75
       ],
       "colours": {
@@ -48,8 +48,8 @@
       "size": 1.75,
       "place": [
         0,
-        0.5950000000000001,
-        -0.75
+        0.681,
+        -0.3
       ],
       "colours": {
         "deep": "#d8432f",
@@ -58,8 +58,8 @@
     },
     {
       "$type": "battle.stage-part.tint",
-      "at": 0.1,
-      "lasts": 0.8,
+      "at": 0.08,
+      "lasts": 0.66,
       "colour": "#7a2415",
       "share": 0.85,
       "eases": 0.3

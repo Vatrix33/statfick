@@ -21,8 +21,8 @@
       "size": 1.75,
       "place": [
         0,
-        0.8,
-        -0.6
+        0.94,
+        -0.4
       ],
       "colours": {
         "deep": "#d8432f",
@@ -32,13 +32,13 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "fire-surge",
+      "drawing": "fire-tongues",
       "every": 0.07,
       "size": 0.85,
       "place": [
         0,
-        0.39,
-        0.65
+        0.411,
+        0.6
       ],
       "colours": {
         "deep": "#d8432f",

@@ -17,9 +17,9 @@
       "at": 0,
       "drawing": "fire-sun",
       "every": 0.05,
-      "size": 1.2,
+      "size": 1.25,
       "place": [
-        -0.15,
+        -0.087,
         1.2,
         0.7
       ],
@@ -29,7 +29,12 @@
         "light": "#ffe9a0"
       },
       "rounds": 3,
-      "grows": 2.6
+      "grows": 2.2,
+      "moves": [
+        1.825,
+        0,
+        0
+      ]
     },
     {
       "$type": "battle.stage-part.sparks",
@@ -82,7 +87,7 @@
       "rate": 70,
       "lasts": 0.5,
       "place": [
-        0.6,
+        0.3,
         1.2,
         0.4
       ]

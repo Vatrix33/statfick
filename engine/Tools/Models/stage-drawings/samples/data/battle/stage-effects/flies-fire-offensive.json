@@ -17,9 +17,9 @@
       "at": 0,
       "drawing": "fire-bolt",
       "every": 0.045,
-      "size": 0.85,
+      "size": 0.62,
       "place": [
-        0.2,
+        -0.062,
         1.2,
         0.7
       ],
@@ -29,7 +29,12 @@
         "light": "#ffe9a0"
       },
       "rounds": 3,
-      "grows": 2
+      "grows": 3.065,
+      "moves": [
+        1.138,
+        0,
+        0
+      ]
     },
     {
       "$type": "battle.stage-part.sparks",
@@ -82,7 +87,7 @@
       "rate": 45,
       "lasts": 0.36,
       "place": [
-        0.45,
+        0.2,
         1.2,
         0.5
       ]

@@ -27,6 +27,9 @@ public partial class BattleLooksFilms
         /// <summary>The marker of the clip <c>cast</c>: the hand is thrown at the foe.</summary>
         public const double Thrown = 24 / 60.0;
 
+        /// <summary>At all enemies the low fire is thrown to the ground and runs from there, so much later; it arrives when an arrow would.</summary>
+        public const double Drops = .07;
+
         /// <summary>From one who is struck to the next, and from the first to the last at most: low, high, helped.</summary>
         public const double Apart = .06, All = .24, AllHigh = .3, AllHelped = .18;
 
@@ -42,6 +45,12 @@ public partial class BattleLooksFilms
         /// <summary>The number of a help comes a little after its light.</summary>
         public const double Helped = .1;
 
+        /// <summary>
+        /// What will miss is aimed beside its target from the first, metres of the stage from the target's feet: a flight passes behind the neck, a run behind the
+        /// feet, a fall comes down between the ranks. (<c>BESIDE</c> in spells.py has the same: the misses' entries begin there.)
+        /// </summary>
+        public static readonly Vector3 FliesPast = new(0, 0, -1.2f), RunsPast = new(0, 0, -.9f), FallsBeside = new(.6f, -.75f, -1.5f);
+
         /// <summary>The bolt flies as an arrow does, the great one slower.</summary>
         public static double FlightOf(double px, bool high) => high ? Math.Min(.46, .2 + px * .00038) : BeatTimes.FlightOf(px);
 
@@ -55,7 +64,6 @@ public partial class BattleLooksFilms
         public BattleMove Pose { get; init; } = BattleMove.Cast;
         public double Amount { get; init; } = 46;
         public string[] Missed { get; init; } = [];
-        public string[] Critical { get; init; } = [];
 
         /// <summary>It lays Burning on whoever it strikes, seen <see cref="CastTimes.Lays"/> after the hit.</summary>
         public string[] Burns { get; init; } = [];
@@ -63,16 +71,19 @@ public partial class BattleLooksFilms
         /// <summary>The folder of the other way's entries, for the moments it has.</summary>
         public bool Other { get; init; }
 
-        /// <summary>The whole stage takes a warm tint.</summary>
+        /// <summary>Sky and ground turn warm behind the figures and the fire.</summary>
         public bool Warms { get; init; }
 
         /// <summary>The names looked for, the particular first (GM7-P18): "impact-fire-offensive-many-high", "impact-fire-offensive-many", "impact-fire-offensive-high", "impact-fire-offensive".</summary>
-        public string[] Names(string moment)
-        {
-            var name = $"{moment}-fire-{Kind}";
-            return [.. new[] { (true, true), (true, false), (false, true), (false, false) }.Where(way => (Many || !way.Item1) && (High || !way.Item2))
-                .Select(way => name + (way.Item1 ? "-many" : "") + (way.Item2 ? "-high" : ""))];
-        }
+        public string[] Names(string moment) => SpellNames(moment, Kind, Many, High);
+    }
+
+    /// <summary>The names a moment of a Fire spell is looked for by, the particular first.</summary>
+    internal static string[] SpellNames(string moment, string kind, bool many, bool high)
+    {
+        var name = $"{moment}-fire-{kind}";
+        return [.. new[] { (true, true), (true, false), (false, true), (false, false) }.Where(way => (many || !way.Item1) && (high || !way.Item2))
+            .Select(way => name + (way.Item1 ? "-many" : "") + (way.Item2 ? "-high" : ""))];
     }
 
     // The stage's own ways to show an effect and what an event says, which it goes when a beat of the battle asks for them.
@@ -107,7 +118,7 @@ public partial class BattleLooksFilms
             beat.Parts[0].Events.AddRange(events);
             b.Figures.Cued(beat, new Cue(0, CueKind.Shows), b.Stage);
             foreach (var e in events)
-                SeenEvent(b.Stage, e, e is HpLost lost && spell.Critical.Contains(lost.Fighter), false);
+                SeenEvent(b.Stage, e, false, false);
         }
         double Far(string target) => Vector2.Distance(b.Figures.Of(spell.By)!.Place.At, b.Figures.Of(target)!.Place.At);
         void Struck(string target, string by, bool slopes)
@@ -119,9 +130,7 @@ public partial class BattleLooksFilms
                 return;
             }
             Play(spell.Names("impact"), target, by, slopes: slopes);
-            Seen(Hurts(b, target, spell.Critical.Contains(target) ? spell.Amount * 2.4 : spell.Amount, SpellCause, by, "fire"));
-            if (spell.Critical.Contains(target))
-                b.Figures.Of(target)!.Moves.Play(BattleMove.CriticalHurt);
+            Seen(Hurts(b, target, spell.Amount, SpellCause, by, "fire"));
         }
         // What it lays takes hold once its own fire is seen: both at once were one heap of flames.
         void Lays(string target, double at)
@@ -162,7 +171,12 @@ public partial class BattleLooksFilms
                 return (happens, leaves + (whom.Length - 1) * helped + CastTimes.Helped + CastTimes.AfterHelp);
             case { Many: false }:
                 var flies = CastTimes.FlightOf(Far(whom[0]), spell.High);
-                happens.Add((leaves, () => Play(spell.Names("flies"), whom[0], spell.By, flies)));
+                happens.Add((leaves, () =>
+                {
+                    Play(spell.Names("flies"), whom[0], spell.By, flies);
+                    if (spell.Missed.Contains(whom[0]))
+                        Beside(effects, whom[0], CastTimes.FliesPast);
+                }));
                 happens.Add((leaves + flies, () =>
                 {
                     StopFlying(effects, whom[0]);
@@ -177,12 +191,20 @@ public partial class BattleLooksFilms
                 {
                     var arrives = first + i * apart;
                     if (spell.High)
-                        happens.Add((leaves + i * apart, () => Play(["falls-fire-offensive-many-high"], target, spell.By)));
-                    else
-                        happens.Add((leaves, () =>
+                        happens.Add((leaves + i * apart, () =>
                         {
-                            Play(spell.Names("flies"), target, spell.By, arrives);
+                            Play(["falls-fire-offensive-many-high"], target, spell.By);
+                            AsLargeAsCast(effects, b.Figures.Of(spell.By)!, b.Figures.Of(target)!);
+                            if (spell.Missed.Contains(target))
+                                Beside(effects, target, CastTimes.FallsBeside);
+                        }));
+                    else
+                        happens.Add((leaves + CastTimes.Drops, () =>
+                        {
+                            Play(spell.Names("flies"), target, spell.By, arrives - CastTimes.Drops);
                             Level(effects);
+                            if (spell.Missed.Contains(target))
+                                Beside(effects, target, CastTimes.RunsPast);
                         }));
                     happens.Add((leaves + arrives, () =>
                     {
@@ -203,6 +225,36 @@ public partial class BattleLooksFilms
         foreach (var one in (IEnumerable)typeof(StageEffects).GetField("_playing", Inside)!.GetValue(effects)!)
             if (one.GetType().GetField("_way", Inside)!.GetValue(one) is { } way)
                 way.GetType().GetField("<Slope>k__BackingField", Inside)!.SetValue(way, 0f);
+    }
+
+    /// <summary>
+    /// What has just begun to fall on <paramref name="on"/> is as large as whoever cast it, as what flies is, and still comes to the target's chest. (The stage gives it the
+    /// target's size: on a goblin a small sun appeared in the middle of the sky.)
+    /// </summary>
+    static void AsLargeAsCast(StageEffects effects, StageFigure by, StageFigure on)
+    {
+        const float chest = 1.15f;
+        var node = (Statventure.Scene.SceneNode)Sent(effects).GetType().GetField("_node", Inside)!.GetValue(Sent(effects))!;
+        node.Scale *= by.Size / on.Size;
+        node.Translation -= new Vector3(0, chest * (by.Size - on.Size) * on.Ground.World.M11, 0);
+    }
+
+    static object Sent(StageEffects effects) => ((IEnumerable)typeof(StageEffects).GetField("_playing", Inside)!.GetValue(effects)!).Cast<object>().Last();
+
+    /// <summary>What has just been sent to <paramref name="target"/> will miss: it goes <paramref name="aside"/> of it (X toward whoever cast it), from the first.</summary>
+    static void Beside(StageEffects effects, string target, Vector3 aside)
+    {
+        var sent = Sent(effects);
+        var type = sent.GetType();
+        Assert.Equal(target, (string)type.GetProperty("Fighter", Inside)!.GetValue(sent)!);
+        aside = aside with { X = aside.X * (int)type.GetField("_side", Inside)!.GetValue(sent)! } * (float)type.GetField("_size", Inside)!.GetValue(sent)!;
+        if (type.GetField("_way", Inside)!.GetValue(sent) is { } way)
+        {
+            var to = way.GetType().GetField("_to", Inside)!;
+            to.SetValue(way, (Vector3)to.GetValue(way)! + aside);
+        }
+        else
+            ((Statventure.Scene.SceneNode)type.GetField("_node", Inside)!.GetValue(sent)!).Translation += aside;
     }
 
     /// <summary>What flies to <paramref name="target"/> is there. (The stage's own Shows stops all that flies: of several, the cast must stop the one.)</summary>
@@ -257,15 +309,19 @@ public partial class BattleLooksFilms
             }
         }
         File.WriteAllLines(Path.Combine(film, "times.txt"), times);
-        // (The highest tiers' warm light, as a layer over the stage's picture and under its plates and numbers.)
+        // (The highest tiers' warm light: on the sky, behind the picture of the figures and the fire, and on the ground they stand on. Neither the fighters nor the fire change.)
         var light = b.H.Document.CreateElement("div");
-        light.SetStyle("position", "absolute");
-        light.SetStyle("inset", "0");
-        light.SetStyle("pointer-events", "none");
-        light.SetStyle("opacity", "0");
-        light.SetStyle("background", "radial-gradient(circle at 60% 40%, #ff9a3c55, #b23a1499)");
+        foreach (var (property, value) in new[] { ("position", "absolute"), ("inset", "0"), ("opacity", "0"), ("background", "linear-gradient(#b4482c, #f7b96a 47%)") })
+            light.SetStyle(property, value);
+        var ground = b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<Statventure.Scene.ModelInstance>().Single();
         if (warm.Count > 0)
-            b.H.Document.QuerySelector(".battle-scenery")!.Append(light);
+            b.H.Document.QuerySelector(".battle-scenery")!.InsertBefore(light, b.H.Document.QuerySelector("#battle-figures-rest"));
+        void Warms(double share)
+        {
+            light.SetStyle("opacity", (share * .62).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+            var grass = Vector4.Lerp(Colors.FromHex("#84ab5f"), Colors.FromHex("#a8622f"), (float)share * .5f);
+            ground.Palette = new Palette().Set("grass", Colors.ToLinear(grass));
+        }
         camera.Take(cut, 3);
         // (Every how many of the sixty frames a second: a quick look takes fewer.)
         var step = int.TryParse(Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_STEP"), out var given) ? given : 2;
@@ -277,7 +333,7 @@ public partial class BattleLooksFilms
             while (next < happens.Count && happens[next].At <= now + 1e-6)
                 happens[next++].Does();
             foreach (var (from, over) in warm)
-                light.SetStyle("opacity", Math.Clamp(Math.Min((now - from) / .3, (over - now) / .3), 0, 1).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+                Warms(Math.Clamp(Math.Min((now - from) / .3, (over - now) / .3), 0, 1));
             b.H.Frame();
             // (The newcomer rises out of the ground, which hides what of it is below. The figure can't yet: C4.)
             foreach (var (whom, from) in comes)
@@ -290,6 +346,33 @@ public partial class BattleLooksFilms
                 }
             if (frame % step == 0)
                 ImageFile.SavePng(Path.Combine(film, $"{frame:000}.png"), camera.Take(cut));
+        }
+    }
+
+    /// <summary>
+    /// What Fire's hits must not be taken for, each at its own best moment on the same enemy, a picture each: <c>30-apart/&lt;entry&gt;.png</c>.
+    /// </summary>
+    static void Apart(Studio studio, string name, Cut cut, Action<StagedBattle> before, params (string Entry, double At)[] looks)
+    {
+        if (!studio.Wants(name))
+            return;
+        using var b = studio.Stage(1, Window);
+        b.Fight(0, 1);
+        before(b);
+        Rest(b);
+        b.H.Wait(1.5);
+        using var camera = new Camera(b, Window.Width, Window.Height);
+        camera.Take(cut, 3);
+        Directory.CreateDirectory(Path.Combine(studio.Folder, name));
+        foreach (var (entry, at) in looks)
+        {
+            PlayEffect(b.Figures.Effects, [entry], "enemy-1", "player", false, false, false, null, false);
+            for (var frame = 0; frame < at * 60; frame++)
+                b.H.Frame();
+            ImageFile.SavePng(Path.Combine(studio.Folder, name, entry + ".png"), camera.Take(cut));
+            // (A status would last: all of it goes, and the sparks with it.)
+            b.Figures.Effects.Clear();
+            b.H.Wait(.5);
         }
     }
 
@@ -320,7 +403,7 @@ public partial class BattleLooksFilms
         // At one enemy.
         Casts(studio, "01-bolt-burns", Two, Window, Staff, 2.6, (.1, bolt with { Burns = one }, one));
         Casts(studio, "02-bolt-wand-misses", Two, Window, Wand, 1.9, (.1, bolt with { Missed = one }, one));
-        Casts(studio, "03-high-one", Two, Window, Staff, 2.2, (.1, sun with { Critical = one }, one));
+        Casts(studio, "03-high-one", Two, Window, Staff, 2.2, (.1, sun, one));
         Casts(studio, "04-enemy-casts", Two, Window, Hand, 1.9, (.1, bolt with { By = "enemy-1" }, ["player"]));
         // At all.
         Casts(studio, "05-low-all", Seven, Window, Fight, 2, (.1, run with { Missed = ["enemy-4"] }, four));
@@ -332,6 +415,10 @@ public partial class BattleLooksFilms
         Casts(studio, "10-help-all-high", Seven, Window, Fight, 2.1, (.1, help with { High = true, Many = true }, party));
         Casts(studio, "11-call", Higher, Window, Calls("Flame Sprite"), 2, (.1, call, ["ally-1"]));
         Casts(studio, "12-call-high", Higher, Window, Calls("Fire Elemental"), 2.2, (.1, call with { High = true }, ["ally-1"]));
+        // What the others don't show: the great ones missed, a high help for one.
+        Casts(studio, "15-high-misses", Two, Window, Staff, 2, (.1, sun with { Missed = one }, one));
+        Casts(studio, "16-high-all-misses", Seven, Window, Fight, 2.1, (.1, rain with { Missed = ["enemy-3", "enemy-4"] }, four));
+        Casts(studio, "17-help-one-high", Higher, Window, b => Dress(b, studio.Files, "elf-female-1", BattleScenes.Staff, null, models, [b.S.Mira(), Enemy(1, "Bandit Captain", 15, 47, 44, 34)]), 1.9, (.1, help with { High = true }, ["ally-1"]));
         // By night.
         Casts(studio, "13-night-high-one", Two, Window, ByNight(Staff), 2.2, (.1, sun, one));
         Casts(studio, "14-night-low-all", Seven, Window, ByNight(Fight), 2, (.1, run, four));
@@ -343,7 +430,10 @@ public partial class BattleLooksFilms
         Casts(studio, "22-light-none", Seven, Window, Fight, 2, (.1, rain, four));
         Casts(studio, "22-light-warm", Seven, Window, Fight, 2, (.1, rain with { Warms = true }, four));
         Casts(studio, "23-help-raised", Seven, Window, Fight, 1.8, (.1, help, ["ally-1"]));
-        Casts(studio, "23-help-thrown", Seven, Window, Fight, 1.8, (.1, help with { Pose = BattleMove.Cast }, ["ally-1"]));
+        Casts(studio, "23-help-thrown", Seven, Window, Fight, 1.8, (.1, help with { Pose = BattleMove.Cast, Other = true }, ["ally-1"]));
+        // What they stand apart from.
+        Apart(studio, "30-apart", new(430, 92, 320, 406), Staff, ("impact-fire-offensive", .14), ("impact-fire-offensive-high", .22), ("impact-fire-offensive-many", .16), ("impact-fire-offensive-many-high", .22), ("impact-fire-support-high", .35),
+            ("status-burning", .3), ("reaction-wildfire", .2), ("reaction-melt", .2), ("reaction-steam", .2), ("masterwork-hellish-rebuke-acts", .2));
         gpu.Device.WaitIdle();
         foreach (var model in models)
             model.Dispose();

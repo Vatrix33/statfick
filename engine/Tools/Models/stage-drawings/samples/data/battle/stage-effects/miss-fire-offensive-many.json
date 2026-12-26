@@ -10,41 +10,41 @@
       "at": 0,
       "drawing": "fire-run",
       "every": 0.05,
-      "size": 1.2,
+      "size": 1.1,
       "place": [
-        0.2,
-        0.52,
-        0.6
+        0.3,
+        0.758,
+        -0.436
       ],
       "colours": {
         "deep": "#d8432f",
         "main": "#f39a2b"
       },
       "moves": [
-        -1.2,
-        -0.2,
+        -2.8,
+        -1.1,
         0
       ],
       "grows": 0.35
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.13,
+      "at": 0.17,
       "drawing": "fire-smoke",
       "every": 0.08,
-      "size": 0.6,
+      "size": 0.72,
       "place": [
-        0.1,
-        0.42,
-        0.6
+        -0.6,
+        0.379,
+        -0.4
       ],
       "colours": {
-        "smoke": "#8d7b70",
-        "ash": "#c9b8a5"
+        "smoke": "#8f867d",
+        "ash": "#cfc7bd"
       },
       "moves": [
         0,
-        0.5,
+        0.1,
         0
       ]
     }
