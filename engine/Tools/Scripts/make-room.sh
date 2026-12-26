@@ -4,7 +4,8 @@
 # paints the hour from that and cuts out what moves in it (GM6-115).
 #   make-room.sh <room> --out <folder> [--region oak|sandstone|granite|basalt] [--hours day,dusk,night] [--size 2] [--samples 64] [--paint-only]
 # <room>: smithy, store, apothecary (the town's), armshall, emporium, laboratory (the castle city's Blacksmith, General Store and Apothecary) or
-# tailor (scripts of Tools/Models/rooms). All but smithy and armshall need the things family, Tools/Models/things/ or ROOM_THINGS.
+# tailor; sanctum, hall (the Magic Tower's and the Institute's, GM7 step D8, by day so far): scripts of Tools/Models/rooms. All but smithy and
+# armshall need the things family, Tools/Models/things/ or ROOM_THINGS.
 # The pictures: <folder>/<room>[-<region>]-<hour>.png, 1280 x 900 times --size; what Blender measured stays in <folder>/passes-<room>-<region>-<hour>/
 # (some 700 MB at size 2; --paint-only paints it again without Blender). Beside each picture lies what moves in it: <picture>-moves.png and .json.
 # A sample until the user has chosen: nothing here goes into Assets/ or the packs.

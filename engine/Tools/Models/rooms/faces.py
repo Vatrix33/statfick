@@ -279,6 +279,47 @@ FACES |= {
     "apprentice-asleep": FACES["apprentice"] | dict(closed=True, brow=(0, 0.0190, 0.0050, 0.0046), open=0.0036, smile=(0.0074, 0.0004)),
 }
 
+# The Magic Tower's and the Institute's (GM7 step D8).
+FACES |= {
+    # The archmage: as old as his books, a long nose, kind eyes among their lines, his mouth open over a word.
+    "archmage": dict(skin="#f3cfb4", shade="#cc937e", hair="#efeae6", eye=(0.0345, 1.4815, 0.0160, 0.0090), colour=("#2f5a8c", "#86bce6"),
+        brow=(0, 0.0170, 0.0055, 0.0016), lid=0.0044, iris=0.62, look=0.0022, low=0.10, down=0.0006, nose_size=1.55, cheek=("#e08a78", 0.42),
+        smile=(0.0120, 0.0024), open=0.0050, mouth=1.4190, lines=((0.056, 1.489, 0.066, 1.496), (0.057, 1.483, 0.068, 1.484),
+            (0.055, 1.477, 0.064, 1.472), (0.026, 1.4620, 0.034, 1.4560)), cheek_x=0.043),
+    # The runecarver: brown and broad, his eyes narrowed on the chisel's edge.
+    "runecarver": dict(skin="#d9a37c", shade="#a86c54", hair="#3f3640", eye=(0.0345, 1.4815, 0.0162, 0.0092), colour=("#3a2a20", "#8a5c34"),
+        brow=(0, 0.0160, 0.0050, 0.0076), lid=0.0046, iris=0.62, look=0.0, low=0.30, down=0.0034, nose_size=1.45, cheek=("#c8745a", 0.42),
+        smile=(0.0130, 0.0016), lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.481)), cheek_x=0.043),
+    # The young woman from the road: she has waited long for this and misses no word.
+    "seeker": dict(skin="#c08a63", shade="#8a5844", hair="#2f2430", eye=(0.0362, 1.4760, 0.0184, 0.0146), colour=("#33502e", "#8cb45a"),
+        brow=(0, 0.0260, 0.0058, 0.0040), lid=0.0048, iris=0.66, look=-0.0026, lashes=True, nose=1.4400, nose_size=0.9, mouth=1.4180,
+        smile=(0.0122, 0.0038), lips="#93483f", cheek=("#cf6f5a", 0.44)),
+    # The boy she brought: nothing but eyes and a mouth.
+    "tower-boy": dict(skin="#fbdcc4", shade="#e2a08c", hair="#b98a44", eye=(0.0370, 1.4745, 0.0194, 0.0178), colour=("#2f5a8c", "#7fbce8"),
+        brow=(0, 0.0310, 0.0062, 0.0036), lid=0.0042, iris=0.66, look=-0.0026, nose=1.4385, nose_size=0.75, mouth=1.4170, open=0.0078,
+        smile=(0.0096, 0.0030), cheek=("#f29482", 0.54), freckles=((0.027, 1.4570), (0.035, 1.4535), (0.043, 1.4575))),
+    # The Institute's teacher: dark, calm, a question on her lips.
+    "teacher": dict(skin="#96613f", shade="#643e30", hair="#241c26", eye=(0.0362, 1.4755, 0.0182, 0.0132), colour=("#3a2418", "#8a5630"),
+        brow=(0, 0.0235, 0.0060, 0.0050), lid=0.0052, iris=0.66, look=0.0024, lashes=True, nose=1.4400, nose_size=1.0, mouth=1.4180, open=0.0040,
+        smile=(0.0130, 0.0040), lips="#8f4440", cheek=("#a85a48", 0.36)),
+    # The healer: round and warm, crow's feet from much laughing.
+    "healer": dict(skin="#f0c3a2", shade="#c98c76", hair="#9a9098", eye=(0.0362, 1.4750, 0.0178, 0.0124), colour=("#3f5f34", "#94bc62"),
+        brow=(0, 0.0250, 0.0060, 0.0030), lid=0.0048, iris=0.66, look=-0.0014, lashes=True, nose=1.4395, nose_size=1.05, mouth=1.4175,
+        smile=(0.0150, 0.0052), lips="#b8564c", cheek=("#e8826e", 0.52), lines=((0.0575, 1.4840, 0.0655, 1.4875), (0.0575, 1.4790, 0.0655, 1.4780))),
+    # The girl with the answer.
+    "pupil-girl": dict(skin="#fcdcc6", shade="#e2a08e", hair="#9c4c30", eye=(0.0370, 1.4742, 0.0194, 0.0174), colour=("#2f6a48", "#7cc27a"),
+        brow=(0, 0.0310, 0.0060, 0.0032), lid=0.0044, iris=0.66, look=-0.0024, lashes=True, nose=1.4385, nose_size=0.75, mouth=1.4170, open=0.0070,
+        smile=(0.0118, 0.0044), cheek=("#f29482", 0.56), freckles=((0.026, 1.4570), (0.034, 1.4535), (0.042, 1.4572))),
+    # The quiet boy, all his mind in his hand.
+    "pupil-lad": dict(skin="#f2cba4", shade="#c8967a", hair="#2b2432", eye=(0.0370, 1.4745, 0.0190, 0.0142), colour=("#33221c", "#7a5236"),
+        brow=(0, 0.0285, 0.0062, 0.0034), lid=0.0046, iris=0.66, look=-0.0010, low=0.10, down=0.0014, nose=1.4385, nose_size=0.75, mouth=1.4175,
+        open=0.0030, smile=(0.0090, 0.0024), cheek=("#e08a70", 0.42)),
+    # The new one: proud, and a little afraid to breathe.
+    "newcomer": dict(skin="#eebf9a", shade="#c48c72", hair="#94623c", eye=(0.0370, 1.4745, 0.0190, 0.0156), colour=("#2f5a7c", "#7ab4d8"),
+        brow=(0, 0.0310, 0.0062, 0.0036), lid=0.0044, iris=0.66, look=0.0014, down=0.0010, nose=1.4385, nose_size=0.75, mouth=1.4172,
+        smile=(0.0122, 0.0046), cheek=("#ec8a74", 0.56), freckles=((0.027, 1.4568), (0.036, 1.4535))),
+}
+
 
 def main(out):
     os.makedirs(out, exist_ok=True)

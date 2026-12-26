@@ -10,6 +10,13 @@ seen them all. The game shows them from `rooms.pak` (`Tools/Scripts/make-rooms-p
 | `armshall`, `emporium`, `laboratory` | the castle city's | `armsHall`, `grandEmporium`, `apothecaryHall` |
 | `tailor` | the Tailor (one room for both kinds of place) | `tailorShop` |
 
+And the two of the magic towers (GM7 step D8; **samples by day only, not yet seen by the user**, so in no pack; `Docs/Game/Magic.md`):
+
+| Room | The place | The old room |
+| --- | --- | --- |
+| `sanctum` | the Magic Tower's round chamber of dark stone, in all four families | `archmageSanctum` |
+| `hall` | the Institute of Magic's white hall on its island (one place, so its stone, wood and cloth are its own and `--region` stays `oak`) | `mageHall` |
+
     Tools/Scripts/make-room.sh <room> --out <folder> [--region oak|sandstone|granite|basalt] [--hours day,dusk,night] [--size 2] [--samples 64]
 
 Needs Blender 5.2 (`blender.sh`) and the system's Python with numpy, scipy and Pillow. All but the smithy and the arms hall also need the things
@@ -81,6 +88,8 @@ corners.
 - `masonry.py`: walls with round or pointed arches, dressed stones in courses, pillars with leafy capitals and ribs, stained glass, chandeliers,
   banners.
 - `clothes.py`: bolts of cloth in all colours, garments on hangers, dress forms, a mirror, paper patterns, reels, shears, hat boxes.
+- `magic.py`: what the magic towers' two rooms share: the elements' lights (`light(element)`) and signs, rune stones, the game's own spell staffs
+  (`Tools/Models/caster-parts/`), candles and books in the air, rows of old books. Its colours are the same in every land.
 - `country.py`: what is seen through a door or a window: trees and bushes in leaf, timbered houses with windows that are lit by night (`panes`), a
   street lamp, beds of herbs, a hive, a picket fence, a wood, hills.
 - `animals.py`: the shepherd's dog (its head up, or `asleep` with it on its paws), the black cat, and how a coat is drawn (tufts at the edge,
@@ -115,6 +124,8 @@ one function dresses them, another says what they do.
 | `armshall` | kept: the knight buys, the smith strikes, the dwarf looks along a blade | two guards back from their watch with dented shields, the dwarf at a dent, the smith rests | the smith quenches a blade in steam, the dwarf polishes a helm |
 | `emporium` | a captain tries the spyglass, the porter brings crates, the merchant watches | kept: the merchant shows a wizard a well of gravity | the merchant writes in his ledger, the boy sleeps on the crates |
 | `laboratory` | the master teaches his apprentice at the mortar, a messenger waits | the master reads from a great book, the apprentice stirs the cauldron | kept: the master alone, one drop from a glass rod |
+| `sanctum` | the archmage reads to a young woman and a boy, the runecarver cuts a stone | to come: until then the room without people | to come |
+| `hall` | the teacher draws a sign in light for two pupils, the healer ties a new boy's first white robe | to come | to come |
 
 How the town's three are built: `<room>_people.py` dresses the house's people (`smith_dressed`, `keeper_dressed`, `apothecary_dressed`, ...: a face
 and how the hands are, nothing else differs by the hour), `<room>_scenes.py` has one function for each hour's people and things, `lights(hour)` (lamps
@@ -157,6 +168,8 @@ light breathe a little (`UI/MovingPicture.cs`). So a new scene brings its own pl
 - **Its light** is in the group `fire` (it breathes by up to 24 %) or `lamp` (22 %; the room's lamps waver in up to three groups that take no notice of each other).
   Hot iron, brews and flasks shine steadily.
 - **Steam, sparks, the anvil** are the facts' `steam`, `motes` and `work`, as the painter has them. What stands nearer than the steam covers it.
+- **Magic's light** (the circle, the sign on the slate) is in the group `fire` too, so that it breathes; `hours` in the room's facts gives it its colour, which
+  the cut-out takes from the picture. What hangs in the air stands still: a book that bobs would need its place behind it painted, a second picture.
 - A flame in the colour of what is round it, as in a bright lantern's glass, is left as it is: only its light moves.
 
 `make-rooms-pack.sh --moves <folder>` takes these files into the pack; without `--moves` the pictures stand still.
