@@ -89,6 +89,7 @@ public sealed partial class Battle
     {
         double Of(double amount) => source.Of(amount);
         static string? Only(string element) => element is "" or "all" ? null : element;
+        static IReadOnlyList<string>? Named(IReadOnlyList<string> kinds) => kinds.Count == 0 ? null : kinds;
         return effect switch
         {
             StatPercent e => [new BattleEffect.AttributePercent(e.Target, Of(e.Amount))],
@@ -107,8 +108,15 @@ public sealed partial class Battle
             IncomingSpellMissChance e => [new BattleEffect.SpellsMissPercent(Of(e.Amount))],
             IncomingRaceDamagePercent e => [new BattleEffect.RaceDamageTakenPercent(e.RaceIds, Of(e.Amount))],
             ElementResistancePercent e => [new BattleEffect.ResistancePercent(e.Elements, Of(e.Amount))],
-            SpellPowerPercent e => [new BattleEffect.SpellPowerPercent(Of(e.Amount), Only(e.Element))],
-            SpellCostPercent e => [new BattleEffect.SpellCostPercent(Of(e.Amount), Only(e.Element))],
+            SpellPowerPercent e => [new BattleEffect.SpellPowerPercent(Of(e.Amount), Only(e.Element))
+            {
+                MaxTier = e.MaxTier, Categories = Named(e.Categories), ExcludeElement = Only(e.ExcludeElement),
+            }],
+            SpellCostPercent e => [new BattleEffect.SpellCostPercent(Of(e.Amount), Only(e.Element))
+            {
+                NamePrefix = e.NamePrefix.Length == 0 ? null : JsValues.ToLowerCase(e.NamePrefix), MinTier = e.MinTier, MaxTier = e.MaxTier, SummonOnly = e.SummonOnly,
+                Categories = Named(e.Categories), ExcludeElement = Only(e.ExcludeElement),
+            }],
             HealingReceivedPercent e => [new BattleEffect.HealingPercent(Of(e.Amount))],
             TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
             TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],

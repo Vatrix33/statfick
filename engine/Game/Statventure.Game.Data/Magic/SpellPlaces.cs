@@ -12,7 +12,8 @@ namespace Statventure.Game.Data.Magic;
 /// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
 /// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what its condition asks of the HP
 /// <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
-/// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>.
+/// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>. What a status takes or heals each
+/// turn is shown times its strength, as the battle takes it.
 /// </summary>
 static partial class SpellPlaces
 {
@@ -22,14 +23,15 @@ static partial class SpellPlaces
     /// <summary>A number a place stands for: the field that holds it, with its unit, and what stands there.</summary>
     internal readonly record struct Found(FieldShape Field, double Value);
 
-    [GeneratedRegex(@"\{([^{}]*)\}", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\{([^{}]*)\}(?<turns> turns?\b)?", RegexOptions.CultureInvariant)]
     private static partial Regex Places();
 
     /// <summary>The places of a text, as written between the braces.</summary>
     public static IEnumerable<string> In(string text) => Places().Matches(text).Select(match => match.Groups[1].Value);
 
-    /// <summary>The text with each place filled.</summary>
-    public static string Fill(string text, Func<string, string> with) => Places().Replace(text, match => with(match.Groups[1].Value));
+    /// <summary>The text with each place filled; "turn" or "turns" right after one goes by the number that stands there.</summary>
+    public static string Fill(string text, Func<string, string> with) => Places().Replace(text, match =>
+        with(match.Groups[1].Value) is var number && match.Groups["turns"].Success ? number + (number == "1" ? " turn" : " turns") : number);
 
     /// <summary>A number as a text shows it: without its sign, which the words say (<c>loses 10%</c>), and with "%" where the field is a percentage.</summary>
     public static string Shown(double value, FieldShape field) => JsValues.ToJsString(Math.Abs(value)) + (field.Unit == "%" ? "%" : "");
@@ -73,11 +75,17 @@ static partial class SpellPlaces
     }
 
     static Found? InPart(SpellPart part, string name) =>
-        InFields(part, name)
+        EachTurn(part, name)
+        ?? InFields(part, name)
         ?? (part is SpellPart.Lasting lasting ? InFields(lasting.Effect, name) : null)
         ?? (part.When is { } when ? InFields(when, name) : null)
         ?? InMore(part, name)
         ?? part.Parts.Select(inside => InPart(inside, name)).FirstOrDefault(found => found is not null);
+
+    // What a status that is stronger than usual takes or heals each turn (without the hair a binary share like 1.1 is off by).
+    static Found? EachTurn(SpellPart part, string name) =>
+        part is SpellPart.PutStatus { Strength: { } strength } && name is "share" or "percent" or "maxHp" && InFields(part, name) is { } each
+            ? each with { Value = Math.Round(each.Value * strength, 9) } : null;
 
     static Found? InMore(SpellPart part, string name)
     {

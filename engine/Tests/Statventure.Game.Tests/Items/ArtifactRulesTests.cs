@@ -323,12 +323,14 @@ public class ArtifactRulesTests
             var (type, kind) = (entry.GetProperty("type").GetString()!, entry.GetProperty("kind").GetString()!);
             Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.WeaponModifier(totals, type, Effect.Types[kind])), $"\"{type}\" {kind}");
         }
-        foreach (var entry in modifiers.GetProperty("spells").EnumerateArray())
+        // A spell's tier is a whole number (GM7 step A3): the old rule asked for one of 3.5 too.
+        var spells = modifiers.GetProperty("spells").EnumerateArray().Where(entry => double.IsInteger(Number(entry.GetProperty("tier")))).ToList();
+        foreach (var entry in spells)
         {
             var (element, tier, kind) = (entry.GetProperty("element").GetString()!, Number(entry.GetProperty("tier")), entry.GetProperty("kind").GetString()!);
-            Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.SpellModifier(totals, Effect.Types[kind], element, tier)), $"\"{element}\" tier {tier} {kind}");
+            Assert.True(OldGameReference.Same(Number(entry.GetProperty("total")), ArtifactFold.SpellModifier(totals, Effect.Types[kind], new() { Element = element, Tier = (int)tier })), $"\"{element}\" tier {tier} {kind}");
         }
-        Assert.Equal((55, 192), (modifiers.GetProperty("weapons").GetArrayLength(), modifiers.GetProperty("spells").GetArrayLength()));
+        Assert.Equal((55, 168), (modifiers.GetProperty("weapons").GetArrayLength(), spells.Count));
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Packs;
 
 namespace Statventure.Game.Tests;
@@ -700,6 +701,10 @@ public class BattleItemsTests
             (amount => new BattleEffect.RaceDamageTakenPercent(["orc"], -amount), amount => new BattleEffect.RaceDamageTakenPercent(["elf"], -amount)),
             (amount => new BattleEffect.SpellPowerPercent(amount, "fire"), amount => new BattleEffect.SpellPowerPercent(amount)),
             (amount => new BattleEffect.SpellCostPercent(amount, "fire"), amount => new BattleEffect.SpellCostPercent(amount)),
+            (amount => new BattleEffect.SpellPowerPercent(amount) { MaxTier = 3 }, amount => new BattleEffect.SpellPowerPercent(amount) { ExcludeElement = "ice" }),
+            (amount => new BattleEffect.SpellPowerPercent(amount) { Categories = ["damage", "summon"] }, amount => new BattleEffect.SpellPowerPercent(amount) { Categories = ["damage"] }),
+            (amount => new BattleEffect.SpellCostPercent(amount) { SummonOnly = true }, amount => new BattleEffect.SpellCostPercent(amount) { NamePrefix = "summon" }),
+            (amount => new BattleEffect.SpellCostPercent(amount) { MinTier = 3 }, amount => new BattleEffect.SpellCostPercent(amount) { MaxTier = 3 }),
             (amount => new BattleEffect.SpellDamageTakenPercent(-amount, "fire"), amount => new BattleEffect.SpellDamageTakenPercent(-amount)),
             (amount => new BattleEffect.WeaponDamagePercent(amount, true), amount => new BattleEffect.WeaponDamagePercent(amount, false)),
         ];
@@ -794,6 +799,18 @@ public class BattleItemsTests
             var ward = Has<BattleEffect.ResistancePercent>(foe);
             Assert.Equal(("fire ice", -9.0), (string.Join(' ', ward.Elements), ward.Amount));
         }, "poison", new Brewed("incoming-race-damage-percent", "\"raceIds\": [\"human\", \"orc\"], \"amount\": 9"), new Brewed("element-resistance-percent", "\"elements\": [\"fire\", \"ice\"], \"amount\": -9"));
+
+        // Each limit a brew's percentage on spells has, it has in a battle too (GM7 step A7).
+        Modded(rules =>
+        {
+            var (hero, foe) = (Hero(["Mod Brew"]), Foe());
+            var table = new Table(rules, hero, foe);
+            table.Use("Mod Brew", foe);
+            var (power, cost) = (Has<BattleEffect.SpellPowerPercent>(foe), Has<BattleEffect.SpellCostPercent>(foe));
+            Assert.Equal((9, new SpellScope { MaxTier = 4, Categories = ["damage", "support"], ExcludeElement = "ice" }), (power.Amount, power.Spells));
+            Assert.Equal((-9, new SpellScope { NamePrefix = "great", MinTier = 2, MaxTier = 4, SummonOnly = true, Categories = ["summon"], ExcludeElement = "ice" }), (cost.Amount, cost.Spells));
+        }, "poison", new Brewed("spell-power-percent", "\"amount\": 9, \"maxTier\": 4, \"categories\": [\"damage\", \"support\"], \"excludeElement\": \"ice\""),
+            new Brewed("spell-cost-percent", "\"amount\": -9, \"namePrefix\": \"Great\", \"minTier\": 2, \"maxTier\": 4, \"summonOnly\": true, \"categories\": [\"summon\"], \"excludeElement\": \"ice\""));
 
         // What is healed, restored and cured at once is halved too, and what follows an effect with its turns; roots aren't,
         // and one cure is one. A stun lasts as long as it says.

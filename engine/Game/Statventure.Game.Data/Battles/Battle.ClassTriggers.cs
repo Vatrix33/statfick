@@ -140,10 +140,8 @@ public sealed partial class Battle
     // A skill's own power: a base and a part of two attributes, then what makes its class's skills stronger (4562–4571).
     double PowerOf(Fighter user, SkillPower power, Cause cause)
     {
-        var attributes = AttributesOf(user);
-        double Part(string attribute, double ratio) => AttributeValues.Has(attribute) ? attributes[attribute] * ratio : 0;
         var classId = user.Classes.Kit.Skill(cause.Id)?.ClassId ?? "";
-        return Math.Max(0, power.Base + Part(power.Primary, power.PrimaryRatio) + Part(power.Secondary, power.SecondaryRatio))
+        return Math.Max(0, power.With(AttributesOf(user)))
             * (1 + ClassTotal<SkillPowerPercent>(user, effect => effect.ClassId.Length == 0 || effect.ClassId == classId ? effect.Amount : 0) / 100);
     }
 
