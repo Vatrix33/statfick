@@ -339,15 +339,28 @@ public class StateMachineTests
         Assert.Equal(0, Answers(("up", 1)));
 
         // What it was told and wouldn't do now it does all the same: only then is it asked.
-        rig = new Rig(new StateMachineBuilder("m").Bool("out")
+        rig = new Rig(new StateMachineBuilder("m").Bool("out").Bool("back")
             .Layer("l", BlendMode.Replace, "in", l => l
                 .State("in", "idle", loop: true).State("way", "swing").State("out", "idle", loop: true)
-                .Transition("in", "way", 0, Is("out")).TransitionAfter("way", "out", 1, 0, Is("out")).TransitionAfter("way", "in", 1, 0))
+                .Transition("in", "way", 0, Is("out")).TransitionAfter("way", "out", 1, 0, Is("out")).TransitionAfter("way", "in", 1, 0).Transition("out", "in", 0, Is("back")))
             .Build());
         rig.Machine.SetBool("out", true);
         Assert.Equal(double.PositiveInfinity, Answers(("out", 0)));
         rig.Play(1);
-        Assert.Equal(36, Answers(("out", 0)));
+        // Out there it would answer at once: but it has to be there first.
+        Assert.Equal((36.0, 36.0), (Answers(("out", 0)), Answers(("back", 1))));
+
+        // A clip that ended as the last update did has ended: what waits for that alone goes on with the next.
+        rig = new Rig(new StateMachineBuilder("m").Bool("on")
+            .Layer("l", BlendMode.Replace, "a", l => l.State("a", "swing").State("b", "idle", loop: true).TransitionAfter("a", "b", 1, 0, Is("on")))
+            .Build());
+        rig.Play(35);
+        Assert.Equal(1, Answers(("on", 1)));
+        rig.Play(1);
+        Assert.Equal(0, Answers(("on", 1)));
+        rig.Machine.SetBool("on", true);
+        rig.Play(1);
+        Assert.Equal("-a@37, +b@37", rig.Log);
 
         // A trigger that waits is used up on the way: nothing is left for the combo. And a machine that goes round in circles never answers.
         rig = new Rig();
