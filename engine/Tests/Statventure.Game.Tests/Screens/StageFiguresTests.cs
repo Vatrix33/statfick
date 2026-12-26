@@ -1233,42 +1233,93 @@ public class StageFiguresTests(GpuFixture gpu)
         Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
     }
 
-    static BattleEvent[] OwnBlow => [new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player")];
+    static BattleEvent[] Hits(string who, string whom, bool critical = false) =>
+        [new AttackBegan(who, whom, 3), new StrikeLanded(who, whom, Blade, false, critical), new HpLost(whom, 5, 0, null, Something, who)];
+
+    static BattleEvent[] OwnBlow => Hits("player", "enemy-1");
+
+    static readonly TurnBegan OwnTurn = new("player", 5);
+
+    const string All = "evade guard flee";
+
+    // What came before an evade, a guard or a flight of the player's, reported in the same breath; what it stood in before that; and which of the three it holds up.
+    static readonly Dictionary<string, (Stance Stood, Func<BattleEvent[]> Events, string HoldsUp)> Before = new()
+    {
+        ["blow"] = (Stance.None, () => OwnBlow, All),
+        ["blow, answered"] = (Stance.None, () => [.. OwnBlow, .. Hits("enemy-1", "player")], All),
+        ["critical"] = (Stance.None, () => [.. Hits("enemy-1", "player", critical: true), OwnTurn], All),
+        ["poison"] = (Stance.None, () => [new HpLost("player", 5, 0, null, Something, null), OwnTurn], All),
+        ["stumble"] = (Stance.None, () => [new EscapeTried("player", 50, false, 3)], All),
+        ["evade"] = (Stance.Evade, () => [OwnTurn], All),
+        ["evade, critical"] = (Stance.Evade, () => [.. Hits("enemy-1", "player", critical: true), OwnTurn], All),
+        ["evade, blow in the same turn"] = (Stance.Evade, () => OwnBlow, All),
+        ["evade in the same turn"] = (Stance.Evade, () => [], "guard"),
+        ["nothing"] = (Stance.None, () => [], ""),
+        ["guard"] = (Stance.Guard, () => [OwnTurn], ""),
+        ["guard in the same turn"] = (Stance.Guard, () => [], ""),
+        ["hurt"] = (Stance.None, () => [.. Hits("enemy-1", "player"), OwnTurn], ""),
+        ["miss"] = (Stance.None, () => [new AttackBegan("enemy-1", "player", 3), new StrikeMissed("enemy-1", "player", Blade, false), OwnTurn], ""),
+        ["drink"] = (Stance.None, () => [new ItemUsed("player", null, new(CauseKind.Item, Health, "Potion"), 3)], ""),
+        ["throw"] = (Stance.None, () => [new ItemUsed("player", "enemy-1", new(CauseKind.Item, Viper, "Flask"), 3)], ""),
+        ["trap"] = (Stance.None, () => [new ItemUsed("player", null, new(CauseKind.Item, Trap, "Trap"), 3)], ""),
+        ["meditate"] = (Stance.None, () => [new Meditated("player", 3)], ""),
+    };
+
+    // What is told, and the states of the body that begin with it.
+    static (BattleEvent Event, Stance Stance, string[] States) Told(string order) => order switch
+    {
+        "flee" => (new EscapeTried("player", 50, true, 0), Stance.None, ["flee"]),
+        "evade" => (new StanceTaken("player", Stance.Evade, 2), Stance.Evade, ["evade", "evade-hold"]),
+        _ => (new StanceTaken("player", Stance.Guard, 2), Stance.Guard, ["guard", "guard-hold"]),
+    };
+
+    static AnimationStrip StripOf(StagedBattle b, string id) => b.Figures.Of(id)!.Moves.Animator.Machine!.FadesOf("base").Entries[^1].Strip!;
+
+    static readonly (double Frame, bool Slow)[] Paces = [(1 / 60.0, true), (1 / 37.0, false), (.1, false), (.4, false), (.6, false)];
+
+    // Each pair at 60 frames a second; each order at every pace, after another thing each time and after one's own blow.
+    public static TheoryData<string, string, double, bool> HoldUps()
+    {
+        var data = new TheoryData<string, string, double, bool>();
+        foreach (var order in new[] { "evade", "guard", "flee" })
+        {
+            var held = Before.Where(one => one.Value.HoldsUp.Contains(order)).Select(one => one.Key).ToList();
+            foreach (var before in held)
+                data.Add(before, order, 1 / 60.0, false);
+            foreach (var (i, (frame, slow)) in Paces.Index())
+                foreach (var before in new[] { "blow", held[1 + (i + order.Length) % (held.Count - 1)] })
+                    data.Add(before, order, frame, slow);
+        }
+        return data;
+    }
 
     /// <summary>
-    /// Whoever evades or flees right after their own blow comes home first (GM5-195): all that is heard and seen of it begins in the
-    /// frame the leap or the run begins in, and those at the very end of the way back, however long the frames are. A party runs together.
+    /// Whoever evades, guards or flees while something still holds them up is done with that first (GM5-195, GM5-197): their own way back, a stagger, a stumble, the step
+    /// forward from their last evade. All that is heard and seen of it begins in the frame the leap, the guard or the run begins in, and those at the very end
+    /// of what came before, however long the frames are.
     /// </summary>
     [Theory]
-    [InlineData("evade", 1 / 60.0, false)]
-    [InlineData("evade", 1 / 60.0, true)]
-    [InlineData("evade", 1 / 37.0, false)]
-    [InlineData("evade", .1, false)]
-    [InlineData("evade", .4, false)]
-    [InlineData("evade", .6, false)]
-    [InlineData("flee", 1 / 60.0, false)]
-    [InlineData("flee", 1 / 60.0, true)]
-    [InlineData("flee", 1 / 37.0, false)]
-    [InlineData("flee", .1, false)]
-    [InlineData("flee", .4, false)]
-    [InlineData("flee", .6, false)]
-    public void WhoeverEvadesOrFleesAfterTheirOwnBlowIsHomeFirst(string state, double frame, bool slow)
+    [MemberData(nameof(HoldUps))]
+    public void WhateverHoldsSomebodyUpIsOverFirst(string before, string order, double frame, bool slow)
     {
-        var flees = state == "flee";
-        var (told, kind, effect) = flees ? ((BattleEvent)new EscapeTried("player", 50, true, 0), BeatKind.Flight, "flees") : (new StanceTaken("player", Stance.Evade, 2), BeatKind.Stance, "evade");
         using var b = Fought(1, 1);
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
+        foreach (var fighter in b.S.Battle.Fighters)
+            Hp(b, fighter.Id, 5000);
+        var (stood, events, _) = Before[before];
+        if (stood != Stance.None)
+            Takes(b, "player", stood);
+        var (told, stance, states) = Told(order);
+        Stands(b, "player", stance);
         b.Stage.Pace.Slow = slow;
-        Hp(b, "enemy-1", 5000);
-        if (!flees)
-            Stands(b, "player", Stance.Evade);
+        var flees = order == "flee";
         var begun = false;
-        b.Stage.Show.Cued += (beat, cue, skipped) => begun |= beat.Kind == kind && cue.Kind == CueKind.Begins && !skipped;
-        Report(b, [.. OwnBlow, told]);
+        b.Stage.Show.Cued += (beat, cue, skipped) => begun |= beat.Opening == told && cue.Kind == CueKind.Begins && !skipped;
+        Report(b, [.. events(), told]);
         var over = double.NaN;
-        for (var i = 0; i < 400 && !begun; i++)
+        for (var i = 0; i < 400; i++)
         {
             ((IUiFrameClient)b.Stage).AdvanceFrame(frame);
             ((IUiFrameClient)b.Stage).DispatchFrameEvents(b.H.Document.EventLoop);
@@ -1276,133 +1327,243 @@ public class StageFiguresTests(GpuFixture gpu)
                 break;
             Assert.True(b.Stage.Show.Busy);
             Assert.Equal("idle", Playing(b, "ally-1"));
-            Assert.DoesNotContain(effect, b.Figures.Effects.On("player"));
-            Assert.NotEqual(state, Playing(b, "player"));
-            if (Playing(b, "player") == "return")
-                over = StripOf(b, "player").Start + StripOf(b, "player").Clip.Clip.Duration;
+            Assert.DoesNotContain(flees ? "flees" : "evade", b.Figures.Effects.On("player"));
+            Assert.DoesNotContain(Playing(b, "player"), stood == stance ? [] : states);
+            over = StripOf(b, "player").Start + StripOf(b, "player").Clip.Clip.Duration;
         }
-        Assert.Equal((state, flees ? "flee" : "idle"), (Playing(b, "player"), Playing(b, "ally-1")));
+        Assert.Contains(Playing(b, "player"), states);
+        Assert.Equal(flees ? "flee" : "idle", Playing(b, "ally-1"));
         Assert.Equal(over, StripOf(b, "player").Start, 5);
         // Its dust and its outline, of the ally's flight too. (An evade's are as good as over within the longest frame.)
-        if (flees || frame < .6)
+        if (flees || order == "evade" && frame < .6)
         {
-            Assert.Contains(effect, b.Figures.Effects.On("player"));
+            Assert.Contains(flees ? "flees" : "evade", b.Figures.Effects.On("player"));
             Assert.Equal(flees, b.Figures.Effects.On("ally-1").Contains("flees"));
         }
         if (flees)
             return;
         Rest(b);
         b.H.Wait(1.5);
-        Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
+        Only(b, "player", states[^1]);
+        // (Whoever was struck on the way forward and evades again does so where they stood.)
+        if (before != "evade, critical" || order == "guard")
+            Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
     }
 
-    static AnimationStrip StripOf(StagedBattle b, string id) => b.Figures.Of(id)!.Moves.Animator.Machine!.FadesOf("base").Entries[^1].Strip!;
-
-    /// <summary>It is heard then too; what waits for nobody's way home begins as before: another one's evade, a guard, an evade without a blow.</summary>
+    /// <summary>
+    /// It is heard then too, a guard as long after it began as ever; and what holds nobody up isn't waited for: a drink, a throw, a blow that only hurts, a guard before, nor
+    /// what holds up somebody else.
+    /// </summary>
     [Fact]
-    public void OnlyWhoeverIsOnTheirOwnWayBackIsWaitedFor()
+    public void OnlyWhatHoldsThemUpIsWaitedFor()
     {
         using var b = Fought(0, 2);
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
-        // The frames from the first of the way back to the beat's beginning, and to its sound.
-        (int Begins, int? Sounds) After(BattleEvent[] before, string id, Stance stance)
+        foreach (var fighter in b.S.Battle.Fighters)
+            Hp(b, fighter.Id, 5000);
+        // The frames for which the beat waits, and those from its beginning to its sound; the body does what it is told in the first of them.
+        (int Waits, int Sounds) After(string before, string order, string id = "player")
         {
-            Hp(b, "enemy-1", 5000);
+            var (stood, events, _) = Before[before];
+            if (stood != Stance.None)
+                Takes(b, id, stood);
+            var (told, stance, states) = Told(order);
+            if (told is StanceTaken taken)
+                told = taken with { Fighter = id };
             Stands(b, id, stance);
-            int? begun = null, back = null, heard = null;
-            var frame = 0;
+            var (waits, frame) = (0, 0);
+            int? begun = null, heard = null;
+            var asks = b.Stage.Show.Waits!;
+            b.Stage.Show.Waits = beat =>
+            {
+                var wait = asks(beat);
+                waits += wait > 0 ? 1 : 0;
+                return wait;
+            };
             void Cued(BattleBeat beat, Cue cue, bool skipped)
             {
-                if (cue.Kind == CueKind.Returns)
-                    back = frame;
-                if (beat.Opening is StanceTaken && cue.Kind == CueKind.Begins)
+                if (beat.Opening == told && cue.Kind == CueKind.Begins)
                     begun = frame;
             }
             b.Stage.Show.Cued += Cued;
             b.H.Sounds.Clear();
-            Report(b, [.. before, new StanceTaken(id, stance, 2)]);
+            Report(b, [.. events(), told]);
             for (; !b.Stage.Idle; frame++)
             {
                 b.H.Frame();
-                if (heard is null && b.H.Sounds.Contains(SoundNames.EvadeTaken))
+                if (begun == frame)
+                    Assert.Contains(Playing(b, id), states);
+                if (heard is null && b.H.Sounds.Contains(order switch { "evade" => SoundNames.EvadeTaken, "guard" => SoundNames.GuardTaken, _ => SoundNames.PartyFlees }))
                     heard = frame;
             }
             b.Stage.Show.Cued -= Cued;
+            b.Stage.Show.Waits = asks;
             b.H.Wait(1.5);
+            b.Figures.Of(id)!.Moves.Fleeing = false;
             Stands(b, id, Stance.None);
             Report(b, new TurnBegan(id, 5));
             Rest(b);
             b.H.Wait(1.5);
-            return (begun!.Value - (back ?? 0), heard - (back ?? 0));
+            return (waits, heard!.Value - begun!.Value);
         }
-        // (The clip begins with the frame after it was told, and takes 28.)
-        var own = After(OwnBlow, "player", Stance.Evade);
-        Assert.InRange(own.Begins, 28, 29);
-        Assert.InRange(own.Sounds!.Value, own.Begins, own.Begins + 1);
-        // A tenth of a second after the way back began, as every beat after a blow.
-        Assert.InRange(After(OwnBlow, "enemy-2", Stance.Evade).Begins, 5, 7);
-        Assert.InRange(After(OwnBlow, "player", Stance.Guard).Begins, 5, 7);
-        Assert.Equal(0, After([], "player", Stance.Evade).Begins);
+        foreach (var (order, sounds) in new[] { ("evade", 1), ("guard", 10), ("flee", 1) })
+        {
+            foreach (var before in Before.Where(one => !one.Value.HoldsUp.Contains(order)).Select(one => one.Key))
+                Assert.Equal((before, order, (0, sounds)), (before, order, After(before, order)));
+            // The way back lasts 28 frames, of which the beat of the blow lasts 6 more.
+            var (waits, sounded) = After("blow", order);
+            Assert.InRange(waits, 22, 23);
+            // (It begins at a frame's end then, not at its start.)
+            Assert.InRange(sounded, sounds, sounds + 1);
+        }
+        Assert.Equal(0, After("blow", "evade", "enemy-2").Waits);
+        Assert.Equal(0, After("blow", "guard", "enemy-2").Waits);
     }
 
-    /// <summary>A flight waits for whoever of the party is on the way home last, and for no enemy.</summary>
+    /// <summary>A flight waits for whoever of the party is held up longest, on the way home or by a stagger, and for no enemy.</summary>
     [Fact]
-    public void APartyRunsOnceTheLastOfItIsHome()
+    public void APartyRunsOnceTheLastOfItIsReady()
     {
         using var b = Fought(2, 1);
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
-        // The frames from the way back's first to the flight's.
-        int After(string id, string foe)
+        foreach (var fighter in b.S.Battle.Fighters)
+            Hp(b, fighter.Id, 5000);
+        // The frames for which the flight waits; all of them run in the same one then.
+        int After(params BattleEvent[] before)
         {
-            var (back, flees, frame) = (0, 0, 0);
-            void Cued(BattleBeat beat, Cue cue, bool skipped)
+            var (over, frame) = (0, 0);
+            var told = new EscapeTried("player", 50, true, 0);
+            var asks = b.Stage.Show.Waits!;
+            b.Stage.Show.Waits = beat =>
             {
-                if (cue.Kind == CueKind.Returns)
-                    back = frame;
-                if (beat.Kind == BeatKind.Flight && cue.Kind == CueKind.Begins)
-                    flees = frame;
-            }
-            b.Stage.Show.Cued += Cued;
-            Report(b, new AttackBegan(id, foe, 3), new StrikeMissed(id, foe, Blade, false), new EscapeTried("player", 50, true, 0));
-            for (; flees == 0; frame++)
+                var wait = asks(beat);
+                over += wait > 0 ? 1 : 0;
+                return wait;
+            };
+            Report(b, [.. before, told]);
+            string[] party = ["player", "ally-1", "ally-2"];
+            for (; frame < 400 && party.All(id => Playing(b, id) != "flee"); frame++)
                 b.H.Frame();
-            b.Stage.Show.Cued -= Cued;
-            return flees - back;
+            Assert.Equal(["flee", "flee", "flee"], party.Select(id => Playing(b, id)));
+            Assert.NotEqual("flee", Playing(b, "enemy-1"));
+            Assert.Same(told, b.Stage.Show.Beat!.Opening);
+            b.Stage.Show.Waits = asks;
+            Rest(b);
+            foreach (var figure in b.Figures.All)
+                figure.Moves.Fleeing = false;
+            b.H.Wait(1);
+            return over;
         }
-        Assert.InRange(After("enemy-1", "ally-2"), 5, 7);
-        foreach (var figure in b.Figures.All)
-            figure.Moves.Fleeing = false;
+        Assert.Equal(0, After(new AttackBegan("enemy-1", "ally-2", 3), new StrikeMissed("enemy-1", "ally-2", Blade, false)));
+        Assert.InRange(After(Hits("ally-1", "enemy-1")), 22, 23);
+        Assert.InRange(After(Hits("enemy-1", "ally-2", critical: true)), 27, 28);
+        // Both: the ally's stagger ends after the player's way home.
+        Assert.InRange(After([.. OwnBlow, .. Hits("enemy-1", "ally-2", critical: true)]), 27, 28);
+    }
+
+    /// <summary>
+    /// Whoever guards in the turn they evaded in comes forward to their place first: the guard is heard and seen as it is raised there, not on the way (GM5-197).
+    /// </summary>
+    [Fact]
+    public void WhoeverGuardsAfterTheirEvadeComesForwardFirst()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
         b.H.Wait(1);
-        Assert.InRange(After("ally-1", "enemy-1"), 28, 29);
-        Assert.Equal(["flee", "flee", "flee", "idle"], new[] { "player", "ally-1", "ally-2", "enemy-1" }.Select(id => Playing(b, id)));
+        Takes(b, "player", Stance.Evade);
+        Stands(b, "player", Stance.Guard);
+        List<string> cues = [];
+        b.Stage.Show.Cued += (beat, cue, _) => cues.Add($"{beat.Kind} {cue.Kind} {Playing(b, "player")}");
+        b.H.Sounds.Clear();
+        Report(b, new StanceTaken("player", Stance.Guard, 2));
+        b.H.Frame();
+        var frames = 0;
+        for (; cues.Count == 0; frames++)
+        {
+            Assert.Equal(("evade-return", true), (Playing(b, "player"), b.Stage.Show.Busy));
+            b.H.Frame();
+        }
+        // As long as that clip lasts.
+        Assert.InRange(frames, 27, 28);
+        Assert.Equal("guard-hold", Playing(b, "player"));
+        Near(Place(b, "player"), BodyAt(b, "player"));
+        Assert.DoesNotContain(SoundNames.GuardTaken, b.H.Sounds);
+        b.H.Wait(11 / 60.0);
+        Assert.Contains(SoundNames.GuardTaken, b.H.Sounds);
+        Assert.Contains("guard", b.Figures.Effects.On("player"));
+    }
+
+    /// <summary>
+    /// Whoever loses a turn to a stun and has the next one in the same breath is dazed no longer as it begins: what they do then, they do at once. Whoever still is stays so.
+    /// </summary>
+    [Theory]
+    [InlineData("evade")]
+    [InlineData("guard")]
+    public void ADazeThatIsOverHoldsNobodyUp(string order)
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        var stun = new TimedEffect("artifact-stun:enemy-1", "Stunned", new BattleEffect.Stun()) { Ends = 99 };
+        b.S.Battle.Find("player")!.Effects = [stun];
+        Report(b, new EffectBegan("player", stun));
+        Rest(b);
+        b.H.Wait(1);
+        Report(b, OwnTurn);
+        b.H.Wait(.1);
+        Assert.Equal(("stunned", true), (Playing(b, "player"), b.Stage.Show.Busy));
+        Rest(b);
+        var (told, stance, states) = Told(order);
+        Stands(b, "player", stance);
+        Report(b, new EffectEnded("player", stun), new TurnLost("player"), OwnTurn, told);
+        while (b.Stage.Show.Beat?.Opening != told)
+        {
+            Assert.False(b.Stage.Idle);
+            b.H.Frame();
+        }
+        Assert.Contains(Playing(b, "player"), states);
     }
 
     /// <summary>While it waits, all that is left can be shown at once (nothing moves any more, or it is sped up) or not at all (the page closes); and whoever has fallen by then lies there.</summary>
     [Theory]
-    [InlineData("still")]
-    [InlineData("reduced")]
-    [InlineData("fast")]
-    [InlineData("closed")]
-    [InlineData("falls")]
-    public void WhatWaitsForTheWayBackIsShownAtOnceOrDropped(string how)
+    [InlineData("still", "blow", "evade")]
+    [InlineData("reduced", "blow", "evade")]
+    [InlineData("fast", "blow", "evade")]
+    [InlineData("closed", "blow", "evade")]
+    [InlineData("falls", "blow", "evade")]
+    [InlineData("still", "blow", "guard")]
+    [InlineData("reduced", "stumble", "guard")]
+    [InlineData("fast", "critical", "guard")]
+    [InlineData("closed", "evade", "guard")]
+    [InlineData("falls", "critical", "guard")]
+    [InlineData("fast", "evade", "flee")]
+    [InlineData("closed", "critical", "flee")]
+    public void WhatWaitsIsShownAtOnceOrDropped(string how, string before, string order)
     {
         using var b = Fought(0, 1);
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
         Hp(b, "enemy-1", 5000);
-        Stands(b, "player", Stance.Evade);
-        Report(b, [.. OwnBlow, new StanceTaken("player", Stance.Evade, 2)]);
+        var (stood, events, _) = Before[before];
+        if (stood != Stance.None)
+            Takes(b, "player", stood);
+        var (told, stance, states) = Told(order);
+        Stands(b, "player", stance);
+        Report(b, [.. events(), told]);
         if (how == "falls")
         {
             Report(b, new AttackBegan("enemy-1", "player", 3), new StrikeLanded("enemy-1", "player", Blade, false, false), new HpLost("player", 5000, 0, null, Something, "enemy-1"), new Fell("player", "enemy-1"));
             Hp(b, "player", 0);
         }
-        while (Playing(b, "player") != "return" || b.Stage.Show.Beat is not null)
+        // (Of the page's own the battle ends as they flee; here only the stage is told.)
+        var holds = before switch { "blow" => "return", "evade" => "evade-return", "critical" => "critical-hurt", _ => before };
+        while (Playing(b, "player") != holds || b.Stage.Show.Beat is not null)
             b.H.Frame();
         List<string> cues = [];
         b.Stage.Show.Cued += (beat, cue, skipped) => cues.Add($"{beat.Kind} {cue.Kind}{(skipped ? " at once" : "")}");
@@ -1428,14 +1589,16 @@ public class StageFiguresTests(GpuFixture gpu)
         }
         b.H.Frame();
         Assert.True(b.Stage.Idle);
-        Assert.Equal(how == "closed" ? [] : ["Stance Begins at once", "Stance Shows at once"], cues.Take(2));
+        var kind = order == "flee" ? BeatKind.Flight : BeatKind.Stance;
+        Assert.Equal(how == "closed" ? [] : [$"{kind} Begins at once", $"{kind} Shows at once"], cues.Take(2));
         if (how == "falls")
         {
             Assert.True(b.Figures.Of("player")!.Moves.Fallen);
             return;
         }
-        Only(b, "player", "evade-hold");
-        Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
+        // (As the battle has them: it isn't over, so whoever fled stands there.)
+        Only(b, "player", order == "flee" ? "idle" : states[^1]);
+        Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
     }
 
     /// <summary>

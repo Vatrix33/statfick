@@ -122,15 +122,20 @@ sealed class StageFigures : IDisposable
     internal IEnumerable<StageFigure> RunWith(string? fighter) => Of(fighter) is { } first ? _figures.Values.Where(each => each.Side == first.Side && !each.Moves.Fallen) : [];
 
     /// <summary>
-    /// How long <paramref name="beat"/> waits, seconds: whoever evades or flees comes home from its own blow first, so that what is
-    /// heard and seen of it begins with the leap or the run (GM5-195). A party runs together: it waits for the last of them.
+    /// Makes ready whoever acts in <paramref name="beat"/>, which is next, and says how long that still takes, seconds: whoever evades, guards or
+    /// flees first ends whatever holds them up, so that what is heard and seen of it begins with the leap, the guard or the run (GM5-195, GM5-197).
+    /// Nobody guards behind their place: from an evade they come forward first. A party runs together: it waits for the last of them (GM5-198).
     /// </summary>
-    public double HomeIn(BattleBeat beat) => beat switch
+    public double MakeReady(BattleBeat beat)
     {
-        { Kind: BeatKind.Flight } => RunWith(beat.Fighter).Select(each => each.Moves.Returns).DefaultIfEmpty().Max(),
-        { Opening: StanceTaken { Stance: Stance.Evade } } => Of(beat.Fighter)?.Moves.Returns ?? 0,
-        _ => 0,
-    };
+        if (beat.Kind == BeatKind.Flight)
+            return RunWith(beat.Fighter).Select(each => each.Moves.RunsIn).DefaultIfEmpty().Max();
+        if (beat.Opening is not StanceTaken { Stance: var stance } || Of(beat.Fighter)?.Moves is not { } moves)
+            return 0;
+        if (stance == Stance.Guard && moves.Stance == Stance.Evade)
+            moves.Take(Stance.None);
+        return moves.TakesIn(stance);
+    }
 
     // ---------- Who is there ----------
 
@@ -412,9 +417,11 @@ sealed class StageFigures : IDisposable
             case RoseAgain rose when Of(rose.Fighter) is { Moves.Fallen: true } raised:
                 Raise(raised, atOnce: !Plays(BattleFigure.GetsUp));
                 break;
-            case TurnBegan began:
-                // What it took lasts until its next turn.
-                Of(began.Fighter)?.Moves.Take(Stance.None);
+            case TurnBegan began when Of(began.Fighter) is { } starts:
+                // What it took lasts until its next turn. (And a daze that is over: whoever loses a turn may have the next one in the same breath.)
+                if (!starts.Fighter.Stunned)
+                    starts.Moves.Stunned = false;
+                starts.Moves.Take(Stance.None);
                 break;
             case EffectBegan began when Stuns(began.Effect.Effect):
                 if (Of(began.Fighter) is { } stunned)
