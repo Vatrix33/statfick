@@ -59,17 +59,34 @@ So the hours fit each other to the pixel, a new hour is a row of `HOURS`, and a 
 - `people.py`: the approved bodies of `Tools/Models/anime/` dressed and posed (trunk leaning, arms and legs reaching a place, hands closed, open or
   pointing, a child's build, folds painted on the cloth), the study's heads; `hair.py` their hair and beards; `faces.py` draws their faces (Pillow),
   bolder than the study's, for a head forty points high.
+- `acting.py`: what a scene's people do, said in the room's places: `Actor` puts a person somewhere, brings a hand to a place, closes it round a
+  stick, turns the head toward what they look at, brings an eye to a spyglass; `settle` lays a cloth over what is under it; `LowHead` is a pose with
+  a shorter neck.
 - The rooms, each with its `..._people.py`.
+
+## A scene for each hour (GM6-164, 2026-12-25)
+
+Of each room one hour's picture stays as the user judged it, the other two hours show other people at other things in the same room. What hangs on the
+hour hangs on `hour` in `build(region, people, hour)`, `<room>_people.build(room, hour)` and `facts(hour)`. The kept hour must stay the same to the
+pixel: its lamps, things and materials keep their order (Cycles' sampling and the numbers of the ink follow it), so whatever is new comes only in the
+other hours, or last. The house's people are the same persons at every hour: one function dresses them, another says what they do.
+
+| Room | Day | Dusk | Night |
+| --- | --- | --- | --- |
+| `tailor` | kept: the fitting, the customer on the stool (her neck shorter than in the first picture) | the gown on a form, the master cuts cloth, the apprentice sweeps | the master sews by a candle, the apprentice sleeps over the crimson cloak |
+| `armshall` | kept: the knight buys, the smith strikes, the dwarf looks along a blade | two guards back from their watch with dented shields, the dwarf at a dent, the smith rests | the smith quenches a blade in steam, the dwarf polishes a helm |
+| `emporium` | a captain tries the spyglass, the porter brings crates, the merchant watches | kept: the merchant shows a wizard a well of gravity | the merchant writes in his ledger, the boy sleeps on the crates |
+| `laboratory` | the master teaches his apprentice at the mortar, a messenger waits | the master reads from a great book, the apprentice stirs the cauldron | kept: the master alone, one drop from a glass rod |
 
 ## For the next room
 
-A script with `build(region, people)` and `facts()` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350 down, its
-title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a light lies
-in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture and come out
-as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
+A script with `build(region, people, hour)` and `facts(hour)` like `store.py`'s. The layout rule: the window's panels cover the picture from y 350
+down, its title the top 150; so faces, fires, shelves and lights stand at y 130 to 350 (at a depth d a metre is 1460/d points). A person before a
+light lies in its shadow: give the face a lamp of its own or stand them beside it. Two pieces whose faces lie in one plane fight for the picture
+and come out as black dots: shift one a little or make them one piece. Behind boards with joints put a plain face, or the sky shows through. A
 wall round a bend goes in short steps everywhere, under its openings too: a long flat piece stands before its stones.
 
-`facts()` is what the painter must know besides the passes:
+`facts(hour)` is what the painter must know besides the passes:
 
 - `wall`, `sides`: the back wall's distance, the side walls' x: what lies beyond them and is of a country material is out of doors.
 - `openings`: `rect` (along the wall, z, along, z), `side` ("back", "left", "right") or, for one in a sloping roof, `frame` (`at`: where its own (0,

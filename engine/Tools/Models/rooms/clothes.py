@@ -2,7 +2,7 @@
 # paper patterns. All of it made about the origin like the wares, z up, their faces toward -y.
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import body
 import fitbody
@@ -376,4 +376,25 @@ def chair(seat=0.45):
     for z in (seat + 0.20, seat + 0.32, seat + 0.44):
         y = 0.185 + 0.055 * (z - seat) / 0.5
         timber(s, (-0.19, y, z), (0.19, y, z), 0.016, 0.055, mat=M.wood, bevel=0.005, tint=0.0)
+    return s
+
+
+def open_shears(size=0.34, open_=24):
+    """A cutter's great shears, open, in the plane of x and y, their pivot at the origin: the blades along +x, the bows along -x."""
+    s = Shape("open-shears", 1)
+    k = size / 0.34
+    for side in (-1, 1):
+        m = Matrix.Rotation(math.radians(side * open_ / 2), 4, "Z") @ Matrix.Translation((0, 0, 0.0028 * side * k))
+        blade = [(-0.030, -0.013), (0.020, -0.015), (0.100, -0.012), (0.185, 0.0), (0.100, 0.004), (0.020, 0.010), (-0.030, 0.011)]
+        s.part(0.0, smooth=False)
+        rings = [s.add([m @ Vector((x * k, y * k * side, z * k)) for x, y in blade]) for z in (-0.0024, 0.0024)]
+        for ring in rings:
+            s.face(ring, M.steel)
+        s.bridge(rings[0], rings[1], M.steel)
+        bow = [m @ (Vector((-0.115 + 0.040 * math.cos(a), -side * 0.030 + 0.027 * math.sin(a), 0)) * k) for a in
+            (2 * math.pi * i / 24 for i in range(25))]
+        s.part(0.0, smooth=True)
+        sweep(s, bow, Z, lambda i: oval(0.0068 * k, 0.0060 * k, 8), mat=M["iron-dark"])
+        tube(s, [m @ (Vector((-0.078, -side * 0.018, 0)) * k), m @ (Vector((-0.020, 0, 0)) * k)], 0.0085 * k, 8, M["iron-dark"], 3, tint=0.0)
+    ellipsoid(s, (0, 0, 0), X * 0.010 * k, Y * 0.010 * k, Z * 0.009 * k, M.brass, 12, 7)
     return s

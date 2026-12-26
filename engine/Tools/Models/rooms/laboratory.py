@@ -34,6 +34,7 @@ UNIT = 0.345                                                      # a unit of th
 BREW = POT + Vector((0, 0, 1.56 * UNIT))
 COUNTER = (0.86, 2.62, 6.62, 7.20)
 HIGH = 0.98
+MORTAR = Vector((1.42, 6.86, HIGH))                                # by day: the great one the apprentice pounds in
 CANDLES = (Vector((0.98, 7.02, HIGH)), Vector((2.40, 6.96, HIGH)))
 GREEN = "#7fd45a"
 
@@ -313,7 +314,7 @@ def blind(room, side):
         place(0.24 * side, -0.26, 0.91))
 
 
-def cauldron(room):
+def cauldron(room, hour):
     """Three round steps, and on them the great cauldron over its fire; the ladle stirs with nobody at it."""
     ash = M.ashlar
     s = Shape("steps", 1)
@@ -360,7 +361,8 @@ def cauldron(room):
     part("cauldron", make=lambda module: module.cauldron(), shadow=True)
     part("cauldron-fire", make=lambda module: module.cauldron_fire(), glow=1.2, shadow=False)
     part("cauldron-brew/green", make=green("cauldron_brew"), shadow=False)
-    part("cauldron-ladle", Matrix.Translation((0.010, 0.004, 0)) @ Matrix.Rotation(math.radians(24), 4, "Z"))
+    if hour != "dusk":                                                        # at dusk the apprentice stirs with a longer one
+        part("cauldron-ladle", Matrix.Translation((0.010, 0.004, 0)) @ Matrix.Rotation(math.radians(24), 4, "Z"))
     for x, y, size in ((-0.42, -0.30, 0.95), (-0.12, -0.52, 0.62), (0.22, -0.36, 0.80), (-0.60, 0.05, 0.55), (0.02, 0.10, 0.70), (0.50, -0.10, 0.50)):
         part("cauldron-bubble/green", Matrix.Translation((x * 0.05, y * 0.05, 1.56 * 0.05)) @ Matrix.Scale(size * 0.62, 4),
             make=green("cauldron_bubble"),
@@ -448,7 +450,7 @@ def candle(room, at, high=0.20):
     room.put(s, shadow=False)
 
 
-def counter(room):
+def counter(room, hour):
     x0, x1, y0, y1 = COUNTER
     wares.counter(room, x0, x1, y0, y1, HIGH, 4, front=M["shop-paint"], mat=M["dark-oak"])
     for at in CANDLES:
@@ -457,6 +459,13 @@ def counter(room):
     put = lambda shape, x, y, turn=0.0: room.put(shape, place(x, y, HIGH, turn=turn))                                                    # noqa: E731
     put(wares.open_book(0.34, 0.24, 2), 1.24, y0 + 0.17, 6)
     put(wares.mortar(0.092), 2.34, y0 + 0.14, 160)
+    if hour == "day":
+        s = Shape("great-mortar", 1)
+        k = 0.135
+        lathe(s, [(k * 0.52, 0.0), (k * 0.56, k * 0.12), (k * 0.44, k * 0.26), (k * 0.62, k * 0.55), (k * 0.86, k * 1.10), (k * 0.92, k * 1.24),
+            (k * 0.78, k * 1.24), (k * 0.60, k * 0.80), (0.0, k * 0.50)], place(*MORTAR), 36,
+            add("marble", "#eae6e0", "#a59fb2", kind="stone", mark="#d8d3d0", mark_shade="#968fa6", strength=0.6), tint=0.0)
+        room.put(s)
     goods.put(room, goods.good("ingredients", "imp-horn"), 1.88, y0 + 0.12, HIGH, 0.15, 14)
     goods.put(room, goods.good("ingredients", "old-growth-amber"), 1.56, y0 + 0.10, HIGH, 0.10, -12)
 
@@ -569,7 +578,7 @@ def way(side, steep):
 SUNS = {"day": way(-20, 24), "dusk": way(-26, 12), "night": way(-16, 27)}
 
 
-def lights():
+def lights(hour):
     x0, z0, x1, spring, rise = WINDOW
     c, wall_ = MIDDLE.x, MIDDLE.y + ROUND
     stage.lamp("sky", "AREA", (c, wall_ + 0.12, (z0 + spring + rise * 0.6) / 2), 330, (c + 0.4, 5.0, 0.7), shape="RECTANGLE", size=x1 - x0 - 0.1,
@@ -583,6 +592,8 @@ def lights():
     for at in CANDLES:
         stage.lamp("lamp", "POINT", at + Vector((0, -0.03, 0.27)), 24, shadow_soft_size=0.03)
     stage.lamp("lamp", "POINT", (0.62, 6.0, 1.95), 12, shadow_soft_size=0.25)            # what the hall throws back into her face
+    if hour == "dusk":                                                                   # what the great book's pages throw back into his face
+        stage.lamp("lamp", "POINT", (0.30, 5.55, 1.30), 9, shadow_soft_size=0.25)
     for hole in NICHES:
         u = (hole[0] + hole[2]) / 2
         a, b = on_wall(u, 1.5, 0.55), on_wall(u, 1.5, -0.3)
@@ -614,15 +625,15 @@ def build(region="oak", people=True, hour="night"):
     for side in (-1, 1):
         niche(room, side)
         blind(room, side)
-    cauldron(room)
+    cauldron(room, hour)
     hung(room)
-    counter(room)
+    counter(room, hour)
     floor_things(room)
     outside(room)
     if people:
         import laboratory_people
         laboratory_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
