@@ -421,11 +421,42 @@ public class ForgeRecordTests
         LibraryRecords.Ensure("plasma-blade", Masterwork("plasma-blade"));
         LibraryRecords.Ensure("cherubim", Masterwork("cherubim"));
         LibraryRecords.Ensure("stardragon-claws", Game<ForgeNaturalWeapon>(ForgeNames.NaturalWeaponsFolder, "stardragon-claws"));
-        // GM3 step 18's batch 2a: a garment (forge.garment 1), the first pieces of Roundtable's common full plate on the man.
-        LibraryRecords.Ensure("roundtable-full-plate-common", new ForgeGarment
+        // GM3 step 18's batch 2a: a garment (forge.garment 1), the first pieces of Roundtable's common full plate on the man; read
+        // now, each piece in its model's own slots. Version 2 (batch 2b, the user's Q276), with forge.garment.piece: pieces of
+        // Elven's common leather armour on him, two of them of models Roundtable's splint mail wore first.
+        const string man = "models/garments/roundtable/human-male-average/pieces/";
+        var plate = new ForgeGarment { Pieces = [.. new[] { "lining-top", "rt.cuirass", "rt.helm" }.Select(p => new ForgeGarmentPiece { Model = $"{man}{p}/full-plate-common" })] };
+        LibraryRecords.Ensure("roundtable-full-plate-common", plate);
+        LibraryRecords.Ensure("elven-leather-armor-common", new ForgeGarment
         {
-            Pieces = [.. new[] { "lining-top", "rt.cuirass", "rt.helm" }.Select(p => $"models/garments/roundtable/human-male-average/pieces/{p}/full-plate-common")],
+            Pieces =
+            [
+                new() { Model = man + "lining-top/splint-mail-common" },
+                new() { Model = man + "lining-shorts/splint-mail-common", Slots = new Dictionary<string, string> { ["lining/body"] = "lining/deep" } },
+                new() { Model = "models/garments/elven/human-male-average/pieces-light/lt.tunic/scale-armor-common" },
+            ],
         });
+        // Version 3 (batch 2c, the manager's answer): the Vampiric women's common robe hides the body's top under its open
+        // neckline.
+        const string woman = "models/garments/vampiric/human-female-average/pieces-clothing/";
+        var robe = new ForgeGarment { Pieces = [new() { Model = woman + "vp.robe-dress/robe-common-fabric" }], Hides = ["top"] };
+        LibraryRecords.Ensure("vampiric-robe-common-fabric", robe);
+        foreach (var form in new[] { ".rec", ".json" })
+        {
+            Assert.Equal([("forge.garment", 1)], LibraryRecords.Table("forge.garment", "roundtable-full-plate-common", form));
+            Assert.Equal([("forge.garment", 2), ("forge.garment.piece", 1)], LibraryRecords.Table("forge.garment", "elven-leather-armor-common", form));
+            Assert.Equal([("forge.garment", 3), ("forge.garment.piece", 1)], LibraryRecords.Table("forge.garment", "vampiric-robe-common-fabric", form));
+            var upgraded = Assert.IsType<ForgeGarment>(LibraryRecords.Load("forge.garment", "roundtable-full-plate-common", form));
+            Assert.Equal(plate.Pieces, upgraded.Pieces);
+            Assert.All(upgraded.Pieces, p => Assert.Null(p.Slots));
+            Assert.Empty(upgraded.Hides);
+            var second = Assert.IsType<ForgeGarment>(LibraryRecords.Load("forge.garment", "elven-leather-armor-common", form));
+            Assert.Equal("lining/deep", second.Pieces[1].Slots!["lining/body"]);
+            Assert.Empty(second.Hides);
+            var third = Assert.IsType<ForgeGarment>(LibraryRecords.Load("forge.garment", "vampiric-robe-common-fabric", form));
+            Assert.Equal(robe.Pieces, third.Pieces);
+            Assert.Equal(["top"], third.Hides);
+        }
         // Version 2 of the material, the maker and the rune (GM3-P68): the tones of a part made of it or by it, and the
         // colour of a rune's glyph; with them forge.tone and forge.material.tones at version 1.
         LibraryRecords.Ensure("vulcan-alloy-toned", Material("vulcan-alloy") with { Tones = StandInTones.Materials["vulcan-alloy"] });

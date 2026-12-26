@@ -360,6 +360,31 @@ public class ContactsKeptTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// A vertex's next four joints count in its clearance as its first four do (GM3 step 18: the clothing's long skirts follow
+    /// eight bones a point): the man with each vertex's last two joints in a second set
+    /// (<see cref="Statventure.Tests.Render3D.EightJointsAtRestTests.Spread"/>) gives every group the same clearance, standing,
+    /// kneeling and lying, and the shape keeps eight joints a vertex.
+    /// </summary>
+    [Fact]
+    public void AVertexsNextFourJointsCountInItsClearance()
+    {
+        var man = Human("male-average");
+        var spread = Statventure.Tests.Render3D.EightJointsAtRestTests.Spread(man);
+        var skeleton = new Skeleton(man);
+        var contacts = HumanoidClipList.Clip("death").Contacts!;
+        var (four, eight) = (ContactShape.Of(skeleton, contacts)!, ContactShape.Of(new Skeleton(spread), contacts)!);
+        Assert.Equal(four.Count, eight.Count);
+        Assert.Equal(four.Bytes + four.Count * 8L * 4, eight.Bytes);
+        foreach (var (clip, frame) in new[] { ("stand", 0), ("meditate", 22), ("death", 60) })
+        {
+            var world = man.WorldMatrices(new ClipBinding(HumanoidClipList.Measured(clip), skeleton).Pose(frame / Fps));
+            var (a, b) = (four.Clearances(world), eight.Clearances(world));
+            for (var g = 0; g < a.Length; g++)
+                Assert.True(Math.Abs(a[g] - b[g]) <= 1e-6, $"{clip} frame {frame}: group {g} {a[g] * 1000:F4} mm, with the next four {b[g] * 1000:F4} mm");
+        }
+    }
+
     /// <summary>The middle joint's turn from straight about its own X (degrees), as the solve measures it: a knee's flexion positive.</summary>
     static double Flexion(Matrix4x4[] world, Skeleton skeleton, string top, string middle, string end)
     {

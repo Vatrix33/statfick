@@ -37,8 +37,8 @@ public static class TestPaths
 
     /// <summary>
     /// Whether a models pack's file name is one of the items' families' (GM3 step 18, the user's Q138 and Q190: a pack per
-    /// family, the garments' split by maker, made by Tools/Scripts/make-parts.sh from the families' Blender scripts, not from
-    /// Assets/Models): <c>models-weapons.pak</c>, <c>models-casters.pak</c>, <c>models-shields.pak</c>,
+    /// family, the garments' split by category, maker and sex or body, made by Tools/Scripts/make-parts.sh from the families'
+    /// Blender scripts, not from Assets/Models): <c>models-weapons.pak</c>, <c>models-casters.pak</c>, <c>models-shields.pak</c>,
     /// <c>models-garments-&lt;…&gt;.pak</c>, and what a town sells and works with (GM6), <c>models-things.pak</c>.
     /// </summary>
     public static bool IsFamilyPack(string fileName) =>

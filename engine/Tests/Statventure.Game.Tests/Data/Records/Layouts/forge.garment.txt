@@ -1,2 +1,9 @@
 forge.garment 1
   1 pieces: list<string> = []
+
+forge.garment 2
+  1 pieces: list<forge.garment.piece> = []
+
+forge.garment 3
+  1 pieces: list<forge.garment.piece> = []
+  2 hides: list<string> = []

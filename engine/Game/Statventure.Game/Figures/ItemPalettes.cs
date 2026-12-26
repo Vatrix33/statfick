@@ -74,6 +74,27 @@ public static class ItemPalettes
     /// <summary>The lapis's pyrite flecks, lit and in shadow (step 9's).</summary>
     public static readonly (string Lit, string Shadow) Pyrite = ("#f2cf73", "#b38a3a");
 
+    /// <summary>
+    /// The worn pieces' own roles beside <see cref="Roles"/> (GM3 step 18, batch 2b; step 13's light armour): <c>strap</c>, a
+    /// belt, a baldric or straps (the part's material, or plain brown leather, <see cref="Strap"/>, where it is a metal), and
+    /// <c>keel</c>, the shaded half of Abyss's keeled scales (a metal's body toward its shadow; another material's dark
+    /// channels, <c>deep</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> WornRoles = ["strap", "keel"];
+
+    /// <summary>The straps' plain brown leather on fittings of metal, lit and in shadow (step 13's <c>lt.strap</c>).</summary>
+    public static readonly (string Lit, string Shadow) Strap = ("#6a442c", "#3a2418");
+
+    /// <summary>
+    /// The worn pieces' own colours, no part's and no maker's, lit and in shadow by slot (GM3 step 18; step 13's
+    /// <c>light13.py</c> and <c>cloth13.py</c>): the light armours' and the clothing's boots' leather, the stitching, the
+    /// clothing's straps (<see cref="Strap"/>: it has no fittings) and its soft shoes (Q205).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, (string Lit, string Shadow)> WornFrame = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
+    {
+        ["lt.boot"] = ("#6e4a33", "#3b2519"), ["lt.stitch"] = ("#eadfc4", "#b4a688"), ["lt.strap"] = Strap, ["cl.shoe"] = ("#5b4637", "#30241b"),
+    };
+
     /// <summary>The band edge of every slot but the stones' (step 9's 0.30).</summary>
     public const float Band = 0.30f;
 
@@ -199,27 +220,65 @@ public static class ItemPalettes
     }
 
     /// <summary>
-    /// The palette of a worn model (GM3 step 18, batch 2: a piece of heavy armour, a shield; the user's Q190): each of the
-    /// item's <paramref name="parts"/> (its part's name, <c>plates</c>, <c>lining</c>, <c>face</c> …, its material and its
-    /// maker) gives its slots as <see cref="Part"/> does, each named <c>&lt;part&gt;/&lt;role&gt;</c>, its threads unlit
-    /// (Q192); every one of <paramref name="makers"/> gives its design colours (<see cref="ForgeToneRoles.Design"/>), each
-    /// <c>&lt;code&gt;.&lt;name&gt;</c> (<c>rt.tabard</c>, <c>dw.gold</c>), with a trim's highlight where it has one
-    /// (<see cref="DesignShine"/>). A part or maker without tones leaves its slots to the model.
+    /// The palette of a worn model (GM3 step 18, batch 2: a piece of armour, a shield; the user's Q190): each of the item's
+    /// <paramref name="parts"/> (its part's name, <c>plates</c>, <c>shell</c>, <c>lining</c>, <c>face</c> …, its material and
+    /// its maker) gives its slots as <see cref="Part"/> does, each named <c>&lt;part&gt;/&lt;role&gt;</c>, its threads unlit
+    /// (Q192), and the worn pieces' own roles (<see cref="WornRoles"/>); every one of <paramref name="makers"/> gives its
+    /// design colours (<see cref="ForgeToneRoles.Design"/>), each <c>&lt;code&gt;.&lt;name&gt;</c> (<c>rt.tabard</c>,
+    /// <c>dw.gold</c>), with a metal's highlight (<see cref="ForgeToneRoles.DesignMetals"/>, <see cref="DesignMetalShine"/>),
+    /// a glossed one's (<see cref="ForgeToneRoles.DesignGloss"/>, <see cref="DesignGlossShine"/>) or a trim's
+    /// (<see cref="DesignShine"/>) where it has one; the worn pieces' own colours (<see cref="WornFrame"/>).
+    /// A part or maker without tones leaves its slots to the model.
     /// </summary>
     public static Palette Worn(IEnumerable<(string Part, ForgeMaterial? Material, ForgeMaker? Maker)> parts, IEnumerable<ForgeMaker> makers, ForgeMaterial? iron, string rarity)
     {
         var palette = new Palette { NewStyle = true };
         foreach (var (part, material, maker) in parts)
-            foreach (var (slot, tone) in Part(material, maker, iron, rarity, threadGlows: false).Slots)
+        {
+            var own = Part(material, maker, iron, rarity, threadGlows: false);
+            foreach (var (slot, tone) in own.Slots)
                 palette.Set($"{part}/{slot}", tone);
+            if (material?.Tones is not { } tones)
+                continue;
+            var metal = tones.Kind == "metal";
+            palette.Set($"{part}/strap", metal ? Tone(Strap.Lit, Strap.Shadow, Band, null) : own.Slots["body"]);
+            palette.Set($"{part}/keel", metal ? Tone(Toward(tones.Body.Lit, tones.Body.Shadow, 0.55), Scaled(tones.Body.Shadow, 0.84), Band, null) : own.Slots["deep"]);
+        }
         foreach (var maker in makers)
             foreach (var (name, tone) in maker.Tones ?? new Dictionary<string, ForgeTone>())
                 if (ForgeToneRoles.Design.Contains(name, StringComparer.Ordinal))
-                    palette.Set(DesignSlot(maker.Code, name), Tone(tone.Lit, tone.Shadow, Band, tone.Shine is { } s ? new(s, DesignShine.Roughness, DesignShine.Threshold) : null) with
+                {
+                    var slot = DesignSlot(maker.Code, name);
+                    var (roughness, threshold) = ForgeToneRoles.DesignGloss.Contains(name, StringComparer.Ordinal) ? DesignGlossShine
+                        : ForgeToneRoles.DesignMetals.Any(metal => metal == name || metal == slot) ? DesignMetalShine : DesignShine;
+                    palette.Set(slot, Tone(tone.Lit, tone.Shadow, Band, tone.Shine is { } s ? new(s, roughness, threshold) : null) with
                     {
                         Glow = tone.Glow is { } g ? Linear(g) * (float)tone.Strength : null,
                     });
+                }
+        foreach (var (slot, (lit, shadow)) in WornFrame)
+            palette.Set(slot, Tone(lit, shadow, Band, null));
         return palette;
+    }
+
+    /// <summary>
+    /// <paramref name="palette"/> for a piece whose model another garment wore first (a garment's record's <c>slots</c>, the
+    /// user's Q276): each of the model's <paramref name="slots"/> takes the tone of the slot it stands for in this garment (none
+    /// where the palette hasn't that one: the model keeps its own colour), every other its own name's. The palette itself
+    /// where there are none.
+    /// </summary>
+    public static Palette Renamed(Palette palette, IReadOnlyDictionary<string, string>? slots)
+    {
+        if (slots is null || slots.Count == 0)
+            return palette;
+        var renamed = new Palette { NewStyle = palette.NewStyle };
+        foreach (var (slot, tone) in palette.Slots)
+            if (!slots.ContainsKey(slot))
+                renamed.Set(slot, tone);
+        foreach (var (slot, colour) in slots)
+            if (palette.Slots.TryGetValue(colour, out var tone))
+                renamed.Set(slot, tone);
+        return renamed;
     }
 
     /// <summary>A design colour's slot: the maker's code, a dot, the colour's name (<c>dw.gold</c>).</summary>
@@ -227,6 +286,12 @@ public static class ItemPalettes
 
     /// <summary>A design colour's hard highlight's roughness and threshold (step 13's Dwarven gold, as step 9's trim: 0.40 and 0.40).</summary>
     public static readonly (float Roughness, float Threshold) DesignShine = (0.40f, 0.40f);
+
+    /// <summary>The highlight's roughness and threshold of a design colour that is a metal (<see cref="ForgeToneRoles.DesignMetals"/>): a metal's, as step 9's (0.30 and 0.9).</summary>
+    public static readonly (float Roughness, float Threshold) DesignMetalShine = (0.30f, 0.9f);
+
+    /// <summary>The highlight's roughness and threshold of a glossed design colour (<see cref="ForgeToneRoles.DesignGloss"/>: the armour remakes' glass vials, lacing cord and heels, step 13's 0.25 and 0.9).</summary>
+    public static readonly (float Roughness, float Threshold) DesignGlossShine = (0.25f, 0.9f);
 
     /// <summary>
     /// The palette of a staff's jewel's or a wand's gem's setting by <paramref name="maker"/> on an item of

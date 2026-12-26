@@ -58,6 +58,71 @@
       "shadow": "#c4ecff",
       "glow": "#86d2ff",
       "strength": 1
+    },
+    "fur": {
+      "lit": "#e3e5e7",
+      "shadow": "#9ba2ab",
+      "strength": 1
+    },
+    "fur-dark": {
+      "lit": "#a9aeb5",
+      "shadow": "#686f79",
+      "strength": 1
+    },
+    "cover": {
+      "lit": "#4f5a69",
+      "shadow": "#2e3642",
+      "strength": 1
+    },
+    "pouch": {
+      "lit": "#6b4a33",
+      "shadow": "#3d281b",
+      "strength": 1
+    },
+    "facing": {
+      "lit": "#4e3727",
+      "shadow": "#2b1d14",
+      "strength": 1
+    },
+    "patch": {
+      "lit": "#7a5539",
+      "shadow": "#48301f",
+      "strength": 1
+    },
+    "patch-dark": {
+      "lit": "#553825",
+      "shadow": "#332015",
+      "strength": 1
+    },
+    "hide": {
+      "lit": "#a8845f",
+      "shadow": "#6e5339",
+      "strength": 1
+    },
+    "leather": {
+      "lit": "#70462e",
+      "shadow": "#42281a",
+      "strength": 1
+    },
+    "parka": {
+      "lit": "#8d6543",
+      "shadow": "#593d27",
+      "strength": 1
+    },
+    "pelt": {
+      "lit": "#a3a9b1",
+      "shadow": "#676e78",
+      "strength": 1
+    },
+    "pelt-dark": {
+      "lit": "#7a818a",
+      "shadow": "#4b515a",
+      "strength": 1
+    },
+    "horn": {
+      "lit": "#e9ddc2",
+      "shadow": "#a8957a",
+      "strength": 1
     }
   }
 }

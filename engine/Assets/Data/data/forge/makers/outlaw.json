@@ -83,6 +83,172 @@
       "shadow": "#b08a30",
       "shine": "#fff2c0",
       "strength": 1
+    },
+    "scrap-a": {
+      "lit": "#c3c7cc",
+      "shadow": "#7e848d",
+      "shine": "#f2f4f6",
+      "strength": 1
+    },
+    "scrap-b": {
+      "lit": "#ab9d8f",
+      "shadow": "#6b5f54",
+      "strength": 1
+    },
+    "scrap-c": {
+      "lit": "#8f969f",
+      "shadow": "#585e67",
+      "shine": "#d8dde2",
+      "strength": 1
+    },
+    "scrap-d": {
+      "lit": "#cbbfa5",
+      "shadow": "#8a7e66",
+      "strength": 1
+    },
+    "dent": {
+      "lit": "#5a5f66",
+      "shadow": "#3b3f45",
+      "strength": 1
+    },
+    "rope-line": {
+      "lit": "#94794f",
+      "shadow": "#5f4c31",
+      "strength": 1
+    },
+    "rag": {
+      "lit": "#cfc4ac",
+      "shadow": "#90856d",
+      "strength": 1
+    },
+    "canvas": {
+      "lit": "#8d8371",
+      "shadow": "#5a5245",
+      "strength": 1
+    },
+    "cloth-green": {
+      "lit": "#6a735f",
+      "shadow": "#434a3c",
+      "strength": 1
+    },
+    "cloth-blue": {
+      "lit": "#5d6676",
+      "shadow": "#3a4150",
+      "strength": 1
+    },
+    "hide-a": {
+      "lit": "#8b6547",
+      "shadow": "#573c28",
+      "strength": 1
+    },
+    "hide-b": {
+      "lit": "#a88c64",
+      "shadow": "#6d5739",
+      "strength": 1
+    },
+    "hide-c": {
+      "lit": "#5f4b3d",
+      "shadow": "#3a2d23",
+      "strength": 1
+    },
+    "canvas-in": {
+      "lit": "#6b6152",
+      "shadow": "#453d32",
+      "strength": 1
+    },
+    "boot": {
+      "lit": "#6a4f3b",
+      "shadow": "#3c2b1f",
+      "strength": 1
+    },
+    "belt": {
+      "lit": "#54402f",
+      "shadow": "#2f2218",
+      "strength": 1
+    },
+    "pouch": {
+      "lit": "#7d5f42",
+      "shadow": "#4a3625",
+      "strength": 1
+    },
+    "thread": {
+      "lit": "#d8c79c",
+      "shadow": "#a08a5c",
+      "strength": 1
+    },
+    "red-deep": {
+      "lit": "#6d2a20",
+      "shadow": "#471810",
+      "strength": 1
+    },
+    "paint": {
+      "lit": "#b5301f",
+      "shadow": "#741a12",
+      "strength": 1
+    },
+    "paint-deep": {
+      "lit": "#5e1610",
+      "shadow": "#3c0d0a",
+      "strength": 1
+    },
+    "faded-blue": {
+      "lit": "#74809c",
+      "shadow": "#4e5870",
+      "strength": 1
+    },
+    "faded-brown": {
+      "lit": "#8d7763",
+      "shadow": "#5f4e40",
+      "strength": 1
+    },
+    "old-gold": {
+      "lit": "#b7a06a",
+      "shadow": "#7c6a40",
+      "strength": 1
+    },
+    "gouge": {
+      "lit": "#4b4641",
+      "shadow": "#2f2b28",
+      "strength": 1
+    },
+    "raw": {
+      "lit": "#e3dfd6",
+      "shadow": "#a9a499",
+      "strength": 1
+    },
+    "glass": {
+      "lit": "#5f7fd0",
+      "shadow": "#33488c",
+      "shine": "#dbe6ff",
+      "strength": 1
+    },
+    "vial-green": {
+      "lit": "#7fae8a",
+      "shadow": "#4a6f55",
+      "shine": "#e6f3ea",
+      "strength": 1
+    },
+    "vial-amber": {
+      "lit": "#c99a52",
+      "shadow": "#87622d",
+      "shine": "#f6e6c6",
+      "strength": 1
+    },
+    "cork": {
+      "lit": "#a9875f",
+      "shadow": "#6e5538",
+      "strength": 1
+    },
+    "bronze": {
+      "lit": "#b48d58",
+      "shadow": "#77592f",
+      "shine": "#f1dcb4",
+      "strength": 1
+    },
+    "leg-wrap": {
+      "lit": "#a39780",
+      "shadow": "#6b6150",
+      "strength": 1
     }
   }
 }

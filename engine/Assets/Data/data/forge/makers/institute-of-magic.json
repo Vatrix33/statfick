@@ -63,6 +63,22 @@
       "shadow": "#eef6ff",
       "glow": "#a8ccff",
       "strength": 1
+    },
+    "stole": {
+      "lit": "#56678a",
+      "shadow": "#2f3a52",
+      "strength": 1
+    },
+    "silver": {
+      "lit": "#e2e8f1",
+      "shadow": "#9ba7bb",
+      "shine": "#ffffff",
+      "strength": 1
+    },
+    "tab": {
+      "lit": "#f5f5f1",
+      "shadow": "#c6cad2",
+      "strength": 1
     }
   }
 }

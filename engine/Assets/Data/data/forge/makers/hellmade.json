@@ -138,6 +138,53 @@
       "lit": "#a8223e",
       "shadow": "#5c0d20",
       "strength": 1
+    },
+    "court-black": {
+      "lit": "#2f272c",
+      "shadow": "#140d11",
+      "strength": 1
+    },
+    "court-black-deep": {
+      "lit": "#1e181c",
+      "shadow": "#0b0709",
+      "strength": 1
+    },
+    "court": {
+      "lit": "#931f3b",
+      "shadow": "#4f0c20",
+      "strength": 1
+    },
+    "court-deep": {
+      "lit": "#651329",
+      "shadow": "#370816",
+      "strength": 1
+    },
+    "gold-thread": {
+      "lit": "#f0cf68",
+      "shadow": "#b08a30",
+      "strength": 1
+    },
+    "boot": {
+      "lit": "#40363c",
+      "shadow": "#1c1418",
+      "strength": 1
+    },
+    "button": {
+      "lit": "#f0c860",
+      "shadow": "#a8782c",
+      "shine": "#fff2c0",
+      "strength": 1
+    },
+    "neckcloth": {
+      "lit": "#f4efe6",
+      "shadow": "#c6bbb9",
+      "strength": 1
+    },
+    "ruby": {
+      "lit": "#d81e3c",
+      "shadow": "#7a0c1e",
+      "shine": "#ffd6dc",
+      "strength": 1
     }
   }
 }

@@ -1,13 +1,13 @@
 # The shields family (GM3 step 18; Docs/Game/Arms.md, "How it works", step 18): every shield step 13 made, by the
 # manager's approved builders (this folder: sh13.py, Roundtable's and the shared kit, and a module per maker of its own
-# shapes, dwsh13.py, ctsh13.py, hfsh13.py, hmsh13.py; the garments family's kit beside it, ../garments), exported as rigid
-# items with part slots (../garments/wear_slots.py). Run inside Blender 5.2, headless, by Tools/Scripts/make-parts.sh:
+# shapes, dwsh13.py, ctsh13.py, hfsh13.py, hmsh13.py, oush13.py; the garments family's kit beside it, ../garments), exported
+# as rigid items with part slots (../garments/wear_slots.py). Run inside Blender 5.2, headless, by Tools/Scripts/make-parts.sh:
 #   blender -b --factory-startup -t 8 --python build.py -- <engine folder> <out folder> [path prefix ...]
 # writes <out folder>/<path>.glb for each model of the table (those whose path starts with a prefix given):
 #   shields/<type>/<maker>/<rarity>-<wood|metal>
 # The table, from the forge's data (Assets/Data/data/forge): every shield type, every maker of shields with a builder
-# (sh13.SHIELDS dispatches by maker; Outlaw's shields are later art, LATER: a maker of shields with neither fails the
-# build), the five rarity steps (O3) and both kinds of face (a shield's face is wood or metal: the forge's face part).
+# (sh13.SHIELDS dispatches by maker; a maker of shields the builders don't make, BUILT, and that isn't later art, LATER,
+# fails the build), the five rarity steps (O3) and both kinds of face (a shield's face is wood or metal: the forge's face part).
 # A shield is built as step 13's sh13 builds it at its step, its face of the kind (step 13's sheets had wood at the first
 # two steps and metal from rare: sh13.FACE_LADDER; planks on a wooden kite's and tower's face; Hearthforge's, the
 # Church's and the Dwarven buckler's faces metal plates whatever the kind), its pieces joined into one mesh in the
@@ -36,11 +36,12 @@ import wear_slots as WS  # noqa: E402
 
 RARITIES = ["common", "uncommon", "rare", "epic", "legendary"]
 KINDS = ["wood", "metal"]
-# The makers sh13 builds shields for (its own shapes: Roundtable's; the others' modules); later art: Outlaw's.
-BUILT = ["roundtable", "dwarven", "church-of-talos", "hearthforge", "hellmade"]
-LATER = ["outlaw"]
+# The makers sh13 builds shields for (its own shapes: Roundtable's; the others' modules); later art: none.
+BUILT = ["roundtable", "dwarven", "church-of-talos", "hearthforge", "hellmade", "outlaw"]
+LATER = []
 # The modules imported anew for each shield (the shields' and the garments' kit they use).
-FRESH = ["sh13", "dwsh13", "ctsh13", "hfsh13", "hmsh13", "arm13", "fitkit", "marks13", "rt13", "ct13", "hf13", "hm13", "hmroyal13"]
+FRESH = ["sh13", "dwsh13", "ctsh13", "hfsh13", "hmsh13", "oush13", "arm13", "fitkit", "marks13", "rt13", "ct13", "hf13", "hm13", "hmroyal13",
+         "elt13", "oult13"]
 # A metal face's sample (a wooden face's is sh13's first step's oak), the rim's and the grip's (sh13's first step's).
 FACE_SAMPLE = {"wood": "oakwood", "metal": "iron"}
 SAMPLES = {"rim": "iron", "grip": "boiled-leather"}
@@ -48,7 +49,7 @@ SAMPLES = {"rim": "iron", "grip": "boiled-leather"}
 
 def keys(kind):
     return WS.Keys(tiered={"face": "face", "plate": "face" if kind == "metal" else "rim", "rim": "rim", "grip": "grip",
-                           "ctlogo": "rim", "hfrim": "rim", "hmplate": "rim", "rune": "rim"})
+                           "ctlogo": "rim", "hfrim": "rim", "hmplate": "rim", "rune": "rim", "loot": "rim"})
 
 
 def records(engine, kind):

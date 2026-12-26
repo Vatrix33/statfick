@@ -239,6 +239,70 @@ public class GltfImportTests
         }
     }
 
+    /// <summary>
+    /// A vertex's joints and weights in up to two sets (GM3 step 18: eight a vertex), each in any of glTF's forms (bytes,
+    /// shorts and floats, normalized weights), on a strip with normals and on a fan without, whose vertices are each
+    /// triangle's own; a third set is left out, as the second was before; a primitive with one set has no next four.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ReadsUpToEightJointsAVertexInTwoSets(int sets)
+    {
+        var path = HandWritten(sets: sets);
+        try
+        {
+            var model = ModelData.Load(path);
+            var (strip, fan) = (model.Meshes[0].Primitives[0], model.Meshes[0].Primitives[1]);
+            JointIndices[] first = [new(0, 1, 2, 3), new(1, 2, 3, 4), new(2, 3, 4, 5), new(3, 4, 5, 6)];
+            Vector4[] firstWeights = [new(0.4f, 0.1f, 0.1f, 0.1f), new(0.3f, 0.2f, 0.1f, 0.1f), new(0.25f, 0.25f, 0.1f, 0.1f), new(0.5f, 0.1f, 0.1f, 0.1f)];
+            JointIndices[] next = [new(4, 5, 6, 7), new(5, 6, 7, 8), new(6, 7, 8, 9), new(7, 8, 9, 300)];
+            Vector4[] nextWeights = [new(51, 51, 51, 0), new(51, 51, 0, 0), new(51, 0, 0, 0), new(51, 0, 0, 0)];
+            nextWeights = [.. nextWeights.Select(w => w / 255f)];
+            Assert.Equal(first, strip.Joints!);
+            Assert.Equal(firstWeights, strip.Weights!);
+            // The fan's triangles (1, 2, 0) and (2, 3, 0), each vertex its triangle's own.
+            int[] fanOrder = [1, 2, 0, 2, 3, 0];
+            Assert.Equal(fanOrder.Select(i => first[i]), fan.Joints!);
+            if (sets == 1)
+            {
+                Assert.Equal((4, 4), (strip.Influences, fan.Influences));
+                Assert.Null(strip.MoreJoints ?? (object?)strip.MoreWeights ?? fan.MoreJoints ?? (object?)fan.MoreWeights);
+                return;
+            }
+            Assert.Equal((8, 8), (strip.Influences, fan.Influences));
+            Assert.Equal(next, strip.MoreJoints!);
+            Assert.Equal(nextWeights, strip.MoreWeights!);
+            Assert.Equal(fanOrder.Select(i => next[i]), fan.MoreJoints!);
+            Assert.Equal(fanOrder.Select(i => nextWeights[i]), fan.MoreWeights!);
+            Assert.Equal([((ushort)7, 51 / 255f), ((ushort)300, 0f)], new[] { strip.Influence(3, 4), strip.Influence(3, 7) });
+            Assert.Equal([(3, 0.5f), (4, 0.1f), (5, 0.1f), (6, 0.1f), (7, 51 / 255f), (8, 0f), (9, 0f), (300, 0f)], strip.InfluencesOf(3));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
+    /// <summary>A second set of joints or weights for other vertices than the primitive's is refused, naming it.</summary>
+    [Theory]
+    [InlineData("JOINTS_1")]
+    [InlineData("WEIGHTS_1")]
+    public void RefusesASecondSetForOtherVertices(string short_)
+    {
+        var path = HandWritten(sets: 2, short_: short_);
+        try
+        {
+            var error = Assert.Throws<InvalidDataException>(() => ModelData.Load(path));
+            Assert.EndsWith($"{short_} has 3 values for 4 vertices", error.Message);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, true);
+        }
+    }
+
     [Fact]
     public void RefusesExtensionsItCantRead()
     {
@@ -254,8 +318,11 @@ public class GltfImportTests
         }
     }
 
-    /// <summary>A .gltf with its buffer as a data URI, in a new temporary folder.</summary>
-    static string HandWritten(string? required = null)
+    /// <summary>
+    /// A .gltf with its buffer as a data URI, in a new temporary folder; with <paramref name="sets"/>, that many sets of joints
+    /// and weights on its strip and its fan, the attribute <paramref name="short_"/> a value short.
+    /// </summary>
+    static string HandWritten(string? required = null, int sets = 0, string? short_ = null)
     {
         var data = new MemoryStream();
         var bytes = new BinaryWriter(data);
@@ -287,8 +354,27 @@ public class GltfImportTests
             bytes.Write(v.Y);
             bytes.Write(v.Z);
         }
+        // View 4 (offset 128): the first set's joints (unsigned bytes); view 5 (144) its weights (floats); view 6 (208) the
+        // second set's joints (unsigned shorts); view 7 (240) its weights (normalized unsigned bytes); view 8 (256) a third
+        // set's joints and view 9 (272) its weights (both unsigned bytes).
+        foreach (var j in new byte[] { 0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 5, 6 })
+            bytes.Write(j);
+        foreach (var w in new[] { 0.4f, 0.1f, 0.1f, 0.1f, 0.3f, 0.2f, 0.1f, 0.1f, 0.25f, 0.25f, 0.1f, 0.1f, 0.5f, 0.1f, 0.1f, 0.1f })
+            bytes.Write(w);
+        foreach (ushort j in new ushort[] { 4, 5, 6, 7, 5, 6, 7, 8, 6, 7, 8, 9, 7, 8, 9, 300 })
+            bytes.Write(j);
+        bytes.Write([51, 51, 51, 0, 51, 51, 0, 0, 51, 0, 0, 0, 51, 0, 0, 0]);
+        bytes.Write([10, 11, 12, 13, 10, 11, 12, 13, 10, 11, 12, 13, 10, 11, 12, 13]);
+        bytes.Write([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
         bytes.Flush();
         var buffer = data.ToArray();
+        // The sets' attributes, accessors 5 to 10 (the third set's weights hold nothing a vertex's sum would keep: it is left out).
+        Dictionary<string, int> Skinned(Dictionary<string, int> attributes)
+        {
+            for (var set = 0; set < sets; set++)
+                (attributes[$"JOINTS_{set}"], attributes[$"WEIGHTS_{set}"]) = (5 + 2 * set, 6 + 2 * set);
+            return attributes;
+        }
         var gltf = new Dictionary<string, object?>
         {
             ["asset"] = new { version = "2.0" },
@@ -307,8 +393,8 @@ public class GltfImportTests
                 {
                     primitives = new object[]
                     {
-                        new { attributes = new Dictionary<string, int> { ["POSITION"] = 0, ["TEXCOORD_0"] = 1, ["NORMAL"] = 2 }, indices = 3, mode = 5, material = 0 },
-                        new { attributes = new Dictionary<string, int> { ["POSITION"] = 4 }, mode = 6 },
+                        new { attributes = Skinned(new Dictionary<string, int> { ["POSITION"] = 0, ["TEXCOORD_0"] = 1, ["NORMAL"] = 2 }), indices = 3, mode = 5, material = 0 },
+                        new { attributes = Skinned(new Dictionary<string, int> { ["POSITION"] = 4 }), mode = 6 },
                         new { attributes = new Dictionary<string, int> { ["POSITION"] = 0 }, mode = 1 },
                     },
                 },
@@ -328,6 +414,12 @@ public class GltfImportTests
                     componentType = 5126, count = 4, type = "VEC3", min = new float[] { 0, 0, 0 }, max = new float[] { 1, 1, 0 },
                     sparse = new { count = 3, indices = new { bufferView = 2, componentType = 5123 }, values = new { bufferView = 3 } },
                 },
+                new { bufferView = 4, componentType = 5121, count = 4, type = "VEC4" },
+                new { bufferView = 5, componentType = 5126, count = 4, type = "VEC4" },
+                new { bufferView = 6, componentType = 5123, count = short_ == "JOINTS_1" ? 3 : 4, type = "VEC4" },
+                new { bufferView = 7, componentType = 5121, normalized = true, count = short_ == "WEIGHTS_1" ? 3 : 4, type = "VEC4" },
+                new { bufferView = 8, componentType = 5121, count = 4, type = "VEC4" },
+                new { bufferView = 9, componentType = 5121, normalized = true, count = 4, type = "VEC4" },
             },
             ["bufferViews"] = new object[]
             {
@@ -335,6 +427,12 @@ public class GltfImportTests
                 new { buffer = 0, byteOffset = 80, byteLength = 4, target = 34963 },
                 new { buffer = 0, byteOffset = 84, byteLength = 6 },
                 new { buffer = 0, byteOffset = 92, byteLength = 36 },
+                new { buffer = 0, byteOffset = 128, byteLength = 16 },
+                new { buffer = 0, byteOffset = 144, byteLength = 64 },
+                new { buffer = 0, byteOffset = 208, byteLength = 32 },
+                new { buffer = 0, byteOffset = 240, byteLength = 16 },
+                new { buffer = 0, byteOffset = 256, byteLength = 16 },
+                new { buffer = 0, byteOffset = 272, byteLength = 16 },
             },
             ["buffers"] = new[] { new { byteLength = buffer.Length, uri = "data:application/octet-stream;base64," + Convert.ToBase64String(buffer) } },
         };

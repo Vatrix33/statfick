@@ -200,7 +200,7 @@ def materials(tier, maker="roundtable"):
     K.material("rt.table", "#8a5a36", "#5a3822", band=0.30)
     K.material("rt.belt", "#7a5034", "#4a2e1e", band=0.30)
     return dict(wooden=face_wood.kind == "wood", wood=face_wood.m("body"), wood_deep=face_wood.m("deep"), plate=face_metal.m("body"), steel=rim.m("body"), edge=rim.m("edge"), gold=rim.m("trim"),
-                gem=rim.m("gem"), deep=rim.m("deep"), band=rim.m("edge") if face_wood.kind == "metal" else rim.m("body"), grip=grip.m("body"), trim=rim.m("body") if tier == 0 else rim.m("edge") if tier == 1 else rim.m("trim"),
+                gem=rim.m("gem" if maker != "outlaw" else "rune"), deep=rim.m("deep"), band=rim.m("edge") if face_wood.kind == "metal" else rim.m("body"), grip=grip.m("body"), trim=rim.m("body") if tier == 0 else rim.m("edge") if tier == 1 else rim.m("trim"),
                 stud=rim.m("body") if tier == 0 else rim.m("trim") if tier == 1 else "dw.gold", maker=maker)
 
 
@@ -246,6 +246,9 @@ def kite(tier, maker="roundtable"):
     if maker == "hellmade":
         import hmsh13          # the user's Q127/Q128: flame-cut rims on a crimson enamel field
         return hmsh13.kite(tier)
+    if maker == "outlaw":
+        import oush13          # the user's Q255/Q256: stolen and defaced
+        return oush13.kite(tier)
     m = materials(tier, maker)
     wide, high = 0.50, 0.90
     bow = Bow(0.62, 0.090, top_v=0.30 * high)
@@ -324,6 +327,9 @@ def tower(tier, maker="roundtable"):
     if maker == "hellmade":
         import hmsh13          # the user's Q127/Q128: flame-cut rims on a crimson enamel field
         return hmsh13.tower(tier)
+    if maker == "outlaw":
+        import oush13          # the user's Q255/Q256: stolen and defaced
+        return oush13.tower(tier)
     m = materials(tier, maker)
     wide, high = 0.58, 1.08
     bow = Bow(0.42, 0.092, top_v=0.45 * high)
@@ -410,6 +416,9 @@ def buckler(tier, maker="roundtable"):
     if maker == "hellmade":
         import hmsh13          # the user's Q127/Q128: flame-cut rims on a crimson enamel field
         return hmsh13.buckler(tier)
+    if maker == "outlaw":
+        import oush13          # the user's Q255/Q256: stolen and defaced
+        return oush13.buckler(tier)
     m = materials(tier, maker)
     radius = 0.175
     bow = Bow(10.0, 0.070, top_v=0.0)

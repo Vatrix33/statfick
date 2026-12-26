@@ -21,17 +21,57 @@ import forge as F
 import itemkit as K
 import slots as S
 
-ROLES = S.ROLES
+# The worn families' own roles beside step 9's: `strap`, a light armour's belt, baldric and straps (the fittings' material
+# unless it is a metal, else plain brown leather, STRAP), and `keel`, the shaded half of Abyss's keeled scales (a metal's
+# body toward its shadow, another material's deep): step 13's light13.py and ablt13.py resolve both by the part's material.
+WORN_ROLES = ["strap", "keel"]
+ROLES = S.ROLES + WORN_ROLES
+STRAP = ("#6a442c", "#3a2418")
+# The roles whose colours are the maker's, whatever the part's material (step 9's Part.m).
+MAKERS_ROLES = ["trim", "gem", "wrap", "rune", "accent", "bloom", "dark", "bone", "feather", "silk", "finery"]
 DESIGN = re.compile(r"^[a-z]{2}\.[a-z][a-z-]*$")
+# The armour remakes' own colours named by their module's pieces (step 13's oultr13 and vpltr13: olr., vpr.), as the
+# maker's design colours under its code: by their own names but where the maker has that name for another colour (the
+# Vampiric clothing's red cord and its heels, which have no highlight) or as a role (Outlaw's wrap); the Vampiric wrist
+# lace is the clothing's lace, the same colours.
+RENAMED = {"olr.vial-green": "ol.vial-green", "olr.vial-amber": "ol.vial-amber", "olr.cork": "ol.cork", "olr.bronze": "ol.bronze",
+           "olr.wrap": "ol.leg-wrap", "vpr.cord": "vp.lacing-cord", "vpr.busk": "vp.busk", "vpr.lace": "vp.lace", "vpr.heel": "vp.heel-shine"}
 _samples = {}
+
+
+class WornPart(S.SlotPart):
+    """step 9's SlotPart with the worn families' own roles kept as slots too (WORN_ROLES)."""
+
+    def m(self, role):
+        if role not in WORN_ROLES:
+            return super().m(role)
+        name = f"{self.key}/{role}"
+        if name not in K.MATERIALS:
+            metal = F.METALS.get(self.material_id)
+            if role == "strap":
+                tones = STRAP if metal else K.TONES[super().m("body")]
+            elif metal:
+                tones = (F._toward(metal["lit"], metal["shadow"], 0.55), F._scaled(metal["shadow"], 0.84))
+            else:
+                tones = K.TONES[super().m("deep")]
+            K.material(name, *tones)
+        return name
 
 
 class Keys:
     """Which item part a step 13 Part's key stands for: `fixed` {key: part}, `tiered` {key without its rarity digit: part}
-    (the shields' keys carry the step: face0 ... face4)."""
+    (the shields' keys carry the step: face0 ... face4); `makers` {key: part}, a Part the item hasn't, standing for that one in
+    the maker's own colours alone (MAKERS_ROLES: the same on every part)."""
 
-    def __init__(self, fixed=None, tiered=None):
-        self.fixed, self.tiered = dict(fixed or {}), dict(tiered or {})
+    def __init__(self, fixed=None, tiered=None, makers=None):
+        self.fixed, self.tiered, self.makers = dict(fixed or {}), dict(tiered or {}), dict(makers or {})
+
+    def slot(self, key, role):
+        """The slot of a Part's role: `<part>/<role>`, or `-/<role>`, no part's (the family's tests refuse it on a piece), for
+        a material's own colour of a Part the item hasn't."""
+        if key in self.makers:
+            return f"{self.makers[key] if role in MAKERS_ROLES else '-'}/{role}"
+        return f"{self.part_of(key)}/{role}"
 
     def part_of(self, key):
         if key in self.fixed:
@@ -51,7 +91,9 @@ def slot_of(name):
         key, role = name.split("/", 1)
         if role not in ROLES:
             raise ValueError(f"the material {name} has no role the palette knows ({role})")
-        return f"{KEYS.part_of(key)}/{role}"
+        return KEYS.slot(key, role)
+    if name in RENAMED:
+        return RENAMED[name]
     if DESIGN.match(name):
         return name
     raise ValueError(f"the material {name} is neither a part's role nor a maker's design colour")
@@ -65,13 +107,13 @@ def sample_tones(maker, samples):
         return _samples[cached]
     K.reset()
     make, K.MAKE = K.MAKE, (lambda name, lit, shadow: None)
-    part_class, F.Part = F.Part, S.SlotPart
+    part_class, F.Part = F.Part, WornPart
     out = {}
     try:
         for part, material in samples.items():
             if material not in F.METALS and material not in F.WOODS and material not in F.THREADS:
                 raise ValueError(f"the sample material {material} is no material of the forge's tables")
-            made = S.SlotPart(f"sample-{part}", maker, material, 0)
+            made = WornPart(f"sample-{part}", maker, material, 0)
             for role in ROLES:
                 try:
                     name = made.m(role)
@@ -90,7 +132,7 @@ def _slot_material(tones):
         slot = slot_of(name)
         material = bpy.data.materials.get(slot)
         if material is None:
-            colour = tones[slot][0] if "/" in slot else lit
+            colour = tones[slot][0] if "/" in slot and not slot.startswith("-/") else lit
             material = bpy.data.materials.new(slot)
             material.use_nodes = True
             principled = next(n for n in material.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled")
@@ -105,11 +147,11 @@ def _slot_material(tones):
 
 def begin(MM, keys, maker, samples):
     """A new scene for one model of `maker`'s: nothing in it, step 13's materials made as slots (`keys` the family's,
-    `samples` {part: its first-rung material}), its Parts as SlotPart."""
+    `samples` {part: its first-rung material}), its Parts as WornPart."""
     global KEYS
     KEYS = keys
     tones = sample_tones(maker, samples)
     K.reset()
     MM.reset()
     K.MAKE = _slot_material(tones)
-    F.Part = S.SlotPart
+    F.Part = WornPart

@@ -435,6 +435,38 @@ public class ItemPictureMemoryTests(GpuFixture gpu)
     }
 
     /// <summary>
+    /// The mannequin's pieces a garment hides (GM3 step 18, batch 2c: the garment's record's <c>hides</c>; the mannequin's top
+    /// and shorts nodes of their own) are left out of the details: neither drawn nor among the points drawn round the piece,
+    /// everything else as before; a piece the mannequin hasn't refuses the picture.
+    /// </summary>
+    [Fact]
+    public void TheMannequinsPiecesAGarmentHidesAreLeftOut()
+    {
+        using var data = new ItemPictureData();
+        using var pictures = new ItemPictures(gpu.Device, () => data.Data);
+        var picture = ItemPictureSamples.Breastplate;
+        var mannequin = pictures.Shelf.Rent(data.Data, picture.Mannequin!);
+        var body = mannequin.Data;
+        pictures.Shelf.Return(mannequin);
+        int Part(string name) => body.Nodes.ToList().FindIndex(n => n.Name == name && n.Mesh >= 0) + 1;
+        int Vertices(string name) => body.Meshes[body.Nodes[Part(name) - 1].Mesh].Primitives.Sum(p => p.Positions.Length);
+        Assert.True(Part("top") > 0 && Part("shorts") > 0);
+        using var whole = pictures.LiveScene(data.Data, picture, ItemPictureSize.Large);
+        using var open = pictures.LiveScene(data.Data, picture with { Hides = ["top"] }, ItemPictureSize.Large);
+        using var bare = pictures.LiveScene(data.Data, picture with { Hides = ["shorts", "top"] }, ItemPictureSize.Large);
+        var all = whole.ItemsAt(0);
+        Assert.Contains(all, i => i.Part == Part("top"));
+        Assert.Equal(all.Where(i => i.Part != Part("top")).Select(i => (i.Mesh, i.Color)), open.ItemsAt(0).Select(i => (i.Mesh, i.Color)));
+        Assert.Equal(all.Where(i => i.Part != Part("top") && i.Part != Part("shorts")).Select(i => i.Mesh), bare.ItemsAt(0).Select(i => i.Mesh));
+        // The sway's thirteen moments of each point drawn; the framed points (the piece's) the same.
+        Assert.Equal(whole.Drawn.Count - 13 * Vertices("top"), open.Drawn.Count);
+        Assert.Equal(whole.Drawn.Count - 13 * (Vertices("top") + Vertices("shorts")), bare.Drawn.Count);
+        Assert.Equal(whole.Points, open.Points);
+        Assert.Contains("has no piece cape to leave out",
+            Assert.Throws<ArgumentException>(() => pictures.LiveScene(data.Data, picture with { Hides = ["cape"] }, ItemPictureSize.Large)).Message);
+    }
+
+    /// <summary>
     /// The models' shelf: a model read once and shared by every scene that rents it; given back, kept up to its bound (the
     /// least recently used going first), never one still rented, one given back too often changing nothing; another data
     /// starts afresh, the old one's models freed as their scenes give them back; everything given back to the device when

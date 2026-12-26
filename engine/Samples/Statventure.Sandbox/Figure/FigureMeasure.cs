@@ -258,12 +258,11 @@ public sealed class FigureMeasure
             var matrices = skin.Joints.Select((joint, k) => skin.InverseBindMatrices[k] * world[joint] * placement).ToArray();
             foreach (var primitive in model.Meshes[node.Mesh].Primitives)
             {
-                if (primitive.Joints is not { } js || primitive.Weights is not { } ws)
+                if (primitive.Influences == 0)
                     continue;
                 for (var v = 0; v < primitive.Positions.Length; v++)
                 {
-                    var (j, w) = (js[v], ws[v]);
-                    (int Joint, float Weight)[] pairs = [(j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W)];
+                    var pairs = primitive.InfluencesOf(v);
                     var sum = Vector3.Zero;
                     foreach (var (joint, weight) in pairs)
                         if (weight != 0)
@@ -520,12 +519,11 @@ public sealed class FigureMeasure
             var matrices = skin.Joints.Select((joint, k) => skin.InverseBindMatrices[k] * world[joint] * placement).ToArray();
             foreach (var primitive in body.Meshes[node.Mesh].Primitives)
             {
-                if (primitive.Joints is not { } js || primitive.Weights is not { } ws)
+                if (primitive.Influences == 0)
                     continue;
                 for (var v = 0; v < primitive.Positions.Length; v++)
                 {
-                    var (j, w) = (js[v], ws[v]);
-                    (int Joint, float Weight)[] pairs = [(j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W)];
+                    var pairs = primitive.InfluencesOf(v);
                     var top = pairs.MaxBy(p => p.Weight);
                     var bone = body.Nodes[skin.Joints[top.Joint]].Name;
                     if (!tally.TryGetValue(bone, out var t) || moved[skin.Joints[top.Joint]])
@@ -584,12 +582,11 @@ public sealed class FigureMeasure
             var matrices = skin.Joints.Select((joint, k) => skin.InverseBindMatrices[k] * world[joint] * placement).ToArray();
             foreach (var primitive in owner.Meshes[node.Mesh].Primitives)
             {
-                if (primitive.Joints is not { } js || primitive.Weights is not { } ws)
+                if (primitive.Influences == 0)
                     continue;
                 for (var v = 0; v < primitive.Positions.Length; v++)
                 {
-                    var (j, w) = (js[v], ws[v]);
-                    (int Joint, float Weight)[] pairs = [(j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W)];
+                    var pairs = primitive.InfluencesOf(v);
                     if (pairs.Where(p => p.Weight != 0 && moved[skin.Joints[p.Joint]]).Sum(p => p.Weight) < 0.5f)
                         continue;
                     var sum = Vector3.Zero;

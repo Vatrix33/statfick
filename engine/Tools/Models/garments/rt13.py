@@ -296,12 +296,22 @@ def tabard_g(degrees, z):
 
 
 BELT = (0.982, 1.010)
+# The weight rules of the cloths and skirts that follow a stride whole (the user's Q236, 2026-12-16, GM3 step 18): a
+# tabard's, and a mail skirt's halves and its apron and tail. HELD keeps the back to the trunk over the seat (by robe alone
+# a fauld's gold rim came out through the tabard's back, and the lining's seat through the mail's tail).
+HELD = "robe:0.80:0.05"
+STRIDE = ("robe", HELD)
 
 
-def tabard(m, tier):
+# How far the women's tabard stands further off their full plate's back below the belt: the fauld's gold rim lay 1.6 to
+# 3.3 mm outside the cloth there, a line across it (the user's Q277, 2026-12-16, GM3 step 18).
+BACK_LIFT = 0.005
+
+
+def tabard(m, tier, lift=0.0):
     """The blue tabard (Q67, from rare): front and back panels from under the gorget's bib to mid-thigh, open at the
     sides, belted; under the belt it falls in soft folds and flares to the hem; a gold border, the lily on the chest,
-    the table's ring round it at legendary."""
+    the table's ring round it at legendary. `lift`: how far its back stands further off from under the belt down."""
     cloth, gold = "rt.tabard", m["gold"]
     im = IM("rt.tabard")
     hem, fall = 0.640, 0.905
@@ -324,6 +334,8 @@ def tabard(m, tier):
                 zr = max(z, fall)
                 k = int(round(degrees / 360 * G.COUNT)) % G.COUNT
                 g = tabard_g(degrees, zr)
+                if centre == 180.0:
+                    g += lift * smoothstep(BELT[0], 0.915, zr)
                 # under the belt: soft folds (5 across), deeper toward the hem
                 fold = 0.0130 * below ** 0.8 * math.cos(2 * math.pi * 2.5 * u) ** 2
                 p = G.trunk_point(zr, k, g + fold, hull=True, keel=0.0065 * front(degrees, 4) * smoothstep(0.98, 1.10, zr))
@@ -341,7 +353,7 @@ def tabard(m, tier):
             K.tube(im, [r[edge] for r in rows], 0.0026, seg=6, mat=gold, caps=False)
         K.tube(im, rows[-1], 0.0026, seg=6, mat=gold, caps=False)
         K.tube(im, rows[0], 0.0024, seg=6, mat=gold, caps=False)
-    out.append(P(im, "hanging", 40.0))
+    out.append(P(im, HELD, 40.0))
     belt = IM("rt.belt")
 
     def band(t, e):
@@ -368,9 +380,9 @@ def tabard(m, tier):
     return out
 
 
-def mail_skirt(steel, top, hem, g, rows, flare, name="rt.mail-skirt", seat=False):
+def mail_skirt(steel, top, hem, g, rows, flare, name="rt.mail-skirt", seat=False, rules=("side-skirt", "hanging")):
     """A mail skirt split front and back, each half beside its thigh, flaring to its hem, clear of the legs (and with
-    `seat`, clear of the trunk below its top: the seat)."""
+    `seat`, clear of the trunk below its top: the seat); `rules` the halves' weight rule and the apron's and tail's."""
     from arm13 import mail
     skirt = IM(name)
 
@@ -399,7 +411,7 @@ def mail_skirt(steel, top, hem, g, rows, flare, name="rt.mail-skirt", seat=False
             points.append(L(p))
         return points, L((0, body.TORSO(top)[3], z))
     mail(skirt, half, 0.0, 1.0, rows, steel, scallops=18, closed=False)
-    out = [P(both(skirt), "side-skirt", 40.0)]
+    out = [P(both(skirt), rules[0], 40.0)]
     # the apron over the front split, a little outside the halves, swinging between the thighs
     apron = IM(name + "-apron")
 
@@ -417,7 +429,7 @@ def mail_skirt(steel, top, hem, g, rows, flare, name="rt.mail-skirt", seat=False
             points.append(L(p))
         return points, L((0, body.TORSO(top)[3], z))
     mail(apron, front, 0.0, 1.0, rows, steel, scallops=8, closed=False)
-    out.append(P(apron, "hanging", 40.0))
+    out.append(P(apron, rules[1], 40.0))
     tail = IM(name + "-tail")
 
     def back(t, e):
@@ -434,7 +446,7 @@ def mail_skirt(steel, top, hem, g, rows, flare, name="rt.mail-skirt", seat=False
             points.append(L(p))
         return points, L((0, body.TORSO(top)[3], z))
     mail(tail, back, 0.0, 1.0, rows, steel, scallops=8, closed=False)
-    out.append(P(tail, "hanging", 40.0))
+    out.append(P(tail, rules[1], 40.0))
     return out
 
 
@@ -475,10 +487,10 @@ def full_plate(ctx, tier):
     out.append(great_helm(ctx, m, tier))
     keel, breast_g, breast_z, fill = breast_rules()
     if tier >= 2:
-        out += tabard(m, tier)
+        out += tabard(m, tier, BACK_LIFT if ctx["sex"] == "woman" else 0.0)
     else:
         # no tabard: a short mail skirt under the fauld covers the lining between the legs
-        out += mail_skirt(m["steel"], 0.905, 0.700, 0.0170, 10, 0.08)
+        out += mail_skirt(m["steel"], 0.905, 0.700, 0.0170, 10, 0.08, rules=STRIDE)
     if tier >= 4:
         for rule, values, bone in ((lambda v: leg(v, 0.0114, arc=(-90, -90), count=1), [0.430 - 0.0150 * i for i in range(20)], "bone:shin.{s}"),
                                    (lambda v: arm(v, 0.0098, arc=(0, 0), count=1), [0.620 + 0.0130 * i for i in range(20)], "bone:forearm.{s}")):
@@ -604,7 +616,7 @@ def chainmail(ctx, tier):
     mail(body_im, torso, 0.0, 1.0, 30, steel, scallops=60)
     out.append(P(body_im, "trunk", 40.0))
     # the skirt: split front and back, each half beside its thigh, flaring to mid-thigh; aprons over the splits
-    out += mail_skirt(steel, 0.905, 0.650, 0.0110, 12, 0.12, seat=True)     # clear of the seat (the lining's tabs showed behind)
+    out += mail_skirt(steel, 0.905, 0.650, 0.0110, 12, 0.12, seat=True, rules=STRIDE)     # clear of the seat (the lining's tabs showed behind)
     # sleeves to the wrist
     sleeve = IM("rt.mail-sleeve")
     mail(sleeve, lambda t, e: arm(0.055 + (0.90 - 0.055) * t, 0.0062 + 0.0030 * smoothstep(0.7, 1.0, t) + e, count=40), 0.0, 1.0, 28, steel,
@@ -728,7 +740,7 @@ def splint_mail(ctx, tier):
             points.append(L(G.clear_legs(p, 0.018 + e)))
         return points, L((0, body.TORSO(0.905)[3], z))
     mail(skirt, half, 0.0, 1.0, 6, lining, lip=0.0022, closed=False)
-    out.append(P(both(skirt), "side-skirt", 40.0))
+    out.append(P(both(skirt), "robe", 40.0))
     sleeves = IM("rt.coat-sleeve")
     mail(sleeves, lambda t, e: arm(0.055 + (0.905 - 0.055) * t, 0.0040 + e, count=40), 0.0, 1.0, 16, lining, lip=0.0020)
     out.append(P(both(sleeves), "arm", 40.0))
@@ -754,7 +766,7 @@ def splint_mail(ctx, tier):
         p = G.clear_legs(p, 0.022 + e)
         return L(p), L((0, cy, z))
     splints(skirt_splints, skirt_at, 0.895, 0.690, 8.0, 172.0, 6, 4.0, steel, rivet, rows=8)
-    out.append(P(both(skirt_splints), "side-skirt"))
+    out.append(P(both(skirt_splints), "robe"))
     # the gorget and collar as the full plate's
     plates = IM("rt.gorget")
 

@@ -297,7 +297,8 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
     /// <summary>
     /// Each live figure holds what Blender's assembly of its look holds (Reference/live-view-scenes.json): the body's model
     /// and the parts' by their files, the palette colour for colour, the camera assemble.py framed for the view's size number
-    /// for number (so the portraits frame as render.py does), the sun and the ground.
+    /// for number (so the portraits frame as render.py does), the sun and the ground; the style and the sun the screen
+    /// draws it in, key for key (<see cref="AssemblyTests.SameStyle"/>).
     /// </summary>
     [Fact]
     public void TheViewsHoldWhatBlendersAssemblyHolds()
@@ -331,6 +332,7 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
             Near(sample.Name, new Vector3(matrix[0][0], matrix[0][1], matrix[0][2]), new Vector3(placed.M11, placed.M12, placed.M13), 1e-6f);
             Near(sample.Name + " (its place)", new Vector3(matrix[3][0], matrix[3][1], matrix[3][2]), placed.Translation, 1e-5f);
             Assert.NotEqual(0, figure.Actor.Ground);
+            AssemblyTests.SameStyle(sample.Name, scene, GameStyle.Load(shown.Screens.H.Document.Files!));
         }
     }
 

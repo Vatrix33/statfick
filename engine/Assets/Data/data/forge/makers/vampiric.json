@@ -94,6 +94,187 @@
       "shadow": "#ffd0d6",
       "glow": "#ff2a3a",
       "strength": 1
+    },
+    "iron": {
+      "lit": "#4b454d",
+      "shadow": "#221e24",
+      "shine": "#88828e",
+      "strength": 1
+    },
+    "vine": {
+      "lit": "#625b66",
+      "shadow": "#2b262e",
+      "shine": "#bdb6c2",
+      "strength": 1
+    },
+    "rose-glass": {
+      "lit": "#e3303f",
+      "shadow": "#8e1424",
+      "shine": "#ffd6dc",
+      "strength": 1
+    },
+    "iron-edge": {
+      "lit": "#6b646d",
+      "shadow": "#39343b",
+      "shine": "#c2bcc6",
+      "strength": 1
+    },
+    "iron-deep": {
+      "lit": "#2f2b31",
+      "shadow": "#151216",
+      "strength": 1
+    },
+    "leather": {
+      "lit": "#4f1f2a",
+      "shadow": "#260b12",
+      "strength": 1
+    },
+    "leather-edge": {
+      "lit": "#6a2a38",
+      "shadow": "#36121b",
+      "strength": 1
+    },
+    "leather-deep": {
+      "lit": "#36141c",
+      "shadow": "#1a070c",
+      "strength": 1
+    },
+    "cover": {
+      "lit": "#4a1b27",
+      "shadow": "#230911",
+      "strength": 1
+    },
+    "cape": {
+      "lit": "#2b2329",
+      "shadow": "#120c10",
+      "strength": 1
+    },
+    "cape-lining": {
+      "lit": "#8e1d33",
+      "shadow": "#4a0a19",
+      "strength": 1
+    },
+    "black": {
+      "lit": "#332932",
+      "shadow": "#171015",
+      "strength": 1
+    },
+    "black-deep": {
+      "lit": "#282026",
+      "shadow": "#130e12",
+      "strength": 1
+    },
+    "gown": {
+      "lit": "#352b33",
+      "shadow": "#191217",
+      "strength": 1
+    },
+    "lace": {
+      "lit": "#2b2129",
+      "shadow": "#130d11",
+      "strength": 1
+    },
+    "jabot": {
+      "lit": "#54464f",
+      "shadow": "#2c2229",
+      "strength": 1
+    },
+    "cord": {
+      "lit": "#dc2b48",
+      "shadow": "#8c1428",
+      "strength": 1
+    },
+    "under": {
+      "lit": "#1a1217",
+      "shadow": "#0c080a",
+      "strength": 1
+    },
+    "rose-silk": {
+      "lit": "#e23248",
+      "shadow": "#a01a2d",
+      "strength": 1
+    },
+    "rose-mid": {
+      "lit": "#b81f36",
+      "shadow": "#7c1020",
+      "strength": 1
+    },
+    "thorn": {
+      "lit": "#2a2027",
+      "shadow": "#130d11",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#3c4a3d",
+      "shadow": "#1e2721",
+      "strength": 1
+    },
+    "gold-thread": {
+      "lit": "#e9c766",
+      "shadow": "#a98530",
+      "strength": 1
+    },
+    "hose": {
+      "lit": "#6a5b66",
+      "shadow": "#43363f",
+      "strength": 1
+    },
+    "stocking": {
+      "lit": "#43373f",
+      "shadow": "#241c22",
+      "strength": 1
+    },
+    "fur": {
+      "lit": "#3b323a",
+      "shadow": "#1a1419",
+      "strength": 1
+    },
+    "fur-dark": {
+      "lit": "#282027",
+      "shadow": "#100c10",
+      "strength": 1
+    },
+    "wool": {
+      "lit": "#36323a",
+      "shadow": "#19161c",
+      "strength": 1
+    },
+    "wool-dark": {
+      "lit": "#27232a",
+      "shadow": "#110e12",
+      "strength": 1
+    },
+    "shoe": {
+      "lit": "#312830",
+      "shadow": "#150f13",
+      "strength": 1
+    },
+    "heel": {
+      "lit": "#8f1a30",
+      "shadow": "#520c19",
+      "strength": 1
+    },
+    "eyelet": {
+      "lit": "#8d8791",
+      "shadow": "#4f4a54",
+      "strength": 1
+    },
+    "lacing-cord": {
+      "lit": "#b3243d",
+      "shadow": "#5e0b1c",
+      "shine": "#ff9aa9",
+      "strength": 1
+    },
+    "busk": {
+      "lit": "#2a1015",
+      "shadow": "#120508",
+      "strength": 1
+    },
+    "heel-shine": {
+      "lit": "#8f1a30",
+      "shadow": "#520c19",
+      "shine": "#e0707f",
+      "strength": 1
     }
   }
 }
