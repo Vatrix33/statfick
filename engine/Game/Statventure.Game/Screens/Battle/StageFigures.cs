@@ -118,6 +118,20 @@ sealed class StageFigures : IDisposable
     /// <summary>The same until it can fight on: whoever fell away from its place goes back there first (GM5-176).</summary>
     public double ReadyIn(string fighter) => RisesIn(fighter) + (Of(fighter) is { Lies: true } ? Times!.At("return", "land") : 0);
 
+    /// <summary>Whoever runs as <paramref name="fighter"/> flees: all of its side who stand.</summary>
+    internal IEnumerable<StageFigure> RunWith(string? fighter) => Of(fighter) is { } first ? _figures.Values.Where(each => each.Side == first.Side && !each.Moves.Fallen) : [];
+
+    /// <summary>
+    /// How long <paramref name="beat"/> waits, seconds: whoever evades or flees comes home from its own blow first, so that what is
+    /// heard and seen of it begins with the leap or the run (GM5-195). A party runs together: it waits for the last of them.
+    /// </summary>
+    public double HomeIn(BattleBeat beat) => beat switch
+    {
+        { Kind: BeatKind.Flight } => RunWith(beat.Fighter).Select(each => each.Moves.Returns).DefaultIfEmpty().Max(),
+        { Opening: StanceTaken { Stance: Stance.Evade } } => Of(beat.Fighter)?.Moves.Returns ?? 0,
+        _ => 0,
+    };
+
     // ---------- Who is there ----------
 
     /// <summary>Everything a battle needs that isn't a fighter; false: the data has it not.</summary>
@@ -307,9 +321,8 @@ sealed class StageFigures : IDisposable
         switch (cue.Kind)
         {
             case CueKind.Begins when beat.Kind == BeatKind.Flight:
-                foreach (var each in _figures.Values)
-                    if (each.Fighter.Side == figure?.Fighter.Side && !each.Moves.Fallen)
-                        each.Flee(_size.Width, BeatTimes.FlightRun);
+                foreach (var each in RunWith(beat.Fighter))
+                    each.Flee(_size.Width, BeatTimes.FlightRun);
                 break;
             case CueKind.Begins:
                 if (figure is not null)

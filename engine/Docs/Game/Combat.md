@@ -344,7 +344,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194 (15).
 14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
-15. **Being built (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196); then the guard, the critical hit and the failed escape wait too (GM5-197).
+15. **Done (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196): "The way home first …". **Being built:** whatever else holds a figure up is waited for too (GM5-197).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -2123,6 +2123,34 @@ five change nothing in a battle, and one has no test: from half a man's metre on
    Blender (`make-blender-references.sh`), the two test projects.
 4. `StageFigures.Newer`: `BattleFigure.GetsUp`. `WeaponMoves.BothHandsThrust` only with the real weapon models in the stage's hands (GM5-182).
 
+### The way home first, the run out of a daze, the toxin's words (GM5-194 to GM5-196, 2026-12-26)
+
+The cloud session, on lavapipe; not run on a graphics card, Windows or the user's PC.
+
+- **GM5-194, the toxin's text.** "… Lasts 1 turn. Bosses are only half as likely to be stunned." (`consumable-paralytic-toxin.json`; the rules are as they were: 18 % for 35, both AP, 1 turn.) Two other places said
+  otherwise and go with it. The line under its picture in the inventory and the shops, "Poison · thrown at an enemy · 1 AP in battle · half strength on bosses", ends after "1 AP in battle" for a poison that takes AP
+  (`ItemRules.ConsumableUsage`). The log said "Paralytic Toxin (half strength) roots …: 2 AP lost" and names it without the bracket now (`Battle.Throw`: what takes AP is told as of the whole poison). The other eleven poisons'
+  sentences are true, their numbers and turns are halved; the traps' texts don't speak of bosses.
+- **GM5-195, the way back first.** A beat may wait (`BattleShow.Waits`): an evade until its fighter is home from its own blow, a flight until the last of the party who still stands is (`StageFigures.HomeIn`; how long, the figure's clip
+  says: `BattleFigure.Returns`). The beat as a whole waits, up to 0.37 s: the sound, the dust and the dashed outline begin with the leap or the run, in the same frame (the sound is heard in the next, as every one of the stage) and at the very end of the clip; the line in the log, the banner
+  "Escaped" and whatever comes next follow it as far behind as ever. No word floats up for an evade or a flight. What the page writes at the click (AP, buttons, the plate's icon) it writes at the click, as before.
+  - *At any speed:* asked anew each frame, on the stage's clock, so "Slow", a long frame and a page that stands still change nothing. With "Reduce motion", without combat animations and with "Speed up" nothing waits: all of it is
+    shown at once, also from the middle of a wait. A page closed meanwhile drops it. Whatever was reported after it (a blow, a fall) stays behind it; shown at once, whoever fell lies there.
+  - *As before:* an evade or a flight without a blow, somebody else's evade during the way back, a guard. A party runs together, so those who stood ready wait for the one who comes home.
+- **GM5-196, stunned and running.** Whoever is stunned stands up from the daze and runs, from the same frame and as far as the others (`StageFigure.Flee`). The net over it and what is seen of a status that stuns (Frozen's ice and tint, a
+  mod's further stacks) go with the pose (`StageEffects.EndDaze`); a Burning runs along. There are no stars on the stage. The icon on the plate goes as the battle ends, as every status's did and does: the rules take all of them then.
+  *Enemies never flee:* only the hero's side can (`Battle.Run`), and no enemy's judgement knows it. The stage would show it the same way.
+- **Films** (`BattleLooksFilms.Acts.cs`: `a-evade-after-blow`, `a-flees-after-blow`, `a-flees-net`, `a-flees-frozen`), looked at picture by picture. Before: the outline and the dust halfway to the foe, the leap 21 frames later; the netted
+  ally slides off bent over, net and all. After: the outline where the hero stands, who leaps out of it; both turn in the same picture and the dust rises behind them; the net and the ice are gone as she straightens up to turn. (The earlier film of the
+  frozen one shows the ice running along, not the pose: its made-up status didn't stun yet.)
+- **Held by** `BattleShowTests.ABeatWaitsUntilItMayBegin`, `BattleFigureTests.ItSaysWhenItIsBack`, `StageFiguresTests` (home first, the evade and the flight each in a battle of its own, at 60, 37, 10, 2.5 and 1.7
+  frames a second and slowed; only whoever is on the way back; the last of the party; shown at once, dropped, fallen; the stunned one's run), `StageEffectsTests.WhatDazesSomebodyIsntSeenAsTheyRun`, `ItemDataTests`, `ConsumableTextsTests`, `BattleItemsTests`; the old log's one line that differs is counted in
+  `OldStoryTests`. 27 rules broken one at a time, all noticed
+  (a flight that waits for nobody fails at all six settings).
+- **Where the gap is left** (every pair of what came before and an evade, a flight or a guard, reported in one go, 60 frames a second; nothing changed). The sound comes before the figure moves, after: a critical hit (evade and flight 19
+  frames, guard 10), a failed escape's stumble (23 and 14), one's own blow (guard 12): these are GM5-197, answered "all of them wait too". And after the step forward from one's last evade as the new turn begins (evade and flight 20 frames, 0.33 s,
+  guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick sees it. Being built. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
+
 ### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
 
 Every status and every reaction of the game has its look, all in the manner chosen (GM5-105, drawn). They are on; the user has seen them all on a page (`statuses-reactions.html`, numbered 1 to 24:
@@ -2716,4 +2744,6 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, four older faults of the battle mended** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade taken right after one's own blow, or a foe's, was never leapt; whoever fled out of a guard, an evade
   or a drink slid away in that pose; Rootbark's season turned for its fallen wearer; what a mod gave the most turns ended at once. `battle.json` has nine ways more, and one goes elsewhere. Looked at on film: the leap after one's own blow and after a foe's, the flight out of a guard and out of an evade (GM5-195 came of it).
 - **2026-12-26, Tripwire and Paralytic Toxin take 2 AP** (GM5-193; the same cloud session; not run on a graphics card, Windows or the user's PC): their records and texts. A boss loses both points to a toxin too, as to a shock; its text says "Bosses take
-  it at half strength", which holds for the stun's chance alone (GM5-194 asks). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.
+  it at half strength", which holds for the stun's chance alone (GM5-194: the text says so since the same day). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.
+- **2026-12-26, GM5-194 to GM5-196 built** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade or a flight begins, sound and dust and all, when its figure is home from its own blow; a stunned ally runs with the others;
+  of a boss only the toxin's stun is said to be halved. Read by somebody else, who found a hole in a test and nothing in the game. GM5-197 to GM5-199 came of it and are answered.
