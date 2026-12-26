@@ -415,15 +415,15 @@ public class BattleItemsTests
     [Fact]
     public void AToxinRootsWhoeverItStrikes()
     {
-        // One Action Point off the next turn, of a boss too: there is no half of it. Twice in a turn is no more than once.
+        // Two Action Points off the next turn (GM5-193), of a boss too: a loss of them isn't halved. Twice in a turn is no more than once.
         var hero = Hero(["Paralytic Toxin", "Paralytic Toxin"]);
         var foe = Foe(traits: new() { Boss = true });
         var table = new Table(hero, foe);
         var happened = table.Use("Paralytic Toxin", foe, 0.999);
-        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 1, ActionPointLoss.Roots, CauseOf("Paralytic Toxin") with { Name = "Paralytic Toxin (half strength)" })], happened);
+        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 2, ActionPointLoss.Roots, CauseOf("Paralytic Toxin") with { Name = "Paralytic Toxin (half strength)" })], happened);
         table.Use("Paralytic Toxin", foe, 0.999);
-        Assert.Equal(new WaitingLosses(Roots: 1), foe.Waiting);
-        Assert.Equal([new ActionPointsLost("foe", 1, ActionPointLoss.Roots), new TurnBegan("foe", 4)], table.Do(battle => battle.EndTurn()).Skip(1));
+        Assert.Equal(new WaitingLosses(Roots: 2), foe.Waiting);
+        Assert.Equal([new ActionPointsLost("foe", 2, ActionPointLoss.Roots), new TurnBegan("foe", 3)], table.Do(battle => battle.EndTurn()).Skip(1));
 
         // A longer stun stays (GM5-8): nothing was refused.
         (hero, foe) = (Hero(["Paralytic Toxin"]), Foe());
@@ -1035,11 +1035,12 @@ public class BattleItemsTests
                     continue;
                 if (kind == TrapKind.Tripwire)
                 {
-                    Assert.Equal(new LossAwaits("foe", 1, ActionPointLoss.Traps, new(CauseKind.Effect, "trap:Tripwire", "Tripwire")), happened[^1]);
+                    // Two points (GM5-193): of 5 AP one attack less.
+                    Assert.Equal(new LossAwaits("foe", 2, ActionPointLoss.Traps, new(CauseKind.Effect, "trap:Tripwire", "Tripwire")), happened[^1]);
                     // It adds to a stagger.
                     foe.Waiting = foe.Waiting with { Stagger = 2 };
                     table.UntilTurnOf(foe);
-                    Assert.Equal((2.0, WaitingLosses.None), (table.Battle.ActionPoints, foe.Waiting));
+                    Assert.Equal((1.0, WaitingLosses.None), (table.Battle.ActionPoints, foe.Waiting));
                 }
                 else
                 {
@@ -1086,7 +1087,7 @@ public class BattleItemsTests
             var happened = table.Strike(hero);
             var immune = kept is BattleEffect.DebuffImmune;
             Assert.IsType(immune ? typeof(LossRefused) : typeof(LossAwaits), happened[^1]);
-            Assert.Equal(new WaitingLosses(Traps: immune ? 0 : 1), foe.Waiting);
+            Assert.Equal(new WaitingLosses(Traps: immune ? 0 : 2), foe.Waiting);
             Assert.Equal(immune ? 0 : 1, table.UntilTurnOf(foe).OfType<FootingKept>().Count());
             Assert.Equal(5, table.Battle.ActionPoints);
         }
@@ -1259,10 +1260,11 @@ public class BattleItemsTests
             Assert.Single(table.Strike(hero).OfType<TrapSprung>());
             Assert.Equal(left, table.Battle.TrapsOf(BattleSide.Party));
         }
-        // Both cost the foe a point of its next turn, and that is all there was.
-        Assert.Equal(new WaitingLosses(Traps: 2), foe.Waiting);
+        // Both cost the foe two points of its next turn (GM5-193), too many for a blow in it, and that is all there was.
+        Assert.Equal(new WaitingLosses(Traps: 4), foe.Waiting);
         table.UntilTurnOf(foe);
-        Assert.Equal(3, table.Battle.ActionPoints);
+        Assert.Equal((1.0, Refusal.TooFewActionPoints), (table.Battle.ActionPoints, table.Battle.WhyNotAttack(hero)));
+        table.UntilTurnOf(foe);
         Assert.Empty(table.Strike(hero).OfType<TrapSprung>());
     }
 

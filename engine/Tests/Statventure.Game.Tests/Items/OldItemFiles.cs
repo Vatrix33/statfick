@@ -21,7 +21,7 @@ namespace Statventure.Game.Tests;
 /// poison's <c>element</c> (each must be what the record says without it), and the numbers of an effect that the old battle
 /// never read (<see cref="UnreadNumbers"/>). The three cures' texts and use outside a battle are the user's
 /// (GM6-12, GM5-25, <see cref="Cures"/>), and so are the Triage Pouch's text (GM6-23) and "Accuracy" in place of "hit chance"
-/// (GM6-64; both <see cref="OldGameReference.Reworded"/>).
+/// (GM6-64; both <see cref="OldGameReference.Reworded"/>), and what Tripwire and Paralytic Toxin take (GM5-193, <see cref="Losses"/>).
 /// </summary>
 static class OldItemFiles
 {
@@ -57,6 +57,33 @@ static class OldItemFiles
 
     /// <summary>What one of the <see cref="Cures"/> says now.</summary>
     public static string CureText(string id) => (id == "consumable-purging-elixir" ? PurgingElixir : Cures[id]) + OnlyInBattle;
+
+    /// <summary>
+    /// GM5-193 (the user, 2026-12-25): what these two take off their target's next turn is <see cref="LostNow"/> Action Points, as
+    /// Shocked and Topple take since GM5-156; in the old game it was <see cref="LostBefore"/>, which takes nothing from an enemy
+    /// with weapons. Their texts say so (<see cref="OldGameReference.Reworded"/>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> Losses = ["consumable-tripwire", "consumable-paralytic-toxin"];
+
+    public const double LostBefore = 1, LostNow = 2;
+
+    /// <summary>What a consumable takes off its target's next turn, by what takes it.</summary>
+    public static IReadOnlyList<double> Lost(ItemConsumable record) =>
+        [.. record.Effects.Select(applied => applied.Effect).Select(effect => (effect as RootAp)?.Amount ?? (effect as TrapTripwire)?.Amount).OfType<double>()];
+
+    /// <summary>The same consumable, taking <paramref name="amount"/> Action Points off its target's next turn.</summary>
+    public static ItemConsumable Taking(ItemConsumable record, double amount) => record with
+    {
+        Effects = [.. record.Effects.Select(applied => applied with
+        {
+            Effect = applied.Effect switch
+            {
+                RootAp root => root with { Amount = amount },
+                TrapTripwire wire => wire with { Amount = amount },
+                var other => other,
+            },
+        })],
+    };
 
     /// <summary>
     /// The old applied effects' numbers nothing read, by the effect's type: an immunity's, a Weighted Net's and Undying's
@@ -224,6 +251,12 @@ static class OldItemFiles
             if (record.Description != text || !record.OutsideBattle)
                 throw new InvalidDataException($"{where}: not the cure GM6-12 was asked about");
             record = record with { Description = CureText(id), OutsideBattle = false };
+        }
+        if (Losses.Contains(id))
+        {
+            if (Lost(record) is not [LostBefore])
+                throw new InvalidDataException($"{where}: it doesn't take what GM5-193 was asked about");
+            record = Taking(record, LostNow);
         }
         return (id, record);
     }

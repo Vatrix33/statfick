@@ -63,7 +63,7 @@ public sealed partial class Battle
     internal int EndsAfter(Fighter bearer, BattleEffect effect, int turns)
     {
         var starting = _starting == bearer.Id;
-        return bearer.Turns + Math.Max(1, turns) + effect switch
+        return TurnIn(bearer, Math.Max(1L, turns) + effect switch
         {
             // A turn's start takes these before it ends them, so the start they end at is the last that counts; the turn that is
             // just starting is a stun's first.
@@ -72,8 +72,14 @@ public sealed partial class Battle
             // Given after a turn's start has ended what is over: a turn that has started gave its own already.
             BattleEffect.TurnActionPoints => starting ? 0 : 1,
             _ => WholeTurns(bearer),
-        };
+        });
     }
+
+    /// <summary>
+    /// The number of a fighter's own turn that is so many after the one it has now, <see cref="BattleState.Longest"/> at the most: the largest numbers a
+    /// mod may write would turn round, and what was to last longest would be over at once.
+    /// </summary>
+    internal static int TurnIn(Fighter fighter, long turns) => fighter.Turns + (int)Math.Min(turns, BattleState.Longest);
 
     // Whether the next turn's start is still that of the first whole turn: not in the bearer's own turn, which is the first itself.
     int WholeTurns(Fighter bearer) => _starting == bearer.Id || _current == bearer.Id ? 0 : 1;

@@ -361,6 +361,10 @@ public class BattleClassTriggersTests
         (happened, _, hero, _) = Doing(Self(new AllStatsPercentPerBloodSupply { Amount = 10 }, 3), own: new() { BloodSupplies = 4 });
         Assert.Equal((0, new BattleEffect.AttributePercent(null, 40)), (hero.Classes.BloodSupplies, Assert.Single(hero.Effects).Effect));
         Assert.Empty(Doing(Self(new AllStatsPercentPerBloodSupply { Amount = 10 }, 3)).Hero.Effects);
+        // The most there can be more are no fewer.
+        Assert.Equal(int.MaxValue, Doing(Self(new GainBloodSupplies { Amount = int.MaxValue }), own: new() { BloodSupplies = 1 }).Hero.Classes.BloodSupplies);
+        // Nor are there fewer than none.
+        Assert.Equal(0, Doing(Self(new GainBloodSupplies { Amount = -3 }), own: new() { BloodSupplies = 1 }).Hero.Classes.BloodSupplies);
     }
 
     [Fact]
@@ -698,6 +702,7 @@ public class BattleClassTriggersTests
         Assert.Equal([15, 0, 0], Lays(0, new TrapDamagePercent { Amount = 50 }).Snapped);
         Assert.Equal([13, 0, 0], Lays(0, new TrapArmorPiercePercent { Amount = 50 }).Snapped);
         Assert.Equal([10, 10, 0], Lays(0, new TrapAdditionalTriggers { Amount = 1 }).Snapped);
+        Assert.Equal([10, 10, 10], Lays(0, new TrapAdditionalTriggers { Amount = int.MaxValue }).Snapped);
         // 27.8 are 27 before the Armor.
         Assert.Equal([21, 0, 0], LaysFor(12, 0, new TrapDamagePercent { Amount = 39 }).Snapped);
         Assert.Equal((1, 0), (Lays(0.24, new TrapRetentionChance { Amount = 25 }).Left, Lays(0, new ConsumableRetentionChance { Amount = 100 }).Left));

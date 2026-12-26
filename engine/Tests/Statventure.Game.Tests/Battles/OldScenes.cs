@@ -3,6 +3,9 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
+using Statventure.Packs;
+using Statventure.Records;
 
 namespace Statventure.Game.Tests;
 
@@ -16,6 +19,31 @@ static class OldScenes
     public static BattleRules Rules => LazyRules.Value;
     static readonly Lazy<BattleRules> LazyRules = new(() => new(ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces)));
 
+    /// <summary>
+    /// The shipped items, but Tripwire and Paralytic Toxin with what they took in the old game (GM5-193, the user, 2026-12-25;
+    /// <see cref="OldItemFiles.Losses"/>), so that the old scenes with them are followed to their end as before.
+    /// </summary>
+    public static ItemRules OldItems => LazyOldItems.Value;
+    static readonly Lazy<ItemRules> LazyOldItems = new(() =>
+    {
+        var folder = Directory.CreateTempSubdirectory("statventure-old-items-");
+        try
+        {
+            foreach (var id in OldItemFiles.Losses)
+            {
+                var path = Path.Combine(folder.FullName, ItemNames.ConsumablePath(id) + ".json");
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, RecordSerializer.ToJsonUtf8(typeof(ItemConsumable), OldItemFiles.Taking(Rules.Items.Catalogue.Consumables[id], OldItemFiles.LostBefore)));
+            }
+            using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Folder(folder.FullName)]);
+            return new ItemRules(ItemCatalogue.Load(data), Rules.Items.Forge) { ClassNames = Rules.Items.ClassNames };
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    });
+
     static double Number(JsonElement parent, string name, double fallback = 0) =>
         parent.TryGetProperty(name, out var value) ? OldGameReference.Number(value) : fallback;
 
@@ -28,10 +56,11 @@ static class OldScenes
     /// The rules of a scene with classes (GM5 step A8): the old classes as <see cref="OldClasses"/> has them, the beasts a skill can call,
     /// and the scene's hour. A sheet has no classes yet (GM8), so it carries the number of what it has where nothing in a battle looks.
     /// </summary>
-    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts)
+    /// <param name="items">Other items than the shipped ones: <see cref="OldItems"/> for a scene of the old game's.</param>
+    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts, ItemRules? items = null)
     {
         var minutes = Number(scene, "minutes", 480) % 1440;
-        return new(ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
+        return new(items ?? ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
         {
             Classes = sheet => sheet.FreePoints > 0 && sheet.FreePoints <= LazyKits.Count ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
             Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),

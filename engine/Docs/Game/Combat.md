@@ -332,8 +332,8 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 11. **On the PC:** the clips `rise` (GM5-180) and `thrust-two-handed` (GM5-182) go into the clips' file: "The moves that waited for Blender" says how. The first is switched on then, the second once the stage's hands hold the
     real weapons. The lighter bodies there too (GM5-191, step B3).
 12. **Done (2026-12-25). The golden light on whoever is raised** (GM5-181): "The moves that waited for Blender".
-13. **Being built (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193).
-13. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
+13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194.
+14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
@@ -415,7 +415,15 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-None: GM5-1 to GM5-193 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). What a step finds is asked then and added above.
+GM5-1 to GM5-193 are answered ("Decisions", the last on 2026-12-25; GM5-162 to GM5-169 were never given out). Open since the night to 2026-12-26, and what they touch is left as it was:
+
+| No. | Question | Recommended | Else |
+|---|---|---|---|
+| GM5-194 | Does a boss lose both AP to a Paralytic Toxin (GM5-193)? Its text says "Bosses take it at half strength", which so far holds for the stun's chance alone; the old game took its whole 1 AP from a boss too | both AP, as with Shocked and Topple (so it is built), and the text says that only the stun is halved | both AP, the text as it is · 1 AP from a boss, which takes nothing from one with weapons |
+| GM5-195 | Somebody evades or flees while they still walk back from their own blow: the sound and the dust come at once, the leap or the run up to some 0.37 s later | leave it | sound and dust wait until they stand · the way back is cut short |
+| GM5-196 | A stunned ally (a summoned creature; companions from GM11 on) as the party flees: it slides off in the dazed pose | it runs like the rest | slides off dazed, as now · stays behind |
+
+What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -799,7 +807,8 @@ In the same folder. A battle now goes from turn to turn by itself; what a fighte
   number of the bearer's own turn at whose start it ends. The data's effects are turned into these where they are applied
   (A5, GM7, GM8).
 - **How long it lasts (GM5-16): `Battle.EndsAfter`,** the one place that counts. A turn in which it is put on the bearer counts
-  as the first. What strikes, heals, stuns or gives AP as a turn starts does it that many times.
+  as the first. What strikes, heals, stuns or gives AP as a turn starts does it that many times. Nothing ends more than 1,000 turns
+  from now (`Battle.TurnIn`, as in a save; a skill's and a set weather's turns too), whatever a mod writes.
 - **`Put`** refuses what immunity refuses, keeps a longer stun, and asks one question for "is this harmful?" (fault 9).
 - **`Heal`, `RestoreMana`, `Lose`** are the only ways to change HP and Mana. Every healing takes the bonuses and penalties (fault
   10), nobody fallen is healed (3), whatever kills is the same fall (5). Each barrier has its own end, and the one that ends
@@ -838,7 +847,7 @@ In the same folder. The one whose turn it is can now attack, and everything a bl
   Chime and Soulharvest Sickle, a Phoenix Plume. Nothing strikes the fallen, and they strike nobody (faults 7, 20). Who
   falls in their own turn loses it at once: the next one's begins.
 - **What worn things do by themselves** (`Battle.Gear.cs`): Warden's Bell, Royal Trident, Avalanche, the Seventh Cycle's
-  charges, Titanfall's golem, Rootbark's seasons, and the Greater Hellish Rebuke. A hero's Rebuke asks first:
+  charges, Titanfall's golem, Rootbark's seasons (none turns for a fallen wearer), and the Greater Hellish Rebuke. A hero's Rebuke asks first:
   `ReactionOffered` is told, `Battle.Waiting` holds the question, and until `Answer(use)` nobody can act. Others decide by
   the old rule.
 - **`FighterTally`**: what a fighter counts from blow to blow, immutable, so a copy of the battle has its own.
@@ -877,7 +886,7 @@ In the same folder. The one whose turn it is can now also use what it carries, g
   else: spells (GM7), class skills (A8) and the Assimilator (GM8) take the same way with their own `Source` (the key, the name
   shown, whether it does half). What lasts is keyed `item:<id>`, so the same potion again starts its turns anew and another one adds up.
 - **A poison** strikes one enemy, or every one who can act if any part of it is for all. A boss (`FighterTraits.Boss`) gets
-  half of every number, rounded up away from 0, for half the turns, 1 at the least; roots stay 1 AP. (The old game left a few
+  half of every number, rounded up away from 0, for half the turns, 1 at the least; the AP a toxin takes stay 2 (GM5-193). (The old game left a few
   numbers whole that no shipped poison has: a share of healing, of regeneration, what follows an effect. Here all are halved.)
 - **What harms is one question** (`BattleEffect.Harmful`): a cure, an immunity and Panacea ask it (faults 8, 9). Whoever can't have
   an effect says so (`EffectRefused`, `LossRefused`), Tripwire's and Gravity Well's loss too (GM5-24). What takes everything away
@@ -892,7 +901,7 @@ In the same folder. The one whose turn it is can now also use what it carries, g
 | --- | --- | --- |
 | Spring | melee on anyone of the side (the target's own first) | damage through Armor |
 | Sentry | any attack or spell on its bearer | damage through Armor |
-| Tripwire | melee on its bearer | 1 AP off the attacker's next turn |
+| Tripwire | melee on its bearer | 2 AP off the attacker's next turn (GM5-193; 1 before) |
 | Weighted Net | melee on its bearer | a stun of one turn |
 | Smoke | any attack or spell on its bearer | +20 % Evasion for the side until the bearer's next turn |
 | Gravity Well | any attack or spell on its bearer | 2 AP off every enemy's next turn |
@@ -1421,7 +1430,9 @@ figures' `figure`, on the same clips. Three layers, each replacing what is below
 - **A hold runs on under an action,** so the arms go straight back into it. With only two layers they would dip through the
   idle's one-handed arms at the end of each blow.
 - **After a clip played once** the figure is again what it is told to be: dazed, else fleeing, else evading, else on its way
-  back (`away`), else guarding, else idle. A guard or an evade is held then, not taken up from its beginning.
+  back (`away`), else guarding, else idle. A guard is held then, not taken up from its beginning, and so is an evade that has
+  leapt (`away`); one that hasn't leaps then.
+- **Whoever is told to flee runs at once,** out of a guard and an evade too, and an action still going on ends (since 2026-12-26).
 - **Dazed, the arms are the clip's own:** GM2-P21's list of what a hold lies over doesn't have `stunned`.
 - **The fades:** 0.05 s into a reaction, 0.1 s into an action, 0.15 s out of either, 0.2 s between ways of standing.
   Nobody has approved them; they are to be looked at with step D1's sample.
@@ -1459,8 +1470,8 @@ the masks' (10; a fade's sides blended without the mask can't show, the mix afte
 `battle.json` left out (all noticed, three of them by tests written for them: an evade that ends goes straight into the way
 forward, a weapon's hold goes with the weapon).
 
-**For later steps.** *C4:* a figure told a stance in the middle of something else goes straight into the held one, so tell `Evade`
-and `Guard` when it stands idle; `flee` turns the figure about by itself (160° at the
+**For later steps.** *C4:* a figure told a stance in the middle of something else takes it when that is over (a guard is held at once
+then, an evade leaps: since 2026-12-26, until then it stood in its place in the evade's pose); `flee` turns the figure about by itself (160° at the
 hips); figures made in the same frame idle in step until their clocks are set apart. *D1:* the fades, and the weapons the clip
 table doesn't name.
 
@@ -2472,7 +2483,7 @@ with its own fights ("Before" is the first study's, so a difference is good to a
 So Steam costs nobody anything any more, and is worth nothing either: it is the way to put a fire out. Shocked is about as strong as Bleeding on an enemy and, with Burning, the hardest to bear for a hero. Mana Storm is where Blood Moon (+4.2)
 and Heavy Ash (+4.4) are; so is Blizzard still for an Ice caster, at half of what it was, and it no longer costs a party of fighters anything. Electrocute leads the reactions by 2 points.
 
-*For GM7:* whatever else takes **1 AP** has the fault Shocked and Topple had: nothing taken from an enemy with weapons (5 AP, two attacks of 2). Items: Tripwire, Paralytic Toxin (GM5-193 asks). Designs: Undertow Spear, Avalanche, Seismic Cathedral, Drowning Depths, Mudslide,
+*For GM7:* whatever else takes **1 AP** has the fault Shocked and Topple had: nothing taken from an enemy with weapons (5 AP, two attacks of 2). The two items that took 1, Tripwire and Paralytic Toxin, take 2 as well (GM5-193). Designs: Undertow Spear, Avalanche, Seismic Cathedral, Drowning Depths, Mudslide,
 Earthquake, Spore Cloud, Stampede, the classes' Chokehold. A Static Cage Shocks twice, so it now takes 2 AP of each of two turns.
 
 ### The balance study
@@ -2696,3 +2707,7 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-25, the answers to it and to the weather's questions built** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-153 to GM5-159, GM5-170 to GM5-172, GM5-177. GM5-192 and GM5-193 asked.
 - **2026-12-25, the stage read once more** (the same cloud session; not run on a graphics card, Windows or the user's PC): five faults, all mended. A guard, an evade's way back, a daze or a fall was still under way
   when a page reopened or a battle was sped up; six trap effects jumped where they repeat; whoever had leapt back struck beside the foe; a fall and a raising in one breath were one beat (seen only with the clip `rise`).
+- **2026-12-26, four older faults of the battle mended** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade taken right after one's own blow, or a foe's, was never leapt; whoever fled out of a guard, an evade
+  or a drink slid away in that pose; Rootbark's season turned for its fallen wearer; what a mod gave the most turns ended at once. `battle.json` has nine ways more, and one goes elsewhere.
+- **2026-12-26, Tripwire and Paralytic Toxin take 2 AP** (GM5-193; the same cloud session; not run on a graphics card, Windows or the user's PC): their records and texts. A boss loses both points to a toxin too, as to a shock; its text says "Bosses take
+  it at half strength", which holds for the stun's chance alone (GM5-194 asks). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.

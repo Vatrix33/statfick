@@ -83,7 +83,7 @@ public sealed partial class Battle
             if (met.Find(meeting => meeting.Reaction.Feeds == status.Status && meeting.Statuses.Any(timed => Bears(target, timed))) is { } fed && TakesHold(target, laid))
             {
                 Tell(Reacts(hit, target, fed, touch));
-                Lay(target, Made(target, status with { Stacks = status.Stacks + fed.Reaction.MoreStacks }, dealt, hit.By), hit.Cause);
+                Lay(target, Made(target, status with { Stacks = int.CreateSaturating((long)status.Stacks + fed.Reaction.MoreStacks) }, dealt, hit.By), hit.Cause);
                 Follow(hit, target, fed, touch, dealt);
             }
             else

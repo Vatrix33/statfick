@@ -163,7 +163,7 @@ public sealed partial class Battle
 
     void ChangeBloodSupplies(Fighter fighter, int amount, Cause cause)
     {
-        var left = Math.Max(0, fighter.Classes.BloodSupplies + amount);
+        var left = Math.Max(0, int.CreateSaturating((long)fighter.Classes.BloodSupplies + amount));
         if (left == fighter.Classes.BloodSupplies)
             return;
         Tell(new BloodSuppliesChanged(fighter.Id, left - fighter.Classes.BloodSupplies, left, cause));

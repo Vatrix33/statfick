@@ -102,9 +102,9 @@ public sealed partial class Battle
             AttackOver(user, LoadoutOf(user).Primary, AttackersOf(user, LoadoutOf(user).Primary));
     });
 
-    /// <summary>How many of its user's turns a skill would run now, 0: no turn ends it.</summary>
-    public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : skill.Turns
-        + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0);
+    /// <summary>How many of its user's turns a skill would run now, as many as anything lasts at the most (<see cref="TurnIn"/>); 0: no turn ends it.</summary>
+    public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : (int)Math.Min(BattleState.Longest, (long)skill.Turns
+        + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0));
 
     // HP paid for a skill: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
     void BleedFor(Fighter user, ClassSkill skill, Cause cause)
@@ -187,7 +187,9 @@ public sealed partial class Battle
         if (!state.Running)
             return;
         fighter.Classes = fighter.Classes.With(skill.Id, state with { Running = false, Ends = null, AttacksLeft = null });
-        Tell(new SkillEnded(fighter.Id, Of(skill)));
+        // (Of the fallen nothing is told, as of an effect that ends on them: GM5-7.)
+        if (fighter.Alive)
+            Tell(new SkillEnded(fighter.Id, Of(skill)));
         foreach (var trigger in skill.On(ClassTrigger.End))
             if (follows && fighter.Alive && Holds(trigger.While, fighter))
                 Fire(fighter, null, trigger, Of(skill));

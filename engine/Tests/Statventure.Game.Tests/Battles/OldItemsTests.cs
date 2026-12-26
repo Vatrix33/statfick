@@ -10,7 +10,8 @@ namespace Statventure.Game.Tests;
 /// Items, traps, stances, Meditate and Run (GM5 step A5) against the old battle in Node: every consumable used by one who is
 /// hurt and carries four debuffs, thrown at a boss and used twice, the traps two and two, and rounds of blows after each
 /// (Reference/old-game/battle-items.json; Tools/OldGameOracle/modules/battle-items.cjs), step by step with the draws the
-/// old game took. Where the port mends a rule on purpose a scene is followed up to there, and counted by the reason.
+/// old game took. Where the port mends a rule on purpose a scene is followed up to there, and counted by the reason;
+/// what the user gave another number since has the old one here (<see cref="OldScenes.OldItems"/>).
 /// </summary>
 public partial class OldItemsTests
 {
@@ -56,7 +57,7 @@ public partial class OldItemsTests
             return 0.999;
         }
 
-        var (battle, _) = OldScenes.Start(input, Draw);
+        var (battle, _) = OldScenes.Start(input, Draw, new(OldScenes.OldItems, OldScenes.Rules.Sheets));
         var old = new Dictionary<string, Dictionary<string, JsonElement>>();
         OldTurnsTests.Merge(old, output.GetProperty("start").GetProperty("fighters"));
         var pack = battle.Find("player")!.Sheet.GearOrEmpty.Items.ToList();

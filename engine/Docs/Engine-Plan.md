@@ -75,10 +75,10 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
   screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). GM5-1 to
-  GM5-193 are answered (the last on 2026-12-25). **Next:** what stands under 11 to 13 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  GM5-193 are answered (the last on 2026-12-25); GM5-194 to GM5-196 are open since the night to 2026-12-26. **Next:** what stands under 11 and 14 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
 - **GM6** (`Docs/Game/Towns.md`): **done** in full or but for GM4's part: the rules (wave A), the four shops' windows, Use in the pack (wave B), the sounds (C7), the models of all goods, the cauldron, the anvil and the Tailor's table
-  (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. Every question is answered (GM6-1 to GM6-187, the last on 2026-12-25). **Painted and approved, not in the repo yet:** 14 new room scenes, one for each
+  (C3 to C6), the rooms behind the windows (C2, without their pictures), D1's first part. GM6-1 to GM6-187 are answered (the last on 2026-12-25); GM6-188 to GM6-190 are open since the night to 2026-12-26. **Painted and approved, not in the repo yet:** 14 new room scenes, one for each
   hour of the day (GM6-164; one is changed: the General Store's dog sleeps at night) and what moves in them (GM6-115).
   **For the character sheet (the session on the user's PC):** a click on the open tooltip of a worn piece is to do nothing (GM6-184; `Towns.md`, "What waits for others"). Built the same day: the setting "Shop animations" with a cauldron that simmers, armour on a stand beside the
   anvil, images up to 16 million pixels, Blender in the cloud setup (CLOUD-1). **Next:** the dark lands' rooms, the 84 final pictures and `rooms.pak` ("What is left of the rooms"), then 11 to 13 in "What the answers change". **Waits for GM4:** the towns in the save (GM4's B3), clock, map and regions ("What is left of A7, A8 and

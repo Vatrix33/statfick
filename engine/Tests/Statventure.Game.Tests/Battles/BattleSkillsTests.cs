@@ -186,6 +186,23 @@ public class BattleSkillsTests
         Assert.Equal((4, 0), (table.Battle.TurnsOf(hero, longer), table.Battle.TurnsOf(hero, longer with { Turns = 0 })));
     }
 
+    /// <summary>The largest number a mod may write doesn't turn round: it runs as long as anything lasts (<see cref="BattleTurnsTests"/>).</summary>
+    [Fact]
+    public void ASkillOfTheMostTurnsRunsOn()
+    {
+        foreach (var (turns, attribute) in new[] { (1001, ""), (int.MaxValue, ""), (999, "mind"), (int.MaxValue, "mind") })
+        {
+            var skill = Runs(0, turns, Stronger) with { TurnsAttribute = attribute, PointsPerTurn = 20 };
+            var hero = Hero(Skills(skill));
+            var table = Begun(hero, Foe());
+            Assert.Equal(1000, table.Battle.TurnsOf(hero, skill));
+            table.Use();
+            Assert.Equal(1001, hero.Classes.Of("test:skill").Ends);
+            Assert.DoesNotContain(table.UntilTurnOf(hero), one => one is SkillEnded);
+            Assert.True(hero.Classes.Of("test:skill").Running);
+        }
+    }
+
     [Fact]
     public void ASkillRunsForAttacks()
     {

@@ -478,6 +478,29 @@ public class BattleWeatherTests
         Assert.Equal((int)turns, heals.Count(healed => healed > heals[^1]));
     }
 
+    /// <summary>The largest number a mod may write lasts as long as anything does (<see cref="BattleTurnsTests"/>), whoever counts it, and never turns round.</summary>
+    [Fact]
+    public void OneOfTheMostTurnsLasts()
+    {
+        foreach (var turns in new[] { 1001, int.MaxValue, 1e300 })
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = In(Of("fog"), hero, friend, foe);
+            Change(table, hero, Of("gale"), turns);
+            Assert.Equal((1001, 1000), (table.Battle.Weather!.Ends, table.Battle.WeatherTurnsLeft));
+            Assert.Empty(table.UntilNextTurnOf(hero).OfType<WeatherOver>());
+            // Out of its own turn the next is the first of them.
+            Change(table, foe, Of("gale"), turns);
+            Assert.Equal((foe.Turns + 1000, 999), (table.Battle.Weather!.Ends, table.Battle.WeatherTurnsLeft));
+            // One who counts on, not yet in a turn of its own, has no more than that either.
+            Change(table, hero, Of("gale"), turns);
+            Hurt(hero, 1);
+            var had = friend.Turns;
+            table.Strike(HitOf(foe, "fire"), hero);
+            Assert.Equal(("friend", had + 1000), (table.Battle.Weather!.By, table.Battle.Weather.Ends));
+        }
+    }
+
     /// <summary>One out of a save whose last turn is already past (<see cref="BattleState.Corrected"/> lets that be) is over at its setter's next, not never.</summary>
     [Fact]
     public void OneThatIsAlreadyPastEndsAtTheNextTurn()
