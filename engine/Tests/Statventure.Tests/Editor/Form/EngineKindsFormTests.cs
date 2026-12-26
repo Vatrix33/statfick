@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Numerics;
 using Statventure.Packs;
 using Statventure.Records;
 using Xunit.Abstractions;
@@ -84,8 +85,8 @@ public class EngineKindsFormTests(ITestOutputHelper output)
     /// <summary>One edit by UI events of the first field that takes one (a number, a text, a bool, an enum, a nullable set, a list grown); gives its path and the value expected there.</summary>
     static (RecordPath Path, DraftValue Value) Edit(EditorHarness editor, RecordShape shape)
     {
-        // A single value first; a list grown only when the kind has none.
-        foreach (var field in shape.Fields.Where(f => !f.IsBulk).OrderBy(f => f.Value.Kind == ValueKind.List ? 1 : 0))
+        // A single value first; a place's two numbers only when the kind has none, a list grown only when it has neither.
+        foreach (var field in shape.Fields.Where(f => !f.IsBulk).OrderBy(f => f.Value.Kind switch { ValueKind.List => 2, ValueKind.Vector2 => 1, _ => 0 }))
         {
             var path = RecordPath.Root.Field(field.JsonName);
             var row = editor.Row(path.ToString());
@@ -96,6 +97,13 @@ public class EngineKindsFormTests(ITestOutputHelper output)
                 var number = editor.Session.Selected!.Draft![field] is DraftLeaf { Value: var now } && Convert.ToDouble(now) == 3 ? 4 : 3;
                 editor.Enter(row.Control("input", "number"), number.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 return (path, DraftValue.Of(Convert.ChangeType(number, value.Type)));
+            }
+            if (value.Kind == ValueKind.Vector2)
+            {
+                var was = (Vector2)((DraftLeaf)editor.Session.Selected!.Draft![field]).Value;
+                var now = was with { X = was.X == 3 ? 4 : 3 };
+                editor.Enter(row.Own().First(e => e.InputType == "number"), now.X.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return (path, DraftValue.Of(now));
             }
             if (value.Kind == ValueKind.String && field.Choices is null)
             {

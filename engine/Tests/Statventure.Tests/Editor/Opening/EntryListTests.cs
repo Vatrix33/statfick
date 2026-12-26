@@ -64,7 +64,7 @@ public class EntryListTests
         Assert.True(editor.Q(".entries-notice").HasAttribute("hidden"));
         // Folders first, then entries, each by name; the top folders open, the rest closed.
         Assert.Equal(["audio", "audio/effects", "audio/instruments", "audio/percussion", "audio/rooms", "audio/themes", "audio/theme-order",
-            "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles"], list.Visible());
+            "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/images", "ui/styles"], list.Visible());
         Assert.True(list.IsOpen("audio"));
         Assert.False(list.IsOpen("audio/rooms"));
         var rooms = list.Folder("audio/rooms")!;
@@ -100,7 +100,7 @@ public class EntryListTests
         Assert.Equal("audio/rooms/hall", hall.GetAttribute("title"));
         // Closing a folder hides what it holds and keeps across rebuilds.
         list.Toggle("audio");
-        Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles"], list.Visible());
+        Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/images", "ui/styles"], list.Visible());
         editor.Session.Add("notes/more", RecordDraft.Blank(typeof(RoomSpec)));
         Assert.False(list.IsOpen("audio"));
         // An entry added in a closed folder opens it (and its folders).
@@ -109,7 +109,7 @@ public class EntryListTests
         Assert.True(list.IsOpen("audio/percussion"));
         Assert.Contains("audio/percussion/new", list.Visible());
         list.Toggle("audio");
-        Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/more", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles"], list.Visible());
+        Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/more", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/images", "ui/styles"], list.Visible());
     }
 
     [Fact]
@@ -379,21 +379,27 @@ public class EntryListTests
         editor.TypeKeys("file");
         // (The race emblems' pictures are files too, GM2 step 10: engine/Assets/UI/emblems, in ui.pak.)
         var emblems = Directory.GetFiles(Path.Combine(TestPaths.Packs, "..", "UI", "emblems"), "*.png").Select(f => "ui/emblems/" + Path.GetFileName(f)).Order(StringComparer.Ordinal);
+        // (So are the shops' scenes, GM6 step D8: rooms.pak, with records that say what moves in them.)
+        using var rooms = Statventure.Packs.PackFile.Open(Path.Combine(TestPaths.Packs, "rooms.pak"));
+        var scenes = rooms.Entries.Select(e => e.Path).Where(p => Path.HasExtension(p)).Order(StringComparer.Ordinal).ToList();
+        Assert.NotEmpty(scenes);
         Assert.Equal(["notes", "notes/todo.txt", "ui", "ui/emblems", .. emblems, "ui/fonts", "ui/fonts/lato-bold.ttf", "ui/fonts/lato-ofl.txt",
             "ui/fonts/lato-regular.ttf", "ui/fonts/lato-semibold.ttf", "ui/fonts/stix-ofl.txt", "ui/fonts/stixtwotext-italic.otf",
-            "ui/fonts/stixtwotext-regular.otf"], list.Visible());
+            "ui/fonts/stixtwotext-regular.otf", "ui/images", "ui/images/rooms", .. scenes], list.Visible());
         // Down goes into the tree, to its first item; while filtering, Left on a folder goes to its parent (all stay open).
         editor.Key("ArrowDown", "ArrowDown");
         Assert.Same(list.Tree, editor.Document.FocusedElement);
         Assert.Equal("notes", list.Active);
         editor.Key("End", "End");
         editor.Key("ArrowUp", "ArrowUp");
-        Assert.Equal("ui/fonts/stixtwotext-italic.otf", list.Active);
+        Assert.Equal(scenes[^2], list.Active);
         editor.Key("ArrowLeft", "ArrowLeft");
-        Assert.Equal("ui/fonts", list.Active);
+        Assert.Equal("ui/images/rooms", list.Active);
+        editor.Key("ArrowLeft", "ArrowLeft");
+        Assert.Equal("ui/images", list.Active);
         editor.Key("ArrowLeft", "ArrowLeft");
         Assert.Equal("ui", list.Active);
-        Assert.True(list.IsOpen("ui/fonts"));
+        Assert.True(list.IsOpen("ui/images/rooms"));
         // Nothing matches: it says so.
         list.Filter.Focus();
         editor.Key("a", "KeyA", KeyModifiers.Control);
@@ -404,7 +410,7 @@ public class EntryListTests
         editor.Key("Escape", "Escape");
         Assert.Equal("", list.Filter.Value);
         Assert.Equal(["audio", "audio/effects", "audio/instruments", "audio/percussion", "audio/rooms", "audio/themes", "audio/theme-order",
-            "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles"], list.Visible());
+            "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/spells", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/shields", "models/things", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/images", "ui/styles"], list.Visible());
         Assert.Same(list.Filter, editor.Document.FocusedElement);
     }
 
@@ -425,7 +431,7 @@ public class EntryListTests
         list.Toggle("rooms/many");
         editor.Frame();
         var shown = list.Visible();
-        Assert.Equal(335, shown.Count);
+        Assert.Equal(336, shown.Count);
         // The rows made: those whose box meets the pane's view, and ten more on either side, between two spacers.
         void Check()
         {
