@@ -1240,60 +1240,60 @@ public class StageFiguresTests(GpuFixture gpu)
     /// frame the leap or the run begins in, and those at the very end of the way back, however long the frames are. A party runs together.
     /// </summary>
     [Theory]
-    [InlineData(1 / 60.0, false)]
-    [InlineData(1 / 60.0, true)]
-    [InlineData(1 / 37.0, false)]
-    [InlineData(.1, false)]
-    [InlineData(.4, false)]
-    [InlineData(.6, false)]
-    public void WhoeverEvadesOrFleesAfterTheirOwnBlowIsHomeFirst(double frame, bool slow)
+    [InlineData("evade", 1 / 60.0, false)]
+    [InlineData("evade", 1 / 60.0, true)]
+    [InlineData("evade", 1 / 37.0, false)]
+    [InlineData("evade", .1, false)]
+    [InlineData("evade", .4, false)]
+    [InlineData("evade", .6, false)]
+    [InlineData("flee", 1 / 60.0, false)]
+    [InlineData("flee", 1 / 60.0, true)]
+    [InlineData("flee", 1 / 37.0, false)]
+    [InlineData("flee", .1, false)]
+    [InlineData("flee", .4, false)]
+    [InlineData("flee", .6, false)]
+    public void WhoeverEvadesOrFleesAfterTheirOwnBlowIsHomeFirst(string state, double frame, bool slow)
     {
+        var flees = state == "flee";
+        var (told, kind, effect) = flees ? ((BattleEvent)new EscapeTried("player", 50, true, 0), BeatKind.Flight, "flees") : (new StanceTaken("player", Stance.Evade, 2), BeatKind.Stance, "evade");
         using var b = Fought(1, 1);
         b.S.Until("player");
         Rest(b);
         b.H.Wait(1);
         b.Stage.Pace.Slow = slow;
-        foreach (var (told, kind, state) in new (BattleEvent, BeatKind, string)[] { (new StanceTaken("player", Stance.Evade, 2), BeatKind.Stance, "evade"), (new EscapeTried("player", 50, true, 0), BeatKind.Flight, "flee") })
+        Hp(b, "enemy-1", 5000);
+        if (!flees)
+            Stands(b, "player", Stance.Evade);
+        var begun = false;
+        b.Stage.Show.Cued += (beat, cue, skipped) => begun |= beat.Kind == kind && cue.Kind == CueKind.Begins && !skipped;
+        Report(b, [.. OwnBlow, told]);
+        var over = double.NaN;
+        for (var i = 0; i < 400 && !begun; i++)
         {
-            Hp(b, "enemy-1", 5000);
-            if (kind == BeatKind.Stance)
-                Stands(b, "player", Stance.Evade);
-            var begun = false;
-            void Heard(BattleBeat beat, Cue cue, bool skipped) => begun |= beat.Kind == kind && cue.Kind == CueKind.Begins && !skipped;
-            b.Stage.Show.Cued += Heard;
-            Report(b, [.. OwnBlow, told]);
-            var over = double.NaN;
-            for (var i = 0; i < 400 && !begun; i++)
-            {
-                ((IUiFrameClient)b.Stage).AdvanceFrame(frame);
-                ((IUiFrameClient)b.Stage).DispatchFrameEvents(b.H.Document.EventLoop);
-                if (begun)
-                    break;
-                Assert.True(b.Stage.Show.Busy);
-                Assert.Equal("idle", Playing(b, "ally-1"));
-                Assert.DoesNotContain(state == "flee" ? "flees" : "evade", b.Figures.Effects.On("player"));
-                Assert.NotEqual(state, Playing(b, "player"));
-                if (Playing(b, "player") == "return")
-                    over = StripOf(b, "player").Start + StripOf(b, "player").Clip.Clip.Duration;
-            }
-            b.Stage.Show.Cued -= Heard;
-            Assert.Equal((state, state == "flee" ? "flee" : "idle"), (Playing(b, "player"), Playing(b, "ally-1")));
-            Assert.Equal(over, StripOf(b, "player").Start, 5);
-            if (frame > .1)
-                return;
-            // Its dust and its outline, of the ally's flight too.
-            Assert.Contains(state == "flee" ? "flees" : "evade", b.Figures.Effects.On("player"));
-            Assert.Equal(state == "flee", b.Figures.Effects.On("ally-1").Contains("flees"));
-            if (kind != BeatKind.Stance)
+            ((IUiFrameClient)b.Stage).AdvanceFrame(frame);
+            ((IUiFrameClient)b.Stage).DispatchFrameEvents(b.H.Document.EventLoop);
+            if (begun)
                 break;
-            Rest(b);
-            b.H.Wait(1.5);
-            Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
-            Stands(b, "player", Stance.None);
-            Report(b, new TurnBegan("player", 5));
-            Rest(b);
-            b.H.Wait(1.5);
+            Assert.True(b.Stage.Show.Busy);
+            Assert.Equal("idle", Playing(b, "ally-1"));
+            Assert.DoesNotContain(effect, b.Figures.Effects.On("player"));
+            Assert.NotEqual(state, Playing(b, "player"));
+            if (Playing(b, "player") == "return")
+                over = StripOf(b, "player").Start + StripOf(b, "player").Clip.Clip.Duration;
         }
+        Assert.Equal((state, flees ? "flee" : "idle"), (Playing(b, "player"), Playing(b, "ally-1")));
+        Assert.Equal(over, StripOf(b, "player").Start, 5);
+        // Its dust and its outline, of the ally's flight too. (An evade's are as good as over within the longest frame.)
+        if (flees || frame < .6)
+        {
+            Assert.Contains(effect, b.Figures.Effects.On("player"));
+            Assert.Equal(flees, b.Figures.Effects.On("ally-1").Contains("flees"));
+        }
+        if (flees)
+            return;
+        Rest(b);
+        b.H.Wait(1.5);
+        Near(Place(b, "player") + Leap(b, "player"), BodyAt(b, "player"));
     }
 
     static AnimationStrip StripOf(StagedBattle b, string id) => b.Figures.Of(id)!.Moves.Animator.Machine!.FadesOf("base").Entries[^1].Strip!;
