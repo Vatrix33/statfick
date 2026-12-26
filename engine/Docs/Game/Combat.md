@@ -1505,7 +1505,9 @@ of them at both scales, and also the pictures as a player saw them (`battle-<sta
   shows by it (`:focus-within`), so a test sets it before it compares.
 
 `BattleReferenceTests` checks that both scales have every state, that each picture the file names is there, that the
-captured files of the old game are today's, and that the engine lays out each state as Chromium did.
+captured files of the old game are today's, and that the engine lays out each state as Chromium did. Since 2026-12-26 those files are 57 (they were
+five): also the rules, the spells and goods, and the classes and enemies of the captured fights, whose words and numbers the
+screen shows. Their hashes were added without a new capture, as none of them has changed since before the first one.
 
 **The states.** In every one the 3D part is masked as said above; the numbers and names come from the old rules and items,
 so the port's differ where a mended rule or GM7's and GM9's new content does. The pickers and the log say "Enemy 1" where the
