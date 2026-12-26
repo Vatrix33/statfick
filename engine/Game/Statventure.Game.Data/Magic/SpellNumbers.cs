@@ -60,12 +60,12 @@ public sealed record SpellNumbers
         return Math.Max(0, RoundsDown(spell) ? Math.Floor(worth) : Whole(worth));
     }
 
-    // The sheet's cost is a whole number, and what the battle adds rounds down once more, as in the old game. With no guard against the shares' binary form,
-    // as there: 25 Mana with 80 % off are a hair less than 5 to the machine, so a Dragon pays 4. The ranks by themselves never make such a cost.
+    // The sheet's cost is a whole number, and what the battle adds rounds down once more, as in the old game. Each time the exact number is meant (GM7-52): 25 Mana with 80 % off
+    // are a hair less than 5 to the machine, and the old game asked 4.
     static int ManaOf(Spell spell, SpellCaster caster, SpellRanks ranks)
     {
-        var cost = Math.Max(0, Math.Floor((spell.Mana - caster.CostFlat(spell)) * (1 - caster.CostPercent(spell) / 100) * caster.CostFactor * ranks.ManaFactor));
-        return (int)Math.Clamp(Math.Floor(cost * (1 - SpellPercent.Sum(caster.BattleCost, spell) / 100)), 0, int.MaxValue);
+        var cost = Math.Max(0, Down((spell.Mana - caster.CostFlat(spell)) * (1 - caster.CostPercent(spell) / 100) * caster.CostFactor * ranks.ManaFactor));
+        return (int)Math.Clamp(Down(cost * (1 - SpellPercent.Sum(caster.BattleCost, spell) / 100)), 0, int.MaxValue);
     }
 
     /// <summary>
@@ -78,5 +78,11 @@ public sealed record SpellNumbers
     /// To the nearest whole number, a half to the even one, as the approved values are. A half that the shares' binary form has moved by a hair is
     /// still one.
     /// </summary>
-    internal static double Whole(double number) => Math.Round(Math.Round(number, 9), MidpointRounding.ToEven);
+    internal static double Whole(double number) => Math.Round(Exact(number), MidpointRounding.ToEven);
+
+    /// <summary>Down to a whole number; one that only the shares' binary form keeps a hair below it is that one.</summary>
+    static double Down(double number) => Math.Floor(Exact(number));
+
+    // Without the hair a share like 0.2 is off by.
+    static double Exact(double number) => Math.Round(number, 9);
 }
