@@ -128,6 +128,9 @@ sealed class StageFigures : IDisposable
     /// </summary>
     public double MakeReady(BattleBeat beat)
     {
+        // (On a stage without a size, hidden by a mod's sheet, nobody moves: nothing would ever be over.)
+        if (_size.Width <= 0)
+            return 0;
         if (beat.Kind == BeatKind.Flight)
             return RunWith(beat.Fighter).Select(each => each.Moves.RunsIn).DefaultIfEmpty().Max();
         if (beat.Opening is not StanceTaken { Stance: var stance } || Of(beat.Fighter)?.Moves is not { } moves)

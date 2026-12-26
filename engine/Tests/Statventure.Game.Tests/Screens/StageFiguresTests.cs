@@ -1601,6 +1601,28 @@ public class StageFiguresTests(GpuFixture gpu)
         Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
     }
 
+    /// <summary>On a stage without a size (a mod's sheet hides it) nobody moves, so nothing is waited for: the battle goes on.</summary>
+    [Fact]
+    public void AStageWithoutASizeWaitsForNobody()
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        Hp(b, "enemy-1", 5000);
+        b.S.Q("#battle-stage").SetStyle("display", "none");
+        b.Figures.Fit(0, 0);
+        foreach (var order in All.Split(' '))
+        {
+            var (told, stance, _) = Told(order);
+            Stands(b, "player", stance);
+            Report(b, [.. OwnBlow, told]);
+            b.H.Wait(.1);
+            Assert.Equal(("idle", false), (Playing(b, "player"), b.Stage.Idle));
+            Rest(b);
+        }
+    }
+
     /// <summary>
     /// Whoever is stunned as the party flees runs with the others (GM5-196), from the same frame and as far, and what dazed it is seen no
     /// longer: the net over it, the ice. Until then it stands there dazed. The rules' own flight, through the page.
