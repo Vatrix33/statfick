@@ -1902,7 +1902,8 @@ where more than half was asked; 45 % is asked now.
 **A battle shown, end to end** (step E3's part for the looks, 2026-12-25): `battle_runs` has a third part, `battle_shown`: two more starts of the game on the battles' hero, now weak (Strength, Dexterity, Vitality 1) and with Speed 25,
 with a bow, two Spring Traps, a Toxic Vial and a Phoenix Tonic from Dev Mode's catalogue, against four Adult Wolves, at the battle's own pace ("Speed up" off).
 
-1. *A trap laid:* the picture is judged (the stage's grass; before the hero's feet .38 to .54 of the patch are the trap's iron, .04 without it).
+1. *A trap laid, then Guard:* the picture is judged (the stage's grass; before the hero's feet over .15 of the patch are the trap's iron: .42 with it, .04 to .08 without). It waits for Guard's line in the battle's log, since the trap comes
+   .38 s after the click and falls for .22 s, and the next thing is shown only then. Until 2026-12-26 it was taken two frames after the click: too early on a GPU, whose two frames took .23 s (0 of 20 right there; 10 of 10 since).
 2. *All of a battle:* tonic, trap, flask at a wolf, an arrow, "End turn"; a wolf's blow springs the trap, the tonic raises the hero once, a later blow fells them; the result's window, the sheet. By the rules it goes so in 19,999 of 20,000
    battles (in one all eight blows missed); three blows are enough in 70 %, eight are the most. From "End turn" to the result 3.5 to 10 s pass on the game's clock, whether a frame takes 1/30 s or 1 s (280 battles); a click waits up to
    15 s, so a slow machine doesn't fail it. The lines: the looks in order (trap, flask, its breaking, arrow, the trap's springing and catching), "rises again" once before "falls" once and the hero lying, eight sounds, the battle's own

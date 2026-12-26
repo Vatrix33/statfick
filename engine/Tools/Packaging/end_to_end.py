@@ -1547,7 +1547,7 @@ def battle_shown(flow, h):
     """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
     the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
     made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (their claws are the same
-    each time; an enemy with a weapon comes with another one). First a trap laid, and the picture of it. Then all of a
+    each time; an enemy with a weapon comes with another one). First a trap laid, then Guard, and the picture. Then all of a
     battle: the hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the
     trap, the tonic raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here,
     since nothing in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a
@@ -1563,7 +1563,10 @@ def battle_shown(flow, h):
         prepare += [f"click=#stat-{stat}", "key=Control+a", f"type={value}", "key=Tab"]
     # (The setup's first enemy is the Adult Wolf.)
     against = ["click=#combat-open-button", "key=Tab", "key=Control+a", "type=4", "click=#combat-start"]
-    steps = prepare + against + used(trap, "player")
+    # The trap comes .38 s after the click and falls for .22 s, however long a frame takes: the hero takes Guard next, which is
+    # shown only when the trap lies there, and the picture waits for its line in the log (opened; a click on a line does nothing).
+    laid = ['click=[data-action="guard"]', "click=#battle-log-pin", "click=#battle-log-history .log-turn + .log-note + .log-note"]
+    steps = prepare + against + used(trap, "player") + laid
     log = h.run(name, ["--run", "continue"] + do(*steps))
     given(flow, name, log, steps)
     no_warnings(flow, name, log)
