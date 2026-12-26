@@ -22,12 +22,14 @@ static class OldSpells
         "war-horn-basic-unique", "call-the-storm-lightning-unique",
     ];
 
-    /// <summary>The numbers of their texts that a place stands for now; [X] is the power's in every text.</summary>
+    /// <summary>
+    /// The numbers of their texts that a place stands for now; [X] is the power's in every text. Thunderbolt of Talos' "4 AP and 32 Mana before modifiers" stay
+    /// digits: a place names what the caster pays, with all modifiers.
+    /// </summary>
     static readonly Dictionary<string, (string Old, string New)[]> Places = new()
     {
         ["summon-imp-retinue-dark-summon"] = [("Summon 3 ", "Summon {count} "), ("gain 100% increased", "gain {1.1.amount} increased"), ("deal 30% more", "deal {1.2.amount} more")],
         ["vulcanic-charge-fire-unique"] = [("additional 50% Fire", "additional {weapon} Fire"), ("Costs 5 AP", "Costs {actionPoints} AP")],
-        ["thunderbolt-of-talos-lightning-unique"] = [("Costs 4 AP and 32 Mana", "Costs {actionPoints} AP and {mana} Mana")],
         ["wheel-of-the-year-nature-unique"] = [("loses 10% of all basic stats for 2 turns", "loses {autumn.amount} of all basic stats for {autumn.turns} turns"), ("loses 1 AP", "loses {winter.amount} AP")],
         ["stonecrust-earth-unique"] = [("recovers 5% of", "recovers {maxHp} of")],
     };

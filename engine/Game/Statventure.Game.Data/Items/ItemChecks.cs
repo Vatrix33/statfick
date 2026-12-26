@@ -82,7 +82,8 @@ static class ItemChecks
     /// One effect of an artifact as the old loader took it (app.js 3468–3526): a kind it took, a finite amount, a stat
     /// effect's attribute, the low-HP kinds' and the guard's and the splash's numbers, a weapon type only of the five and only
     /// on weapon effects (the record has it there only), an element only on the spell effects and the two kinds that need one,
-    /// each field of <c>ARTIFACT_EFFECT_FIELDS</c> within its rule, and a highest tier from 1 to 10.
+    /// each field of <c>ARTIFACT_EFFECT_FIELDS</c> within its rule, and a highest tier from 1 to 10; since GM7 step A7, which reads them, a
+    /// percentage on spells' lowest tier and excluded element likewise (the old loader dropped both).
     /// </summary>
     public static void ArtifactEffect(Effect effect, RecordPath at, CheckContext check)
     {
@@ -134,6 +135,8 @@ static class ItemChecks
             else if (element.Length == 0 && ElementKinds.Contains(type))
                 check.Report(at.Field("element"), $"{effect.Type} needs an element");
         }
+        if (ExcludedElementOf(effect) is { Length: > 0 } excluded && ArtifactLoading.Element(excluded) is null)
+            check.Report(at.Field("excludeElement"), $"\"{excluded}\" isn't a spell element: {string.Join(", ", ItemNames.SpellElements)}");
         if (effect is ElementResistancePercent { Elements.Count: > 0 })
             check.Report(at.Field("elements"), "an artifact's resistance is to one element, its element field; the list is a consumable's");
         if (effect is DamagePercentVsRace race && (race.RaceIds.Count == 0 || race.RaceIds.Any(id => JsValues.Trim(id).Length == 0)))
@@ -150,6 +153,8 @@ static class ItemChecks
                 check.Report(at.Field(field), $"the {field} is a number");
         if (SpellKinds.Contains(type) && MaxTierOf(effect) is { } tier && (!IsWholeAtLeast(tier, 1) || tier > 10))
             check.Report(at.Field("maxTier"), $"the highest tier is a whole number from 1 to 10, not {JsValues.ToJsString(tier)}");
+        if (effect is SpellCostPercent { MinTier: { } lowest } && (!IsWholeAtLeast(lowest, 1) || lowest > 10))
+            check.Report(at.Field("minTier"), $"the lowest tier is a whole number from 1 to 10, not {JsValues.ToJsString(lowest)}");
     }
 
     static bool IsPercent(double value) => double.IsFinite(value) && value > 0 && value <= 100;
@@ -167,6 +172,13 @@ static class ItemChecks
     /// <summary>An effect's element when its record has one (empty: none).</summary>
     public static string? ElementOf(Effect effect) =>
         RecordShape.Of(effect.GetType()).Field("element") is { } field && field.Get(effect) is string element ? element : null;
+
+    static string? ExcludedElementOf(Effect effect) => effect switch
+    {
+        SpellCostPercent e => e.ExcludeElement,
+        SpellPowerPercent e => e.ExcludeElement,
+        _ => null,
+    };
 
     static double? MaxTierOf(Effect effect) => effect switch
     {

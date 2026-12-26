@@ -800,17 +800,19 @@ public class BattleItemsTests
             Assert.Equal(("fire ice", -9.0), (string.Join(' ', ward.Elements), ward.Amount));
         }, "poison", new Brewed("incoming-race-damage-percent", "\"raceIds\": [\"human\", \"orc\"], \"amount\": 9"), new Brewed("element-resistance-percent", "\"elements\": [\"fire\", \"ice\"], \"amount\": -9"));
 
-        // Each limit a brew's percentage on spells has, it has in a battle too (GM7 step A7).
+        // Each limit a brew's percentage on spells has, it has in a battle too, its elements in any case (GM7 step A7).
         Modded(rules =>
         {
             var (hero, foe) = (Hero(["Mod Brew"]), Foe());
             var table = new Table(rules, hero, foe);
             table.Use("Mod Brew", foe);
             var (power, cost) = (Has<BattleEffect.SpellPowerPercent>(foe), Has<BattleEffect.SpellCostPercent>(foe));
-            Assert.Equal((9, new SpellScope { MaxTier = 4, Categories = ["damage", "support"], ExcludeElement = "ice" }), (power.Amount, power.Spells));
-            Assert.Equal((-9, new SpellScope { NamePrefix = "great", MinTier = 2, MaxTier = 4, SummonOnly = true, Categories = ["summon"], ExcludeElement = "ice" }), (cost.Amount, cost.Spells));
-        }, "poison", new Brewed("spell-power-percent", "\"amount\": 9, \"maxTier\": 4, \"categories\": [\"damage\", \"support\"], \"excludeElement\": \"ice\""),
-            new Brewed("spell-cost-percent", "\"amount\": -9, \"namePrefix\": \"Great\", \"minTier\": 2, \"maxTier\": 4, \"summonOnly\": true, \"categories\": [\"summon\"], \"excludeElement\": \"ice\""));
+            Assert.Equal((9, new SpellScope { Element = "fire", MaxTier = 4, Categories = ["damage", "support"], ExcludeElement = "ice" }), (power.Amount, power.Spells));
+            Assert.Equal((-9, new SpellScope { Element = "fire", NamePrefix = "great", MinTier = 2, MaxTier = 4, SummonOnly = true, Categories = ["summon"], ExcludeElement = "ice" }), (cost.Amount, cost.Spells));
+            Assert.Equal(new BattleEffect.SpellDamageTakenPercent(9, "fire"), Has<BattleEffect.SpellDamageTakenPercent>(foe));
+        }, "poison", new Brewed("spell-power-percent", "\"element\": \"Fire\", \"amount\": 9, \"maxTier\": 4, \"categories\": [\"damage\", \"support\"], \"excludeElement\": \"Ice\""),
+            new Brewed("spell-cost-percent", "\"amount\": -9, \"element\": \"Fire\", \"namePrefix\": \"Great\", \"minTier\": 2, \"maxTier\": 4, \"summonOnly\": true, \"categories\": [\"summon\"], \"excludeElement\": \"Ice\""),
+            new Brewed("incoming-spell-damage-percent", "\"element\": \"Fire\", \"amount\": 9"));
 
         // What is healed, restored and cured at once is halved too, and what follows an effect with its turns; roots aren't,
         // and one cure is one. A stun lasts as long as it says.

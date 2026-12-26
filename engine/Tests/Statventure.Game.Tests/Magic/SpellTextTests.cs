@@ -8,7 +8,7 @@ public class SpellTextTests
 {
     /// <summary>
     /// The seven kept from the old game read as they did there, for everybody its numbers are known of outside a battle (magic-numbers.json): [X] rounded down. The one that names
-    /// its Mana (Thunderbolt of Talos) names what the caster pays.
+    /// its Mana (Thunderbolt of Talos) names it "before modifiers", whatever its caster pays.
     /// </summary>
     [Fact]
     public void TheSevenReadAsInTheOldGame()
@@ -16,7 +16,7 @@ public class SpellTextTests
         var spells = SpellDataTests.Committed().Spells;
         var cases = OldGameReference.Load("magic-numbers").Cases;
         var ids = cases[0].Output.EnumerateArray().Select(id => id.GetString()!).ToList();
-        var (texts, dearer) = (0, 0);
+        var (texts, others) = (0, 0);
         foreach (var (scene, output) in cases.Skip(1).Where(one => one.Input.TryGetProperty("outside", out _) && !one.Input.GetProperty("party")[0].TryGetProperty("classes", out _)))
         {
             var sheet = OldScenes.Sheet(scene.GetProperty("party")[0]);
@@ -28,14 +28,16 @@ public class SpellTextTests
                     continue;
                 double Old(string of) => OldGameReference.Number(output.GetProperty(of)[ids.IndexOf(id)]);
                 var text = OldSpells.All[id].GetProperty("description").GetString()!.Replace("[X]", JsValues.ToJsString(Math.Floor(Old("power"))));
-                if (id == "thunderbolt-of-talos-lightning-unique")
-                    (text, dearer) = (text.Replace(" 32 Mana ", $" {Old("mana")} Mana "), dearer + (Old("mana") == 32 ? 0 : 1));
-                Assert.Equal(text, SpellText.Of(SpellNumbers.Of(spells[id], caster)));
+                var numbers = SpellNumbers.Of(spells[id], caster);
+                Assert.Equal(text, SpellText.Of(numbers));
+                if (id == "thunderbolt-of-talos-lightning-unique" && numbers.Mana != 32)
+                    others++;
                 Assert.DoesNotContain("{", text);
                 texts++;
             }
         }
-        Assert.Equal((501, 64), (texts, dearer));
+        // 64 of them pay another Mana for the Thunderbolt than its text says.
+        Assert.Equal((501, 64), (texts, others));
     }
 
     static string Read(Spell spell, params (string Word, int Ranks)[] ranks) => SpellText.Of(SpellNumbers.Of(

@@ -8,8 +8,8 @@ namespace Statventure.Game.Data.Magic;
 /// turns and strength are raised in the spell's parts, so that whoever reads a part, or shows a number of it, has the raised one. What each kind of
 /// part calls its strength is SpellRanks.Strength.cs'.
 /// <para>
-/// Ranks count only for what the spell offers (<see cref="Spell.Augments"/>). Others stay on the sheet and do nothing: a mod, or a new version of
-/// the game, may have changed what it offers.
+/// Ranks count only for what the spell offers (<see cref="Spell.Augments"/>). A mod, or a new version of the game, may have changed what it offers:
+/// ranks in anything else are taken off as the character opens (GM7-45; A17's, which knows what they cost), and until then they do nothing.
 /// </para>
 /// </summary>
 readonly partial struct SpellRanks(Spell spell, KnownSpell? known)

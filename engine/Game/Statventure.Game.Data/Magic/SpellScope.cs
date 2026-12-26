@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Data.Magic;
 
@@ -35,13 +36,13 @@ public sealed record SpellScope
 
     public static SpellScope Of(SpellPowerPercent effect) => new()
     {
-        Element = Only(effect.Element), MaxTier = effect.MaxTier, Categories = effect.Categories, ExcludeElement = Only(effect.ExcludeElement),
+        Element = ElementIn(effect.Element), MaxTier = effect.MaxTier, Categories = effect.Categories, ExcludeElement = ElementIn(effect.ExcludeElement),
     };
 
     public static SpellScope Of(SpellCostPercent effect) => new()
     {
-        Element = Only(effect.Element), NamePrefix = Only(effect.NamePrefix), MinTier = effect.MinTier, MaxTier = effect.MaxTier, SummonOnly = effect.SummonOnly,
-        Categories = effect.Categories, ExcludeElement = Only(effect.ExcludeElement),
+        Element = ElementIn(effect.Element), NamePrefix = effect.NamePrefix.Length == 0 ? null : JsValues.ToLowerCase(effect.NamePrefix),
+        MinTier = effect.MinTier, MaxTier = effect.MaxTier, SummonOnly = effect.SummonOnly, Categories = effect.Categories, ExcludeElement = ElementIn(effect.ExcludeElement),
     };
 
     /// <summary>Those an artifact's effect on spells is for; every spell for any other effect.</summary>
@@ -49,12 +50,13 @@ public sealed record SpellScope
     {
         SpellPowerPercent e => Of(e),
         SpellCostPercent e => Of(e),
-        SpellPowerFlat e => new() { Element = Only(e.Element), MaxTier = e.MaxTier },
-        SpellCostFlat e => new() { Element = Only(e.Element), MaxTier = e.MaxTier },
+        SpellPowerFlat e => new() { Element = ElementIn(e.Element), MaxTier = e.MaxTier },
+        SpellCostFlat e => new() { Element = ElementIn(e.Element), MaxTier = e.MaxTier },
         _ => All,
     };
 
-    static string? Only(string word) => word is "" or "all" ? null : JsValues.ToLowerCase(word);
+    /// <summary>The element a word of the data names, in any case and with spaces around it as an artifact may have it (<see cref="ArtifactLoading"/>); null for none and for "all".</summary>
+    internal static string? ElementIn(string word) => JsValues.ToLowerCase(JsValues.Trim(word)) is not ("" or "all") and var element ? element : null;
 
     /// <summary>Whether it leaves this spell.</summary>
     public bool Has(Spell spell) =>

@@ -7,6 +7,9 @@ using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Magic;
+using Statventure.Packs;
+using Statventure.Records;
+using Statventure.Tests.Infrastructure;
 
 namespace Statventure.Game.Tests;
 
@@ -279,7 +282,7 @@ public partial class SpellNumbersTests
         var caster = new SpellCaster { Attributes = Nothing, Artifacts = new() { SpellPowerFlat = 20, SpellPowerPercent = 10, SpellCostFlat = 5, SpellCostPercent = 20 }, GearPower = [Every(40)], GearCost = [Every(30)] };
         Assert.Equal((180, 47), Of(caster));
 
-        // Those for some spells: each limit is asked, a mod's by kind or lowest tier too (the old game's by element and highest tier only).
+        // Those for some spells.
         ItemArtifact ring = new()
         {
             Effects =
@@ -290,6 +293,54 @@ public partial class SpellNumbersTests
             ],
         };
         Assert.Equal((180, 47), Of(new() { Attributes = Nothing, Artifacts = ArtifactFold.Of([ring]) }));
+    }
+
+    /// <summary>
+    /// A worn artifact's percentages are for the spells its file says: each limit is asked, a mod's by the name, the lowest tier, the kind or an element left out too (the old loader
+    /// knew an element and a highest tier only, and dropped the others).
+    /// </summary>
+    [Fact]
+    public void AWornArtifactIsForTheSpellsItsFileSays()
+    {
+        const string Ring = "artifact-ring-of-limits-artifact";
+        // Each limit adds an amount of its own: the numbers of a spell of 1 power for 1 Mana say which of them let it through.
+        ItemArtifact ring = new()
+        {
+            Name = "Ring of Limits", PriceSilver = 1, Description = "A ring.", Order = 99999,
+            Effects =
+            [
+                new SpellPowerPercent { Amount = 100, Element = " Fire " }, new SpellPowerPercent { Amount = 200, MaxTier = 5 }, new SpellPowerPercent { Amount = 400, Categories = ["damage"] },
+                new SpellPowerPercent { Amount = 800, ExcludeElement = " Fire " },
+                new SpellCostPercent { Amount = -100, Element = " Fire " }, new SpellCostPercent { Amount = -200, NamePrefix = "HUNDRED" }, new SpellCostPercent { Amount = -400, MinTier = 5 },
+                new SpellCostPercent { Amount = -800, MaxTier = 5 }, new SpellCostPercent { Amount = -1600, SummonOnly = true }, new SpellCostPercent { Amount = -3200, Categories = ["damage"] },
+                new SpellCostPercent { Amount = -6400, ExcludeElement = " Fire " },
+            ],
+        };
+        Assert.Empty(RecordChecks.Check(ring));
+        using var mod = new ScratchFolder();
+        Directory.CreateDirectory(mod[ItemNames.ArtifactsFolder]);
+        File.WriteAllBytes(mod[$"{ItemNames.ArtifactsFolder}/{Ring}.json"], RecordSerializer.ToJsonUtf8(typeof(ItemArtifact), ring));
+        using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Folder(mod.Root)]);
+        var items = ItemRules.Load(data);
+        var sheet = Sheet(worn: new() { Artifact1 = Ring });
+        var caster = SpellCaster.Of(sheet, items.Context(SheetContext.Plain.WithRaces(SheetCases.ShippedRaces)), items);
+
+        var one = Hundred with { Mana = 1, Power = new() { Base = 1 } };
+        Assert.Equal((1 + 1 + 2 + 4, 1 + 1 + 2 + 4 + 8 + 32), Of(caster, spell: one));
+        Assert.Equal((1 + 1 + 2 + 4, 1 + 1 + 2 + 8 + 32), Of(caster, spell: one with { Tier = 4 }));
+        Assert.Equal((1 + 1, 1 + 1 + 4 + 16), Of(caster, spell: one with { Name = "A Hundred Fires", Tier = 6, Kind = Spell.Summon }));
+        Assert.Equal((1 + 2 + 8, 1 + 2 + 4 + 8 + 64), Of(caster, spell: one with { Element = "ice", Kind = Spell.Support }));
+        // What can't be a limit is said, as the element and the highest tier are.
+        Assert.Equal([$"\"fyre\" isn't a spell element: {string.Join(", ", ItemNames.SpellElements)} (at $.effects[0].excludeElement)", $"\"fyre\" isn't a spell element: {string.Join(", ", ItemNames.SpellElements)} (at $.effects[1].excludeElement)",
+            "the lowest tier is a whole number from 1 to 10, not 11 (at $.effects[2].minTier)", "the lowest tier is a whole number from 1 to 10, not 1.5 (at $.effects[3].minTier)"],
+            RecordChecks.Check(ring with
+            {
+                Effects =
+                [
+                    new SpellPowerPercent { Amount = 1, ExcludeElement = "fyre" }, new SpellCostPercent { Amount = 1, ExcludeElement = "fyre" }, new SpellCostPercent { Amount = 1, MinTier = 11 },
+                    new SpellCostPercent { Amount = 1, MinTier = 1.5 }, new SpellCostPercent { Amount = 1, MinTier = 10 },
+                ],
+            }).Select(problem => problem.ToString()));
     }
 
     [Fact]
@@ -306,6 +357,11 @@ public partial class SpellNumbersTests
         Assert.Equal(15, Worth(10.4, plain with { BattlePower = [Every(40)] }));
         // The cost: 99 with 10 % off is 89, and half of that 44.
         Assert.Equal(44, Of(plain with { GearCost = [Every(10)], BattleCost = [Every(50)] }, spell: Hundred with { Mana = 99 }).Mana);
+        // 25 with 80 % off is a hair less than 5 to the machine, and 4 as in the old game (a Dragon's Dragonbreaths). Ranks alone leave the exact number.
+        Assert.Equal(4, Of(plain with { GearCost = [Every(80)] }, spell: Hundred with { Mana = 25 }).Mana);
+        foreach (var mana in Enumerable.Range(0, 301))
+            for (var bought = 0; bought <= 5; bought++)
+                Assert.Equal((mana, bought, mana * (100 - 5 * bought) / 100), (mana, bought, Of(plain, mana: bought, spell: Hundred with { Mana = mana }).Mana));
         // Neither is ever below 0, and a spell can't cost more than a number holds.
         Assert.Equal((0, 0), Of(plain with { GearPower = [Every(-130)], GearCost = [Every(130)] }));
         Assert.Equal((0, 0), Of(plain with { BattlePower = [Every(-130)], BattleCost = [Every(130)] }));
@@ -339,6 +395,10 @@ public partial class SpellNumbersTests
         Assert.Equal(limits.Length, limits.Select(limit => limit.Scope).Distinct().Count() + 3);
         foreach (var spell in OldOnes)
             Assert.True(SpellScope.All.Has(spell) && SpellScope.Of(new SpellPowerPercent { Element = "all" }).Has(spell) && SpellScope.Of(new SpellCostPercent { ExcludeElement = "all" }).Has(spell));
+        // An element is the same word in any case and with spaces around it, "all" too; a name that begins with it is a name.
+        Assert.All(["fire", "Fire", " FIRE "], word => Assert.Equal(new() { Element = "fire", ExcludeElement = "fire" }, SpellScope.Of(new SpellCostPercent { Element = word, ExcludeElement = word })));
+        Assert.Equal(SpellScope.All, SpellScope.Of(new SpellPowerPercent { Element = "All", ExcludeElement = " ALL " }));
+        Assert.False(SpellScope.Of(new SpellCostPercent { NamePrefix = "all" }).Has(Hundred));
         // What race, gear and battle give is added up only where it is for the spell.
         var ice = new SpellScope { Element = "ice" };
         var caster = new SpellCaster

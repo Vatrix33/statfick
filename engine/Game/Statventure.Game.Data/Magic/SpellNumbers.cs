@@ -60,7 +60,8 @@ public sealed record SpellNumbers
         return Math.Max(0, RoundsDown(spell) ? Math.Floor(worth) : Whole(worth));
     }
 
-    // The sheet's cost is a whole number, and what the battle adds rounds down once more, as in the old game.
+    // The sheet's cost is a whole number, and what the battle adds rounds down once more, as in the old game. With no guard against the shares' binary form,
+    // as there: 25 Mana with 80 % off are a hair less than 5 to the machine, so a Dragon pays 4. The ranks by themselves never make such a cost.
     static int ManaOf(Spell spell, SpellCaster caster, SpellRanks ranks)
     {
         var cost = Math.Max(0, Math.Floor((spell.Mana - caster.CostFlat(spell)) * (1 - caster.CostPercent(spell) / 100) * caster.CostFactor * ranks.ManaFactor));
