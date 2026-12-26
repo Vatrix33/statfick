@@ -40,7 +40,7 @@ public class LayoutReferenceTests
 
     public static UiDocument Build(LayoutFixture fixture)
     {
-        var document = new UiDocument(TestFonts.Library);
+        var document = new UiDocument(fixture.Fonts);
         document.SetViewport(fixture.Width, fixture.Height);
         document.AddStylesheet(LayoutFixtures.BaseCss + fixture.Css, fixture.Name);
         Markup.SetInnerHtml(document.Body, fixture.Html);

@@ -1,7 +1,14 @@
 namespace Statventure.Tests.Ui;
 
 /// <summary>A small page the engine lays out and the game's browser measures (Golden/layout-reference.json).</summary>
-public sealed record LayoutFixture(string Name, int Width, int Height, string Css, string Html);
+public sealed record LayoutFixture(string Name, int Width, int Height, string Css, string Html)
+{
+    /// <summary>Whether the game's two families stand in for each other (<see cref="Canvas.TestFonts.LibraryOfTwoFamilies"/>), as the fixture's font lists say.</summary>
+    public bool TwoFamilies { get; init; }
+
+    /// <summary>The fonts the fixture is laid out with.</summary>
+    public Statventure.Text.FontLibrary Fonts => TwoFamilies ? Canvas.TestFonts.LibraryOfTwoFamilies : Canvas.TestFonts.Library;
+}
 
 /// <summary>
 /// Layout fixtures covering what the game's stylesheet uses: block flow and margins, inline
@@ -927,6 +934,38 @@ public static class LayoutFixtures
             .sum { width: calc(10ch + 10ex); height: max(1ch, 1ex); }
             """, string.Concat(new[] { "", "serif", "bold", "italic serif", "missing" }.Select(font => $"<section class=\"{font}\">" + string.Concat(new[] { "s", "m", "l" }.Select(size =>
                 $"<div class=\"{size} ch\"></div><div class=\"{size} ex\"></div><div class=\"{size} sum\"></div>")) + "<div class=\"ch-size\">size</div><div class=\"ex-size\">size</div><div class=\"line\">line</div></section>\n"))),
+        // A line-height: normal line holds every font its text uses, each with its own ascent, descent and line gap: ℵ ℏ ℜ are only in
+        // STIX (deeper than Lato, with a gap), Ɔ Ʃ only in Lato (taller than STIX). GM7-38. (No bold Ɔ: Engine-Plan.md, the known gap of
+        // a bold character from a fallback font.)
+        new("fallback-lines", 800, 1700, """
+            p, div { margin: 0 0 3px; }
+            p { background: #eee; }
+            .lato { font-family: Lato, "STIX Two Text"; }
+            .stix { font-family: "STIX Two Text", Lato; }
+            .s { font-size: 11px; } .m { font-size: 16px; } .l { font-size: 33.3px; } .xl { font-size: 47px; }
+            .one { line-height: 1; } .num { line-height: 1.7; } .px { line-height: 21px; } .nl { line-height: normal; }
+            .big { font-size: 1.6em; } .small { font-size: .7em; } .bold { font-weight: 700; }
+            .top { vertical-align: top; } .bottom { vertical-align: bottom; } .middle { vertical-align: middle; } .super { vertical-align: super; } .up { vertical-align: 9px; } .tt { vertical-align: text-top; } .tb { vertical-align: text-bottom; }
+            .narrow { width: 90px; }
+            .cut { width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .ib { display: inline-block; background: #ccc; }
+            .f { display: flex; align-items: baseline; gap: 5px; }
+            .g { display: grid; grid-template-columns: 60px 60px; align-items: center; }
+            """, string.Concat(new[] { ("lato", "ℵ", "ℏℜ"), ("stix", "Ɔ", "ƩƆ") }.Select(font => $"<section class=\"{font.Item1}\">" + string.Concat(new[] { "s", "m", "l", "xl" }.Select(size =>
+                $"<p class=\"{size}\">Hx {font.Item2} y</p><p class=\"{size}\">{font.Item3}</p>")) + $"""
+            <p class="m one">Hx {font.Item2} y</p><p class="m num">Hx {font.Item2} y</p><p class="m px">Hx {font.Item2} y</p>
+            <p>Hx <span class="big">{font.Item2}</span> y</p><p>Hx <span class="small">{font.Item2}</span> y</p><p{(font.Item1 == "lato" ? " class=\"bold\"" : "")}>Hx <span>{font.Item2}</span> y</p>
+            <p class="one">Hx <span class="nl">{font.Item2}</span> y</p><p>Hx <span class="one">{font.Item2}</span> y</p><p class="one">Hx <span class="nl"><u class="big">y{font.Item2}</u></span> y</p>
+            <p>Hx <span class="big top">{font.Item2}</span> y</p><p>Hx <span class="big bottom">{font.Item2}</span> y</p><p>Hx <span class="big middle">{font.Item2}</span> y</p>
+            <p>Hx <span class="super">{font.Item2}</span> y</p><p>Hx <span class="up">{font.Item2}</span> y</p><p>Hx <span class="big tt">{font.Item2}</span> y</p><p>Hx <span class="big tb">{font.Item2}</span> y</p>
+            <p class="narrow">one two three {font.Item2} four five six seven {font.Item3} eight nine</p>
+            <p class="cut">Hx y</p><p class="cut">Hx {font.Item2} y Hx Hx Hx Hx</p><p class="cut">Hx Hx Hx Hx Hx Hx {font.Item2}</p>
+            <p>Hx <span class="ib">{font.Item2} y</span> y <span class="ib narrow">one two three {font.Item2} four</span></p>
+            <div class="f"><span>Hx</span><span class="big">{font.Item2}</span><span>y</span></div>
+            <div class="g"><span>{font.Item2} Hx</span><span>Hx</span></div>
+            </section>
+
+            """))) { TwoFamilies = true },
         // A space at the end of a block or before a break isn't there when the text is shaped, so nothing is kerned with it.
         new("text-ends", 900, 900, """
             .ib { display: inline-block; border: 1px solid; font-size: 64px; line-height: 1; vertical-align: top; }

@@ -32,16 +32,8 @@ public class MagicWindowReferenceTests
     [MemberData(nameof(Pictures))]
     public void TheStateHasItsPicture(float scale, string name) => Captures.TheStateHasItsPicture(scale, name);
 
-    // The symbols of the companion's sheet, in a serif the fallback font is deeper than: a line-height: normal line takes only the
-    // ascent of a fallback font (Docs/Engine-Plan.md, the known gaps of 2026-11-14, step 7; waits for the user's go).
-    static readonly KnownDifference[] DeepSymbols =
-    [
-        new(1, "▣", 0.5f, -1), new(1, "▣", 1.5f), new(1, "◈", 1.5f),
-        new(1.65f, "▣", 1.22f, -2.42f), new(1.65f, "▣", 1.21f), new(1.65f, "▣", 1.51f), new(1.65f, "◈", 1.52f), new(1.65f, "♟", -0.3f, 0.6f), new(1.65f, "✦", 0.3f, -0.6f),
-    ];
-
     [Theory]
     [MemberData(nameof(States))]
     public void TheEngineLaysTheStateOutLikeTheBrowser(float scale, string name) =>
-        Captures.TheEngineLaysTheStateOutLikeTheBrowser(scale, name, name == "companion-spells" ? DeepSymbols : []);
+        Captures.TheEngineLaysTheStateOutLikeTheBrowser(scale, name);
 }
