@@ -2,13 +2,15 @@ using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
+using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The old game's recorded scenes played on otherwise (GM5 step A11): whoever's turn it is does something it can, chosen by a seed, or
 /// what its mind holds best. Classes, summons, companions, thralls and worn things come with the scenes; everybody carries a few things to
-/// drink, throw and lay beside, and casts a spell of the elements now and then, though GM7 brings the spells.
+/// drink, throw and lay beside, and strikes and helps as a spell of the elements would now and then; with <see cref="Spells"/> it casts some as well.
 /// </summary>
 static class SeededPlay
 {
@@ -31,13 +33,33 @@ static class SeededPlay
     /// <summary>A seed that is the scene's own, whichever others are played.</summary>
     public static int SeedOf(string name) => name.Aggregate(17, (seed, letter) => unchecked(seed * 31 + letter)) & 0xFFFFFF;
 
+    /// <summary>Spells to cast, by their ids: each with parts of several kinds, and among them everything a part that has a rule does (GM7 step A8).</summary>
+    public static IReadOnlyDictionary<string, Spell> Spells { get; } = new Dictionary<string, Spell>
+    {
+        ["bolt"] = Spelled("fire", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 60, 2) with { More = [CastScenes.More(10, per: SpellMore.CastsInARow)], Chance = 90 },
+            CastScenes.Puts(SpellPart.Target, "burning") with { Chance = 50, SharePercent = 15 }, CastScenes.Lasts(SpellPart.Self, new SpellPowerPercent { Amount = 10, Element = "fire" }, 1)) with { RepeatManaPercent = 20 },
+        ["storm"] = Spelled("ice", Spell.Nobody, CastScenes.Strikes(SpellPart.AllEnemies, 50) with { More = [CastScenes.More(5, per: SpellMore.ElementCasts)] },
+            CastScenes.Puts(SpellPart.AllEnemies, "chilled", 2) with { Chance = 60, Stacks = 2 }, CastScenes.Slows(SpellPart.AllEnemies)),
+        ["hail"] = Spelled("water", Spell.Nobody, CastScenes.Strikes(SpellPart.RandomEnemy, 30, 3), CastScenes.Puts(SpellPart.RandomEnemy, "soaked"), CastScenes.Puts(SpellPart.Self, "blessed") with { SharePercent = 10 }),
+        ["price"] = Spelled("shadow", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 150) with { Penetration = 20, More = [CastScenes.More(50, new() { HpBelowPercent = 50 }), CastScenes.More(1, per: SpellMore.HpMissing)] },
+            CastScenes.Strikes(SpellPart.AnotherEnemy, 50), CastScenes.Heals(SpellPart.Self, 50) with { When = new() { Defeated = true } }) with { HpPercent = 5 },
+        ["mend"] = Spelled("holy", Spell.Ally, CastScenes.Heals(SpellPart.Ally) with { MaxHpPercent = 2 }, new SpellPart.Cure { To = SpellPart.Ally, Amount = 1 }, CastScenes.Puts(SpellPart.Ally, "blessed") with { Percent = 10 },
+            CastScenes.Heals(SpellPart.MostWoundedOtherAlly, 30)),
+        ["ward"] = Spelled("earth", Spell.Nobody, new SpellPart.Barrier { To = SpellPart.AllAllies, Percent = 30, Turns = 2 }, new SpellPart.EndStatuses { To = SpellPart.MostAfflictedAlly, Statuses = ["burning", "bleeding"] },
+            CastScenes.Lasts(SpellPart.OtherAllies, new DefensePercent { Target = "armor", Amount = 10 }, 3)),
+    };
+
+    static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };
+
     /// <summary>The rules of a scene, the elements' statuses and reactions with them.</summary>
-    public static BattleRules RulesOf(JsonElement scene)
+    /// <param name="spells">With <see cref="Spells"/>.</param>
+    public static BattleRules RulesOf(JsonElement scene, bool spells = false)
     {
         var rules = OldScenes.RulesWith(scene, Beasts.Value);
         return new(rules.Items, rules.Sheets)
         {
             Classes = rules.Classes, Creature = rules.Creature, Creatures = rules.Creatures, World = rules.World, Elements = BattleElementsRecordTests.Game, Weather = TestWeatherInBattle.Find,
+            Spells = spells ? new(Spells) : SpellCatalogue.None,
         };
     }
 
@@ -48,7 +70,7 @@ static class SeededPlay
 
     /// <summary>
     /// The scene's battle, begun, its enemies of one name where it gives them none, everybody with four things to use in its pack; the party
-    /// wears some artifacts more, and may hold a weapon that does something by itself.
+    /// wears some artifacts more, and may hold a weapon that does something by itself. All of them know every spell the rules have.
     /// </summary>
     public static Battle Start(JsonElement scene, BattleRules rules, System.Random seed, Func<double> draws, BattleWeather? weather = null)
     {
@@ -72,7 +94,7 @@ static class SeededPlay
                 worn = worn.With(EquipmentSlot.OffHand, null);
                 Wear(EquipmentSlot.PrimaryHand, Weapons[seed.Next(Weapons.Length)]);
             }
-            fighter.Sheet = fighter.Sheet with { Gear = gear with { Items = items, Equipment = worn } };
+            fighter.Sheet = fighter.Sheet with { Gear = gear with { Items = items, Equipment = worn }, Spells = [.. rules.Spells.Spells.Keys.Select(id => new KnownSpell { Id = id })] };
         }
         return battle;
     }
@@ -117,6 +139,9 @@ static class SeededPlay
             foreach (var target in standing)
                 Add(3, battle.WhyNotUseSkill(skill.Id, target, foretold), $"skill {skill.Id}", on => on.UseSkill(skill.Id, on.Find(target.Id)!, foretold));
         }
+        foreach (var spell in actor.Sheet.SpellsOrEmpty.Select(known => known.Id))
+            foreach (var target in standing)
+                Add(1, battle.WhyNotCast(spell, target), $"cast {spell}", on => on.Cast(spell, on.Find(target.Id)!));
         if (battle.OpponentsOf(actor).ToList() is { Count: > 0 } foes)
         {
             var (foe, element, statuses) = (foes[seed.Next(foes.Count)].Id, Elements[seed.Next(Elements.Length)], Statuses(helps: false, seed));

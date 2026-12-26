@@ -8,8 +8,8 @@ namespace Statventure.Game.Data.Battles;
 /// </summary>
 /// <param name="Status">The status's id.</param>
 /// <param name="Chance">In percent; one draw, at 0 and 100 too.</param>
-/// <param name="Turns">The bearer's whole turns (GM5-16); a status with a time of its own passes them by.</param>
-sealed record StatusChance(string Status, double Chance, double Turns)
+/// <param name="Turns">The bearer's whole turns (GM5-16), also for a status with a time of its own (Frozen Tomb's two); none: that time.</param>
+sealed record StatusChance(string Status, double Chance, double? Turns)
 {
     /// <summary>How many stacks at once.</summary>
     public int Stacks { get; init; } = 1;
@@ -44,17 +44,18 @@ public sealed partial class Battle
     TimedEffect Made(Fighter bearer, StatusChance status, double of, Fighter? by)
     {
         var share = of > 0 && status.SharePercent > 0 ? Share(of, status.SharePercent * status.Strength) : 0;
-        return Made(bearer, status.Status, status.Stacks, status.Turns, status.Strength, Math.Floor(status.Amount * status.Strength) + share, by) with
+        return Made(bearer, status.Status, status.Stacks, status.Turns, 1, status.Strength, Math.Floor(status.Amount * status.Strength) + share, by) with
         {
             Unpreventable = status.Unpreventable, Incurable = status.Incurable,
         };
     }
 
-    TimedEffect Made(Fighter bearer, string id, int stacks, double turns, double strength, double amount, Fighter? by)
+    // What a spell says of the turns holds; else a status with a time of its own has that, and any other the turns of what brings it (a reaction).
+    TimedEffect Made(Fighter bearer, string id, int stacks, double? said, double turns, double strength, double amount, Fighter? by)
     {
         var kind = Rules.Elements.Statuses[id];
         var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, kind.EachTurn == BattleStatus.Nothing ? 0 : amount, bearer);
-        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, kind.FixedTurns ?? turns, by);
+        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, said ?? kind.FixedTurns ?? turns, by);
         if (kind.Respite is { } respite)
             timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses) { LostTurnsDontCount = true }, respite.Turns) { Name = respite.Name }] };
         // It waits for the turn that pays for it, a lost one doesn't.
@@ -136,7 +137,7 @@ public sealed partial class Battle
         var status = (BattleEffect.Status)laid.Effect;
         if (status.Kind.Becomes is not { } next || status.Stacks < status.Kind.MostStacks)
             return false;
-        var turned = Made(fighter, next, 1, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
+        var turned = Made(fighter, next, 1, null, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
         if (Refuses(fighter, turned))
         {
             Tell(new EffectRefused(fighter.Id, turned, cause));

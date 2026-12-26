@@ -65,7 +65,8 @@ public sealed record SpellNumbers
     static int ManaOf(Spell spell, SpellCaster caster, SpellRanks ranks)
     {
         var cost = Math.Max(0, Down((spell.Mana - caster.CostFlat(spell)) * (1 - caster.CostPercent(spell) / 100) * caster.CostFactor * ranks.ManaFactor));
-        return (int)Math.Clamp(Down(cost * (1 - SpellPercent.Sum(caster.BattleCost, spell) / 100)), 0, int.MaxValue);
+        return (int)Math.Clamp(Down(cost * (1 - SpellPercent.Sum(caster.BattleCost, spell) / 100) * (1 + caster.CastsInARow * (spell.RepeatManaPercent ?? 0) / 100) * (1 + caster.SecondTargetPercent / 100)),
+            0, int.MaxValue);
     }
 
     /// <summary>
@@ -81,8 +82,8 @@ public sealed record SpellNumbers
     internal static double Whole(double number) => Math.Round(Exact(number), MidpointRounding.ToEven);
 
     /// <summary>Down to a whole number; one that only the shares' binary form keeps a hair below it is that one.</summary>
-    static double Down(double number) => Math.Floor(Exact(number));
+    internal static double Down(double number) => Math.Floor(Exact(number));
 
-    // Without the hair a share like 0.2 is off by.
-    static double Exact(double number) => Math.Round(number, 9);
+    /// <summary>Without the hair a share like 0.2 is off by.</summary>
+    internal static double Exact(double number) => Math.Round(number, 9);
 }

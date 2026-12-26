@@ -76,6 +76,9 @@ public sealed record FighterTraits
 
     /// <summary>How many turns of its own a summon stays; none: for the whole battle.</summary>
     [Field(13)] public int? StaysTurns { get; init; }
+
+    /// <summary>It casts spells though its race can't (<see cref="Effects.SpellcastingDisabled"/>; the old <c>unlivingCaster</c>, a lich).</summary>
+    [Field(14)] public bool CastsDespiteRace { get; init; }
 }
 
 /// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken.</summary>
@@ -119,7 +122,7 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>The id of who called it into the battle; none: it came by itself.</summary>
     public string? SummonedBy { get; init; }
 
-    /// <summary>The id of the creature it was called as, a summon.</summary>
+    /// <summary>The id of the file it is made from: the creature a summon was called as, or the enemy it is (a spell that only some cast asks for it: <see cref="Magic.Spell.Casters"/>).</summary>
     public string? CalledAs { get; init; }
 
     /// <summary>One of the hero's own: the hero or a companion, no summon.</summary>

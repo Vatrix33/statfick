@@ -9,7 +9,7 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// A battle that is written and opened again before every action goes as one that never was (GM5 step A11, GM5-2): many seeded battles
-/// (<see cref="SeededPlay"/>), each played twice with the same draws, and after every action every event and everything either battle
+/// (<see cref="SeededPlay"/>), with spells, each played twice with the same draws, and after every action every event and everything either battle
 /// holds is the same (<see cref="BattleWhole"/>). The state is what the rules made, so nothing in it is put right, and a save can hold it.
 /// </summary>
 public class BattleStatePlayTests
@@ -17,13 +17,15 @@ public class BattleStatePlayTests
     /// <summary>The most actions a battle is followed for.</summary>
     const int Longest = 60;
 
-    // Scenes that bring what is rare: a banner, a plume, broken Armor, seasons, an echo, a duel, standards, thralls, a foretelling …
+    // Scenes that bring what is rare, and without spells, which would crowd it out: a banner, a plume, broken Armor, seasons, an echo, a duel, standards, thralls, a foretelling …
     static readonly HashSet<string> Rare = [
         "artifact-artifact-banner-of-kings-artifact", "artifact-artifact-phoenix-plume-artifact", "masterwork-hellish-rebuke", "masterwork-seventh-cycle", "masterwork-rootbark", "masterwork-noble-hero",
         "effect-crits-harder", "class-knight", "alone-chronomancer", "alone-enlightened", "hero-flagbearer:raise-standard", "enemy-flagbearer:raise-standard", "behind-a-standard",
         "hero-necromancer:raise-thrall", "enemy-necromancer:army-of-the-dead", "hero-beastmaster:call-the-pack", "hero-gladiator:duel", "enemy-gladiator:duel", "hero-death-paladin:final-rite",
         "foretell-skill", "foretell-defend", "masterwork-claw-of-beowulf", "uses-consumable-wraithstep-elixir", "run-from-120-6", "mixed-56", "mixed-32", "mixed-69", "mixed-78", "loses", "roster-11", "fight-36", "carries-2",
     ];
+
+    static bool IsRare(string name) => Rare.Contains(name[(name.IndexOf(' ') + 1)..]);
 
     /// <summary>What the battles that were followed had in them.</summary>
     sealed class Tried
@@ -42,15 +44,16 @@ public class BattleStatePlayTests
     public void ABattleWrittenAndOpenedAtEveryPointGoesAsOneThatWasNot()
     {
         var tried = new Tried();
-        foreach (var (name, scene) in SeededPlay.Scenes(17).Concat(SeededPlay.Scenes(1).Where(one => Rare.Contains(one.Name[(one.Name.IndexOf(' ') + 1)..]))).DistinctBy(one => one.Name))
+        foreach (var (name, scene) in SeededPlay.Scenes(17).Concat(SeededPlay.Scenes(1).Where(one => IsRare(one.Name))).DistinctBy(one => one.Name))
             if (tried.Wrong.Count <= 20)
-                Follow(name, scene, tried);
+                Follow(name, scene, tried, spells: !IsRare(name));
         Assert.True(tried.Wrong.Count == 0, string.Join("\n", tried.Wrong));
         // What came along: were the play to change, this says what it no longer tries.
         Assert.Equal(Enum.GetValues<BattleOutcome>().Order(), tried.Outcomes.Order());
         Assert.InRange(tried.Actions, 3000, 20_000);
         Assert.InRange(tried.Events.Count, 50, 200);
         Assert.InRange(tried.Done.Count, 100, 1000);
+        Assert.Superset(SeededPlay.Spells.Keys.Select(spell => $"cast {spell}").ToHashSet(), tried.Done);
         Assert.Equal(Kept(new()).Select(one => one.What).Order(StringComparer.Ordinal), tried.Held);
         // (No item, class or spell of these scenes brings those; as records they are BattleStateTests'.)
         Assert.Equal(["MeleeRetaliation", "PermanentAttributePercent", "PermanentDefensePercent", "RaceDamageTakenPercent", "SpellDamagePercent", "WeaponDamageTakenPercent"],
@@ -74,9 +77,9 @@ public class BattleStatePlayTests
     }
 
     /// <summary>Plays a scene twice, once written and opened again before every action, and compares the two.</summary>
-    static void Follow(string name, JsonElement scene, Tried tried, string? weather = null)
+    static void Follow(string name, JsonElement scene, Tried tried, string? weather = null, bool spells = true)
     {
-        var (seed, draws, drawn, rules) = (new System.Random(SeededPlay.SeedOf(name)), new System.Random(SeededPlay.SeedOf(name) + 1), new List<double>(), SeededPlay.RulesOf(scene));
+        var (seed, draws, drawn, rules) = (new System.Random(SeededPlay.SeedOf(name)), new System.Random(SeededPlay.SeedOf(name) + 1), new List<double>(), SeededPlay.RulesOf(scene, spells));
         var kept = SeededPlay.Start(scene, rules, seed, () =>
         {
             drawn.Add(draws.NextDouble());
@@ -134,6 +137,7 @@ public class BattleStatePlayTests
             ("lost points waiting", state.Fighters.Any(fighter => fighter.Waiting != WaitingLosses.None)), ("a lost turn", state.Fighters.Any(fighter => fighter.LastLostTurn > 0)), ("a skill that runs", state.Fighters.Any(fighter => fighter.Classes.Skills.Values.Any(skill => skill.Running))),
             ("Ki", state.Fighters.Any(fighter => fighter.Classes.Ki > 0)), ("Blood Supplies", state.Fighters.Any(fighter => fighter.Classes.BloodSupplies > 0)), ("something resting", state.Fighters.Any(fighter => fighter.Classes.Resting.Count > 0)),
             ("a charge", state.Fighters.Any(fighter => fighter.Tally.Charges.Count > 0)), ("something done once", state.Fighters.Any(fighter => fighter.Tally.Once.Count > 0)), ("a memory", state.Fighters.Any(fighter => fighter.Memory.History.Count > 0)),
+            ("a spell again and again", state.Fighters.Any(fighter => fighter.Tally.CastsInARow > 1)), ("spells counted", state.Fighters.Any(fighter => fighter.Tally.CastsByElement.Count > 1)),
             ("an aftermath", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.Aftermath.Count > 0))),
         ];
 

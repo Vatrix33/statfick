@@ -4,6 +4,7 @@ using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Screens.Battle;
 using static Statventure.Game.Tests.ClassScenes;
+using Spell = Statventure.Game.Data.Magic.Spell;
 
 namespace Statventure.Game.Tests;
 
@@ -70,6 +71,7 @@ public class BattleStoryTests
     static readonly Cause Moneyshot = Item("weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1") with { Name = "Moneyshot" }, Keening = Item("weapon-masterwork-keening-40-elmyt-abrei-hmbir-s1") with { Name = "Keening" },
         AnvilHammer = Item("weapon-masterwork-anvil-hammer-40-hfmyt-abrei-rtrei-s1") with { Name = "Anvil Hammer" }, Vampiric = Item("armor-forged-brigandine-1-vpiro-vplin-vpiro-s0"), Rootbark = Item("armor-masterwork-rootbark-100-elmyt-hmwma-elhel-s2");
     static Weapon Of(Cause weapon) => new(weapon.Name, "x", 1, Rules.Items.Get(weapon.Id));
+    static readonly Cause FireBolt = new(CauseKind.Spell, "fire-bolt-fire-damage", "Fire Bolt");
     static readonly Cause Balancer = Item("armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1"), Sunder = Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" };
     static readonly Cause Spikes = Item("armor-forged-scale-armor-30-hmbor-abraw-abraw-s0");
 
@@ -115,6 +117,20 @@ public class BattleStoryTests
         Says("You keeps their footing: no AP lost.", "You keep your footing: no AP lost.", new FootingKept(You)),
         Says(None, "Rally the Line brings your next turn closer.", new MeterPushed(You, 100, Rally)),
         Says(None, "Rally the Line brings Bandit Captain's next turn further away.", new MeterPushed(Foe, -100, Rally)),
+
+        // Spells, with their price; of an enemy's only that it casts one.
+        Says("You casts Fire Bolt (12 Mana, 3 AP).", "You cast Fire Bolt (12 Mana, 3 AP).", new SpellCast(You, Foe, FireBolt, 3, 2), new ManaLost(You, 12, FireBolt, You)),
+        Says("Mira Fenwick casts Fire Bolt (12 Mana, 3 AP).", "Mira Fenwick casts Fire Bolt (12 Mana, 40 HP, 3 AP).",
+            new SpellCast(Mira, Foe, FireBolt, 3, 2), new ManaLost(Mira, 12, FireBolt, Mira), Lost(Mira, 40, FireBolt, Mira)),
+        Says("You casts Fire Bolt (0 Mana, 3 AP).", "You cast Fire Bolt (3 AP).", new SpellCast(You, null, FireBolt, 3, 2)),
+        Says("Enemy 1 casts a spell.", "Bandit Captain casts a spell.", new SpellCast(Foe, You, FireBolt, 3, 2), new ManaLost(Foe, 12, FireBolt, Foe), Lost(Foe, 40, FireBolt, Foe)),
+        Says("Fire Bolt misses Enemy 1.", "Fire Bolt misses Bandit Captain.", new SpellMissed(You, Foe, FireBolt)),
+        Says("Fire Bolt misses You.", "Fire Bolt misses you.", new SpellMissed(Foe, You, FireBolt)),
+        Says("Lament carries Fire Bolt to Enemy 2.", "Lament carries Fire Bolt to Highway Bandit 1.", new SpellCarried(You, Other, FireBolt, new(CauseKind.Item, "x", "Lament"))),
+        // A hit of the caster's own spell on itself is none of the price.
+        Says("Fire Bolt deals 5 fire damage to You.", "You cast Fire Bolt (12 Mana, 3 AP). / Fire Bolt deals 5 Fire damage to you.",
+            new SpellCast(You, null, FireBolt, 3, 2), new ManaLost(You, 12, FireBolt, You), Lost(You, 5, FireBolt, You, element: "fire")),
+        Says("You turns Wheel of the Year: Bloom!", "You turn the Wheel of the Year: Bloom!", new SeasonTurned(You, "Bloom", FireBolt with { Name = "Wheel of the Year: Bloom" })),
 
         // Blows.
         Says("You attacks Enemy 1 with Longsword: 23 damage (critical).", "You attack Bandit Captain with Longsword: 23 damage (critical).", new AttackBegan(You, Foe, 3), Lands(You, Foe, critical: true), Cut(Foe, 23, You)),
@@ -448,6 +464,23 @@ public class BattleStoryTests
         Assert.Equal(["Combat begins against Grey Wolf ×2, Bandit."], Told([Of(Foe), One("enemy-2", "Bandit", BattleSide.Enemies), Of("enemy-3")], new BattleBegan()));
     }
 
+    /// <summary>What a spell's button says (GM7 step A8; the picker that shows it is step C3's): that it is cast, or why it can't be.</summary>
+    [Fact]
+    public void ASpellsButtonSaysWhyItCannotBeCast()
+    {
+        var battle = Field();
+        string Says(Refusal? why, string target = Spell.Enemy) => BattleTexts.Cast(new() { Target = target }, why, battle);
+        Assert.Equal("Cast", Says(null));
+        Assert.Equal(["Choose an enemy", "Choose yourself or an ally", "Choose an ally", "Choose a fallen ally", "Choose yourself or an ally", "Choose an enemy, yourself or an ally"],
+            new[] { Spell.Enemy, Spell.Ally, Spell.OtherAlly, Spell.FallenAlly, Spell.AnyAlly, Spell.EnemyOrAlly }.Select(target => Says(Refusal.NoTarget, target)));
+        Assert.Equal(["You don't know this spell", "Only others can cast it", "Your race can't cast spells", "No second target", "No defeated enemy", "Its creature isn't in the game yet",
+            "Summon already active", "It can't be cast yet", "Not enough AP", "Not enough Mana", "Not enough HP"],
+            new[] { Refusal.NotItsSpell, Refusal.OthersSpell, Refusal.RaceCannotCast, Refusal.NoSecondTarget, Refusal.NoFallenEnemy, Refusal.NoSuchCreature,
+                Refusal.TooManySummons, Refusal.SpellUnfinished, Refusal.TooFewActionPoints, Refusal.TooLittleMana, Refusal.TooFewHp }.Select(why => Says(why)));
+        // Those of every action, in their words.
+        Assert.Equal(["Answer the question first", "A class or a skill forbids it", "It isn't your turn"], new[] { Refusal.AnswerFirst, Refusal.Forbidden, Refusal.NotItsTurn }.Select(why => Says(why)));
+    }
+
     // What says nothing in the log, and where a player sees it instead.
     static readonly Dictionary<Type, string> Silent = new()
     {
@@ -482,8 +515,8 @@ public class BattleStoryTests
             TurnBegan => LineKind.Turn,
             HpLost or StrikeLanded or StruckAgain or PowerReleased or Reacted or BurdenShared { Healing: false } or TrapSprung { Trap: TrapKind.Spring or TrapKind.SpellRune } => LineKind.Hit,
             HpRestored or ManaRestored or Meditated or KiRestored or BurdenShared => LineKind.Heal,
-            ElementsReacted or Summoned => LineKind.Spell,
-            StrikeMissed or EscapeTried => LineKind.Miss,
+            ElementsReacted or Summoned or SpellCast or SpellCarried => LineKind.Spell,
+            StrikeMissed or SpellMissed or EscapeTried => LineKind.Miss,
             Fell or KillCredited or WentHome => LineKind.Fall,
             _ => LineKind.Note,
         };

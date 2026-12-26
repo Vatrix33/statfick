@@ -31,7 +31,7 @@ public sealed record FighterState
     [Field(6)] [Help("The id of who called it into the battle (none: it came by itself).")]
     public string? SummonedBy { get; init; }
 
-    [Field(7)] [Help("The creature it was called as.")]
+    [Field(7)] [Help("The file it is made from: the creature it was called as, or the enemy it is.")]
     public string? CalledAs { get; init; }
 
     /// <summary>Its sheet as it is now; none: the save has it elsewhere (the hero's), and it is handed in as the battle is opened.</summary>
@@ -124,13 +124,17 @@ public sealed record FighterState
                 // One more than the largest number there is would be the least.
                 HitsWithoutCrit = BattleState.Turns(Tally.HitsWithoutCrit), CritsInARow = BattleState.Turns(Tally.CritsInARow), CountedAttacks = BattleState.Turns(Tally.CountedAttacks),
                 EvadedPercent = Math.Max(0, Tally.EvadedPercent), Kills = BattleState.Turns(Tally.Kills),
-                Charges = new Dictionary<string, int>(Tally.Charges.Where(charge => charge.Value > 0).Select(charge => KeyValuePair.Create(charge.Key, BattleState.Turns(charge.Value)))),
+                Charges = Above0(Tally.Charges),
+                CastsInARow = Tally.LastSpell is null ? 0 : BattleState.Turns(Tally.CastsInARow), CastsByElement = Above0(Tally.CastsByElement),
             },
             Memory = Memory with { History = [.. Memory.History.TakeLast(MindMemory.Remembered)] },
             DamageSum = Math.Max(0, DamageSum),
             DamageHistory = [.. DamageHistory.TakeLast(Battle.DamageRemembered)],
         };
     }
+
+    static Dictionary<string, int> Above0(IReadOnlyDictionary<string, int> counts) =>
+        new(counts.Where(count => count.Value > 0).Select(count => KeyValuePair.Create(count.Key, BattleState.Turns(count.Value))));
 
     // As the old game: an enemy's level may be above a hero's (Limitless). A race the data doesn't have is none, as it is for every rule.
     static ActorSheet Corrected(ActorSheet sheet, double? maxHp, double? maxMana, BattleRules rules)

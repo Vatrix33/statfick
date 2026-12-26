@@ -237,6 +237,9 @@ public class SpellRanksTests
                 asked++;
             }
         Assert.Equal(73, asked);
+        // Two kinds that have no rule yet (A12) and whose number is a factor, so what it is above 1 or below counts.
+        Assert.Equal((true, false), (Battle.Harms(new IncomingDefeatChanceTimes { Times = 3 }), Battle.Harms(new IncomingDefeatChanceTimes { Times = 0.5 })));
+        Assert.Equal((false, true), (Battle.Harms(new DefeatChanceTimes { Times = 2 }), Battle.Harms(new DefeatChanceTimes { Times = 0.5 })));
     }
 
     /// <summary>

@@ -133,6 +133,8 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                 AttackBegan attack => Attack(attack.Fighter, attack.Target),
                 ItemUsed used => new(Drunk(used) ? BeatKind.Drink : BeatKind.Item, used.Fighter, used.Target) { Thrown = UseOf(used) == ItemConsumable.Poison },
                 SkillUsed used => new(BeatKind.Skill, used.Fighter, used.Target),
+                // As a skill, until spells have beats of their own (GM7 step C4).
+                SpellCast cast => new(BeatKind.Skill, cast.Fighter, cast.Target),
                 StanceTaken taken => new(BeatKind.Stance, taken.Fighter),
                 Meditated meditated => new(BeatKind.Meditate, meditated.Fighter),
                 EscapeTried tried => new(tried.Escaped ? BeatKind.Flight : BeatKind.Stumble, tried.Fighter),

@@ -32,6 +32,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
 
     public double ArmorPierce { get; init; }
 
+    /// <summary>The points of a resistance it doesn't meet, down to 0 (a spell's, and the ranks bought for it).</summary>
+    public double Penetration { get; init; }
+
     /// <summary>The second element's percentage of the damage, a weapon with an elemental rune; 0: no share is told.</summary>
     public double SecondShare { get; init; }
 
@@ -120,7 +123,7 @@ public sealed partial class Battle
     // is resisted least counts.
     double ResistanceTo(Hit hit, Fighter target, IReadOnlyList<string> elements)
     {
-        var all = elements.Select(element => ResistanceOf(target, element, hit.Magic)).ToArray();
+        var all = elements.Select(element => ResistanceOf(target, element, hit.Magic)).Select(resistance => Math.Min(resistance, Math.Max(0, resistance - hit.Penetration))).ToArray();
         return all switch
         {
             [] => 0,

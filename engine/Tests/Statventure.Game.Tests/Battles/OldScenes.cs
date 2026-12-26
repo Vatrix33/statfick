@@ -4,6 +4,7 @@ using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -57,12 +58,14 @@ static class OldScenes
     /// and the scene's hour. A sheet has no classes yet (GM8), so it carries the number of what it has where nothing in a battle looks.
     /// </summary>
     /// <param name="items">Other items than the shipped ones: <see cref="OldItems"/> for a scene of the old game's.</param>
-    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts, ItemRules? items = null)
+    /// <param name="spells">The spells there are, for a scene with spells.</param>
+    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts, ItemRules? items = null, SpellCatalogue? spells = null)
     {
         var minutes = Number(scene, "minutes", 480) % 1440;
         return new(items ?? ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
         {
             Classes = sheet => sheet.FreePoints > 0 && sheet.FreePoints <= LazyKits.Count ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
+            Spells = spells ?? SpellCatalogue.None,
             Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),
             World = place => place == EffectCondition.Day ? minutes is >= 360 and < 1080 : place == EffectCondition.Night && minutes is < 360 or >= 1080,
         };
@@ -188,6 +191,7 @@ static class OldScenes
         Inert = Flag(form, "inert"),
         StaysTurns = form.TryGetProperty("state", out var state) && state.TryGetProperty("summonDurationTurns", out var stays) ? stays.GetInt32() : null,
         Boss = Flag(form, "unique"),
+        CastsDespiteRace = state.ValueKind == JsonValueKind.Object && Flag(state, "unlivingCaster"),
         Bounty = new Bounty
         {
             ExperienceFactor = Number(form, "experienceRewardMultiplier", 1),
@@ -267,16 +271,17 @@ static class OldScenes
             "crit-damage-percent" => new BattleEffect.CritDamagePercent(amount),
             "armor-pierce-percent" => new BattleEffect.ArmorPiercePercent(amount),
             "rise-again-percent" => new BattleEffect.RiseAgain(amount),
-            "class-poison" => new BattleEffect.Poison(amount, Number(form, "percentMaxHp"), form.TryGetProperty("itemPoison", out var thrown) && thrown.GetBoolean()),
+            "class-poison" => new BattleEffect.Poison(amount, Number(form, "percentMaxHp"), form.TryGetProperty("itemPoison", out var thrown) && thrown.GetBoolean(), Number(form, "healingPenalty")),
             "delayed-hp-loss-percent" => new BattleEffect.DelayedLoss(amount),
             "undying" => new BattleEffect.Undying(Number(form, "healPercent")),
             "potion-barrier" => new BattleEffect.TimedBarrier(amount),
             "element-resistance-percent" => new BattleEffect.ResistancePercent(List("elements"), amount),
             "elite-damage-percent" => new BattleEffect.EliteDamagePercent(amount),
             "healing-received-percent" => new BattleEffect.HealingPercent(amount),
-            "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount),
+            "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount, Text(form, "element")),
+            "incoming-race-damage-percent" => new BattleEffect.RaceDamageTakenPercent(List("raceIds"), amount),
             "incoming-spell-miss-chance" => new BattleEffect.SpellsMissPercent(amount),
-            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element")) { ExcludeElement = List("excludedElements").SingleOrDefault() },
+            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element") ?? List("elements").SingleOrDefault()) { ExcludeElement = List("excludedElements").SingleOrDefault() },
             "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount, Text(form, "element")) { ExcludeElement = List("excludedElements").SingleOrDefault() },
             "hunter-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), Number(form, "hitPercent"), false, 0, Text(form, "skillKey")),
             "tactical-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), 0, true, Number(form, "turnAdvance"), null),

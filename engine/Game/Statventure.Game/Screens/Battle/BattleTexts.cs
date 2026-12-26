@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Screens.Sheet;
 
 namespace Statventure.Game.Screens.Battle;
@@ -91,6 +92,32 @@ static class BattleTexts
         Refusal.TooManyTraps => $"Trap limit reached ({battle.TrapsOf(user.Side)}/{battle.TrapLimitOf(user)})",
         Refusal.TooFewActionPoints => "Not enough AP",
         _ => Why(refusal.Value, battle, Battle.ItemCost, ActionRestriction.Item),
+    };
+
+    /// <summary>What a spell's button says: that pressing it casts it, or why it can't be cast (the old picker's <c>reason</c>).</summary>
+    public static string Cast(Spell spell, Refusal? refusal, Battle battle) => refusal switch
+    {
+        null => "Cast",
+        Refusal.NotItsSpell => "You don't know this spell",
+        Refusal.OthersSpell => "Only others can cast it",
+        Refusal.RaceCannotCast => "Your race can't cast spells",
+        Refusal.NoTarget => spell.Target switch
+        {
+            Spell.Enemy => ChooseEnemy,
+            Spell.OtherAlly => "Choose an ally",
+            Spell.FallenAlly => "Choose a fallen ally",
+            Spell.EnemyOrAlly => "Choose an enemy, yourself or an ally",
+            _ => ChooseFriend,
+        },
+        Refusal.NoSecondTarget => "No second target",
+        Refusal.NoFallenEnemy => "No defeated enemy",
+        Refusal.NoSuchCreature => "Its creature isn't in the game yet",
+        Refusal.TooManySummons => "Summon already active",
+        Refusal.SpellUnfinished => "It can't be cast yet",
+        Refusal.TooFewActionPoints => "Not enough AP",
+        Refusal.TooLittleMana => "Not enough Mana",
+        Refusal.TooFewHp => "Not enough HP",
+        _ => Why(refusal.Value, battle, 0, ActionRestriction.Spell),
     };
 
     /// <summary>
