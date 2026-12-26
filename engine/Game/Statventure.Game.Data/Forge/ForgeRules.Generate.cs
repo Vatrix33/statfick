@@ -146,24 +146,6 @@ public sealed partial class ForgeRules
     }
 
     /// <summary>
-    /// FE's <c>armorRuneConflict</c> (933–940): why a rune can't go into armour with these slots, runes and fixed runes
-    /// ("" when it can): an unknown rune, no empty slot, the same rune there, another of its group there (but element runes).
-    /// </summary>
-    string ArmorRuneConflict(int slots, IReadOnlyList<string> runes, IReadOnlyList<string> fixedRunes, string runeId)
-    {
-        if (!Runes.TryGetValue(runeId, out var rune))
-            return "Unknown rune";
-        if (runes.Count >= slots)
-            return "No empty rune slot";
-        var all = fixedRunes.Concat(runes).ToList();
-        if (all.Contains(runeId))
-            return "This rune is already slotted";
-        if (rune.Group != "element" && all.Any(owned => Runes[owned].Group == rune.Group))
-            return "A rune of this kind is already slotted";
-        return "";
-    }
-
-    /// <summary>
     /// FE's <c>generateMasterwork</c> (1401–1437): a masterwork's spec at the level of whoever gets it, none for an unknown
     /// key. A staff's or wand's: its maker's stone of its element (without a main maker, one of those who cut it), a Greater
     /// cut, the finest handle. Armour's: its main part Mythilium by its main maker, the others Mythilium a quarter of the

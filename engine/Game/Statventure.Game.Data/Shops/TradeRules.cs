@@ -125,14 +125,18 @@ public sealed class TradeRules(ItemRules items)
     /// (<c>sellableEntries</c>) and those <paramref name="inUse"/> elsewhere: what lies before the cauldron
     /// (<see cref="Cauldron.Filled"/>, fault A 17).
     /// </summary>
-    public IReadOnlyList<ShopEntry> SellableIn(ShopKind shop, ActorSheet hero, IReadOnlyCollection<string>? inUse = null)
+    public IReadOnlyList<ShopEntry> SellableIn(ShopKind shop, ActorSheet hero, IReadOnlyCollection<string>? inUse = null) =>
+        Sellable(hero, item => Takes(shop, item), inUse);
+
+    /// <summary>The same for any buyer, by what they take (the runecarvers': <see cref="RuneTrade"/>).</summary>
+    internal IReadOnlyList<ShopEntry> Sellable(ActorSheet hero, Func<GameItem, bool> takes, IReadOnlyCollection<string>? inUse)
     {
         var gear = hero.GearOrEmpty;
         var used = items.RequiredCounts(gear.Equipment).ToDictionary(needed => needed.Id, needed => needed.Count);
         foreach (var id in inUse ?? [])
             used[id] = used.GetValueOrDefault(id) + 1;
         return [.. gear.Items.GroupBy(id => id).Select(copies => new ShopEntry { Item = copies.Key, Quantity = copies.Count() - used.GetValueOrDefault(copies.Key) })
-            .Where(entry => entry.Quantity > 0 && Takes(shop, items.GetOrUnavailable(entry.Item)))];
+            .Where(entry => entry.Quantity > 0 && takes(items.GetOrUnavailable(entry.Item)))];
     }
 
     /// <summary>The same without the favourites: what "Sell all non-favorites" sells.</summary>
@@ -143,19 +147,27 @@ public sealed class TradeRules(ItemRules items)
     /// Sells the entries asked for, no more of each than can be sold here: the first copies in the pack go, the purse is
     /// changed into the largest coins, and a favourite's star goes with its last copy (fault T 12).
     /// </summary>
-    public Sale Sell(ShopKind shop, ActorSheet hero, IEnumerable<ShopEntry> wanted, TradeBonuses bonuses, IReadOnlyCollection<string>? inUse = null)
+    public Sale Sell(ShopKind shop, ActorSheet hero, IEnumerable<ShopEntry> wanted, TradeBonuses bonuses, IReadOnlyCollection<string>? inUse = null) =>
+        Sold(SellableIn(shop, hero, inUse), hero, wanted, bonuses, "item", "Those items cannot be sold here.");
+
+    /// <summary>The same of what any buyer takes, in their words.</summary>
+    internal Sale Sold(IReadOnlyList<ShopEntry> sellable, ActorSheet hero, IEnumerable<ShopEntry> wanted, TradeBonuses bonuses, string noun, string nothing)
     {
-        var there = SellableIn(shop, hero, inUse).ToDictionary(entry => entry.Item, entry => entry.Quantity);
+        var there = sellable.ToDictionary(entry => entry.Item, entry => entry.Quantity);
         var sold = wanted.GroupBy(entry => entry.Item)
-            .Select(entries => (Id: entries.Key, Count: Math.Min(there.GetValueOrDefault(entries.Key), entries.Sum(entry => entry.Quantity))))
-            .Where(entry => entry.Count > 0).ToList();
+            .Select(entries => new ShopEntry { Item = entries.Key, Quantity = Math.Min(there.GetValueOrDefault(entries.Key), entries.Sum(entry => entry.Quantity)) })
+            .Where(entry => entry.Quantity > 0).ToList();
         if (sold.Count == 0)
-            return new(hero, 0, 0, "Those items cannot be sold here.");
-        var (count, silver) = (sold.Sum(entry => entry.Count), sold.Sum(entry => entry.Count * SalePriceOf(items.GetOrUnavailable(entry.Id), bonuses)));
-        var gear = sold.Aggregate(hero.GearOrEmpty, (left, entry) => left.Without(entry.Id, entry.Count));
+            return new(hero, 0, 0, nothing);
+        var (count, silver) = (sold.Sum(entry => entry.Quantity), SilverFor(sold, bonuses));
+        var gear = sold.Aggregate(hero.GearOrEmpty, (left, entry) => left.Without(entry.Item, entry.Quantity));
         return new(hero with { Gear = gear, Purse = ShopRules.Earn(hero.Purse, silver) }, count, silver,
-            $"Sold {count} {(count == 1 ? "item" : "items")} for {ShopRules.FormatPrice(silver)}.");
+            $"Sold {count} {noun}{(count == 1 ? "" : "s")} for {ShopRules.FormatPrice(silver)}.");
     }
+
+    /// <summary>What these bring together, each at its <see cref="SalePriceOf"/>.</summary>
+    internal double SilverFor(IEnumerable<ShopEntry> entries, TradeBonuses bonuses) =>
+        entries.Sum(entry => entry.Quantity * SalePriceOf(items.GetOrUnavailable(entry.Item), bonuses));
 
     /// <summary>
     /// The question before a sale, or null when it is made at once: one rule for all shops (GM6-7). Asked before a favourite goes,
@@ -163,10 +175,9 @@ public sealed class TradeRules(ItemRules items)
     /// </summary>
     public string? QuestionBefore(ShopKind shop, ActorSheet hero, IReadOnlyList<ShopEntry> wanted, SaleScope scope, TradeBonuses bonuses)
     {
-        var starred = wanted.Any(entry => hero.GearOrEmpty.Favourites.Contains(entry.Item));
-        if (!starred && (scope == SaleScope.One || !wanted.Any(entry => IsRare(items.GetOrUnavailable(entry.Item)))))
+        if (!AsksBefore(hero, wanted, scope, out var starred))
             return null;
-        var (count, price) = (wanted.Sum(entry => entry.Quantity), ShopRules.FormatPrice(wanted.Sum(entry => entry.Quantity * SalePriceOf(items.GetOrUnavailable(entry.Item), bonuses))));
+        var (count, price) = (wanted.Sum(entry => entry.Quantity), ShopRules.FormatPrice(SilverFor(wanted, bonuses)));
         var name = items.GetOrUnavailable(wanted[0].Item).Name;
         return (starred ? "This item is favorited. " : "") + scope switch
         {
@@ -174,6 +185,13 @@ public sealed class TradeRules(ItemRules items)
             SaleScope.Row => $"Sell all {count} unequipped copies of {name} for {price}? Equipped copies will be kept.",
             _ => $"Sell all {count} non-favorited items to the {NameOf(shop)} for {price}? Favorites, equipped copies, and items this shop cannot buy will be kept.",
         };
+    }
+
+    /// <summary>Whether a sale is asked about (GM6-7), whoever buys, and whether a favourite is in it.</summary>
+    internal bool AsksBefore(ActorSheet hero, IReadOnlyList<ShopEntry> wanted, SaleScope scope, out bool starred)
+    {
+        starred = wanted.Any(entry => hero.GearOrEmpty.Favourites.Contains(entry.Item));
+        return starred || scope != SaleScope.One && wanted.Any(entry => IsRare(items.GetOrUnavailable(entry.Item)));
     }
 
     static bool IsRare(GameItem item) => StockRules.Rank(item.Rarity) >= StockRules.Rank("rare");

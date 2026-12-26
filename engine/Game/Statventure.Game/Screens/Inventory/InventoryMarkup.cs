@@ -397,8 +397,7 @@ static class InventoryMarkup
     public static string Runes(ForgeSpec spec, bool armour, ForgeRules forge)
     {
         string Text(string rune) => armour ? forge.ArmorRuneText(rune) : forge.RuneText(rune);
-        var fixedRunes = !string.IsNullOrEmpty(spec.Masterwork) && forge.Tables.Masterworks.TryGetValue(spec.Masterwork, out var masterwork) ? masterwork.FixedRunes : [];
-        var fixedMarkup = string.Concat(fixedRunes.Select(rune =>
+        var fixedMarkup = string.Concat(forge.FixedRunes(spec).Select(rune =>
             "<span class=\"forged-rune is-fixed rarity-" + forge.Tables.Runes[rune].Rarity + "\"><span class=\"forged-rune-glyph\" aria-hidden=\"true\">" + RuneIcon() +
             "</span><span class=\"forged-part-text\"><strong>" + E(forge.Tables.Runes[rune].Name) + " · fixed</strong><em>" + E(Text(rune)) +
             " · part of the masterwork, cannot be removed</em></span></span>"));
