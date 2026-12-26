@@ -415,12 +415,12 @@ public class BattleItemsTests
     [Fact]
     public void AToxinRootsWhoeverItStrikes()
     {
-        // Two Action Points off the next turn (GM5-193), of a boss too: a loss of them isn't halved. Twice in a turn is no more than once.
+        // Two Action Points off the next turn (GM5-193), of a boss too: a loss of them isn't halved, nor said to be (GM5-194). Twice in a turn is no more than once.
         var hero = Hero(["Paralytic Toxin", "Paralytic Toxin"]);
         var foe = Foe(traits: new() { Boss = true });
         var table = new Table(hero, foe);
         var happened = table.Use("Paralytic Toxin", foe, 0.999);
-        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 2, ActionPointLoss.Roots, CauseOf("Paralytic Toxin") with { Name = "Paralytic Toxin (half strength)" })], happened);
+        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 2, ActionPointLoss.Roots, CauseOf("Paralytic Toxin"))], happened);
         table.Use("Paralytic Toxin", foe, 0.999);
         Assert.Equal(new WaitingLosses(Roots: 2), foe.Waiting);
         Assert.Equal([new ActionPointsLost("foe", 2, ActionPointLoss.Roots), new TurnBegan("foe", 3)], table.Do(battle => battle.EndTurn()).Skip(1));
