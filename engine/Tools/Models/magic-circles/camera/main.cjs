@@ -1,6 +1,7 @@
 "use strict";
 // Photographs the magic circles' pages (GM7 step D4; ../README.md) in Chromium 152, through Tools/Scripts/chromium.sh. Usage:
 //   chromium.sh <this folder> --jobs=/abs/jobs.json --scale=1
+// "circle" in a job: how wide the mock-up's circle has to be.
 // A job: { page, width, height, out } makes one picture; with "times": [seconds, …] one a time, <out>-000.png and on, every animation of the
 // page stopped at that moment of the page's own clock.
 const { app, BrowserWindow } = require("electron");
@@ -27,7 +28,30 @@ app.whenReady().then(async () => {
       return [document.documentElement.clientWidth, document.documentElement.clientHeight, innerWidth, innerHeight]; })()`, true);
     if (inner !== job.width || tall !== job.height)
       throw new Error(`${job.out}: the window is ${inner} x ${tall}, not ${job.width} x ${job.height}`);
-    const shoot = async file => fs.writeFileSync(file, (await page.capturePage()).toPNG());
+    // What the sheets call "as large as in the menu" has to be the mock-up's size, and a list row's small line stays one line.
+    // (At 1.65 lines round to other pixels: up to 2 px.)
+    if (job.circle) {
+      const [wide, broken] = await page.executeJavaScript(`(() => {
+        const breaks = e => { const all = document.createRange(); all.selectNodeContents(e); const ends = [...all.getClientRects()].map(r => r.bottom); return Math.max(...ends) - Math.min(...ends) > 6; };
+        return [document.querySelector(".augment-panel > .augment-circle").getBoundingClientRect().width, [...document.querySelectorAll(".shop-row-main small")].filter(breaks).map(e => e.textContent)];
+      })()`, true);
+      if (Math.abs(wide - job.circle) > 2 || broken.length)
+        throw new Error(`${job.out}: the circle is ${wide} px wide (${job.circle} in pages.py); rows that break: ${broken.join(", ") || "none"}`);
+    }
+    // The window may still show an older picture than its page is (a large sheet takes a while): a spot in the corner is put into the page, waited
+    // for in the picture and taken out again, so what is written has all that was there before it.
+    const wait = async there => {
+      await page.executeJavaScript(there ? `{ const spot = document.createElement("i"); spot.id = "camera-spot"; spot.style = "position:fixed;right:0;bottom:0;width:3px;height:3px;background:#f0f;z-index:9999"; document.body.append(spot); } ${drawn}`
+        : `document.getElementById("camera-spot").remove(); ${drawn}`, true);
+      for (let tries = 0; tries < 200; tries++) {
+        const picture = await page.capturePage(), last = picture.toBitmap().subarray(-4);
+        if ((last[0] === 255 && last[1] === 0 && last[2] === 255) === there)
+          return picture;
+        await new Promise(r => setTimeout(r, 50));
+      }
+      throw new Error(`${job.out}: the window doesn't show the page`);
+    };
+    const shoot = async file => { await wait(true); fs.writeFileSync(file, (await wait(false)).toPNG()); };
     if (!job.times)
       await shoot(job.out + ".png");
     else

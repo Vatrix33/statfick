@@ -76,7 +76,8 @@
 .augment-lists .shop-stock-list { flex: 1 1 0; }
 .augment-lists .shop-list-title + .shop-stock-list + .shop-list-title { border-top: 1px solid var(--line-strong); }
 :root .augment-lists .shop-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; padding: 5px 10px; }
-.augment-seal { display: block; width: 38px; height: 38px; }
+.augment-seal, .augment-seal svg { display: block; width: 38px; height: 38px; }
+.augment-ranks-short { display: none; }
 .augment-lists .shop-row-price small { display: block; color: var(--muted); font-weight: 400; font-size: .6875rem; }
 :root .augment-lists .shop-row.is-placed { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--paper)); }
 
@@ -92,10 +93,14 @@
   :root .augment-button { min-height: 30px; padding: 5px 9px; font-size: .75rem; }
   :root .augment-lists .shop-stock-list { padding: 6px; }
   :root .augment-lists .shop-row { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 0 7px; padding: 4px 6px; }
-  .augment-seal { width: 26px; height: 26px; }
+  .augment-seal, .augment-seal svg { width: 26px; height: 26px; }
   .augment-lists .shop-row-main strong { font-size: .8125rem; }
   .augment-lists .shop-row-main small { font-size: .625rem; letter-spacing: 0; }
-  .augment-lists :is(.shop-row-price, .augment-kind) { display: none; }
+  /* The ranks stand beside the name. The seal and the edge say the element: its word goes, so the line below stays one line. */
+  .augment-lists :is(.shop-row-price, .augment-element) { display: none; }
+  :root .augment-lists .shop-row-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: baseline; max-width: none; }
+  .augment-lists .shop-row-main small { grid-column: 1 / -1; }
+  .augment-ranks-short { display: block; color: var(--ember-dark); font: 700 .75rem/1.2 var(--font-ui); }
   :root .augment-lists .shop-row-actions { grid-column: 3; }
   :root .augment-lists .shop-row-actions button { min-height: 26px; padding: 3px 7px; font-size: .6875rem; }
 }

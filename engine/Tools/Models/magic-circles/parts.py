@@ -2,11 +2,15 @@
 ranks, the ties from the spots to the middle, and the circle with nothing in it."""
 import math
 
-from draw import Layer, arc, at, bent, corners, curve, disc, mixed, number, placed
+from draw import Layer, arc, at, corners, curve, disc, mixed, number, placed, raised
 from elements import HEART, INNER, MEDAL, OUTER, RING, SIGNS, TONES
 
 KINDS = ("damage", "support", "summon")
 SPOT = 40            # half a spot's own box, in the circle's units
+MARK = 36            # the ring round the chosen spot; MARK_EDGE with its ink
+MARK_EDGE = MARK + 3
+BEAD, BEAD_INK, BEADS_APART = 3.3, 1.7, 9.2      # a rank's bead on the line to the middle, and from one to the next
+CLEAR, DULL = 3, 2.2     # what has to be seen stands this much from its ground (contrast), and what can't be had
 CREAM, GOLD, INK = "#fff6de", "#dcb469", "#17110d"
 
 # A circle that isn't lit: chalk on slate.
@@ -121,6 +125,14 @@ def attribute(layer, name, colour, dim, size=1.0):
 
 # ---------- A spot ----------
 
+def lines(t, shut):
+    """The tones of a spot's lines: its rim without a rank, its rim with ranks, a gem that isn't there yet, its sign."""
+    if not shut:
+        return *[raised(t["main"], t["light"], t["ground"], CLEAR)] * 2, raised(t["deep"], t["main"], t["ink"], CLEAR), t["light"]
+    dull = lambda tone, share, ground, toward="light": raised(mixed(t[tone], t["ground"], share), t[toward], t[ground], DULL)
+    return dull("deep", .35, "ground", "main"), dull("main", .5, "ground"), dull("deep", .35, "ink", "main"), dull("light", .52, "ground")
+
+
 def spot(element, name, ranks=0, most=5, state="open", chosen=False, manner="ink"):
     """An attribute's place on the ring, in a box of its own (SPOT to each side of 0, 0).
 
@@ -131,25 +143,26 @@ def spot(element, name, ranks=0, most=5, state="open", chosen=False, manner="ink
     full = ranks >= most
     open_, shut = state == "open" and not full, state == "shut" and not full
     dull = lambda tone, share=.5: mixed(t[tone], t["ground"], share) if shut else t[tone]
+    empty_rim, full_rim, missing, written = lines(t, shut)
     layer = Layer(f"spot-{element}-{name}-{ranks}-{most}-{state}-{int(chosen)}-{manner}", t, manner)
     if chosen:
-        layer.fill(disc(0, 0, 36), INK, .7)
-        layer.stroke(disc(0, 0, 36), INK, 6)
-        layer.stroke(disc(0, 0, 36), CREAM, 2.6)
+        layer.fill(disc(0, 0, MARK), INK, .7)
+        layer.stroke(disc(0, 0, MARK), INK, (MARK_EDGE - MARK) * 2)
+        layer.stroke(disc(0, 0, MARK), CREAM, 2.6)
     elif open_:
         layer.halo([(0, .5), (.66, .60), (1, 0)], SPOT)
     # The disc: its rim grows with the ranks.
     rim = 2 + ranks * .62
     layer.fill(disc(0, 0, 25 + rim / 2 + 2.2), t["ink"])
-    layer.fill(disc(0, 0, 25), mixed(t["ground"], t["main"], .32) if chosen else t["ground"])
+    layer.fill(disc(0, 0, 25), mixed(t["ground"], t["deep"], .5) if chosen else t["ground"])
     if ranks == 0:
-        layer.stroke(disc(0, 0, 24), dull("deep", .35) if shut else t["main"], 2.2, dash="5.4 4.4")
+        layer.stroke(disc(0, 0, 24), empty_rim, 2.2, dash="5.4 4.4")
     else:
-        layer.stroke(disc(0, 0, 25), dull("main"), rim)
+        layer.stroke(disc(0, 0, 25), full_rim, rim)
         layer.stroke(disc(0, 0, 25 + rim / 2 - .7), dull("light"), 1.4)
     if full:
         layer.stroke(disc(0, 0, 21), t["light"], 1.3, .9)
-    attribute(layer, name, dull("light", .52) if shut else t["white"] if ranks or chosen else t["light"], t["ground"], .98)
+    attribute(layer, name, t["white"] if (ranks or chosen) and not shut else written, t["ground"], .98)
     # What the ranks are: gems along the lower edge, as many places as there can be ranks.
     step = 33
     for i in range(most):
@@ -162,7 +175,7 @@ def spot(element, name, ranks=0, most=5, state="open", chosen=False, manner="ink
         if there:
             layer.fill(corners(placed([(0, -6.2), (4.9, 0), (0, 6.2)], x, y, 1.0, a)), dull("main", .3))
         else:
-            layer.stroke(corners(gem), dull("deep", .35), 1.3)
+            layer.stroke(corners(gem), missing, 1.6)
     if full:
         # All its ranks: the rim closes in points.
         for a in (-72, -36, 0, 36, 72):
@@ -171,7 +184,7 @@ def spot(element, name, ranks=0, most=5, state="open", chosen=False, manner="ink
     if chosen:
         # Four points on the ring that marks it, toward the spot.
         for a in (-135, -45, 45, 135):
-            x, y = at(a, 36)
+            x, y = at(a, MARK)
             arrow = corners(placed([(-4.2, -2.4), (0, 4.4), (4.2, -2.4)], x, y, 1, a))
             layer.stroke(arrow, INK, 3)
             layer.fill(arrow, CREAM)
@@ -188,12 +201,18 @@ def places(count):
     return [360 * i / count for i in range(count)]
 
 
+def beads(ranks):
+    """How far from the middle each rank's bead lies: side by side in what is free between the medallion and the mark round a chosen spot."""
+    middle = (MEDAL + 5.5 + RING - MARK_EDGE) / 2
+    return [middle + (i - (ranks - 1) / 2) * BEADS_APART for i in range(ranks)]
+
+
 def ties(element, spots, manner="ink"):
-    """The lines from the middle to the spots, a bead for each rank. `spots`: (angle, ranks, chosen)."""
+    """The lines from the middle to the spots, a round bead for each rank (the gems on the spot are pointed). `spots`: (angle, ranks)."""
     t = TONES[element]
     layer = Layer(f"{element}-{manner}-ties", t, manner)
     near, far = MEDAL + 5, RING - 27
-    for angle, ranks, chosen in spots:
+    for angle, ranks in spots:
         (x0, y0), (x1, y1) = at(angle, near), at(angle, far)
         d = f"M{number(x0)} {number(y0)}L{number(x1)} {number(y1)}"
         if not ranks:
@@ -204,9 +223,7 @@ def ties(element, spots, manner="ink"):
         layer.stroke(d, t["ink"], wide + 4.4)
         layer.stroke(d, t["main"], wide)
         layer.stroke(d, t["light"], max(1.2, wide - 3.6))
-        for i in range(ranks):
-            x, y = at(angle, (near + far) / 2 + (i - (ranks - 1) / 2) * 10.6)
-            layer.cel([(corners(placed([(0, -5.4), (4.8, 0), (0, 5.4), (-4.8, 0)], x, y, 1, angle)), "white", [])], 1.9)
+        layer.cel([(disc(*at(angle, far_), BEAD), "white", []) for far_ in beads(ranks)], BEAD_INK)
     return layer
 
 

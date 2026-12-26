@@ -25,11 +25,18 @@ in, the same picture out, no picture file by hand.
 From `engine/`; the pictures go to a folder outside the repo.
 
 - `python3 Tools/Models/magic-circles/samples.py --check`: every drawing holds only what the interface's painter reads (see
-  below) and stays in its box. It makes nothing. The other commands run it first.
+  below) and stays in its box; a spot's rim, its sign and the gems of missing ranks stand off from their ground in every element
+  (3 to 1, what can't be had 2.2 to 1); the beads on a line are as many as the ranks, apart, and clear of the medallion and of
+  the mark round a chosen spot; the spells in the mock-ups have the tier, kind and attributes of their approved drafts
+  (`Docs/Port-Tasks/12_Spell_Rework/`). It makes nothing. The other commands run it first.
 - `python3 Tools/Models/magic-circles/samples.py --svg <folder>`: every drawing as an SVG file.
 - `python3 Tools/Models/magic-circles/samples.py --out <folder> [--only <part of a name>] [--scale 1.65]`: the sheets and
   mock-ups as PNG, the films as AVIF. At 1.65 only what fits on a screen of 2560 × 1600 (the small mock-ups, the sheet with
   one to six spots). It needs Pillow with AVIF, and Electron through `Tools/Scripts/chromium.sh`.
+
+It stops if a mock-up's circle isn't as wide as the sheets say (`LARGE`, `SMALL` in `pages.py`), if a row's small line breaks in
+the lists, or if a film jumps when it starts over. The parts turn too slowly to come round in a film (one to five minutes), so a
+film's end fades into its beginning; the fade isn't part of the design.
 
 ## How a circle is put together
 
@@ -43,8 +50,10 @@ when it moves.
   rays, moons, leaves, skulls and ribs, hanging drops. The marks on the ring and the figure in the heart are its own too.
 - **Manner.** "ink": flat tones lined with ink, as the battle's drawings (the way the sheets show). "light": the same shapes as
   lines of light (the other way; the sheet of the two manners).
-- **Ranks.** A gem on the spot's lower edge for each rank, a rim that grows a little with each, and a bead on the line to the
-  middle for each. All ranks close the rim in points.
+- **Ranks.** A gem on the spot's lower edge for each rank, a rim that grows a little with each, and a round bead on the line to
+  the middle for each. All ranks close the rim in points.
+- **Tones.** `TONES` in `elements.py`, near those of the element's approved status in battle. For Basic and Death the old game's
+  spells had other colours: `STAGE_TONES`, shown on the sheet of the two tones until the user has chosen.
 
 ## What the painter reads
 

@@ -20,6 +20,21 @@ def mixed(colour, other, share):
     return "#" + "".join(f"{round(x + (y - x) * share):02x}" for x, y in zip(a, b))
 
 
+def contrast(one, other):
+    """How far two colours stand apart in brightness, 1 to 21, as WCAG counts it."""
+    def bright(colour):
+        parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        red, green, blue = (p / 12.92 if p <= .04045 else ((p + .055) / 1.055) ** 2.4 for p in parts)
+        return .2126 * red + .7152 * green + .0722 * blue
+    dark, light = sorted((bright(one), bright(other)))
+    return (light + .05) / (dark + .05)
+
+
+def raised(colour, toward, ground, least):
+    """A colour with as little of `toward` in it as makes it stand `least` to 1 from its ground."""
+    return next((tone for tone in (mixed(colour, toward, share / 20) for share in range(21)) if contrast(tone, ground) >= least), toward)
+
+
 def at(angle, far):
     a = math.radians(angle)
     return math.sin(a) * far, -math.cos(a) * far
@@ -148,8 +163,8 @@ class Layer:
 
     def halo(self, stops, far=HALF, colour=None):
         """A round light: [(share of the way out, strength), …]."""
-        name = f"{self.name}-{len(self.defs)}"
         colour = colour or self.tones["glow"]
+        name = f"{self.name}-{len(self.defs)}-{colour[1:]}"
         self.defs.append(f'<radialGradient id="{name}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="{number(far)}">'
                          + "".join(f'<stop offset="{number(where)}" stop-color="{colour}" stop-opacity="{number(strong)}"/>' for where, strong in stops) + "</radialGradient>")
         self.parts.append(f'<circle r="{number(far)}" fill="url(#{name})"/>')

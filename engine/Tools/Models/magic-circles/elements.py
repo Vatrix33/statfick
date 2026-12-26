@@ -1,8 +1,8 @@
 """The twelve elements' circles (GM7 step D4; README.md beside this). Each has a crown of its own matter around the ring, marks on
-the ring and lines inside it. The tones are those of the element's approved status in battle where it has one (Assets/Data/data/battle/
-stage-effects/status-*.json), so a spell's circle and what the spell does belong together.
+the ring and lines inside it. Ten elements' tones are near those of their approved status in battle (Assets/Data/data/battle/stage-effects/
+status-*.json), so a spell's circle and what the spell does belong together. Basic's and Death's are a question: see STAGE_TONES.
 """
-import math, random
+import contextlib, math, random
 
 from draw import Layer, arc, at, bent, corners, crescent, curve, disc, placed, spiral, upright
 
@@ -14,7 +14,7 @@ MEDAL = 46          # the medallion with the sign
 # ink: the line round everything; ground: the band's; deep, main, light, white: a drawing's tones from its shade to its shine;
 # glow: the light behind it all.
 TONES = {
-    "basic": dict(ink="#17141f", ground="#2a2540", deep="#6f64ad", main="#b9aef0", light="#ece8ff", white="#ffffff", glow="#a99be8"),
+    "basic": dict(ink="#0f1a22", ground="#223643", deep="#567d96", main="#9cbdd2", light="#dbe9f2", white="#ffffff", glow="#8fb0c6"),
     "fire": dict(ink="#2a0f0a", ground="#4a130c", deep="#c9341f", main="#f5872b", light="#ffd45a", white="#fff0b8", glow="#ff7a2e"),
     "water": dict(ink="#0b1c2e", ground="#123a5c", deep="#2368a0", main="#4b9bd4", light="#a9dcef", white="#eefaff", glow="#3f9ae0"),
     "earth": dict(ink="#20150c", ground="#3d2a18", deep="#7d5730", main="#b98a4e", light="#e2c084", white="#f8e8c4", glow="#c48a48"),
@@ -24,9 +24,28 @@ TONES = {
     "holy": dict(ink="#33230a", ground="#6a4c14", deep="#d79a24", main="#ffd873", light="#fff3c4", white="#ffffff", glow="#ffe08a"),
     "dark": dict(ink="#08040f", ground="#170d26", deep="#3a2258", main="#7c46b8", light="#c79bf2", white="#f1e4ff", glow="#6a35b0"),
     "nature": dict(ink="#13240f", ground="#25421c", deep="#2f7a34", main="#66b845", light="#b4e36c", white="#f4ffd8", glow="#6fcf5a"),
-    "death": dict(ink="#121a15", ground="#26332b", deep="#8c9478", main="#d4d6ba", light="#f1f1de", white="#ffffff", glow="#7fd89a"),
+    "death": dict(ink="#17121b", ground="#30283a", deep="#7a6684", main="#b3a0ba", light="#f0e8d8", white="#ffffff", glow="#a48fae"),
     "blood": dict(ink="#25030a", ground="#4c0714", deep="#8e0c22", main="#cf1a34", light="#ff6a78", white="#ffd0d2", glow="#d8182f"),
 }
+
+# Basic and Death as their old spells looked on the battle's stage (old-game/scripts/battle-effects.js: violet, and green). Their statuses,
+# Exposed and Withered, and the element's colour in the game's sheet (Assets/UI/styles/game.css) are steel blue and mauve, as in TONES.
+STAGE_TONES = {
+    "basic": dict(ink="#17141f", ground="#2a2540", deep="#6f64ad", main="#b9aef0", light="#ece8ff", white="#ffffff", glow="#a99be8"),
+    "death": dict(ink="#121a15", ground="#26332b", deep="#8c9478", main="#d4d6ba", light="#f1f1de", white="#ffffff", glow="#7fd89a"),
+}
+
+
+@contextlib.contextmanager
+def stage_tones():
+    """Everything drawn inside has the stage's tones for Basic and Death."""
+    own = {name: TONES[name] for name in STAGE_TONES}
+    TONES.update(STAGE_TONES)
+    try:
+        yield
+    finally:
+        TONES.update(own)
+
 
 NAMES = {"basic": "Basic", "fire": "Fire", "water": "Water", "earth": "Earth", "wind": "Wind", "lightning": "Lightning", "ice": "Ice", "holy": "Holy",
          "dark": "Dark", "nature": "Nature", "death": "Death", "blood": "Blood"}
@@ -147,8 +166,8 @@ def fire(new):
     band(ring, [[line((-5, -5), (0, 6), (5, -5))], [soft((-1, -6), (-4, -1), (1, 2), (0, 7)), soft((3, -6), (1, -2), (5, 2))], [line((-5, 5), (0, -6), (5, 5)), line((0, 0), (0, 6))]], 27, 2)
     heart = new("heart")
     heart.shine(polygon(3, HEART), 2.4)
-    heart.shine(polygon(3, 62, 60), 1.5, strength=.6)
-    for a, far in ((56, 88), (160, 90), (200, 90), (304, 88)):
+    # (Between the lines to one to six spots.)
+    for a, far in ((36, 89), (160, 90), (200, 90), (324, 89)):
         x0, y0 = at(a, far)
         whole = [curve(placed([(x, -y, *r) for x, y, *r in lick(28 * k, 40 * k2, 12 * k2)], x0, y0 + 14)) for k, k2 in ((1, 1), (.62, .66), (.32, .36))]
         heart.cel([(whole[0], "deep", [(whole[1], "main"), (whole[2], "light")])], 2.4)
@@ -222,9 +241,19 @@ def wind(new):
     ring = new("ring")
     band(ring, [[soft((-9, -2), (0, -2), (6, 1), (4, 5.5), (0, 4.5))], [soft((-8, 3), (0, 3), (5, 0), (3, -4.5), (-1, -3.5))], [line((-6, 0), (4, 0))]], 30, 2)
     heart = new("heart")
-    arm = lambda a: spiral(a, 175, HEART + 2, 58, 16, 1.0) + curve([at(a, HEART + 2), at(a - 9, HEART - 5), at(a - 11, HEART - 18), at(a - 3, HEART - 21), at(a - 1, HEART - 14)], False)
-    heart.shine("".join(arm(a) for a in (0, 120, 240)), 2.6)
-    heart.shine("".join(spiral(a + 34, 120, HEART - 8, 67, 12) for a in (0, 120, 240)), 1.5, strength=.6)
+    # Arms that wind outward and curl up at the end, each one line: from there it turns by the same angle at every step and ever tighter. The
+    # curls lie between the places where spots can stand.
+    def arm(a):
+        points = [at(a - 135 * i / 12, 60 + 52 * i / 12) for i in range(13)]
+        (x0, y0), (x1, y1) = points[-2:]
+        way, step, tight = math.atan2(y1 - y0, x1 - x0), math.radians(15), 50.0
+        for _ in range(22):
+            way -= step
+            x, y = points[-1]
+            points.append((x + tight * step * math.cos(way), y + tight * step * math.sin(way)))
+            tight = 6 + (tight - 6) * .66
+        return curve(points, closed=False)
+    heart.shine("".join(arm(a) for a in (43, 163, 283)), 2.6)
     return [("crown-back", "turn", 70, crown_back), ("crown", "turn", 46, crown), ("ring", "back", 150, ring), ("heart", "turn", 90, heart)]
 
 
@@ -362,7 +391,7 @@ def dark(new):
         return curve([(*rim[0], "s"), *rim[1:-1], (*rim[-1], "s"), *inside])
     heart.shine(disc(0, 0, far - 1), 1.3, strength=.7)
     heart.cel([(sickle(far, 170, 390, 40), "main", [(sickle(far - 1, 186, 374, 17), "light")])], 2.2)
-    for a, near, size in ((62, 88, 1.0), (104, 102, .62), (136, 80, .8), (30, 104, .5), (160, 98, .5)):
+    for a, near, size in ((46, 88, 1.0), (104, 102, .62), (132, 80, .8), (26, 104, .5), (160, 98, .5)):
         x, y = at(a, near)
         heart.fill(corners(placed([(0, -11), (2.4, -2.4), (11, 0), (2.4, 2.4), (0, 11), (-2.4, 2.4), (-11, 0), (-2.4, -2.4)], x, y, size)), heart.tones["white"], .95)
     return [("crown-back", "turn", 130, smoke), ("crown", "back", 200, crown), ("ring", "turn", 260, ring), ("heart", "still", 0, heart)]
@@ -422,9 +451,10 @@ def nature(new):
 
 def death(new):
     crown_back, crown = new("crown-back"), new("crown")
-    # Four skulls where no spot can lie (of one to six, evenly placed), and ribs that bend away from them.
-    ribs = []
-    for skull, sides in ((36, ((-1, 3), (1, 5))), (324, ((-1, 5), (1, 3))), (162, ((-1, 5), (1, 0))), (198, ((-1, 0), (1, 5)))):
+    # Four skulls where no spot can lie (of one to six, evenly placed), and ribs that bend away from them; at the top, where those of both
+    # sides meet, a straight one.
+    ribs = [(curve(bent([(-5.4, -5, "s"), (-5, 14), (0, 45, "s"), (5, 14), (5.4, -5, "s")], 0, OUTER)), "main", [(curve(bent([(.6, -5, "s"), (0, 45, "s"), (5, 14), (5.4, -5, "s")], 0, OUTER)), "deep")])]
+    for skull, sides in ((36, ((-1, 2), (1, 5))), (324, ((-1, 5), (1, 2))), (162, ((-1, 5), (1, 0))), (198, ((-1, 0), (1, 5)))):
         for way, count in sides:
             for k, (off, h) in enumerate(((17.5, 44), (28, 42), (38, 39), (48, 35), (57.5, 30))[:count]):
                 w = 11.5 - k * .9
