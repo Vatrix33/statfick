@@ -13,12 +13,13 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class OldRuneTests
 {
-    const string OneHand = "W 3, GM6-10, GM6-19: of two equal pieces in both hands only the chosen one changes, for the one price paid";
-    const string OnePrice = "W 7: the Institute's list has the Institute's price";
-    const string InUse = "W 12: a placed rune counts as used and can't be sold under the circle";
-    const string StarGone = "T 12, W 11: a favourite rune's star went with its last copy, so the next one of its kind has none";
-    const string OneRune = "W 26: one rune is called one";
-    const string WholeSilver = "GM6-31: 15 % more than 60 Gold are 69, not a Silver less for a double's rounding";
+    // Why, and what the old game did.
+    const string OneHand = "W 3, GM6-10, GM6-19: of two equal pieces in both hands only the chosen one changes, for the one price paid; both did";
+    const string OnePrice = "W 7: the Institute's list has the Institute's price; it had the Tower's";
+    const string InUse = "W 12: a placed rune counts as used and isn't sold under the circle; it was, and the runes no longer fitted";
+    const string StarGone = "T 12, W 11: a favourite rune's star went with its last copy, so the next one of its kind has none; it had the old one's";
+    const string OneRune = "W 26: one rune is called one; it was called these runes";
+    const string WholeSilver = "GM6-31: 15 % more than 60 Gold are 69; they were a Silver less, by a double's rounding";
 
     /// <summary>What the port does otherwise on purpose: the visit, why, and each thing that differs with its action's place in the visit.</summary>
     static readonly Dictionary<string, (string Why, string Differs)> OnPurpose = new()
