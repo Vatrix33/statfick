@@ -1,0 +1,1665 @@
+{
+  "summon-juvenile-wolf-nature-summon": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Juvenile Wolf (Level 2, 16 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). A pack: up to two Juvenile Wolves may be active at once (new; today one). Their hits have a 25% chance to **Root** their target for 2 turns.",
+    "description": "Summon a friendly Juvenile Wolf whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 25% chance to Root. Up to two may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Juvenile Wolf",
+      "element": "nature",
+      "tier": 1,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 16,
+      "priceSilver": 850,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 380
+    }
+  },
+  "leaf-bolt-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to **Root** the target for 2 turns.",
+    "description": "A bolt of leaves that deals [X] Nature damage, with a 20% chance to Root the target for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Leaf Bolt",
+      "element": "nature",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 700,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.33,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 390
+    }
+  },
+  "touch-grass-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Heals you for [X] and removes one debuff (was a heal and Mind +5% for 3 turns).",
+    "description": "Touch the grass: heal yourself by [X] HP and shake off one debuff.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Touch Grass",
+      "element": "nature",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 13,
+      "priceSilver": 725,
+      "power": {
+        "base": 5,
+        "primary": "wisdom",
+        "primaryRatio": 0.32,
+        "secondary": "mind",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 400
+    }
+  },
+  "sapling-guard-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "rule": "For 2 turns: Armor +20%, and the next melee attacker has a 50% chance to be **Rooted** for 2 turns (was Armor +[X]).",
+    "description": "Grow a living shield around yourself or an ally for 2 turns: Armor +20%, and the next enemy to strike them in melee has a 50% chance to be Rooted.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Sapling Guard",
+      "element": "nature",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 690,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 410
+    }
+  },
+  "seed-shot-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 25% chance to **Root** the target for 2 turns.",
+    "description": "Shoot a hard seed at one enemy for [X] Nature damage, with a 25% chance to Root it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Seed Shot",
+      "element": "nature",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "mind",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 411
+    }
+  },
+  "thorn-prick-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "70% of the tier's reference, now; 25% of [X] again at each of its next 2 turns",
+    "rule": "The thorn grows (Thorn Tyrant's growth, small): at the start of each of its next 2 turns the target takes 25% of [X] again.",
+    "description": "Prick one enemy with a growing thorn for [X] Nature damage; it takes a quarter of that again at the start of each of its next 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thorn Prick",
+      "element": "nature",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.24,
+        "secondary": "mind",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 412
+    }
+  },
+  "summon-juvenile-bear-nature-summon": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Juvenile Bear (Level 3, 37 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 30% chance to **Root** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Juvenile Bear whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 30% chance to Root. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Juvenile Bear",
+      "element": "nature",
+      "tier": 2,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 27,
+      "priceSilver": 1600,
+      "power": {
+        "base": 9,
+        "primary": "wisdom",
+        "primaryRatio": 0.54,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 860
+    }
+  },
+  "return-to-form-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 70% more to Undead (kept): nature returns the dead to the earth.",
+    "description": "A burst of Nature Mana that deals [X] Nature damage, 70% more against Undead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Return to Form",
+      "element": "nature",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1425,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.49,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 870
+    }
+  },
+  "thorns-shot-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell; a 25% chance to **Root** the target for 2 turns.",
+    "description": "Fire a quick burst of thorns for [X] Nature damage, with a 25% chance to Root the target. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thorns Shot",
+      "element": "nature",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 15,
+      "priceSilver": 1375,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "mind",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 880
+    }
+  },
+  "bramble-bind-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 50% chance to **Root** the target for 2 turns (was Evasion −15%, which Rooted now halves).",
+    "description": "Bind one enemy in brambles for [X] Nature damage, with a 50% chance to Root it for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Bramble Bind",
+      "element": "nature",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1470,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 890
+    }
+  },
+  "grasping-weeds-nature-support": {
+    "draft": "New-10-Nature.md",
+    "rule": "Each enemy has a 30% chance to be **Rooted** for 2 turns.",
+    "description": "Raise grasping weeds under all enemies; each has a 30% chance to be Rooted for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Grasping Weeds",
+      "element": "nature",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 891
+    }
+  },
+  "photosynthesis-nature-support": {
+    "draft": "New-10-Nature.md",
+    "rule": "For 3 turns they regain 4% of their maximum HP and 2% of their maximum Mana at the start of each of their turns.",
+    "description": "Let yourself or an ally drink the light for 3 turns: 4% of maximum HP and 2% of maximum Mana return at the start of each of their turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Photosynthesis",
+      "element": "nature",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 892
+    }
+  },
+  "summon-adult-bear-nature-summon": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Adult Bear (Level 8, 93 HP today, summoned with +25% HP and +20% damage); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Below half of its HP it enrages: its attacks deal 30% more (new); its hits have a 40% chance to **Root** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Adult Bear whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Root; below half of its HP it enrages and deals 30% more. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Adult Bear",
+      "element": "nature",
+      "tier": 3,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 39,
+      "priceSilver": 3900,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.77,
+        "secondary": "mind",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1350
+    }
+  },
+  "briar-volley-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be **Rooted** for 2 turns and a 25% chance to **Bleed** (Blood's status, borrowed, SP60) for 3 turns.",
+    "description": "Launch a storm of living thorns at all enemies for [X] Nature damage; each has a 25% chance to be Rooted and a 25% chance to Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Briar Volley",
+      "element": "nature",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3300,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.5,
+        "secondary": "mind",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1360
+    }
+  },
+  "regrowth-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 10% of maximum HP, removes one debuff, and raises their healing received by 20% for 3 turns (was [X] plus 15% and one random debuff).",
+    "description": "Regrow yourself or an ally: [X] HP plus 10% of maximum HP restored, one debuff removed, and 20% more healing received for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Regrowth",
+      "element": "nature",
+      "tier": 3,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 30,
+      "priceSilver": 3200,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.65,
+        "secondary": "mind",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1370
+    }
+  },
+  "vine-whip-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to **Root** the target for 2 turns (was Speed −15%).",
+    "description": "Lash one enemy with a vine for [X] Nature damage, with a 40% chance to Root it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Vine Whip",
+      "element": "nature",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.65,
+        "secondary": "mind",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1380
+    }
+  },
+  "spore-cloud-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "50% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 30% chance to be drowsy (it loses 1 AP at its next turn) and a 30% chance to be **Withered** (Death's status, borrowed, SP60) for 2 turns.",
+    "description": "Release a cloud of drowsy, rotting spores over all enemies for [X] Nature damage; each has a 30% chance to lose 1 AP on its next turn and a 30% chance to be Withered.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Spore Cloud",
+      "element": "nature",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.39,
+        "secondary": "mind",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1381
+    }
+  },
+  "bears-form-nature-support": {
+    "draft": "New-10-Nature.md",
+    "rule": "For 3 turns you take a bear's form (new): Strength and Vitality +25% and Armor +20%, but you can't cast spells (you can end it early as a free action).",
+    "description": "Take the form of a bear for 3 turns: your Strength and Vitality rise by 25% and your Armor by 20%, but you can't cast spells. You can return to your own form at any time.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Bear's Form",
+      "element": "nature",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1382
+    }
+  },
+  "verdant-eruption-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its likely Root",
+    "rule": "Each enemy struck has a 50% chance to be **Rooted** for 2 turns (was Speed −15% for 3 turns).",
+    "description": "Detonate grasping roots beneath all enemies for [X] Nature damage; each has a 50% chance to be Rooted.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Verdant Eruption",
+      "element": "nature",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 55,
+      "priceSilver": 6100,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.56,
+        "secondary": "mind",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1850
+    }
+  },
+  "greater-regrowth-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 15% of maximum HP, removes one debuff, and raises their healing received by 25% for 3 turns (was [X] plus 20% and one random debuff).",
+    "description": "Regrow yourself or an ally: [X] HP plus 15% of maximum HP restored, one debuff removed, and 25% more healing received for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Greater Regrowth",
+      "element": "nature",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6100,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1860
+    }
+  },
+  "ancient-bark-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "rule": "For 3 turns: Armor +25% and healing received +25% (was Armor +[X]).",
+    "description": "Cover yourself or an ally in ancient bark for 3 turns, increasing Armor by 25% and healing received by 25%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Ancient Bark",
+      "element": "nature",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 45,
+      "priceSilver": 5700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1870
+    }
+  },
+  "rooting-lance-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always **Roots** the target for 2 turns (was Speed −20%).",
+    "description": "Impale one enemy with roots for [X] Nature damage and Root it for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rooting Lance",
+      "element": "nature",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 51,
+      "priceSilver": 6070,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.75,
+        "secondary": "mind",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1880
+    }
+  },
+  "summon-dryad-nature-summon": {
+    "draft": "New-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Dryad (the game's Dryad Matriarch, Level 18, 181 HP today); its maximum HP rises by 200% of [X] and every attack, heal and spell it makes by 25% of [X] (SP29). It casts the Nature spells it knows as an enemy (Leaf Bolt, Thorns Shot, Return to Form, Touch Grass), but as your summon its Touch Grass heals your most wounded ally instead of itself (new), and it calls no beasts of its own; its hits have a 40% chance to **Root** their target for 2 turns. One at a time.",
+    "description": "Summon a friendly Dryad whose maximum HP rises by twice [X] and whose attacks, spells and heals grow by a quarter of [X]; she heals your most wounded ally, and her blows have a 40% chance to Root. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Dryad",
+      "element": "nature",
+      "tier": 4,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 56,
+      "priceSilver": 6000,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.94,
+        "secondary": "mind",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1881
+    }
+  },
+  "strangling-vines-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "70% of the tier's reference, now; 25% of [X] again at each of its next 3 turns",
+    "rule": "Always **Roots** the target for 3 turns, and the vines choke it for 25% of [X] at the start of each of its next 3 turns.",
+    "description": "Bind one enemy in strangling vines for [X] Nature damage: it is Rooted for 3 turns and choked for a quarter of that at the start of each of them.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Strangling Vines",
+      "element": "nature",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.66,
+        "secondary": "mind",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1882
+    }
+  },
+  "summon-elder-treant-nature-summon": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons an Elder Treant (Level 20, 378 HP today, summoned with +20% HP); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 50% chance to **Root** their target for 2 turns; at the start of each of its turns it heals the most wounded ally for 15% of [X] (new). One at a time.",
+    "description": "Summon a friendly Elder Treant whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 50% chance to Root; at the start of each of its turns it heals your most wounded ally. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Elder Treant",
+      "element": "nature",
+      "tier": 5,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 82,
+      "priceSilver": 9900,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.22,
+        "secondary": "mind",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2370
+    }
+  },
+  "briarstorm-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its sure Root",
+    "rule": "Always **Roots** every enemy struck for 2 turns (was Speed −20%).",
+    "description": "Entangle all enemies in cutting briars for [X] Nature damage, Rooting every one of them for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Briarstorm",
+      "element": "nature",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8700,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.67,
+        "secondary": "mind",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2380
+    }
+  },
+  "verdant-renewal-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Heals [X] plus 15% of maximum HP and raises their maximum HP by 10% for 3 turns (new; was [X] plus 20% and healing received +25%).",
+    "description": "Renew yourself or an ally with verdant growth: [X] HP plus 15% of maximum HP restored, and their maximum HP grows by 10% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Verdant Renewal",
+      "element": "nature",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 74,
+      "priceSilver": 8800,
+      "power": {
+        "base": 18,
+        "primary": "wisdom",
+        "primaryRatio": 1.04,
+        "secondary": "mind",
+        "secondaryRatio": 0.3
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2390
+    }
+  },
+  "dragonbreath-blight-bloom-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (all basic stats −5% for 2 turns); each enemy struck has a 25% chance to be **Rooted** for 2 turns.",
+    "description": "Exhale a cloud of barbed spores on all enemies for [X] Nature damage, reducing all their basic stats by 5% for 2 turns, with a 25% chance to Root each.",
+    "weakening": "all basic stats −5% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Blight Bloom",
+      "element": "nature",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 79,
+      "priceSilver": 8900,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2400
+    }
+  },
+  "verdant-tempest-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Enemies that are **Rooted** take 25% more (was Armor −15%, which is Earth's now).",
+    "description": "Sweep all enemies with thorn-laden winds for [X] Nature damage, 25% more against those that are Rooted.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Verdant Tempest",
+      "element": "nature",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2410
+    }
+  },
+  "wildgrowth-nature-support": {
+    "draft": "New-10-Nature.md",
+    "reference": "50% of the tier's reference, per ally; 75% for all allies, less its effect",
+    "rule": "Heals every ally for [X]; for 3 turns, every enemy that strikes an ally has a 40% chance to be **Rooted** for 2 turns.",
+    "description": "Let wild growth spread through the party: every ally regains [X] HP, and for 3 turns any enemy that strikes them has a 40% chance to be Rooted.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wildgrowth",
+      "element": "nature",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.61,
+        "secondary": "mind",
+        "secondaryRatio": 0.17
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2411
+    }
+  },
+  "stampede-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "95% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP stampede; each enemy struck has a 40% chance to be trampled and lose 1 AP at its next turn.",
+    "description": "Call a stampede through all enemies for [X] Nature damage; each has a 40% chance to be trampled and lose 1 AP on its next turn. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Stampede",
+      "element": "nature",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 90,
+      "priceSilver": 8800,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.16,
+        "secondary": "mind",
+        "secondaryRatio": 0.33
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2412
+    }
+  },
+  "thorn-dominion-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less the thorn field",
+    "rule": "Briars cover the field for 2 turns (new): every enemy that makes a weapon attack takes 30% of [X] Nature damage (was Speed −25%).",
+    "description": "Fill the battlefield with briars for [X] Nature damage to all enemies; for 2 turns, every enemy that makes a weapon attack takes 30% of that.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thorn Dominion",
+      "element": "nature",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11300,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.81,
+        "secondary": "mind",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2780
+    }
+  },
+  "rootbreaker-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 40% more to a **Rooted** target, and its Root ends (was Evasion −25%).",
+    "description": "Drive a living root through one enemy for [X] Nature damage, 40% more if it is Rooted (which ends it).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Rootbreaker",
+      "element": "nature",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11800,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.32,
+        "secondary": "mind",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2790
+    }
+  },
+  "worldroot-balm-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "60% of the tier's reference, 75% for all allies, less its effect",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP and raises their healing received by 20% for 3 turns (was one target).",
+    "description": "Spread the worldroot's balm over the party: every ally regains [X] HP plus 10% of maximum HP and receives 20% more healing for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Worldroot Balm",
+      "element": "nature",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.88,
+        "secondary": "mind",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2800
+    }
+  },
+  "natures-wrath-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always **Roots** the target for 2 turns.",
+    "description": "Turn nature's wrath on one enemy for [X] Nature damage, Rooting it for 2 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Nature's Wrath",
+      "element": "nature",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 70,
+      "priceSilver": 11700,
+      "power": {
+        "base": 16,
+        "primary": "wisdom",
+        "primaryRatio": 0.96,
+        "secondary": "mind",
+        "secondaryRatio": 0.27
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2801
+    }
+  },
+  "summon-high-griffon-nature-summon": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a High Griffon (Level 52, 603 HP today, summoned with +10% HP); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). It flies: its Evasion is 30% higher, and its first attack each turn strikes a second enemy too (new). Its hits have a 30% chance to **Root**. One at a time.",
+    "description": "Summon a friendly High Griffon whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 30% chance to Root; it flies, with 30% more Evasion, and its first attack each turn strikes a second enemy. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - High Griffon",
+      "element": "nature",
+      "tier": 7,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 19000,
+      "power": {
+        "base": 31,
+        "primary": "wisdom",
+        "primaryRatio": 1.82,
+        "secondary": "mind",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3140
+    }
+  },
+  "thorn-tempest-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Every enemy's Dexterity −20% for 2 turns (kept): their weapons miss more.",
+    "description": "Shred all enemies with a thorn tempest for [X] Nature damage and lower their Dexterity by 20% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thorn Tempest",
+      "element": "nature",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "mind",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3150
+    }
+  },
+  "heartwood-spear-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Armor −25% for 2 turns (kept); a 40% chance to **Root** the target for 2 turns.",
+    "description": "Drive a living spear through one enemy for [X] Nature damage, reducing its Armor by 25% for 2 turns, with a 40% chance to Root it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Heartwood Spear",
+      "element": "nature",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 26,
+        "primary": "wisdom",
+        "primaryRatio": 1.55,
+        "secondary": "mind",
+        "secondaryRatio": 0.44
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3160
+    }
+  },
+  "gaias-embrace-nature-support": {
+    "draft": "New-10-Nature.md",
+    "reference": "60% of the tier's reference, per ally; 75% for all allies, less the cleanse",
+    "rule": "Heals every ally for [X] and removes all of their debuffs.",
+    "description": "Hold the party in Gaia's embrace: every ally regains [X] HP and is cleansed of every debuff.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Gaia's Embrace",
+      "element": "nature",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.09,
+        "secondary": "mind",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3161
+    }
+  },
+  "worldbloom-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "70% of the tier's reference, 75% for all allies, less its effect",
+    "rule": "Heals every ally for [X] plus 20% of maximum HP (kept) and raises their healing received by 20% for 3 turns.",
+    "description": "Make the world bloom: every ally regains [X] HP plus 20% of maximum HP and receives 20% more healing for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Worldbloom",
+      "element": "nature",
+      "tier": 8,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 25,
+        "primary": "wisdom",
+        "primaryRatio": 1.47,
+        "secondary": "mind",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3410
+    }
+  },
+  "ancestor-root-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Always **Roots** the target for 3 turns (was Armor −30%, which is Earth's).",
+    "description": "Skewer one enemy with an ancestor's root for [X] Nature damage and Root it for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ancestor Root",
+      "element": "nature",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 32,
+        "primary": "wisdom",
+        "primaryRatio": 1.89,
+        "secondary": "mind",
+        "secondaryRatio": 0.54
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3420
+    }
+  },
+  "swarm-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "55% of the tier's reference, now; 20% of [X] again at each of their next 3 turns",
+    "rule": "A swarm settles on every enemy for 3 turns (new): Accuracy −15%, and 20% of [X] at the start of each of their turns.",
+    "description": "Loose a swarm on all enemies for [X] Nature damage: for 3 turns their Accuracy drops by 15% and the swarm bites for a fifth of that at the start of each of their turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Swarm",
+      "element": "nature",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 180,
+      "priceSilver": 25000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.16,
+        "secondary": "mind",
+        "secondaryRatio": 0.33
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3421
+    }
+  },
+  "elderwood-renewal-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "65% of the tier's reference, 75% for all allies, less its effect",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP and raises their maximum HP by 15% for 3 turns (new; was Armor +10% for 2 turns).",
+    "description": "Renew the party with elderwood: every ally regains [X] HP plus 10% of maximum HP and grows 15% in maximum HP for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Elderwood Renewal",
+      "element": "nature",
+      "tier": 9,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 29,
+        "primary": "wisdom",
+        "primaryRatio": 1.7,
+        "secondary": "mind",
+        "secondaryRatio": 0.49
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3650
+    }
+  },
+  "thorn-tyrant-nature-damage": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "80% of the tier's reference, and 20% of [X] at each of its next 3 turns",
+    "rule": "The thorns grow inside it: at the start of each of its next 3 turns it takes 20% of [X] (new), and it is always **Rooted** for 3 turns (was healing received −25%). A 40% chance to make it **Bleed** (Blood's status, borrowed, SP61) for 3 turns.",
+    "description": "Impale one enemy on a tyrant's thorns for [X] Nature damage; they grow in it for 20% of that at the start of each of its next 3 turns, and it is Rooted for 3 turns. It has a 40% chance to Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thorn Tyrant",
+      "element": "nature",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 36,
+        "primary": "wisdom",
+        "primaryRatio": 2.1,
+        "secondary": "mind",
+        "secondaryRatio": 0.6
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3660
+    }
+  },
+  "wrath-of-the-wilds-nature-damage": {
+    "draft": "New-10-Nature.md",
+    "reference": "50% of the tier's reference, now; 20% of [X] again at each of their next 3 turns",
+    "rule": "Every enemy struck is always **Rooted** for 3 turns, and choked by vines for 20% of [X] at the start of each of those turns.",
+    "description": "Unleash the wrath of the wilds on all enemies for [X] Nature damage: every one is Rooted for 3 turns and choked for a fifth of that at the start of each.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wrath of the Wilds",
+      "element": "nature",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.31,
+        "secondary": "mind",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3661
+    }
+  },
+  "worldseed-miracle-nature-support": {
+    "draft": "Batch-10-Nature.md",
+    "reference": "70% of the tier's reference, 75% for all allies, less its effects",
+    "rule": "Heals every ally for [X] plus 25% of maximum HP and raises all their basic stats by 10% for 3 turns (kept), and removes all of their debuffs (new).",
+    "description": "Bring forth the worldseed's miracle: every ally regains [X] HP plus 25% of maximum HP, is cleansed of every debuff and has all basic stats raised by 10% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Worldseed Miracle",
+      "element": "nature",
+      "tier": 10,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 48,
+        "primary": "wisdom",
+        "primaryRatio": 2.81,
+        "secondary": "mind",
+        "secondaryRatio": 0.8
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3800
+    }
+  }
+}

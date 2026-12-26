@@ -1,0 +1,1593 @@
+{
+  "wind-bolt-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to put the target **Off-Balance** for 2 turns.",
+    "description": "A bolt of wind that deals [X] Wind damage, with a 20% chance to put the target Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wind Bolt",
+      "element": "wind",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 650,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.33,
+        "secondary": "speed",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 180
+    }
+  },
+  "minor-boost-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Speed +10% for 3 turns on yourself (was +5% for 5 turns).",
+    "description": "Lighten your step with the wind, increasing your Speed by 10% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Minor Boost",
+      "element": "wind",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 10,
+      "priceSilver": 650,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 190
+    }
+  },
+  "quick-gust-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell (now 8 Mana, from 5); a 25% chance to put the target **Off-Balance** for 2 turns.",
+    "description": "A fast gust of wind that deals [X] Wind damage, with a 25% chance to put the target Off-Balance for 2 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Quick Gust",
+      "element": "wind",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 600,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "speed",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 200
+    }
+  },
+  "tailwind-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Every ally's Speed +10% for 2 turns (kept).",
+    "description": "Send a tailwind behind the party, increasing every ally's Speed by 10% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Tailwind",
+      "element": "wind",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 690,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 210
+    }
+  },
+  "zephyr-touch-wind-support": {
+    "draft": "New-05-Wind.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Heals [X] and raises their Speed by 10% for 2 turns.",
+    "description": "Touch yourself or an ally with a gentle zephyr: [X] HP restored and Speed +10% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Zephyr Touch",
+      "element": "wind",
+      "tier": 1,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 12,
+      "priceSilver": 700,
+      "power": {
+        "base": 5,
+        "primary": "wisdom",
+        "primaryRatio": 0.28,
+        "secondary": "speed",
+        "secondaryRatio": 0.08
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 211
+    }
+  },
+  "whistling-wind-wind-support": {
+    "draft": "New-05-Wind.md",
+    "rule": "Each enemy has a 30% chance to be put **Off-Balance** for 2 turns.",
+    "description": "Send a whistling wind through the enemy line; each enemy has a 30% chance to be put Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Whistling Wind",
+      "element": "wind",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 6,
+      "priceSilver": 700,
+      "dragonbreath": false,
+      "augments": [
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 212
+    }
+  },
+  "backwind-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Their next turn comes sooner: their turn gauge fills 40% at once (new; was every ally's Speed +10% for 2 turns, the same as Tailwind at twice the Mana).",
+    "description": "Push yourself or an ally forward on the wind: their next turn comes 40% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Backwind",
+      "element": "wind",
+      "tier": 2,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 660
+    }
+  },
+  "allgust-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "70% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 25% chance to be **Off-Balance** for 2 turns.",
+    "description": "A striking gust that deals [X] Wind damage to all enemies, each with a 25% chance to be put Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Allgust",
+      "element": "wind",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1475,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.38,
+        "secondary": "speed",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 670
+    }
+  },
+  "deflect-missiles-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Enemy ranged attacks against your side have 30% less hit chance for 3 turns (was 2).",
+    "description": "Raise a wall of wind around the party: for 3 turns, enemy ranged attacks have 30% less chance to hit.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Deflect Missiles",
+      "element": "wind",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 27,
+      "priceSilver": 1500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 680
+    }
+  },
+  "crosswind-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 50% chance to be **Off-Balance** for 2 turns (was Speed −10%, which Water's and Ice's statuses carry now).",
+    "description": "Buffet all enemies with crosswinds for [X] Wind damage; each has a 50% chance to be put Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crosswind",
+      "element": "wind",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 25,
+      "priceSilver": 1490,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.35,
+        "secondary": "speed",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 690
+    }
+  },
+  "fresh-breeze-wind-support": {
+    "draft": "New-05-Wind.md",
+    "rule": "Ends Soaked, Chilled and every Speed loss on every ally, and raises their Speed by 5% for 2 turns.",
+    "description": "Let a fresh breeze through the party: every Soak, Chill and slow on them blows away, and their Speed rises by 5% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Fresh Breeze",
+      "element": "wind",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 691
+    }
+  },
+  "air-blade-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Deals 30% more to a target that is **Off-Balance**.",
+    "description": "Cut one enemy with a blade of air for [X] Wind damage, 30% more if it is Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Air Blade",
+      "element": "wind",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 8,
+        "primary": "wisdom",
+        "primaryRatio": 0.46,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 692
+    }
+  },
+  "razor-squall-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "33% of the tier's reference, per gust; two gusts, 70% in all",
+    "rule": "Two gusts (new) each strike every enemy for [X], each with a 20% chance to put it **Off-Balance** for 2 turns and a 15% chance to make it **Bleed** (Blood's status, borrowed, SP60) for 3 turns (was one strike and Evasion −10%).",
+    "description": "Fill the battlefield with two cutting gusts, each dealing [X] Wind damage to all enemies with a 20% chance to put each Off-Balance and a 15% chance to make it Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Razor Squall",
+      "element": "wind",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3450,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.25,
+        "secondary": "speed",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1140
+    }
+  },
+  "gale-step-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Evasion +30% for 2 turns and your next turn comes 25% sooner (was Evasion +[X]%, a power used as a percentage: about +150% at Level 100).",
+    "description": "Ride a circling current: your Evasion rises by 30% for 2 turns and your next turn comes 25% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Gale Step",
+      "element": "wind",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3150,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1150
+    }
+  },
+  "sky-cutter-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Your Speed +10% for 2 turns (kept).",
+    "description": "Hurl a focused crescent of wind for [X] Wind damage and increase your Speed by 10% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sky Cutter",
+      "element": "wind",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 33,
+      "priceSilver": 3100,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.69,
+        "secondary": "speed",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1160
+    }
+  },
+  "wind-shear-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Always puts the target **Off-Balance** for 2 turns (was Evasion −15%).",
+    "description": "Slice one enemy with shearing wind for [X] Wind damage and put it Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wind Shear",
+      "element": "wind",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 11,
+        "primary": "wisdom",
+        "primaryRatio": 0.65,
+        "secondary": "speed",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1170
+    }
+  },
+  "twister-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "30% of the tier's reference, per strike; three, 90% in all",
+    "rule": "Three strikes (new) at the target, each for [X] with a 20% chance to put it **Off-Balance** for 2 turns.",
+    "description": "Catch one enemy in a twister that strikes it three times for [X] Wind damage, each with a 20% chance to put it Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Twister",
+      "element": "wind",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.23,
+        "secondary": "speed",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1171
+    }
+  },
+  "suffocate-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "50% of the tier's reference, now; 30% of the reference again at each of its next 2 turns",
+    "rule": "The air is drawn from its lungs (new): at the start of each of its next 2 turns it takes 60% of [X] again.",
+    "description": "Draw the air from one enemy's lungs for [X] Wind damage; at the start of each of its next 2 turns it chokes for 60% of that again.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Suffocate",
+      "element": "wind",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 6,
+        "primary": "wisdom",
+        "primaryRatio": 0.39,
+        "secondary": "speed",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1172
+    }
+  },
+  "tempest-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the delay",
+    "rule": "Every enemy's next turn comes 20% later (its turn gauge drops by 20%; new; was Speed −10% for 3 turns).",
+    "description": "Engulf all enemies in a violent tempest for [X] Wind damage, pushing back each one's next turn by 20%.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tempest",
+      "element": "wind",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 54,
+      "priceSilver": 6000,
+      "power": {
+        "base": 10,
+        "primary": "wisdom",
+        "primaryRatio": 0.61,
+        "secondary": "speed",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1640
+    }
+  },
+  "skyward-rush-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Your next turn comes 30% sooner (new; was your Speed +20% for 2 turns).",
+    "description": "Ride a violent updraft into one enemy for [X] Wind damage; your next turn comes 30% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Skyward Rush",
+      "element": "wind",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 49,
+      "priceSilver": 5800,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.8,
+        "secondary": "speed",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1650
+    }
+  },
+  "cyclone-guard-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Every ally's Evasion +20% for 3 turns (was +[X]%, a power used as a percentage).",
+    "description": "Surround every ally with a defensive cyclone, increasing their Evasion by 20% for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Cyclone Guard",
+      "element": "wind",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 47,
+      "priceSilver": 5700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1660
+    }
+  },
+  "eye-of-the-gale-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "For 3 turns every ally's Speed +15% and no effect can lower their Speed (Soaked, Chilled and others; new). Was Evasion +25% and Speed +10% for 2 turns.",
+    "description": "Gather the party in the eye of the gale for 3 turns: their Speed rises by 15% and nothing can slow them.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Eye of the Gale",
+      "element": "wind",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6090,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1670
+    }
+  },
+  "gale-rush-wind-support": {
+    "draft": "New-05-Wind.md",
+    "rule": "Every ally's next turn comes 25% sooner.",
+    "description": "Send a rushing gale behind the party: every ally's next turn comes 25% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Gale Rush",
+      "element": "wind",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1671
+    }
+  },
+  "tornado-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "28% of the tier's reference, per strike; four, 112% in all",
+    "rule": "Four strikes (new) at random enemies, each for [X] with a 25% chance to put its target **Off-Balance** for 2 turns.",
+    "description": "Loose a tornado through the enemy line: four strikes at random enemies, each dealing [X] Wind damage with a 25% chance to put its target Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tornado",
+      "element": "wind",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 4,
+        "primary": "wisdom",
+        "primaryRatio": 0.26,
+        "secondary": "speed",
+        "secondaryRatio": 0.08
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1672
+    }
+  },
+  "sky-scythe-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 50% chance to be **Off-Balance** for 2 turns (was Speed −15%). Each enemy also has a 25% chance to **Bleed** (Blood's status, borrowed, SP61) for 3 turns: the scythe cuts.",
+    "description": "Sweep all enemies with cutting wind for [X] Wind damage; each has a 50% chance to be put Off-Balance for 2 turns. Each also has a 25% chance to Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sky Scythe",
+      "element": "wind",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 74,
+      "priceSilver": 8600,
+      "power": {
+        "base": 13,
+        "primary": "wisdom",
+        "primaryRatio": 0.73,
+        "secondary": "speed",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2150
+    }
+  },
+  "pressure-vortex-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Its next turn comes 40% later and it can't flee for 2 turns (new; was Evasion −20%).",
+    "description": "Crush one enemy in a vortex for [X] Wind damage; its next turn comes 40% later and it can't flee for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pressure Vortex",
+      "element": "wind",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 74,
+      "priceSilver": 8800,
+      "power": {
+        "base": 18,
+        "primary": "wisdom",
+        "primaryRatio": 1.04,
+        "secondary": "speed",
+        "secondaryRatio": 0.3
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2160
+    }
+  },
+  "gale-lance-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 1% more for every point of Speed you have over the target, up to +40% (new; was your Speed +20% for 2 turns).",
+    "description": "Hurl a focused gust for [X] Wind damage, 1% more for every point of Speed you have over your target (up to 40%).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Gale Lance",
+      "element": "wind",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 72,
+      "priceSilver": 8500,
+      "power": {
+        "base": 19,
+        "primary": "wisdom",
+        "primaryRatio": 1.1,
+        "secondary": "speed",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2170
+    }
+  },
+  "dragonbreath-razor-gale-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (a 10% chance to stun each for 1 turn); each enemy struck has a 25% chance to be **Off-Balance** for 2 turns.",
+    "description": "Sweep all enemies with a cutting gale for [X] Wind damage; each has a 10% chance to be stunned for 1 turn and a 25% chance to be put Off-Balance for 2 turns.",
+    "weakening": "a 10% chance to stun each for 1 turn",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Razor Gale",
+      "element": "wind",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8700,
+      "power": {
+        "base": 14,
+        "primary": "wisdom",
+        "primaryRatio": 0.79,
+        "secondary": "speed",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2180
+    }
+  },
+  "summon-wind-elemental-wind-summon": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Wind Elemental (Level 25, 190 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its hits have a 40% chance to put their target **Off-Balance** for 2 turns; while it stands, its side's Speed is 10% higher (new). One at a time.",
+    "description": "Summon a friendly Wind Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to put its target Off-Balance; while it stands, your side's Speed is 10% higher. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Wind Elemental",
+      "element": "wind",
+      "tier": 5,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 82,
+      "priceSilver": 9800,
+      "power": {
+        "base": 21,
+        "primary": "wisdom",
+        "primaryRatio": 1.22,
+        "secondary": "speed",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2190
+    }
+  },
+  "whirlwind-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Every enemy struck is always put **Off-Balance** for 2 turns, and its next turn comes 15% later.",
+    "description": "Sweep all enemies into a whirlwind for [X] Wind damage: every one of them is put Off-Balance and its next turn comes 15% later.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Whirlwind",
+      "element": "wind",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 12,
+        "primary": "wisdom",
+        "primaryRatio": 0.67,
+        "secondary": "speed",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2191
+    }
+  },
+  "windwalk-wind-support": {
+    "draft": "New-05-Wind.md",
+    "rule": "Evasion +50% for 2 turns, and your next turn comes 20% sooner.",
+    "description": "Walk on the wind: your Evasion rises by 50% for 2 turns and your next turn comes 20% sooner. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Windwalk",
+      "element": "wind",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 52,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2192
+    }
+  },
+  "hurricane-choir-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its sure status",
+    "rule": "Always puts every enemy struck **Off-Balance** for 2 turns (was Evasion −20%).",
+    "description": "Sweep all enemies with a roaring gale for [X] Wind damage and put every one of them Off-Balance for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hurricane Choir",
+      "element": "wind",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11200,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.88,
+        "secondary": "speed",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2630
+    }
+  },
+  "zephyr-execution-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "90% of the tier's reference",
+    "rule": "If it defeats its target, you regain 2 AP at once (new; was your Speed +25% for 2 turns).",
+    "description": "Strike one enemy with compressed wind for [X] Wind damage; if it falls, you regain 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Zephyr Execution",
+      "element": "wind",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11800,
+      "power": {
+        "base": 22,
+        "primary": "wisdom",
+        "primaryRatio": 1.32,
+        "secondary": "speed",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2640
+    }
+  },
+  "aerial-riposte-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "60% of the tier's reference, per riposte",
+    "rule": "For 2 turns: Evasion +20%, and every enemy attack that misses you is answered with [X] Wind damage to the attacker (new; was a charged melee attack and Evasion +20%).",
+    "description": "Take to the air for 2 turns: your Evasion rises by 20%, and every attack that misses you is answered with [X] Wind damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Aerial Riposte",
+      "element": "wind",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11600,
+      "power": {
+        "base": 15,
+        "primary": "wisdom",
+        "primaryRatio": 0.88,
+        "secondary": "speed",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2650
+    }
+  },
+  "calm-within-wind-support": {
+    "draft": "New-05-Wind.md",
+    "rule": "For 3 turns, enemy attacks against them have 30% less Accuracy, and they can't be put Off-Balance or slowed.",
+    "description": "Give yourself or an ally the calm within the storm for 3 turns: enemy attacks against them lose 30% Accuracy, and nothing can unbalance or slow them.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Calm Within",
+      "element": "wind",
+      "tier": 6,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2651
+    }
+  },
+  "control-weather-wind-support": {
+    "draft": "Batch-05-Wind.md",
+    "rule": "Kept as it is: choose Torrential Rain, Blizzard, Drought, Sunny Day or Thunderstorm for 15 turns or until replaced, each with its effects on every combatant.",
+    "description": "Choose Torrential Rain, Blizzard, Drought, Sunny Day, or Thunderstorm. The chosen weather lasts 15 turns or until replaced.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Control Weather",
+      "element": "wind",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 160,
+      "priceSilver": 32000,
+      "dragonbreath": false,
+      "augments": [
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2990
+    }
+  },
+  "skyfall-chorus-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less the haste",
+    "rule": "Every ally's next turn comes 20% sooner (new; was Evasion −20% for 2 turns).",
+    "description": "Lash all enemies with a chorus of falling winds for [X] Wind damage; every ally's next turn comes 20% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Skyfall Chorus",
+      "element": "wind",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 130,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "speed",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3000
+    }
+  },
+  "tempest-needle-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Becomes a 2 AP spell (was 3); Speed −25% for 2 turns (kept).",
+    "description": "Drive a compressed gale through one enemy for [X] Wind damage and lower its Speed by 25% for 2 turns. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tempest Needle",
+      "element": "wind",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 98,
+      "priceSilver": 18000,
+      "power": {
+        "base": 20,
+        "primary": "wisdom",
+        "primaryRatio": 1.18,
+        "secondary": "speed",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3010
+    }
+  },
+  "summon-storm-roc-wind-summon": {
+    "draft": "New-05-Wind.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Storm Roc (a new creature for the port: Level 50, built like the game's Level 50 beasts, about 600 HP); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). It flies (Evasion +30%); each of its hits pushes the target's next turn 15% later and has a 40% chance to put it **Off-Balance** for 2 turns. One at a time.",
+    "description": "Summon a friendly Storm Roc whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more; it flies, and each of its blows pushes its target's next turn back and has a 40% chance to put it Off-Balance. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Storm Roc",
+      "element": "wind",
+      "tier": 7,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 31,
+        "primary": "wisdom",
+        "primaryRatio": 1.82,
+        "secondary": "speed",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3011
+    }
+  },
+  "dragonbreath-sky-rupture-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Evasion −30% for 2 turns); each enemy struck has a 30% chance to be **Off-Balance** for 2 turns.",
+    "description": "Tear through all enemies for [X] Wind damage, reducing their Evasion by 30% for 2 turns, with a 30% chance to put each Off-Balance.",
+    "weakening": "Evasion −30% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Sky Rupture",
+      "element": "wind",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 23,
+        "primary": "wisdom",
+        "primaryRatio": 1.37,
+        "secondary": "speed",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3310
+    }
+  },
+  "tempest-lancer-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Speed −30% for 2 turns (kept).",
+    "description": "Strike one enemy with a tempest lance for [X] Wind damage and lower its Speed by 30% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tempest Lancer",
+      "element": "wind",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 32,
+        "primary": "wisdom",
+        "primaryRatio": 1.89,
+        "secondary": "speed",
+        "secondaryRatio": 0.54
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3320
+    }
+  },
+  "gale-spear-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always puts the target **Off-Balance** for 2 turns and pushes its next turn 20% later.",
+    "description": "Hurl a spear of gale at one enemy for [X] Wind damage, putting it Off-Balance and pushing its next turn 20% later. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Gale Spear",
+      "element": "wind",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "wisdom",
+        "primaryRatio": 1.37,
+        "secondary": "speed",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3321
+    }
+  },
+  "tempest-veil-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the veil",
+    "rule": "For 2 turns, enemy spells and ranged attacks against your side have a 20% chance to miss (the spell-miss effect exists on races and items; was Speed −20%).",
+    "description": "Rake all enemies for [X] Wind damage and draw a veil of storms over the party: for 2 turns, enemy spells and ranged attacks have a 20% chance to miss them.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tempest Veil",
+      "element": "wind",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 27,
+        "primary": "wisdom",
+        "primaryRatio": 1.57,
+        "secondary": "speed",
+        "secondaryRatio": 0.45
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3550
+    }
+  },
+  "skyglass-spear-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Always puts the target **Off-Balance** for 3 turns; its 20% chance to stun for 1 turn stays.",
+    "description": "Pierce one enemy with a skyglass spear for [X] Wind damage, putting it Off-Balance for 3 turns, with a 20% chance to stun it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Skyglass Spear",
+      "element": "wind",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 43,
+        "primary": "wisdom",
+        "primaryRatio": 2.49,
+        "secondary": "speed",
+        "secondaryRatio": 0.71
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3560
+    }
+  },
+  "storm-front-wind-damage": {
+    "draft": "New-05-Wind.md",
+    "reference": "120% of the tier's reference, the 5 AP rule on an all-enemies spell",
+    "rule": "Takes your whole turn (5 AP); every enemy struck is always put **Off-Balance** for 2 turns and its next turn comes 30% later.",
+    "description": "Pour your whole turn into a storm front over all enemies for [X] Wind damage: every one is put Off-Balance and its next turn comes 30% later. This spell costs 5 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Storm Front",
+      "element": "wind",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 5,
+      "mana": 350,
+      "priceSilver": 35000,
+      "power": {
+        "base": 54,
+        "primary": "wisdom",
+        "primaryRatio": 3.14,
+        "secondary": "speed",
+        "secondaryRatio": 0.9
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3561
+    }
+  },
+  "crown-of-the-open-sky-wind-damage": {
+    "draft": "Batch-05-Wind.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Evasion −40% and Speed −25% for 2 turns on every enemy (kept), and every ally's next turn comes 50% sooner (new).",
+    "description": "Open the sky over all enemies for [X] Wind damage, lowering their Evasion by 40% and their Speed by 25% for 2 turns; every ally's next turn comes 50% sooner.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crown of the Open Sky",
+      "element": "wind",
+      "tier": 10,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 41,
+        "primary": "wisdom",
+        "primaryRatio": 2.41,
+        "secondary": "speed",
+        "secondaryRatio": 0.69
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3750
+    }
+  }
+}

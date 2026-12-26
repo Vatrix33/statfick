@@ -1,0 +1,1611 @@
+{
+  "lightning-bolt-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "135% of the tier's reference, a heavy bolt for its 19 Mana",
+    "rule": "Keeps its high cost (19 Mana) for a much bigger hit than other Tier 1 bolts; a 25% chance to **Shock** the target.",
+    "description": "A bolt of lightning that deals [X] Lightning damage, with a 25% chance to Shock the target.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Lightning Bolt",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 19,
+      "priceSilver": 800,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.47,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 260
+    }
+  },
+  "spark-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Stays a 2 AP spell; a 20% chance to **Shock** the target.",
+    "description": "A small spark that deals [X] Lightning damage, with a 20% chance to Shock the target. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Spark",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 625,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "speed",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 270
+    }
+  },
+  "electrocute-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Your next weapon attack (melee or ranged, was melee) deals [X] more Lightning damage and has a 40% chance to **Shock** the target (was Speed −10%). Shares its name with the reaction (SP40).",
+    "description": "Charge your weapon with lightning: your next attack deals [X] more Lightning damage, with a 40% chance to Shock the target.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Electrocute",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 10,
+      "priceSilver": 725,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "speed",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 280
+    }
+  },
+  "static-jolt-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to **Shock** the target (was Speed −5%).",
+    "description": "Jolt one enemy with static for [X] Lightning damage, with a 40% chance to Shock it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Static Jolt",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 13,
+      "priceSilver": 720,
+      "power": {
+        "base": 5,
+        "primary": "intelligence",
+        "primaryRatio": 0.3,
+        "secondary": "speed",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 290
+    }
+  },
+  "static-charge-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "rule": "Your next Lightning spell within 2 turns gains 25% power (new).",
+    "description": "Build a static charge: your next Lightning spell within 2 turns gains 25% power. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Static Charge",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 6,
+      "priceSilver": 700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 291
+    }
+  },
+  "crackle-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less again at Tier 1",
+    "rule": "Each enemy struck has a 15% chance to be **Shocked**.",
+    "description": "Let lightning crackle over all enemies for [X] Lightning damage; each has a 15% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crackle",
+      "element": "lightning",
+      "tier": 1,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.21,
+        "secondary": "speed",
+        "secondaryRatio": 0.06
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 292
+    }
+  },
+  "forecast-lightning-support": {
+    "draft": "Batch-06-Lightning.md",
+    "rule": "For 3 turns: Evasion +15% and enemy spells aimed at you have a 15% chance to miss (was +20% and 5%).",
+    "description": "Read the coming storm for 3 turns: your Evasion rises by 15% and enemy spells aimed at you have a 15% chance to miss.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Forecast",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 20,
+      "priceSilver": 1400,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 740
+    }
+  },
+  "lightning-spear-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 30% more to a **Shocked** target (was: ignores 50% of Armor, which spells already ignore).",
+    "description": "Hurl a spear of lightning at one enemy for [X] Lightning damage, 30% more if it is Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Lightning Spear",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 23,
+      "priceSilver": 1450,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.49,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 750
+    }
+  },
+  "1000-seagulls-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "35% of the tier's reference, per attack",
+    "rule": "Your next 3 weapon attacks each deal [X] more Lightning damage, each with a 15% chance to **Shock** (was one melee attack).",
+    "description": "A thousand seagulls of lightning follow your weapon: your next three attacks each deal [X] more Lightning damage, with a 15% chance to Shock.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "1000 Seagulls",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1425,
+      "power": {
+        "base": 3,
+        "primary": "intelligence",
+        "primaryRatio": 0.19,
+        "secondary": "speed",
+        "secondaryRatio": 0.06
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 760
+    }
+  },
+  "conduit-pulse-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A 15% chance to stun the target for 1 turn (was 10%).",
+    "description": "Pulse lightning through one enemy for [X] Lightning damage, with a 15% chance to stun it for 1 turn.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Conduit Pulse",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 24,
+      "priceSilver": 1470,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.49,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 770
+    }
+  },
+  "grounding-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "rule": "For 3 turns, every ally takes 30% less Lightning damage and can't be Shocked.",
+    "description": "Ground the whole party for 3 turns: 30% less Lightning damage, and no Shock can take hold.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Grounding",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 771
+    }
+  },
+  "ball-lightning-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "40% of the tier's reference, per strike, one at each of your next 3 turns",
+    "rule": "An orb of lightning hovers for 3 turns (new): at the start of each of your turns it strikes a random enemy for [X], with a 20% chance to **Shock** it.",
+    "description": "Release a ball of lightning that hovers for 3 turns: at the start of each of your turns it strikes a random enemy for [X] Lightning damage, with a 20% chance to Shock.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Ball Lightning",
+      "element": "lightning",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.22,
+        "secondary": "speed",
+        "secondaryRatio": 0.06
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 772
+    }
+  },
+  "chain-lightning-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "85% of the tier's reference, on the first enemy; 70% and 50% of that on the next two",
+    "rule": "Strikes the chosen enemy for [X], then chains to up to two more for 70% and 50% of [X] (new); each enemy struck has a 20% chance to be **Shocked** (was every enemy and Speed −10%).",
+    "description": "Loose lightning that strikes one enemy for [X] Lightning damage and chains to up to two more for 70% and then 50% of that, each with a 20% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Chain Lightning",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3450,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "speed",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1220
+    }
+  },
+  "thunderstep-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "You flicker away: your Evasion +15% for 2 turns (was Speed +15%, which is Wind's now).",
+    "description": "Strike in a flash for [X] Lightning damage and flicker away, increasing your Evasion by 15% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunderstep",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 34,
+      "priceSilver": 3200,
+      "power": {
+        "base": 12,
+        "primary": "intelligence",
+        "primaryRatio": 0.69,
+        "secondary": "speed",
+        "secondaryRatio": 0.2
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1230
+    }
+  },
+  "static-veil-lightning-support": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "50% of the tier's reference, per retaliation",
+    "rule": "For 2 turns: Evasion +15%, and melee attackers take [X] Lightning damage with a 50% chance to be **Shocked** (kept, with the status).",
+    "description": "Surround yourself with static for 2 turns: Evasion +15%, and melee attackers take [X] Lightning damage with a 50% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Static Veil",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 33,
+      "priceSilver": 3150,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.39,
+        "secondary": "speed",
+        "secondaryRatio": 0.11
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1240
+    }
+  },
+  "static-cage-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "75% of the tier's reference",
+    "rule": "The cage holds for 2 turns: the target can't flee and is **Shocked** at the start of each of them (loses 2 AP each, GM5-156; new; was a 15% stun chance).",
+    "description": "Trap one enemy in a cage of lightning for [X] Lightning damage; for 2 turns it can't flee and loses 2 AP at the start of each of its turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Static Cage",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 37,
+      "priceSilver": 3380,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.58,
+        "secondary": "speed",
+        "secondaryRatio": 0.17
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1250
+    }
+  },
+  "magnetize-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Magnetizes the target for 2 turns (new): its Evasion −20% and weapon attacks against it deal 10% more.",
+    "description": "Magnetize one enemy for [X] Lightning damage: for 2 turns, its Evasion drops by 20% and weapons strike it 10% harder.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Magnetize",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.62,
+        "secondary": "speed",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1251
+    }
+  },
+  "arc-flash-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 30% chance to **Shock** the target.",
+    "description": "Flash an arc of lightning at one enemy for [X] Lightning damage, with a 30% chance to Shock it. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Arc Flash",
+      "element": "lightning",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 25,
+      "priceSilver": 3300,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.5,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1252
+    }
+  },
+  "dragonbreath-thunder-maw-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Its weakening effect stays (a 30% chance to stun for 1 turn); a 25% chance to **Shock** the target.",
+    "description": "Exhale concentrated lightning at one enemy for [X] Lightning damage, with a 30% chance to stun it and a 25% chance to Shock it.",
+    "weakening": "a 30% chance to stun for 1 turn",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Thunder Maw",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 53,
+      "priceSilver": 6200,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.75,
+        "secondary": "speed",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1720
+    }
+  },
+  "stormchain-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effect",
+    "rule": "Each enemy struck has a 30% chance to be **Shocked** (was Speed −15%).",
+    "description": "Bind every enemy in linked lightning for [X] Lightning damage; each has a 30% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Stormchain",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 55,
+      "priceSilver": 6100,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.61,
+        "secondary": "speed",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1730
+    }
+  },
+  "lightning-form-lightning-support": {
+    "draft": "Batch-06-Lightning.md",
+    "rule": "For 2 turns: Speed +20%, and your Lightning spells cost 20% less Mana and gain 10% power (new; was Speed and Evasion +20% and retaliation).",
+    "description": "Become living lightning for 2 turns: your Speed rises by 20%, and your Lightning spells cost 20% less Mana and gain 10% power.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Lightning Form",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 42,
+      "priceSilver": 5700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1740
+    }
+  },
+  "storm-burst-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Each enemy struck keeps its 10% chance to be stunned for 1 turn and has a 20% chance to be **Shocked**.",
+    "description": "Burst over all enemies for [X] Lightning damage; each has a 10% chance to be stunned and a 20% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Storm Burst",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6140,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.61,
+        "secondary": "speed",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1750
+    }
+  },
+  "thunderclap-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "50% of the tier's reference, 75% for all enemies, less the stuns",
+    "rule": "Each enemy struck has a 15% chance to be stunned for 1 turn and a 25% chance to be staggered **Off-Balance** (Wind's status, borrowed, SP60) for 2 turns.",
+    "description": "Clap thunder over all enemies for [X] Lightning damage; each has a 15% chance to be stunned and a 25% chance to be staggered Off-Balance.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunderclap",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.47,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1751
+    }
+  },
+  "capacitor-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "rule": "For 3 turns, you regain 3% of your maximum Mana every time your side Shocks an enemy (new).",
+    "description": "Turn yourself into a capacitor for 3 turns: every time your side Shocks an enemy, you regain 3% of your maximum Mana. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Capacitor",
+      "element": "lightning",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 35,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1752
+    }
+  },
+  "thunder-judgment-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "A 25% chance to stun the target for 1 turn (kept).",
+    "description": "Call down a precise thunderbolt on one enemy for [X] Lightning damage, with a 25% chance to stun it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunder Judgment",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 78,
+      "priceSilver": 8800,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.1,
+        "secondary": "speed",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2240
+    }
+  },
+  "chain-resonance-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "100% of the tier's reference, on the chosen enemy; 70% of that on every other",
+    "rule": "As approved in the sample (SP31): strikes the chosen enemy for [X] and arcs to every other enemy for 70% of [X]; each enemy struck has a 25% chance to be **Shocked**.",
+    "description": "Strike one enemy with lightning for [X] Lightning damage; it arcs on to every other enemy for 70% of that. Each enemy struck has a 25% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Chain Resonance",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8700,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.22,
+        "secondary": "speed",
+        "secondaryRatio": 0.35
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2250
+    }
+  },
+  "static-surge-lightning-support": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "40% of the tier's reference, per weapon attack",
+    "rule": "For 2 turns, the weapon attacks of yourself or an ally each deal [X] more Lightning damage and have a 30% chance to **Shock** (new; was retaliation and Speed +20% on yourself).",
+    "description": "Surge static into yourself or an ally for 2 turns: each of their weapon attacks deals [X] more Lightning damage, with a 30% chance to Shock.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Static Surge",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 70,
+      "priceSilver": 8300,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.49,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2260
+    }
+  },
+  "voltage-spike-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Siphons Mana: you regain 20% of the damage dealt (kept); a 25% chance to **Shock** the target.",
+    "description": "Spike one enemy with voltage for [X] Lightning damage, regaining Mana equal to 20% of the damage dealt, with a 25% chance to Shock it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Voltage Spike",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.1,
+        "secondary": "speed",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2270
+    }
+  },
+  "static-field-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "reference": "40% of the tier's reference, per spell an enemy casts",
+    "rule": "For 3 turns the field is charged (new): every enemy that casts a spell takes [X] Lightning damage and has a 50% chance to be **Shocked**.",
+    "description": "Charge the battlefield for 3 turns: every enemy that casts a spell takes [X] Lightning damage, with a 50% chance to be Shocked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Static Field",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.49,
+        "secondary": "speed",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2271
+    }
+  },
+  "supercharge-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "rule": "The next spell of yourself or an ally within 2 turns gains 40% power and costs 30% more Mana (new).",
+    "description": "Supercharge yourself or an ally: their next spell within 2 turns gains 40% power but costs 30% more Mana. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Supercharge",
+      "element": "lightning",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 2,
+      "mana": 52,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2272
+    }
+  },
+  "summon-lightning-elemental-lightning-summon": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Lightning Elemental (Level 25, 207 HP today, summoned with +20% damage); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Its attacks arc to a second, random enemy for 50% of the damage (new), and each enemy it strikes has a 40% chance to be **Shocked**. One at a time.",
+    "description": "Summon a friendly Lightning Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more and arc to a second enemy for half; each enemy it strikes has a 40% chance to be Shocked. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Lightning Elemental",
+      "element": "lightning",
+      "tier": 6,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 13000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.47,
+        "secondary": "speed",
+        "secondaryRatio": 0.42
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2690
+    }
+  },
+  "tempest-circuit-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its sure Shock",
+    "rule": "Always **Shocks** every enemy struck (was Speed −15% for 3 turns).",
+    "description": "Close a tempest circuit through all enemies for [X] Lightning damage, Shocking every one of them.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Tempest Circuit",
+      "element": "lightning",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11200,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.81,
+        "secondary": "speed",
+        "secondaryRatio": 0.23
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2700
+    }
+  },
+  "thunderbrand-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Brands** the target for 3 turns (new): every Lightning spell against it deals 20% more (was a 30% stun chance).",
+    "description": "Brand one enemy with a thunderbolt for [X] Lightning damage; for 3 turns every Lightning spell against it deals 20% more.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunderbrand",
+      "element": "lightning",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 21,
+        "primary": "intelligence",
+        "primaryRatio": 1.25,
+        "secondary": "speed",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2710
+    }
+  },
+  "lightning-rod-lightning-support": {
+    "draft": "New-06-Lightning.md",
+    "rule": "For 3 turns, enemy Lightning spells aimed at your side strike them instead, for 50% less, and they regain Mana equal to 20% of the damage (new).",
+    "description": "Make yourself or an ally a lightning rod for 3 turns: enemy Lightning spells at the party strike them instead for half damage, and a fifth of it returns as Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Lightning Rod",
+      "element": "lightning",
+      "tier": 6,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 100,
+      "priceSilver": 11700,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2711
+    }
+  },
+  "summon-storm-elemental-lightning-summon": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Storm Elemental (Level 50, 409 HP today, summoned with +10% damage); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). Each enemy it strikes has a 40% chance to be **Shocked**; while it stands, every Lightning spell its side casts also calls a bolt from it on a random enemy for 25% of [X] (new). One at a time.",
+    "description": "Summon a friendly Storm Elemental whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to Shock; while it stands, every Lightning spell your side casts also calls a bolt from it on a random enemy for a quarter of [X]. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Storm Elemental",
+      "element": "lightning",
+      "tier": 7,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 19000,
+      "power": {
+        "base": 31,
+        "primary": "intelligence",
+        "primaryRatio": 1.82,
+        "secondary": "speed",
+        "secondaryRatio": 0.52
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3050
+    }
+  },
+  "dragonbreath-thunder-crown-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Mind −20% for 2 turns); each enemy struck has a 30% chance to be **Shocked**.",
+    "description": "Sweep all enemies with a crown of lightning for [X] Lightning damage, lowering their Mind by 20% for 2 turns, with a 30% chance to Shock each.",
+    "weakening": "Mind −20% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Thunder Crown",
+      "element": "lightning",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 20,
+        "primary": "intelligence",
+        "primaryRatio": 1.18,
+        "secondary": "speed",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3060
+    }
+  },
+  "volt-pike-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "85% of the tier's reference, and 40% of [X] again as an aftershock",
+    "rule": "An aftershock strikes the target again at the start of its next turn for 40% of [X] (new; was a 15% stun chance).",
+    "description": "Drive a volt pike into one enemy for [X] Lightning damage; it strikes again at the start of the enemy's next turn for 40% of that.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Volt Pike",
+      "element": "lightning",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 26,
+        "primary": "intelligence",
+        "primaryRatio": 1.55,
+        "secondary": "speed",
+        "secondaryRatio": 0.44
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3070
+    }
+  },
+  "raging-storm-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "90% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP storm; every enemy struck is always **Shocked**. Each enemy also has a 30% chance to be **Soaked** (Water's status, borrowed, SP61) for 2 turns by the storm's rain, ready for Electrocute.",
+    "description": "Unleash a raging storm on all enemies for [X] Lightning damage, Shocking every one of them. The storm's rain has a 30% chance to Soak each of them. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Raging Storm",
+      "element": "lightning",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 168,
+      "priceSilver": 17500,
+      "power": {
+        "base": 28,
+        "primary": "intelligence",
+        "primaryRatio": 1.64,
+        "secondary": "speed",
+        "secondaryRatio": 0.47
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3071
+    }
+  },
+  "storm-dominion-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the stuns",
+    "rule": "Every enemy that is already **Shocked** is stunned for 1 turn instead (its Shock turns into a stun; new; was Mind −25% for 2 turns).",
+    "description": "Strike all enemies with the storm's dominion for [X] Lightning damage; every one that is Shocked is stunned for 1 turn instead.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Storm Dominion",
+      "element": "lightning",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.26,
+        "secondary": "speed",
+        "secondaryRatio": 0.36
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3350
+    }
+  },
+  "thunderbolt-ascendant-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 10% more for each Lightning spell you have cast this battle, up to +50% (new; was a 25% stun chance).",
+    "description": "Call down an ascendant thunderbolt on one enemy for [X] Lightning damage, 10% more for each Lightning spell you have cast this battle (up to half again).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunderbolt Ascendant",
+      "element": "lightning",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 32,
+        "primary": "intelligence",
+        "primaryRatio": 1.89,
+        "secondary": "speed",
+        "secondaryRatio": 0.54
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3360
+    }
+  },
+  "wrath-bolt-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "160% of the tier's reference, the 5 AP rule",
+    "rule": "Takes your whole turn (5 AP); a 50% chance to stun the target for 1 turn.",
+    "description": "Pour your whole turn into a bolt of wrath on one enemy for [X] Lightning damage, with a 50% chance to stun it. This spell costs 5 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wrath Bolt",
+      "element": "lightning",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 5,
+      "mana": 252,
+      "priceSilver": 25000,
+      "power": {
+        "base": 58,
+        "primary": "intelligence",
+        "primaryRatio": 3.36,
+        "secondary": "speed",
+        "secondaryRatio": 0.96
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3361
+    }
+  },
+  "dragonbreath-storm-of-ages-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its weakening effect stays (Mind −20% for 2 turns); each enemy struck has a 35% chance to be **Shocked**.",
+    "description": "Exhale an ancient storm on all enemies for [X] Lightning damage, lowering their Mind by 20% for 2 turns, with a 35% chance to Shock each.",
+    "weakening": "Mind −20% for 2 turns",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Storm of Ages",
+      "element": "lightning",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 29,
+        "primary": "intelligence",
+        "primaryRatio": 1.7,
+        "secondary": "speed",
+        "secondaryRatio": 0.49
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3590
+    }
+  },
+  "thunderhead-verdict-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Always **Shocks** the target; its 25% chance to stun for 1 turn stays.",
+    "description": "Call down the thunderhead's verdict on one enemy for [X] Lightning damage, Shocking it, with a 25% chance to stun it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Thunderhead Verdict",
+      "element": "lightning",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 40,
+        "primary": "intelligence",
+        "primaryRatio": 2.36,
+        "secondary": "speed",
+        "secondaryRatio": 0.68
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3600
+    }
+  },
+  "superconductor-lightning-damage": {
+    "draft": "New-06-Lightning.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less the link",
+    "rule": "Links every enemy struck for 3 turns (new): whenever one takes Lightning damage, every other linked enemy takes 30% of it.",
+    "description": "Turn the enemy line into a superconductor for [X] Lightning damage: for 3 turns, Lightning damage to any of them also strikes all the others for 30%.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Superconductor",
+      "element": "lightning",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.44,
+        "secondary": "speed",
+        "secondaryRatio": 0.41
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3601
+    }
+  },
+  "judgment-of-the-storm-king-lightning-damage": {
+    "draft": "Batch-06-Lightning.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Each enemy struck keeps its 35% chance to be stunned for 1 turn and Mind −25% for 2 turns, and is always **Shocked**.",
+    "description": "Pass the Storm King's judgment on all enemies for [X] Lightning damage: each is Shocked, has a 35% chance to be stunned, and has its Mind lowered by 25% for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Judgment of the Storm King",
+      "element": "lightning",
+      "tier": 10,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 41,
+        "primary": "intelligence",
+        "primaryRatio": 2.41,
+        "secondary": "speed",
+        "secondaryRatio": 0.69
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3770
+    }
+  }
+}

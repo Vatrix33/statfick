@@ -1,0 +1,1645 @@
+{
+  "drain-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "95% of the tier's reference",
+    "rule": "**Drains life:** you heal for 40% of the damage dealt (was 50%).",
+    "description": "Drain one enemy for [X] Blood damage and heal yourself for 40% of it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Drain",
+      "element": "blood",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 15,
+      "priceSilver": 750,
+      "power": {
+        "base": 6,
+        "primary": "vitality",
+        "primaryRatio": 0.33,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 420
+    }
+  },
+  "blood-bolt-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "95% of the tier's reference",
+    "rule": "A 20% chance to make the target **Bleed** for 3 turns.",
+    "description": "A bolt of blood that deals [X] Blood damage, with a 20% chance to make the target Bleed for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Blood Bolt",
+      "element": "blood",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 700,
+      "power": {
+        "base": 6,
+        "primary": "intelligence",
+        "primaryRatio": 0.33,
+        "secondary": "vitality",
+        "secondaryRatio": 0.1
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 430
+    }
+  },
+  "wounded-claw-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "Your next weapon attack (melee or ranged, was melee) deals [X] more Blood damage, heals you for 25% of that and has a 40% chance to make the target **Bleed** for 3 turns.",
+    "description": "Wound your weapon with blood: your next attack deals [X] more Blood damage, heals you for a quarter of it, and has a 40% chance to make the target Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Wounded Claw",
+      "element": "blood",
+      "tier": 1,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 2,
+      "mana": 12,
+      "priceSilver": 775,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "vitality",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 440
+    }
+  },
+  "crimson-pinprick-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "85% of the tier's reference",
+    "rule": "A 40% chance to make the target **Bleed** for 3 turns (was a 20% life drain).",
+    "description": "Prick one enemy for [X] Blood damage, with a 40% chance to open a wound that Bleeds for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Pinprick",
+      "element": "blood",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 14,
+      "priceSilver": 740,
+      "power": {
+        "base": 5,
+        "primary": "intelligence",
+        "primaryRatio": 0.3,
+        "secondary": "vitality",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 450
+    }
+  },
+  "crimson-dart-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 25% chance to make the target **Bleed** for 3 turns.",
+    "description": "Flick a dart of blood at one enemy for [X] Blood damage, with a 25% chance to make it Bleed. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Dart",
+      "element": "blood",
+      "tier": 1,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 4,
+        "primary": "intelligence",
+        "primaryRatio": 0.23,
+        "secondary": "vitality",
+        "secondaryRatio": 0.07
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 451
+    }
+  },
+  "sanguine-shell-blood-support": {
+    "draft": "New-12-Blood.md",
+    "reference": "90% of the tier's reference, as a barrier, besides the HP paid",
+    "rule": "**Blood price:** costs 6 Mana and 8% of your maximum HP; you gain a **barrier** of [X] plus twice the HP you paid, for 3 turns.",
+    "description": "Harden your own blood into a shell: you pay 8% of your maximum HP and gain a barrier that absorbs [X] damage plus twice what you paid, for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanguine Shell",
+      "element": "blood",
+      "tier": 1,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 6,
+      "hpPercent": 8,
+      "priceSilver": 700,
+      "power": {
+        "base": 5,
+        "primary": "vitality",
+        "primaryRatio": 0.32,
+        "secondary": "intelligence",
+        "secondaryRatio": 0.09
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 452
+    }
+  },
+  "piercing-blood-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "100% of the tier's reference, paid partly in blood",
+    "rule": "**Blood price** (new): costs 11 Mana and 5% of your maximum HP (was 26 Mana); the target's resistance counts 30 points lower against it (was: ignores 70% of Armor, which spells already ignore).",
+    "description": "Pay in your own blood to shoot a piercing stream for [X] Blood damage that cuts through 30 points of resistance. Costs 5% of your maximum HP as well as Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Piercing Blood",
+      "element": "blood",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 11,
+      "hpPercent": 5,
+      "priceSilver": 1500,
+      "power": {
+        "base": 9,
+        "primary": "intelligence",
+        "primaryRatio": 0.54,
+        "secondary": "vitality",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 900
+    }
+  },
+  "time-of-the-month-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "rule": "Your Blood spells deal 15% more for 3 turns (kept).",
+    "description": "Blood spells deal 15% more damage for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Time of the Month",
+      "element": "blood",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 20,
+      "priceSilver": 1400,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 910
+    }
+  },
+  "pierce-in-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Your next weapon attack (melee or ranged, was melee) deals [X] more Blood damage, ignores 35% of the target's Armor (kept: on a weapon it works) and has a 50% chance to make it **Bleed** for 3 turns.",
+    "description": "Your next attack deals [X] more Blood damage, ignores 35% of Armor, and has a 50% chance to make the target Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Pierce In",
+      "element": "blood",
+      "tier": 2,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 23,
+      "priceSilver": 1450,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.46,
+        "secondary": "vitality",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 920
+    }
+  },
+  "coagulate-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Heals you for [X] plus 5% of maximum HP (kept), ends your Bleeding and keeps it away for 2 turns (new).",
+    "description": "Seal your wounds, restoring [X] HP plus 5% of maximum HP; any Bleeding stops, and none can start for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Coagulate",
+      "element": "blood",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 23,
+      "priceSilver": 1400,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.49,
+        "secondary": "vitality",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 930
+    }
+  },
+  "open-veins-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always makes the target **Bleed** for 3 turns.",
+    "description": "Open one enemy's veins for [X] Blood damage; it Bleeds for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Open Veins",
+      "element": "blood",
+      "tier": 2,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "power": {
+        "base": 7,
+        "primary": "intelligence",
+        "primaryRatio": 0.43,
+        "secondary": "vitality",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 931
+    }
+  },
+  "sanguine-aura-blood-support": {
+    "draft": "New-12-Blood.md",
+    "rule": "For 3 turns, every ally's weapon attacks heal them for 10% of their damage.",
+    "description": "Spread a sanguine aura over the party for 3 turns: every ally's attacks heal them for a tenth of the damage they deal.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Sanguine Aura",
+      "element": "blood",
+      "tier": 2,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "priceSilver": 1450,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 932
+    }
+  },
+  "hemorrhage-lance-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "85% of the tier's reference",
+    "rule": "Always makes the target **Bleed** for 3 turns; you heal for 15% of the damage (kept; its 70% Armor pierce goes, as spells already ignore Armor).",
+    "description": "Drive a lance of hardened blood through one enemy for [X] Blood damage; it Bleeds for 3 turns and you heal for 15% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hemorrhage Lance",
+      "element": "blood",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 36,
+      "priceSilver": 3400,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "vitality",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1390
+    }
+  },
+  "crimson-renewal-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "85% of the tier's reference",
+    "rule": "**Transfusion** (new): you lose 5% of your maximum HP; the ally regains [X] plus 10% of their maximum HP plus twice what you gave (was yourself or an ally, without the cost).",
+    "description": "Give your own blood to an ally: you lose 5% of your maximum HP, and they regain [X] HP plus 10% of their maximum HP plus twice what you gave.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Renewal",
+      "element": "blood",
+      "tier": 3,
+      "kind": "support",
+      "target": "other-ally",
+      "actionPoints": 3,
+      "mana": 30,
+      "hpPercent": 5,
+      "priceSilver": 3300,
+      "power": {
+        "base": 11,
+        "primary": "intelligence",
+        "primaryRatio": 0.65,
+        "secondary": "vitality",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1400
+    }
+  },
+  "bloodbrand-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "rule": "For 2 turns your weapon attacks heal you for 15% of their damage and have a 30% chance to make the target **Bleed**; Strength +10% (was one charged melee attack).",
+    "description": "Brand your weapon in blood for 2 turns: your attacks heal you for 15% of their damage and have a 30% chance to make their target Bleed; your Strength rises by 10%.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Bloodbrand",
+      "element": "blood",
+      "tier": 3,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3350,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1410
+    }
+  },
+  "summon-hemoghost-blood-summon": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "100% of the tier's reference, as a summon",
+    "rule": "Summons a Hemoghost (Level 11, 143 HP today); its maximum HP rises by 200% of [X] and every attack it makes by 25% of [X] (SP29). It drains life for its summoner: you heal for 25% of the damage it deals (new); its hits have a 40% chance to make their target **Bleed** for 3 turns. One at a time.",
+    "description": "Summon a friendly Hemoghost whose maximum HP rises by twice [X] and whose attacks deal a quarter of [X] more, each with a 40% chance to make its target Bleed; you heal for a quarter of the damage it deals. Only one may be active at a time.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Summon - Hemoghost",
+      "element": "blood",
+      "tier": 3,
+      "kind": "summon",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 4000,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.77,
+        "secondary": "vitality",
+        "secondaryRatio": 0.22
+      },
+      "dragonbreath": false,
+      "augments": [
+        "mana",
+        "vitality",
+        "might",
+        "speed"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1420
+    }
+  },
+  "scarlet-surge-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "You heal for 10% of all the damage dealt (kept); each enemy struck has a 25% chance to **Bleed** for 3 turns.",
+    "description": "Wash over all enemies for [X] Blood damage, healing yourself for 10% of the damage; each has a 25% chance to Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Scarlet Surge",
+      "element": "blood",
+      "tier": 3,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 38,
+      "priceSilver": 3420,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.5,
+        "secondary": "vitality",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1430
+    }
+  },
+  "blood-link-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "60% of the tier's reference",
+    "rule": "Links your blood with the target for 3 turns (new): 30% of the damage you take is also dealt to it.",
+    "description": "Link your blood with one enemy for [X] Blood damage: for 3 turns, it takes 30% of every hurt you take.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Blood Link",
+      "element": "blood",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.46,
+        "secondary": "vitality",
+        "secondaryRatio": 0.13
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1431
+    }
+  },
+  "boiling-blood-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "70% of the tier's reference, its Burning is the rest",
+    "rule": "Its blood boils into flame: the target is always set **Burning** (Fire's status, borrowed, SP60) for 2 turns, for 25% of the hit each turn, and its Speed −10% for 2 turns.",
+    "description": "Boil one enemy's blood for [X] Blood damage until it burns: it is set Burning for 2 turns, taking a quarter of that each turn, and is slowed by 10%.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Boiling Blood",
+      "element": "blood",
+      "tier": 3,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 35,
+      "priceSilver": 3300,
+      "power": {
+        "base": 9,
+        "primary": "intelligence",
+        "primaryRatio": 0.54,
+        "secondary": "vitality",
+        "secondaryRatio": 0.15
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1432
+    }
+  },
+  "dragonbreath-crimson-deluge-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "65% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Its life drain stays (you heal for 10% of the damage; it has no weakening effect for Dragon's Breath to lengthen); each enemy struck has a 25% chance to **Bleed** for 3 turns.",
+    "description": "Exhale a crimson deluge on all enemies for [X] Blood damage, healing yourself for 10% of the damage, with a 25% chance to make each Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Dragonbreath - Crimson Deluge",
+      "element": "blood",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 54,
+      "priceSilver": 6100,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.61,
+        "secondary": "vitality",
+        "secondaryRatio": 0.18
+      },
+      "dragonbreath": true,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1890
+    }
+  },
+  "heartpiercer-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 30% more to a **Bleeding** target; you heal for 20% of the damage (was 25%; its 80% Armor pierce goes).",
+    "description": "Shape a needle of hardened blood for [X] Blood damage, 30% more if the target is Bleeding; you heal for 20% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Heartpiercer",
+      "element": "blood",
+      "tier": 4,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 52,
+      "priceSilver": 6200,
+      "power": {
+        "base": 14,
+        "primary": "intelligence",
+        "primaryRatio": 0.85,
+        "secondary": "vitality",
+        "secondaryRatio": 0.24
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1900
+    }
+  },
+  "sanguine-pact-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "60% of the tier's reference, per attack, paid partly in blood",
+    "rule": "**Blood price:** costs 22 Mana and 10% of your maximum HP (was 44 Mana); your next 2 weapon attacks each deal [X] more Blood damage and heal you for half of it; Strength +15% for 2 turns (was one melee attack).",
+    "description": "Seal a pact in your own blood: your next two attacks each deal [X] more Blood damage and heal you for half of it, and your Strength rises by 15% for 2 turns. Costs 10% of your maximum HP as well as Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanguine Pact",
+      "element": "blood",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 22,
+      "hpPercent": 10,
+      "priceSilver": 5800,
+      "power": {
+        "base": 10,
+        "primary": "intelligence",
+        "primaryRatio": 0.56,
+        "secondary": "vitality",
+        "secondaryRatio": 0.16
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1910
+    }
+  },
+  "crimson-shroud-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "50% of the tier's reference, per retaliation",
+    "rule": "For 2 turns, melee attackers take [X] Blood damage (kept), have a 50% chance to **Bleed** for 3 turns, and you heal for half of the retaliation (was healing received +15%).",
+    "description": "Wrap yourself in a crimson shroud for 2 turns: melee attackers take [X] Blood damage with a 50% chance to Bleed, and you heal for half of what they take.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Shroud",
+      "element": "blood",
+      "tier": 4,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 51,
+      "priceSilver": 6020,
+      "power": {
+        "base": 8,
+        "primary": "intelligence",
+        "primaryRatio": 0.47,
+        "secondary": "vitality",
+        "secondaryRatio": 0.14
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1920
+    }
+  },
+  "crimson-fury-blood-support": {
+    "draft": "New-12-Blood.md",
+    "rule": "For 3 turns: their attacks and spells deal 20% more and heal them for 10% of the damage, but they take 10% more damage.",
+    "description": "Drive yourself or an ally into a crimson fury for 3 turns: 20% more damage and a tenth of it healed back, at the cost of taking 10% more.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Crimson Fury",
+      "element": "blood",
+      "tier": 4,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1921
+    }
+  },
+  "crimson-rain-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "Each enemy struck has a 40% chance to **Bleed** for 3 turns; you heal for 10% of the damage. Each enemy also has a 25% chance to be **Soaked** (Water's status, borrowed, SP61) for 2 turns: a rain of blood.",
+    "description": "Bring a crimson rain down on all enemies for [X] Blood damage; each has a 40% chance to Bleed, and you heal for a tenth of the damage. Each also has a 25% chance to be Soaked.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Rain",
+      "element": "blood",
+      "tier": 4,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "priceSilver": 6000,
+      "power": {
+        "base": 9,
+        "primary": "intelligence",
+        "primaryRatio": 0.52,
+        "secondary": "vitality",
+        "secondaryRatio": 0.15
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 1922
+    }
+  },
+  "crimson-nova-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its effects",
+    "rule": "You heal for 15% of all the damage dealt (kept); each enemy struck has a 30% chance to **Bleed** for 3 turns.",
+    "description": "Burst blood magic across all enemies for [X] Blood damage, healing yourself for 15% of the damage; each has a 30% chance to Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Nova",
+      "element": "blood",
+      "tier": 5,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8900,
+      "power": {
+        "base": 13,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "vitality",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2420
+    }
+  },
+  "sanguine-lance-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "You heal for 30% of the damage (kept); a 30% chance to make the target **Bleed** for 3 turns.",
+    "description": "Skewer one enemy with a sanguine lance for [X] Blood damage, healing yourself for 30% of it, with a 30% chance to make it Bleed.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanguine Lance",
+      "element": "blood",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 76,
+      "priceSilver": 8900,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.1,
+        "secondary": "vitality",
+        "secondaryRatio": 0.32
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2430
+    }
+  },
+  "crimson-pact-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "rule": "For 3 turns, the weapon attacks of yourself or an ally heal them for 20% of their damage (new; was one charged melee attack and Strength +20% on yourself).",
+    "description": "Bind yourself or an ally in a crimson pact for 3 turns: their weapon attacks heal them for 20% of the damage dealt.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Crimson Pact",
+      "element": "blood",
+      "tier": 5,
+      "kind": "support",
+      "target": "ally",
+      "actionPoints": 3,
+      "mana": 70,
+      "priceSilver": 8500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2440
+    }
+  },
+  "hemalock-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "80% of the tier's reference",
+    "rule": "Always makes the target **Bleed** for 3 turns; its Bleeding lasts 2 turns longer and can't be removed (new; was healing received −25%, which is Death's now).",
+    "description": "Seal one enemy's blood for [X] Blood damage: it Bleeds for 3 turns, its Bleeding lasts 2 turns longer, and nothing can stop it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hemalock",
+      "element": "blood",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 77,
+      "priceSilver": 8960,
+      "power": {
+        "base": 17,
+        "primary": "intelligence",
+        "primaryRatio": 0.98,
+        "secondary": "vitality",
+        "secondaryRatio": 0.28
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2450
+    }
+  },
+  "puppet-strings-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "55% of the tier's reference",
+    "rule": "Pulls the target's blood like strings (new): on its next turn it makes one attack against one of its own allies instead of your side. Bosses and unique enemies resist.",
+    "description": "Pull the strings of one enemy's blood for [X] Blood damage: on its next turn it attacks one of its own allies. Bosses resist.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Puppet Strings",
+      "element": "blood",
+      "tier": 5,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "power": {
+        "base": 12,
+        "primary": "intelligence",
+        "primaryRatio": 0.67,
+        "secondary": "vitality",
+        "secondaryRatio": 0.19
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2451
+    }
+  },
+  "sanguine-bond-blood-support": {
+    "draft": "New-12-Blood.md",
+    "rule": "Bonds your blood to an ally's for 3 turns (new): half of the damage they take is moved to you instead.",
+    "description": "Bond your blood to an ally's for 3 turns: half of every hurt they take comes to you instead.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Sanguine Bond",
+      "element": "blood",
+      "tier": 5,
+      "kind": "support",
+      "target": "other-ally",
+      "actionPoints": 3,
+      "mana": 75,
+      "priceSilver": 8800,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2452
+    }
+  },
+  "hematic-storm-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less its likely Bleed",
+    "rule": "Each enemy struck has a 50% chance to **Bleed** for 3 turns (was a 15% life drain).",
+    "description": "Spray all enemies with blood shards for [X] Blood damage; each has a 50% chance to Bleed for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hematic Storm",
+      "element": "blood",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 96,
+      "priceSilver": 11400,
+      "power": {
+        "base": 15,
+        "primary": "intelligence",
+        "primaryRatio": 0.88,
+        "secondary": "vitality",
+        "secondaryRatio": 0.25
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "chance",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2810
+    }
+  },
+  "scarlet-execution-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 50% more to a target below 30% of its HP (new); you heal for 35% of the damage (kept).",
+    "description": "Impale one enemy for [X] Blood damage, 50% more if it is below 30% of its HP; you heal for 35% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Scarlet Execution",
+      "element": "blood",
+      "tier": 6,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 104,
+      "priceSilver": 11900,
+      "power": {
+        "base": 22,
+        "primary": "intelligence",
+        "primaryRatio": 1.32,
+        "secondary": "vitality",
+        "secondaryRatio": 0.38
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2820
+    }
+  },
+  "vessel-covenant-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "50% of the tier's reference, per attack, paid partly in blood",
+    "rule": "**Blood price:** costs 50 Mana and 15% of your maximum HP (was 100 Mana); for 3 turns every weapon attack you make deals [X] more Blood damage and heals you for 30% of it (was one melee attack and Strength +25%).",
+    "description": "Make yourself a vessel of blood for 3 turns: every attack you make deals [X] more Blood damage and heals you for 30% of it. Costs 15% of your maximum HP as well as Mana.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Vessel Covenant",
+      "element": "blood",
+      "tier": 6,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 50,
+      "hpPercent": 15,
+      "priceSilver": 11700,
+      "power": {
+        "base": 12,
+        "primary": "intelligence",
+        "primaryRatio": 0.73,
+        "secondary": "vitality",
+        "secondaryRatio": 0.21
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2830
+    }
+  },
+  "crimson-tide-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "95% of the tier's reference, the 4 AP rule on an all-enemies spell",
+    "rule": "A heavy 4 AP tide; every enemy struck always **Bleeds** for 3 turns, and you heal for 15% of the damage.",
+    "description": "Raise a crimson tide over all enemies for [X] Blood damage: every one of them Bleeds for 3 turns, and you heal for 15% of the damage. This spell costs 4 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Tide",
+      "element": "blood",
+      "tier": 6,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 4,
+      "mana": 120,
+      "priceSilver": 11700,
+      "power": {
+        "base": 24,
+        "primary": "intelligence",
+        "primaryRatio": 1.4,
+        "secondary": "vitality",
+        "secondaryRatio": 0.4
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 2831
+    }
+  },
+  "hemorrhage-halo-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the bonus",
+    "rule": "Every enemy already **Bleeding** bleeds twice as fast for the rest of its Bleeding (new; was a 10% life drain).",
+    "description": "Raise a halo of hemorrhage over all enemies for [X] Blood damage; every one that is Bleeding bleeds twice as fast for the rest of it.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Hemorrhage Halo",
+      "element": "blood",
+      "tier": 7,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 134,
+      "priceSilver": 17000,
+      "power": {
+        "base": 19,
+        "primary": "intelligence",
+        "primaryRatio": 1.09,
+        "secondary": "vitality",
+        "secondaryRatio": 0.31
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3170
+    }
+  },
+  "sanguine-pike-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "Deals 1% more for every 2% of your HP you are missing, up to +40% (new; was a 25% life drain).",
+    "description": "Impale one enemy on a sanguine pike for [X] Blood damage, more the more wounded you are (up to 40% more).",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanguine Pike",
+      "element": "blood",
+      "tier": 7,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 146,
+      "priceSilver": 18000,
+      "power": {
+        "base": 28,
+        "primary": "intelligence",
+        "primaryRatio": 1.64,
+        "secondary": "vitality",
+        "secondaryRatio": 0.47
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3180
+    }
+  },
+  "veinward-blood-support": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "65% of the tier's reference, 75% for all allies, less its effects",
+    "rule": "Heals every ally for [X] plus 10% of maximum HP and ends their Bleeding; Armor +20% for 2 turns (kept).",
+    "description": "Ward the party's veins: every ally regains [X] HP plus 10% of maximum HP, stops Bleeding and has 20% more Armor for 2 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Veinward",
+      "element": "blood",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "power": {
+        "base": 20,
+        "primary": "intelligence",
+        "primaryRatio": 1.18,
+        "secondary": "vitality",
+        "secondaryRatio": 0.34
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3190
+    }
+  },
+  "blood-moon-blood-support": {
+    "draft": "New-12-Blood.md",
+    "rule": "A blood moon rises for 3 turns (new): every life drain your side has heals 50% more, and every ally's attacks and spells heal them for 10% of their damage.",
+    "description": "Raise a blood moon for 3 turns: your side's life drains heal half again as much, and every ally's attacks and spells heal them for a tenth of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1
+      },
+      "name": "Blood Moon",
+      "element": "blood",
+      "tier": 7,
+      "kind": "support",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 140,
+      "priceSilver": 17500,
+      "dragonbreath": false,
+      "augments": [
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3191
+    }
+  },
+  "sanguine-deluge-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its sure Bleed",
+    "rule": "Every enemy struck always **Bleeds** for 3 turns; you heal for 15% of the damage (kept).",
+    "description": "Bring a sanguine deluge on all enemies for [X] Blood damage: every one of them Bleeds for 3 turns, and you heal for 15% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Sanguine Deluge",
+      "element": "blood",
+      "tier": 8,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 170,
+      "priceSilver": 23000,
+      "power": {
+        "base": 20,
+        "primary": "intelligence",
+        "primaryRatio": 1.16,
+        "secondary": "vitality",
+        "secondaryRatio": 0.33
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3430
+    }
+  },
+  "heartbreaker-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "95% of the tier's reference",
+    "rule": "Every ally heals for 15% of the damage dealt (new; was a 35% drain for you alone).",
+    "description": "Break one enemy's heart for [X] Blood damage; every ally heals for 15% of the damage dealt.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Heartbreaker",
+      "element": "blood",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 190,
+      "priceSilver": 25000,
+      "power": {
+        "base": 34,
+        "primary": "intelligence",
+        "primaryRatio": 1.99,
+        "secondary": "vitality",
+        "secondaryRatio": 0.57
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3440
+    }
+  },
+  "vein-spike-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "65% of the tier's reference, the 2 AP rule",
+    "rule": "A 2 AP spell; it always makes the target **Bleed** for 3 turns, and you heal for 25% of the damage.",
+    "description": "Drive a spike into one enemy's veins for [X] Blood damage; it Bleeds for 3 turns and you heal for a quarter of the damage. This spell costs 2 AP.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Vein Spike",
+      "element": "blood",
+      "tier": 8,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 2,
+      "mana": 126,
+      "priceSilver": 25000,
+      "power": {
+        "base": 23,
+        "primary": "intelligence",
+        "primaryRatio": 1.37,
+        "secondary": "vitality",
+        "secondaryRatio": 0.39
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3441
+    }
+  },
+  "crimson-harvest-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "60% of the tier's reference, 75% for all enemies, less the harvest",
+    "rule": "You heal for 30% of the damage dealt to **Bleeding** enemies and 15% of the rest (was 15% of all).",
+    "description": "Harvest all enemies for [X] Blood damage; you heal for 30% of the damage dealt to those that are Bleeding, and 15% of the rest.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Crimson Harvest",
+      "element": "blood",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 240,
+      "priceSilver": 33000,
+      "power": {
+        "base": 27,
+        "primary": "intelligence",
+        "primaryRatio": 1.57,
+        "secondary": "vitality",
+        "secondaryRatio": 0.45
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3670
+    }
+  },
+  "arterial-ruin-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "95% of the tier's reference",
+    "rule": "The target always **Bleeds** twice as fast (6% of its maximum HP a turn) for 3 turns; you heal for 35% of the damage (kept; its Armor −20% goes).",
+    "description": "Ruin one enemy's arteries for [X] Blood damage: it bleeds 6% of its maximum HP a turn for 3 turns, and you heal for 35% of the damage.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Arterial Ruin",
+      "element": "blood",
+      "tier": 9,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 260,
+      "priceSilver": 37000,
+      "power": {
+        "base": 43,
+        "primary": "intelligence",
+        "primaryRatio": 2.49,
+        "secondary": "vitality",
+        "secondaryRatio": 0.71
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3680
+    }
+  },
+  "bloodbath-blood-damage": {
+    "draft": "New-12-Blood.md",
+    "reference": "55% of the tier's reference, 75% for all enemies, less its doubled Bleed",
+    "rule": "Every enemy struck always **Bleeds** twice as fast (6% of its maximum HP a turn) for 3 turns.",
+    "description": "Turn the field into a bloodbath for [X] Blood damage: every enemy bleeds 6% of its maximum HP at each of its next 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Bloodbath",
+      "element": "blood",
+      "tier": 9,
+      "kind": "damage",
+      "target": "nobody",
+      "actionPoints": 3,
+      "mana": 250,
+      "priceSilver": 35000,
+      "power": {
+        "base": 25,
+        "primary": "intelligence",
+        "primaryRatio": 1.44,
+        "secondary": "vitality",
+        "secondaryRatio": 0.41
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3681
+    }
+  },
+  "blood-sun-apotheosis-blood-damage": {
+    "draft": "Batch-12-Blood.md",
+    "reference": "90% of the tier's reference",
+    "rule": "You heal for 60% of the damage and your Intelligence rises by 30% for 3 turns (kept); the target always **Bleeds** for 3 turns (new).",
+    "description": "Become the blood sun over one enemy for [X] Blood damage: you heal for 60% of it, your Intelligence rises by 30% for 3 turns, and the target Bleeds for 3 turns.",
+    "spell": {
+      "$types": {
+        "spell": 1,
+        "effect.skill-power": 1
+      },
+      "name": "Blood Sun Apotheosis",
+      "element": "blood",
+      "tier": 10,
+      "kind": "damage",
+      "target": "enemy",
+      "actionPoints": 3,
+      "mana": 350,
+      "priceSilver": 65000,
+      "power": {
+        "base": 62,
+        "primary": "intelligence",
+        "primaryRatio": 3.62,
+        "secondary": "vitality",
+        "secondaryRatio": 1.03
+      },
+      "dragonbreath": false,
+      "augments": [
+        "power",
+        "penetration",
+        "strength",
+        "duration",
+        "mana"
+      ],
+      "inShops": true,
+      "inCatalogue": true,
+      "order": 3810
+    }
+  }
+}
