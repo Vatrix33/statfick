@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.charge": 1,
+    "spell.status": 1
+  },
+  "name": "Flame Blade",
+  "element": "fire",
+  "tier": 1,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 12,
+  "priceSilver": 700,
+  "power": {
+    "base": 2,
+    "primary": "intelligence",
+    "primaryRatio": 0.1,
+    "secondary": "strength",
+    "secondaryRatio": 0.03
+  },
+  "parts": [
+    {
+      "$type": "spell.charge",
+      "to": "ally",
+      "percent": 100,
+      "turns": 2,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 20,
+          "status": "burning",
+          "turns": 2,
+          "sharePercent": 15
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Wreathe the weapon of yourself or an ally in flame for {turns} turns: each attack deals {power} more Fire damage, with a {chance} chance to set its target Burning.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 92
+}

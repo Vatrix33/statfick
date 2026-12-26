@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Fireball",
+  "element": "fire",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 36,
+  "priceSilver": 3300,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.58,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.17
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "other-enemies",
+      "percent": 40
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Hurl a fireball at one enemy for {power} Fire damage; it explodes over every other enemy for {2.percent} of that, with a {chance} chance to set the target Burning.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1051
+}

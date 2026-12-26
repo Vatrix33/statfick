@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-weapon-hit-percent": 1
+  },
+  "name": "Smoke Screen",
+  "element": "fire",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 20,
+  "priceSilver": 1450,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-weapon-hit-percent",
+        "amount": -15,
+        "weaponType": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a screen of smoke over the party: for {turns} turns, enemies' weapon attacks against them have {amount} less Accuracy.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 572
+}

@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.mana": 1,
+    "spell.condition": 1
+  },
+  "name": "Phoenix Spear",
+  "element": "fire",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 104,
+  "priceSilver": 11800,
+  "power": {
+    "base": 24,
+    "primary": "intelligence",
+    "primaryRatio": 1.4,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.4
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.mana",
+      "to": "self",
+      "when": {
+        "defeated": true
+      },
+      "costPercent": 50
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Hurl a phoenix spear at one enemy for {power} Fire damage; if it falls, half of the spell's Mana returns to you.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2550
+}

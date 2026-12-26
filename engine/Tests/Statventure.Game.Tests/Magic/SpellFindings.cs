@@ -31,8 +31,8 @@ static class SpellFindings
         for (var i = 0; i < parts.Count; i++)
         {
             var lines = Of(spell, parts[i], parts, around);
-            // The statuses and drains of a hit are those behind it.
-            if (parts[i] is not SpellPart.Damage && parts.Skip(i + 1).Any(later => later is SpellPart.Damage))
+            // The statuses, drains and splashes of a hit are those behind it.
+            if (!IsTheHit(parts[i]) && parts.Skip(i + 1).Any(IsTheHit))
                 lines = lines.Append(new("something before the hit", RecordShape.Of(parts[i].GetType()).Name));
             foreach (var line in lines)
                 yield return line;
@@ -41,14 +41,24 @@ static class SpellFindings
         }
     }
 
+    static bool IsTheHit(SpellPart part) => part is SpellPart.Damage { To: not (SpellPart.OtherEnemies or SpellPart.AnotherEnemy) };
+
     static IEnumerable<Line> Of(Spell spell, SpellPart part, IReadOnlyList<SpellPart> beside, SpellPart[] around)
     {
         // A line with what else the part has behind it. The fields it tells are named, not the values: a value the words don't show is seen by the test that changes it.
         Line Said(string kind, IEnumerable<string?> how, params string[] tells) => new(kind, string.Join(", ", how.OfType<string>()) + Rest(part, tells));
         var on = part.To == SpellPart.Target ? null : "on " + Whom(spell, part.To);
+        // A spell for an ally, fallen or not: its other parts are for the fallen.
+        var lives = spell.Target == Spell.AnyAlly && part.To == SpellPart.Ally ? "if the target lives" : null;
         switch (part, around)
         {
             // A. The hit and its size.
+            case (SpellPart.Damage { To: SpellPart.OtherEnemies or SpellPart.AnotherEnemy } splash, []):
+                yield return Said("splash", [OfPower(splash.Percent), splash.To == SpellPart.AnotherEnemy ? "1" : null, on], "to", "percent");
+                break;
+            case (SpellPart.Damage { When: { } when } again, []) when beside.TakeWhile(one => !ReferenceEquals(one, part)).Any(one => one is SpellPart.Damage && one.To == part.To):
+                yield return Said("damage-again", [OfPower(again.Percent), If(when), on], "to", "when", "percent");
+                break;
             case (SpellPart.Damage hit, []):
                 yield return Said("damage", [Whom(spell, hit.To), hit.Percent == 100 ? null : OfPower(hit.Percent)], "to", "percent", "strikes", "penetration", "ignores", "element", "more", "reactionStrength");
                 if (hit.Strikes is { } strikes)
@@ -70,6 +80,15 @@ static class SpellFindings
             case (SpellPart.Damage hit, [SpellPart.Trigger { To: SpellPart.Self, At: SpellPart.Trigger.TurnStart } again]):
                 yield return Said("damage-later", [OfPower(hit.Percent), again.Turns == 1 ? "start of caster's next turn" : "start of each of caster's next turns", $"{again.Turns} ×", on], "to", "percent");
                 break;
+            case (SpellPart.Damage { To: SpellPart.Other } hit, [SpellPart.Trigger { At: SpellPart.Trigger.Struck, AttackKinds: { } kinds } struck]):
+                yield return Said("retaliation", [OfPower(hit.Percent), string.Join(", ", kinds), spell.Element, Turns(struck.Turns), "on " + Whom(spell, struck.To)], "to", "percent");
+                break;
+            case (SpellPart.Damage { To: SpellPart.Bearer } hit, [SpellPart.SpellField field, SpellPart.Trigger { At: SpellPart.Trigger.TurnStart, Turns: null } each]):
+                yield return Said("field", [OfPower(hit.Percent), Turns(field.Turns), "start of each of their turns", "damage", spell.Element, "on " + Whom(spell, each.To)], "to", "percent");
+                break;
+            case (SpellPart.Damage hit, [SpellPart.Summon, SpellPart.Trigger { To: SpellPart.Summoned, At: SpellPart.Trigger.Falls }]):
+                yield return Said("when-summon-falls", [OfPower(hit.Percent), "damage", spell.Element, on], "to", "percent");
+                break;
             case (SpellPart.Damage hit, [SpellPart.Barrier, SpellPart.Trigger { To: SpellPart.Bearer, At: SpellPart.Trigger.Ends }]):
                 yield return Said("barrier-ends-burst", [OfPower(hit.Percent), hit.Element ?? spell.Element, on], "to", "percent", "element");
                 break;
@@ -77,12 +96,27 @@ static class SpellFindings
             // B. The elements' statuses.
             case (SpellPart.PutStatus status, _):
                 var ofElement = status is { OfElement: true, Status: null };
-                yield return Said(ofElement ? "The status of the element it strikes as" : string.Join('-', (status.Status ?? "").Split('-').Select(Capital)),
+                yield return Said(ofElement ? "The status of the element it strikes as" : StatusName(status.Status),
                 [
                     Whom(spell, status, beside, around), status.Chance is { } chance ? $"{chance} %" : "always", status.Stacks is { } stacks ? $"{stacks} stacks" : null, status.Turns is { } turns ? $"{turns} t" : null,
-                    status.SharePercent is { } share ? $"{share} %" : null,
-                    around is not [.., SpellPart.Trigger { At: SpellPart.Trigger.TurnStart } each] ? null : beside.Any(one => one is SpellPart.Damage) ? "as damage-later" : $"start of each of target's next turns, {each.Turns} times",
-                ], "to", ofElement ? "ofElement" : "status", "chance", "stacks", "turns", "sharePercent");
+                    status.SharePercent is { } share ? $"{share} %" : null, status.Percent is { } ofPower ? OfPower(ofPower) : null, status.When is { } has ? If(has) : null,
+                    status.Ignores is [SpellPart.Immunity] ? "even on the immune" : null,
+                    around switch
+                    {
+                        [SpellPart.SpellField, SpellPart.Trigger { At: SpellPart.Trigger.TurnStart }] when beside.Any(one => one is SpellPart.Damage) => "as field",
+                        [.., SpellPart.Trigger { At: SpellPart.Trigger.TurnStart } each] => beside.Any(one => one is SpellPart.Damage) ? "as damage-later" : $"start of each of target's next turns, {each.Turns} times",
+                        _ => null,
+                    },
+                ], "to", ofElement ? "ofElement" : "status", "when", "chance", "stacks", "turns", "sharePercent", "percent", status.Ignores is [SpellPart.Immunity] ? "ignores" : "");
+                break;
+            case (SpellPart.ChangeStatus { Renews: true } renewed, []):
+                yield return Said("status-renewed", [StatusName(renewed.Status), $"if target has {renewed.Status}", on], "to", "status", "renews");
+                break;
+            case (SpellPart.SpendStatus spent, []):
+                yield return Said("status-spent", [$"{spent.Percent} % of its remaining damage", StatusName(spent.Status), on], "to", "status", "percent");
+                break;
+            case (SpellPart.EndStatuses ends, []):
+                yield return Said("end-statuses", [.. ends.Statuses, on], "to", "statuses");
                 break;
 
             // C. Numbers of a fighter, for some turns.
@@ -90,7 +124,10 @@ static class SpellFindings
                 yield return Lasting(spell, lasting, around, on);
                 break;
 
-            // E. Barriers and Mana.
+            // E. Healing, barriers and Mana.
+            case (SpellPart.Heal heal, []):
+                yield return Said("heal", [heal.Percent is { } healed ? OfPower(healed) : null, heal.MaxHpPercent is { } ofAll ? $"{ofAll} % of max. HP" : null, lives, on], "to", "percent", "maxHpPercent");
+                break;
             case (SpellPart.Barrier barrier, []):
                 yield return Said("barrier", [OfPower(barrier.Percent), Turns(barrier.Turns), on], "to", "percent", "turns", "while");
                 break;
@@ -103,6 +140,9 @@ static class SpellFindings
             case (SpellPart.GiveMana gift, []):
                 yield return Said("mana-give", [OfPower(gift.Percent), $"the ally gets {gift.GainPercent} % of that", on], "to", "percent", "gainPercent");
                 break;
+            case (SpellPart.Mana { To: SpellPart.Self, CostPercent: { } back, When: { } when } refund, []):
+                yield return Said("mana-refund", [$"{back} % of its cost", If(when)], "to", "when", "costPercent");
+                break;
             case (SpellPart.Mana mana, [SpellPart.Summon summon, SpellPart.Trigger { To: SpellPart.Summoned, At: SpellPart.Trigger.Falls }]):
                 yield return Said("when-summon-falls", ["mana", Signed(mana.BearerMaxHpPercent), $"of {Creature(summon.Creature).Name.Split(' ')[^1].ToLowerInvariant()}'s maximum HP", on], "to", "bearerMaxHpPercent");
                 break;
@@ -111,6 +151,10 @@ static class SpellFindings
             case (SpellPart.SpellGuard { ReflectPercent: { } reflect } guard, []):
                 yield return Said("next-enemy-spell-reflected", [$"{reflect} % of it", "once", Turns(guard.Turns), on], "to", "turns", "reflectPercent");
                 break;
+            case (SpellPart.Link { Moves: false } link, []):
+                yield return Said("damage-shared", [$"{link.Percent} % of it", $"when {(link.To == SpellPart.Target ? "target" : Whom(spell, link.To))} takes {Elements(link.Elements)} damage", Turns(link.Turns), Elements(link.Elements), "on " + Whom(spell, link.Onto)],
+                    "to", "onto", "turns", "percent", "elements");
+                break;
 
             // G. Ending and stealing effects.
             case (SpellPart.Dispel dispel, []):
@@ -118,12 +162,13 @@ static class SpellFindings
                 break;
             case (SpellPart.Cure cure, []):
                 yield return Said("end-debuffs", [cure.Amount is { } debuffs ? $"{debuffs}" : "all", cure.Newest is { } newest ? newest ? "newest" : "not the newest" : null,
-                    spell.Target == Spell.EnemyOrAlly && cure.To == SpellPart.Ally ? "if aimed at an ally or oneself" : null, on], "to", "amount", "newest");
+                    spell.Target == Spell.EnemyOrAlly && cure.To == SpellPart.Ally ? "if aimed at an ally or oneself" : lives, on], "to", "amount", "newest");
                 break;
 
             // H. The next blow and the next spell.
             case (SpellPart.Charge charge, []):
-                yield return Said("weapon-charge", [OfPower(charge.Percent), charge.Attacks is { } attacks ? $"{attacks} attack{(attacks == 1 ? "" : "s")}" : null, spell.Element, on], "to", "percent", "attacks", "then");
+                yield return Said("weapon-charge", [OfPower(charge.Percent), charge.Attacks is { } attacks ? $"{attacks} attack{(attacks == 1 ? "" : "s")}" : null, charge.Turns is { } charged ? Turns(charged) : null, spell.Element, on],
+                    "to", "percent", "attacks", "turns", "then");
                 break;
             case (SpellPart.NextSpell next, []):
                 yield return Said("next-spell",
@@ -133,7 +178,13 @@ static class SpellFindings
                 ], "to", "turns", "powerPercent", "manaPercent", "repeatPercent");
                 break;
 
-            // I. Falling.
+            // I. Falling and rising.
+            case (SpellPart.Revive revive, []):
+                yield return Said("revive", [revive.Percent is { } risen ? OfPower(risen) : null, revive.MaxHpPercent is { } most ? $"{most} % of max. HP" : null, on], "to", "percent", "maxHpPercent");
+                break;
+            case (SpellPart.RiseAgain rises, []):
+                yield return Said("rise-again", [OfPower(rises.Percent), "once", Turns(rises.Turns), on], "to", "turns", "percent");
+                break;
             case (SpellPart.Defeat { HpBelowPercent: { } below } defeat, []):
                 yield return Said("defeat-below", [$"below {below} % of max. HP", beside.Any(one => one is SpellPart.Damage) ? "after the hit" : null, on], "to", "hpBelowPercent");
                 break;
@@ -145,10 +196,17 @@ static class SpellFindings
                 yield return new("summon-grows", $"maximum HP + {OfPower(summon.MaxHpOfPower)}, each hit + {OfPower(summon.HitsOfPower)}");
                 break;
 
-            // The parts inside a trigger say when, and those at the start of a turn how many times; what else it has stands alone.
+            // The parts inside a trigger say when, and those at the start of a turn how many times; what comes back at whoever strikes says also for how long and to which attacks. What else it has stands alone.
             case (SpellPart.Trigger trigger, _):
-                if (Rest(trigger, "to", "at", trigger.At == SpellPart.Trigger.TurnStart ? "turns" : "", "then") is { Length: > 0 } rest)
+                var answers = trigger is { At: SpellPart.Trigger.Struck, AttackKinds: not null } && trigger.Then.Any(one => one is SpellPart.Damage { To: SpellPart.Other });
+                if (Rest(trigger, "to", "at", trigger.At == SpellPart.Trigger.TurnStart || answers ? "turns" : "", answers ? "attackKinds" : "", "then") is { Length: > 0 } rest)
                     yield return new("trigger", rest);
+                break;
+            // J. The field: a hit at the start of each turn says for how long.
+            case (SpellPart.SpellField field, []):
+                var burns = field.While is [SpellPart.Trigger { At: SpellPart.Trigger.TurnStart } begins] && begins.Then.Any(one => one is SpellPart.Damage);
+                if (Rest(field, burns ? "turns" : "", "while") is { Length: > 0 } unsaid)
+                    yield return new("field", unsaid);
                 break;
             default:
                 yield return Said($"nobody here knows {RecordShape.Of(part.GetType()).Name}{In(around)}", []);
@@ -165,11 +223,21 @@ static class SpellFindings
         {
             case (IncomingSpellDamagePercent { Element: "" } spells, [SpellPart.Barrier]) when part.To == SpellPart.Bearer:
                 return new("while-barrier", $"{Signed(spells.Amount)}, spell-damage-taken{Rest(part.Effect, "amount")}{Rest(part, "to", "effect")}");
+            case (SpellPowerPercent power, [SpellPart.Summon]):
+                return new("while-summon-stands", $"spell-power, {power.Element}, {Signed(power.Amount)}{Comma(on)}{Rest(part.Effect, "amount", "element")}{Rest(part, "to", "effect")}");
             case (IncomingSpellDamagePercent spells, []):
                 return new("spell-damage-taken", $"{Signed(spells.Amount)}, {(spells.Element == "" ? "all" : spells.Element)}, {turns}{Comma(on)}{And("amount", "element")}");
             case (IncomingElementDamagePercent { AttackKinds: ["spell"] } spells, []):
                 var others = ForgeNames.Elements.Except(spells.Elements).ToList();
                 return new("spell-damage-taken", $"{Signed(spells.Amount)}, {(others.Count == 1 && spells.Elements.Count == 11 ? $"all-but-{others[0]}" : string.Join(", ", spells.Elements))}, {turns}{Comma(on)}{And("amount", "elements", "attackKinds")}");
+            case (IncomingElementDamagePercent { AttackKinds: [] } any, []):
+                return new("spell-damage-taken", $"{Signed(any.Amount)}, {Elements(any.Elements)}, {turns}{Comma(on)}, {SpellSurvey.WhateverItComesFrom}{And("amount", "elements")}");
+            case (StatusImmune ward, []):
+                return new("status-ward", $"{string.Join(", ", ward.Statuses)}, {turns}{Comma(on)}{And("statuses")}");
+            case (IncomingWeaponHitPercent aim, []) when part.To == SpellPart.AllAllies:
+                return new("accuracy", $"every enemy, {Signed(aim.Amount)}, {part.Turns} t, weapon attacks against your side{And("amount")}");
+            case (TurnStartMaxHpLossPercent loss, []) when part.To == SpellPart.Self:
+                return new("hp-price", $"{loss.Amount} % of max. HP, start of each of caster's turns, {turns}{And("amount")}");
             case (IncomingWeaponDamagePercent weapons, []):
                 return new("weapon-damage-taken", $"{Signed(weapons.Amount)}, {turns}{Comma(on)}{And("amount")}");
             case (IncomingAttackDamagePercent { AttackKinds: ["spell"], Hits: 1 } next, []):
@@ -200,16 +268,24 @@ static class SpellFindings
         where !told.Contains(field.JsonName) && !Equals(value, field.Default) && value is not System.Collections.ICollection { Count: 0 }
         select $", {field.JsonName} {(value is IEnumerable<object> some ? $"[{string.Join(", ", some)}]" : value)}");
 
-    static string If(SpellCondition when) => when == new SpellCondition { NoBuff = true } ? "if target had no buff" : "if" + Rest(when);
+    static string If(SpellCondition when) =>
+        when == new SpellCondition { NoBuff = true } ? "if target had no buff"
+        : when == new SpellCondition { Status = when.Status } ? $"if target has {when.Status}"
+        : when == new SpellCondition { Without = when.Without } ? $"if target didn't have {when.Without}"
+        : when == new SpellCondition { Defeated = true } ? "if it defeats its target"
+        : "if" + Rest(when);
 
     static string Whom(Spell spell, string? to) => to switch
     {
         SpellPart.Target => "the target",
         SpellPart.AllEnemies => "every enemy",
+        SpellPart.OtherEnemies => "every other enemy",
         SpellPart.RandomEnemy => "a random enemy",
+        SpellPart.AnotherEnemy => "one other enemy at random",
         SpellPart.Self => "the caster",
         SpellPart.Ally => spell.Target == Spell.OtherAlly ? "an ally, not the caster" : "an ally or the caster",
         SpellPart.AllAllies => "every ally",
+        SpellPart.FallenAlly => "a fallen ally",
         _ => $"\"{to}\", whom nobody here knows",
     };
 
@@ -220,6 +296,8 @@ static class SpellFindings
         (SpellPart.Target or SpellPart.AllEnemies, []) => Whom(spell, status.To),
         (SpellPart.AllEnemies, [SpellPart.Trigger { To: SpellPart.Self, At: SpellPart.Trigger.TurnStart }]) when beside.Any(one => one is SpellPart.Damage) => Whom(spell, status.To),
         (SpellPart.Bearer, [SpellPart.Trigger { To: SpellPart.Target, At: SpellPart.Trigger.TurnStart }]) => "the target",
+        (SpellPart.Bearer, [SpellPart.SpellField, SpellPart.Trigger { At: SpellPart.Trigger.TurnStart } each]) => Whom(spell, each.To),
+        (SpellPart.Other, [SpellPart.Trigger { At: SpellPart.Trigger.Struck }]) => "who attacks the bearer",
         (SpellPart.Other, [SpellPart.Charge]) => "whom the charged blow hits",
         (SpellPart.Other, [SpellPart.Summon, SpellPart.Trigger { To: SpellPart.Summoned, At: SpellPart.Trigger.Hits }]) => "whom the summon hits",
         _ => $"\"{status.To}\"{In(around)}, whom nobody here knows",
@@ -228,9 +306,14 @@ static class SpellFindings
     /// <summary>What a part lies in: " in spell.summon, spell.trigger (summon, falls)".</summary>
     static string In(SpellPart[] around) => around is [] ? "" : " in " + string.Join(", ", around.Select(outer => RecordShape.Of(outer.GetType()).Name + (outer is SpellPart.Trigger trigger ? $" ({trigger.To}, {trigger.At})" : "")));
 
-    /// <summary>A creature by its id, as every one so far is named: "mana-golem-level-18".</summary>
+    /// <summary>A creature by its id: "mana-golem-level-18". Some old ids say behind the name what it is: "fire-spirit-mage-level-8".</summary>
     static (string Name, string Level) Creature(string id) =>
-        id.Split("-level-") is [var name, var level] ? (string.Join(' ', name.Split('-').Select(Capital)), level) : (id, "?");
+        id.Split("-level-") is [var name, var level] ? (string.Join(' ', name.Split('-').Where((word, at) => at == 0 || word is not ("mage" or "beast" or "monster" or "impid")).Select(Capital)), level) : (id, "?");
+
+    /// <summary>A status by its id: "Off-Balance".</summary>
+    static string StatusName(string? id) => string.Join('-', (id ?? "").Split('-').Select(Capital));
+
+    static string Elements(IReadOnlyList<string>? some) => some is null ? "all" : string.Join(", ", some);
 
     static string Capital(string word) => word.Length == 0 ? "" : char.ToUpperInvariant(word[0]) + word[1..];
 

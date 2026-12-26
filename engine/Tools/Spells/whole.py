@@ -24,6 +24,7 @@ def without_the_old(rule):
     """The rule without what the old game had and without the marks of what is new or kept."""
     rule = re.sub(r"\s*\((?:(?:new|kept)[;:,]? )?[Ww]as:? [^()]*\)", "", rule)
     rule = re.sub(r"\s*\((?:new|kept)\)", "", rule)
+    rule = re.sub(r"(?<=\.) Was [^().]*\.$", "", rule)
     return re.sub(r"[,;] was [^()]*(?=\))", "", rule)
 
 

@@ -83,7 +83,7 @@ public class SpellKindsTests
         // Two old enemies that no spell called before, for the Dryad and the Wraith.
         "dryad-matriarch-level-18", "duskpine-wraith-level-69",
         // New ones.
-        "Greater Fire Spirit", "mana-golem-level-18", "Storm Roc",
+        "greater-fire-spirit-level-13", "mana-golem-level-18", "Storm Roc",
     ];
 
     [Fact]

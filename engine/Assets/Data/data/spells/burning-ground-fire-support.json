@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.field": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Burning Ground",
+  "element": "fire",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 4,
+    "primary": "intelligence",
+    "primaryRatio": 0.23,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.field",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "all-enemies",
+          "at": "turn-start",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "bearer",
+              "percent": 100
+            },
+            {
+              "$type": "spell.status",
+              "to": "bearer",
+              "chance": 30,
+              "status": "burning",
+              "turns": 2,
+              "percent": 15
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Set the ground alight for {turns} turns: every enemy takes {power} Fire damage at the start of each of its turns, with a {chance} chance to catch fire.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1552
+}

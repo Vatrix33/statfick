@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Solar Lance",
+  "element": "fire",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8800,
+  "power": {
+    "base": 20,
+    "primary": "intelligence",
+    "primaryRatio": 1.16,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.33
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "penetration": 30
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 50,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Pierce one enemy with sunlight for {power} Fire damage that cuts through {penetration} points of resistance, with a {chance} chance to set it Burning for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2030
+}

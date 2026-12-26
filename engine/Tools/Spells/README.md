@@ -48,16 +48,17 @@ support otherwise.
         "Raise a null star over all enemies for {power} Basic damage; at the start of each of your next {turns} turns …",
         reference=", now; each later strike {share}% of [X], about {later}% of the reference", follows={"later": …}),
 
-- **The rule** is the draft's to the letter, without what the old game had (`(new; was …)`) and the marks `(new)` and `(kept)`. So the numbers
+- **The rule** is the draft's to the letter, without what the old game had (`(new; was …)`, or a last sentence `Was …`) and the marks `(new)` and `(kept)`. So the numbers
   come from the draft; nobody copies them. `{name}` takes a number, in digits or as a word; the same name twice must be the same number twice.
-  `{status}` and `{grows}` take a whole phrase; to whom a status goes is said in the parts: `status.on("target")`.
+  `{status}` and `{grows}` take a whole phrase; to whom a status goes is said in the parts: `status.on("target")`. So is what the phrase leaves open:
+  `status.on("other", sharePercent=answered(15, "GM7-8, row N1 …"))`.
 - **Each number of the rule and of the bracket** must get into a part. If it doesn't, `follows` says how it follows from others, which is
   worked out and compared, or `left_out` says why no part has it. A number quoted as it is stops the script. So does a number word: half, a quarter,
   twice, double, three … ("one" is not among them, nor "second": they say whom and which.)
 - **Each number of a part** must be from the rule, from words of the draft that say it without a number (`said(1, "your next turn")`), or
   from an answer (`answered(2, "GM7-8, row N7 …")`). A plain number in the parts stops the script.
 - **The text** is the approved one to the letter; its places (`SpellPlaces` in the game) must have the numbers that stand there. A number may
-  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it (asked: digits there too?). If one can,
+  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it (GM7-49). If one can,
   `fixed` says why it doesn't raise this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an answer
   put behind the approved text.
 - `open` names a question the user hasn't answered yet. The script lists them each time it runs.

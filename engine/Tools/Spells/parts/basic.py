@@ -251,7 +251,8 @@ SPELLS = {
         "A {chance}% chance to apply that element's status for {turns} turns (Basic's Exposed if it strikes as Basic; borrowed, SP61).",
         lambda chance, turns: [hit(element="least-resisted"), part("status", "target", ofElement=True, chance=chance, turns=turns, sharePercent=answered(15, "GM7-46: what Burning takes when it strikes as Fire"))],
         "Split a bolt of Mana through a prism at one enemy for {power} damage of whichever element it resists least. It has a {chance} chance to leave that element's status for {turns} turns.",
-        open=("asked by step A5: Holy's status is Blessed, which would heal the enemy (recommended: none when it strikes as Holy)",)),
+        # Holy's own, Blessed, would heal the enemy: as Holy it leaves Exposed (GM7-48). The record's `ofElement` means that, so the parts needn't say it; the text must.
+        changed={"that element's status": "that element's status (Exposed for Holy)"}),
 
     "Spellward Dome": Whole(
         "For {turns} turns, the next enemy spell that targets each ally deals {less}% less (Arcane Intercept for the whole party).",

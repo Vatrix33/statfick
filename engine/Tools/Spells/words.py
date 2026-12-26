@@ -39,11 +39,6 @@ class Whole:
     # Questions the user hasn't answered yet; the record is written as recommended.
     open: tuple[str, ...] = ()
 
-    @property
-    def worded(self):
-        """The numbers of its text that stay words, `<twice|stacks>`."""
-        return re.findall(r"<([\w-]+)\|", self.text)
-
 
 @dataclass(frozen=True)
 class Number:
@@ -141,7 +136,9 @@ class Status:
     share: Number | None
 
     def on(self, to, **fields):
-        return part("status", to, status=self.status, chance=self.chance, stacks=self.stacks and self.stacks.unless(1), turns=self.turns, sharePercent=self.share, **fields)
+        """The part that puts it on somebody. What the phrase leaves open is given here (`sharePercent=answered(…)`)."""
+        said = {"chance": self.chance, "stacks": self.stacks and self.stacks.unless(1), "turns": self.turns, "sharePercent": self.share}
+        return part("status", to, status=self.status, **{name: value for name, value in said.items() if value is not None}, **fields)
 
 
 def read_phrase(name, text):

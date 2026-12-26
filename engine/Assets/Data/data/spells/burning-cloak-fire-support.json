@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Burning Cloak",
+  "element": "fire",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 20,
+  "priceSilver": 1400,
+  "power": {
+    "base": 4,
+    "primary": "intelligence",
+    "primaryRatio": 0.27,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.08
+  },
+  "parts": [
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "struck",
+      "attackKinds": [
+        "melee"
+      ],
+      "turns": 2,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "other",
+          "percent": 100
+        },
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 50,
+          "status": "burning",
+          "turns": 2,
+          "percent": 15
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Wrap yourself in a cloak of flame for {turns} turns: melee attackers take {power} Fire damage, with a {chance} chance to be set Burning for {1.2.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 560
+}

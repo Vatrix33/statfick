@@ -357,6 +357,19 @@ public class SpellRecordTests
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune() }, "it keeps no status off: name one (at $.parts[0].effect.statuses)");
     }
 
+    /// <summary>The status "of the element it strikes as" is the first one of that element, and does harm. Only Holy has none that does: Exposed instead (GM7-48).</summary>
+    [Fact]
+    public void AHitOfEachElementLeavesAStatusThatHarms()
+    {
+        var statuses = BattleElementsRecordTests.Game.Statuses;
+        Assert.Equal(ForgeNames.Elements.Order(StringComparer.Ordinal), SpellPart.PutStatus.StatusOfElement.Keys.Order(StringComparer.Ordinal));
+        foreach (var (element, status) in SpellPart.PutStatus.StatusOfElement)
+            Assert.Equal((element, element == "holy" ? "exposed" : statuses.First(one => one.Value.Element == element && !one.Value.Helps).Key, false), (element, status, statuses[status].Helps));
+        Assert.DoesNotContain(statuses.Values, one => one.Element == "holy" && !one.Helps);
+        // What it takes each turn is only Burning's: of the others none takes or heals anything.
+        Assert.Equal(["burning"], SpellPart.PutStatus.StatusOfElement.Values.Where(status => statuses[status].EachTurn != BattleStatus.Nothing));
+    }
+
     /// <summary>Burning and Blessed are told how much they take or heal each turn, no other status can be, and only what takes HP has some left to spend.</summary>
     [Fact]
     public void AStatusIsToldWhatItTakesEachTurn()

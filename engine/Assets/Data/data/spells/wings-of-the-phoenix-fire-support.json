@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.rise-again": 1
+  },
+  "name": "Wings of the Phoenix",
+  "element": "fire",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11700,
+  "power": {
+    "base": 15,
+    "primary": "wisdom",
+    "primaryRatio": 0.88,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.25
+  },
+  "parts": [
+    {
+      "$type": "spell.rise-again",
+      "to": "all-allies",
+      "turns": 3,
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Spread the phoenix's wings over the party: for {turns} turns, any ally who falls rises again with {power} HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2561
+}

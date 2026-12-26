@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Hellfire Pillar",
+  "element": "fire",
+  "tier": 7,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 98,
+  "priceSilver": 17500,
+  "power": {
+    "base": 20,
+    "primary": "intelligence",
+    "primaryRatio": 1.18,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a pillar of hellfire under one enemy for {power} Fire damage and set it Burning for {turns} turns. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2921
+}

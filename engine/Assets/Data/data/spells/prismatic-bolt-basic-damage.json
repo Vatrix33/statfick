@@ -44,7 +44,7 @@
     "chance",
     "mana"
   ],
-  "description": "Split a bolt of Mana through a prism at one enemy for {power} damage of whichever element it resists least. It has a {chance} chance to leave that element's status for {turns} turns.",
+  "description": "Split a bolt of Mana through a prism at one enemy for {power} damage of whichever element it resists least. It has a {chance} chance to leave that element's status (Exposed for Holy) for {turns} turns.",
   "inShops": true,
   "inCatalogue": true,
   "order": 2012

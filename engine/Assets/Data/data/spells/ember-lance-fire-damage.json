@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Ember Lance",
+  "element": "fire",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.85,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 30,
+          "when": {
+            "status": "burning"
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Drive a lance of embers through one enemy for {power} Fire damage, {more} more if it is Burning.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1550
+}

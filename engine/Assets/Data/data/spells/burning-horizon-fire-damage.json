@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.status": 1
+  },
+  "name": "Burning Horizon",
+  "element": "fire",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 78,
+  "priceSilver": 9040,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.79,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 30,
+          "when": {
+            "status": "burning"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "when": {
+        "without": "burning"
+      },
+      "chance": 50,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Set the whole horizon alight for {power} Fire damage to all enemies, {more} more to those already Burning; each of the others has a {chance} chance to catch fire for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2050
+}

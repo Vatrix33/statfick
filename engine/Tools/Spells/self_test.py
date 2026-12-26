@@ -13,7 +13,7 @@ import make
 from drafts import FOLDER, Stop
 from words import Whole, barrier, effect, hit, lasting, part, said
 
-BASIC, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
+BASIC, FIRE, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
 NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
 CURVE = "Spell-Augmentation.md"
 BOLT = "3 AP, 10 Mana; power 6 + Int ×0.33 + Wis ×0.1 (95% of the tier's reference). A 15%"  # Spell Bolt's rule line
@@ -94,6 +94,7 @@ CASES = [
     ("other words in a rule", BASIC, {"Ignores all resistance and barriers": "Ignores all resistance and shields"}, "Absolute Aether: its rule goes on with \" all resistance and shields.\", the parts with \" all resistance and barriers.\" (parts/basic.py:"),
     ("a rule that goes on", BASIC, {"Always **Exposes** every enemy struck (1 stack) for 2 turns (was": "Always **Exposes** every enemy struck (1 stack) for 2 turns. It takes 3 AP from each (was"},
      "Aether Nova: its rule goes on with \" It takes 3 AP from each.\", and the parts don't"),
+    ("what a spell was, in a sentence that says more", FIRE, {"on a spell). Was a heal": "on a spell). Also a heal"}, "Flame Rebirth: its rule goes on with \" Also a heal and +15% Fire"),
     ("a phrase in other words", BASIC, {BOLT + " chance to **Expose** the target": BOLT + " chance of **Exposing** the target"}, "is no phrase that {status} knows"),
     ("a number that is none any more", BASIC, {"+8% for 3 turns": "+8% for some turns"}, "Reinforce: a number is expected for {turns}, and its rule has \"some turns"),
     ("another number in a rule than in its text", BASIC, {BOLT: but(BOLT, "A 15%", "A 25%")}, "Spell Bolt: its text has \"15\" where the parts have 25, {chance}", '- **Description:** "A bolt of raw Mana'),
@@ -137,6 +138,7 @@ PARTS_CASES = [
     ("a number of a text as it is", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within 3 turns."}, "the \"3\" of its text"),
     ("a number word of a text as it is", "Arcane Barrage", {"text": "Rain five bolts of Mana on random enemies, each dealing {power} Basic damage with a {chance} chance to Expose its target for {turns} turns."},
      "the \"five\" of its text, \"Rain five bolts of Mana on random enemies, each dealing\", is no place"),
+    ("a number word that isn't changed", "The First Flame", {"changed": {}}, "the \"halved\" of its text"),
     ("a place nothing fills", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {stacks} turns."}, "no part has a number for {stacks}"),
     ("a place in no part", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {2.turns} turns."}, "no part of it is {2.turns}"),
     ("a number in the text the rule doesn't name", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within <many> turns."}, "many is in its text, and its rule doesn't name it"),
@@ -244,19 +246,25 @@ def main():
         make.HEADS, make.DATA = Path(scratch) / "heads", Path(scratch) / "spells"
         case("written", *run())
         case("checked", *run("--check"))
+        # What isn't answered yet is named, whatever is open just now.
+        read, answered = make.read_parts, {name: (element, dataclasses.replace(whole, open=()), where) for name, (element, whole, where) in wholes.items()}
+        element, whole, where = answered["Spell Bolt"]
+        for label, some, told in [("nothing is asked", answered, []),
+                                  ("what is asked", {**answered, "Spell Bolt": (element, dataclasses.replace(whole, open=("is it blue?", "or red?")), where)}, ["  Spell Bolt: is it blue?", "  Spell Bolt: or red?"])]:
+            make.read_parts = lambda: some
+            ok, said = run("--check")
+            case(label, ok and said.splitlines()[1:] == (["Written as recommended, and not answered yet:", *told] if told else []), said)
+        make.read_parts = read
+        # The heads of an element whose parts are among the last to come.
+        waits = make.HEADS / "blood.json"
+        written = waits.read_bytes()
+        waits.write_bytes(written.replace(b'"mana": 1', b'"mana": 2', 1))
         ok, said = run("--check")
-        asked = [f"  {name}: {question}\n" for name, (_, whole, _) in wholes.items() for question in whole.open]
-        words = ", ".join(name for name, (_, whole, _) in wholes.items() if "|" in whole.text)
-        case("what is asked", ok and len(asked) > 0 and all(line in said for line in asked) and f"  {words}: does a number that no rank raises stay a word" in said, said)
-        fire = make.HEADS / "fire.json"
-        written = fire.read_bytes()
-        fire.write_bytes(written.replace(b'"mana": 12', b'"mana": 13', 1))
+        case("a changed head", not ok and "heads/blood.json isn't what this writes" in said, said)
+        waits.unlink()
         ok, said = run("--check")
-        case("a changed head", not ok and "heads/fire.json isn't what this writes" in said, said)
-        fire.unlink()
-        ok, said = run("--check")
-        case("a missing file of heads", not ok and "heads/fire.json isn't what this writes" in said, said)
-        fire.write_bytes(written)
+        case("a missing file of heads", not ok and "heads/blood.json isn't what this writes" in said, said)
+        waits.write_bytes(written)
         (make.HEADS / "void.json").write_text("{}")
         ok, said = run("--check")
         case("a file of heads too many", not ok and "heads/void.json isn't what this writes" in said, said)

@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.healing-received-percent": 1
+  },
+  "name": "Dragonbreath - Worldfire",
+  "element": "fire",
+  "tier": 8,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 170,
+  "priceSilver": 23000,
+  "power": {
+    "base": 23,
+    "primary": "intelligence",
+    "primaryRatio": 1.37,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.39
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 35,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": -30
+      },
+      "turns": 2,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Exhale the world's fire across all enemies for {power} Fire damage, reducing their healing received by {amount} for {3.turns} turns, with a {chance} chance to set each Burning for {2.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3250
+}

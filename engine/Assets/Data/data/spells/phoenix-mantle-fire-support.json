@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.end-statuses": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-element-damage-percent": 1,
+    "effect.status-immune": 1
+  },
+  "name": "Phoenix Mantle",
+  "element": "fire",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 27,
+  "priceSilver": 3000,
+  "parts": [
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "chilled",
+        "frozen"
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -40,
+        "elements": [
+          "fire"
+        ],
+        "attackKinds": []
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "burning",
+          "chilled",
+          "frozen"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Wrap yourself or an ally in a phoenix's warmth for {turns} turns: {amount} less Fire damage, no Burning, and any Chill or Freeze thawed and kept away.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1040
+}

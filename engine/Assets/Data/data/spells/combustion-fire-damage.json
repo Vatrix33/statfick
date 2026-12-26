@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.spend-status": 1
+  },
+  "name": "Combustion",
+  "element": "fire",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 11,
+    "primary": "intelligence",
+    "primaryRatio": 0.66,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.spend-status",
+      "to": "target",
+      "status": "burning",
+      "percent": 150
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Make one enemy's fire combust for {power} Fire damage; if it is Burning, {2.percent} of the rest of its burn is dealt at once.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1551
+}

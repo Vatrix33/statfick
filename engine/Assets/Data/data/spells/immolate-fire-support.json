@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.spell-power-percent": 2,
+    "effect.turn-start-max-hp-loss-percent": 1
+  },
+  "name": "Immolate",
+  "element": "fire",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 50,
+  "priceSilver": 8800,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": 20,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.turn-start-max-hp-loss-percent",
+        "amount": 3
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Set yourself alight for {turns} turns: your spells gain {amount} power, but the fire takes {2.amount} of your maximum HP at the start of each of your turns. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2051
+}

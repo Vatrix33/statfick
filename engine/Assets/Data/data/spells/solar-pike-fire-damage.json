@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Solar Pike",
+  "element": "fire",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 260,
+  "priceSilver": 37000,
+  "power": {
+    "base": 36,
+    "primary": "intelligence",
+    "primaryRatio": 2.1,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.6
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 25
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Drive a pike of the sun into one enemy for {power} Fire damage; it burns for {share} of that at the start of each of its next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3500
+}
