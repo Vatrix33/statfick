@@ -13,7 +13,8 @@ import make
 from drafts import FOLDER, Stop
 from words import Whole, barrier, effect, hit, lasting, part, said
 
-BASIC, FIRE, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
+BASIC, FIRE, WATER, EARTH = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-04-Earth.md"
+WIND, BLOOD = "Batch-05-Wind.md", "Batch-12-Blood.md"
 NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
 CURVE = "Spell-Augmentation.md"
 BOLT = "3 AP, 10 Mana; power 6 + Int ×0.33 + Wis ×0.1 (95% of the tier's reference). A 15%"  # Spell Bolt's rule line
@@ -101,6 +102,10 @@ CASES = [
     ("another limit of HP in a rule than in its text", WATER, {"more on a target below 30% of its HP": "more on a target below 35% of its HP"}, "Surging Cure: its text has \"30\" where the parts have 35, {hpBelow}",
      '- **Description:** "Restore [X] HP plus 5%'),
     ("another number word in a text", BASIC, {'"Rain five bolts': '"Rain six bolts'}, "its text has \"six\" where the parts have 5, {strikes}"),
+    ("a stack more in a text than two parts have together", EARTH, {"a 40% chance to Crack it twice": "a 40% chance to Crack it three times"}, "Seismic Crown: its text has \"three\" where the parts have 2, {2.stacks+3.stacks}",
+     '- **Description:** "Fracture the ground'),
+    ("another growth of a summon, without a decision's name", EARTH, {"every attack it makes by 25% of [X]; each of its hits": "every attack it makes by 30% of [X]; each of its hits"},
+     "Summon - Stone Giant: its text has \"quarter\" where the parts have 30, {hitsOfPower}", '- **Description:** "Summon a friendly Stone Giant'),
     ("half as a word where it is a third", BASIC, {"your next turn for half of [X]": "your next turn for a third of [X]"}, "a number is expected for {share}, and its rule has \"a third of [X]", "- **Reworked:** 3 AP, 96 Mana"),
     ("a number the text leaves open", BASIC, {"it deals 20% more for each different": "it deals 25% more for each different"}, "its text has \"25% more"),
     ("other words in a text", BASIC, {'"Rend all enemies for': '"Rend every enemy for'}, "Arcane Sundering: its text goes on with \"Rend every enemy"),
@@ -142,6 +147,9 @@ PARTS_CASES = [
      "the \"five\" of its text, \"Rain five bolts of Mana on random enemies, each dealing\", is no place"),
     ("a number word that isn't changed", "The First Flame", {"changed": {}}, "the \"halved\" of its text"),
     ("a place nothing fills", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {stacks} turns."}, "no part has a number for {stacks}"),
+    ("a single stack, which no record writes, as a place", "Seismic Crown", {"text": "Fracture the ground under all enemies for {power} Earth damage, Cracking each for {3.stacks} turns."}, "no part has a number for {3.stacks}"),
+    ("another stack than a word says", "Seismic Crown", {"parts": lambda status, second: [hit("all-enemies"), status.on("all-enemies"), part("status", "all-enemies", status="cracked", stacks=said(2, "a second stack"), chance=second)]},
+     "Batch-04-Earth.md: its text has \"twice\" where the parts have 3, {2.stacks+3.stacks}"),
     ("a place in no part", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {2.turns} turns."}, "no part of it is {2.turns}"),
     ("a number in the text the rule doesn't name", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within <many> turns."}, "many is in its text, and its rule doesn't name it"),
     ("a power in the text of a spell without one", "Reinforce", {"text": "{power}"}, "Batch-01-Basic.md: its text has"),
@@ -191,11 +199,12 @@ def refuses(wholes, name, message, **other):
     except Stop as stop:
         said = str(stop)
     at, problem = f"{where[0]}:{where[1]}", message
-    if message.startswith(BASIC):
-        text = (FOLDER / BASIC).read_text("utf-8").splitlines()
+    if message.startswith((BASIC, EARTH)):
+        file, _, problem = message.partition(": ")
+        text = (FOLDER / file).read_text("utf-8").splitlines()
         heading = next(i for i, line in enumerate(text) if line.startswith(f"### {name}: "))
         lines = [i + 1 for i, line in enumerate(text) if i > heading and line.startswith(("- **Reworked:**", "- **Description:**"))][:2]
-        at, problem = tuple(f"{BASIC}:{line}" for line in lines), message.removeprefix(f"{BASIC}: ")
+        at = tuple(f"{file}:{line}" for line in lines)
     return said.startswith(at) and f"{name}: {problem}" in said, said
 
 

@@ -7,8 +7,8 @@ WORDS = {
 }
 WORD = rf"(?<![\w-])(?<!\bat )(?:{'|'.join(WORDS)})(?![\w-])"
 DIGITS = r"\d+(?:,\d{3})*(?:\.\d+)?(?![\w.,]*\d)"
-# "SP29", "GM7-8": a decision's name, not a number.
-LABEL = r"\b[A-Z]+\d+(?:-\d+)?\b"
+# "SP29", "GM7-8", "task 10": a decision's name or a port task's, not a number.
+LABEL = r"\b(?:[A-Z]+\d+(?:-\d+)?|task \d+)\b"
 
 STATUSES = {
     word: status for status, words in {
@@ -35,5 +35,5 @@ PHRASES = {
         rf"[Aa]lways (?:set |put |(?:sets|puts|makes) {_WHOM} )?{_STATUS}(?: {_WHOM})?{_WHOSE}{_HOW_LONG}",
     ],
     # What a summon gains of its summoner's power, all of them the same way (SP29); its spells do too where only its attacks are named (L7).
-    "grows": [r"its maximum HP rises by (?P<maxHpOfPower>\d+)% of \[X\] and every attack(?: and spell)? it makes by (?P<hitsOfPower>\d+)% of \[X\] \(SP29[^()]*\)"],
+    "grows": [r"its maximum HP rises by (?P<maxHpOfPower>\d+)% of \[X\] and every attack(?: and spell)? it makes by (?P<hitsOfPower>\d+)% of \[X\](?: \(SP29[^()]*\))?"],
 }

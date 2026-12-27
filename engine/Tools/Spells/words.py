@@ -18,8 +18,9 @@ class Whole:
     is the same number twice. `{spell.actionPoints}` is one the head has already. `{status}` (`{status_2}` …) and `{grows}` stand for a whole phrase that many spells have (patterns.py).
 
     The text is the approved one, with a place for each number a part has, as `spell.description` writes them (`{power}` for [X], `{2.turns}`).
-    A number that stays a word is written `<twice|stacks>`: the word, and the place whose number it says; `<once|=stacks>`, a number the rule
-    names so and no part writes down. `<each>` is such a number in digits, written into the text as it is.
+    A number that stays a word is written `<twice|stacks>`: the word, and the place whose number it says, or the places whose numbers it adds up
+    (`<twice|2.stacks+3.stacks>`); `<once|=stacks>`, a number the rule names so and no part writes down. `<each>` is such a number in digits, written
+    into the text as it is.
     """
     rule: str
     parts: Callable[..., list]
@@ -101,6 +102,10 @@ def barrier(to, turns, **fields):
 
 def lasting(to, lasts, turns=None, **fields):
     return part("lasting", to, effect=lasts, turns=turns, **fields)
+
+
+def stun(to, chance, turns):
+    return part("hold", to, as_="stunned", chance=chance, turns=turns)
 
 
 def trigger(to, at, then, **fields):

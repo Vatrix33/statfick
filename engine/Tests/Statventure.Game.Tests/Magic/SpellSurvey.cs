@@ -16,10 +16,11 @@ static partial class SpellSurvey
 
     /// <summary>
     /// Two ways to say one thing. "Each one struck" is every enemy who wasn't missed, as every part of such a spell has it (GM7-4); "borrowed" says whose status it is, and no record needs that; "already" is nothing more,
-    /// since every condition asks how it was before the spell.
+    /// since every condition asks how it was before the spell; nor is "after the damage", where every spell's statuses come (Combat.md, "A spell strikes").
     /// </summary>
     static string Same(string line) => line.Replace("each one struck (every target of an all-enemies spell)", "every enemy", StringComparison.Ordinal).Replace("each one struck", "every enemy", StringComparison.Ordinal)
-        .Replace(", borrowed", "", StringComparison.Ordinal).Replace("if target already has", "if target has", StringComparison.Ordinal);
+        .Replace(", borrowed", "", StringComparison.Ordinal).Replace("if target already has", "if target has", StringComparison.Ordinal)
+        .Replace(", after the damage", "", StringComparison.Ordinal);
 
     static readonly string[] Text = File.ReadAllLines(Path.Combine(RaceOracle.Engine, "Docs", "Game", "Survey", "magic-content.md"));
 

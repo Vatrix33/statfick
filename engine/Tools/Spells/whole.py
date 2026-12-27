@@ -164,7 +164,7 @@ class Joined:
     def write_text(self):
         """The approved text with the parts' numbers in its places; then the words that can't stay are changed, and what an answer added comes behind it."""
         text, left, line = self.whole.text, self.draft.description, self.draft.description_line
-        for literal, place, word, of, name in re.findall(r"([^{}<>]*)(?:\{([\w.]+)\}|<([\w-]+)\|(=?[\w.]+)>|<(\w+)>|$)", text):
+        for literal, place, word, of, name in re.findall(r"([^{}<>]*)(?:\{([\w.]+)\}|<([\w-]+)\|(=?[\w.+]+)>|<(\w+)>|$)", text):
             if not left.startswith(literal):
                 same = next(i for i in range(len(literal)) if literal[i:i + 1] != left[i:i + 1])
                 raise self.broken(f"its text goes on with \"{left[max(0, same - 20):same + 40]}\", the parts' with \"{literal[max(0, same - 20):same + 40]}\"", line)
@@ -181,7 +181,7 @@ class Joined:
             elif place or word:
                 found = re.match(rf"{DIGITS}|{WORD}", left, re.IGNORECASE)
                 taken = found[0] if found else ""
-                ranks, value = (None, self.named(of[1:])) if of.startswith("=") else self.number_at(place or of)
+                ranks, value = self.worded(of) if word else self.number_at(place)
                 if word and taken.lower() != word.lower() or not self.says(taken, value, word):
                     raise self.broken(f"its text has \"{taken or left[:20]}\" where the parts have {abs(value):g}, {{{place or of}}}", line)
                 if word and ranks and word not in self.whole.fixed:
@@ -206,7 +206,7 @@ class Joined:
         for new in [*self.whole.changed.values(), self.whole.added]:
             for place in re.findall(r"\{([\w.]+)\}", new):
                 self.number_at(place)
-        text = re.sub(r"<([\w-]+)\|=?[\w.]+>", r"\1", text)
+        text = re.sub(r"<([\w-]+)\|=?[\w.+]+>", r"\1", text)
         self.record["description"] = re.sub(r"<(\w+)>", lambda found: f"{self.numbers[found[1]].value:g}", text)
 
     def named(self, name):
@@ -222,7 +222,14 @@ class Joined:
         said = number_of(taken)
         return said == abs(value) or bool(word) and round(said * 100, 9) == abs(value)
 
-    def number_at(self, place):
+    def worded(self, of):
+        """What a word of the text stands for: a number of the rule by its name, or that of a place, or of several places together."""
+        if of.startswith("="):
+            return None, self.named(of[1:])
+        found = [self.number_at(place, a_word=True) for place in of.split("+")]
+        return next((ranks for ranks, _ in found if ranks), None), sum(value for _, value in found)
+
+    def number_at(self, place, a_word=False):
         """The ranks that raise the number a place of the text stands for, if the spell offers such, and the number. It is looked up as the game does (SpellPlaces.Of)."""
         *way, name = place.split(".")
         parts, one = self.record["parts"], None
@@ -234,6 +241,9 @@ class Joined:
         found = in_part(one, name) if one else next(filter(None, (in_part(part, name) for part in parts)), None)
         if found is None and not way:
             found = in_fields(self.record, name)
+        if found is None and a_word and name == "stacks" and one and one["$type"] == "spell.status":
+            # One stack, which the record doesn't write; so a place in braces finds none.
+            return None, 1
         if found is None:
             raise self.stop(f"no part has a number for {{{place}}}")
         kind, field, value = found

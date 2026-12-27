@@ -31,6 +31,8 @@ public partial class SpellPartsTests
         ["Wellspring"] = "Open a wellspring under the party: for 3 turns, every heal also returns 10% of its healing to the healer as Mana.",
         // Its fire doesn't take the last HP (GM7-65, answered 2026-12-26).
         ["Immolate"] = "Set yourself alight for 3 turns: your spells gain 20% power, but the fire takes 3% of your maximum HP at the start of each of your turns, never your last HP. This spell costs 2 AP.",
+        // A rank of Effect strength makes the taunt likelier, and "half" couldn't follow it.
+        ["Taunting Stone"] = "Mark yourself or an ally with a taunting stone for 2 turns: enemies' attacks are drawn to them 50% of the time, and they take 15% less damage.",
         // As Holy it leaves Exposed: Holy's own status would heal the enemy (GM7-48, answered 2026-12-26).
         ["Prismatic Bolt"] = "Split a bolt of Mana through a prism at one enemy for [X] damage of whichever element it resists least. It has a 30% chance to leave that element's status (Exposed for Holy) for 2 turns.",
         // They say what they cost, like every other spell that doesn't cost 3 (GM7-47, answered 2026-12-26).
@@ -39,6 +41,7 @@ public partial class SpellPartsTests
         ["Arcane Intercept"] = "Set a Mana intercept on yourself or an ally: the next enemy spell aimed at them within 3 turns deals 50% less. This spell costs 2 AP.",
         ["Fire Whip"] = "Lash one enemy with a whip of flame for [X] Fire damage, with a 25% chance to set it Burning for 2 turns. This spell costs 2 AP.",
         ["Seablade"] = "Shoot out a quick slice of seawater for [X] Water damage, with a 30% chance to Soak the target for 2 turns. This spell costs 2 AP.",
+        ["Knocked"] = "Weigh your weapon with stone: your next attack deals [X] more Earth damage, with a 40% chance to Crack the target and a 10% chance to stun it. This spell costs 2 AP.",
     };
 
     /// <summary>A number as a line or a record has it. The unit: "%", "turns", "stacks", "AP", "word" for a word alone, or nothing (points, attacks, bolts).</summary>
@@ -69,8 +72,8 @@ public partial class SpellPartsTests
     [GeneratedRegex(@"(?<![\w-])(?<!\bat )(?<number>\d+(,\d{3})*(\.\d+)?|half|halved|quarter|fifth|tenth|once|twice|doubled?|tripled|two|three|four|five|six|seven|eight|nine|ten)(?![\w-])(?<unit>%| turns?\b| stacks?\b| AP\b)?", RegexOptions.IgnoreCase)]
     private static partial Regex Numbers();
 
-    // SP29, GM7-8.
-    [GeneratedRegex(@"\b[A-Z]+\d+(-\d+)?\b")]
+    // SP29, GM7-8, task 10.
+    [GeneratedRegex(@"\b([A-Z]+\d+(-\d+)?|task \d+)\b")]
     private static partial Regex DecisionName();
 
     /// <summary>A record's own numbers, each with its field; not those a new record has anyway, nor the whole [X] (100%). A status said without stacks puts on one.</summary>
@@ -109,7 +112,7 @@ public partial class SpellPartsTests
     public void ANumberIsReadWithItsUnit()
     {
         Assert.Equal("30%, 2 stacks, 1 stacks, 3 turns, 2 turns, 40, 1200, half, half, five, 5 AP",
-            string.Join(", ", NumbersIn("A 30% chance (SP29) of 2 stacks, at once 1 stack for 3 turns or two turns; 40 points, 1,200, half of GM7-8, halved for five (5 AP)")));
+            string.Join(", ", NumbersIn("A 30% chance (SP29, task 10) of 2 stacks, at once 1 stack for 3 turns or two turns; 40 points, 1,200, half of GM7-8, halved for five (5 AP)")));
         Assert.Equal("a 5% chance (new; ) for 2 turns. It Was 1. ", WhatItWas().Replace("a 5% chance (new; was 3% for 1 turn) for 2 turns. It Was 1. Was a heal and +15%.", ""));
         Assert.True(new Number(.5, "word").Says(new(50, "%")) && new Number(200, "%").Says(new(2, "word")) && new Number(5, "").Says(new(5, "word")) && new Number(2, "word").Says(new(2, "stacks")) && new Number(3, "turns").Says(new(3, "turns")));
         Assert.False(new Number(2, "turns").Says(new(2, "%")) || new Number(.5, "word").Says(new(5, "")) || new Number(2, "word").Says(new(2, "turns")) || new Number(2, "word").Says(new(2, "%")) || new Number(3, "turns").Says(new(2, "turns")));
@@ -144,6 +147,7 @@ public partial class SpellPartsTests
             "Flame Rebirth: once", "Wings of the Phoenix: once", // whoever has risen has lost it
             "Sunforge Lance: 25%", "The First Flame: 20%", // what the old ones took of Armor
             "Summon - Water Spirit: 3, 50", "Summon - Greater Water Spirit: 13, 133, 25%, 40%", "Summon - Water Elemental: 25, 228", // the creatures' own, and what the old one had more
+            "Summon - Greater Earth Spirit: 18, 195, 30%, 20%", "Summon - Earth Elemental: 25, 300, 30%", "Summon - Stone Giant: 48",
         ]);
         AreThese(added,
         [
@@ -151,6 +155,7 @@ public partial class SpellPartsTests
             "Manastrike: attacks 1", "Arcane Intercept: hits 1", "Spellbreaker Lance: amount 1", "Arcane Cataclysm: turns 1 turns", "Aether Severance: turns 1 turns", "Arcane Sundering: amount 1",
             "Dispel Magic: amount 1, amount 1",
             "Tide Ward: amount 1", "Soothing Rain: amount 1", "Purifying Spring: amount 1", "Life Current: amount 1", "Ocean's Mercy: amount 1", "Summon - Water Elemental: amount 1", "Water Prison: turns 1 turns",
+            "Knocked: attacks 1, turns 1 turns", "Turn to Stone: turns 1 turns",
             "Glyph of Exposure: turns 2 turns", // N7 (GM7-8): the next one renews it
             "Mana Transfer: gainPercent 120%",
             "Prismatic Bolt: sharePercent 15%", // GM7-46
@@ -211,6 +216,14 @@ public partial class SpellPartsTests
             // For how long one is Soaked, or Off-Balance.
             "Lesser Cascade: 2 turns", "Abyssal Spear: 2 turns", "Riptide: 2 turns", "Tsunami: 2 turns, 2 turns",
             "Swirling Eddy: 2 turns", // one "for 2 turns" for two things
+            "Summon - Greater Earth Spirit: 18, 195, 30%, 20%, 3 turns", "Summon - Earth Elemental: 25, 300, 30%, 3 turns", "Summon - Stone Giant: 48",
+            // For how long one is Cracked, or has another element's status.
+            "Knocked: 3 turns", "Rock Body: 3 turns", "Petrifying Grasp: 3 turns", "Avalanche: 2 turns", "Sandblast: 3 turns, 2 turns", "Boulder: 2 turns, 3 turns", "Mudslide: 2 turns", "Crystal Shards: 3 turns, 3 turns",
+            "Turn to Stone: 3 turns", "Seismic Charge: 3 turns", "Earthquake: 3 turns", "Tectonic Spike: 3 turns",
+            "Quake Hammer: 1 turns, 3 turns", "Meteor Spire: 1 turns, 15%", // nor that a stun is for one turn
+            "Granite Bulwark: 3 turns", // one "for 3 turns" for two things
+            // How much more it can be at most, and what counts for it.
+            "Mountain Crusher: 45%", "Faultline Burst: 30%", "World's Weight: 1%, 2, 1 turns",
         ]);
     }
 
@@ -300,6 +313,22 @@ public partial class SpellPartsTests
             "Riptide: Soaking it for {2} turns → Soaked",
             "Swirling Eddy: every one of them is Soaked and can't flee for {2} turns. → no-flee",
             "Eternal Spring: Let an eternal spring flow through the party for {3} turns → restore-over-turns",
+            "Rock Body: Turn your skin to rock for {3} turns → armor",
+            "Stone Bastion: Encircle yourself or an ally with stone for {3} turns → armor",
+            "Petrifying Grasp: decreasing its Speed by 15% for {3} turns → speed",
+            "Summon - Greater Earth Spirit: it has a {25%} chance to step in front of a weapon attack aimed at you → while-summon-stands",
+            "Fortress of Stone: increasing their Armor by 25% and decreasing their Evasion by 10% for {3} turns. → armor",
+            "Seismic Crown: Cracking each for {3} turns → Cracked, second-stack",
+            "Mantlebreaker: Break one enemy's mantle for [X] Earth damage and Crack it three times over for {3} turns. → Cracked",
+            "Worldheart Bastion: for {3} turns → armor",
+            "Taunting Stone: Mark yourself or an ally with a taunting stone for {2} turns → taunt",
+            "Mudslide: each has a {30%} chance to lose 1 AP on its next turn (every Soaked one does) → lose-ap",
+            "Mudslide: each has a 30% chance to lose {1} AP on its next turn (every Soaked one does) → lose-ap",
+            "Mudslide: and then a {30%} chance to be Soaked. → Soaked",
+            "Turn to Stone: It can't be petrified again for {3} turns → hold",
+            "Seismic Charge: Charge the weapon of yourself or an ally with seismic force for {3} turns → weapon-charge",
+            "Granite Bulwark: every ally gains a barrier that absorbs [X] damage and 20% more Armor for {3} turns. → barrier",
+            "Shattered Earth: Cracking every one of them three times over for {3} turns. → Cracked",
         ]);
     }
 
@@ -339,7 +368,7 @@ public partial class SpellPartsTests
                 "one target" or "one target and the others" or "one target and every Soaked enemy" or "an enemy or an ally" => SpellPart.Target,
                 "all enemies" => SpellPart.AllEnemies,
                 "random enemies" => SpellPart.RandomEnemy,
-                "yourself" or "yourself (your next weapon attack)" or "yourself (your next two weapon attacks)" => SpellPart.Self,
+                "yourself" or "defensive and offensive, yourself" or "yourself (your next weapon attack)" or "yourself (your next two weapon attacks)" => SpellPart.Self,
                 "yourself or an ally" or "yourself or an ally, fallen or not" or "an ally" or "an ally (not yourself)" => SpellPart.Ally,
                 // What helps comes first where a spell is for both sides.
                 "all allies" or "all allies; offensive, all enemies" or "defensive and offensive, the whole field" => SpellPart.AllAllies,
@@ -361,7 +390,8 @@ public partial class SpellPartsTests
     [Fact]
     public void ItDoesWhatTheSurveyFound()
     {
-        var later = new Dictionary<string, string>
+        // Null: the survey says nothing of it.
+        var later = new Dictionary<string, string?>
         {
             // The survey found no turns there; N7 (GM7-8) gave it two.
             ["Glyph of Exposure: Exposed: the target, always, 2 t, start of each of target's next turns, 3 times"] = "Glyph of Exposure: Exposed: the target, always, start of each of target's next turns, 3 times",
@@ -378,6 +408,8 @@ public partial class SpellPartsTests
             ["Phoenix Mantle: end-statuses: burning, chilled, frozen, on an ally or the caster"] = "Phoenix Mantle: end-statuses: chilled, frozen, on an ally or the caster",
             // Its fire leaves the caster 1 HP (GM7-65).
             ["Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns, never the last HP"] = "Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns",
+            // A boss that resists being turned to stone is Cracked at once (GM7-71).
+            ["Turn to Stone: Cracked: the target, always, 2 stacks, 3 t, if a boss resists it"] = null,
             // A creature of its own: N9.
             ["Summon - Greater Fire Spirit: summon: Greater Fire Spirit, Level 13"] = "Summon - Greater Fire Spirit: summon: Greater Fire Spirit, no level named",
         };
@@ -388,7 +420,7 @@ public partial class SpellPartsTests
         ];
         var records = Whole.SelectMany(one => SpellFindings.Of(one.Spell).Select(line => $"{one.Spell.Name}: {line}")).ToList();
         var unused = later.Keys.Except(records).ToList();
-        records = [.. records.Select(line => later.GetValueOrDefault(line, line)).Order(StringComparer.Ordinal)];
+        records = [.. records.Select(line => later.TryGetValue(line, out var surveys) ? surveys : line).OfType<string>().Order(StringComparer.Ordinal)];
         var found = Whole.SelectMany(one => SpellSurvey.Lines[one.Spell.Name].Concat(Struck(one.Draft) is { } whom ? [$"damage: {whom}"] : []).Select(line => $"{one.Spell.Name}: {line}")).Order(StringComparer.Ordinal).ToList();
         var survey = found.Where(line => !ordinary.Contains(line)).ToList();
         Assert.True(survey.SequenceEqual(records), $"The survey found:\n{string.Join('\n', survey.Except(records))}\nThe records say instead:\n{string.Join('\n', records.Except(survey))}");

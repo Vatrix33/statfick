@@ -58,9 +58,10 @@ support otherwise.
 - **Each number of a part** must be from the rule, from words of the draft that say it without a number (`said(1, "your next turn")`), or
   from an answer (`answered(2, "GM7-8, row N7 …")`). A plain number in the parts stops the script.
 - **The text** is the approved one to the letter; its places (`SpellPlaces` in the game) must have the numbers that stand there. A number may
-  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it (GM7-49). If one can,
-  `fixed` says why it doesn't raise this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an answer
-  put behind the approved text.
+  stay a word only bound to its place, `<twice|stacks>`, or to several whose numbers it adds up, `<twice|2.stacks+3.stacks>` (there a status
+  that says no stacks counts one), and only if no rank the spell offers can raise it (GM7-49). If one can, `fixed` says why it doesn't raise
+  this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an
+  answer put behind the approved text.
 - `open` names a question the user hasn't answered yet. The script lists them each time it runs.
 
 The committed files must be exactly what `make.py` writes: run `--check` after any change here, in the drafts, in `Spell-Augmentation.md` or in
