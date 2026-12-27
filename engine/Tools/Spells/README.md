@@ -7,7 +7,7 @@ folder. It needs Python 3, nothing else.
 More files are read. The ids, kinds, prices and places of the 381 reworked spells are the old game's, from `old-game/objects/spells.json`.
 Each tier's reference spell, of which every power is a share, is in a table of `Spell-Augmentation.md`, 8, beside the drafts. The form of a
 record is the engine's, from the layouts its tests keep (`Tests/Statventure.Game.Tests/Data/Records/Layouts/`); what a draft says of a reaction
-is held to the game's (`Assets/Data/data/battle/reactions/`).
+or a status is held to the game's (`Assets/Data/data/battle/reactions/`, `battle/statuses/`).
 
     Tools/Scripts/make-spells.sh               # writes the files
     Tools/Scripts/make-spells.sh --check       # says which committed file isn't what it writes, and changes nothing
@@ -67,8 +67,10 @@ support otherwise.
   place, or `<name>`: one of the decision's, or in `answers` one that an answer gave and no part has (`<hours>`).
 - `open` names a question the user hasn't answered yet. The script lists them each time it runs.
 
-The committed files must be exactly what `make.py` writes: run `--check` after any change here, in the drafts, in `Spell-Augmentation.md` or in
-the old game's `spells.json`.
+The committed files must be exactly what `make.py` writes: run `--check` after any change here, in the drafts, in `Spell-Augmentation.md`, in
+the old game's `spells.json`, or in the game's reactions and statuses. Three texts have digits from one of those (Resonance's percentages in Aether
+Verdict and Grand Resonance, Shocked's Action Points in Static Cage). No place follows them; a test (`DigitsThatNoPlaceFillsAreTheGamesOwn`) holds
+them to the records.
 
 **What the script can't see.** It holds the numbers and the words of a draft. It doesn't know what a part means: a wave that strikes one enemy
 instead of all, or a guard against arrows instead of spells, is as good to it. The game's tests hold that, and don't trust this folder:

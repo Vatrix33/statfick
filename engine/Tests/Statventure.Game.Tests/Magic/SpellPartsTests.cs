@@ -254,6 +254,29 @@ public partial class SpellPartsTests
     static void AreThese(IReadOnlyList<string> found, IReadOnlyList<string> named) =>
         Assert.True(found.Order(StringComparer.Ordinal).SequenceEqual(named.Order(StringComparer.Ordinal)), $"Found, and not named here:\n{string.Join('\n', found.Except(named))}\nNamed here, and not found:\n{string.Join('\n', named.Except(found))}");
 
+    /// <summary>
+    /// Digits that no place fills would stay as they are when what they tell of changes. So each text that has some is named here with its numbers, read from where they are: a reaction's or a status's own record.
+    /// </summary>
+    [Fact]
+    public void DigitsThatNoPlaceFillsAreTheGamesOwn()
+    {
+        var (resonance, shocked) = (BattleElementsRecordTests.Game.Reactions["resonance"], BattleElementsRecordTests.Game.Statuses["shocked"]);
+        string Resonance(string name)
+        {
+            var strength = Whole.Single(one => one.Spell.Name == name).Spell.Parts.OfType<SpellPart.Damage>().Single().ReactionStrength;
+            return Line(name, [$"{strength * resonance.DamagePercent}%", $"{strength * resonance.MostDamagePercent}%"]);
+        }
+        AreThese([.. from one in Whole
+            let text = SpellPlaces.Fill(one.Spell.Description, _ => "…")
+            where text.Any(char.IsAsciiDigit)
+            select Line(one.Spell.Name, NumbersIn(text).Where(number => number.Unit != "word").Select(number => $"{number}"))],
+        [
+            Resonance("Aether Verdict"), Resonance("Grand Resonance"),
+            Line("Static Cage", [$"{shocked.ActionPoints} AP"]),
+            "Control Weather: 4, 30", // the map's hours and km: its rule isn't there yet (step B4)
+        ]);
+    }
+
     /// <summary>The text as its caster reads it, with the power of the drafts' caster at both levels of its line "[X]", is the approved one with the approved values.</summary>
     [Fact]
     public void ATextReadsAsTheApprovedOne()
