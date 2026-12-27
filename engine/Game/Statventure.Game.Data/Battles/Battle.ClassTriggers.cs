@@ -327,7 +327,7 @@ public sealed partial class Battle
                     RestoreMana(fighter, Share(MaximaOf(fighter).Mana, effect.Mana), cause);
             }
         foreach (var (effect, cause, _) in ClassEffects<TurnStartMaxHpLossPercent>(fighter).ToList())
-            Lose(fighter, Share(MaximaOf(fighter).Hp, effect.Amount), [], cause, null);
+            Lose(fighter, Share(MaximaOf(fighter).Hp, effect.Amount), [], cause, null, leaves: effect.LeavesLastHp ? 1 : 0);
     }
 
     // Damage has left somebody low: a passive's help, once a day (3937–3961). If nobody can come it isn't used up.

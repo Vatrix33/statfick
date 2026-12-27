@@ -88,6 +88,7 @@ class Draft:
     description: str
     description_line: int
     changed: str | None  # a later decision, which overrules the rule line and the text where they differ
+    changed_line: int | None
 
 
 def whole(text):
@@ -227,7 +228,7 @@ def read_spell(file, element, number, heading, labels, curve):
     for again in re.finditer(r"This spell costs (\d) AP|whole turn \((\d) AP\)|\b[Aa] (?:\w+ )?(\d) AP \w", f"{rule.left} {description}"):
         if int(again[1] or again[2] or again[3]) != action_points:
             raise rule.stop(f"\"{again[0]}\", but it costs {action_points} AP")
-    changed = None
+    changed = at = None
     if CHANGED in labels:
         at, decision = labels[CHANGED]
         if found := re.search(r"\d (AP|Mana|silver)\b|×", decision):
@@ -243,7 +244,7 @@ def read_spell(file, element, number, heading, labels, curve):
         dragonbreath=dragonbreath, action_points=action_points, mana=mana, silver=silver, power=power,
         hp_percent=read_hp_price(rule, mana), repeat_mana_percent=read_repeat(rule), uses_fallen=read_fallen(rule, words),
         augments=[AUGMENTS[one] for one in offered], weakening=read_weakening(rule) if dragonbreath else None,
-        reference=reference, rule=rule.left, description=description, description_line=labels["Description"][0], changed=changed)
+        reference=reference, rule=rule.left, description=description, description_line=labels["Description"][0], changed=changed, changed_line=at)
     return draft, whom
 
 

@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Backwind",
+  "element": "wind",
+  "tier": 2,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1500,
+  "parts": [
+    {
+      "$type": "spell.turn-meter",
+      "to": "ally",
+      "percent": 40
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "mana"
+  ],
+  "description": "Push yourself or an ally forward on the wind: their next turn comes {percent} sooner.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 660
+}

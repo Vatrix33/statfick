@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.hold": 1
+  },
+  "name": "Meteor Spire",
+  "element": "earth",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 104,
+  "priceSilver": 11900,
+  "power": {
+    "base": 20,
+    "primary": "intelligence",
+    "primaryRatio": 1.18,
+    "secondary": "strength",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "other-enemies",
+      "percent": 25
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "chance": 20,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Bring a stone spire down on one enemy for {power} Earth damage, splashing every other enemy for {2.percent} of that, with a {4.chance} chance to stun the target. The target has a {chance} chance to catch fire for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2620
+}

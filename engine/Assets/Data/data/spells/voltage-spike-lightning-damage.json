@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.drain": 1
+  },
+  "name": "Voltage Spike",
+  "element": "lightning",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 77,
+  "priceSilver": 8960,
+  "power": {
+    "base": 19,
+    "primary": "intelligence",
+    "primaryRatio": 1.1,
+    "secondary": "speed",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 25,
+      "status": "shocked"
+    },
+    {
+      "$type": "spell.drain",
+      "manaPercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Spike one enemy with voltage for {power} Lightning damage, regaining Mana equal to {mana} of the damage dealt, with a {chance} chance to Shock it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2270
+}

@@ -30,7 +30,7 @@ so no head is in `Assets/Data/`. The heads wait in `heads/<element>.json`, by id
 
 - `draft`: the file its spell is described in;
 - `changed`: a later decision of the user, put under the spell in its draft. Where it says something else than `rule` and `description`, it
-  counts and they don't. Only Control Weather has one: of its rule line, only Action Points and Mana still stand;
+  counts and they don't. Only Control Weather has one: of its rule line, only Action Points and Mana still stand (below, `later`);
 - `reference`: the bracket behind its power, `rule`: the rest of its rule line, `description`: its text, `weakening`: what a Dragonbreath
   weakens. They are the draft's own words, as far as the head doesn't have them yet; every number in them still has to get into the parts;
 - `spell`: the record, as the engine writes one.
@@ -58,9 +58,13 @@ support otherwise.
 - **Each number of a part** must be from the rule, from words of the draft that say it without a number (`said(1, "your next turn")`), or
   from an answer (`answered(2, "GM7-8, row N7 …")`). A plain number in the parts stops the script.
 - **The text** is the approved one to the letter; its places (`SpellPlaces` in the game) must have the numbers that stand there. A number may
-  stay a word only bound to its place, `<twice|stacks>`, and only if no rank the spell offers can raise it (GM7-49). If one can,
-  `fixed` says why it doesn't raise this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an answer
-  put behind the approved text.
+  stay a word only bound to its place, `<twice|stacks>`, or to several whose numbers it adds up, `<twice|2.stacks+3.stacks>` (there a status
+  that says no stacks counts one), and only if no rank the spell offers can raise it (GM7-49). If one can, `fixed` says why it doesn't raise
+  this one, or `changed` replaces the words by a place. The user approves the changed texts as one list; a test holds it. `added` is what an
+  answer put behind the approved text.
+- **A later decision** (Control Weather's alone): `later` quotes it in the rule's place, with a name for each number. The approved text no longer holds
+  then, so `text` is a new one, which stands on the user's list with the changed ones. No draft has it to compare with, but each number in it is a
+  place, or `<name>`: one of the decision's, or in `answers` one that an answer gave and no part has (`<hours>`).
 - `open` names a question the user hasn't answered yet. The script lists them each time it runs.
 
 The committed files must be exactly what `make.py` writes: run `--check` after any change here, in the drafts, in `Spell-Augmentation.md` or in

@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.action-points": 1
+  },
+  "name": "Avalanche",
+  "element": "earth",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 77,
+  "priceSilver": 8960,
+  "power": {
+    "base": 13,
+    "primary": "intelligence",
+    "primaryRatio": 0.73,
+    "secondary": "strength",
+    "secondaryRatio": 0.21
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 30,
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.action-points",
+      "to": "all-enemies",
+      "chance": 25,
+      "amount": -1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Bury all enemies under an avalanche for {power} Earth damage; each has a {3.chance} chance to lose {amount} AP on its next turn. Each also has a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2140
+}

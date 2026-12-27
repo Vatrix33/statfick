@@ -5,7 +5,7 @@
     "spell.lasting": 1,
     "effect": 5,
     "effect.spell-power-percent": 2,
-    "effect.turn-start-max-hp-loss-percent": 1
+    "effect.turn-start-max-hp-loss-percent": 2
   },
   "name": "Immolate",
   "element": "fire",
@@ -33,7 +33,8 @@
       "to": "self",
       "effect": {
         "$type": "effect.turn-start-max-hp-loss-percent",
-        "amount": 3
+        "amount": 3,
+        "leavesLastHp": true
       },
       "turns": 3
     }
@@ -44,7 +45,7 @@
     "duration",
     "mana"
   ],
-  "description": "Set yourself alight for {turns} turns: your spells gain {amount} power, but the fire takes {2.amount} of your maximum HP at the start of each of your turns. This spell costs {actionPoints} AP.",
+  "description": "Set yourself alight for {turns} turns: your spells gain {amount} power, but the fire takes {2.amount} of your maximum HP at the start of each of your turns, never your last HP. This spell costs {actionPoints} AP.",
   "inShops": true,
   "inCatalogue": true,
   "order": 2051

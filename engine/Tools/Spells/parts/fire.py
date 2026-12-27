@@ -73,13 +73,12 @@ SPELLS = {
     "Phoenix Mantle": Whole(
         "For {turns} turns: {less}% less Fire damage taken, can't be set Burning, and any Chill or Frozen on them ends at once and can't return.",
         lambda turns, less: [
+            # "No Burning", says its text: one they have already ends too (GM7-61).
             part("end-statuses", "ally", statuses=["burning", "chilled", "frozen"]),
             # Fire damage of every kind: spells, weapons, statuses.
             lasting("ally", effect("incoming-element-damage-percent", amount=-less, elements=["fire"]), turns),
             lasting("ally", effect("status-immune", statuses=["burning", "chilled", "frozen"]), turns)],
-        "Wrap yourself or an ally in a phoenix's warmth for {turns} turns: {amount} less Fire damage, no Burning, and any Chill or Freeze thawed and kept away.",
-        # The rule says "can't be set Burning", the text "no Burning".
-        open=("asked by step A5: does it also end a Burning they have already (recommended: yes, as its text says \"no Burning\")",)),
+        "Wrap yourself or an ally in a phoenix's warmth for {turns} turns: {amount} less Fire damage, no Burning, and any Chill or Freeze thawed and kept away."),
 
     "Flame Spiral": Whole(
         "Every enemy already **Burning** is struck a second time for {share}% of [X].",
@@ -186,14 +185,13 @@ SPELLS = {
 
     "The First Flame": Whole(
         "Every enemy struck is {status}, even one immune to Burning; healing received −{less}% for {turns} turns stays (its Armor −{armor}% goes).",
+        # Whoever resists Fire wholly burns for this share of what the hit would have cost without that (GM7-63; A9's rule).
         lambda status, less, turns: [
             hit("all-enemies"), status.on("all-enemies", ignores=["immunity"]), lasting("all-enemies", effect("healing-received-percent", amount=-less), turns)],
         "Call down the first flame on all enemies for {power} Fire damage; they burn for {share} of that at the start of each of their next {2.turns} turns, even those fire can't touch, "
         "and their healing received is halved for {3.turns} turns.",
         changed={"halved": "reduced by {3.amount}"},
-        left_out={"armor": "the old game's"},
-        # The record is the same with each answer but a share of [X].
-        open=("asked by step A5: of what does one burn who resists Fire wholly, whom the hit costs nothing (recommended: of what it would cost without the resistance)",)),
+        left_out={"armor": "the old game's"}),
 
     "Cinder Flick": Whole(
         "{status}.",
@@ -202,10 +200,9 @@ SPELLS = {
 
     "Flame Blade": Whole(
         "For {turns} turns, the weapon attacks of yourself or an ally each deal [X] more Fire damage and have {status}.",
+        # The share is of the whole attack, the weapon's damage and the Fire damage (GM7-64; A10's rule).
         lambda turns, status: [part("charge", "ally", percent=ALL, turns=turns, then=[status.on("other", sharePercent=THE_HIT)])],
-        "Wreathe the weapon of yourself or an ally in flame for {turns} turns: each attack deals {power} more Fire damage, with a {chance} chance to set its target Burning.",
-        # The record is the same with either answer.
-        open=("asked by step A5: of what does its Burning take 15 % (recommended: of the whole attack, the weapon's damage and the Fire damage)",)),
+        "Wreathe the weapon of yourself or an ally in flame for {turns} turns: each attack deals {power} more Fire damage, with a {chance} chance to set its target Burning."),
 
     "Searing Ray": Whole(
         "A target already **Burning** has its Burning renewed to its full length; any other has {status}.",
@@ -234,10 +231,8 @@ SPELLS = {
         "If the target is **Burning**, all of its remaining Burning is dealt at once, {more} again as much, and the Burning ends.",
         lambda more: [hit(), part("spend-status", "target", status="burning", morePercent=more * 100)],
         "Make one enemy's fire combust for {power} Fire damage; if it is Burning, the rest of its burn is dealt at once, half again as much.",
-        # Ranks of Effect strength raise it, and "half" couldn't follow them.
-        changed={"half again as much": "{2.more} again as much"},
-        # The record is the same with either answer.
-        open=("asked by step A5: what does a rank of Effect strength raise (recommended: the 50 % it adds, up to 75 %; not the whole 150 %, up to 225 %)",)),
+        # Ranks of Effect strength raise it (what is added, not the whole: GM7-60), and "half" couldn't follow them.
+        changed={"half again as much": "{2.more} again as much"}),
 
     "Burning Ground": Whole(
         "For {turns} turns the ground burns: every enemy takes [X] Fire damage at the start of each of its turns, with {status}.",
@@ -246,10 +241,13 @@ SPELLS = {
 
     "Immolate": Whole(
         "For {turns} turns your spells gain {more}% power, but you lose {lost}% of your maximum HP at the start of each of your turns.",
-        lambda turns, more, lost: [lasting("self", effect("spell-power-percent", amount=more), turns), lasting("self", effect("turn-start-max-hp-loss-percent", amount=lost), turns)],
+        # The fire leaves its caster 1 HP (GM7-65), and the text says so.
+        lambda turns, more, lost: [
+            lasting("self", effect("spell-power-percent", amount=more), turns), lasting("self", effect("turn-start-max-hp-loss-percent", amount=lost, leavesLastHp=True), turns)],
         "Set yourself alight for {turns} turns: your spells gain {amount} power, but the fire takes {2.amount} of your maximum HP at the start of each of your turns. This spell costs {actionPoints} AP.",
-        # The record is the same with either answer.
-        open=("asked by step A5: can the fire defeat its own caster (recommended: yes, like every loss at a turn's start; its text promises nothing else)",)),
+        changed={"at the start of each of your turns.": "at the start of each of your turns, never your last HP."},
+        # The record is the same with each answer (Battle.Health.cs, Soak).
+        open=("asked by step A5 (A5-Q3): may an ally fall by the share of it that a Connected Balancer hands them (recommended and built: no, they keep their last HP too)",)),
 
     "Inferno Strike": Whole(
         "A heavy {spell.actionPoints} AP strike; it splashes every other enemy for {splash}% of [X], and has {status}.",
@@ -277,8 +275,7 @@ SPELLS = {
 
     "Sunfire Brand": Whole(
         "Brands the target for {turns} turns: whenever it takes Fire damage, every other enemy takes {share}% of it; it is {status}.",
-        # The link comes after the hit, as a spell's statuses do (Combat.md, "A spell strikes"): the others take nothing of that one.
+        # The link comes after the hit, as a spell's statuses do (Combat.md, "A spell strikes"): the others take nothing of that one (GM7-62).
         lambda turns, share, status: [hit(), status.on("target"), part("link", "target", onto="other-enemies", turns=turns, percent=share, elements=["fire"])],
-        "Brand one enemy with sunfire for {power} Fire damage: for {turns} turns it Burns, and every time it takes Fire damage, every other enemy takes {3.percent} of it.",
-        open=("asked by step A5: do the others take their share of its own hit too (recommended: no, only of the Fire damage after it, its Burning's too)",)),
+        "Brand one enemy with sunfire for {power} Fire damage: for {turns} turns it Burns, and every time it takes Fire damage, every other enemy takes {3.percent} of it."),
 }

@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1
+  },
+  "name": "Aerial Riposte",
+  "element": "wind",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11600,
+  "power": {
+    "base": 15,
+    "primary": "wisdom",
+    "primaryRatio": 0.88,
+    "secondary": "speed",
+    "secondaryRatio": 0.25
+  },
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 20
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "missed",
+      "turns": 2,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "other",
+          "percent": 100
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Take to the air for {turns} turns: your Evasion rises by {amount}, and every attack that misses you is answered with {power} Wind damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2650
+}

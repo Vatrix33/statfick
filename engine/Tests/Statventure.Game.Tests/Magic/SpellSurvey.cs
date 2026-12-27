@@ -12,14 +12,19 @@ static partial class SpellSurvey
     public static ILookup<string, string> Lines => LazyLines.Value;
 
     static readonly Lazy<ILookup<string, string>> LazyLines = new(() =>
-        Kinds.Concat(Strikes).Concat(More).Concat(Summons).Concat(Statuses).Concat(Percentages).ToLookup(line => line.Spell, line => Same(line.Line)));
+        Kinds.SelectMany(OneByOne).Concat(Strikes).Concat(More).Concat(Summons).Concat(Statuses).Concat(Percentages).ToLookup(line => line.Spell, line => Same(line.Line)));
 
     /// <summary>
     /// Two ways to say one thing. "Each one struck" is every enemy who wasn't missed, as every part of such a spell has it (GM7-4); "borrowed" says whose status it is, and no record needs that; "already" is nothing more,
-    /// since every condition asks how it was before the spell.
+    /// since every condition asks how it was before the spell; nor is "after the damage", where every spell's statuses come (Combat.md, "A spell strikes").
     /// </summary>
     static string Same(string line) => line.Replace("each one struck (every target of an all-enemies spell)", "every enemy", StringComparison.Ordinal).Replace("each one struck", "every enemy", StringComparison.Ordinal)
-        .Replace(", borrowed", "", StringComparison.Ordinal).Replace("if target already has", "if target has", StringComparison.Ordinal);
+        .Replace(", borrowed", "", StringComparison.Ordinal).Replace("if target already has", "if target has", StringComparison.Ordinal)
+        .Replace(", after the damage", "", StringComparison.Ordinal);
+
+    /// <summary>Two of a kind in one line, "70 % of [X], 1, on one other enemy at random / 50 % of [X], …", are two lines.</summary>
+    static IEnumerable<(string Spell, string Line)> OneByOne((string Spell, string Line) found) =>
+        found.Line.Split(": ", 2) is [var kind, var how] ? how.Split(" / ").Select(one => (found.Spell, $"{kind}: {one}")) : [found];
 
     static readonly string[] Text = File.ReadAllLines(Path.Combine(RaceOracle.Engine, "Docs", "Game", "Survey", "magic-content.md"));
 
@@ -34,7 +39,8 @@ static partial class SpellSurvey
         from row in Rows("### 6.1")
         where row[0].StartsWith('`') && !Elsewhere.Contains(row[0].Trim('`'))
         from found in Named(row[^1], int.Parse(row[1]))
-        select (found.Spell, row[0].Trim('`') + (found.How.Length > 0 ? $": {found.How}" : "") + (row[0] == "`spell-damage-taken`" && OfAnElement.Contains(found.Spell) ? $", {WhateverItComesFrom}" : ""));
+        select (found.Spell, row[0].Trim('`') + (found.How.Length > 0 ? $": {found.How}" : "") + (row[0] == "`spell-damage-taken`" && OfAnElement.Contains(found.Spell) ? $", {WhateverItComesFrom}" : "")
+            + (row[0] == "`stun`" && WeakenByAStun.Contains(found.Spell) ? $", {WhatABreathWeakens}" : ""));
 
     /// <summary>What a spell of <see cref="OfAnElement"/> has more in its line.</summary>
     public const string WhateverItComesFrom = "whatever it comes from";
@@ -44,6 +50,15 @@ static partial class SpellSurvey
 
     [GeneratedRegex(@"^- (?<spells>[^\n]+)\n  cut ""Fire damage"" and the like", RegexOptions.Multiline)]
     private static partial Regex DamageOfAnElement();
+
+    /// <summary>What the stun of a <see cref="WeakenByAStun"/> has more in its line.</summary>
+    public const string WhatABreathWeakens = "(D)";
+
+    /// <summary>The survey marks what a Dragonbreath weakens by among the percentages (6.4) and leaves it out where that is a stun; their drafts say "Its weakening effect stays (a 10% chance to stun …".</summary>
+    static readonly string[] WeakenByAStun = [.. SpellDrafts.All.Where(draft => WeakensByAStun().IsMatch(draft.Rule)).Select(draft => draft.Name)];
+
+    [GeneratedRegex(@"\. Its weakening effect stays \(a \d+% chance to stun ")]
+    private static partial Regex WeakensByAStun();
 
     static readonly string[] Elsewhere = ["damage", "damage-more", "heal", "stat-percent", "status", "summon", "summon-grows"];
 

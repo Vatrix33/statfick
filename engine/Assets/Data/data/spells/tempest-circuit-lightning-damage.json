@@ -1,0 +1,46 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Tempest Circuit",
+  "element": "lightning",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 96,
+  "priceSilver": 11200,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.81,
+    "secondary": "speed",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "shocked"
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Close a tempest circuit through all enemies for {power} Lightning damage, Shocking every one of them.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2700
+}
