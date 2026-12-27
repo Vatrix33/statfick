@@ -1544,13 +1544,15 @@ public class StageFiguresTests(GpuFixture gpu)
     static TimedEffect Stuns(string by) => by == "net" ? new("trap:enemy-1:net-stun", "Weighted Net", new BattleEffect.Stun()) { Ends = 99 }
         : new("status:frozen", "Frozen", new BattleEffect.Status("frozen", BattleElementsRecordTests.Game.Statuses["frozen"], 1, 1, 0, [new BattleEffect.Stun()])) { Ends = 99 };
 
+    static TimedEffect Burning => new("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, [])) { Ends = 99 };
+
     // What is seen on somebody of what dazes them.
     static string[] Daze(StagedBattle b, string id) => [.. b.Figures.Effects.On(id).Where(name => name is "trap-weighted-net-holds" or "status-frozen")];
 
     /// <summary>
     /// Whoever is stunned in the middle of their own turn (a net springs as they strike) may act until it is over, and moves as ever until then: only as the next beat begins are
     /// they dazed and the net or the ice on them (GM5-200), and nobody as the turn after it ends. Not whoever is free of it by then, or has fallen; and whoever is stunned outside of
-    /// their own turn is dazed at once.
+    /// their own turn is dazed at once. The turn may begin in the same breath.
     /// </summary>
     [Theory]
     [InlineData("net", "evade", "")]
@@ -1560,6 +1562,7 @@ public class StageFiguresTests(GpuFixture gpu)
     [InlineData("net", "guard", "ends")]
     [InlineData("frozen", "evade", "is cured")]
     [InlineData("net", "evade", "falls")]
+    [InlineData("net", "evade", "only begins")]
     public void WhoeverIsStunnedInTheirOwnTurnIsDazedOnceItIsOver(string by, string order, string then)
     {
         using var b = Fought(1, 1);
@@ -1580,11 +1583,12 @@ public class StageFiguresTests(GpuFixture gpu)
             "falls" => [new HpLost("player", 5000, 0, null, Something, null), new Fell("player", null), new RoseAgain("player", 30, Something)],
             _ => [],
         };
+        BattleEvent[] first = then == "only begins" ? [new TurnEnded("player"), new TurnBegan("enemy-1", 4), new TurnEnded("enemy-1"), OwnTurn] : [];
         BattleBeat? beat = null;
         b.Stage.Show.Cued += (now, _, _) => beat = now;
         (bool Stunned, string Look) Of(string id) => (b.Figures.Of(id)!.Moves.Stunned, string.Join(' ', Daze(b, id)));
         var (seen, ends) = (false, new TurnBegan("enemy-1", 5));
-        Report(b, [.. OwnBlow, new EffectBegan("player", stun), new EffectBegan("ally-1", stun), told, .. after, new TurnEnded("player"), ends, new TurnEnded("enemy-1"), new TurnBegan("ally-1", 5)]);
+        Report(b, [.. first, .. OwnBlow, new EffectBegan("player", stun), new EffectBegan("ally-1", stun), told, .. after, new TurnEnded("player"), ends, new TurnEnded("enemy-1"), new TurnBegan("ally-1", 5)]);
         for (; beat?.Opening != ends; b.H.Frame())
         {
             Assert.Equal((false, ""), Of("player"));
@@ -1592,7 +1596,7 @@ public class StageFiguresTests(GpuFixture gpu)
             seen |= beat?.Opening == told && states.Contains(Playing(b, "player"));
         }
         Assert.True(seen);
-        var dazed = then is "" or "another's ends" or "one of two ends";
+        var dazed = then is "" or "another's ends" or "one of two ends" or "only begins";
         Assert.Equal((true, then == "another's ends" ? "" : look), Of("ally-1"));
         Assert.Equal(dazed ? (true, look) : (false, ""), Of("player"));
         Assert.Equal(dazed ? "stunned" : then == "falls" ? "idle" : holds, Playing(b, "player"));
@@ -1601,27 +1605,60 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal(((false, ""), true), (Of("enemy-1"), beat.TurnOver));
     }
 
-    /// <summary>A stun put on somebody in their own turn that is over again while nothing is played (it is sped up) dazes nobody as the turn ends.</summary>
-    [Fact]
-    public void WhoeverIsStunnedAndFreeAgainUnseenIsNotDazed()
+    /// <summary>A stun put on somebody in their own turn that is over before the turn is dazes nobody as it ends, whatever else they bear, also where its end isn't seen (it is sped up).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhoeverIsStunnedAndFreeAgainInTheirOwnTurnIsNotDazed(bool played)
     {
         using var b = Fought(0, 1);
         b.S.Until("player");
         Rest(b);
-        var (stun, player) = (Stuns("net"), b.S.Battle.Find("player")!);
-        player.Effects = [stun];
-        Report(b, new EffectBegan("player", stun));
+        var (stun, burning, player) = (Stuns("net"), Burning, b.S.Battle.Find("player")!);
+        player.Effects = [stun, burning];
+        Report(b, new EffectBegan("player", stun), new EffectBegan("player", burning));
         Rest(b);
-        player.Effects = [];
-        b.Stage.Pace.Fast = true;
-        Report(b, new EffectCured("player", stun, Something));
+        player.Effects = [burning];
+        var (cured, next) = (new EffectCured("player", stun, Something), new TurnBegan("enemy-1", 5));
+        if (!played)
+        {
+            b.Stage.Pace.Fast = true;
+            Report(b, cured);
+            b.H.Frame();
+            Assert.True(b.Stage.Idle);
+            b.Stage.Pace.Fast = false;
+        }
+        Report(b, [.. played ? new BattleEvent[] { cured } : [], new TurnEnded("player"), next]);
+        while (b.Stage.Show.Beat?.Opening != next)
+        {
+            Assert.False(b.Stage.Idle);
+            b.H.Frame();
+        }
+        Assert.False(b.Figures.Of("player")!.Moves.Stunned);
+        Assert.Equal(["status-burning"], b.Figures.Effects.On("player"));
+    }
+
+    /// <summary>A stage that opens in the middle of somebody's turn (a battle as a save holds it) knows whose it is: stunned in it they are dazed once it is over.</summary>
+    [Fact]
+    public void WhoeverIsStunnedInTheTurnTheStageOpensInIsDazedOnceItIsOver()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.Stage.Clear();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Hp(b, "enemy-1", 5000);
+        var (struck, next) = (0, new TurnBegan("enemy-1", 5));
+        Report(b, [new EffectBegan("player", Stuns("net")), .. OwnBlow, new TurnEnded("player"), next]);
         b.H.Frame();
-        Assert.True(b.Stage.Idle);
-        b.Stage.Pace.Fast = false;
-        Report(b, new TurnEnded("player"), new TurnBegan("enemy-1", 5));
-        b.H.Frame();
-        Assert.False(b.Figures.Of("player")!.Moves.Stunned || b.Stage.Idle);
-        Assert.Empty(Daze(b, "player"));
+        for (; b.Stage.Show.Beat?.Opening != next; b.H.Frame(), struck++)
+        {
+            Assert.False(b.Stage.Idle || b.Figures.Of("player")!.Moves.Stunned);
+            Assert.Empty(Daze(b, "player"));
+        }
+        Assert.True(struck > 30);
+        Assert.True(b.Figures.Of("player")!.Moves.Stunned);
+        Assert.Single(Daze(b, "player"));
     }
 
     /// <summary>A battle that was left in somebody's turn has no say in the next one, where they have none yet: stunned as it begins they are dazed at once.</summary>
@@ -1820,9 +1857,7 @@ public class StageFiguresTests(GpuFixture gpu)
     {
         using var b = Fought(2, 1);
         b.S.Until("player");
-        TimedEffect stuns = by == "net" ? new("trap:player:net-stun", "Weighted Net", new BattleEffect.Stun()) { Ends = 99 }
-            : new("status:frozen", "Frozen", new BattleEffect.Status("frozen", BattleElementsRecordTests.Game.Statuses["frozen"], 1, 1, 0, [new BattleEffect.Stun()])) { Ends = 99 };
-        var burning = new TimedEffect("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, [])) { Ends = 99 };
+        var (stuns, burning) = (Stuns(by), Burning);
         b.S.Battle.Find("ally-1")!.Effects = [stuns, burning];
         Report(b, new EffectBegan("ally-1", stuns), new EffectBegan("ally-1", burning));
         Rest(b);
