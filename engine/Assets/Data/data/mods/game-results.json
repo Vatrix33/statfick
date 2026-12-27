@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "87e139e0114010b6feed28c04d3b2777797d6b1bec7ba0b595b1be35a483493f",
+  "data": "7a6cf3b9d47fa107aa46e6a9ff5027820397d3fe2e500958604ae1dfb628e407",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/arrival": "audio.effect",
@@ -1362,8 +1362,10 @@
     "data/spells/arcane-sundering-basic-damage": "spell",
     "data/spells/ashfall-crown-fire-damage": "spell",
     "data/spells/ashfall-fire-damage": "spell",
+    "data/spells/avalanche-earth-damage": "spell",
     "data/spells/axiom-lance-basic-damage": "spell",
     "data/spells/axiom-unbound-basic-damage": "spell",
+    "data/spells/boulder-earth-damage": "spell",
     "data/spells/bubble-shield-water-support": "spell",
     "data/spells/burning-cloak-fire-support": "spell",
     "data/spells/burning-ground-fire-support": "spell",
@@ -1373,6 +1375,8 @@
     "data/spells/cinder-flick-fire-damage": "spell",
     "data/spells/cinder-flood-fire-damage": "spell",
     "data/spells/combustion-fire-damage": "spell",
+    "data/spells/continental-break-earth-damage": "spell",
+    "data/spells/crystal-shards-earth-damage": "spell",
     "data/spells/deepcurrent-spear-water-damage": "spell",
     "data/spells/deluge-water-damage": "spell",
     "data/spells/dispel-magic-basic-support": "spell",
@@ -1380,31 +1384,40 @@
     "data/spells/dragonbreath-cinderstorm-fire-damage": "spell",
     "data/spells/dragonbreath-crown-of-embers-fire-damage": "spell",
     "data/spells/dragonbreath-drowning-torrent-water-damage": "spell",
+    "data/spells/dragonbreath-erode-earth-damage": "spell",
     "data/spells/dragonbreath-minor-ignition-fire-damage": "spell",
     "data/spells/dragonbreath-starfire-fire-damage": "spell",
     "data/spells/dragonbreath-tidal-maw-water-damage": "spell",
     "data/spells/dragonbreath-worldfire-fire-damage": "spell",
     "data/spells/drowning-depths-water-damage": "spell",
+    "data/spells/earthen-wall-earth-support": "spell",
+    "data/spells/earthquake-earth-damage": "spell",
     "data/spells/elemental-screen-basic-support": "spell",
     "data/spells/ember-brand-fire-damage": "spell",
     "data/spells/ember-lance-fire-damage": "spell",
     "data/spells/eternal-spring-water-support": "spell",
+    "data/spells/fault-breaker-earth-damage": "spell",
+    "data/spells/faultline-burst-earth-damage": "spell",
+    "data/spells/faultline-earth-damage": "spell",
     "data/spells/fire-bolt-fire-damage": "spell",
     "data/spells/fire-whip-fire-damage": "spell",
     "data/spells/fireball-fire-damage": "spell",
     "data/spells/flame-blade-fire-support": "spell",
     "data/spells/flame-rebirth-fire-support": "spell",
     "data/spells/flame-spiral-fire-damage": "spell",
+    "data/spells/fortress-of-stone-earth-support": "spell",
     "data/spells/fracture-the-law-basic-damage": "spell",
     "data/spells/glyph-of-exposure-basic-damage": "spell",
     "data/spells/grand-mana-ward-basic-support": "spell",
     "data/spells/grand-resonance-basic-damage": "spell",
+    "data/spells/granite-bulwark-earth-support": "spell",
     "data/spells/healing-mist-water-support": "spell",
     "data/spells/hellfire-pillar-fire-damage": "spell",
     "data/spells/hellfire-wave-fire-damage": "spell",
     "data/spells/immolate-fire-support": "spell",
     "data/spells/inferno-orb-fire-damage": "spell",
     "data/spells/inferno-strike-fire-damage": "spell",
+    "data/spells/knocked-earth-damage": "spell",
     "data/spells/lesser-cascade-water-damage": "spell",
     "data/spells/life-current-water-support": "spell",
     "data/spells/magic-shield-basic-support": "spell",
@@ -1419,14 +1432,25 @@
     "data/spells/mana-transfer-basic-support": "spell",
     "data/spells/mana-ward-basic-support": "spell",
     "data/spells/manastrike-basic-damage": "spell",
+    "data/spells/mantlebreaker-earth-damage": "spell",
     "data/spells/mending-current-water-support": "spell",
     "data/spells/mending-spring-water-support": "spell",
+    "data/spells/meteor-spire-earth-damage": "spell",
     "data/spells/minor-firewall-fire-damage": "spell",
+    "data/spells/minor-fortify-earth-support": "spell",
+    "data/spells/mountain-crusher-earth-damage": "spell",
+    "data/spells/mountain-shelter-earth-support": "spell",
+    "data/spells/mudslide-earth-damage": "spell",
     "data/spells/null-star-basic-damage": "spell",
+    "data/spells/obsidian-pillar-earth-damage": "spell",
+    "data/spells/obsidian-spire-earth-damage": "spell",
     "data/spells/ocean-s-mercy-water-support": "spell",
     "data/spells/ocean-without-shores-water-support": "spell",
     "data/spells/oceans-embrace-water-support": "spell",
     "data/spells/overcharge-cannon-basic-damage": "spell",
+    "data/spells/pebble-shot-earth-damage": "spell",
+    "data/spells/pebble-spray-earth-damage": "spell",
+    "data/spells/petrifying-grasp-earth-damage": "spell",
     "data/spells/phoenix-mantle-fire-support": "spell",
     "data/spells/phoenix-renewal-fire-support": "spell",
     "data/spells/phoenix-spear-fire-damage": "spell",
@@ -1436,14 +1460,23 @@
     "data/spells/prism-aegis-basic-support": "spell",
     "data/spells/prismatic-bolt-basic-damage": "spell",
     "data/spells/purifying-spring-water-support": "spell",
+    "data/spells/quake-hammer-earth-damage": "spell",
+    "data/spells/quick-drill-earth-damage": "spell",
     "data/spells/rainveil-water-support": "spell",
     "data/spells/recursion-basic-support": "spell",
     "data/spells/reinforce-basic-support": "spell",
     "data/spells/reservoir-blessing-water-support": "spell",
     "data/spells/restoration-tide-water-support": "spell",
     "data/spells/riptide-water-damage": "spell",
+    "data/spells/rock-body-earth-support": "spell",
+    "data/spells/rock-bolt-earth-damage": "spell",
+    "data/spells/sandblast-earth-damage": "spell",
     "data/spells/seablade-water-damage": "spell",
     "data/spells/searing-ray-fire-damage": "spell",
+    "data/spells/seismic-cathedral-earth-damage": "spell",
+    "data/spells/seismic-charge-earth-support": "spell",
+    "data/spells/seismic-crown-earth-damage": "spell",
+    "data/spells/shattered-earth-earth-damage": "spell",
     "data/spells/smoke-screen-fire-support": "spell",
     "data/spells/solar-lance-fire-damage": "spell",
     "data/spells/solar-pike-fire-damage": "spell",
@@ -1454,19 +1487,28 @@
     "data/spells/splash-water-damage": "spell",
     "data/spells/starburst-fire-damage": "spell",
     "data/spells/starfire-spear-fire-damage": "spell",
+    "data/spells/stone-bastion-earth-support": "spell",
+    "data/spells/stone-spike-earth-damage": "spell",
     "data/spells/stonecrust-earth-unique": "spell",
+    "data/spells/stoneskin-earth-support": "spell",
+    "data/spells/summon-earth-elemental-earth-summon": "spell",
     "data/spells/summon-fire-elemental-fire-summon": "spell",
     "data/spells/summon-fire-spirit-fire-summon": "spell",
+    "data/spells/summon-greater-earth-spirit-earth-summon": "spell",
     "data/spells/summon-greater-fire-spirit-fire-summon": "spell",
     "data/spells/summon-greater-water-spirit-water-summon": "spell",
     "data/spells/summon-imp-retinue-dark-summon": "spell",
     "data/spells/summon-mana-golem-basic-summon": "spell",
+    "data/spells/summon-stone-giant-earth-summon": "spell",
     "data/spells/summon-water-elemental-water-summon": "spell",
     "data/spells/summon-water-spirit-water-summon": "spell",
+    "data/spells/sundering-rift-earth-damage": "spell",
     "data/spells/sunfire-brand-fire-damage": "spell",
     "data/spells/sunforge-lance-fire-damage": "spell",
     "data/spells/surging-cure-water-support": "spell",
     "data/spells/swirling-eddy-water-damage": "spell",
+    "data/spells/taunting-stone-earth-support": "spell",
+    "data/spells/tectonic-spike-earth-damage": "spell",
     "data/spells/the-first-flame-fire-damage": "spell",
     "data/spells/thunderbolt-of-talos-lightning-unique": "spell",
     "data/spells/tidal-lash-water-damage": "spell",
@@ -1476,6 +1518,7 @@
     "data/spells/tide-ward-water-support": "spell",
     "data/spells/tideborn-refuge-water-support": "spell",
     "data/spells/tsunami-water-damage": "spell",
+    "data/spells/turn-to-stone-earth-damage": "spell",
     "data/spells/undertow-spear-water-damage": "spell",
     "data/spells/vulcanic-charge-fire-unique": "spell",
     "data/spells/war-horn-basic-unique": "spell",
@@ -1484,6 +1527,8 @@
     "data/spells/wellspring-water-support": "spell",
     "data/spells/wheel-of-the-year-nature-unique": "spell",
     "data/spells/wings-of-the-phoenix-fire-support": "spell",
+    "data/spells/world-s-weight-earth-damage": "spell",
+    "data/spells/worldheart-bastion-earth-support": "spell",
     "data/springs/bust": "spring.preset",
     "data/springs/flail-chain-abyss": "spring.preset",
     "data/springs/flail-chain-dwarven": "spring.preset",
@@ -65890,12 +65935,37 @@
       }
     },
     {
+      "path": "data/spells/avalanche-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/axiom-unbound-basic-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/boulder-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked",
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -65992,6 +66062,31 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/continental-break-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/crystal-shards-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding",
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66130,6 +66225,18 @@
       }
     },
     {
+      "path": "data/spells/earthquake-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/ember-brand-fire-damage",
       "own": [],
       "added": [],
@@ -66160,6 +66267,42 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/fault-breaker-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/faultline-burst-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/faultline-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66299,6 +66442,18 @@
       }
     },
     {
+      "path": "data/spells/knocked-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/lesser-cascade-water-damage",
       "own": [],
       "added": [],
@@ -66347,12 +66502,60 @@
       }
     },
     {
+      "path": "data/spells/mantlebreaker-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/meteor-spire-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/minor-firewall-fire-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/mountain-crusher-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/mudslide-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/soaked"
         ],
         "folders": [],
         "everything": false
@@ -66377,6 +66580,42 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/pebble-shot-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/pebble-spray-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/petrifying-grasp-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66421,6 +66660,30 @@
       }
     },
     {
+      "path": "data/spells/quake-hammer-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/quick-drill-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/reservoir-blessing-water-support",
       "own": [],
       "added": [],
@@ -66446,6 +66709,43 @@
       }
     },
     {
+      "path": "data/spells/rock-body-earth-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/rock-bolt-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/sandblast-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked",
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/seablade-water-damage",
       "own": [],
       "added": [],
@@ -66464,6 +66764,42 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/seismic-charge-earth-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/seismic-crown-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/shattered-earth-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66543,6 +66879,30 @@
       }
     },
     {
+      "path": "data/spells/stone-spike-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-earth-elemental-earth-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/summon-fire-elemental-fire-summon",
       "own": [],
       "added": [],
@@ -66561,6 +66921,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-greater-earth-spirit-earth-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66603,6 +66975,18 @@
       }
     },
     {
+      "path": "data/spells/summon-stone-giant-earth-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/summon-water-elemental-water-summon",
       "own": [],
       "added": [],
@@ -66627,6 +67011,18 @@
       }
     },
     {
+      "path": "data/spells/sundering-rift-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/sunfire-brand-fire-damage",
       "own": [],
       "added": [],
@@ -66645,6 +67041,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/tectonic-spike-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
@@ -66718,6 +67126,18 @@
         "paths": [
           "data/battle/statuses/off-balance",
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/turn-to-stone-earth-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked"
         ],
         "folders": [],
         "everything": false
