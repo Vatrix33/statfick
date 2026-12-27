@@ -170,9 +170,11 @@ public sealed partial class Battle
         // A Phantom Step Pin's bonus goes with this attack, hit or miss.
         var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
-        var landed = Strike(attacker, target, loadout.Primary, false, factor, charge);
+        // One that strikes an image strikes nobody, with either hand.
+        var image = StrikesImage(attacker, target, CauseOf(attacker, loadout.Primary));
+        var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge);
         SpendAttack(attacker, loadout.Primary);
-        if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
+        if (!image && loadout.OffHand is { } second && target.Alive && attacker.Alive)
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
             Consoled(attacker);

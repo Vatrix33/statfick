@@ -59,6 +59,13 @@ namespace Statventure.Game.Data.Battles;
 [Subtype(44, typeof(Trap))]
 [Subtype(45, typeof(StatusWard))]
 [Subtype(46, typeof(SavedStatus))]
+[Subtype(57, typeof(SpellGuard))]
+[Subtype(58, typeof(HitGuard))]
+[Subtype(59, typeof(DebuffGuard))]
+[Subtype(60, typeof(DeathGuard))]
+[Subtype(61, typeof(Images))]
+[Subtype(62, typeof(DrawSpells))]
+[Subtype(63, typeof(Link))]
 public abstract partial record BattleEffect
 {
     BattleEffect()

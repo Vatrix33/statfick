@@ -134,7 +134,8 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable or SpeedLossImmune => [new BattleEffect.Held(effect)],
+            StatusImmune e => [new BattleEffect.StatusWard(e.Statuses)],
             HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             WeaponLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
@@ -212,8 +213,8 @@ public sealed partial class Battle
             return RecordShape.Of(its.GetType()).Fields.Select(field => field.Get(its)).OfType<double>().Select(Math.Abs);
         }
 
-        // The turn that ends it and the hits that use it up; none: neither does.
-        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, (timed.Effect as BattleEffect.Held)?.Hits ?? double.PositiveInfinity];
+        // The turn that ends it and the hits that use it up, or the attacks images stand for; none: neither does.
+        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, (timed.Effect as BattleEffect.Held)?.Hits ?? (timed.Effect as BattleEffect.Images)?.Left ?? double.PositiveInfinity];
     }
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.

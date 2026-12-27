@@ -265,6 +265,9 @@ static class OldScenes
             "turn-start-restore-percent" => new BattleEffect.Regeneration(Number(form, "hp"), Number(form, "mana")),
             "turn-start-max-hp-loss-percent" => new BattleEffect.Burn(amount, null),
             "outgoing-attack-damage-percent" => List("attackKinds").Length > 0 ? new BattleEffect.WeaponDamagePercent(amount) : new BattleEffect.DamagePercent(amount),
+            // For so many spells or hits, as a spell's guard has them (GM7 step A11).
+            "incoming-spell-damage-percent" or "incoming-weapon-damage-percent" when form.TryGetProperty("remainingHits", out var few) && few.ValueKind == JsonValueKind.Number =>
+                new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = Text(form, "type") == "incoming-spell-damage-percent" ? ["spell"] : ["melee", "ranged"], Hits = few.GetInt32() }, few.GetInt32()),
             "incoming-weapon-damage-percent" => new BattleEffect.WeaponPowerTakenPercent(amount),
             "weapon-hit-percent" => new BattleEffect.AccuracyPercent(amount),
             "crit-chance-percent" => new BattleEffect.CritChancePoints(amount),

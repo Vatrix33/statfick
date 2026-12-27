@@ -311,7 +311,8 @@ sealed class Judgement
     static bool MattersToBlows(BattleEffect effect) => effect is not (BattleEffect.Regeneration or BattleEffect.Poison or BattleEffect.Burn or BattleEffect.DelayedLoss
         or BattleEffect.Stun or BattleEffect.Steadfast or BattleEffect.DebuffImmune or BattleEffect.TurnActionPoints or BattleEffect.TimedBarrier or BattleEffect.HealingPercent
         or BattleEffect.Undying or BattleEffect.RiseAgain or BattleEffect.Season or BattleEffect.StatusWard or BattleEffect.Trap or BattleEffect.SpellsMissPercent
-        or BattleEffect.SpellPowerPercent or BattleEffect.SpellCostPercent or BattleEffect.SpellDamagePercent);
+        or BattleEffect.SpellPowerPercent or BattleEffect.SpellCostPercent or BattleEffect.SpellDamagePercent or BattleEffect.SpellGuard or BattleEffect.HitGuard or BattleEffect.DebuffGuard
+        or BattleEffect.DeathGuard or BattleEffect.Images or BattleEffect.DrawSpells or BattleEffect.Link);
 
     // Healing that is worth more or less, or none at all: what the coming turns don't show, for nobody knows who will heal. The old
     // measure: for each percent and turn a half for the wounded, a tenth for the others.

@@ -18,6 +18,9 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
 
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
+
+    /// <summary>Not what a guard sends back: that sets off no reaction (GM7-P9).</summary>
+    public bool Reacts { get; init; } = true;
 }
 
 /// <summary>A reaction or a status a spell would bring if it hits, and its chance in percent.</summary>
@@ -80,7 +83,7 @@ public sealed partial class Battle
     {
         if (!hit.By.Alive || !target.Alive)
             return 0;
-        var met = Meetings(hit.Elements[0], target, borne);
+        var met = touch.Reacts ? Meetings(hit.Elements[0], target, borne) : [];
         // One that feeds a status of the spell's comes about with that.
         var atOnce = met.Where(meeting => meeting.Reaction.Feeds is null).ToList();
         foreach (var meeting in atOnce)

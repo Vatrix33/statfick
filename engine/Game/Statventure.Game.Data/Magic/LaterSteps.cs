@@ -13,8 +13,6 @@ static class LaterSteps
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
         ("A10", [typeof(SpellPart.Trigger), typeof(SpellPart.Charge), typeof(SpellPart.NextSpell)]),
-        ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
-            typeof(SpellPart.Link)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
         ("A14", [typeof(SpellPart.Summon)]),
@@ -24,7 +22,6 @@ static class LaterSteps
 
     /// <summary>The effects a <see cref="SpellPart.Lasting"/> can hold that the battle puts on nobody for a while: those only spells have, and those that until now somebody only had by race, class or what is worn.</summary>
     public static IReadOnlyDictionary<Type, string> Effects { get; } = By(
-        ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
         ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]));
@@ -37,7 +34,8 @@ static class LaterSteps
     {
         // Of whoever bears the part it is inside of: a summon's, as it falls.
         SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
-        SpellPart.Barrier { While.Count: > 0 } => "A11",
+        // As the barrier or the hold around it ends: A11 ends what goes with a barrier, A10 brings what waits.
+        SpellPart.Trigger { At: SpellPart.Trigger.Ends } => "A10",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,

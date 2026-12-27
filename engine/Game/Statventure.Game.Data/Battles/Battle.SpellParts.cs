@@ -62,7 +62,11 @@ public sealed partial class Battle
         switch (part)
         {
             case SpellPart.Barrier barrier:
-                Afflict(one, Lasting(one, source.Key, cause.Name, new BattleEffect.TimedBarrier(BarrierOf(cast, barrier)), barrier.Turns ?? 1, caster), source);
+                GiveBarrier(cast, barrier, one, source);
+                break;
+            case SpellPart.SpellGuard or SpellPart.HitGuard or SpellPart.DebuffGuard or SpellPart.DeathGuard or SpellPart.Images or SpellPart.DrawSpells or SpellPart.Link:
+                if (GuardOf(cast, part, one) is { } guard)
+                    Afflict(one, Lasting(one, source.Key, cause.Name, guard, part.ForTurns ?? 1, caster), source);
                 break;
             case SpellPart.EndStatuses ends:
                 // As with what an element ends on allies, one that nothing takes away stays.
@@ -161,7 +165,7 @@ public sealed partial class Battle
         var statuses = Enumerable.Range(at, cast.Parts.Count - at)
             .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
             .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null };
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = !cast.Returned };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

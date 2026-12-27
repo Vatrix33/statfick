@@ -39,7 +39,7 @@ public class LibraryRecordLayoutTests
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
-    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
+    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the kinds of what lasts on one, 53 since GM7 step A11;
     /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in;
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
@@ -86,7 +86,7 @@ public class LibraryRecordLayoutTests
             LibraryRecords.Types.Keys);
         Assert.Equal(259, Data.Effects.Effect.Types.Count);
         Assert.Equal(40, SpellParts.Count());
-        Assert.Equal(46, LastingEffects.Count());
+        Assert.Equal(53, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);

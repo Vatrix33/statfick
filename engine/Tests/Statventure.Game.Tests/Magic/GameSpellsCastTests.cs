@@ -47,6 +47,7 @@ public class GameSpellsCastTests
     static readonly IReadOnlyList<SpellPart> Waiting =
     [
         new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 1000 }, Strikes(SpellPart.AllEnemies) with { When = new() { Resisted = true } }, Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.EnemiesDefeated)] },
+        new SpellPart.Trigger { To = SpellPart.AllAllies, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] },
         Heals(SpellPart.Self) with { When = new() { AttackKinds = ["melee"] } }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 }),
     ];
 

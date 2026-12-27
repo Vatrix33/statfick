@@ -22,7 +22,7 @@ public class BattleStatePlayTests
         "artifact-artifact-banner-of-kings-artifact", "artifact-artifact-phoenix-plume-artifact", "masterwork-hellish-rebuke", "masterwork-seventh-cycle", "masterwork-rootbark", "masterwork-noble-hero",
         "effect-crits-harder", "class-knight", "alone-chronomancer", "alone-enlightened", "hero-flagbearer:raise-standard", "enemy-flagbearer:raise-standard", "behind-a-standard",
         "hero-necromancer:raise-thrall", "enemy-necromancer:army-of-the-dead", "hero-beastmaster:call-the-pack", "hero-bulwark:interpose", "enemy-bulwark:interpose", "guards", "fight-20", "hero-gladiator:duel", "enemy-gladiator:duel", "hero-death-paladin:final-rite",
-        "foretell-skill", "foretell-defend", "masterwork-claw-of-beowulf", "uses-consumable-wraithstep-elixir", "run-from-120-6", "mixed-56", "mixed-32", "mixed-69", "mixed-78", "loses", "roster-11", "fight-36", "carries-2",
+        "foretell-skill", "foretell-defend", "masterwork-claw-of-beowulf", "uses-consumable-wraithstep-elixir", "run-from-120-6", "mixed-56", "mixed-32", "mixed-69", "mixed-78", "two-marks", "loses", "roster-11", "fight-36", "carries-2",
     ];
 
     static bool IsRare(string name) => Rare.Contains(name[(name.IndexOf(' ') + 1)..]);
@@ -62,8 +62,10 @@ public class BattleStatePlayTests
         Assert.Superset(new HashSet<Type>
         {
             typeof(FleeDisabled), typeof(SpellcastingDisabled), typeof(Untargetable), typeof(DamageDealtPercent), typeof(MaxHpPercent), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(IncomingWeaponHitPercent),
-            typeof(TurnStartRestorePercent),
+            typeof(TurnStartRestorePercent), typeof(SpeedLossImmune),
         }, tried.Effects);
+        // Each guard met what it waits for (step A11).
+        Assert.Superset(new HashSet<Type> { typeof(SpellStopped), typeof(SpellDrawn), typeof(ImageStruck), typeof(HitStopped) }, tried.Events);
     }
 
     /// <summary>The same under each kind of weather that changes something (step A7), somebody setting another over it now and then.</summary>
@@ -147,6 +149,7 @@ public class BattleStatePlayTests
             ("points a spell took", state.Fighters.Any(fighter => fighter.Waiting.Spells > 0)), ("HP above the fixed maximum", state.Fighters.Any(fighter => fighter.Sheet?.Hp > fighter.MaxHp)),
             ("a blow counted down", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.Effect is BattleEffect.Held { Hits: 1, Effect: DamageDealtPercent { Hits: 2 } }))),
             ("an aftermath", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.Aftermath.Count > 0))),
+            ("a barrier's company", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.With is not null))),
         ];
 
     /// <summary>The battle through one of the record's two forms, the hero's sheet beside it as a save has it.</summary>

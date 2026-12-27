@@ -136,11 +136,11 @@ static class BattleTexts
     public static int? TurnsLeft(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Ends is { } ends && ends - bearer.Turns - (acting ? 0 : 1) is > 0 and var left ? left : null;
 
-    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
+    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Ice Mirror · 2 images · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
     public static string Effect(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Effect is BattleEffect.Trap ? $"{effect.Name} · Armed"
-        : effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $"{effect.Name} · {(turns == 1 ? "1 turn" : $"{turns} turns")}"
-        : effect.Name;
+        : (effect.Effect is BattleEffect.Images { Left: var left } ? $"{effect.Name} · {(left == 1 ? "1 image" : $"{left} images")}" : effect.Name)
+            + (effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $" · {(turns == 1 ? "1 turn" : $"{turns} turns")}" : "");
 
     /// <summary>
     /// What a weather does, in plain words, a line each (GM5-154): what each element's spells deal more or less (those with the same

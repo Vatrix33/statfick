@@ -1,0 +1,3 @@
+battle.effect.images 1
+  1 catchPercent: float64 (required)
+  2 left: int32 (required)

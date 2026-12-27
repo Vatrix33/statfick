@@ -25,9 +25,6 @@ public class OldCastingTests
         ("A10 melee-retaliation", "lightning-form-lightning-support* crimson-shroud-blood-support*"),
         ("A10 next-melee-attack", "crimson-pact-blood-support* knocked-earth-damage* electrocute-lightning-damage* r-16-a-knock-ends-a-longer-stun-too/0"),
         ("A10 unarmed-bonus-damage", "rock-body-earth-support*"),
-        ("A11 incoming-spell-damage-percent for so many hits", "spellstop-dark-support* r-22-gone-at-the-first-spell/0 impshield-not-against-its-own/0"),
-        ("A11 incoming-weapon-damage-percent for so many hits", "holy-target-holy-damage*"),
-        ("A11: a guard for so many hits", "damage-a-shield-of-a-few-spells"),
         ("A12 instant-death-per-thousand", "silence-at-the-end-death-damage* sudden-heart-attack-death-damage* death-drawn/0 r-13-death-is-drawn-for-one-the-spell-has-killed/0 "
             + "death-an-undead-saves-itself/0"),
         ("A14 summon-friendly", "summon-imp-retinue-dark-summon*"),
@@ -93,7 +90,7 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("135 scenes to their end, 906 steps, 385 spells cast, 33 refused, 67 looks at the numbers, 46 effects a turn longer (GM5-16)", told);
+        Assert.Equal("142 scenes to their end, 952 steps, 403 spells cast, 33 refused, 71 looks at the numbers, 47 effects a turn longer (GM5-16)", told);
     }
 
     internal sealed class Tally
@@ -191,11 +188,12 @@ public class OldCastingTests
                 return (new SpellPart.Lasting { To = to, Effect = new IncomingWeaponHitPercent { Amount = amount, WeaponType = "ranged" }, Turns = (int)turns }, null);
             case "summon-friendly":
                 return (new SpellPart.Summon { Creature = effect.GetProperty("enemyId").GetString()!, MostActive = (int)Number(effect, "maxActive") }, null);
+            // For so many hits or spells: a guard of the attacks' kind (step A11).
+            case "incoming-spell-damage-percent" or "incoming-weapon-damage-percent" when Number(effect, "remainingHits") is > 0 and var hits:
+                return (new SpellPart.Lasting { To = to, Effect = new IncomingAttackDamagePercent { Amount = amount, AttackKinds = type == "incoming-spell-damage-percent" ? ["spell"] : ["melee", "ranged"], Hits = (int)hits }, Turns = (int)turns }, null);
             case "stun":
                 return (new SpellPart.Lasting { To = to, Effect = new StunFor(), Turns = (int)turns }, null);
         }
-        if (Number(effect, "remainingHits") != 0)
-            return (null, $"A11 {type} for so many hits");
         if (power)
             return (null, $"never: {type} of the power");
         // One element of its own; several are weather's and one old spell's.
@@ -280,8 +278,6 @@ public class OldCastingTests
                         return "mended: no miss goes by the element (R 1)";
                     case "next-spell-penalty":
                         return "A20: classes";
-                    case var _ when Number(effect, "remainingHits") != 0:
-                        return "A11: a guard for so many hits";
                 }
             if (form.TryGetProperty("state", out var state) && state.TryGetProperty("nextSpellElement", out _))
                 return "A15: worn magic";
@@ -311,7 +307,12 @@ public class OldCastingTests
             var what = Text("do")!;
             if (what == "values")
             {
-                FighterValuesTests.Compare($"{name} {step}", battle, battle.Find(Text("target")!)!, state.GetProperty("numbers"), differ);
+                // (A ward against so many spells is a resistance to spells in the old game; here it lowers their damage beside those, GM5's way for a skill's.)
+                var looked = battle.Find(Text("target")!)!;
+                var bears = looked.Effects;
+                looked.Effects = [.. bears.Select(timed => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent { AttackKinds: ["spell"] } ward } ? timed with { Effect = new BattleEffect.SpellDamageTakenPercent(ward.Amount) } : timed)];
+                FighterValuesTests.Compare($"{name} {step}", battle, looked, state.GetProperty("numbers"), differ);
+                looked.Effects = bears;
                 if (differ.Count > 0)
                     return Told();
                 tally.Numbers++;

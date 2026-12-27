@@ -528,7 +528,8 @@ public class BattleSpellPartsTests
             }
         }
         // Those that have no more or less of anything, and a number that says something else.
-        Assert.Equal(["control-immune", "debuff-immune", "flee-disabled", "healing-disabled", "incoming-weapon-hit-always", "spellcasting-disabled", "turn-start-restore-percent LookbackTurns", "untargetable"], others.Order(StringComparer.Ordinal));
+        Assert.Equal(["control-immune", "debuff-immune", "flee-disabled", "healing-disabled", "incoming-weapon-hit-always", "speed-loss-immune", "spellcasting-disabled", "status-immune", "turn-start-restore-percent LookbackTurns",
+            "untargetable"], others.Order(StringComparer.Ordinal));
         Assert.Equal(79, numbers);
     }
 

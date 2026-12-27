@@ -37,7 +37,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Casting cast, SpellPart part)
     {
         var (caster, picked) = (cast.Caster, cast.Target);
-        IEnumerable<Fighter> Foes() => WithinReachOf(caster).Where(foe => !cast.Missed.Contains(foe));
+        IEnumerable<Fighter> Foes() => WithinReachOf(caster).Where(foe => !cast.Missed.Contains(foe) && IsReached(cast, foe));
         IEnumerable<Fighter> Picked(bool friend, bool alive = true) => picked is not null && picked.Side == caster.Side == friend && picked.Alive == alive ? [picked] : [];
         IEnumerable<Fighter> All() => part.To switch
         {
@@ -47,8 +47,8 @@ public sealed partial class Battle
             SpellPart.AllEnemies => Foes(),
             SpellPart.OtherEnemies => Foes().Where(foe => foe != picked),
             // Any of them, whom an earlier strike missed too.
-            SpellPart.RandomEnemy => Drawn([.. OpponentsOf(caster)]),
-            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))]),
+            SpellPart.RandomEnemy => Found(cast, part, Drawn([.. OpponentsOf(caster).Where(foe => IsReached(cast, foe))])),
+            SpellPart.AnotherEnemy => Found(cast, part, Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))])),
             SpellPart.AllAllies => AlliesOf(caster),
             SpellPart.OtherAllies => AlliesOf(caster).Where(ally => ally != caster),
             SpellPart.MostWoundedAlly => MostWounded(AlliesOf(caster)),

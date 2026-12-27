@@ -97,6 +97,7 @@ public sealed partial class Battle
         // Whom it is meant for may not be whom it strikes (never one of the caster's own side).
         target = target is null ? null : Redirected(caster, target, HitKind.Spell);
         second = second is null ? null : Redirected(caster, second, HitKind.Spell);
+        var rod = RodFor(caster, cast, parts, cause, ref target, ref second);
         var before = parts.Any(Asks) ? new Battle(this) : this;
         // Told before its price, as a skill is.
         Tell(new SpellCast(caster.Id, target?.Id, cause, numbers.ActionPoints, ActionPoints));
@@ -111,11 +112,11 @@ public sealed partial class Battle
             LetGo(caster);
         if (parts.Any(part => part is SpellPart.Damage))
             Strikes(caster, HitKind.Spell);
-        Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
+        Comes(new(caster, numbers, parts, cause, target, before) { Paid = paid, Rod = rod });
         if (second is { Alive: true } && caster.Alive)
         {
             Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
+            Comes(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
         }
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);
@@ -157,8 +158,8 @@ public sealed partial class Battle
     // All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more.
     void Happens(Casting cast)
     {
-        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4).
-        if (cast.Target is { } target && target.Side != cast.Caster.Side && Misses(cast, target))
+        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). One a guard keeps off them does nothing to them alone.
+        if (cast.Target is { } target && target.Side != cast.Caster.Side && !cast.KeptOff.ContainsKey(target) && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();

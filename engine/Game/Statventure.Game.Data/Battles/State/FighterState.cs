@@ -177,6 +177,7 @@ public sealed record FighterState
         BattleEffect.TimedBarrier barrier => barrier.Amount > 0,
         BattleEffect.Held held => held.Hits is null or > 0,
         BattleEffect.Trap trap => trap.Left > 0,
+        BattleEffect.Images images => images.Left > 0,
         _ => true,
     };
 

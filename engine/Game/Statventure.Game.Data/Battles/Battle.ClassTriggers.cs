@@ -147,7 +147,7 @@ public sealed partial class Battle
 
     // What makes its bearer stronger for some turns: what a dispel can take. What a fighter does or is (a stance, a season, a trap it
     // laid, a duel) isn't among it, nor what nothing takes away.
-    static bool IsEnhancement(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is BattleEffect.AttributePercent or BattleEffect.PermanentAttributePercent
+    static bool IsEnhancement(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.With is null && timed.Effect is BattleEffect.AttributePercent or BattleEffect.PermanentAttributePercent
         or BattleEffect.DefensePercent or BattleEffect.PermanentDefensePercent or BattleEffect.DefenseFlat or BattleEffect.SpellPowerPercent or BattleEffect.WeaponDamagePercent
         or BattleEffect.DamagePercent or BattleEffect.SpellDamagePercent;
 
