@@ -99,6 +99,10 @@ public class BattleSpellPartsTests
         Assert.Equal(1, foe.Effects.Count(timed => timed.Effect is BattleEffect.AttributePercent));
         // For the caster it asks the caster.
         Assert.Empty(hero.Effects);
+        // So is what a hit does more: the stack that came with the first one counts from the next cast on.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Puts(SpellPart.Target, "chilled"), Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.Stacks) with { Status = "chilled" }] }), hero, foe);
+        Assert.Equal((2000, 2500), (Damage(table.Cast(foe, Hits, Comes), foe), Damage(table.CastAgain(hero, foe, Hits, Comes), foe)));
     }
 
     [Fact]
@@ -127,6 +131,10 @@ public class BattleSpellPartsTests
         var happened = Begun(spell, hero, foe).Cast(foe, Hits, 0.4, 0.39, 0);
         Assert.Equal("SpellCast ManaLost HpLost HpLost EffectBegan HpLost", Told(happened));
         Assert.Equal((150, 3), (Status(foe, "burning").Amount, On(foe, "burning")!.Ends));
+        // Of two hits it comes with the one right before it.
+        (hero, foe) = (Hero(), Foe());
+        Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.Target, 40), Puts(SpellPart.Target, "burning") with { SharePercent = 10 }), hero, foe).Cast(foe, Hits, Comes);
+        Assert.Equal(40, Status(foe, "burning").Amount);
     }
 
     [Fact]
@@ -203,6 +211,10 @@ public class BattleSpellPartsTests
         var table = Begun(Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies, 30), Puts(SpellPart.Self, "blessed") with { SharePercent = 10 }), hero, foe, other);
         table.Cast(null, Hits, Hits, Comes);
         Assert.Equal(60, Status(hero, "blessed").Amount);
+        // Of every strike and every hit before it.
+        (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target, 30, 2), Strikes(SpellPart.OtherEnemies, 10), Puts(SpellPart.Self, "blessed") with { SharePercent = 10 }), hero, foe, other).Cast(foe, Hits, Hits, Comes);
+        Assert.Equal(70, Status(hero, "blessed").Amount);
         // With a healing for the same one it is of that.
         (hero, foe) = (Hero(), Foe());
         table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Heals(SpellPart.Self, 50), Puts(SpellPart.Self, "blessed") with { SharePercent = 10 }), hero, foe);
@@ -218,6 +230,12 @@ public class BattleSpellPartsTests
         Bear(other, Bearing("chilled"));
         table.Cast(null, Hits, Hits, Comes);
         Assert.Equal(("", "chilled, exposed"), (Borne(foe), Borne(other)));
+        // One the hit isn't for gets it without a hit.
+        (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        table = Begun(Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies) with { When = new() { Status = "chilled" } }, Puts(SpellPart.AllEnemies, "exposed")), hero, foe, other);
+        Bear(other, Bearing("chilled"));
+        var happened = table.Cast(null, Hits, Comes, Comes);
+        Assert.Equal((0, "exposed", "chilled, exposed"), (Damage(happened, foe), Borne(foe), Borne(other)));
     }
 
     /// <summary>A status for one who was drawn goes to whom the hit struck, and with it.</summary>
@@ -357,6 +375,10 @@ public class BattleSpellPartsTests
         Bear(foe, Bearing("blessed"), Bearing("chilled"), Bearing("burning"));
         var happened = table.Cast(foe, Hits);
         Assert.Equal(("chilled", 2), (Borne(foe), happened.Count(one => one is EffectCured)));
+        // One that nothing takes away stays.
+        Bear(foe, Bearing("burning") with { Incurable = true });
+        table.CastAgain(hero, foe, Hits);
+        Assert.Equal("chilled, burning", Borne(foe));
     }
 
     // ---------- What lasts ----------
@@ -403,6 +425,16 @@ public class BattleSpellPartsTests
         Assert.True(better > 20);
         table.CastAgain(hero, friend);
         Assert.Equal(better, Luck());
+        // Nor shorter, where both do as much.
+        (hero, friend) = (Hero(), Friend());
+        table = Begun(spell with { Augments = [Spell.AugmentDuration] }, hero, friend, Foe());
+        Knowing(friend, new KnownSpell { Id = Id, Ranks = new Dictionary<string, int> { [Spell.AugmentDuration] = 5 } });
+        table.Do(battle => battle.EndTurn());
+        table.Cast(friend);
+        var ends = friend.Effects.Single().Ends;
+        Assert.True(ends > friend.Turns + 5);
+        table.CastAgain(hero, friend);
+        Assert.Equal((20, ends), (Luck(), friend.Effects.Single().Ends));
     }
 
     /// <summary>A caster in a battle knows the statuses, so of one spell's two only the one the enemy gets grows by the ranks (GM7-50).</summary>
@@ -469,5 +501,10 @@ public class BattleSpellPartsTests
         Hurt(hero, 1);
         var happened = table.Cast(foe, Hits);
         Assert.Equal((false, 1, 0, 0), (hero.Alive, Losses(happened, "foe").Count, Healed(happened, "hero"), foe.Effects.Count));
+        // Nor is anybody drawn for the strikes that were left.
+        (hero, foe) = (Hero(), Foe(worn: new() { Armor = "armor-masterwork-hexbane-coat-50-bbmyt-hmvel-hmmoo-s1" }));
+        table = Begun(Casts(Spell.Nobody, Strikes(SpellPart.RandomEnemy, 100, 3)), hero, Friend(), foe);
+        Hurt(hero, 1);
+        Assert.Single(Losses(table.Cast(null, 0, Hits), "foe"));
     }
 }

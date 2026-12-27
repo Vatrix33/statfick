@@ -170,6 +170,7 @@ public class BattleCastingTests
         Assert.Equal((Refusal.SpellUnfinished, Refusal.NoFallenEnemy), (With(Hero(), Foe(), Foe(id: "other")), With(Hero(), Foe(new() { Inert = true }), Foe(id: "other"))));
         var wolf = Friend(id: "wolf");
         Assert.Equal((Refusal.NoFallenEnemy, Refusal.SpellUnfinished), (With(Foe(), Friend(), Hero()), With(Foe(), new("wolf", "Wolf", BattleSide.Party, wolf.Sheet) { SummonedBy = "hero", CalledAs = "wolf" }, Hero())));
+        Assert.Equal(Refusal.NoFallenEnemy, With(Foe(), Foe(id: "other"), Hero()));
     }
 
     [Fact]
@@ -195,6 +196,23 @@ public class BattleCastingTests
         Assert.Equal((Refusal.RaceCannotCast, null), (Of(new()), Of(new() { CastsDespiteRace = true })));
         // First of all: also one it doesn't know.
         Assert.Equal(Refusal.RaceCannotCast, Begun(spell, Hero(race: "undead"), Foe()).Battle.WhyNotCast("none-such"));
+    }
+
+    /// <summary>A cast is an action like any other: a class may forbid it, before anything else is asked, and somebody may have foretold it.</summary>
+    [Fact]
+    public void AClassMayForbidItAndSomebodyMayForetellIt()
+    {
+        Dictionary<string, Spell> spells = new() { [Id] = Casts(Spell.Nobody, Slows(SpellPart.Self)) };
+        Refusal? With(string spell, params string[] allowed) =>
+            Begun(RulesWith(spells, classes: _ => ClassScenes.Kit(new ActionRestriction { AllowedActions = allowed })), Hero(), Foe()).Battle.WhyNotCast(spell);
+        Assert.Equal((null, Refusal.Forbidden, Refusal.Forbidden), (With(Id, "attack", "spell"), With(Id, "attack", "skill"), With("none-such", "attack")));
+        foreach (var (foretold, right) in new[] { (ActionRestriction.Spell, true), (ActionRestriction.Skill, false) })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(RulesWith(spells), hero, foe);
+            Bear(hero, For(9, new BattleEffect.Foretold(foretold, 50, -20, 2, 10)) with { By = "foe" });
+            Assert.Equal(("foe", "hero", ActionRestriction.Spell, right), table.Cast().OfType<ForetellingTold>().Select(told => (told.Foreteller, told.Fighter, told.Action, told.Right)).Single());
+        }
     }
 
     // ---------- Misses ----------
@@ -386,13 +404,15 @@ public class BattleCastingTests
     {
         Dictionary<string, Spell> spells = new()
         {
-            [Id] = Casts(Spell.Enemy, Slows(SpellPart.Self), Strikes(SpellPart.Target), Puts(SpellPart.Target, "exposed")), ["help"] = Casts(Spell.Ally, Heals(SpellPart.Ally)),
+            [Id] = Casts(Spell.Enemy, Slows(SpellPart.Self), Strikes(SpellPart.Target), Puts(SpellPart.Target, "exposed")), ["help"] = Casts(Spell.Ally, Heals(SpellPart.Ally)), ["any"] = Casts(Spell.AnyAlly, Heals(SpellPart.Ally)),
             ["other"] = Casts(Spell.OtherAlly, Heals(SpellPart.Ally)), ["many"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.OtherEnemies, 50)), ["all"] = Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies)),
             ["self"] = Casts(Spell.Enemy, Slows(SpellPart.Self)), ["either"] = Casts(Spell.EnemyOrAlly, Strikes(SpellPart.Target), Heals(SpellPart.Ally)),
         };
-        var (hero, friend, foe, other, third) = (Hero(worn: new() { PrimaryHand = Lament }), Friend(), Foe(), Foe(id: "other"), Foe(id: "third"));
-        var table = Begun(RulesWith(spells), hero, friend, foe, other, third);
+        var (hero, friend, fallen, foe, other, third) = (Hero(worn: new() { PrimaryHand = Lament }), Friend(), Friend(id: "fallen"), Foe(), Foe(id: "other"), Foe(id: "third"));
+        var table = Begun(RulesWith(spells), hero, friend, fallen, foe, other, third);
         var battle = table.Battle;
+        Hurt(fallen, 0);
+        Assert.Null(battle.WhyNotCast("any", hero, friend));
         Assert.Null(battle.WhyNotCast(Id, foe, other));
         Assert.Null(battle.WhyNotCast("help", hero, friend));
         Assert.Null(battle.WhyNotCast("either", foe, other));
@@ -402,6 +422,8 @@ public class BattleCastingTests
             (Id, foe, foe), (Id, foe, friend), ("help", hero, foe), ("help", hero, hero), ("many", foe, other), ("all", foe, other), ("self", foe, other), ("other", friend, hero),
             // Never from one side to the other.
             ("either", foe, friend), ("either", friend, foe),
+            // Neither from one who lies there nor to one.
+            ("any", fallen, hero), ("any", hero, fallen),
         })
             Assert.Equal((spell, Refusal.NoSecondTarget), (spell, battle.WhyNotCast(spell, target, second)));
         Hurt(third, 0);
