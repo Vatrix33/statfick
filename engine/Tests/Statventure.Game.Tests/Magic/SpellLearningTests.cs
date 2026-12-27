@@ -72,7 +72,7 @@ public class SpellLearningTests
         Assert.NotNull(new SpellLearning(Catalogue("bear", "wolf")).Learn(Wolf, who, 700).Who.Knows(Wolf));
         // The level is asked before the money.
         var poor = new Learner(Hero(5, 0));
-        Refused(Learning.Learn("tier-4", poor, 5500), poor, LearningRefusal.LevelTooLow, "Tier 4 is learned from level 30.");
+        Refused(Learning.Learn("tier-4", poor, 5500), poor, LearningRefusal.LevelTooLow, "Tier 4 is learned from level 20.");
     }
 
     /// <summary>Tier 1 from level 1, then every ten levels a tier, and each up to ten levels early.</summary>
@@ -148,7 +148,7 @@ public class SpellLearningTests
         var lesson = Learning.Learn(Bolt, who, 650);
         Assert.Equal(new Learner(hero with { Purse = Coins(350) }, companion with { Spells = [new() { Id = Bolt }] }), lesson.Who);
         Refused(Learning.Learn(Bolt, lesson.Who, 100), lesson.Who, LearningRefusal.AlreadyKnown, "Fire Bolt is known already.");
-        Refused(Learning.Learn("tier-4", who, 0), who, LearningRefusal.LevelTooLow, "Tier 4 is learned from level 30.");
+        Refused(Learning.Learn("tier-4", who, 0), who, LearningRefusal.LevelTooLow, "Tier 4 is learned from level 20.");
         Refused(Learning.Learn(Bolt, who, 1001), who, LearningRefusal.TooFewCoins, "You do not have enough coin to learn that spell.");
         var ranked = new Learner(hero, companion with { Spells = [Ranked(Bolt, 200, ("power", 1))] });
         Assert.Equal(new Learner(hero with { Purse = Coins(1100) }, companion with { Spells = null }), Learning.Unlearn(Bolt, ranked).Who);
@@ -182,8 +182,10 @@ public class SpellLearningTests
                 var lesson = tower.Learn(spell.Id, new(Hero(level, price)), shelves);
                 Assert.Equal((null, Hero(level, 0, new KnownSpell { Id = spell.Id })), (lesson.Refusal, lesson.Who.Hero));
                 Assert.Equal(LearningRefusal.TooFewCoins, tower.Learn(spell.Id, new(Hero(level, price - 1)), shelves).Refusal);
+                // Who is a level too young is told the one at which it was learned just now.
+                var young = new Learner(Hero(level - 1, price));
                 if (level > 1)
-                    Assert.Equal(LearningRefusal.LevelTooLow, tower.Learn(spell.Id, new(Hero(level - 1, price)), shelves).Refusal);
+                    Refused(tower.Learn(spell.Id, young, shelves), young, LearningRefusal.LevelTooLow, $"{New[spell.Id].Name} is learned from level {level}.");
             }
             Assert.All(summons, id => Assert.Equal(spells == with ? null : LearningRefusal.NoCreature, tower.Learn(id, new(Hero(100, 1_000_000)), shelves).Refusal));
         }

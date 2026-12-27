@@ -73,7 +73,7 @@ public sealed class SpellLearning(SpellCatalogue spells)
         if (who.Knows(id) is not null)
             return (LearningRefusal.AlreadyKnown, $"{spell.Name} is known already.");
         if (LevelOf(spell.Tier) > who.Sheet.Level + EarlyLevels)
-            return (LearningRefusal.LevelTooLow, $"{spell.Name} is learned from level {LevelOf(spell.Tier)}.");
+            return (LearningRefusal.LevelTooLow, $"{spell.Name} is learned from level {LevelOf(spell.Tier) - EarlyLevels}.");
         if (ShopRules.Spend(who.Hero.Purse, price) is null)
             return (LearningRefusal.TooFewCoins, "You do not have enough coin to learn that spell.");
         return null;

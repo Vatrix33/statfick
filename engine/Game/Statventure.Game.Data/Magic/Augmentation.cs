@@ -20,7 +20,7 @@ public enum AugmentRefusal
     NoRanks,
 }
 
-/// <summary>What a rank changes, as the texts show it: "84" and "89", "10%" and "12%".</summary>
+/// <summary>What a rank changes, as the texts show it: "84" and "89", "10%" and "12%". The same twice where it adds nothing: "100%" and "100%".</summary>
 public sealed record AugmentChange(string Before, string After);
 
 /// <summary>
@@ -79,11 +79,12 @@ public sealed class Augmentation(SpellCatalogue spells, MagicPlace place)
             : new(attribute, known.RanksIn(attribute), KnownSpell.MostIn(attribute), Changes(spell, attribute, caster, known), PriceOf(spell, known.AllRanks + 1), WhyNot(id, attribute, who)))];
     }
 
-    // What the next rank changes: the number it raises, or what it changes in the spell's text, where each number a rank can change has its place (GM7-49).
-    // None where the text doesn't have it.
+    // What the next rank changes: the number it raises, or of an effect's those that the spell's text names, where each a rank can change has its place (GM7-49). If the text
+    // names none of them, or only such as are at their end, those its parts have. Where a rank adds nothing any more (a chance of 100 %), before and after are the same.
     static IReadOnlyList<AugmentChange> Changes(Spell spell, string attribute, SpellCaster caster, KnownSpell known)
     {
-        var (now, next) = (SpellNumbers.Of(spell, caster, known), SpellNumbers.Of(spell, caster, Raised(known, attribute)));
+        SpellNumbers With(int ranks) => SpellNumbers.Of(spell, caster, Ranked(known, attribute, ranks));
+        var (now, next) = (With(known.RanksIn(attribute)), With(known.RanksIn(attribute) + 1));
         AugmentChange One(Func<SpellNumbers, double> number, string unit = "") => new(Shown(number(now)) + unit, Shown(number(next)) + unit);
         static string Shown(double number) => Effects.JsValues.ToJsString(number);
         return attribute switch
@@ -93,23 +94,25 @@ public sealed class Augmentation(SpellCatalogue spells, MagicPlace place)
             Spell.AugmentVitality => [One(numbers => numbers.SummonHpPercent, "%")],
             Spell.AugmentMight => [One(numbers => numbers.SummonDamagePercent, "%")],
             Spell.AugmentSpeed => [One(numbers => numbers.SummonSpeedPercent, "%")],
-            _ when InText().Distinct().ToList() is { Count: > 0 } found => found,
-            Spell.AugmentPenetration => [One(numbers => numbers.ChargePenetration)],
-            _ => [],
+            _ => OfItsEffects(),
         };
 
-        IEnumerable<AugmentChange> InText() =>
-            from place in SpellPlaces.In(spell.Description).Distinct()
-            let before = SpellPlaces.Of(now.Spell, place)
-            let after = SpellPlaces.Of(next.Spell, place)
-            where before is not null && after is not null && before.Value.Value != after.Value.Value
-            select new AugmentChange(SpellPlaces.Shown(before.Value.Value, before.Value.Field), SpellPlaces.Shown(after.Value.Value, after.Value.Field));
+        IReadOnlyList<AugmentChange> OfItsEffects()
+        {
+            var (none, all) = (With(0), With(KnownSpell.MostIn(attribute)));
+            // The numbers that this attribute raises at all, each once.
+            List<AugmentChange> Raised(Func<Spell, IEnumerable<string?>> numbers) =>
+                [.. numbers(none.Spell).Zip(numbers(all.Spell)).Zip(numbers(now.Spell), numbers(next.Spell))
+                    .Where(one => one.First.First != one.First.Second && one is { Second: not null, Third: not null }).Select(one => new AugmentChange(one.Second!, one.Third!)).Distinct()];
+            var (text, parts) = (Raised(SpellPlaces.InText), Raised(SpellPlaces.InParts));
+            // Points that every damage of the spell passes by, a weapon charge's too, which has no number of its own for them.
+            if (attribute == Spell.AugmentPenetration && text.Count == 0)
+                return [One(numbers => numbers.ChargePenetration)];
+            return new[] { text, parts }.Select(found => found.Where(change => change.Before != change.After).ToList()).FirstOrDefault(rising => rising.Count > 0) ?? (text.Count > 0 ? text : parts);
+        }
     }
 
-    static KnownSpell Raised(KnownSpell known, string attribute, double price = 0) => known with
-    {
-        Ranks = new Dictionary<string, int>(known.Ranks) { [attribute] = known.RanksIn(attribute) + 1 }, PaidSilver = known.PaidSilver + (long)price,
-    };
+    static KnownSpell Ranked(KnownSpell known, string attribute, int ranks) => known with { Ranks = new Dictionary<string, int>(known.Ranks) { [attribute] = ranks } };
 
     /// <summary>Why the next rank can't be bought, or none.</summary>
     public (AugmentRefusal Refusal, string Message)? WhyNot(string id, string attribute, Learner who)
@@ -135,7 +138,7 @@ public sealed class Augmentation(SpellCatalogue spells, MagicPlace place)
             return new(who, refused.Message, refused.Refusal);
         var (known, spell) = (who.Knows(id)!, spells.Spells[id]);
         var price = PriceOf(spell, known.AllRanks + 1);
-        var raised = Raised(known, attribute, price);
+        var raised = Ranked(known, attribute, known.RanksIn(attribute) + 1) with { PaidSilver = known.PaidSilver + (long)price };
         return new(With(who, ShopRules.Spend(who.Hero.Purse, price)!, raised),
             $"{spell.Name}: {NameOf(attribute)} raised to rank {raised.RanksIn(attribute)} for {ShopRules.FormatPrice(price)}.");
     }

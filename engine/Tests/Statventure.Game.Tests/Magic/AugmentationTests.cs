@@ -1,6 +1,8 @@
+using System.Text.Json.Nodes;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Shops;
+using Statventure.Records;
 using static Statventure.Game.Tests.SpellLearningTests;
 
 namespace Statventure.Game.Tests;
@@ -240,9 +242,47 @@ public class AugmentationTests
         // From where the ranks stand.
         said = Changes(spell, Caster, ("power", 1), ("mana", 1), ("strength", 1), ("vitality", 1));
         Assert.Equal(("89 → 94", "95 → 90", "22% → 24%", "10% → 20%"), (said["power"], said["mana"], said["strength"], said["vitality"]));
-        // A text without places: the points of penetration, which go with every damage, and nothing for the rest.
+        // A text without places: the points of penetration, which go with every damage, and else the numbers the parts have, each once.
         said = Changes(spell with { Description = "It burns." }, Caster, ("penetration", 2));
-        Assert.Equal(("20 → 30", "", "", "", "84 → 89"), (said["penetration"], said["strength"], said["duration"], said["chance"], said["power"]));
+        Assert.Equal(("20 → 30", "20% → 22%", "2 → 3", "10% → 12%", "84 → 89"), (said["penetration"], said["strength"], said["duration"], said["chance"], said["power"]));
+        // One that names a chance and no turns: so for each of the three by itself.
+        said = Changes(spell with { Description = "{2.chance} to stun." }, Caster);
+        Assert.Equal(("2 → 3", "10% → 12%"), (said["duration"], said["chance"]));
+    }
+
+    /// <summary>
+    /// How strong a status gets, where the text has no number for it (Fireball's Burning, Aether Rupture's Exposed): what it takes or heals each turn if the spell says that, as the text would
+    /// show it, times its strength; else the share of the status's own numbers.
+    /// </summary>
+    [Fact]
+    public void AStatusHasItsStrength()
+    {
+        static string Strength(SpellPart.PutStatus status, params (string, int)[] ranks) => Changes(new() { Description = "It burns.", Augments = ["strength"], Parts = [status with { To = SpellPart.Target, Turns = 2 }] }, Caster, ranks)["strength"];
+        Assert.Equal(("15% → 16.5%", "16.5% → 18%"), (Strength(new() { Status = "burning", SharePercent = 15 }), Strength(new() { Status = "burning", SharePercent = 15 }, ("strength", 1))));
+        Assert.Equal("30% → 33%", Strength(new() { Status = "burning", SharePercent = 15, Strength = 2 }));
+        Assert.Equal("4% → 4.4%, 20% → 22%", Strength(new() { Status = "blessed", Percent = 4, MaxHpPercent = 20 }));
+        Assert.Equal(("100% → 110%", "140% → 150%"), (Strength(new() { Status = "exposed" }), Strength(new() { Status = "exposed" }, ("strength", 4))));
+        Assert.Equal("200% → 220%", Strength(new() { Status = "bleeding", Strength = 2 }));
+    }
+
+    /// <summary>A chance of 80 % is at 100 % with its second rank. The ranks after it change nothing, and the circle says that: before and after are the same. What else still rises is said alone.</summary>
+    [Fact]
+    public void WhatIsAtItsEndIsSaidToStay()
+    {
+        static Spell Of(string text, params double[] chances) => new() { Name = "Try", PriceSilver = 100, Description = text, Augments = ["chance"], Parts = [.. chances.Select(chance => new SpellPart.PutStatus { To = SpellPart.Target, Status = "chilled", Turns = 2, Chance = chance })] };
+        static string Chance(Spell spell, int ranks) => Changes(spell, Caster, ("chance", ranks))["chance"];
+        foreach (var text in new[] { "{chance} to chill.", "It chills." })
+            Assert.Equal(["80% → 96%", "96% → 100%", "100% → 100%", "100% → 100%", "100% → 100%"], Enumerable.Range(0, 5).Select(ranks => Chance(Of(text, 80), ranks)));
+        // Of two chances the one that rises, whether the text names it or not; one that is always 100 % is none that a rank raises.
+        foreach (var text in new[] { "{1.chance} and {2.chance}.", "{1.chance} to chill, and maybe again." })
+            Assert.Equal(("42% → 48%", "36% → 42%"), (Chance(Of(text, 80, 30), 2), Chance(Of(text, 100, 30), 1)));
+        // None rises any more: those the text names.
+        var sudden = Of("{2.perThousand} in 1000 to fall.", 90);
+        sudden = sudden with { Parts = [.. sudden.Parts, new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 900 }] };
+        Assert.Equal(("1000 → 1000", "100% → 100%, 1000 → 1000"), (Chance(sudden, 4), Chance(sudden with { Description = "It falls." }, 4)));
+        // A small number that is rounded only rises with some of its ranks.
+        var small = Of("{perThousand} in 1000 to fall.") with { Parts = [new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 2, LuckPercent = 10 }] };
+        Assert.Equal(["2 → 2", "2 → 3", "3 → 3", "3 → 4", "4 → 4"], Enumerable.Range(0, 5).Select(ranks => Chance(small, ranks)));
     }
 
     /// <summary>What the circle says is what the book shows and the cast takes: for every new spell with places or a power, the very numbers of <see cref="SpellNumbers"/> with the rank bought.</summary>
@@ -278,4 +318,51 @@ public class AugmentationTests
         var told = string.Join(", ", changed.Select(one => $"{one.Key} {one.Value}"));
         Assert.True(told == "mana 548, might 32, penetration 355, power 420, speed 32, vitality 32", told);
     }
+
+    // The offers of a spell for which the circle has nothing to say though a rank in them changes the spell, at any number of ranks: "try strength 0".
+    static IEnumerable<string> Silent(string id, Spell spell)
+    {
+        var circle = new Augmentation(new(new Dictionary<string, Spell> { [id] = spell }), MagicPlace.Tower);
+        foreach (var attribute in spell.Augments)
+        {
+            string Numbers(int ranks)
+            {
+                var numbers = SpellNumbers.Of(spell, Caster, Ranked(id, 0, (attribute, ranks)));
+                return RecordSerializer.ToJson(numbers.Spell) + (numbers.Power, numbers.SummonHpPercent, numbers.SummonDamagePercent, numbers.SummonSpeedPercent);
+            }
+            var most = KnownSpell.MostIn(attribute);
+            if (Numbers(0) == Numbers(most))
+                continue;
+            for (var ranks = 0; ranks < most; ranks++)
+            {
+                var changes = circle.Spots(id, new(Hero(5, 100_000, Ranked(id, 0, (attribute, ranks)))), Caster).Single(spot => spot.Attribute == attribute).Changes;
+                if (changes.Count == 0 || changes.All(change => change.Before == change.After) != (Numbers(ranks) == Numbers(ranks + 1)))
+                    yield return $"{id} {attribute} {ranks}";
+            }
+        }
+    }
+
+    // Each effect somebody can have for a while, with 10 for all its numbers.
+    static IEnumerable<SpellPart> EveryLasting() => Data.Effects.AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key).Concat(SpellPart.Lasting.OfSpells).Select(kind =>
+    {
+        var form = JsonNode.Parse(RecordSerializer.ToJson(new Spell { Parts = [new SpellPart.Lasting { To = SpellPart.Self, Effect = (Data.Effects.Effect)Activator.CreateInstance(kind)! }] }))!;
+        foreach (var field in RecordShape.Of(kind).Fields.Where(field => (field.Value.Kind == ValueKind.Nullable ? field.Value.Element! : field.Value).IsNumber))
+            form["parts"]![0]!["effect"]![field.JsonName] = 10;
+        return RecordSerializer.FromJson<Spell>(form.ToJsonString()).Parts[0];
+    });
+
+    /// <summary>Whatever a rank changes in a spell without a word about it is said: each kind of part alone, and each lasting effect.</summary>
+    [Fact]
+    public void NoPartIsPassedOver()
+    {
+        var parts = SpellRecordTests.EveryPart().PartLists.SelectMany(list => list.Parts).Concat(EveryLasting()).ToList();
+        var spell = new Spell { Description = "It burns.", Mana = 100, Power = new() { Base = 100 }, Augments = ["strength", "duration", "chance"] };
+        foreach (var (where, holding) in new (string, Func<SpellPart, Spell>)[] { ("", part => spell with { Parts = [part] }), ("in winter", part => spell with { Seasons = [new() { Season = SpellSeason.Winter, Parts = [part] }] }) })
+            Assert.Empty(parts.SelectMany((part, i) => Silent($"{i} {RecordShape.Of(part.GetType()).Name} {(part as SpellPart.Lasting)?.Effect.Type} {where}", holding(part))));
+        Assert.Equal(62, parts.OfType<SpellPart.Lasting>().Select(part => part.Effect.GetType()).Distinct().Count());
+    }
+
+    /// <summary>The same for the spells the game has, as they are written (GM7 steps A5 and A6): no spot is empty or says less than the rank does.</summary>
+    [Fact]
+    public void NoSpotOfTheGamesSpellsIsSilent() => Assert.Empty(SpellDataTests.Committed().Spells.SelectMany(spell => Silent(spell.Key, spell.Value)));
 }
