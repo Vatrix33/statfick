@@ -145,7 +145,7 @@
       "$type": "battle.stage-part.tint",
       "at": 0.08,
       "lasts": 0.68,
-      "colour": "#4a3420",
+      "colour": "#5c4128",
       "share": 0.85,
       "eases": 0.3
     },

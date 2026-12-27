@@ -24,11 +24,12 @@ SLABS = [
 ]
 
 
-def hewn(corners, x=0.0, y=0.0, angle=0.0, bevel=3.0, sun=(.32, -.95)):
-    """A stone by its corners about 0, 0 (none turns inward), put at x, y and turned: its outline, its edges that look to the light, and those that look away from it."""
+def hewn(corners, x=0.0, y=0.0, angle=0.0, bevel=3.0, sun=(.32, -.95), least=.3):
+    """A stone by its corners about 0, 0 (none turns inward), put at x, y and turned: its outline, its edges that look to the light, and those that look away from it. `least`: the smallest its face
+    may be, a share of it."""
     xs, ys = [px for px, _ in corners], [py for _, py in corners]
     mx, my, w, h = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
-    face = [(mx + (px - mx) * max(.3, 1 - bevel / w), my + (py - my) * max(.3, 1 - bevel / h)) for px, py in corners]
+    face = [(mx + (px - mx) * max(least, 1 - bevel / w), my + (py - my) * max(least, 1 - bevel / h)) for px, py in corners]
     outer, inner, count = placed(corners, x, y, angle), placed(face, x, y, angle), len(corners)
     way = 1 if sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1])) > 0 else -1
     def edges(looks):
@@ -51,7 +52,7 @@ def hewn(corners, x=0.0, y=0.0, angle=0.0, bevel=3.0, sun=(.32, -.95)):
 def stones(them, faces=3, **more):
     """Stones that don't lie over each other, each as `hewn` wants it, in one shape for each colour; `faces`: small ones have no dark edge and are lit to their middle (2), or are of one colour
     (1): more was ink alone."""
-    whole, lit, shaded = zip(*[hewn(*one[:4], one[4] * (1 if faces > 2 else 2.4), **more) for one in them])
+    whole, lit, shaded = zip(*[hewn(*(one if faces > 2 else (*one[:4], 99)), least=.3 if faces > 2 else .03, **more) for one in them])
     found = [shape("main", *[path(one) for one in whole])]
     if faces > 2:
         found.append(shape("deep", *[path(one) for one in shaded if one]))
@@ -224,7 +225,7 @@ def own():
     def surge(up, lean, dust, faces=3):
         clouds = [shape("dust", billow(-28, 46, 21, dust, 1, -.3), billow(29, 46, 19, dust * .8, 3, .3))] if dust else []
         return stones([tilting(23, 46, 25, 45 * up, lean * .8, 2, 4)], faces) + stones([tilting(1, 46, 30, 66 * up, lean, 0, 4.6)], faces) + stones([tilting(-20, 46, 22, 38 * up, lean * 1.3, 1, 4)], faces) + clouds
-    found["surge"] = [surge(.55, 20, 7), surge(1, 28, 12), surge(1.04, 34, 15), surge(.8, 52, 17), surge(.56, 66, 14), surge(.34, 70, 8, 2)]
+    found["surge"] = [surge(.55, 20, 7), surge(1, 28, 12), surge(1.04, 34, 15), surge(.8, 52, 17), surge(.56, 66, 14), surge(.4, 74, 8)]
     # The boulder has come down: it cracks, comes apart, and its pieces roll away to both sides and lie.
     found["fallen"] = splits()
     # What is left of a miss: stones that fall, and lie.
@@ -359,7 +360,7 @@ def portal(up, above=None, lands=False):
 
 
 EARTH = Element(
-    "earth", HARM, HELP, lean="#4a3420", hole="#1d130a", glints=("#efd49c", "#7d5730"),
+    "earth", HARM, HELP, lean="#5c4128", hole="#1d130a", glints=("#efd49c", "#7d5730"),
     light=("#40311d", "#c4ac88", .62), help_light=("#8a6b42", "#ecdcb8", .5),
     tooth=tooth, bit=bit, wheel=wheel, own=own, grain=("particle.shard", 1),
     called={"bolt": "rock", "great": "slab", "breaks": "chips", "low": "pieces", "high": "topples", "run": "slabs", "surge": "breaks-out", "falls": "boulder", "fallen": "boulder-breaks", "tongues": "heaved",
