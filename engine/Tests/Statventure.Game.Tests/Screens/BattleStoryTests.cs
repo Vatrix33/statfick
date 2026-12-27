@@ -532,6 +532,20 @@ public class BattleStoryTests
         Assert.Equal((Refusal.HeldFast, "Swirling Eddy keeps you from fleeing"), (battle.WhyNotRun, BattleTexts.Why(Refusal.HeldFast, battle, Battle.RunCost, ActionRestriction.Run)));
     }
 
+    /// <summary>A raised maximum takes HP as it ends, a lowered one as it comes, which its bearer still has then (GM7 step A24).</summary>
+    [Fact]
+    public void ALoweredMaximumTakesHpAsItComes()
+    {
+        var battle = Field();
+        TimedEffect Of(double amount) => new("spell:touch", "Withering Touch", new BattleEffect.Held(new MaxHpPercent { Amount = amount }));
+        string Told(TimedEffect bears)
+        {
+            battle.Find(Foe)!.Effects = [bears];
+            return string.Join(" / ", BattleStory.Tell(battle, [Lost(Foe, 40, Lasting("spell:touch", "Withering Touch"))]).Select(line => line.Text));
+        }
+        Assert.Equal(("Bandit Captain loses 40 HP to Withering Touch.", "Bandit Captain loses 40 HP as Withering Touch ends."), (Told(Of(-10)), Told(Of(10))));
+    }
+
     // What says nothing in the log, and where a player sees it instead.
     static readonly Dictionary<Type, string> Silent = new()
     {

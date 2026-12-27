@@ -55,6 +55,9 @@ public class BattleSpellEffectsTests
         }
         Assert.Empty(table.UntilNextTurnOf(foe).OfType<ActionPointsLost>());
         Assert.Equal(usual, table.Battle.ActionPoints);
+        // Saved while it waits, it waits in the battle that is opened too.
+        foe.Waiting = new(Spells: 2);
+        Assert.Equal(foe.Waiting, Battle.Open(table.Battle.Rules, table.Battle.ToState())!.Find("foe")!.Waiting);
     }
 
     /// <summary>Of what several spells take the most counts, and of theirs and roots' the larger; an imbalance, a trap and a Shock take theirs beside it (GM7-7, as roots do).</summary>
@@ -344,9 +347,9 @@ public class BattleSpellEffectsTests
         Assert.Equal((350, 700), (Of(fire, Resisting("fire", 50), Ward(-30, null, "fire")), Of(fire with { Penetration = 1000 }, Resisting("fire", 50), Ward(-30, null, "fire"))));
         // A share that has the caster's bonuses in it already meets it all the same; and only the attacks it names.
         Assert.Equal((700, 1000, 700), (Of(fire with { Settled = true }, null, Ward(-30, null, "fire")), Of(fire, null, Ward(-30, ["melee"], "fire")), Of(fire, null, Ward(-30, ["melee", "spell"], "fire"))));
-        // Half of a runed weapon's blow is Fire.
-        var blow = fire with { Elements = ["dark", "fire"], SecondShare = 50 };
-        Assert.Equal((800, 600, 1000), (Of(blow, null, Ward(-40, null, "fire")), Of(blow, null, Ward(-40, null, "fire", "dark")), Of(blow, null, Ward(-40, ["melee"], "fire"))));
+        // A quarter of a runed weapon's blow is Fire.
+        var blow = fire with { Elements = ["dark", "fire"], SecondShare = 25 };
+        Assert.Equal((900, 600, 1000), (Of(blow, null, Ward(-40, null, "fire")), Of(blow, null, Ward(-40, null, "fire", "dark")), Of(blow, null, Ward(-40, ["melee"], "fire"))));
         // Of a hit of two that tells no share, the one that is lowered least.
         Assert.Equal((1000, 900), (Of(fire with { Elements = ["ice", "fire"] }, null, Ward(-40, null, "fire")), Of(fire with { Elements = ["ice", "fire"] }, null, Ward(-40, null, "fire"), Ward(-10, null, "ice"))));
     }
@@ -526,11 +529,11 @@ public class BattleSpellEffectsTests
         var spell = Cheap(Spell.Enemy, Lasts(SpellPart.Target, new DamageDealtPercent { Amount = -30, Hits = 2, AttackKinds = ["spell"] }, 2));
         var (hero, foe) = (Hero(), Foe(worn: Holding(ClassScenes.Sword)));
         var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell, ["bolt"] = Bolt }), hero, foe);
+        Bare(hero);
+        var plain = table.Battle.OutlookOf(foe, hero)[0].Damage;
         table.Cast(foe, Hits);
         table.UntilNextTurnOf(foe);
         int? Left() => foe.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Held>().SingleOrDefault()?.Hits;
-        Bare(hero);
-        var plain = table.Battle.OutlookOf(foe, hero)[0].Damage;
         Assert.Equal((plain, 2), (Damage(table.Do(battle => battle.Attack(hero), 0, 0.999), hero), Left()));
         Assert.Equal((700, 1), (Damage(table.Do(battle => battle.Cast("bolt", hero), Hits), hero), Left()));
         table.UntilNextTurnOf(foe);
@@ -552,6 +555,96 @@ public class BattleSpellEffectsTests
         var (hero, foe) = (Hero(), Foe());
         var table = Begun(Casts(Spell.Enemy, Lasts(SpellPart.Self, new DamageDealtPercent { Amount = 40, Hits = 1 }), Strikes(SpellPart.Target)), hero, foe);
         Assert.Equal([1000, 1400, 1400], new[] { table.Cast(foe, Hits), table.CastAgain(hero, foe, Hits), table.CastAgain(hero, foe, Hits) }.Select(happened => Damage(happened, foe)));
+        // What struck before it was there uses nothing up, nor does what strikes nobody after it.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(RulesWith(new Dictionary<string, Spell>
+        {
+            ["bolt"] = Bolt, ["focus"] = Cheap(Spell.Nobody, Lasts(SpellPart.Self, new DamageDealtPercent { Amount = 40, Hits = 1 })), ["slow"] = Cheap(Spell.Nobody, Slows(SpellPart.Self)),
+        }), hero, foe);
+        double Bolted() => Damage(table.Do(battle => battle.Cast("bolt", foe), Hits), foe);
+        Assert.Equal(1000, Bolted());
+        table.Do(battle => battle.Cast("focus"));
+        table.Do(battle => battle.Cast("slow"));
+        Assert.Equal((1400, 1000), (Bolted(), Bolted()));
+    }
+
+    static BattleEffect.Held NextLess(params string[] kinds) => new(new DamageDealtPercent { Amount = -30, Hits = 1, AttackKinds = kinds }, 1);
+
+    /// <summary>What answers an attack is no attack of its own: a riposte isn't lessened and uses nothing up, neither its own side's nor the attacker's (whose sword misses, and whose next shot waits).</summary>
+    [Fact]
+    public void AnAnswerIsNotTheNextAttack()
+    {
+        double Of(bool lessened)
+        {
+            var (hero, foe) = (ClassScenes.Hero(), ClassScenes.Foe(ClassScenes.Kit(new Riposte { Amount = 60 }), worn: Holding(ClassScenes.Bow)));
+            var table = ClassScenes.Begun(hero, foe);
+            if (lessened)
+                (hero.Effects, foe.Effects) = ([For(9, NextLess("ranged"))], [For(9, NextLess())]);
+            var struck = Damage(table.Do(battle => battle.Attack(foe), ClassScenes.Misses), hero);
+            Assert.Equal(lessened ? (1, 1) : (0, 0), (hero.Effects.Count, foe.Effects.Count));
+            return struck;
+        }
+        Assert.Equal((Of(false), true), (Of(true), Of(false) > 0));
+    }
+
+    /// <summary>A skill that does damage without a weapon is the next one too.</summary>
+    [Fact]
+    public void ASkillsDamageIsTheNextOneToo()
+    {
+        var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.Target(new SkillDamage { Power = new() { Base = 100 }, Elements = ["fire"] })))), ClassScenes.Foe());
+        var table = ClassScenes.Begun(hero, foe);
+        hero.Effects = [For(9, NextLess())];
+        var first = Damage(table.Use(foe), foe);
+        Assert.Empty(hero.Effects);
+        table.UntilTurnOf(hero);
+        var second = Damage(table.Use(foe), foe);
+        Assert.InRange(first / second, 0.69, 0.71);
+    }
+
+    // ---------- How it stands beside others ----------
+
+    /// <summary>Two of one spell's effects that say different things stand side by side, and each takes its own place as it is cast again.</summary>
+    [Fact]
+    public void WhatSaysDifferentThingsStandsSideBySide()
+    {
+        IncomingElementDamagePercent fire = new() { Amount = -20, Elements = ["fire"] };
+        IncomingAttackMissChance shots = new() { Amount = 20, AttackKinds = ["ranged"] };
+        IncomingWeaponHitPercent blades = new() { Amount = -20, WeaponType = "melee" };
+        DamageDealtPercent next = new() { Amount = 20, Hits = 1 };
+        foreach (var (one, other) in new (Effect, Effect)[]
+        {
+            (fire, fire with { Elements = ["ice"] }), (fire, fire with { AttackKinds = ["spell"] }), (shots, shots with { AttackKinds = ["spell"] }), (blades, blades with { WeaponType = "ranged" }),
+            (next, next with { AttackKinds = ["spell"] }), (next, next with { Hits = 0 }), (next, next with { AgainstCaster = true }),
+        })
+        {
+            var hero = Hero();
+            var table = Begun(Casts(Spell.Nobody, Lasts(SpellPart.Self, one, 9), Lasts(SpellPart.Self, other, 9)), hero, Foe());
+            table.Cast();
+            table.CastAgain(hero);
+            Assert.Equal([one, other], hero.Effects.Select(timed => ((BattleEffect.Held)timed.Effect).Effect));
+        }
+    }
+
+    /// <summary>What leaves more of what it leaves (a stronger reaction) leaves more of these too.</summary>
+    [Fact]
+    public void AStrongerReactionLeavesMoreOfThem()
+    {
+        var elements = new BattleElements(new Dictionary<string, BattleStatus> { ["gash"] = new() { Name = "Gash", Element = "blood" } }, new Dictionary<string, BattleReaction>
+        {
+            ["split"] = new()
+            {
+                Name = "Split", Element = "ice", Statuses = ["gash"], Turns = 3, Effects =
+                [
+                    new IncomingElementDamagePercent { Amount = 10, Elements = ["fire"] }, new IncomingAttackMissChance { Amount = -10, AttackKinds = ["ranged"] }, new IncomingWeaponHitPercent { Amount = 10, WeaponType = "melee" },
+                    new DamageDealtPercent { Amount = -10, Hits = 1 }, new MaxHpPercent { Amount = -10 }, new TurnStartRestorePercent { Hp = 10, UnlessDamagedByElement = "fire" },
+                ],
+            },
+        });
+        var (hero, foe) = (Hero(), Foe());
+        var table = new Table(new BattleRules(Rules.Items, Rules.Sheets) { Elements = elements }, hero, foe);
+        table.Lay(hero, foe, "gash");
+        table.Strike(HitOf(hero, "ice"), [foe], new() { ReactionStrength = 2 });
+        Assert.Equal([20, -20, 20, -20, -20, 20], foe.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Held>().Select(held => held.Effect is TurnStartRestorePercent heals ? heals.Hp : ItemChecks.Number(held.Effect, "amount")!.Value));
     }
 
     // ---------- The maximum HP ----------
@@ -618,6 +711,14 @@ public class BattleSpellEffectsTests
         table.Do(battle => battle.Cast("bolt", foe), Hits, NoArtifact);
         Assert.Equal((BattleOutcome.Victory, 0), (table.Battle.Outcome!.Value, friend.Effects.Count));
         Assert.Equal(friend.FixedMaxHp, friend.Sheet.Hp);
+        // An enemy's too, from which the hero flees.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Bolt, hero, foe);
+        Bear(foe, For(9, new BattleEffect.Held(new MaxHpPercent { Amount = 10 })));
+        Hurt(foe, foe.MaxHp!.Value);
+        Assert.True(foe.Sheet.Hp > foe.FixedMaxHp);
+        table.Do(battle => battle.Run(), 0);
+        Assert.Equal((BattleOutcome.Escaped, foe.FixedMaxHp!.Value), (table.Battle.Outcome!.Value, foe.Sheet.Hp));
     }
 
     /// <summary>A battle that is saved with a raised maximum is opened with it, and falls back to the same one.</summary>
@@ -702,6 +803,48 @@ public class BattleSpellEffectsTests
         }
         Bear(friend, For(9, new BattleEffect.Held(new Untargetable()), "step"));
         Assert.Equal((Refusal.NoTarget, Refusal.NoTarget, 0), (table.Battle.WhyNotAttack(hero), table.Battle.WhyNotCast(Id, friend), table.Battle.OpponentsOf(foe).Count()));
+    }
+
+    /// <summary>It stands there all the same: a cleaving blow, a skill and a bomb for all strike it, it is one of those somebody faces, and the quickest one who can catch who flees.</summary>
+    [Fact]
+    public void WhoeverIsOutOfReachStillStandsThere()
+    {
+        const string Kugelblitz = "weapon-masterwork-kugelblitz-40-ctmyt-abrei-hmsth-s1", Bomb = "consumable-plague-bomb";
+        void Try(Action<ClassTable, Fighter, Fighter, Fighter> what)
+        {
+            var kit = ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(AppliedEffect.AllEnemies, new SkillDamage { Power = new() { Base = 100 } }))) with
+            {
+                Passives = [new() { Id = "test:alone", Name = "Alone", Effects = [new() { Effect = new OffensePowerPercent { Amount = 50 }, While = new() { EnemiesAtMost = 1 } }] }],
+            };
+            var (hero, foe, other) = (ClassScenes.Carrying(ClassScenes.Hero(kit, Holding(Kugelblitz)), Bomb), ClassScenes.Foe(), ClassScenes.Foe(id: "other", speed: 55));
+            what(ClassScenes.Begun(hero, foe, other), hero, foe, other);
+        }
+        var step = For(9, new BattleEffect.Held(new Untargetable()), "step");
+        Try((table, hero, foe, other) =>
+        {
+            (double Blow, double Escape) Now() => (table.Battle.OutlookOf(hero, foe)[0].Damage, table.Battle.EscapeChanceOf(hero));
+            var before = Now();
+            other.Effects = [step];
+            Assert.Equal(before, Now());
+            Hurt(other, 0);
+            Assert.True(Now().Blow > before.Blow && Now().Escape > before.Escape);
+        });
+        Try((table, hero, foe, other) =>
+        {
+            other.Effects = [step];
+            Assert.True(Damage(table.Do(battle => battle.Attack(foe), ClassScenes.Lands), other) > 0);
+        });
+        Try((table, hero, foe, other) =>
+        {
+            other.Effects = [step];
+            Assert.True(Damage(table.Use(), other) > 0);
+        });
+        Try((table, hero, foe, other) =>
+        {
+            other.Effects = [step];
+            table.Do(battle => battle.Use(Bomb), 0);
+            Assert.Equal((2, 3), (foe.Effects.Count, other.Effects.Count));
+        });
     }
 
     // ---------- What comes back unless damage stops it ----------

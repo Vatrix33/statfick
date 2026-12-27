@@ -58,7 +58,7 @@ public sealed partial class Battle
     static bool IsForNext(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: DamageDealtPercent };
 
     // What waits for the attack or the spell that a hit is part of: all that was there as it began, for the whole of it. Thorns, a bomb and what a turn's start brings are part of none.
-    IEnumerable<TimedEffect> NextOf(Hit hit) => hit.Kind == HitKind.Reaction ? [] : hit.Foreseen ? hit.By.Effects.Where(IsForNext) : _acting == hit.By.Id ? _forNext : [];
+    IEnumerable<TimedEffect> NextOf(Hit hit) => hit.Foreseen ? hit.By.Effects.Where(IsForNext) : _acting == hit.By.Id ? _forNext : [];
 
     void Strikes(Fighter by, HitKind kind)
     {
