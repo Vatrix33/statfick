@@ -129,7 +129,7 @@ static class SpellRules
         SpellPart.Bearer when place.Holder is SpellPart.SpellField => "a field lies on nobody: say whom it is for (all-allies, all-enemies …)",
         SpellPart.Bearer when place.Holder is SpellPart.Summon => "nobody bears what a summon holds: say the creature (summon) or the caster (self)",
         SpellPart.Other when place.Holder is not (SpellPart.Charge or SpellPart.Trigger { At: SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits
-            or SpellPart.Trigger.Heals or SpellPart.Trigger.PutsStatus or SpellPart.Trigger.EnemyFalls }) => "there is no other one: it isn't inside a part that waits for a blow, a healing or a status",
+            or SpellPart.Trigger.Heals or SpellPart.Trigger.PutsStatus or SpellPart.Trigger.SidePutsStatus or SpellPart.Trigger.EnemyFalls }) => "there is no other one: it isn't inside a part that waits for a blow, a healing or a status",
         SpellPart.Summoned when !place.Summoning => "it isn't inside a part that summons",
         _ => null,
     };

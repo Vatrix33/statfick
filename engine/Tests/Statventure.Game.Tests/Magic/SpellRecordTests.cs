@@ -270,8 +270,9 @@ public class SpellRecordTests
         Refused(new SpellPart.Heal { To = SpellPart.Bearer, Percent = 50 }, "it isn't inside a part that somebody bears (at $.parts[0].to)");
         Refused(hit, "there is no other one: it isn't inside a part that waits for a blow, a healing or a status (at $.parts[0].to)");
         Refused(new SpellPart.Heal { To = SpellPart.Summoned, Percent = 50 }, "it isn't inside a part that summons (at $.parts[0].to)");
-        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = moment == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = then };
-        string[] withOther = [SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.Heals, SpellPart.Trigger.PutsStatus, SpellPart.Trigger.EnemyFalls];
+        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = AsksForAStatus(moment) ? "shocked" : null, Then = then };
+        string[] withOther = [SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.Heals, SpellPart.Trigger.PutsStatus, SpellPart.Trigger.SidePutsStatus,
+            SpellPart.Trigger.EnemyFalls];
         foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             if (withOther.Contains(moment))
                 Assert.Empty(Problems(With(At(moment, hit))));
@@ -551,12 +552,14 @@ public class SpellRecordTests
             // Inside what waits for a blow or a healing; a hit before the part around it isn't its own.
             foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             {
-                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [part] };
+                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [part] };
                 Assert.Equal(at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? afterHit : at == SpellPart.Trigger.Heals && afterHealing, Problems(With(hit, heal, trigger)).Length == 0);
             }
             Assert.Equal(afterHit, Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [part] })).Length == 0);
         }
     }
+
+    static bool AsksForAStatus(string moment) => moment is SpellPart.Trigger.PutsStatus or SpellPart.Trigger.SidePutsStatus;
 
     [Fact]
     public void AMomentAsksWhatItHas()
@@ -564,8 +567,11 @@ public class SpellRecordTests
         SpellPart[] then = [new SpellPart.Cure { To = SpellPart.Bearer, Amount = 1 }];
         SpellPart.Trigger trigger = new() { To = SpellPart.AllEnemies, Turns = 2, Then = then };
         Assert.Empty(Problems(With(trigger)));
-        Refused(trigger with { At = SpellPart.Trigger.PutsStatus }, "puts-status: which status? Name it (at $.parts[0].status)");
-        Assert.Empty(Problems(With(trigger with { At = SpellPart.Trigger.PutsStatus, Status = "frozen" })));
+        foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Where(AsksForAStatus))
+        {
+            Refused(trigger with { At = moment }, $"{moment}: which status? Name it (at $.parts[0].status)");
+            Assert.Empty(Problems(With(trigger with { At = moment, Status = "frozen" })));
+        }
         Refused(trigger with { Status = "frozen" }, "turn-start has to do with no status (at $.parts[0].status)");
         Refused(trigger with { AttackKinds = ["melee"] }, "turn-start has to do with no kind of attack (at $.parts[0].attackKinds)");
         foreach (var moment in new[] { SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits })
@@ -737,7 +743,7 @@ public class SpellRecordTests
             }
             // Inside what waits for a blow it is that blow's doing; a hit before the part around it isn't one of its own.
             foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
-                Refused(With(hit, new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [gain] }),
+                Refused(With(hit, new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [gain] }),
                     at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? [] : [$"{Nobody} (at $.parts[1].then[0].when.defeated)"]);
             Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [gain] })));
         }
@@ -769,7 +775,7 @@ public class SpellRecordTests
         SpellPart hit = new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100, When = melee };
         Refused(hit, $"{None} (at $.parts[0].when.attackKinds)");
         foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
-            Refused(new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [hit] },
+            Refused(new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [hit] },
                 at is SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits ? [] : [$"{None} (at $.parts[0].then[0].when.attackKinds)"]);
         // A charge has one, for what follows and for what it adds.
         SpellMore more = new() { Percent = 20, When = melee };

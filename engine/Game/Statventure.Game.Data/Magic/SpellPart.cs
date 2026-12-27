@@ -142,7 +142,8 @@ public abstract partial record SpellPart
         Target or AllEnemies or OtherEnemies or RandomEnemy or AnotherEnemy => false,
         Bearer => bearer,
         // Whom somebody heals is of its own side, and so is whoever it gives a status that helps; all others of a moment are its enemies.
-        Other => holder is Trigger { At: Trigger.Heals } || holder is Trigger { At: Trigger.PutsStatus, Status: { } status } && statuses.GetValueOrDefault(status) is { Helps: true } ? bearer : !bearer,
+        Other => holder is Trigger { At: Trigger.Heals }
+            || holder is Trigger { At: Trigger.PutsStatus or Trigger.SidePutsStatus, Status: { } status } && statuses.GetValueOrDefault(status) is { Helps: true } ? bearer : !bearer,
         _ => true,
     };
 

@@ -12,7 +12,7 @@ static partial class SpellSurvey
     public static ILookup<string, string> Lines => LazyLines.Value;
 
     static readonly Lazy<ILookup<string, string>> LazyLines = new(() =>
-        Kinds.Concat(Strikes).Concat(More).Concat(Summons).Concat(Statuses).Concat(Percentages).ToLookup(line => line.Spell, line => Same(line.Line)));
+        Kinds.SelectMany(OneByOne).Concat(Strikes).Concat(More).Concat(Summons).Concat(Statuses).Concat(Percentages).ToLookup(line => line.Spell, line => Same(line.Line)));
 
     /// <summary>
     /// Two ways to say one thing. "Each one struck" is every enemy who wasn't missed, as every part of such a spell has it (GM7-4); "borrowed" says whose status it is, and no record needs that; "already" is nothing more,
@@ -21,6 +21,10 @@ static partial class SpellSurvey
     static string Same(string line) => line.Replace("each one struck (every target of an all-enemies spell)", "every enemy", StringComparison.Ordinal).Replace("each one struck", "every enemy", StringComparison.Ordinal)
         .Replace(", borrowed", "", StringComparison.Ordinal).Replace("if target already has", "if target has", StringComparison.Ordinal)
         .Replace(", after the damage", "", StringComparison.Ordinal);
+
+    /// <summary>Two of a kind in one line, "70 % of [X], 1, on one other enemy at random / 50 % of [X], …", are two lines.</summary>
+    static IEnumerable<(string Spell, string Line)> OneByOne((string Spell, string Line) found) =>
+        found.Line.Split(": ", 2) is [var kind, var how] ? how.Split(" / ").Select(one => (found.Spell, $"{kind}: {one}")) : [found];
 
     static readonly string[] Text = File.ReadAllLines(Path.Combine(RaceOracle.Engine, "Docs", "Game", "Survey", "magic-content.md"));
 

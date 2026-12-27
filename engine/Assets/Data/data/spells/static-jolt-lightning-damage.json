@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Static Jolt",
+  "element": "lightning",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 13,
+  "priceSilver": 720,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.3,
+    "secondary": "speed",
+    "secondaryRatio": 0.09
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 40,
+      "status": "shocked"
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Jolt one enemy with static for {power} Lightning damage, with a {chance} chance to Shock it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 290
+}

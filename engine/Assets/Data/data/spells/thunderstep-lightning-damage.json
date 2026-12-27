@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Thunderstep",
+  "element": "lightning",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3200,
+  "power": {
+    "base": 12,
+    "primary": "intelligence",
+    "primaryRatio": 0.69,
+    "secondary": "speed",
+    "secondaryRatio": 0.2
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 15
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Strike in a flash for {power} Lightning damage and flicker away, increasing your Evasion by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1230
+}

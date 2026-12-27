@@ -1,0 +1,56 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.hold": 1
+  },
+  "name": "Storm Burst",
+  "element": "lightning",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 6140,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.61,
+    "secondary": "speed",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 20,
+      "status": "shocked"
+    },
+    {
+      "$type": "spell.hold",
+      "to": "all-enemies",
+      "chance": 10,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Burst over all enemies for {power} Lightning damage; each has a {3.chance} chance to be stunned and a {2.chance} chance to be Shocked.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1750
+}

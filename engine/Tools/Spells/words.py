@@ -130,6 +130,11 @@ def reaction(name):
     return json.loads((ENGINE / "Assets" / "Data" / "data" / "battle" / "reactions" / f"{name}.json").read_text("utf-8"))
 
 
+def status_record(name):
+    """A status as the game has it."""
+    return json.loads((ENGINE / "Assets" / "Data" / "data" / "battle" / "statuses" / f"{name}.json").read_text("utf-8"))
+
+
 def number_of(word):
     """What a number says that stands in a draft, in digits or as a word."""
     return patterns.WORDS[word.lower()] if word.lower() in patterns.WORDS else float(word.replace(",", ""))

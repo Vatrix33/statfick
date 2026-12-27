@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.next-spell": 1
+  },
+  "name": "Supercharge",
+  "element": "lightning",
+  "tier": 5,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 2,
+  "mana": 52,
+  "priceSilver": 8800,
+  "parts": [
+    {
+      "$type": "spell.next-spell",
+      "to": "ally",
+      "turns": 2,
+      "powerPercent": 40,
+      "manaPercent": 30
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Supercharge yourself or an ally: their next spell within {turns} turns gains {1.power} power but costs {mana} more Mana. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2272
+}

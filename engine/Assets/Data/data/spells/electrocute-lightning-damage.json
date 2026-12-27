@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.charge": 1,
+    "spell.status": 1
+  },
+  "name": "Electrocute",
+  "element": "lightning",
+  "tier": 1,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 10,
+  "priceSilver": 725,
+  "power": {
+    "base": 4,
+    "primary": "intelligence",
+    "primaryRatio": 0.23,
+    "secondary": "speed",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.charge",
+      "to": "self",
+      "percent": 100,
+      "attacks": 1,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 40,
+          "status": "shocked"
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Charge your weapon with lightning: your next attack deals {power} more Lightning damage, with a {chance} chance to Shock the target. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 280
+}
