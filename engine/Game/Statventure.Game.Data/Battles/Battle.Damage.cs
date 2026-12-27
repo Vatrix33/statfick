@@ -59,7 +59,7 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>Reckoned as if the one it lands on took no stance: what its guard keeps off is the difference.</summary>
     public bool PastStance { get; init; }
 
-    /// <summary>What a spell adds to a blow (<see cref="BattleEffect.Charge"/>): a blow's in all else, but Armor doesn't stop it and resistances to spells do.</summary>
+    /// <summary>What a spell adds to a blow (<see cref="BattleEffect.Charge"/>): a blow's in all else, but Armor doesn't stop it and resistances to spells do. It is no hit of its own: what is meant for one hit is the blow's alone.</summary>
     public bool Charged { get; init; }
 
     /// <summary>What a spell takes at its target's own moments (<see cref="BattleEffect.Trigger"/>): as large as its hits, but a loss like Burning's, and no strike.</summary>

@@ -174,6 +174,8 @@ public sealed partial class Battle
         SpendAttack(attacker, loadout.Primary);
         if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
+        if (!landed)
+            Missed(attacker, target, loadout.Primary);
         AttackMade(attacker);
         if (!landed)
             Consoled(attacker);
@@ -316,7 +318,6 @@ public sealed partial class Battle
                 Tell(new AttackReadied(target.Id, target.Tally.EvadedPercent, Of(pin.Item)));
             }
             Riposted(attacker, target);
-            AtMoment(target, SpellPart.Trigger.Missed, attacker, KindOf(weapon));
             SpringTraps(attacker, target, melee: !IsRanged(weapon));
             return false;
         }

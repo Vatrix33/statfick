@@ -113,11 +113,13 @@ public sealed partial class Battle
         Once(numbers, paid, before);
         // Cast once more by what waited for it (Recursion): for nothing, with a share of its power, and as one cast with the first for all that counts casts.
         foreach (var (percent, by) in again)
-            if (caster.Alive)
-            {
-                Tell(new SpellRepeated(caster.Id, target?.Id, cause, by));
-                Once(numbers with { Spell = cast with { Mana = 0 }, Power = SpellNumbers.Whole(numbers.Power * percent / 100) }, 0, parts.Any(Asks) ? new Battle(this) : this);
-            }
+        {
+            var share = numbers with { Spell = cast with { Mana = 0 }, Power = SpellNumbers.Whole(numbers.Power * percent / 100) };
+            if (!caster.Alive || second is not { Alive: true } && !Finds(new(caster, share, parts, cause, target, this)))
+                continue;
+            Tell(new SpellRepeated(caster.Id, target?.Id, cause, by));
+            Once(share, 0, parts.Any(Asks) ? new Battle(this) : this);
+        }
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);
         AtMoment(caster, SpellPart.Trigger.Casts, only: waits => waits.Element is null || waits.Element == cast.Element);
@@ -168,13 +170,14 @@ public sealed partial class Battle
     // All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more.
     void Happens(Casting cast)
     {
-        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4).
-        if (cast.Target is { } target && target.Side != cast.Caster.Side && Misses(cast, target))
+        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). The fallen, whom the first of two casts felled, no spell misses.
+        if (cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();
         foreach (var foe in _fighters.Where(struck.Contains).ToList())
-            Misses(cast, foe);
+            if (cast.GoesOn)
+                Misses(cast, foe);
         for (var at = 0; at < cast.Parts.Count && cast.GoesOn; at++)
             Play(cast, at);
     }

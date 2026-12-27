@@ -119,8 +119,8 @@ public sealed partial class Battle
         };
         for (var strike = 0; strike < (part.Strikes ?? 1) && cast.GoesOn; strike++)
         {
-            // Whose miss wasn't drawn yet it is drawn for now; one drawn for this strike may be missed each time.
-            var struck = RecipientsOf(cast, part).Where(foe => !(foe.Side != cast.Caster.Side && (part.To == SpellPart.RandomEnemy ? MissedNow(cast, foe) : Misses(cast, foe)))
+            // Whose miss wasn't drawn yet it is drawn for now; one drawn for this strike may be missed each time. Whom the answer to a miss fells strikes nobody more.
+            var struck = RecipientsOf(cast, part).Where(foe => cast.GoesOn && !(foe.Side != cast.Caster.Side && (part.To == SpellPart.RandomEnemy ? MissedNow(cast, foe) : Misses(cast, foe)))
                 && (part.Chance is not { } chance || Roll(chance))).ToList();
             cast.Struck.UnionWith(struck);
             Count(cast, struck, StrikeEach(hit, struck, foe => TouchOf(cast, at, foe) with

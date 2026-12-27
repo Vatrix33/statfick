@@ -131,6 +131,9 @@ public sealed partial class Battle
         AtMoment(struck, SpellPart.Trigger.Struck, striker, kind, dealt);
     }
 
+    // An attack has missed: the one it was for answers. One with two weapons has if neither hand hit (A10-Q6).
+    void Missed(Fighter attacker, Fighter target, Weapon weapon) => AtMoment(target, SpellPart.Trigger.Missed, attacker, KindOf(weapon));
+
     // Somebody has put a status on somebody: their own moment, then that of everybody on their side.
     void HasPut(string? by, Fighter fighter, string status)
     {
@@ -209,4 +212,16 @@ public sealed partial class Battle
         }
         return again;
     }
+
+    // Whether anybody is left whom a cast would do something to, without a draw: the first of two may have felled them all (GM5-7). What goes by the cast's own damage finds nobody by itself.
+    bool Finds(Casting cast) => Enumerable.Range(0, cast.Parts.Count).Any(at => cast.Parts[at] switch
+    {
+        var part when WaitsForAStep(part) || GivesNothing(cast, part) => false,
+        SpellPart.Drain or SpellPart.ManaBurn or SpellPart.Damage { DamagePercent: not null } => false,
+        SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
+        SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
+        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => OpponentsOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
+        SpellPart.PutStatus status => RecipientsOf(cast, status).Any(one => BringerOf(cast, at, one) == at),
+        var part => RecipientsOf(cast, part).Count > 0,
+    });
 }

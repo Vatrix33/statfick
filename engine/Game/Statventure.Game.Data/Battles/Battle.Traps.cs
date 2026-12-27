@@ -108,9 +108,9 @@ public sealed partial class Battle
         Tell(new LossAwaits(fighter.Id, lost, ActionPointLoss.Traps, cause));
     }
 
-    // The Spell Rune Trap that will weaken this hit, if it is an enemy's shot or spell and does anything.
+    // The Spell Rune Trap that will weaken this hit, if it is an enemy's shot or spell and does anything. What a charge adds to a shot is neither.
     static BattleEffect.Trap? RuneAgainst(Hit hit, Fighter target, double amount) =>
-        amount > 0 && hit.Kind is HitKind.Ranged or HitKind.Spell && hit.By.Side != target.Side ? TrapOn(target, TrapKind.SpellRune)?.Effect as BattleEffect.Trap : null;
+        amount > 0 && !hit.Charged && hit.Kind is HitKind.Ranged or HitKind.Spell && hit.By.Side != target.Side ? TrapOn(target, TrapKind.SpellRune)?.Effect as BattleEffect.Trap : null;
 
     // What a rune keeps off a hit of this size.
     static double PreventedBy(BattleEffect.Trap? rune, double amount) => rune is null ? 0 : CombatRules.RuneReduction(amount, rune.Amount).Prevented;

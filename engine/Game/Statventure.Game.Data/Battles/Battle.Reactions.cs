@@ -19,7 +19,10 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
 
-    /// <summary>Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing answers them (GM7-P9).</summary>
+    /// <summary>
+    /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
+    /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
+    /// </summary>
     public bool Reacts { get; init; } = true;
 }
 

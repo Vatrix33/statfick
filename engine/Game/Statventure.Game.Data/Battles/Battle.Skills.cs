@@ -138,6 +138,8 @@ public sealed partial class Battle
             target = Redirected(user, target, KindOf(weapon));
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
         var landed = Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
+        if (!landed)
+            Missed(user, target, weapon);
         if (!sweep)
             AttackMade(user);
         if (landed)
