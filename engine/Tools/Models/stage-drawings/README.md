@@ -66,4 +66,6 @@ An element is a file of its own (`basic.py` is the example) with three things, a
 - Smoke is pale, its shade only below, its bumps of unlike size. Small, dark and with a rim all round it was a stone.
 - Teeth of one length, evenly round, are a flower or a cogwheel: shards want unlike lengths, and one light and one dark face.
 - A sky that turns to a colour takes the paler tones away from what stands before it: an element in the sky's own colour needs its dark tone outside, or its light darker than the sky.
+- Signs and strokes are looked at as small as on a phone, and from both sides: an N, an X, a Y or a 7 over somebody's head is read, beside the number most of all.
+- What stands round a body stands on the ground: its rounds are higher in the middle, as they are seen from above. With a straight foot, or higher up, it hung in the air.
 - Outlines have no holes: a ring is two halves.
