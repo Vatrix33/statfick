@@ -1806,7 +1806,7 @@ covered), saves from before the continent (never imported), the drawn borders an
 source, links whose exits lead to each other, the land cell by cell) and `WorldOracleTests` (the cases of every part
 counted, each form, results that say the same thing twice held against each other). 45 mutations of the two readers, all
 killed; one, a line's points read against the wrong letters, only after a test was added for it. The full runs' counts
-follow (A1-COUNTS).
+stand in the joined steps' entry.
 
 ### A2: the region crossfade
 
@@ -2111,8 +2111,8 @@ added for them. `WorldDataTests` holds the records to the old game apart from th
 each check, `WorldModTests` loads a mod with a region on land of its own, its link, climate, a new weather and a fifth
 season, and leaves eight wrong ones out; `WorldKindTests` are the editor's. Step A1's frozen answers hold them too:
 zone, speed and carriage ground at 111,634 points of its grid and 2,811 close to the lines between zones, and the
-region at 78,576 points. The full runs' counts follow (A5-COUNTS). The 301,234 points of the land were compared by a
-script, each asked a little off its grid point.
+region at 78,576 points. The full runs' counts stand in the joined steps' entry. The 301,234 points of the land were
+compared by a script, each asked a little off its grid point.
 
 ### A6: the three new regions' drafts
 
@@ -2264,8 +2264,8 @@ tests were added for them. `ContinentOracleTests` holds the rules to the old gam
 (`NewRegionTests` since C8) to A6's data files (zone, levels, speed and carriage at 12,000 points, towns, roads,
 rivers, the carriage's open ways), and `ContinentTests` has what the old game had no answer to, much of it with one
 region changed: Cinder Isle moved into the open sea shows what ground each kind of place, each road's end and each gap
-in the roads keeps, which the game's own land hides, because it is land there anyway. The full runs' counts follow
-(B1-COUNTS).
+in the roads keeps, which the game's own land hides, because it is land there anyway. The full runs' counts stand in the
+joined steps' entry.
 
 ### B2: routes, the carriage's planner, caravans
 
@@ -3300,7 +3300,7 @@ game; 62 mutations, all killed, one of them only after its test was mended. Part
 mended (the new regions have no places in the records yet, so the Low City's missing house went unnoticed); `build.py` stops at
 two builders' one name, at an approved slot drawn without ink and at a tone for no slot. Part 3: 17 new (16 of them the 8 new
 sheets'); 20 mutations and 13 breaks inside the packs, all caught (one mutation, a colour a single step off, passes the models' test,
-whose colours hold within 0.002, and is caught by the exact one). C7-COUNTS
+whose colours hold within 0.002, and is caught by the exact one).
 
 ### C8: the new regions' records and roads
 
@@ -3398,7 +3398,8 @@ check, as with any id there isn't.
 shown to notice a copy of the world that breaks it (20 copies, A6's own among them: a road point past the map fails
 instead of being dropped, a missing open way fails instead of being told). `NewRegionJourneyTests` has the table
 above, the caravans' trips and every way to the new towns. `WorldModTests`: a mod changes the new regions like any
-other. 41 new tests for four that are gone; 71 mutations, all killed. The full runs' counts follow (C8-COUNTS).
+other. 41 new tests for four that are gone; 71 mutations, all killed. The full runs' counts stand in the joined steps'
+entry.
 
 ### C9: the sounds made
 
@@ -3664,13 +3665,13 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-23, B4 done (the branch `gm4-ground`):** the ground of the old game's 17 regions exported into sources
   (`Assets/Ground/`, 10.9 MB), 56 ground covers as records, and the look, the scatter, the single things and the banks
   in the regions' records. GM4-32 to GM4-35 and GM4-60 answered and recorded. Next on this ground: B5, the bake. The
-  full runs' counts follow (B4-COUNTS).
+  full runs' counts stand in the joined steps' entry.
 - **2026-12-23, B1 done (the branch `gm4-continent`):** the continent's rules, held to the oracle to the last bit; the one
   difference is a point exactly on one of 16 lines between zones.
-- **2026-12-22, A2 done (the branch `gm4-crossfade`, A2-COUNTS):** the region crossfade in the engine. Six renders of the old
+- **2026-12-22, A2 done (the branch `gm4-crossfade`):** the region crossfade in the engine. Six renders of the old
   `music.js` itself in Chromium matched: a border, two in a row, back and across again, a battle inside, a stop inside, two
   of the quanta that cut. GM4-19's text corrected by what was measured.
-- **2026-12-22, A8 done (the branch `gm4-crossfade`, on A2; A8-COUNTS):** the music always fades, sounds can be held, faded and
+- **2026-12-22, A8 done (the branch `gm4-crossfade`, on A2):** the music always fades, sounds can be held, faded and
   stopped. GM4-19, GM4-28, GM4-29, GM4-30 and GM4-31 answered and moved to the decisions; GM4-20 to GM4-27 and GM4-32 to
   GM4-47 stay open, 24.
 - **2026-12-22, A3 done (the branch `gm4-weather`):** the weather's rules, a pure library over plain inputs, tested on a
@@ -3682,21 +3683,21 @@ What only a person at a real window can check, gathered by the steps as they lan
   decided table; 743 of 748 shares within the tolerance, the other five, two weathers in two regions, left so by the
   user (GM4-73, GM4-74). Steps now part in their middle and the blend is whole on both sides of a border, taken from the
   cloud session's A3, whose tests were run on these rules. GM4-20 to GM4-23, GM4-26, GM4-39, GM4-45 to GM4-47, GM4-54,
-  GM4-56, GM4-58 to GM4-60, GM4-62, GM4-73 and GM4-74 answered; none of GM4's is open. The full runs' counts follow
-  (A3-COUNTS).
+  GM4-56, GM4-58 to GM4-60, GM4-62, GM4-73 and GM4-74 answered; none of GM4's is open. The full runs' counts stand in
+  the joined steps' entry.
 - **2026-12-23, B2 done (the branch `gm4-routes`):** the planner and the caravans. No journey of the oracle's is slower
   than in the old game, on foot they are 8 % shorter on average; faults 1 and 9 of the old game are repaired.
 - **2026-12-23, C6 done and C7's first part (the branch `gm4-models` on B1's commit):** the 55 approved models at three levels
   in `models-map.pak`, their colours by region and season as records (GM4-71 and GM4-72 answered), and what stands on the map
-  with the openings in the ground. The small scripted models follow, looks first. C7-COUNTS
-- **2026-12-24, B9a done (the branch `gm4-music`, B9A-COUNTS):** the old themes' background chords in their own key
+  with the openings in the ground. The small scripted models follow, looks first.
+- **2026-12-24, B9a done (the branch `gm4-music`):** the old themes' background chords in their own key
   (GM4-78), in the port and in what its references play; a deliberate difference from the old game.
-- **2026-12-24, B9 done (the branch `gm4-music`, on B9a; B9-COUNTS):** the title theme and the three new regions' music, seven
+- **2026-12-24, B9 done (the branch `gm4-music`, on B9a):** the title theme and the three new regions' music, seven
   pieces, chosen by the user (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87 among the decisions). Which plays when is D3's.
   With it GM4-98: 28 Chromium renders for the check of `combat@verdant-reach`.
-- **2026-12-24, C9 done (the branch `gm4-sounds`, on B9; C9-COUNTS):** the map's and the weather's eleven sounds, 18 patches, chosen
-  by the user (GM4-109 to GM4-120 among the decisions). With it GM4-102: the mix stays as it is and is measured again at D3 and
-  E2. When each plays is E2's.
+- **2026-12-24, C9 done (the branch `gm4-sounds`, on B9):** the map's and the weather's eleven sounds, 18 patches,
+  chosen by the user (GM4-109 to GM4-120 among the decisions). With it GM4-102: the mix stays as it is and is measured
+  again at D3 and E2. When each plays is E2's.
 - **2026-12-24, B3 done (the branch `gm4-save`):** the world in the save, `save.game` version 3. The characters of GM1
   to GM3 open as they were, on Day 1 in Alderkeep. GM5's battle and GM6's shops can go into the save now ("How it
   works", B3, says how).
@@ -3709,28 +3710,28 @@ What only a person at a real window can check, gathered by the steps as they lan
   tiles in a pack of its own (`ground.pak`, 5.8 MB) out of the records and B4's sources; the grounds of neighbouring regions go
   over softly, up to three at a place (GM4-75), the Stoneveil is one mountain (GM4-76), and Rainford and the roads that the
   old map paints over pools stand on dry ground (GM4-91). Next on this ground: B6 draws the
-  tiles, D4 sets the trees. The full runs' counts follow (B5-COUNTS).
+  tiles, D4 sets the trees. The full runs' counts stand in the joined steps' entry.
 - **2026-12-24, B8 done (the branch `gm4-window`):** the map's window in every state, its texts held to the old game's and
   its look to Chromium, over a flat stand-in for the land. Nothing in it moves yet; three seams wait for C2, C3 and D1.
   The caravan's list takes a low window's whole height and the carriage's switch shows that it is on (GM4-100, GM4-101).
 - **2026-12-24, C7's second part (the same branch):** the 74 small models (relics, rocks, ground, houses and other small
   buildings), approved group by group (GM4-83, GM4-84, GM4-88, GM4-89, GM4-93 to GM4-97, GM4-99), in the pack with their colours by
-  region and season as records. The regions' towns follow as part 3. C7-COUNTS
+  region and season as records. The regions' towns follow as part 3.
 - **2026-12-24, the finished steps joined on `main` (the branch `gm4-stack`):** A1 to A5, A8, B1 to B5, B8, B9, C1, C7's first two
   parts and C9, one commit each. The branches the entries above name are where each step was built. What the joining itself
-  changed: `Docs/Engine-Plan.md`, "GM4: the finished steps joined on `main`". JOINED-COUNTS
+  changed: `Docs/Engine-Plan.md`, "GM4: the finished steps joined on `main`".
 - **2026-12-24, C7 done with its third part (the branch `gm4-models`):** 14 towns and 14 castle cities, each of its region's own houses
-  (GM4-95, GM4-105 to GM4-107, GM4-121 to GM4-126), the fields through the year (GM4-104). C7-COUNTS
+  (GM4-95, GM4-105 to GM4-107, GM4-121 to GM4-126), the fields through the year (GM4-104).
 - **2026-12-24, C8 done (the branch `gm4-regions`):** the Hollow Tors, the Starpit Plain and the Low City are records with
   settlements, zones, rivers and roads, joined to four old regions by road; no region is empty any more. Ten of the old
   caravan trips are shorter, no journey by road is slower. Their ground stays grey until D9; their music is B9's,
-  their climates are B10's. The full runs' counts follow (C8-COUNTS).
+  their climates are B10's. The full runs' counts stand in the joined steps' entry.
 - **2026-12-25, C2 done (the branch `gm4-camera`):** the view moves: zoom, dragging, clicks that set out, steering, the
   view that follows the hero. Names, marks, the flag and the hero's marker lie over the land, still a flat stand-in, and
   the three gauntlets are the mouse's pictures. The user's answers GM4-127 to GM4-134 are built in.
 - **2026-12-25, B6 part 1 done** (`gm4-renderer`): instances in every pass, culling, the shadow maps' bounds; no picture
-  of the game changed. B6-COUNTS
+  of the game changed.
 - **2026-12-25, D4 done (the branch `gm4-scatter` on C8 and C7):** where the 589,904 trees, rocks, ruins and houses of the map stand is worked out
   from the regions' rules by a tool and packed (`scatter.pak`, 4.6 MB), the game works a mod's changed region out while it loads. Closed woods that go over
   into each other in groups and stay closed from afar, the Battlefield's weapons where the fighting was; GM4-135 to GM4-139 answered.
-  The game's renderer draws them with B6 and D5; Seabridge's bay is D2's. D4-COUNTS
+  The game's renderer draws them with B6 and D5; Seabridge's bay is D2's.

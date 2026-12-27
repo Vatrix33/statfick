@@ -12,12 +12,13 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-12-25): GM3 (Arms and armour), step 18 done; left are step 20 (the live pictures in the screens),
-step 19 (masterworks, Exotics, artifacts, key items, natural weapons and glyphs) and step 21 (end to end and GM3's
-close).** Beside it on the user's PC GM4: steps A1 to A8, B1 to B5, B8 to B10, C1 and C7 to C9 are done in their own
-branches; of all this only the cloud's own A3 is on `main`, which ours replaces. GM5 and GM6 are built in the cloud
-session; all of pull requests 25 and 26 is on `main` (`91f5b61c`). **When GM3 is ticked, stop and wait for the user's
-word on what follows.**
+**Current task (2026-12-27): GM3 (Arms and armour), step 18 done; in progress are step 19 (masterworks, Exotics,
+artifacts, key items, natural weapons and glyphs) and step 20 (the live pictures in the screens), left is step 21 (end
+to end and GM3's close).** Beside it on the user's PC GM4: steps A1 to A8, B1 to B5, B6's first part, B8 to B10, C1, C2,
+C7 to C9 and D4 are on `main`; C3, C4 and D5 are in progress. GM5, GM6 and GM7's first steps are built in the cloud
+session; pull requests 25 and 26 are on `main`, and 27 up to `4a8b323f`, tested here on the graphics card and on lavapipe
+on 2026-12-26 and 27. It stays open with newer commits, which are being joined. **When GM3 is ticked, stop and wait for
+the user's word on what follows.**
 
 **GM3 in short.** Started on 2026-12-04; the user's go: "Go ahead" (2026-12-04, the question tool, after GM2's tick the
 same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept; `Docs/Game-Plan.md`, "Decisions
@@ -6109,7 +6110,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   1.52 MB, the same bytes on every run), and the old 20 regions, their links, zones and land frozen as test data that the
   tests read without the game's records (`World/OldWorld.cs`, `World/WorldOracle.cs`). No rule of the port yet: B1, B2,
   B3 and C1 are held to these, a planned way to at most the oracle's minutes (GM4-53). 26 new game tests, 45 mutations,
-  all killed; the full runs' counts follow (A1-COUNTS). `Docs/Game/World.md`, "How it works", "A1".
+  all killed; the full runs' counts stand in the joined steps' entry. `Docs/Game/World.md`, "How it works", "A1".
 - **GM4 step A5: the world as data (2026-12-22, on the branch `gm4-records`, on step A1's `014e5328`):** every region,
   link, land, climate, kind of weather and season is a record or a picture of the new `world.pak` (GM4-11, GM4-12,
   GM4-55), no code names a region, a weather or a season, and a mod or an expansion adds one by adding files. 48 record
@@ -6117,14 +6118,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   and its land written by a converter from the old game's modules (the oracle's `world-sources`), 23 weathers, 17
   climates and the four seasons' snow lines still at neutral numbers; the checks across the data;
   `Tools/Scripts/make-world-pack.sh`. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works",
-  "A5". 86 new tests (81 of the game, 5 of the editor), 164 mutations, all killed; the full runs' counts follow
-  (A5-COUNTS).
+  "A5". 86 new tests (81 of the game, 5 of the editor), 164 mutations, all killed; the full runs' counts stand in the
+  joined steps' entry.
 - **GM4 step B4, the ground of the old game's 17 regions exported** (2026-12-23, the branch `gm4-ground`): heights,
   covers, tones and water as pictures with a description each (`Assets/Ground/`, 10.9 MB, sources for step B5's bake),
   made and checked cell by cell by `Tools/Scripts/make-old-ground.sh`; 56 ground covers as records a mod can add to
   (`world.cover`); the patterns' numbers, the scatter's densities, the single things and the banks in the regions'
   records. `Docs/Assets.md`, "The regions' ground"; `Docs/Game/World.md`, "How it works", "B4". 111 new game tests, the
-  editor's extended by the new kind, 48 mutations, all killed; the full runs' counts follow (B4-COUNTS).
+  editor's extended by the new kind, 48 mutations, all killed; the full runs' counts stand in the joined steps' entry.
 - **GM4 step B1: the continent's rules (2026-12-23, on the branch `gm4-continent`, on step A5's `509fb254`):** region,
   land, terrain, zone with its levels, speed, the carriage's ground, the nearest settlement and a beaten hero's
   retreat at any point, from the records alone (`Continent` and its parts in `Game/Statventure.Game.Data/World/`), and
@@ -6132,22 +6133,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   over the whole stamped land; the one difference is a point exactly on 16 of the straight lines between zones, where
   a box now owns its edge. A road to a mod's region is cut at the real border and carries over the open sea. A point's
   whole ground takes about 0.2 µs and no memory. `Docs/Game/World.md`, "How it works", "B1". 38 new tests (35 of the
-  game, 3 of the engine), 130 mutations, all killed; the full runs' counts follow (B1-COUNTS).
-- **GM4 step A2: the region crossfade in the soundtrack (2026-12-22, a worker on the branch `gm4-crossfade`, on `a331b902`,
-  A2-COUNTS):** `Soundtrack` keeps the themes crossed over from in a list, each with its own step, next time and end; `Play`
-  and `PlayAt` take the crossfade's length, 0 the plain switch as before. 18 new tests: six fixtures against the old
-  music.js played live in Chromium's offline render (`Tools/AudioReference/old-music.js`), `CrossfadeTests`, the by-hand
-  twin in `ScheduledSoundTests`, the log's lines; `audio-benchmark.sh --crossfade`. Each new test broken on its own; 32 of 34
-  mutations killed, the other two change nothing that can be tested. Measured on the way: where a theme's fade is cut
-  short, in the old game too ("Small tasks", "Music switch during a fade-in"). `Docs/Audio.md`, "The region crossfade";
-  `Docs/Game/World.md`, "How it works", A2.
-- **GM4 step A8: the music always fades, sounds can be held, faded and stopped (2026-12-22, the same worker and branch, on A2,
-  A8-COUNTS):** `AudioParam.Hold` in `Soundtrack.Fade` (the user's GM4-19); `SoundEffects.Start` and `PlayingSound` (`FadeTo`,
-  `Release`, `Stop`); `held` on the patch, `audio.effect` version 2 with its upgrade; a held patch refused by `Play`,
-  `PlayAt` and the cutscenes; the editor's Stop and its preview of a held sound; `play-sounds.sh`; `audio-benchmark.sh --held`;
-  `audio.pak` and `data.pak` made again. 40 new tests, 67 mutations, all killed. Every short
-  sound's render byte for byte as before, from version 1 and version 2 data. The user's GM4-19 and GM4-28 to GM4-31
-  recorded. `Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8.
+  game, 3 of the engine), 130 mutations, all killed; the full runs' counts stand in the joined steps' entry.
+- **GM4 step A2: the region crossfade in the soundtrack (2026-12-22, a worker on the branch `gm4-crossfade`, on
+  `a331b902`):** `Soundtrack` keeps the themes crossed over from in a list, each with its own step, next time and end;
+  `Play` and `PlayAt` take the crossfade's length, 0 the plain switch as before. 18 new tests: six fixtures against the
+  old music.js played live in Chromium's offline render (`Tools/AudioReference/old-music.js`), `CrossfadeTests`, the
+  by-hand twin in `ScheduledSoundTests`, the log's lines; `audio-benchmark.sh --crossfade`. Each new test broken on its
+  own; 32 of 34 mutations killed, the other two change nothing that can be tested. Measured on the way: where a theme's
+  fade is cut short, in the old game too ("Small tasks", "Music switch during a fade-in"). `Docs/Audio.md`, "The region
+  crossfade"; `Docs/Game/World.md`, "How it works", A2.
+- **GM4 step A8: the music always fades, sounds can be held, faded and stopped (2026-12-22, the same worker and branch,
+  on A2):** `AudioParam.Hold` in `Soundtrack.Fade` (the user's GM4-19); `SoundEffects.Start` and `PlayingSound`
+  (`FadeTo`, `Release`, `Stop`); `held` on the patch, `audio.effect` version 2 with its upgrade; a held patch refused by
+  `Play`, `PlayAt` and the cutscenes; the editor's Stop and its preview of a held sound; `play-sounds.sh`;
+  `audio-benchmark.sh --held`; `audio.pak` and `data.pak` made again. 40 new tests, 67 mutations, all killed. Every
+  short sound's render byte for byte as before, from version 1 and version 2 data. The user's GM4-19 and GM4-28 to
+  GM4-31 recorded. `Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8.
 - **GM4 step A3: the weather's rules (2026-12-22, 49 tests, on the branch `gm4-weather`, on `e9f8a786`):**
   `Game/Statventure.Game.Data/World/Weather/`, a pure library over plain inputs: fronts worked out from hashes of the
   save's seed, the kinds' easing as a tree on which nothing skips a step, letting in, the snow line, standing weather,
@@ -6165,8 +6166,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   so no step is skipped in time or over a border: ideas of a cloud session that had built A3 beside this one
   (`claude/eloquent-planck-snimdz`), whose tests were run on these rules; `SplitMix64` in the data library with
   `GameRandom` on it is that session's too. 93 tests of the weather; 281 deliberate breaks: 279 found, and two that
-  change no answer (they only save work). `world.pak` and `data.pak` made again. The full runs' counts follow
-  (A3-COUNTS). `Docs/Game/World.md`, "How it works", A3.
+  change no answer (they only save work). `world.pak` and `data.pak` made again. The full runs' counts stand in the
+  joined steps' entry. `Docs/Game/World.md`, "How it works", A3.
 - **GM4 step B2: routes, the carriage's planner, caravans (2026-12-23, on the branch `gm4-routes`, on step B1's
   `7e012964`):** the fastest way between any two points on foot and by carriage (GM4-53), from the records alone
   (`WorldRoutes` and its parts in `Game/Statventure.Game.Data/World/`): one search over land and roads together, the old
@@ -6175,7 +6176,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   after so many minutes and which piece of ground they are on; planning again from the middle of a way begins exactly
   there. A plan takes 4 ms (median) and 20 ms at worst on foot, 2 and 15 by carriage. `Docs/Game/World.md`, "How it
   works", "B2". 55 new game tests, 149 mutations, 144 noticed, the other five without an effect; the full runs' counts
-  follow (B2-COUNTS).
+  stand in the joined steps' entry.
 - **GM4 step C7, part 1: the map's models, their colours as data (2026-12-23, on the branch `gm4-models`, on step B1's
   `7e012964`):** the 55 models of step C6, approved by the user (GM4-64 to GM4-70), at three levels each in a pack of their own,
   `models-map.pak` (`Tools/Models/map/`, `Tools/Scripts/make-map-models.sh`), upright and in a region's units; leaned as the
@@ -6184,17 +6185,17 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   look or a season by adding files. Which region wears which look and where winter turns white are the user's lists (GM4-71,
   GM4-72), stored as data. `Docs/Game/World.md`, "How it works", "C7"; `Docs/Assets.md`, "The world's records". 76 new tests (all of the game),
   62 mutations, all killed;
-  the full runs' counts follow (C7-COUNTS).
-- **GM4 step B9a: the old themes' chords in their own key (2026-12-24, a worker on the branch `gm4-music`, on A8,
-  B9A-COUNTS):** the user's GM4-78, "Correct them everywhere": in 46 of the 55 old themes the pads counted their chords
-  from C and not from the theme's key. One term in `Performance.VoiceLead`; the same term in the old composer as the
-  reference harness loads it (`Tools/AudioReference/old-composer.cjs`), `old-game/` untouched. `music-logs.json` made
-  again (51 of 61 performances, only the steps where a pad begins); `music-scores.json` and the ten rendered fixtures
-  with pads, all in C, unchanged. 55 new test cases (one a theme): each pad note a tone of its chord. Eight mutations,
-  two of them in the harness, all noticed. All 55 levels measured: one moves by more than 0.3 LU,
-  `combat@ancient-battlefield`, 0.48 louder; nothing trimmed. `test-themes.sh` needs 46 of its references made again
-  first. `Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a.
-- **GM4 step B9: the title theme and the three new regions' music (2026-12-24, the same worker and branch, on B9a, B9-COUNTS):**
+  the full runs' counts stand in the joined steps' entry.
+- **GM4 step B9a: the old themes' chords in their own key (2026-12-24, a worker on the branch `gm4-music`, on A8):** the
+  user's GM4-78, "Correct them everywhere": in 46 of the 55 old themes the pads counted their chords from C and not from
+  the theme's key. One term in `Performance.VoiceLead`; the same term in the old composer as the reference harness loads
+  it (`Tools/AudioReference/old-composer.cjs`), `old-game/` untouched. `music-logs.json` made again (51 of 61
+  performances, only the steps where a pad begins); `music-scores.json` and the ten rendered fixtures with pads, all in
+  C, unchanged. 55 new test cases (one a theme): each pad note a tone of its chord. Eight mutations, two of them in the
+  harness, all noticed. All 55 levels measured: one moves by more than 0.3 LU, `combat@ancient-battlefield`, 0.48
+  louder; nothing trimmed. `test-themes.sh` needs 46 of its references made again first. `Docs/Audio.md`, "The old
+  themes' chords"; `Docs/Game/World.md`, "How it works", B9a.
+- **GM4 step B9: the title theme and the three new regions' music (2026-12-24, the same worker and branch, on B9a):**
   seven themes of the game's own, chosen by the user by ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87): the start screen's
   and for the Hollow Tors, the Starpit Plain and the Low City one each for the region and for its battles. Their sources are in
   `Assets/Audio/themes/`, copied into `audio.pak` by `make-music-data.sh`. `audio.theme` is at version 2 with a `seed`, so that a
@@ -6204,7 +6205,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Three of the editor's screens captured in Chromium again: two list the pack's themes, and `preview-effect` had been without
   the row "Held" since A8.
   `Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9.
-- **GM4 step C9: the map's and the weather's sounds (2026-12-24, a worker on the branch `gm4-sounds`, on B9, C9-COUNTS):** the open
+- **GM4 step C9: the map's and the weather's sounds (2026-12-24, a worker on the branch `gm4-sounds`, on B9):** the open
   map's eleven sounds, chosen by the user by ear from three each (GM4-109 to GM4-120, "All good"): 18 patches in
   `Assets/Audio/effects/`, seven of them held, named for the game in `MapSoundNames`. The engine is unchanged; nothing plays them
   before step E2, which has every number they were heard with. Each matches Chromium, and the renders the user heard come out of
@@ -6217,13 +6218,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   were. What is broken in a saved world is mended silently as in the old game (116 cases of the oracle, five departures
   on purpose), and a hero whose region a removed mod brought is put on the nearest known ground. GM5's battle and GM6's
   shops can go into the save after this step: `Docs/Game/World.md`, "How it works", "B3", lists what they have to do.
-  31 new game tests, 113 mutations, all noticed; the full runs' counts follow (B3-COUNTS).
+  31 new game tests, 113 mutations, all noticed; the full runs' counts stand in the joined steps' entry.
 - **GM4 step B3b: an older character's file is kept once (2026-12-24, on the branch `gm4-save`, on step B3's
   `d46719ed`):** the user's GM4-90, "Keep it once (Recommended)". `SaveSlots` copies a save an earlier version wrote to
   `<slot>.dat.version-<n>` before it is first written over, and never overwrites that copy; an older backup alike. If
   the copy can't be made the slot isn't written. It goes by the versions of all records in the file, so later versions
   of the save need no code (`Docs/Assets.md`, "Save slots"; `Docs/Game/World.md`, "An older character's file").
-  16 new tests (10 of the engine, 6 of the game), 21 mutations, all noticed; the full runs' counts follow (B3B-COUNTS).
+  16 new tests (10 of the engine, 6 of the game), 21 mutations, all noticed; the full runs' counts stand in the joined
+  steps' entry.
 - **GM4 step C1: time, stepping, recovery and trips (2026-12-24, on the branch `gm4-time`, on step B3b's `23d9cd76`):**
   the rules by which real time moves a character's world, driven by hand: the date (GM4-55, GM4-57, GM4-63), journeys,
   the boat and the caravans, HP and Mana by the hour, and `WorldClock` (four speeds, what stops it, its events, when it
@@ -6231,13 +6233,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   the last bit; 974 steps of the old game's 80 journeys are held to within 10⁻⁸. A trip's fare, hours and place change
   in one save (GM4-28). The old `map-speed` check is flaky because a frame counts at most 0.2 seconds and the check's
   own time all of it. For the shops of pull request 25: `Docs/Game/World.md`, "How it works", "C1". 41 new game tests,
-  115 mutations, all noticed; the full runs' counts follow (C1-COUNTS).
+  115 mutations, all noticed; the full runs' counts stand in the joined steps' entry.
 - **GM4 step B5, the land can grow, and the ground baked into tiles** (2026-12-24, the branch `gm4-land`): `packer bake` makes
   the continent's 246 tiles (`world.tile`) out of `world.pak` and `Assets/Ground` into the new area pack `ground.pak`
   (`make-ground-pack.sh [--check]`), the same bytes on any machine; `packer land` (`grow-land.sh`) lays a new region's land
   into the sea; both also for a mod's pack. Up to three regions' grounds at a sample (GM4-75), the Stoneveil in one frame
   (GM4-76), towns and roads dry in their regions' own waters (GM4-91). The smaller levels are
-  made at load (`ContinentTiles`), an unbaked mod's land gets plain tiles. `Docs/Assets.md`, "The map's tiles"; `Docs/Game/World.md`, "How it works", "B5". The full runs' counts follow (B5-COUNTS).
+  made at load (`ContinentTiles`), an unbaked mod's land gets plain tiles. `Docs/Assets.md`, "The map's tiles";
+  `Docs/Game/World.md`, "How it works", "B5". The full runs' counts stand in the joined steps' entry.
 - **GM4 step B8: the map's window (2026-12-24, on the branch `gm4-window`, on step C1's `3a17bb68` with A4's
   captures):** the old window in every state over a flat stand-in for the land, opened by `open-map`; the sheet's button
   stays off until D1. Its texts are held to the old game's on 96 cases, its look to Chromium in 18 states and both
@@ -6246,8 +6249,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   it. The user, over the question tool on 2026-12-24: the caravan's list takes the whole height of a low window
   (GM4-100, "1: Full height (Recommended)"), the carriage's switch shows that it is on (GM4-101, "1: Color and
   background (Recommended)"). Two more faults of the old game found and repaired (16 and 17). 142 new game tests (72 of
-  them comparisons with Chromium), 161 mutations, all noticed but one that changes nothing; the full runs' counts follow
-  (B8-COUNTS).
+  them comparisons with Chromium), 161 mutations, all noticed but one that changes nothing; the full runs' counts stand
+  in the joined steps' entry.
 - **GM4 step C7, part 2: the map's small models (2026-12-24, on the branch `gm4-models`):** 74 models at three levels, built by
   script and approved by the user group by group (the question tool, all 2026-12-24): the relics (GM4-83, GM4-88; graves without a
   sign, GM4-84; banners half red, half blue, GM4-89), the rocks (GM4-93), the ground's grass, flowers, reeds, drifts and pool
@@ -6256,8 +6259,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   like is data (19 more looks, 56 more things on the map). `build.py` stops when two builders give a colour one name. Next: part 3,
   each region's town and castle city built of its own houses (GM4-95), shown to the user before they go in.
   `Docs/Game/World.md`, "How it works", "C7". 29 new tests, 31 breaks, all caught;
-  the full runs' counts follow (C7-COUNTS).
-- **GM4: the finished steps joined on `main` (2026-12-24, on the branch `gm4-stack`, on GM3 step 18; JOINED-COUNTS):** steps A1 to
+  the full runs' counts stand in the joined steps' entry.
+- **GM4: the finished steps joined on `main` (2026-12-24, on the branch `gm4-stack`, on GM3 step 18):** steps A1 to
   A5, A8, B1 to B5, B8, B9, C1, C7 (parts 1 and 2) and C9, which grew on branches of their own beside pull requests 24 to 26,
   one commit a step, nothing designed anew. (The commit ids in the entries above and below are those of the steps' own branches;
   here a step is found by its commit's subject.) What the joining itself changed:
@@ -6272,6 +6275,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     the new folders and entries of the map in the editor's lists.
   - Two lists in the tests had missed something in the steps' own branches: the two records of the world in a save (B3) in the
     count of the library's kinds, and the map's stylesheet (B8) among the pack's.
+  - **The full runs over all of it:** 2026-12-26 and 27, on the PC, with pull request 27 joined: 18,094 tests on the GPU
+    and the same on lavapipe (12,691 of the engine, 5,403 of the game), in 84 parts, all passed, none skipped; end to
+    end 770 of 770. The suites ran on `436ca124`, end to end on `11f697fc`, which changes only the package check and its
+    text. On the way two checks of the end-to-end run were mended, nothing of the game: the picture of a laid trap was
+    taken before the trap lay there, and the package check didn't know `ground.pak` and `scatter.pak`.
   Buying the carriage stays off ("Not sold yet") until step D2 makes it one change of the save (`Docs/Game/World.md`, "B3").
 - **GM4 step C7, part 3: the towns from each region's own houses (2026-12-24, on the branch `gm4-models`), with which step C7 is
   done:** 14 towns and 14 castle cities at three levels, built by script from the approved plans (GM4-65) with each region's own
@@ -6280,13 +6288,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   (`WorldTables.ModelIn`), a mod's region without one has the plain town. The fields follow the seasons (GM4-104), and one reference
   sheet lies on a mid-toned ground (GM4-108). `Docs/Game/World.md`, "How it works", "C7", with what step D4 keeps clear round a
   town. 17 new tests, 33 breaks, all caught;
-  the full runs' counts follow (C7-COUNTS).
+  the full runs' counts stand in the joined steps' entry.
 - **GM4 step C8, the three new regions as records** (2026-12-24, the branch `gm4-regions`): the Hollow Tors, the
   Starpit Plain and the Low City from the approved files (`Docs/Game/New-Regions/`) by a converter of their own, four
   old regions with a road more, five links more, and a new kind for what a region has beside its map (`world.guide`,
   "Region guide"). The old game's world is kept for the oracle's tests (GM4-P28). A6's rules and its table of journeys
   are tests. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works", "C8". 41 new tests, 71
-  mutations, all killed; the full runs' counts follow (C8-COUNTS).
+  mutations, all killed; the full runs' counts stand in the joined steps' entry.
 - **GM4 step C2: the map's camera, mouse, names and marks (2026-12-25, on the branch `gm4-camera`, on step B8's
   `d61791dd`):** the view zooms, drags, follows the hero and frames trips and roads by the old camera's rules (65 cases
   of the oracle's new module `map-camera`), the same at any frame rate; a click sets out, the left button held steers.
@@ -6300,21 +6308,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   with Chromium), 4 new comparisons and 2 new tests of the engine's, 208 mutations, all noticed but one: a rule of
   `map.css` that did nothing, which is out. One test of step B1 was mended: `ContinentTests.AskingTakesNoMemory` failed
   now and then, because .NET counts the rest of a thread's allocation block as taken when another thread starts a
-  background collection; it now takes the smallest of up to ten goes, still against 0. The full runs' counts follow
-  (C2-COUNTS).
+  background collection; it now takes the smallest of up to ten goes, still against 0. The full runs' counts stand in
+  the joined steps' entry.
 - **GM4 step B6, part 1: instances and culling (2026-12-25, on the branch `gm4-renderer`).** The 3D renderer draws one thing at
   thousands of places in one call a material, in every pass, each in its own tone, place, turn and size, thinned by rank; what
   the camera can't see is left out of the view, but still throws its shadow into it. 16,000 trees with shadows take 4.3 ms on
   the PC's GPU (the bare ground 0.5) and 0.1 ms of the CPU's. No picture of the game changed. 24 new tests, 55 breaks, 54 caught (the last can't
-  change a picture); the full runs' counts follow (B6-COUNTS). Part 2 is the continent's ground. `Docs/Renderer-3D.md`,
-  "Instances".
+  change a picture); the full runs' counts stand in the joined steps' entry. Part 2 is the continent's ground.
+  `Docs/Renderer-3D.md`, "Instances".
 - **GM4 step D4: where the map's things stand (2026-12-25, on the branch `gm4-scatter`, on step C8's `e3ed2c4b` with step C7's three
   commits):** `world.scatter` and `world.feature` version 2 (what is strewn is asked for by reference; distances from water and the ground's edge, zones, rows
   of pieces, woods that thin out and go over into each other, things that lie about others), `world.model` version 2 with how a thing stands (`world.stance`), and
   `world.placed`, the places worked out from them (`ThingPlacer`) in the new area pack `scatter.pak` (`make-scatter-pack.sh [--check]`), 8 bytes a thing.
   `ContinentThings` gives a view's things by buckets, zoom and season, and works out anew at load what a mod changed. No drawing yet (B6, D5). Two covers
   more, the four regions' grounds made again with them. The user's GM4-135 to GM4-139. `Docs/Assets.md`, "Where things stand"; `Docs/Game/World.md`, "How it
-  works", "D4". 37 new tests, 73 mutations and 15 breaks in the data, all caught; the full runs' counts follow (D4-COUNTS).
+  works", "D4". 37 new tests, 73 mutations and 15 breaks in the data, all caught; the full runs' counts stand in the
+  joined steps' entry.
 
 ## Milestones
 

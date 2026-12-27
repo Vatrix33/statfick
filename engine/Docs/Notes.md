@@ -1514,7 +1514,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - `game-combat` can't be captured the same way twice (the battle's draws aren't seeded), and `?v=…` in the first
     set's markup is the time the game started.
 - 2026-12-22 (the PC, a worker on the branch `gm4-oracle`): **GM4 step A1 done**, the old world's oracle
-  (`Docs/Game/World.md`, "How it works", "A1"; the full runs' counts follow, A1-COUNTS). Gotchas:
+  (`Docs/Game/World.md`, "How it works", "A1"; the full runs' counts stand in the joined steps' entry). Gotchas:
   - An oracle module over code that keeps a cache has to empty it before every case, and that has to be proved.
     `world-engine.js` keeps its edges' minutes for the last 12 travel bonuses; the first way of pushing them out in
     `world-caravans` searched ways too short to touch the table at all. A copy of the old file with the table exposed
@@ -1543,7 +1543,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     a frame go by index. A test asks each question 1,600 times and expects 0 bytes.
   - A sum of three doubles has an order: base, then the bonus for all ground, then the river's. Adding the two bonuses first
     differs in the last bit for some.
-- 2026-12-22 (the PC, GM4 step A2's worker on the branch `gm4-crossfade`, A2-COUNTS): **the region crossfade**
+- 2026-12-22 (the PC, GM4 step A2's worker on the branch `gm4-crossfade`): **the region crossfade**
   (`Docs/Audio.md`, "The region crossfade"; `Docs/Game/World.md`, "How it works", A2).
   - The old music.js can be played whole on an OfflineAudioContext (`Tools/AudioReference/old-music.js`): its context made
     to say "running", its timers run on the context's clock through the fixture's suspends, the page's objects it reads
@@ -1554,7 +1554,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     quote and runs every theory with a `name`, 4.7 GB of them. Give fixtures names that a plain `DisplayName~` tells apart.
   - The audio thread's own processor time (`clock_gettime`, clock 3) gave the same 99.9th percentile for one theme on a
     busy PC as the time passed on a quiet one (step 7's), so a cost can be judged while other work runs.
-- 2026-12-22 (the PC, GM4 step A8's worker, the same branch, A8-COUNTS): **the music always fades; sounds can be held, faded and
+- 2026-12-22 (the PC, GM4 step A8's worker, the same branch): **the music always fades; sounds can be held, faded and
   stopped** (`Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8).
   - Gotcha: a Web Audio ramp starts at the event before it, not at the call, and `cancelAndHoldAtTime` adds no event after a
     value already reached. A fade asked for a second after the last event is nearly done at its first sample. Anchor the value
@@ -1598,7 +1598,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     not only against Blender's render of the exported file.
   - A simpler level that keeps every second point of a line has another rim: the opening in the ground must follow it, or a gap
     shows at that level alone.
-- 2026-12-24 (the PC, GM4 step B9a's worker, the branch `gm4-music`, B9A-COUNTS): **the old themes' chords in their own
+- 2026-12-24 (the PC, GM4 step B9a's worker, the branch `gm4-music`): **the old themes' chords in their own
   key** (`Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a).
   - Where the port is to differ from the old game, the old script is put right at that one place as the reference
     harness loads it, with a stop if the place reads differently (`Tools/AudioReference/old-composer.cjs`). The port
@@ -1611,7 +1611,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     both runs are from the committed files.
   - An unhandled rejection leaves Electron open until the script's timeout; `AudioReference/main.cjs` now ends with code
     1.
-- 2026-12-24 (the PC, GM4 step B9's worker, the branch `gm4-music`, B9-COUNTS): **the title theme and the three new regions'
+- 2026-12-24 (the PC, GM4 step B9's worker, the branch `gm4-music`): **the title theme and the three new regions'
   music** (`Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9).
   - Gotcha: a theme's small unevenness is drawn from its id, so giving an approved draft its final id changes how it sounds, a
     little and everywhere. The record's `seed` undoes it: Hash(new id) ^ Hash(old id).
@@ -1620,7 +1620,7 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - A new piece can be held to the old composer too: give it the record in its own form, and write that form back as a
     record, which must give the file again, so that a misread field can't make both sides wrong alike.
   - The music's limiter doesn't see the sound effects. How loud a piece may be is a question about the mix.
-- 2026-12-24 (the PC, GM4 step C9's worker, the branch `gm4-sounds`, C9-COUNTS): **the map's and the weather's sounds**
+- 2026-12-24 (the PC, GM4 step C9's worker, the branch `gm4-sounds`): **the map's and the weather's sounds**
   (`Docs/Audio.md`, "The map's and the weather's sounds"; `Docs/Game/World.md`, "The sounds" and "How it works", C9).
   - Let a sound be judged as the game will play it: over a region's music, at the first start's volumes, with its rhythm and its
     gusts. A patch alone says little, and the scene's numbers are then the ones the game takes.

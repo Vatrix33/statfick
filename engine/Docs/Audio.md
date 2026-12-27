@@ -1007,7 +1007,7 @@ chords should be corrected, with three themes both ways to compare by ear): **"C
   - The full themes' renders in the build cache (`make-theme-references.sh`): 46 of the 55 had to be made again (two minutes
     a theme beside other work; the script takes their names). Against its old renders `nygheir-the-wounded` fails the check, by
     up to 0.31 at 10.7 million samples.
-  - **The check of all 55 against them (2026-12-24, B9A-COUNTS; 39 minutes beside other work): 54 pass.** The one that doesn't,
+  - **The check of all 55 against them (2026-12-24; 39 minutes beside other work): 54 pass.** The one that doesn't,
     `combat@verdant-reach`, misses at 11 of its 5.7 million samples, by up to 0.000157 where 0.000137 is allowed, all at
     27.318 s. It is Chromium's summing order: one stretch of 18 ms there comes out in one of two ways, up to 0.00016 apart, and
     the four renders of the reference all have the one, the engine's four the other. Rendered 24 more times in Chromium and
