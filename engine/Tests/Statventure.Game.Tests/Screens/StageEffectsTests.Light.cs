@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Screens.Battle;
 using Statventure.Imaging;
@@ -19,6 +20,23 @@ public partial class StageEffectsTests
     static float Lit(StagedBattle b) => Sky(b) is { } sky ? float.Parse(sky.GetStyle("opacity")!, CultureInfo.InvariantCulture) : 0;
 
     static (Vector4 Colour, float Share) Ground(StagedBattle b) => b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<ModelInstance>().Single().Tint;
+
+    static readonly StagePart.Light Cool = Warm with { Colour = "#2040c0", Horizon = null, At = 0 };
+
+    // The sky's two colours in each of some frames, high above and where it meets the ground: each goes over by itself, and never by a leap.
+    static void GoesOver(List<string> seen, string from, string to)
+    {
+        Assert.Equal(($"linear-gradient({from} 47%)", $"linear-gradient({to} 47%)"), (seen[0], seen[^1]));
+        Assert.All([0, 1], end =>
+        {
+            var colours = seen.Select(both => Colors.FromHex(Hex().Matches(both)[end].Value)).ToList();
+            Assert.True(colours.Distinct().Count() > 10);
+            Assert.All(colours.Zip(colours.Skip(1)), pair => Assert.InRange(Vector4.Distance(pair.First, pair.Second), 0, .12f));
+        });
+    }
+
+    [GeneratedRegex("#[0-9a-f]{6}")]
+    private static partial Regex Hex();
 
     // How far the sky turns in each frame while something is to be seen, and never by a leap.
     static List<float> Shares(StagedBattle b, int frames, Action<int>? each = null)
@@ -143,8 +161,7 @@ public partial class StageEffectsTests
     [Fact]
     public void TwoLightsAreNoStrongerThanOneAndTheNextGoesOnWhereTheLastOneGoes()
     {
-        var blue = Warm with { Colour = "#2040c0", Horizon = null, At = 0 };
-        using var data = Data(("hit", Once(Warm with { At = 0 })), ("miss", Once(blue)), ("critical", Once(blue with { Share = .2f })));
+        using var data = Data(("hit", Once(Warm with { At = 0 })), ("miss", Once(Cool)), ("critical", Once(Cool with { Share = .2f })));
         using var b = Fought(data);
         void Now(string whom, string name) => PlayNow(b, whom, name);
         // At two at once, a moment apart: as strong as one, never more.
@@ -178,9 +195,7 @@ public partial class StageEffectsTests
                 Now("enemy-1", "miss");
             seen.Add(Sky(b)?.GetStyle("background") ?? "");
         });
-        Assert.Equal(("linear-gradient(#c04020, #ffc060 47%)", "linear-gradient(#2040c0, #2040c0 47%)"), (seen[36], seen[^1]));
-        // (Each of its two colours by itself, high above and where the sky meets the ground.)
-        Assert.All([0, 1], end => Assert.True(seen.Select(both => both.Split(", ").ElementAtOrDefault(end)).Distinct().Count() > 10));
+        GoesOver(seen[36..], "#c04020, #ffc060", "#2040c0, #2040c0");
         // A weak one beside a strong one: between the two.
         Until(b, () => Lit(b) == 0 && b.Figures.Effects.Count == 0);
         Now("enemy-1", "hit");
@@ -222,13 +237,23 @@ public partial class StageEffectsTests
     [Fact]
     public void ALightThatIsCutOffGoesSoftlyAndOneThatRepeatsStays()
     {
-        using var data = Data(("status-burning", Again(2, Warm with { At = 0, Lasts = 2 })), ("status-soaked", Again(.5, Warm with { At = 0, Lasts = 5 })), ("hit", Once(Warm with { At = 0, Lasts = 3 })));
+        using var data = Data(("status-burning", Again(2, Warm with { At = 0, Lasts = 2 })), ("status-soaked", Again(.5, Warm with { At = 0, Lasts = 5 })), ("hit", Once(Warm with { At = 0, Lasts = 3 })), ("miss", Once(Cool with { Lasts = 2 })));
         using var b = Fought(data);
         void Bears(params string[] statuses)
         {
             b.S.Battle.Find("enemy-1")!.Effects = [.. statuses.Select(status => Status(status))];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         }
+        // Its colour goes over to the next one's as softly.
+        Bears("burning");
+        Shares(b, 30);
+        Bears();
+        PlayNow(b, "enemy-1", "miss");
+        List<string> seen = [];
+        Shares(b, 40, _ => seen.Add(Sky(b)!.GetStyle("background")!));
+        GoesOver(seen, "#c04020, #ffc060", "#2040c0, #2040c0");
+        Rest(b);
+        Until(b, () => Lit(b) == 0 && b.Figures.Effects.Count == 0);
         // Whatever ends it: a status that ends, whoever bears it gone.
         foreach (var gone in new[] { false, true })
         {
@@ -254,7 +279,7 @@ public partial class StageEffectsTests
     [Fact]
     public void WithoutMovementOrWithThePageLeftThereIsNoLight()
     {
-        using var data = Data(("hit", Once(Seen(every: 1), Warm with { At = 0, Lasts = 3 })), ("status-burning", Again(4, Warm with { At = 0, Lasts = 4, Goes = 2 })));
+        using var data = Data(("hit", Once(Seen(every: 1), Warm with { At = 0, Lasts = 3 })), ("miss", Once(Cool with { Lasts = 3 })), ("status-burning", Again(4, Warm with { At = 0, Lasts = 4, Goes = 2 })));
         using var b = Fought(data);
         void Moves(bool so) => b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = !so });
         Moves(false);
@@ -299,11 +324,12 @@ public partial class StageEffectsTests
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         for (var i = 0; i < 20; i++, b.H.Frame())
             Assert.Null(Sky(b));
-        // The next one comes out of the dark, as ever. (With the figures gone there is no stage any more.)
+        // The next one comes out of the dark, as ever, and in its own colour. (With the figures gone there is no stage any more.)
         if (b.Figures.Scene is null)
             return;
-        PlayNow(b, "enemy-1", "hit");
+        PlayNow(b, "enemy-1", "miss");
         Assert.InRange(Shares(b, 5)[^1], .01f, .3f);
+        Assert.Equal("linear-gradient(#2040c0, #2040c0 47%)", Sky(b)!.GetStyle("background"));
         b.Figures.Effects.Clear();
     }
 
