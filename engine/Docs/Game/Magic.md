@@ -378,6 +378,14 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
 - **GM7-78, GM7-79. The looks of Basic and of Water** ("Step D2"; a page with 34 films and pictures, 2026-12-27): (a) as shown (recommended); (b) with changes the user names; (c) another idea.
 - **GM7-88. What does a falling star of Basic (strong, at all) come apart into?** (a) Its own dark pieces and two panes with signs, which nobody takes for ice (recommended; drawn so); (b) bright white shards, near to Chilled and Frozen.
 - **GM7-89. Which light do strong Basic and Water spells throw?** GM7-68 says each in its element's own colour, and both are blue. (a) Basic a silver grey, Water a deep teal, which everybody tells apart (recommended; drawn so); (b) each in the exact blue of its drawings.
+- **GM7-94: does what strikes a random or another enemy reach somebody whom "no single-target attack or spell can reach" (Shadow Step)?** That is a spell's bolt (Arcane Barrage, Crystal Shards, Tornado, Ball Lightning, and the second target of Chain Lightning and Starfire Spear) and the Starfall Orb's falling star; with A15 the Forked Lightning Rod's second strike too. (a, recommended, built for both) No: it takes one of the others; with
+  nobody else there it is lost. (b) Yes: nobody aims it, so it can take them. (c) It can take them and is lost then. (d) A spell's bolt can't, an artifact's star can: a star is neither attack nor spell.
+- **GM7-95: is a turn meter pushed back a harmful effect that the immune are spared?** Today only what locks Speed keeps a push off, a class's as a spell's. (a, recommended) Yes: whoever is immune to harmful effects, or Steadfast, isn't pushed back, as they lose no AP; it is told as refused. (b) As now: everybody is pushed.
+  (c) The immune aren't, the Steadfast are.
+- **GM7-96: do weapons that never miss miss somebody with a chance to be missed (Tempest Veil)?** (a, recommended, built) No: what never misses never misses. (b) Yes, the chance is a draw of its own that asks nobody.
+- **GM7-97: what is "its next attack or spell" (Reprimand and the like)?** (a, recommended, built) The next one that would do damage, whether it hits or misses; a spell that does none is passed over. (b) The next thing cast or struck, also a healing. (c) The next one that hits: a miss leaves it waiting.
+- **GM7-98: do Action Points that several spells take from the same next turn add up?** (a, recommended, built) No: the most counts, together with roots, as two roots do; an imbalance, a trap and a Shock come on top as today. (b) Spells' add up among themselves: two Avalanches can take 2. (c) Everything adds up, roots too.
+- **GM7-99: a blow at whoever "takes 15% less damage" from the striker (Contempt) also spreads to others. How much do these take?** (a, recommended, built) The blow's stated share of what it did, so less too: as with Armor, a guard or a barrier of the one struck (GM5-9). (b) As much as without Contempt: only its caster is spared.
 
 
 ## What exists (checked against the code, 2026-12-25)
@@ -653,7 +661,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A21 | Control Weather in a battle, with the tests' 23 kinds | S | A8 | here |
 | A22 | the 11 class kinds a cast sets off: repeated, copied, interrupted, paid back, points; "a spell was cast" as a trigger | M | A9, A20 | here |
 | A23 | the known spells on the sheet, with ranks and money paid | S | A3 | done 2026-12-26 |
-| A24 | effects 6: numbers of a fighter for some turns, turns and Action Points, who may act on whom | M | A8 | here |
+| A24 | effects 6: numbers of a fighter for some turns, turns and Action Points, who may act on whom | M | A8 | done 2026-12-27 |
 
 - **A1.** `Tools/OldGameOracle/modules/magic-numbers.cjs` and `magic-casting.cjs`, over `shared/battle/kit.cjs`: power, Mana, AP and elements of the 388 old spells on heroes with races, artifacts and
   gear; every old kind of effect cast by a hero and by an enemy with scripted draws, refusals, misses, streaks, summons, Lament, the fork, Echo Bell, the Impshield; the seven unchanged spells whole.
@@ -1900,6 +1908,90 @@ Their rows are in `Combat-Log.md`, "Spells".
 | A14 | War Horn |
 | A24 (6) | Elemental Screen, Smoke Screen, Swirling Eddy, Undertow Spear, Aether Severance, Drowning Depths |
 
+### Step A24: turns and Action Points, damage of an element, misses, who may act on whom (2026-12-27)
+
+Every kind of part and every effect that waited for A24 has its rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellEffects.cs`** has them all in one place, with one function for each question, which the older files ask where such a thing is asked already: Action Points at once or off somebody's next turn; damage of an element taken; damage dealt to one alone, or
+  by the next attacks and spells; a chance to miss; a maximum of HP that changes for a while; who can't flee, who can't cast, who can't be chosen.
+- **What lasts is a `BattleEffect.Held`**, the data's own effect as it is (`FleeDisabled`, `IncomingElementDamagePercent`, `IncomingAttackMissChance`, `DamageDealtPercent`, `Untargetable`, `MaxHpPercent`, `SpellcastingDisabled`, `IncomingWeaponHitPercent`), as A8's and A9's are. So a race's or a class's
+  own would count as well where such an effect may stand there, a save needs nothing new for them, and `BattleEffect.Magic.cs` wasn't needed.
+- **A maximum of HP** is the battle's fixed one (`Fighter.FixedMaxHp`, what is saved) and what lasts on the fighter (`TimedTotals.MaxHpPercent`); everything that asks `Fighter.MaxHp` gets both.
+- **`LaterSteps`** has no line of A24 any more.
+
+**How it goes, where the drafts left it open:**
+
+- **Lost Action Points** go off the next turn, as those roots take do: of several spells' the most, and of theirs and roots' the larger one. An imbalance, a trap and a Shock take theirs beside it. Whoever can't get harmful effects or is Steadfast loses none (as with roots); one who becomes Steadfast before its turn neither; a
+  cure of everything gives them back (GM5-22). `TakeNext` (`Battle.Applied.cs`) is the one place for the three: roots, an imbalance, a spell; each keeps its own field and its own words.
+- **A Battle Standard** never has a turn: a spell takes no Action Points off its next one and doesn't push its turn meter, says nothing of it and draws no chance for it, as a thrown poison and the Gravity Well leave it out. (That an imbalance, a class's roots or a class's push reach one, and that one "can't flee" or
+  is stunned, is as it was.)
+- **"You regain 2 AP"** (Zephyr Execution): at once, up to what the turn started with. Nothing is told if there was no room.
+- **The turn meter's shares** are of the whole meter. Pushed back it can't fall below 0, and whoever wears what locks Speed isn't pushed back, as with a class's push. That who is immune to harmful effects is pushed all the same is asked (GM7-95).
+- **Damage of an element** counts for whatever it comes from if the effect names no kind of attack: a spell, a blow (each of its two elements for its share, as with resistances), a burn, a poison, a status, the rest of one that a reaction or a spell deals at once, thorns, a trap, what is thrown back. If it names kinds, for hits of these
+  kinds alone. It is no resistance: penetration doesn't touch it, and it adds up with the other shares of the damage taken. Of a spell's two elements the one that is lowered least counts. What isn't a hit keeps 1 at the least, unless all of it is held off.
+- **"Less damage to you"** (Contempt) is for whoever put it there; two casters' stand side by side. It goes by who is struck, so it isn't in a blow at somebody else: what reaches its caster as a share of one (a cleave, a splash, an Arrowtip Rain, a spell's share for the others, Electrocute's for the other Soaked ones) is lessened, and so is what
+  comes back to them (thorns, a trap, a spell thrown back). A share on somebody the hit itself struck (an echo) has it in it and isn't lessened twice. A blow at the caster is smaller, so what spreads from it to the others is a share of less, as when the caster's Armor or a barrier holds some of it off (GM5-9; asked, GM7-99). A Keening's
+  cleave, which nothing lowers, isn't lowered; a burn or a poison is as large as it was laid.
+- **"Its next attack or spell"** (Reprimand) is one action whole, however many it strikes and however often, off hand and splash too. One that misses was the next one all the same; one that does no damage isn't; nor what answers somebody else's (a riposte, thorns, a bomb). What a spell puts on its own caster is for the next one. What the
+  battle foretells (the numbers beside an attack, the enemies' choice) knows it.
+- **Less Accuracy against somebody** (Deflect Missiles, Smoke Screen) is asked where a class's own is, by the kind of weapon.
+- **A chance to miss** (Tempest Veil) is a second draw, only for a blow that would hit. A spell has one draw with the chances it had already added up. It counts for the kinds it names; one that names none is for attacks, not for spells. A weapon that never misses isn't asked (GM7-96).
+- **Maximum HP:** the HP don't grow with it. What is above it as it falls back is lost; that is no damage, so nothing keeps it off, nothing answers it and nobody has struck. A maximum can fall for a while as well (nothing of the game does it yet), to 1 at the least. After the battle nobody has more than their own.
+- **Who can't flee** can't try; another one of the party still can for all. **Who can't cast** can do everything else.
+- **Who can't be chosen** (Shadow Step): no attack, no spell for one, no taunt that draws them, no step before an ally, and the enemies' choice doesn't see them. What strikes everybody strikes them too: a spell or a skill for all, "every other enemy", a splash, a bomb. They still count for whoever faces them and for who flees. A bolt that
+  strikes "a random enemy" or "another enemy" takes one of the others, and so does a Starfall Orb's star (GM7-94). Their own side can help them.
+- **HP each turn "unless damaged by an element"** put on somebody for some turns stops now (the note of step A3); until now that half of the effect was passed over.
+- **Speed losses ended** (Fresh Breeze) are A8's cure of what lowers one attribute; nothing was missing.
+
+**What is told:** `LossAwaits` and `ActionPointsLost` have a cause of their own, `ActionPointLoss.Spell`: "Avalanche staggers Bandit Captain: 1 AP lost on their next turn.", then "Bandit Captain still reels from a spell and loses 1 AP." Refused: "You shrug off Earthquake.". "You recover 2 AP with Zephyr Execution."; "Gale Spear brings
+Bandit Captain's next turn further away."; "Bandit Captain can't flee for 2 turns."; "Bandit Captain can't cast spells for 1 turn."; "No single-target attack or spell can reach you for 1 turn."; "You lose 100 HP as Verdant Renewal ends."; a lowered maximum "Bandit Captain loses 40 HP to …". The rest as every effect: "You gain
+Elemental Screen for 3 turns.". On the buttons: "Pressure Vortex keeps you from fleeing", "Aether Severance forbids it". No event is new.
+
+**Changed against the design:**
+
+- No number of `battle.effect` (119 to 130) or `effect` (295 to 304) is used, nor of `battle.fighter` (32 to 35), `battle.state` (15), `battle.traits` (19, 20) and `battle.tally` (17, 18): they are free. **One number is new: `battle.waiting-losses` 4 (`spells`)**, version 1; its layout, that of `battle.fighter`, and the fixture
+  `every-part` were recorded anew.
+- `BattleEffect.Magic.cs` isn't there.
+
+**Changed in what was there:**
+
+- `Battle.OpponentsOf` is who can be chosen; who is reached is `WithinReachOf` (its old body), for whatever strikes all.
+- `Hit.Foreseen` says that a hit is only looked at. `Hit.Struck` whom the hit struck that a share is of. `ShareOf` (thorns, traps, what is handed on) knows the damage's element, whose it is, and whether that one's bonuses are in it (`settled`; before: nobody's name); Burning, poisons and statuses go through `OfElements`.
+- `HeldFast` is `HeldBy`: the effect that keeps somebody from fleeing, for its name on the button.
+- `Battle.Harms` lost the lines that stood in for the rules of A24.
+- `Root` and `Stagger` are `TakeNext`.
+- `CallStars` (the Starfall Orb) passes by who can't be chosen.
+
+**Checked:**
+
+- `BattleSpellEffectsTests` (36 tests), by hand from the drafts' sentences with a spell's power of 1000: a test for each different sentence, the game's own records where they are there (Seismic Cathedral, Avalanche, Earthquake, Mudslide, Undertow Spear, Drowning Depths, Zephyr Execution, Gale Spear, Pressure Vortex, Aether Severance, Deflect Missiles,
+  Tempest Veil, Elemental Screen, Phoenix Mantle ...), a spell made in the test for those of elements still to come (Contempt, Reprimand, Verdant Renewal, Shadow Step). `BattleStoryTests` has every new sentence.
+- `OldCastingTests`: 135 scenes to their end (131 before), 906 steps, 385 spells cast; no scene waits for A24 any more. The four are the old game's fleeing under "flee-disabled" and its misses of ranged attacks; `OldScenes` reads both.
+- `BattleStatePlayTests`: the random play casts four more spells with every part of A24, saved and opened before every action, under every weather too. It found that an enemy could leave a battle with HP above its own maximum; mended.
+- `GameSpellsCastTests`, `SpellKindsTests`: 25 spells more are whole and are cast.
+- **121 rules broken one at a time, each noticed**: 119 of them built once behind switches, two by `mutate.py`. 19 of the first 114 weren't noticed at first; the tests for them were written then (the shares of two elements, a riposte and a skill
+  beside "the next attack", what a splash, a bomb, a skill for all, a class's condition and an escape do with somebody who can't be chosen, two effects of one spell side by side, a stronger reaction's, an enemy's maximum at the battle's end, the points in a saved battle). One line that nothing could notice was dead and went.
+- **A critic's six points** were mended after it: Contempt in what is a share of a blow at somebody else and in what comes back; a Battle Standard and its turns; the Starfall Orb's star; one place for the points off the next turn; the comment above `WhyNotAct`; Calm Within, which a test named and didn't cast. 39 rules more were broken behind
+  switches, each noticed; five weren't at first (a smaller root after a larger one, an effect on all somebody's damage and its thorns, whose artifacts count in thorns and in a spell thrown back, a star and a Standard), and the tests hold them now.
+- **Each of the 25 spells that are whole by this step was cast once and what the story tells read beside its text**, with two rounds of turns after it: no difference.
+- The enemies' choice isn't changed (`Mind`); that it never picks somebody who can't be chosen is held by a test.
+
+**Run:** on the CPU Vulkan, Debug: 937 of 937: every class of `Battles/` and `Magic/` of the battle's rules (`BattleStatePlayTests` too), the old scenes, `MindTests`, `JudgementTests`, `BattleStoryTests`, `BattleTextsTests`, `BattleScreenTests`, `BattleShowTests`, `BattleLogTests` and `LibraryRecordLayoutTests`. After it, with the last tests in, 268 of 268: `BattleSpellEffectsTests`, the reactions, items and blows once more, and `OldClassesTests`, the old screens of the battle, sounds, learning, ranks and drafts.
+
+**Asked:** GM7-94 to GM7-99 ("Open questions").
+
+**Not checked:** a GPU and Windows; `Statventure.Tests` (no file of `Engine/` has changed) and the rest of the suite; the battle's screen but for the story's sentences and the buttons' words; how the numbers balance; Lightning's and the later elements' spells beyond those that are there.
+
+**For later steps:**
+
+- A10: a glyph, an answer or a charge that does damage in somebody else's action isn't "the next attack or spell" (`_acting` is the other's). In `Battle.SpellParts.cs` its `cast.GoesOn` and `cast.At is null ? LetGo(…) : 1` stand in the same lines as the Standard's exception and `Struck`: both stay.
+- A11: a share of a hit that is taken for somebody else (GM7-62) meets a ward against its element only if it goes through `ShareOf` or `OfElements`.
+- GM7-81: a dispel can't take a `Held` effect today. If it may take a raised maximum, it has to call `LoseSurplus` as `End` does.
+- GM7-77: a Burning that comes from a hit a ward has lowered is lowered once more as it burns, if the ward names no kind of attack.
+- `weapon-hit-percent` still only tells ranged weapons from others: the check takes no other type and no spell needs one.
+
+**What waits for others yet** among the spells with a part of A24's: Calm Within, Grounding and Phoenix Mantle (A11), Static Cage (A10), Imp Retinue and the Storm Roc (A14), Wheel of the Year's winter (GM13).
+
 ### Steps A17 and A19: learning, the Augmentation Circle, the shops of the Tower and the Institute (2026-12-26)
 
 Rules only: a hero in, the hero after it out. The windows are C5 to C8. In `Game/Statventure.Game.Data/`:
@@ -2453,4 +2545,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-27, A9 done** (the same session, at night): what goes by the damage, healing, and what is taken or stolen; 100 of the 140 spells of Basic, Fire and Water can be cast whole. Read by somebody else (6 points: five held and mended, the sixth is a question). GM7-80 to GM7-85 are asked.
   **A5's second half done:** the Earth, Wind and Lightning spells are whole, 274 of the 549 now, each element read against its drafts by somebody else (all points held and mended). GM7-86 and GM7-87 are asked.
   **D2's first two elements are drawn as samples:** the light of strong spells (in the game's player, GM7-56), Basic and Water; judged by somebody else (11 points, all held and mended). GM7-78, 79, 88 and 89 are asked.
-  Being built: A10, A24, the samples of Earth and Wind.
+  **A24 done:** Action Points and the turn meter by spells, damage of an element, misses, maximum HP for some turns, who can't flee, cast or be chosen; 25 spells more are whole. Read by somebody else (6 points, all held and mended). GM7-94 to GM7-99 are asked.
+  Being built: A10, A11, the samples of Earth and Wind.

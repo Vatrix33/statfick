@@ -269,6 +269,23 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `ManaLost` + `ManaRestored` | none | You give 39 Mana to Mira Fenwick, who gains 46. |
 | `EffectBegan` | none | Bandit Captain can't be healed for 2 turns. |
 
+**Spells: turns and Action Points, who may do what** (GM7 step A24; no old line for any of them)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `LossAwaits` | none | Avalanche staggers Bandit Captain: 1 AP lost on their next turn. |
+| `ActionPointsLost` | none | Bandit Captain still reels from a spell and loses 1 AP. |
+| `ActionPointsLost` | none | You still reel from a spell and lose 2 AP. |
+| `LossRefused` | none | You shrug off Earthquake. |
+| `ActionPointsGained` | none | You recover 2 AP with Zephyr Execution. |
+| `MeterPushed` | none | Gale Spear brings Bandit Captain's next turn further away. |
+| `EffectBegan` | none | Bandit Captain can't flee for 2 turns. |
+| `EffectBegan` | none | You can't cast spells for 1 turn. |
+| `EffectBegan` | none | No single-target attack or spell can reach you for 1 turn. |
+| `EffectBegan` | none | You gain Elemental Screen for 3 turns. |
+| `EffectEnded` + `HpLost` | none | You lose 40 HP as Verdant Renewal ends. |
+| `EffectBegan` + `HpLost` | none | Bandit Captain gains Withering Touch for 2 turns.<br>Bandit Captain loses 40 HP to Withering Touch. |
+
 **The weather** (step A7; nobody sets one before GM7)
 
 | Event | The old line | The line now |
