@@ -5,7 +5,9 @@ What the battle's stage shows of blows, statuses, reactions, traps and spells is
 | File | What it makes |
 | --- | --- |
 | `draw.py` | the game's drawings, `Assets/Data/data/battle/stage-drawings/` (`Docs/Game/Combat.md`, steps D1 and D2). The entries that show them (`stage-effects/`) are written by hand |
-| `spells.py` | how spells look, drawings and entries (`Docs/Game/Magic.md`, step D1). **Samples:** they lie in `samples/`, not in the game |
+| `spells.py` | how spells look, drawings and entries (`Docs/Game/Magic.md`, steps D1 and D2): writes and checks them. **Samples:** they lie in `samples/`, not in the game |
+| `pattern.py` | what all elements share: the pen, the drawings made of an element's tooth and bit, every moment |
+| `fire.py`, `basic.py` | an element each: its table and its own drawings |
 
 ```
 draw.py             writes the drawings        draw.py --check      says which file isn't what it draws
@@ -17,7 +19,7 @@ spells.py           writes samples/            spells.py --check    the same, an
 
 `samples/` is laid out as the game's data is, so it lies over it exactly as a mod's folder does. Once the looks are chosen, `FOLDER` in `spells.py` becomes the game's folder, and `samples/` goes.
 
-- `data/battle/stage-drawings/fire-*.json`: the drawings.
+- `data/battle/stage-drawings/<element>-*.json`: the drawings.
 - `data/battle/stage-effects/`: one entry a moment, named `<moment>-<element>-<kind>[-many][-high]`. The moments: `cast` (the caster), `flies` (the way to one enemy, or along the ground to each), `falls`
   (from above on each), `impact` (whoever is struck, helped or called), `miss`. The game is to look for the particular name first and take the next plainer one where there is none.
 - `data/battle/stage-effects-other/`: the other way of a moment, for the questions asked.
@@ -25,11 +27,12 @@ spells.py           writes samples/            spells.py --check    the same, an
 **`--check`** also says: an outline that goes over itself or leaves its square of 100, an empty picture, a colour that is missing or too many, a drawing that isn't there or that nothing shows, a drawing's name the game
 has already, a moment that is seen longer than 1.05 s, a flight that is gone before the longest way ends, a name that is no moment's. And:
 
-- a moment that is missing (`MOMENTS`: an element has all 24; one whose harm comes from the sky or out of the ground gets a shorter list in `ELEMENTS`),
+- a moment that is missing (`MOMENTS`: an element has all 24; one whose harm comes from the sky or out of the ground will need a shorter list),
 - what the ground cuts off: a standing part whose lowest corner is more than 3 cm under the ground at any time it is seen,
 - what hides chest and face longer than a seventh of a second, all parts before the body together,
 - a call's gate that is open longer than 0.72 s: the newcomer stands then and the next beat begins,
-- a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, its core passes the body, or the hit's first picture is lower than what came.
+- a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, its core passes the body, or the hit's first picture is lower than what came,
+- a strong spell without its light or a weak one with one, a light that sinks between the hand and the hit or before the next spell's comes, a light that leaps.
 
 **The films:** `BattleLooksFilms.Spells` in `Tests/Statventure.Game.Tests` plays the samples on the game's own stage with a made-up cast. `STATVENTURE_BATTLE_LOOKS=<folder>`, `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern of
 names>` ("." for all), `STATVENTURE_BATTLE_LOOKS_STEP=3` for a quick look at twenty pictures a second. They come as PNGs, a folder a film, with `times.txt`: when what happens. The samples are read from this folder:
@@ -37,8 +40,21 @@ a change needs no build.
 
 ## Drawing another element
 
-`spells.py` holds the pen (tongues, wheels, beads), then for each element its colours, `<element>()` with the drawings and `<element>_moments()` with the entries. What the moments share, and what each element brings of its
-own, is said in `Docs/Game/Magic.md`, step D1.
+An element is a file of its own (`basic.py` is the example) with three things, and its name in `ELEMENTS` in `spells.py`, in `SpellElements` in the films and in the films' list of what it must stand apart from.
+
+1. **Its letters,** three functions that everything shared is made of. `tooth(x, y, long, wide, angle, curl)`: what stands on its rings, its foot at x, y, upward. `bit(x, y, r)`: its small light. `wheel(count, inner,
+   outer, curl, turn, uneven, middle, squeeze)`: a round of teeth in one outline. From them `pattern.drawings()` makes the caster's ring and what stands on it, what gathers before the fist, the ring and the flash of a hit, what
+   stands before the legs, what is left of a miss, the lamp and the lights of a help, the hoop and the gate of a call, the round behind a great newcomer.
+2. **Its nine own drawings,** `own()`, by their part in the pattern: `bolt` (weak, flies), `great` and `breaks` (strong, flies, and how it bursts), `run` (along the ground at all), `low` and `high` (the hit, weak: it has a
+   direction; and strong), `surge` (stands up at each), `curtain` and `curtain-behind` (round a gate), `strong-help`. Two more where they differ: `falls` (else `great` falls at all) and `fallen` (its hit; else `high`). A
+   shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`).
+3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
+   ground, the sky's where they meet, how far they turn; for harm and for help. `called` gives the parts the names their files have. `measures` says what differs from Fire's sizes, times and places, by the part, or for one
+   moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
+   `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, and `on` for how it goes on when it
+   misses.
+
+`pattern.moments()` makes the 24 entries from it, with Fire's times. Draw, run `spells.py` and `spells.py --check`, then look at the films `<element>-…`: every rule below was a mistake first.
 
 - X points to whoever did it, Y down in a drawing and up in an entry. An entry's places are metres of an average man, from the feet.
 - A figure hides what is behind it: a burst lies behind (`z` below 0) and is larger than the body, before it is only what stays below the chest or is gone in a seventh of a second.
@@ -48,4 +64,6 @@ own, is said in `Docs/Game/Magic.md`, step D1.
 - What will miss goes past its target from the first, not into it. `BESIDE` says how far, the same numbers as `CastTimes` in the films; `goes_on()` takes the drawing over in the same place and size.
 - The ink line is equally thick on small drawings. What is smaller than a third of a metre has `ink: false` and a dark edge of its own, or is of one colour.
 - Smoke is pale, its shade only below, its bumps of unlike size. Small, dark and with a rim all round it was a stone.
+- Teeth of one length, evenly round, are a flower or a cogwheel: shards want unlike lengths, and one light and one dark face.
+- A sky that turns to a colour takes the paler tones away from what stands before it: an element in the sky's own colour needs its dark tone outside, or its light darker than the sky.
 - Outlines have no holes: a ring is two halves.

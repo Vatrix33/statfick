@@ -1,8 +1,9 @@
 {
   "$types": {
     "battle.stage-effect": 1,
-    "battle.stage-part": 1,
+    "battle.stage-part": 2,
     "battle.stage-part.drawn": 1,
+    "battle.stage-part.light": 1,
     "battle.stage-part.shake": 1,
     "battle.stage-part.sparks": 1,
     "battle.stage-part.tint": 1,
@@ -149,6 +150,16 @@
       "at": 0.12,
       "lasts": 0.3,
       "far": 4
+    },
+    {
+      "$type": "battle.stage-part.light",
+      "at": 0,
+      "lasts": 1.27,
+      "colour": "#b4482c",
+      "horizon": "#f7b96a",
+      "share": 0.62,
+      "comes": 0.2,
+      "goes": 0.5
     }
   ],
   "repeats": 0,
