@@ -11,9 +11,9 @@
       "at": 0,
       "drawing": "basic-lance",
       "every": 0.05,
-      "size": 2.25,
+      "size": 2.217,
       "place": [
-        1.165,
+        1.179,
         1.544,
         -0.548
       ],
@@ -36,7 +36,7 @@
       "every": 0.08,
       "size": 1.25,
       "place": [
-        -1.235,
+        -1.221,
         1.544,
         -0.548
       ],
@@ -70,8 +70,8 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#2f4f68",
-      "horizon": "#a9c4d6",
+      "colour": "#7d8792",
+      "horizon": "#d3dae0",
       "share": 0.62,
       "comes": 0.2,
       "goes": 0.5

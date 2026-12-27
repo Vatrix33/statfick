@@ -21,7 +21,8 @@
         "deep": "#1c5596",
         "light": "#f6fdff"
       },
-      "lies": true
+      "lies": true,
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -37,7 +38,8 @@
       "colours": {
         "deep": "#1c5596",
         "light": "#f6fdff"
-      }
+      },
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -65,8 +67,8 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#12506b",
-      "horizon": "#93d3d6",
+      "colour": "#06485c",
+      "horizon": "#5fb2b4",
       "share": 0.62,
       "comes": 0.2,
       "goes": 0.5

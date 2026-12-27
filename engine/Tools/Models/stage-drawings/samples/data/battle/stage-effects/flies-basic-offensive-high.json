@@ -17,9 +17,9 @@
       "at": 0,
       "drawing": "basic-lance",
       "every": 0.05,
-      "size": 1.15,
+      "size": 0.5,
       "place": [
-        0.025,
+        -0.27,
         1.2,
         0.7
       ],
@@ -29,9 +29,9 @@
         "light": "#f1f8fc"
       },
       "rounds": 3,
-      "grows": 2.783,
+      "grows": 7.4,
       "moves": [
-        2.608,
+        3.567,
         0,
         0
       ]

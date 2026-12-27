@@ -31,8 +31,13 @@ has already, a moment that is seen longer than 1.05 s, a flight that is gone bef
 - what the ground cuts off: a standing part whose lowest corner is more than 3 cm under the ground at any time it is seen,
 - what hides chest and face longer than a seventh of a second, all parts before the body together,
 - a call's gate that is open longer than 0.72 s: the newcomer stands then and the next beat begins,
-- a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, its core passes the body, or the hit's first picture is lower than what came,
-- a strong spell without its light or a weak one with one, a light that sinks between the hand and the hit or before the next spell's comes, a light that leaps.
+- a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, it lies over whoever throws it, its core passes the body, or the hit's first picture is
+  lower than what came,
+- the brightest colour behind a hit's number for longer than a seventh of a second (the number is white),
+- a knot of ink: what stands before the legs has an ink line and is less than 6 cm thick,
+- drops of a burst that fly tail first,
+- a strong spell without its light or a weak one with one, a light that sinks between the hand and the hit or before the next spell's comes, a light that leaps, at one enemy or at eight,
+- lights of two elements that can't be told apart on the stage, by whoever doesn't tell red from green either (less than 8 in Lab, on the ground or in the sky).
 
 **The films:** `BattleLooksFilms.Spells` in `Tests/Statventure.Game.Tests` plays the samples on the game's own stage with a made-up cast. `STATVENTURE_BATTLE_LOOKS=<folder>`, `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern of
 names>` ("." for all), `STATVENTURE_BATTLE_LOOKS_STEP=3` for a quick look at twenty pictures a second. They come as PNGs, a folder a film, with `times.txt`: when what happens. The samples are read from this folder:
@@ -50,7 +55,7 @@ An element is a file of its own (`basic.py` and `water.py` are the examples) wit
    shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`; Water has all but the caster's ring and what runs out over the ground).
 3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
    ground, the sky's where they meet, how far they turn; for harm and for help. `called` gives the parts the names their files have. `measures` says what differs from Fire's sizes, times and places, by the part, or for one
-   moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
+   moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside` (`None`: a miss at all has none), `out-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
    `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, and `on` for how it goes on when it
    misses.
 
@@ -63,10 +68,16 @@ An element is a file of its own (`basic.py` and `water.py` are the examples) wit
 - What flies is placed by its head (`headed()`), not by its middle: it comes from the hand, and it ends at the chest, not behind it. The hit's first picture is as large as what arrived.
 - What will miss goes past its target from the first, not into it. `BESIDE` says how far, the same numbers as `CastTimes` in the films; `goes_on()` takes the drawing over in the same place and size.
 - The ink line is equally thick on small drawings. What is smaller than a third of a metre has `ink: false` and a dark edge of its own, or is of one colour.
+- Small teeth on a ring that lies, each with its rim, are a wreath of black hooks: such a ring has a wavy edge, or no ink line.
 - Smoke is pale, its shade only below, its bumps of unlike size. Small, dark and with a rim all round it was a stone.
 - Teeth of one length, evenly round, are a flower or a cogwheel: shards want unlike lengths, and one light and one dark face.
 - A sky that turns to a colour takes the paler tones away from what stands before it: an element in the sky's own colour needs its dark tone outside, or its light darker than the sky.
-- Signs and strokes are looked at as small as on a phone, and from both sides: an N, an X, a Y or a 7 over somebody's head is read, beside the number most of all.
+- Signs and strokes are looked at as small as on a phone, and from both sides: an N, an X, a Y or a 7 over somebody's head is read, beside the number most of all. Of a few strokes nearly everything is a letter
+  somewhere: Basic's signs are stones joined by lines, and were laid beside a font that has nearly all of them.
+- White shards that point up or stand on a ring are ice, whatever else they are blue of. Broken things lie anyhow, dark outside, and show what they were pieces of.
+- A plate that stands whole behind somebody is a shield that guards them. What strikes breaks in its second picture, and the pieces fly on.
+- What stands open like a gate, with pointed strokes in it, is a gate hung with icicles: a bell of water has a body, and what runs down it has round ends.
+- A drop flies with its round end ahead and its tip behind (`thrown()` in `water.py`). Whatever goes up and comes down again turns on the way.
 - What flies apart is of unlike length, each its own way: evenly fanned it was a peacock's tail, evenly round a flower, drops of one size in two rows were a sign for rain. Two alike that meet are a heart.
 - Hooks round a middle are never three or four: one long turn, or many. A drop with a white core was a pin on a map: it is darker outside and lighter within, not white.
 - What stands round a body stands on the ground: its rounds are higher in the middle, as they are seen from above. With a straight foot, or higher up, it hung in the air.

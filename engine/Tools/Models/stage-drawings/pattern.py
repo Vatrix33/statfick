@@ -385,9 +385,12 @@ def moments(e, pictures):
     moment("miss-offensive-many", [goes_on("run", f"flies-{e.name}-offensive-many", BESIDE["runs"], .05, (-2.8, -1.1, 0), .35), out(.17, .72, -.6, stood(.72, -.4, 34), -.4, (0, .1, 0))], .07, .6)
     # (What fell goes out on the ground beside, small, before whoever stands farther off.)
     x, y, z = BESIDE["falls"]
-    beside = part("tongues", 0, .06, .7, (x, 0, z), measured="tongues-beside")
-    beside["place"][1] = y + stood(beside["size"], 0, e.measures.get("tongues", {}).get("foot", 46))
-    moment("miss-offensive-many-high", [part("ring", 0, .06, 1.2, (x, .03 + y, z), measured="ring-beside", lies=True), beside, out(.18, .85, x + .1, y + .5, z, (0, .5, 0))], .1, .6)
+    # (None where an element has none there: `tongues-beside`.)
+    beside = [part("tongues", 0, .06, .7, (x, 0, z), measured="tongues-beside")] if e.measures.get("tongues-beside", {}) is not None else []
+    for one in beside:
+        one["place"][1] = y + stood(one["size"], 0, e.measures.get("tongues", {}).get("foot", 46))
+    left = out(e.measures.get("out-beside", {}).get("at", .18), .85, x + .1, y + .5, z, (0, .5, 0))
+    moment("miss-offensive-many-high", [part("ring", 0, .06, 1.2, (x, .03 + y, z), measured="ring-beside", lies=True), *beside, left], .1, .6)
 
     # ---------- help ----------
     def candles(size, at=0.0):

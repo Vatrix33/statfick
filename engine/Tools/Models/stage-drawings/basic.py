@@ -1,4 +1,5 @@
-"""Basic (GM7 step D2; Docs/Game/Magic.md): its table and its own drawings. Steel blue (GM7-27), and nothing of it is bent: cut gems, flat panes, and signs of straight strokes."""
+"""Basic (GM7 step D2; Docs/Game/Magic.md): its table and its own drawings. Steel blue (GM7-27), and nothing of it is bent: cut gems, flat panes, and in them signs of stones
+joined by lines."""
 import math
 
 from draw import circle, path, placed, ring, shape
@@ -39,58 +40,78 @@ def star7(x, y, r, turn, inner=.46, squeeze=1.0, long=()):
     return path([(x + px, y + py * squeeze) for px, py in corners])
 
 
-# The signs of its runes: lines that join, by their points and which of them are joined. (Made up: no letters of any people, and none that could be read as a letter or a figure, from
-# either side: a 7 beside whoever was struck was taken for the damage; a great Y was a Y, a stem with two arms a man, and N and X stood over a number. No hooks that turn, nor any other
-# sign that has been a badge of hatred.)
+# The signs of its runes: small stones joined by lines, as constellations are, each by its stones (x, y, how large) and which of them are joined. No letters: strokes alone, whatever they
+# were, came out as a letter of somebody's (Old Hungarian, South Arabian, a syllable of Canada's), as a 7 or an N beside the number, or as a rune that has been a badge of hatred. These were
+# laid beside every sign GNU Unifont draws, both ways round, and none has the shape of one.
 SIGNS = [
-    ([(0, 46), (0, 10), (0, -24), (0, -46), (-22, -12), (22, -36), (22, 34)], [(0, 1), (1, 2), (2, 3), (2, 4), (2, 5), (1, 6)]),
-    ([(0, 46), (0, 17), (0, -17), (0, -46), (-24, 5), (24, 29), (-24, -29), (24, -5)], [(0, 1), (1, 2), (2, 3), (1, 4), (1, 5), (2, 6), (2, 7)]),
-    ([(0, -46), (0, -4), (-22, -4), (22, -4), (-22, 44), (22, 44)], [(0, 1), (1, 2), (1, 3), (2, 4), (3, 5)]),
-    ([(0, 46), (0, 18), (0, -18), (0, -46), (-22, 2), (22, 34), (22, -36)], [(0, 1), (1, 2), (2, 3), (1, 4), (1, 5), (2, 6)]),
+    ([(-24, 30, 1), (2, 18, .7), (22, 40, .9), (12, -14, 1.7), (-14, -42, 1)], [(0, 1), (1, 2), (1, 3), (3, 4)]),
+    ([(-20, -34, 1.7), (-2, 2, .7), (24, -14, 1), (12, 40, 1.1), (-22, 28, .9)], [(0, 1), (1, 2), (1, 3), (3, 4)]),
+    ([(-24, 12, 1), (-2, 34, 1), (22, 8, .8), (2, -14, 1.7), (22, -44, .9)], [(0, 1), (1, 2), (2, 3), (3, 4)]),
 ]
 
 
-def strokes(points, joined, thick):
-    """The outline of joined lines, so thick: once round them, a corner where two meet, square ends."""
-    near = {i: [b if a == i else a for a, b in joined if i in (a, b)] for i in range(len(points))}
-    angle = lambda a, b: math.atan2(points[b][1] - points[a][1], points[b][0] - points[a][0])
-    start = next(i for i in near if len(near[i]) == 1)
-    at, to, corners = start, near[start][0], []
-    while True:
-        # From `at` to `to`; there on along the next line to the left.
-        came = angle(to, at)
-        on = min(near[to], key=lambda c: ((angle(to, c) - came) % math.tau) or math.tau)
-        x, y, h = *points[to], thick / 2
-        side = lambda a: (math.cos(a + math.pi / 2) * h, math.sin(a + math.pi / 2) * h)
-        if on == at:
-            (sx, sy), (dx, dy) = side(came), (-math.cos(came) * h, -math.sin(came) * h)
-            corners += [(x + sx + dx, y + sy + dy), (x - sx + dx, y - sy + dy)]
-        else:
-            # The corner between the two lines' near sides.
-            goes = angle(to, on)
-            half = ((goes - came) % math.tau) / 2
-            far = h / max(.62, math.sin(half))
-            corners.append((x + math.cos(came + half) * far, y + math.sin(came + half) * far))
-        at, to = to, on
-        if (at, to) == (start, near[start][0]):
-            return corners
+def within(outline, frame):
+    """What of an outline (no corner of it turns inward) lies in a frame (likewise)."""
+    way = 1 if sum(x * v - u * y for (x, y), (u, v) in zip(frame, frame[1:] + frame[:1])) > 0 else -1
+    for (ax, ay), (bx, by) in zip(frame, frame[1:] + frame[:1]):
+        side, left = lambda at: ((bx - ax) * (at[1] - ay) - (by - ay) * (at[0] - ax)) * way, []
+        for one, other in zip(outline, outline[1:] + outline[:1]):
+            if side(one) >= 0:
+                left.append(one)
+            if side(one) * side(other) < 0:
+                share = side(one) / (side(one) - side(other))
+                left.append(tuple(a + (b - a) * share for a, b in zip(one, other)))
+        outline = left
+    return outline
 
 
-def rune(kind, x, y, tall, thick, angle=0.0, wide=1.0):
-    """One of the signs, `tall` high about x, y."""
-    points, joined = SIGNS[kind % len(SIGNS)]
+def rune(kind, tall, wide=1.0):
+    """One of the signs about 0, 0, `tall` high: its lines and its stones, each an outline without a corner that turns inward."""
+    stones, joined = SIGNS[kind % len(SIGNS)]
     k = tall / 92
-    return path(placed(strokes([(px * k * wide, py * k) for px, py in points], joined, thick), x, y, angle))
+    at, found = [(x * k * wide, y * k) for x, y, _ in stones], []
+    for a, b in joined:
+        (ax, ay), (bx, by) = at[a], at[b]
+        long, half = math.dist(at[a], at[b]), max(3.6 * k, .55)
+        x, y = -(by - ay) / long * half, (bx - ax) / long * half
+        found.append([(ax + x, ay + y), (bx + x, by + y), (bx - x, by - y), (ax - x, ay - y)])
+    for (x, y), (_, _, large) in zip(at, stones):
+        r = 10 * large * k
+        found.append([(x, y - r * 1.2), (x + r, y), (x, y + r * 1.2), (x - r, y)])
+    return found
+
+
+def pane(tall, by=0.0):
+    """A pane's six corners about 0, 0, by so much smaller all round."""
+    return [(px * (tall * .33 - by), py * (tall * .5 - by * 1.25)) for px, py in ((0, -1), (1, -.58), (1, .58), (0, 1), (-1, .58), (-1, -.58))]
 
 
 def tablets(them, now=0):
-    """Its runes: dark panes with a pale edge, each x, y, tall, lean, kind, and a sign in them; the one that is lit (`now`) has a white one. (The signs alone, in strokes, were a fence where two
+    """Its runes: dark panes with a pale edge, each x, y, tall, lean, kind, and a sign in them; the one that is lit (`now`; or several, or "all") has a white one. (The signs alone, in strokes, were a fence where two
     stood behind each other, and a sign alone was a cactus.)"""
-    six = lambda x, y, tall, lean, by: path(placed([(px * (tall * .33 - by), py * (tall * .5 - by * 1.25)) for px, py in ((0, -1), (1, -.58), (1, .58), (0, 1), (-1, .58), (-1, -.58))], x, y, lean))
-    signs = [rune(kind, x, y, tall * .5, max(min(3.4, tall * .14), tall * .1), lean, tall * .5 / 46 * .5 + .62) for x, y, tall, lean, kind in them]
+    six = lambda x, y, tall, lean, by: path(placed(pane(tall, by), x, y, lean))
+    # (So small as they go, a sign is a dot of ink: they have none.)
+    signs = [[path(placed(one, x, y, lean)) for one in rune(kind, tall * .64)] if tall > 20 else [] for x, y, tall, lean, kind in them]
     shapes = [shape("main", *[six(x, y, tall, lean, 0) for x, y, tall, lean, _ in them]), shape("deep", *[six(x, y, tall, lean, 1.6 + tall * .045) for x, y, tall, lean, _ in them])]
-    dim, lit = [one for i, one in enumerate(signs) if now not in (i, "all")], [one for i, one in enumerate(signs) if now in (i, "all")]
+    lit_, all_ = (lambda i: now == "all" or i in now) if isinstance(now, (str, tuple)) else (lambda i: i == now), list(enumerate(signs))
+    dim, lit = [one for i, sign in all_ if not lit_(i) for one in sign], [one for i, sign in all_ if lit_(i) for one in sign]
     return shapes + ([shape("main", *dim)] if dim else []) + ([shape("light", *lit)] if lit else [])
+
+
+def shattered(tall, x, y, lean, kind, apart, k=1.0, along=(0, 0), signs=True):
+    """A rune's pane that has broken about x, y into four, the sign in it with it: how far they are apart, how large each still is, and how much farther each is on its way."""
+    corners, middle = pane(tall), (tall * .04, -tall * .07)
+    rims, faces, bits = [], [], []
+    for i, (first, last) in enumerate(((0, 1), (1, 3), (3, 4), (4, 6))):
+        piece = [middle] + [corners[j % 6] for j in range(first, last + 1)]
+        mx, my = (sum(c[j] for c in piece) / len(piece) for j in (0, 1))
+        inner = [(mx + (px - mx) * .74, my + (py - my) * .74) for px, py in piece]
+        put = lambda outline: path(placed([((px - mx) * k, (py - my) * k) for px, py in outline], *placed([(mx + (mx - middle[0]) * apart, my + (my - middle[1]) * apart)], x + along[0] * (1 + i % 2 * .5), y + along[1] * (1 + (i + 1) % 2 * .5), lean)[0],
+                                          lean + (26, -34, 40, -22)[i] * apart))
+        rims.append(put(piece))
+        faces.append(put(inner))
+        bits += [put(bit) for bit in (within(one, inner) for one in rune(kind, tall * .64)) if len(bit) > 2] if signs else []
+    return rims, faces, bits
 
 
 def splinter(x, y, long, wide, angle=0.0, aside=.0):
@@ -98,9 +119,9 @@ def splinter(x, y, long, wide, angle=0.0, aside=.0):
     return placed([(0, 0), (-wide * .5, -long * .24), (aside * wide, -long), (wide * .5, -long * .36)], x, y, angle)
 
 
-def faceted(them, faces=3):
+def faceted(them, faces=3, dull=()):
     """Shards that lie about, each x, y, long, wide, angle: a dark rim, and in it two faces, one in the light (3); smaller ones have no rim (2), the smallest are of one colour (1): more
-    were a knot of ink."""
+    were a knot of ink. `dull`: the numbers of those without a white face, for a number is read before them, or they would be ice."""
     def halves(x, y, long, wide, angle, k, up):
         corners = splinter(0, 0, long, wide)
         mx, my = (sum(c[i] for c in corners) / 4 for i in (0, 1))
@@ -112,7 +133,8 @@ def faceted(them, faces=3):
     if faces == 2:
         return [shape("main", *whole), shape("light", *[halves(*one, 1, 1)[1] for one in them])]
     inner = [halves(*one, .7, .8) for one in them]
-    return [shape("deep", *whole), shape("main", *[one for one, _ in inner]), shape("light", *[other for _, other in inner])]
+    lit = [other for i, (_, other) in enumerate(inner) if i not in dull]
+    return [shape("deep", *whole), shape("main", *[one for one, _ in inner])] + ([shape("light", *lit)] if lit else [])
 
 
 # ---------- its own drawings ----------
@@ -144,9 +166,9 @@ def own():
     def lance(step):
         side = lambda by: [(-28 + by * .5, -15.5 + by * 1.35), (-14 - by * .6, -8.6 + by), (45 - by, -8.6 + by), (50 - by * 1.4, 0)]
         blade = lambda by: path([(-50 + by * 2.4, 0), *side(by), *[(x, -y) for x, y in side(by)[2::-1]]])
-        signs = [rune(kind, x, 0, 10.8, 3.1, 0, 1.25) for kind, x in ((1, -5), (3, 12), (0, 29))]
+        signs = [[path(placed(one, x, 0)) for one in rune(kind, 13.4, 1.15)] for kind, x in ((1, -5), (2, 12), (0, 29))]
         now = (step * 2) % 3
-        return [shape("main", blade(0)), shape("deep", blade(2.9)), shape("main", *[one for i, one in enumerate(signs) if i != now]), shape("light", signs[now], path([(-42.5, 0), (-28, -7), (-19, 0), (-28, 7)]))]
+        return [shape("main", blade(0)), shape("deep", blade(2.9)), shape("main", *[one for i, sign in enumerate(signs) if i != now for one in sign]), shape("light", *signs[now], path([(-42.5, 0), (-28, -7), (-19, 0), (-28, 7)]))]
     found["great"] = [lance(step) for step in range(4)]
     # What falls on all: a greater star, and one broad straight trail behind it.
     def comet(turn, way):
@@ -173,31 +195,47 @@ def own():
     # The lance's own shards: tall ones behind the body, all to the far side and up, that part and fly on, and between them its three signs, each on a pane of its own: without them it was ice.
     # (Of unlike length and not in a round: evenly fanned they were a flower.)
     ALL = [(97, 52, 15), (63, 60, 17), (28, 60, 17), (-8, 54, 15), (-28, 38, 12)]
-    PANES = [(81, 39, 27, 1), (46, 44, 31, 3), (11, 40, 27, 0)]
+    # (The number is read above the head: the pane there has a dull sign, the two shards beside it no white face.)
+    PANES = [(84, 41, 27, 1), (40, 47, 31, 2), (4, 43, 27, 0)]
     def fan(near, k, them=ALL, faces=3, spread=1.0, panes=0.0, out=0.0):
         way = lambda lean, far: (17 - math.cos(math.radians(lean)) * far, 10 - math.sin(math.radians(lean)) * far)
-        shards = faceted([(*way(lean, near + i % 2 * 5), long * k * (1 - max(0, near - 12) / 90), wide * spread, -90 + lean) for i, (lean, long, wide) in enumerate(them)], faces)
-        return shards + (tablets([(*way(lean, far * (.55 + .45 * min(1, panes)) + out), tall * panes, (45 - lean) * .3, kind) for lean, far, tall, kind in PANES], "all") if panes else [])
+        shards = faceted([(*way(lean, near + i % 2 * 5), long * k * (1 - max(0, near - 12) / 90), wide * spread, -90 + lean) for i, (lean, long, wide) in enumerate(them)], faces, dull=(0, 1, 2))
+        return shards + (tablets([(*way(lean, far * (.55 + .45 * min(1, panes)) + out), tall * panes, (45 - lean) * .3, kind) for lean, far, tall, kind in PANES], (1, 2)) if panes else [])
     found["high"] = [fan(1, .66, spread=.9, panes=.75), fan(3, .9, panes=.95), fan(5, .94, panes=1.05), fan(10, .86, spread=.95, panes=1, out=4), fan(20, .7, ALL[:4], spread=.86, panes=.85, out=8), fan(33, .5, ALL[:3], spread=.7, panes=.76, out=9), fan(44, .3, ALL[:3], 1, .5)]
-    # The star that fell breaks as the one that flew: its points fly apart, up and to both sides, clear of the ground from the start. (Shards that stood in the ground were ice.)
-    def thrown(near, k, faces=2):
-        them = [(-78, 28, 17, .66), (-43, 42, 20, .9), (-14, 38, 18, 1), (16, 44, 20, 1), (46, 40, 20, .9), (80, 29, 17, .66)]
-        return faceted([(math.sin(math.radians(lean)) * near * far, 42 - math.cos(math.radians(lean)) * near * far, long * k, wide * min(1, k + .2), lean) for lean, long, wide, far in them], faces)
-    found["fallen"] = [thrown(7, .85), thrown(15, 1), thrown(22, 1), thrown(30, .86), thrown(40, .6), thrown(47, .38, 1), thrown(52, .22, 1)]
+    # The star that fell comes apart into what it was made of: its own points, flat and dark, and two runes, each on its pane, that fly up and to both sides. (White shards that pointed up from
+    # the ground were ice, at every size.)
+    # (In its first picture it is still the star, cracked. Its points are of unlike length and lie anyhow: all alike round a middle they were a flower.)
+    def apart(far, k, panes=0.0, faces=2):
+        tips = [(-100, 29, 24, 10, .75), (-17, 36, 25, -24, .8), (24, 30, 23, 30, 1.05), (88, 34, 25, -16, .7)]
+        whole, inner, middle = [], [], (0, 8)
+        for lean, long, wide, turns, way in tips:
+            x, y = middle[0] + math.sin(math.radians(lean)) * (far * way + 9), middle[1] - math.cos(math.radians(lean)) * (far * way + 9) * .86
+            piece = [(px * wide * k, py * long * k) for px, py in ((-.5, .12), (0, -1), (.5, -.04), (.16, .2), (-.12, .04))]
+            whole.append(path(placed(piece, x, y, lean + turns * far / 30)))
+            inner.append(path(placed([(px * wide * k, py * long * k) for px, py in ((-.27, -.04), (0, -.7), (.25, -.1))], x, y, lean + turns * far / 30)))
+        them = [(math.sin(math.radians(lean)) * out * (.5 + far / 40), middle[1] - math.cos(math.radians(lean)) * out * (.5 + far / 40), 33 * panes, tilt, kind) for lean, out, tilt, kind in ((-60, 38, -14, 0), (56, 38, 12, 2))] if panes else []
+        return [shape("deep", *whole), shape("main", *inner)][: faces] + (tablets(them, "all") if them else [])
+    crack = path([(-32, -17), (-7, -3), (2, -11), (28, 15), (4, 0), (-5, 7)])
+    cracked = [shape("deep", star7(0, 4, 40, 6, .56)), shape("main", star7(0, 4, 31, 6, .56)), shape("light", star7(0, 4, 19, 6, .6)), shape("deep", crack)]
+    found["fallen"] = [cracked, apart(8, .96, .8), apart(14, .92, .96), apart(19, .82, .92), apart(23, .66, .8), apart(26, .46, .56), apart(28, .4, 0, faces=1)]
     # Runes that light up one after another along the ground, the newest ahead, the tallest and the brightest; behind them only stones that go out.
     def row(step):
         them = [(-28, 48), (6, 36)]
         stones = [gem(x, 46, tall * (1 if (i + step) % 2 else .8), 9, lean) for i, (x, tall, lean) in enumerate(((29, 21, 12), (42, 14, 18)))]
         return tablets([(x, 46 - tall / 2, tall, 0, i + step) for i, (x, tall) in enumerate(them)]) + [shape("main", *stones)]
     found["run"] = [row(0), row(1), row(2), row(3)]
-    # The rune that flares up at each, behind the body on the far side, where the row ran to, and shards that break from the ground on the near one. It rises and is gone.
-    def rises(tall, up, thick=1.0, faces=3):
-        return tablets([(-21, 45 - up - tall / 2, tall, -8, 1)]) + faceted([(x, 45 - up * .7, tall * high, 13 * thick, lean) for x, high, lean in ((15, .72, 14), (29, .5, 30))], faces)
-    found["surge"] = [rises(28, 0, .7, 1), rises(70, 0), rises(76, 1), rises(66, 14, .9), [shape("main", *[gem(-21 + x, 6 - y, 17, 9, lean) for x, y, lean in ((-9, 0, -30), (8, 5, 20), (-2, 22, -4))])]]
-    # Shards before the legs, low.
-    def stand(tall, spread, up=0.0, faces=2):
-        return faceted([(x * spread, 46 - up, tall * high, 15 if faces == 2 else 9, lean) for x, high, lean in ((-20, .72, -24), (0, 1, 3), (20, .78, 22))], faces)
-    found["tongues"] = [stand(38, .8, 0, 1), stand(66, .95), stand(74, .95), stand(52, 1, 22), stand(24, 1.15, 50, 1)]
+    # And at each: the rune rears up on the near side, falls on the body and breaks there; its pieces, the sign in pieces with them, fly on past it. (It stood behind the body as a whole: a shield that
+    # guarded it.)
+    def breaks(apart_, k, along, signs=True):
+        rims, faces, bits = shattered(64, 0, 12, -26, 1, apart_, k, along, signs)
+        return [shape("main", *rims), shape("deep", *faces)] + ([shape("light", *bits)] if bits else [])
+    found["surge"] = [tablets([(17, 18, 54, -10, 1)]), breaks(.05, 1, (4, 1)), breaks(.32, .94, (-4, -5)), breaks(.55, .82, (-9, -9)), breaks(.8, .6, (-12, -10)), breaks(.9, .4, (-12, -8), False)]
+    # Chips before the legs, low and flat, that fly off to both sides. (Upright they were ice that grew there.)
+    def chips(far, k, faces=2):
+        them = [(-1, 7, 34, 23, -80), (1, 9, 31, 22, 72), (-1, -5, 28, 21, 22)]
+        corners = [(way * (near + far), 39 - far * (.12 if abs(lean) > 60 else .62), long * k, wide * k, lean + way * far) for way, near, long, wide, lean in them]
+        return [shape("deep", *[path(splinter(*one)) for one in corners]), shape("main", *[path(splinter(x + math.sin(math.radians(lean)) * long * .16, y - math.cos(math.radians(lean)) * long * .16, long * .62, wide * .5, lean)) for x, y, long, wide, lean in corners])][: faces]
+    found["tongues"] = [chips(0, .95), chips(3, 1), chips(6, .97), chips(9, .9)]
 
     # ---------- help ----------
     # A dome of flat panes that stands on the ground behind whoever is helped: three-cornered ones, set in from the ground up, bright by turns, that part and rise. (It is seen from above: its
@@ -263,8 +301,8 @@ def own():
 
 BASIC = Element(
     "basic", HARM, HELP, lean="#22394a", hole="#142430", glints=("#ffffff", "#8fb8d2"),
-    light=("#2f4f68", "#a9c4d6", .62), help_light=("#7fa3ba", "#f4fafd", .5),
+    light=("#7d8792", "#d3dae0", .62), help_light=("#c4c8cf", "#fafafa", .55),
     tooth=gem, bit=brilliant, wheel=cut, own=own,
     called={"bolt": "star", "great": "lance", "breaks": "burst", "low": "points", "high": "shards", "run": "runes", "surge": "signs", "falls": "comet", "strong-help": "dome", "curtain": "stones", "fingers": "doorway"},
     # (The star is held by its middle, and is broader than Fire's dart: it needn't be as long. The lance is held by its tip, which comes to the chest.)
-    measures={"bolt": {"size": .8, "grown": 1.75, "held": -19, "begins": -.15}, "great": {"size": 1.15, "grown": 3.2, "held": -50, "begins": -.55, "slows": .9, "on": (-10, -2.4)}, "falls-down": {"size": 1.7, "held": -19}, "high": {"by": 1.06}, "strong-help": {"by": 1.1, "place": (0, 0, -.35), "foot": 45}, "out": {"ink": False}, "ring-beside": {"ink": False}, "tongues-beside": {"ink": False}})
+    measures={"bolt": {"size": .8, "grown": 1.75, "held": -19, "begins": -.15}, "great": {"size": .5, "grown": 3.7, "held": -50, "begins": -.52, "slows": .9, "on": (-10, -2.4)}, "falls-down": {"size": 1.7, "held": -19}, "high": {"by": 1.06}, "strong-help": {"by": 1.1, "place": (0, 0, -.35), "foot": 45}, "out": {"ink": False}, "ring-beside": {"ink": False}, "tongues-beside": None, "out-beside": {"at": .08}})

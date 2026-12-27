@@ -98,9 +98,14 @@ def tongue(x, y, long, wide, lean, way=1, sag=0.0, foam=(.42, .5, 4), stream=Tru
     return breaker(sunk(back), sunk(face), (foam[0], wide * foam[1], foam[2]) if foam else None, ((.42, .08, .74, wide * .3),) if stream else ())
 
 
+def thrown(x, y, r, lean):
+    """A drop that flies `lean` degrees (0 away from whoever struck, 90 up): round ahead, its tail behind it."""
+    return drop(x, y, r, 1.9, 90 + lean)
+
+
 def spray(them, name="light"):
     """Drops that fly: each x, y, how thick, which way it goes (degrees, 0 away from whoever struck, 90 up)."""
-    return shape(name, *[drop(x, y, r, 1.9, -90 - lean) for x, y, r, lean in them])
+    return shape(name, *[thrown(*one) for one in them])
 
 
 def bubble(x, y, r):
@@ -183,18 +188,26 @@ def own():
         if r:
             lump = [pol(r * k * (.72 + (.26 + .12 * math.sin(a / 57.3 * 2 + 1)) * abs(math.sin(math.radians(a * 3.5 + 20)))), a) for a in range(0, 360, 8)]
             shapes.append(shape("light", path(lump)))
-        return shapes + ([spray([(*pol(drops_ * k * (.9 + far * .14), a + 26), 3.2, 180 - a) for a, far, _ in them[:: 1 if not long else 2]])] if drops_ else [])
+        return shapes + ([spray([(*pol(drops_ * k * (.9 + far * .14), a + 26), 3.2, 180 + a + 26) for a, far, _ in them[:: 1 if not long else 2]])] if drops_ else [])
     found["breaks"] = [burst(1, 12, 32, 17, 25), burst(1, 28, 18, 12, 0, 43), burst(1, 0, 0, 0, 0, 44)]
     found["flash"] = [burst(.8, 12, 30, 16, 23), burst(.8, 27, 17, 12, 0, 44), burst(.8, 0, 0, 0, 0, 48)]
     # The wave breaks over the body. It stands up behind it, on the side it came from; its crest comes down beyond, and whoever is struck stands in its hollow.
     found["high"] = over()
     # Water that laps up before the legs, all of it to the far side.
-    found["tongues"] = [laps(22, .85), laps(48, .95), laps(56, 1), laps(40, 1.05), laps(16, 1.15, False)]
+    # (Never lower than this, not in the first picture nor in the last: small and with a rim all round they were black hooks.)
+    found["tongues"] = [laps(41, .9), laps(51, .96), laps(56, 1), laps(42, 1.06)]
+    # What runs out over the ground (it lies): a round of water, its outer edge in lumps of unlike size. (Of the pattern's teeth, each with its rim, it was a wreath of black hooks; with crests
+    # all round, a saw.)
+    def tide(r, thick, high, turn, core=True):
+        out = lambda a: r + high * (.35 + .65 * abs(math.sin(math.radians(a * 4 + turn))) * (.72 + .28 * math.sin(math.radians(a * 3 + 40))))
+        halves = [path([pol(out(a), a) for a in range(start, start + 181, 6)] + [pol(r - thick, start + 180 - 12 * k) for k in range(16)]) for start in (0, 180)]
+        return [shape("deep", *halves)] + ([shape("light", *ring(r - thick * .22, thick * .42))] if core else [])
+    found["ring"] = [tide(20, 10, 9, 0), tide(31, 9, 9, 30), tide(40, 8, 8, 60), tide(45, 7, 5, 90, core=False)]
 
     # At all, it runs: a low roller.
     found["run"] = [roller(1, .5), roller(1.05, -.5), roller(.96, .5), roller(1.02, -.5)]
     # And through each of them: it rises behind the body, passes it, and breaks on the far side.
-    found["surge"] = [roller(1.0, 0, 9, .84), roller(1.5, .5, 3, .92), roller(1.62, 0, -6, .9), roller(1.2, -.5, -13, .8), laps(18, .9)]
+    found["surge"] = [roller(1.0, 0, 9, .84), roller(1.5, .5, 3, .92), roller(1.62, 0, -6, .9), roller(1.2, -.5, -13, .8), laps(24, .9, wider=1.5)]
     # The column that has come down stands in what it throws up to both sides, and runs out from above.
     def fell(top, thick, long, wide, lean=0.0, sag=0.0):
         shapes = []
@@ -252,7 +265,7 @@ def own():
     found["lantern"] = [lantern(15, 26), lantern(18, 34), lantern(18, 38), lantern(18, 42), lantern(0, 47, True)]
     found["wick"] = [lantern(6, 0), lantern(9, 0), lantern(11.5, 0)]
     found["wick-lit"] = [lantern(11.5, 0)]
-    found["strong-help"] = [bell(.3, 0), bell(.66, 1), bell(1, 2), bell(1, 3), bell(1, 4), bell(1, 5, True), let_go()]
+    found["strong-help"] = [bell(.3, 0), bell(.66, 1), bell(1, 2), bell(1, 3), bell(1, 4), let_go(0), let_go(1)]
 
     # ---------- a call ----------
     # What turns before the hand: a whirl, one long turn of water, white on its outer edge. (A ring with crests all round was a cogwheel.)
@@ -280,9 +293,9 @@ def own():
     return found
 
 
-def laps(tall, spread, foam=True, x=0.0):
+def laps(tall, spread, foam=True, x=0.0, wider=1.0):
     """Water that laps up, all of it to the far side: three small breakers about X `x`."""
-    return [one for aside, high, wide in ((27, .8, 21), (-20, .74, 20), (4, 1, 24)) for one in lap(x + aside * spread, 47, tall * high, wide * min(1, tall / 46 + .1), way=-1, foam=foam)]
+    return [one for aside, high, wide in ((27, .8, 21), (-20, .74, 20), (4, 1, 24)) for one in lap(x + aside * spread, 47, tall * high, wide * wider * min(1, tall / 46 + .1), way=-1, foam=foam)]
 
 
 def over():
@@ -311,39 +324,33 @@ def roller(high, way, aside=0.0, wide=1.0):
 BELL = even([(0, -43), (14, -41), (26, -31), (31, -12), (34, 10), (37, 28), (43, 46)], 30)          # half of its edge, from the top down
 
 
-def bell(down, step, loose=False):
-    """A bell of clear water about whoever is helped, `down` of it come down: it springs up in the middle, curls over to all sides and runs down; its edge, light that runs down it, and nothing else
-    within; its hem white, on the ground at last. (It stands behind the body and is seen from above: its foot is higher in the middle.)"""
+def bell(down, step):
+    """A bell of clear water about whoever is helped, `down` of it come down: it springs up in the middle, curls over to all sides and runs down, a pale sheet within a dark edge; light runs down
+    it in streams with round ends; its hem white, on the ground at last. (It stands behind the body and is seen from above: its foot is higher in the middle. Open within, with streams that
+    were pointed at both ends, it was a gate hung with icicles.)"""
     last = round(down * 30)
     at = lambda k, across: (BELL[k][0] * math.sin(math.radians(across)), BELL[k][1] - 9 * BELL[k][0] / 44 * math.cos(math.radians(across)))
-    shapes = []
-    # (Nothing behind the head, where the number is read, and white only beside the body.)
-    for name, wide, them in (("main", 5, (-30, -4, 26)), ("light", 5.5, (-57, 57))):
-        flows = []
-        for i, across in enumerate(them):
-            begins = (6 if abs(across) > 9 else 15) + (step * 2 + i * 3) % 6
-            for a, b in ((begins, begins + 9), (begins + 11, begins + 20)):
-                if min(b, last, 29) - a > 3:
-                    flows.append(band([at(k, across) for k in range(a, min(b, last, 29) + 1)], swelling(wide)))
-        if flows:
-            shapes.append(shape(name, *flows))
-    edge = [at(k, -90) for k in range(last, 0, -1)] + [at(k, 90) for k in range(last + 1)]
-    if loose:
-        # (It lets go: the edge falls in pieces.)
-        pieces = [edge[a:b] for a, b in ((2, 13), (17, 27), (34, 44), (48, 59))]
-        return shapes[:1] + [shape("deep", *[band(one, swelling(9)) for one in pieces]), shape("main", *[band(one[1:-1], swelling(4.6)) for one in pieces])] + bell_hem(at, 30, 7)
-    return shapes + [shape("deep", band(edge, lambda s: 11)), shape("main", band(edge, lambda s: 6))] + bell_hem(at, last, 10)
+    def sheet(by):
+        hem = [(x * (1 - by / BELL[last][0]), y - by * .3) for x, y in (at(last, a) for a in range(-90, 91, 15))]
+        side = lambda way: [(way * (x - by), y + by * .8 * (1 - k / 30)) for k, (x, y) in enumerate(BELL[:last]) if x > by and y + by * .8 * (1 - k / 30) < hem[0][1] - 4]
+        return path(side(-1) + hem + side(1)[::-1])
+    # (Streams beside the body only, and white: the number is read before the plain sheet.)
+    flows = []
+    for i, across in enumerate((-56, -37, 37, 56)):
+        begins = 7 + (step * 2 + i * 3) % 6
+        for a, b in ((begins, begins + 5), (begins + 8, begins + 16)):
+            if min(b, last - 2) - a > 3:
+                line = [at(k, across) for k in range(a, min(b, last - 2) + 1)]
+                flows.append(path([(line[0][0] + x, line[0][1] + y) for x, y in (pol(1.9, a_) for a_ in range(180, 361, 30))] + [(x + 1.9, y) for x, y in line[1:-1]] + [(line[-1][0] + x, line[-1][1] + y) for x, y in (pol(1.9, a_) for a_ in range(0, 181, 30))] + [(x - 1.9, y) for x, y in line[-2:0:-1]]))
+    hem = even([at(last, a) for a in range(-90, 91, 15)], 48)
+    white = path(ribbon(hem, lambda s: 10 * min(1, 8 * s + .4, 8 * (1 - s) + .4) * (.62 + .5 * abs(math.sin(math.pi * 8 * s)))))
+    return [shape("deep", sheet(0))] + ([shape("main", sheet(5.5))] if last > 9 else []) + [shape("light", *flows, white)]
 
 
-def bell_hem(at, k, thick):
-    """The bell's lower edge so far down, white."""
-    hem = even([at(k, a) for a in range(-90, 91, 15)], 48)
-    return [shape("light", path(ribbon(hem, lambda s: thick * min(1, 8 * s + .4, 8 * (1 - s) + .4) * (.62 + .5 * abs(math.sin(math.pi * 8 * s))))))]
-
-
-def let_go():
-    """What is left of the bell: a few balls of it, that burst."""
-    return bubbles([(-38, 2, 6), (39, -12, 6.6), (-26, -32, 5.4), (24, -38, 5), (42, 22, 5.4)])
+def let_go(late):
+    """What becomes of the bell: it falls into bubbles all along its edge at once; they rise and burst."""
+    them = [(-41, 40, 5.6), (-37, 23, 4.6), (-33, 4, 6.4), (-29, -18, 4.8), (-15, -36, 6), (6, -41, 4.6), (22, -33, 6.2), (32, -13, 5), (35, 8, 6.4), (38, 27, 4.6), (42, 41, 5.6)]
+    return bubbles([(x * (1 + .05 * late), y - 3 * late, r) for x, y, r in (them[1::2] if late else them)])
 
 
 def arch():
@@ -363,8 +370,8 @@ def arch():
 
 WATER = Element(
     "water", HARM, HELP, lean="#2b5f7c", hole="#0b2136", glints=("#ffffff", "#4b9fdb"),
-    light=("#12506b", "#93d3d6", .62), help_light=("#3fa3b4", "#e2f8f6", .45),
+    light=("#06485c", "#5fb2b4", .62), help_light=("#1f95a6", "#bdeeea", .5),
     tooth=claw, bit=bead, wheel=surf, own=own, grain=("particle.disc", 1),
     called={"bolt": "jet", "great": "wave", "breaks": "bursts", "low": "splash", "high": "breaks-over", "run": "roller", "surge": "runs-through", "falls": "column", "fallen": "column-breaks", "strong-help": "bell",
             "curtain": "waves", "fingers": "arch", "tongues": "laps", "candles": "bubbles", "lights": "rising", "gate": "whirlpool"},
-    measures={"bolt": {"size": .75, "grown": 2.2, "begins": -.48}, "falls-down": {"size": 2.1, "held": -22}, "fallen": {"by": 1.3}, "strong-help": {"by": 1.12, "place": (0, 0, -.35), "foot": 47}, "out": {"ink": False, "moves": [-.5, -.28, 0]}, "tongues": {"foot": 47}, "tongues-many": {"foot": 47}, "tongues-beside": {"foot": 47}})
+    measures={"bolt": {"size": .75, "grown": 2.2, "begins": -.48}, "falls-down": {"size": 2.1, "held": -22}, "fallen": {"by": 1.3}, "strong-help": {"by": 1.12, "place": (0, 0, -.35), "foot": 47}, "out": {"ink": False, "moves": [-.5, -.28, 0]}, "tongues": {"foot": 47}, "tongues-many": {"foot": 47}, "tongues-beside": {"foot": 47, "ink": False}, "ring-beside": {"ink": False}})

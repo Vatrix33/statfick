@@ -26,24 +26,7 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0,
-      "drawing": "basic-tongues",
-      "every": 0.06,
-      "size": 0.7,
-      "place": [
-        0.6,
-        0.772,
-        -1.56
-      ],
-      "colours": {
-        "main": "#8fb8d2",
-        "light": "#f1f8fc"
-      },
-      "ink": false
-    },
-    {
-      "$type": "battle.stage-part.drawn",
-      "at": 0.18,
+      "at": 0.08,
       "drawing": "basic-out",
       "every": 0.08,
       "size": 0.85,
@@ -67,8 +50,8 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#2f4f68",
-      "horizon": "#a9c4d6",
+      "colour": "#7d8792",
+      "horizon": "#d3dae0",
       "share": 0.62,
       "comes": 0.2,
       "goes": 0.5

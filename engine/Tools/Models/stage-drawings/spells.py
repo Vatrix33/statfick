@@ -7,7 +7,8 @@ films read the folder over the game's (as a mod's) and a later step only moves t
     spells.py --check    says which file isn't what this draws, and what couldn't be seen well: an outline that crosses itself or
                          leaves its square, a colour, a drawing or a moment that isn't there, a moment that lasts too long, what
                          the ground cuts off, what hides a face, a throw that jumps back, a flight through the body, a hit smaller
-                         than what came, a strong spell without its light, a light that sinks on the way or jumps
+                         than what came or white behind its number, drops that fly tail first, knots of ink, a strong spell
+                         without its light, a light that sinks on the way or jumps, or is like another element's
     spells.py --times    says until when each moment is seen
 
 The elements: fire.py, basic.py, water.py. What they share: pattern.py. How to draw another: README.md beside this.
@@ -80,9 +81,12 @@ BENEATH = .03           # how much of a part the ground may hide, metres: no mor
 # Where what flies leaves and arrives, metres before the one and the other (StageEffects.Leaves, Arrives); how long its way takes, the shortest and the longest (CastTimes.FlightOf).
 LEAVES, ARRIVES, WAYS = .7, .3, {"": (.16, .38), "-high": (.2, .46)}
 
+CLEAR = .15             # how far before the middle of the caster the end of what flies must be as it leaves the hand, metres
+
 # When the next beat of the battle begins after a strong spell has arrived, seconds (`CastTimes`): a call's as its gate is shut.
 NEXT = {"offensive": .3, "offensive-many": .3, "support": .34, "summon": CLOSED}
 FALLS = .34             # how long a strong spell at all falls
+APART = .06             # and how much later it strikes each next one, of eight
 
 # The moments an element has. (One whose harm comes from the sky or out of the ground will need a list of its own, without `flies`.)
 MOMENTS = [f"{moment}-{{}}-{kind}" for moment in ("cast", "impact") for kind in ("offensive", "offensive-high", "offensive-many", "offensive-many-high", "support", "support-high", "summon", "summon-high")] \
@@ -170,23 +174,32 @@ def thrown_and_there(element, records, drawings_):
         passed = min(ARRIVES + core(flight[0], near + (far - near) * k / 10) for k in range(11))
         if passed < 0:
             found.append(f"{names[1]}: its core is {-passed:.2f} m behind the body as it strikes")
-        # (The tallest of its parts by itself: two small ones, one on the ground and one at the chest, aren't a great one.)
+        # (For the height, the tallest of its parts by itself: two small ones, one on the ground and one at the chest, aren't a great one.)
+        # (Chest and arms of whoever throws; what is lower or higher goes by.)
+        over = LEAVES - max((x for outline in shown(flight[0], drawings_, 0)[0] for x, y in outline if .85 < y < 1.55), default=0)
+        if over < CLEAR:
+            found.append(f"{names[1]}: it lies over whoever throws it, its end {over:.2f} m before the middle of the body")
         tall = lambda parts, since: max((lambda ys: max(ys) - min(ys))([y for outline in shown(part, drawings_, since - part["at"])[0] for _, y in outline] or [0, 0]) for part in parts)
         if tall(hit, .01) < tall(flight[:1], far):
             found.append(f"{names[2]}: it begins {tall(hit, .01):.2f} m high, and what came was {tall(flight[:1], far):.2f} m")
     return found
 
 
-def come(light, since):
-    """How far a light has come `since` seconds after its moment began: as the stage's player has it (StageLight.Come)."""
-    soft = lambda share: (lambda s: s * s * (3 - 2 * s))(max(0, min(1, share)))
-    since -= light["at"]
-    return min(soft(since / light["comes"]), soft((light["lasts"] - since) / light["goes"])) if 0 <= since < light["lasts"] else 0
+def course(plays, until):
+    """How far the stage's light has come at each sixtieth of a second, of moments' lights and when each began: as the stage's player has it (StageLight.Together, for lights that go by themselves)."""
+    level, found = 0, []
+    for k in range(int(until * 60)):
+        there = [(light, k / 60 - begins - light["at"]) for light, begins in plays if 0 <= k / 60 - begins - light["at"] < light["lasts"]]
+        going = min((since - light["lasts"] + light["goes"] for light, since in there), default=0)
+        left = max((light["lasts"] - since for light, since in there), default=0)
+        level = 0 if not there else level * left / (left + min(going, 1 / 60)) if going >= 0 else min(1, level + max(min(1 / 60, since) / light["comes"] for light, since in there if since < light["lasts"] - light["goes"]))
+        found.append(level * level * (3 - 2 * level))
+    return found
 
 
 def lit(element, records):
     """A strong spell has its light, a weak one none (GM7-56, tier 5 on); from the hand to the arrival and into the next one's it stays, whatever the way takes: it never sinks and swells
-    again, and it never leaps."""
+    again, and it never leaps, at one or at eight."""
     found, lights = [], {}
     for moment in MOMENTS:
         name = f"stage-effects/{moment.format(element)}.json"
@@ -201,18 +214,100 @@ def lit(element, records):
             if f"cast-{kind}" not in lights or f"{what}-{kind}" not in lights:
                 continue
             ways = (FALLS,) if kind == "offensive-many" else WAYS["-high"] if kind == "offensive" else (0,)
-            for way in (ways[0] + (ways[-1] - ways[0]) * k / 5 for k in range(6)):
+            for way, last in ((ways[0] + (ways[-1] - ways[0]) * k / 5, last) for k in range(6) for last in ((0, 7) if kind == "offensive-many" else (0,))):
                 there = way + (THROWN if kind.startswith("offensive") else pattern.RAISED[1] + .01)
-                plays = [(lights[f"cast-{kind}"], 0), (lights[f"{what}-{kind}"], there), (lights[f"cast-{kind}"], there + next_)]
-                levels = [min(1, sum(come(light, k / 60 - begins) for light, begins in plays)) for k in range(int((there + next_ + .4) * 60))]
-                full = next((k for k, level in enumerate(levels) if level > .99), len(levels))
-                if min(levels[full:], default=0) < .99:
-                    found.append(f"stage-effects/{what}-{element}-{kind}-high.json: the light sinks to {min(levels[full:], default=0):.2f} on the way, or before the next spell's comes")
+                over = there + last * APART + next_
+                plays = [(lights[f"cast-{kind}"], 0)] + [(lights[f"{what}-{kind}"], there + k * APART) for k in range(last + 1)] + [(lights[f"cast-{kind}"], over)]
+                levels = course(plays, over + 1.5)
+                full, till = next((k for k, level in enumerate(levels) if level > .99), len(levels)), int((over + .4) * 60)
+                if min(levels[full:till], default=0) < .99:
+                    found.append(f"stage-effects/{what}-{element}-{kind}-high.json: the light sinks to {min(levels[full:till], default=0):.2f} on the way, or before the next spell's comes")
                     break
                 if max(abs(b - a) for a, b in zip(levels, levels[1:])) > .13:
                     found.append(f"stage-effects/{what}-{element}-{kind}-high.json: the light leaps")
                     break
     return found
+
+
+# The plain stage by day, sRGB: the ground, and the sky half way down. How far the ground turns beside the sky (StageLight.OnGround).
+GROUND, SKY, ON_GROUND = (133, 173, 94), (132, 183, 206), .8
+
+# What is seen of the linear colours by whoever sees all of them, no green or no red (Machado and others 2009).
+SEEN = {"": ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+        ", seen without green": ((.367322, .860646, -.227968), (.280085, .672501, .047413), (-.01182, .04294, .968881)),
+        ", seen without red": ((.152286, 1.052583, -.204868), (.114503, .786281, .099216), (-.003882, -.048116, 1.051998))}
+UNLIKE = 8              # how far the lights of two elements must be from each other on the stage (Lab): 2 is just seen, side by side
+
+
+def lab(colour, sight):
+    linear = [part / 12.92 if part <= .04045 else ((part + .055) / 1.055) ** 2.4 for part in (one / 255 for one in colour)]
+    linear = [max(0, min(1, sum(k * part for k, part in zip(row, linear)))) for row in sight]
+    x, y, z = (sum(k * part for k, part in zip(row, linear)) for row in ((.4339, .3762, .1899), (.2126, .7152, .0722), (.0177, .1095, .8728)))
+    x, y, z = (part ** (1 / 3) if part > .008856 else 7.787 * part + 16 / 116 for part in (x, y, z))
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
+
+def alike(elements):
+    """The lights of two elements that can't be told apart on the stage, on the ground and in the sky, by whoever doesn't tell red from green either (GM7-56: each in its own colour)."""
+    def there(light):
+        above, horizon, share = ([int(one[i:i + 2], 16) for i in (1, 3, 5)] if isinstance(one, str) else one for one in light)
+        turned = lambda from_, to, k: [a + (b - a) * k for a, b in zip(from_, to)]
+        return {"ground": turned(GROUND, above, share * ON_GROUND), "sky": turned(SKY, turned(above, horizon, .46), share)}
+    found = []
+    for i, one in enumerate(elements):
+        for other in elements[i + 1:]:
+            for of in ("light", "help_light"):
+                a, b = there(getattr(one, of)), there(getattr(other, of))
+                found += [f"{one.name} and {other.name}: their {of.replace('_', ' ')}s are {far:.1f} apart on the {where}{how}" for where in a for how, sight in SEEN.items() for far in [math.dist(lab(a[where], sight), lab(b[where], sight))] if far < UNLIKE]
+    return found
+
+
+def tail_first(name, record):
+    """The drops of a burst that fly tail first: whose one sharp corner isn't the nearest of them to the middle. (What flies loose is of the brightest colour; a fire's tongues do point outward.)"""
+    found = []
+    for i, picture in enumerate(record["pictures"][1:], 1):
+        for one in (one for one in picture["shapes"] if one["colour"] == "light"):
+            for outline in re.findall(r"M[^Z]*Z", one["outline"]):
+                corners = corners_of(outline)
+                corners = [a for a, b in zip(corners, corners[1:] + corners[:1]) if math.dist(a, b) > .05]
+                turns = [abs((math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])) + 180) % 360 - 180) for a, b, c in zip(corners[-1:] + corners, corners, corners[1:] + corners[:1])]
+                sharp = [corner for corner, turn in zip(corners, turns) if turn > 75]
+                if len(sharp) == 1 and math.hypot(*sharp[0]) > min(math.hypot(*corner) for corner in corners) + .5:
+                    found.append(f"{name}, picture {i}: a drop flies tail first at {sharp[0][0]:.0f}, {sharp[0][1]:.0f}")
+    return found
+
+
+# A knot of ink: how thick, on the average, what stands before the legs must be if it has an ink line, metres (the line is one or two centimetres on each side).
+KNOT = .06
+
+
+def knots(path_, part, record):
+    """What stands before the legs with an ink line, and is so small or thin that nearly nothing but the line is seen."""
+    found = []
+    for i, picture in enumerate(record["pictures"]):
+        them = [corners_of(outline) for outline in re.findall(r"M[^Z]*Z", picture["shapes"][0]["outline"])]
+        sides = [list(zip(corners, corners[1:] + corners[:1])) for corners in them]
+        area, round_ = sum(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in one)) / 2 for one in sides), sum(math.dist(a, b) for one in sides for a, b in one)
+        if (thick := 2 * area / round_ * part["size"] / 100) < KNOT:
+            found.append(f"{path_}: {part['drawing']}, picture {i}, is {thick * 100:.0f} cm thick, a knot of ink")
+    return found
+
+
+# Where the number of a hit comes up, behind the head and over it, a little to the right: points of it, metres.
+NUMBER = [(x / 100, y / 100) for x in (-10, -3, 4, 11, 18, 25) for y in (155, 160, 165, 170, 175, 180, 185, 190)]
+
+
+def white_behind(name, record, drawings_):
+    """How long the brightest colour lies right behind a hit's number, which is white itself."""
+    parts, white = sorted((part for part in record["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_), key=lambda part: part["place"][2]), 0
+    for k in range(3, 54):
+        on_top = {}
+        for part in parts:
+            for colour in dict.fromkeys(one["colour"] for picture in drawings_[part["drawing"]]["pictures"] for one in picture["shapes"]):
+                for corners in shown(part, drawings_, k / 60 - part["at"], colour)[0]:
+                    on_top |= {point: colour for point in NUMBER if within(point, corners)}
+        white += sum(colour == "light" for colour in on_top.values()) > len(NUMBER) / 8
+    return [f"{name}: the number has white behind it for {white / 60:.2f} s"] if white / 60 > HIDDEN else []
 
 
 def problems(records):
@@ -253,6 +348,8 @@ def problems(records):
             over = part["at"] + runs(part, shared | drawn_)
             if "impact-" in path_ and "-summon" in path_ and over > CLOSED + 1e-6:
                 found.append(f"{path_}: {what} is seen until {over:.2f} s, and the next beat begins at {CLOSED:.2f} s")
+            if what.endswith(("-tongues", "-laps")) and part.get("ink", True):
+                found += knots(path_, part, (shared | drawn_)[what])
             if over > LONGEST and "flies-" not in path_:
                 found.append(f"{path_}: {what} is seen until {over:.2f} s")
             if "flies-" in path_ and over < (.46 if "-high" in path_ else .62 if "-many" in path_ else .38):
@@ -261,11 +358,15 @@ def problems(records):
             found.append(f"{path_}: no name of a spell's moment")
         if set(part["drawing"] for part in record["parts"] if "drawing" in part) <= set(colours):
             found += cut_and_hidden(path_, record, shared | drawn_)
+            if "/impact-" in path_ and "-offensive" in path_:
+                found += white_behind(path_, record, shared | drawn_)
     named = {f"stage-effects/{moment.format(e.name)}.json" for e in ELEMENTS for moment in MOMENTS}
     found += [f"{name}: missing, the game would show nothing or a plainer one" for name in sorted(named - set(records))]
     for e in ELEMENTS:
         found += thrown_and_there(e.name, records, shared | drawn_) + lit(e.name, records)
-    return found + [f"{name}: nothing shows it" for name in sorted(set(drawn_) - used)]
+        for part in ("flash", "breaks"):
+            found += tail_first(name := pattern.called(e, part), drawn_.get(name, {"pictures": []}))
+    return found + alike(ELEMENTS) + [f"{name}: nothing shows it" for name in sorted(set(drawn_) - used)]
 
 
 def there():
