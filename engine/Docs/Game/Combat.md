@@ -426,7 +426,10 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
+GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). One is open:
+
+- **GM5-201. Somebody takes a stance they already have** (the rules allow it, 2 AP). Evade pressed again in the same turn plays its sound, outline and dust at the empty place while the figure stands still behind it; Guard pressed again
+  plays its sound and shield with the guard already up. (a) Nothing is heard or seen of it on the stage, only the log's line comes (recommended: nobody moves); (b) they step forward and leap anew, a guard is lowered and raised anew; (c) as it is.
 
 What a step finds is asked then and added above.
 
@@ -1436,7 +1439,7 @@ figures' `figure`, on the same clips. Three layers, each replacing what is below
   idle's one-handed arms at the end of each blow.
 - **After a clip played once** the figure is again what it is told to be: dazed, else fleeing, else evading, else on its way
   back (`away`), else guarding, else idle. A guard is held then, not taken up from its beginning, and so is an evade that has
-  leapt (`away`); one that hasn't leaps then.
+  leapt (`away`); one that hasn't leaps then, and one taken anew in a later turn comes forward first (GM5-197).
 - **Whoever is told to flee runs at once,** out of a guard and an evade too, and an action still going on ends (since 2026-12-26).
 - **Dazed, the arms are the clip's own:** GM2-P21's list of what a hold lies over doesn't have `stunned`.
 - **The fades:** 0.05 s into a reaction, 0.1 s into an action, 0.15 s out of either, 0.2 s between ways of standing.
@@ -1983,7 +1986,7 @@ from the game and named none to be made again (GM5-139 to GM5-143). A change is 
 | The flask breaks, on everyone it strikes | `breaks-<item id>`, `breaks` |
 | What a weapon does to another one beside its foe | `cleaved` |
 | Guard, a blow it took; Evade, a miss it made; Meditate; Run, and its failing | `guard`, `guarded`, `evade`, `evaded`, `meditates`, `flees` (everyone of the side who stands), `stumbles` |
-| A trap: as long as it waits; going off; on each it does something to; the net while it holds | `trap-<kind>`, `-springs`, `-catches`, `-holds` (the kind in small letters: `trap-spell-rune`) |
+| A trap: as long as it waits; going off; on each it does something to; the net while it holds (sprung in its bearer's own turn, once that is over: GM5-200) | `trap-<kind>`, `-springs`, `-catches`, `-holds` (the kind in small letters: `trap-spell-rune`) |
 | A masterwork: each blow with it that hits, over the blow's own | `masterwork-<key>`, `masterwork` |
 | A masterwork: a blow its wearer took; what it does by itself or lays on somebody; a charge gathered; all of them let go | `masterwork-<key>-struck`, `-acts`, `-gathers`, `-lets-go` |
 | A Sparkling enemy, from the moment it comes until it falls | `sparkling` |
@@ -2153,30 +2156,35 @@ The cloud session, on lavapipe; not run on a graphics card, Windows or the user'
   frames, guard 10), a failed escape's stumble (23 and 14), one's own blow (guard 12): these are GM5-197, answered "all of them wait too". And after the step forward from one's last evade as the new turn begins (evade and flight 20 frames, 0.33 s,
   guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick saw it. All of them are closed since: the next part. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
 
-### Whatever holds a figure up is over first (GM5-197, GM5-200, 2026-12-26)
+### Whatever holds a figure up is over first (GM5-197, GM5-200, 2026-12-26 and 27)
 
 The cloud session, on lavapipe; not run on a graphics card, Windows or the user's PC.
 
 - **What it does.** An evade, a guard and a flight wait until nothing holds the figure up any more, by the wait GM5-195 built (`BattleShow.Waits`). The stage asks the figure's state machine, not a list of cases: `StateMachine.AnswersIn` goes
-  through what a layer does next twice, once as it does anyway and once as if it were told now, clip after clip, up to the first transition it takes only when told; that is how long the beat waits. So a clip a mod puts there, or a later one, is
-  covered with its own length. `BattleFigure.TakesIn` (a stance) and `RunsIn` (a flight) ask it, `StageFigures.MakeReady` hands the answer to the show.
-  - *Never longer than the gap was:* the beat begins at the very moment the clip begins, within the frame. *Never endless:* the wait ends with the clips; a machine that goes round in circles, or can't do what it is told, holds nothing up. What
-    was told in the same frame and hasn't begun (long frames) is asked again with the next. On a stage without a size (a mod's sheet hides it) no clip goes on, so nothing is waited for there: since GM5-195 the battle would have stood still for good.
-  - *A flight* still waits for the last of the party who stands (GM5-198), now also for an ally's stagger. *At any speed*, with "Reduce motion", no combat animations, "Speed up", a closed page and a fall in between: as GM5-195.
-- **Beside it, by the same "always".** Whoever guards in the turn they evaded in stood behind their place; sound and shield came while they stepped forward (28 frames early). They step forward at once, as before, and the guard
-  begins there. Whoever lost a turn to a stun and got the next one in the same report was still dazed if the player was quick: a daze that is over ends as the turn begins (`TurnBegan`). Whoever evaded last turn, is hurt by a poison before the new turn
-  begins and evades again leaps from their place.
-- **GM5-200:** a stun in the middle of one's own turn (an enemy's Weighted Net as one strikes it) is seen as a daze once that turn is over; until then the figure moves as ever. The rules are as they were: it costs the next turn.
-- **Measured** (42 things before × evade, guard, flight, in one report, 60 frames a second). Frames from the beat to the clip, before; after, 0 for all of them:
-  own blow, miss, fists, two blows: guard 22. A critical hit: all three 20, an arrow's 25, without a turn begun after it 27. A stumble: 24. The step forward from the last evade: 21; struck on that way, the guard 36 (poison) or 48 (critical).
-  Not known before: poison's hurt as the turn begins 8, an arrow's hurt 4 (11 without the turn), an ordinary hurt without a turn begun after it 6 (a reaction). Guard after evade and blow in one turn: 50. Beside a foe who was felled and raised: guard 9.
-  *No gap, and nothing waited for, before and after:* the bow's and the crossbow's shot, every throw (poison, flask, bomb), a trap laid, a drink, a skill, Meditate, a miss, an ordinary hit before the turn, a guard before.
-  (The guard's sound comes 9 to 11 frames after its beat, by the clip's `guard` marker, as ever.)
-- **Played:** 12 battles by the rules through the page, somebody pressing at random as soon as a button lets them: 87 stances and flights, each in its clip's frame or held already; the longest wait 29 frames. With the waits switched off 4 of these battles show 9 that come too early.
-- **Films** (`BattleLooksFilms.Acts.cs`: `a-guard-after-blow`, `a-evade-after-critical`), looked at in single pictures. Before: the shield is up while the hero still walks back; the outline and the dust are at the feet
-  of somebody who stands and staggers, and gone when the leap comes. After: the shield as the hero stands in place; the outline where the hero stood, the dust under the feet that leave the ground.
-- **Held by** `StateMachineTests.ALayerSaysWhenItWouldAnswer`, `BattleFigureTests.ItSaysHowLongItIsHeldUp` (every state of the body × evade, guard, flight × three frame lengths) and `WhatHoldsItUpIsWhatHasToEndFirst`, and `StageFiguresTests`
-  (whatever holds somebody up is over first; only that is waited for; a party runs once the last of it is ready; a stage without a size waits for nobody; a stun in one's own turn dazes after it). Every rule broken one at a time was noticed.
+  through what a layer does next twice, as it does anyway and as if it were told now, clip after clip, up to the first transition it takes only when told; that is how long the beat waits. So a mod's or a later clip is covered with its own length.
+  `BattleFigure.TakesIn` (a stance) and `RunsIn` (a flight) ask it, `StageFigures.MakeReady` (was `HomeIn`) hands the answer to the show; `BattleFigure.Returns` is gone.
+  - *Never longer than the gap was:* the beat begins at the very moment the clip begins, within the frame. *Never endless:* the wait ends with the clips; a machine that goes round in circles, or can't do what it is told, holds nothing up. On a stage without
+    a size (a mod's sheet hides it) no clip goes on, so nothing is waited for: since GM5-195 the battle would have stood still for good. *A flight* waits for the last of the party who stands (GM5-198), now also for an ally's stagger.
+- **Beside it, by the same "always".** *Whoever guards in the turn they evaded in* stood behind their place, sound and shield 28 frames before the guard: they step forward first. *Whoever evaded last turn, is hurt or struck critically before their new turn and evades
+  again* never leapt: the clip that ended left them in the evade, while sound, outline and dust played alone at the empty place (2 of 37 evades in played battles). They come forward first too and leap from there, as if one had pressed a moment later (`TakesIn`).
+- **A stun in the middle of one's own turn** (GM5-200, "Dazed after the turn"; a net as one strikes its bearer). `BattleBeat.TurnOver` marks the first beat after a turn's end; `StageFigures` keeps whose turn is shown and what stuns them in it, and only as that beat begins are
+  they dazed, with the net or the ice on them (`DazesLater`, `EndTurn`; `StageEffects.Bear`). Until then nothing of it is seen on the body, also at rest and after the page was closed; not at all if it is over by then or they fell. The net still springs as they strike; the plate's
+  sign and the log tell of the stun at once, as before. So nobody is shown dazed in a turn of their own, also not who acts in spite of an older stun (Steadfast) or has the turn after a lost one in the same report. Outside of one's own turn: dazed at once, as before.
+- **Measured** (46 things before × evade, guard, flight, in one report, 60 frames a second). Frames from the beat to the clip before; after, 0 for all 138, and every evade leaps from its place to 0.85 m
+  behind it, but the five of somebody who has the stance already (GM5-201). The first measurement took the state `evade-hold` for the movement and so didn't see the two evades above that nobody leapt.
+  One's own blow, miss, fists, two blows: guard 22. A critical hit: 20, an arrow's 25, without a turn begun after it 27. A stumble: 24. The step forward from the last evade: 21; struck on that way, the guard 36 (poison) or 48 (critical).
+  Not known before: poison's hurt as the turn begins 8, an arrow's 4 (11 without the turn), an ordinary hurt without a turn after it 6. Guard after evade and blow in one turn: 50; beside a foe felled and raised: 9. A net's stun in one's own turn: evade 32, guard 22.
+  A turn lost and the next in the same report: evade 31, guard 21. *No gap, nothing waited for, before and after:* the bow's and the crossbow's shot, every throw, a trap laid, a drink, a skill, Meditate, a miss, an ordinary hit before the turn, a guard before.
+- **Played** by the rules through the page, somebody pressing at random. 12 battles: 87 stances and flights, each in its clip's frame or held already, the longest wait 29 frames; with the waits off, 9 come too early. 12 more with poison, nets, "Speed up",
+  pace, animations and page switched at random: of 86, 70 in the beat's frame, 12 held already, 4 a frame later (three as the page opens again, their sound with the clip; one as a heavy blow's hold ends). At rest everybody is as the battle has them.
+- **Films** (`BattleLooksFilms.Acts.cs`: `a-guard-after-blow`, `a-evade-after-critical`, `a-evade-again-after-critical`, `a-net-in-ones-turn`), looked at in single pictures. Before: the shield is up while the hero walks back; outline and dust are gone
+  when the leap comes. After: the shield as the hero stands in place, the outline and the dust with the leap; with the net's stun the hero strikes, walks home, leaps, and the net falls on them as the foe's turn begins.
+- **Held by** `StateMachineTests.ALayerSaysWhenItWouldAnswer`; `BattleFigureTests.ItSaysHowLongItIsHeldUp`, `WhatHoldsItUpIsWhatHasToEndFirst`; `StageFiguresTests`: `WhateverHoldsSomebodyUpIsOverFirst` (was `WhoeverEvadesOrFleesAfterTheirOwnBlowIsHomeFirst`; an evade counts only as a
+  leap), `OnlyWhatHoldsThemUpIsWaitedFor` (was `OnlyWhoeverIsOnTheirOwnWayBackIsWaitedFor`), `APartyRunsOnceTheLastOfItIsReady`, `WhoeverGuardsAfterTheirEvadeComesForwardFirst`, `WhatWaitsIsShownAtOnceOrDropped`, `AStageWithoutASizeWaitsForNobody`, `ADazeThatIsOverHoldsNobodyUp`; the
+  daze by four tests that begin `WhoeverIsStunned…InTheir…Turn` or `WhoHadATurn…`, `ANetHoldsWhoeverStruckOnceTheirTurnIsOver` (the rules' own) and, over a whole battle, `OfAWholeBattleOnlyWhatTheBattleHasIsLeftAfterEachAction`.
+  67 breaks, each noticed: 33 of the wait, 34 of the leap and the daze. Six went unnoticed until their tests had cases more.
+- **Run:** on the last commit's code 575 of the game's tests (figures, stage, effects, sounds, pace, log, screens), all pass. The engine's 539 on animation ran before the leap and the daze, which touch none of its code: 538 pass, `SpringReferenceTests.TheScenesAreWhatTheTestsMake`
+  fails here without this step too. The first 12 battles and the two first films are of the code before the leap and the daze, all else of the final game code. The whole suites didn't run. No data file changed.
 
 ### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
 

@@ -75,7 +75,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
 - **GM4** (`Docs/Game/World.md`): goes on on the user's PC since 2026-12-22 (the current task above); the cloud touches nothing of it.
 - **GM5** (`Docs/Game/Combat.md`): **done** in full or but for GM4's part: the rules (wave A), bone masks, the figures' battle machine and skinning once a mesh (B1, B2: its times on the PC are owed), the
   screen, the stage, the log, the settings (wave C), all looks and sounds (wave D), the first half of E1 (what weathers, statuses and reactions are worth), a battle shown end to end (E3's part). GM5-1 to
-  GM5-200 are answered (the last on 2026-12-26), none is open. **Next:** what stands under 11 and 14 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
+  GM5-200 are answered (the last on 2026-12-26), GM5-201 is open. **Next:** what stands under 11 and 14 in "What the answers change". **On the user's PC:** two clips (getting up, the thrust), the
   lighter bodies (GM5's B3, GM5-191), B2's times. **Waits for GM4:** the battle in the save (GM4's B3), the weather's kinds (GM4's B10).
 - **GM6** (`Docs/Game/Towns.md`): **done** but for what waits for GM4 (the towns in the save, clock, map and regions: "What is left of A7, A8 and B5 …"): the rules (wave A), the shops' windows, Use in the pack (wave B), sounds and models of all
   goods, the cauldron, the anvil, the Tailor's table (wave C), the painted rooms behind the windows with what moves in them (C2: seven rooms, three hours, four families of lands, 84 pictures in `rooms.pak`). GM6-1 to GM6-201 are answered, none is open.
