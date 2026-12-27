@@ -2,6 +2,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
@@ -188,7 +189,7 @@ public sealed class TownShops
                 Log.Info("Shops", "the game's items can't be read: the shops are shut");
                 return null;
             }
-            _rules = rules = (data, items, items.Context(SheetContext.Plain.WithRaces(RaceCatalogue.Load(data))), new(items), new(items, ShopGoods.Of(items.Catalogue)));
+            _rules = rules = (data, items, items.Context(SheetContext.Plain.WithRaces(RaceCatalogue.Load(data))), new(items), new(items, ShopGoods.Of(items.Catalogue, SpellCatalogue.Read(data))));
         }
         return (rules.Items, rules.Context, rules.Trade, rules.Stock);
     }

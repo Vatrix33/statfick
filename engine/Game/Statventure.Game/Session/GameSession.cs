@@ -3,6 +3,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Data.World;
@@ -335,7 +336,8 @@ public sealed partial class GameSession
     /// <paramref name="save"/> as the game opens it (the user's Q45: out-of-range numbers corrected silently, as the old game's
     /// <c>normalizeCharacter</c>; <see cref="SaveGame.Corrected"/>): no message, nothing refused, nothing written until the
     /// next save; a line in the log when anything changed (<paramref name="from"/> the slot or the file). With the game's
-    /// data, a slot holding an item the hero's race can't wear is emptied too (GM3-P31), HP and Mana are held to the sheet's
+    /// data, ranks in what a spell no longer offers go (GM7-45), a slot holding an item the hero's race can't wear is emptied
+    /// too (GM3-P31), HP and Mana are held to the sheet's
     /// maximum: a battle's may be higher (an envious demon's, a class's), and leaving the game ends the battle (a save that
     /// holds its battle keeps its hero as they are: GM5's A11 with GM4's B3); and the world is corrected by the continent, or
     /// made anew where there is none (GM4-P1). Each has a line of its own.
@@ -345,6 +347,10 @@ public sealed partial class GameSession
         var corrected = save.Corrected();
         if (corrected != save)
             Log.Info("Session", $"{from}: numbers out of range corrected as the old game did");
+        var offered = corrected.Hero.SpellsOrEmpty.Any(spell => spell.Ranks.Count > 0) ? corrected.Corrected(spells: Spells()) : corrected;
+        if (offered != corrected)
+            Log.Info("Session", $"{from}: ranks in what a spell no longer offers taken off");
+        corrected = offered;
         if (GearRules() is { } rules)
         {
             var worn = corrected.Corrected(rules.Items, rules.Context);
@@ -396,6 +402,11 @@ public sealed partial class GameSession
         }
         return _gearRules;
     }
+
+    SpellCatalogue? _spells;
+
+    /// <summary>The spells the ranks are corrected by (read once, from the game's data, when a character with ranks is first opened; none without the data).</summary>
+    SpellCatalogue? Spells() => _spells ??= _data is { } data ? SpellCatalogue.Read(data) : null;
 
     /// <summary>The data's races, or none when an entry there isn't one (the races' own load says so where they are shown).</summary>
     static IReadOnlyList<RaceEntry>? Races(VirtualFileSystem data)

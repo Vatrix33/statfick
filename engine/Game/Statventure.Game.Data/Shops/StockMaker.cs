@@ -1,12 +1,13 @@
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Shops;
 
 /// <summary>
 /// Makes the shops' goods and says how long they stay (GM6 step A3; Docs/Game/Towns.md, "How it works"): the old
-/// <c>generateStock</c> (<c>old-game/scripts/shop.js</c>) and, in <c>StockMaker.Apothecary.cs</c>, the Apothecary's. Every
-/// draw is taken from the source given, in the old order (GM6-P2), so a whole stock can be held to the old game's.
+/// <c>generateStock</c> (<c>old-game/scripts/shop.js</c>) and, in <c>StockMaker.Apothecary.cs</c> and <c>StockMaker.Institute.cs</c>, the
+/// Apothecary's and the Institute's. Every draw is taken from the source given, in the old order (GM6-P2), so a whole stock can be held to the old game's.
 /// <para>
 /// Goods are made when a shop is first looked into in a window and stay until it is over (<see cref="StockUp"/>), whatever is on the
 /// shelves: one that couldn't be filled stays as it is (the old game made it anew at every look), and no other shop's or
@@ -64,12 +65,14 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
             Spells = [.. spells.Select(spell => spell.Id)],
         };
 
-        ForgeSpec Armour(bool clothing) => items.Forge.GenerateArmor(new()
-        {
-            Level = level, AllowVampiric = settlement.Vampiric,
-            Types = [.. items.Forge.ArmorIds.Where(id => items.Forge.Tables.Armors[id].Category == "clothing" == clothing)],
-        }, random);
+        ForgeSpec Armour(bool clothing) => this.Armour(level, clothing, settlement.Vampiric, random);
     }
+
+    ForgeSpec Armour(double level, bool clothing, bool vampiric, Func<double> random, string? maker = null) => items.Forge.GenerateArmor(new()
+    {
+        Level = level, AllowVampiric = vampiric, Maker = maker,
+        Types = [.. items.Forge.ArmorIds.Where(id => items.Forge.Tables.Armors[id].Category == "clothing" == clothing)],
+    }, random);
 
     /// <summary>What lies on the shelf for an offer: a masterwork forged at the hero's level, none when it can't be; an artifact as it is found at that level.</summary>
     string? IdOf(ShopOffer offer, double level, Func<double> random) =>
@@ -99,8 +102,8 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
     {
         if (count == 0)
             return [];
-        var spells = StockRules.Spells(goods.Spells.Where(spell => LearnedFrom(spell) <= level), count, level, random);
-        var higher = goods.Spells.Where(spell => LearnedFrom(spell) > level && LearnedFrom(spell) <= level + 10).ToList();
+        var spells = DrawLearnable(count, level, random);
+        var higher = goods.Spells.Where(spell => SpellLearning.LevelOf(spell.Tier) > level && SpellLearning.LevelOf(spell.Tier) <= level + SpellLearning.EarlyLevels).ToList();
         if (spells.Count > 0 && higher.Count > 0 && random() < HigherSpellChance)
         {
             var spell = StockRules.Spells(higher, 1, level, random)[0];
@@ -110,8 +113,9 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         return spells;
     }
 
-    /// <summary>The level a spell can be learned from: 1, then every ten levels a tier (<c>spellTierMinimumLevel</c>).</summary>
-    static int LearnedFrom(ShopSpell spell) => Math.Max(1, (spell.Tier - 1) * 10);
+    /// <summary>Spells of the levels the hero has reached.</summary>
+    List<ShopSpell> DrawLearnable(int count, double level, Func<double> random) =>
+        StockRules.Spells(goods.Spells.Where(spell => SpellLearning.LevelOf(spell.Tier) <= level), count, level, random);
 
     static List<ShopEntry> Single(IEnumerable<string> ids) => [.. ids.Select(id => new ShopEntry { Item = id, Quantity = 1 })];
 

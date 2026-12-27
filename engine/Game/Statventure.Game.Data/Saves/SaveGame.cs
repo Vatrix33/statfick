@@ -2,6 +2,7 @@ using System.Globalization;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.World;
 using Statventure.Records;
 
@@ -68,12 +69,13 @@ public sealed record SaveGame
     /// look as they are (the look's checks refuse what the maker couldn't make). With the game's item rules and races
     /// (<paramref name="items"/>, <paramref name="context"/>; GM3-P31) a slot holding an item the hero's race can't wear is
     /// emptied too, silently, as the old <c>enforceRaceEquipmentRestrictions</c> (<c>app.js</c> 3027) on the catalogue's
-    /// load; an id the data doesn't know stays (Q11). With the <paramref name="continent"/> the world is corrected
+    /// load; an id the data doesn't know stays (Q11). With the game's <paramref name="spells"/> the ranks a spell no longer
+    /// offers go (GM7-45). With the <paramref name="continent"/> the world is corrected
     /// (<see cref="WorldState.Corrected"/>); a world that is none stays none, for its seed is drawn by whoever opens the save.
     /// </summary>
-    public SaveGame Corrected(ItemRules? items = null, SheetContext? context = null, Continent? continent = null)
+    public SaveGame Corrected(ItemRules? items = null, SheetContext? context = null, Continent? continent = null, SpellCatalogue? spells = null)
     {
-        var hero = SheetCorrection.Correct(Hero);
+        var hero = SheetCorrection.Correct(Hero, spells: spells);
         if (items is not null && context is not null && hero.Gear is not null)
             hero = items.EnforceRaceRestrictions(hero, context);
         return this with { Hero = hero, World = continent is null ? World : World?.Corrected(continent) };

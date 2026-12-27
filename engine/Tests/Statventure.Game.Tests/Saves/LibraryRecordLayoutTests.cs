@@ -44,7 +44,7 @@ public class LibraryRecordLayoutTests
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
     /// that only spells have (259);
-    /// since GM7 step A23 a spell somebody knows.
+    /// since GM7 step A23 a spell somebody knows, and since its step A19 what the Institute of Magic has;
     /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts),
     /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
     /// and since its step B3 the save's own two (a hero's world and carriage), since its step C8 a region's guide with the places it keeps free,
@@ -71,7 +71,7 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "shop.apothecary", "shop.entry", "shop.institute", "shop.settlement", "shop.stocks",
              "spell", .. SpellParts.Concat(["spell.condition", "spell.more", "spell.part", "spell.season"]).Order(StringComparer.Ordinal),
              "thing.look", "thing.tone",
              "town.state",

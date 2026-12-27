@@ -4,7 +4,7 @@ using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Data.Shops;
 
-/// <summary>A shop with shelves of its own; the Magic Tower's come with GM7.</summary>
+/// <summary>A shop with shelves of its own; the Magic Tower and the Institute of Magic are <see cref="MagicShops"/>'.</summary>
 public enum ShopKind { Blacksmith, Tailor, General, Apothecary }
 
 /// <summary>What a click sells: one copy, every copy of a row ("Sell all"), or everything but the favourites ("Sell all non-favorites").</summary>
@@ -101,7 +101,7 @@ public sealed class TradeRules(ItemRules items)
         return hero.GearOrEmpty.Count(offer.CostItemId) - worn >= (int)offer.CostQuantity;
     }
 
-    static bool IsClothing(GameItem item) => item is { Category: "armor", Type: "clothing" };
+    internal static bool IsClothing(GameItem item) => item is { Category: "armor", Type: "clothing" };
     internal static bool IsCaster(GameItem item) => item is { Category: "weapon", Type: "magic-wand" or "spell-staff" };
 
     /// <summary>

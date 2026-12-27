@@ -24,7 +24,7 @@ public class TownStateTests
     internal static TownState Visited => new()
     {
         Stocks = StockMakerTests.Stocked, Recipes = ["consumable-draught-of-vigor", "consumable-antidote"],
-        ItemsSold = 41, PotionsBrewed = 12, ItemsReforged = 7, BowsReforged = 3,
+        ItemsSold = 41, PotionsBrewed = 12, ItemsReforged = 7, BowsReforged = 3, Institute = MagicShopsTests.Stocked,
     };
 
     static TownState Binary(TownState state) => RecordSerializer.FromBinary<TownState>(RecordSerializer.ToBinary(state));
@@ -63,7 +63,7 @@ public class TownStateTests
             Assert.True(state.Corrected() == state, $"{name}: lost as the game is opened");
         }
         Assert.Equal(["town.state.Stocks.Settlements: gone", "town.state.Stocks.Settlements: the first.Window", "town.state.Stocks.Settlements: the first.Blacksmith: gone"], fields.Take(3));
-        Assert.Equal(29, fields.Count);
+        Assert.Equal(37, fields.Count);
     }
 
     // Each way to change one field of a record: its number, its text, a list's entries or their fields, a dictionary's.

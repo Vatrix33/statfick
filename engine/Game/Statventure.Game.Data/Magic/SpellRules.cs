@@ -46,6 +46,9 @@ static class SpellRules
         return spell.PartLists.SelectMany(list => Of(list.Parts, list.At, default));
     }
 
+    /// <summary>The creatures the spell calls, each once.</summary>
+    public static IEnumerable<string> CreaturesOf(Spell spell) => Walk(spell).Select(found => found.Part).OfType<SpellPart.Summon>().Select(summon => summon.Creature).Distinct(StringComparer.Ordinal);
+
     /// <summary>The JSON name of the field a part holds others in.</summary>
     internal static string InsideOf(SpellPart part) => part.HoldsWhileItStands ? "while" : "then";
 
