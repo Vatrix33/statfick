@@ -57,6 +57,9 @@ sealed class StageFigures : IDisposable
     readonly List<Model> _own = [];
     (SceneNode Node, ModelInstance[] Rings)? _turn, _target;
     string? _turnOf, _targetOf;
+    // Who has the turn, as it is shown, and what stuns them. They may act until it is over: only then are they dazed to see (GM5-200).
+    string? _acts;
+    readonly List<TimedEffect> _stuns = [];
     double _clock;
     (float Width, float Height) _size;
 
@@ -124,7 +127,7 @@ sealed class StageFigures : IDisposable
     /// <summary>
     /// Makes ready whoever acts in <paramref name="beat"/>, which is next, and says how long that still takes, seconds: whoever evades, guards or
     /// flees first ends whatever holds them up, so that what is heard and seen of it begins with the leap, the guard or the run (GM5-195, GM5-197).
-    /// Nobody guards behind their place: from an evade they come forward first. A party runs together: it waits for the last of them (GM5-198).
+    /// Nobody guards or leaps behind their place: from an evade they come forward first. A party runs together: it waits for the last of them (GM5-198).
     /// </summary>
     public double MakeReady(BattleBeat beat)
     {
@@ -294,6 +297,8 @@ sealed class StageFigures : IDisposable
     {
         foreach (var fighter in _figures.Keys.ToList())
             Remove(fighter);
+        _acts = null;
+        _stuns.Clear();
         _faces.Clear();
         if (_view is null)
             return;
@@ -326,6 +331,8 @@ sealed class StageFigures : IDisposable
     public void Cued(BattleBeat beat, Cue cue, BattleStage stage)
     {
         var figure = Of(beat.Fighter);
+        if (cue.Kind == CueKind.Begins && beat.TurnOver)
+            EndTurn();
         switch (cue.Kind)
         {
             case CueKind.Begins when beat.Kind == BeatKind.Flight:
@@ -412,6 +419,7 @@ sealed class StageFigures : IDisposable
                 Of(missed.Target)?.Dodge();
                 break;
             case Fell fell when Of(fell.Fighter) is { } fallen:
+                Freed(fell.Fighter);
                 fallen.Moves.Fall();
                 // Beside its foe it lies there (GM5-176).
                 if (fallen.Away)
@@ -421,14 +429,23 @@ sealed class StageFigures : IDisposable
                 Raise(raised, atOnce: !Plays(BattleFigure.GetsUp));
                 break;
             case TurnBegan began when Of(began.Fighter) is { } starts:
-                // What it took lasts until its next turn. (And a daze that is over: whoever loses a turn may have the next one in the same breath.)
-                if (!starts.Fighter.Stunned)
-                    starts.Moves.Stunned = false;
+                // What it took lasts until its next turn. (And a daze: whoever loses a turn may have the next one in the same breath.)
+                _acts = began.Fighter;
+                starts.Moves.Stunned = false;
                 starts.Moves.Take(Stance.None);
+                break;
+            case EffectBegan began when DazesLater(began.Fighter, began.Effect.Effect):
+                _stuns.Add(began.Effect);
                 break;
             case EffectBegan began when Stuns(began.Effect.Effect):
                 if (Of(began.Fighter) is { } stunned)
                     stunned.Moves.Stunned = true;
+                break;
+            case EffectEnded ended:
+                Freed(ended.Fighter, ended.Effect.Key);
+                break;
+            case EffectCured cured:
+                Freed(cured.Fighter, cured.Effect.Key);
                 break;
             case Summoned came when Of(came.Fighter) is { } newcomer:
                 newcomer.Hidden = false;
@@ -453,12 +470,39 @@ sealed class StageFigures : IDisposable
 
     static bool Stuns(BattleEffect effect) => effect is BattleEffect.Stun || effect is BattleEffect.Status status && status.Parts.OfType<BattleEffect.Stun>().Any();
 
+    /// <summary>Whether <paramref name="effect"/> dazes <paramref name="fighter"/> in its own turn: nothing of that is seen on it before the turn is over (GM5-200).</summary>
+    internal bool DazesLater(string fighter, BattleEffect effect) => fighter == _acts && Stuns(effect);
+
+    // What stunned whoever has the turn is over (without a key: all of it) before it was seen.
+    void Freed(string fighter, string? of = null)
+    {
+        if (fighter == _acts)
+            _stuns.RemoveAll(stun => of is null || stun.Key == of);
+    }
+
+    // Whoever had the turn is dazed by what stunned them in it.
+    void EndTurn()
+    {
+        if (Of(_acts) is { } dazed)
+            foreach (var stun in _stuns)
+            {
+                dazed.Moves.Stunned = true;
+                Effects.Bear(dazed.Fighter.Id, stun);
+            }
+        _acts = null;
+        _stuns.Clear();
+    }
+
     /// <summary>
     /// Nothing is left to show: everybody stands, lies or is dazed as the battle has it. <paramref name="still"/>: at once, so
     /// that nothing moves; else what goes on (a way back, a fall) goes on.
     /// </summary>
     public void Settle(Battle battle, bool still)
     {
+        _acts = battle.Current?.Id;
+        _stuns.Clear();
+        if (battle.Current is { Stunned: true } acts)
+            _stuns.AddRange(acts.Effects.Where(timed => Stuns(timed.Effect)));
         foreach (var figure in _figures.Values)
         {
             var fighter = figure.Fighter;
@@ -468,8 +512,9 @@ sealed class StageFigures : IDisposable
             // (Whoever has gone home isn't fallen; no longer in the battle's eyes, it is on its way out.)
             if (!fighter.Alive && fighter.IsHero)
                 figure.Moves.Fall();
-            if (figure.Moves.Stunned != fighter.Stunned)
-                figure.Moves.Stunned = fighter.Stunned;
+            var dazed = fighter.Stunned && fighter.Id != _acts;
+            if (figure.Moves.Stunned != dazed)
+                figure.Moves.Stunned = dazed;
             figure.Moves.Take(fighter.Stance);
             if (battle.Outcome == BattleOutcome.Escaped && fighter is { Side: BattleSide.Party, Alive: true } && !figure.Fled)
                 figure.Flee(_size.Width, BeatTimes.FlightRun);

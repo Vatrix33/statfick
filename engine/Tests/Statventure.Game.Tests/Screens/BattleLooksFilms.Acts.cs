@@ -153,11 +153,18 @@ public partial class BattleLooksFilms
         studio.Sample("a-evader-hit", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
         studio.Sample("a-meditate", .1, 1.9, 3, -.1, left, b => Arm(b), (.1, b => Report(b, new Meditated("player", 0), new ManaRestored("player", 34, new(CauseKind.Nature, "player", "Meditation")))));
         studio.Sample("a-flees", .1, 1.5, 3, -.3, new Cut(20, 100, 700, 450), b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
-        // An evade, a flight and a guard right after a blow of one's own (GM5-195, GM5-197), an evade after a critical hit: all begin once they are back, or over it. Whoever is stunned
-        // runs with the others (GM5-196).
+        // An evade, a flight and a guard right after a blow of one's own (GM5-195, GM5-197), an evade after a critical hit, also of one who evaded before: all begin once they are back, or
+        // over it. Whoever is stunned runs with the others (GM5-196), and in their own turn they evade as ever and are dazed after it (GM5-200).
         studio.Sample("a-evade-after-blow", .7, 2, 3, -.1, new Cut(20, 130, 735, 380), b => Arm(b), (.1, b => { Report(b, Struck(b, "player", "enemy-1", 46)); Take(b, "player", Stance.Evade); }));
         studio.Sample("a-guard-after-blow", .7, 2.1, 3, -.1, two, b => Arm(b), (.1, b => { Report(b, Struck(b, "player", "enemy-1", 46)); Take(b, "player", Stance.Guard); }));
         studio.Sample("a-evade-after-critical", .7, 2.1, 3, -.1, left, b => Arm(b), (.1, b => { Report(b, [.. Struck(b, "enemy-1", "player", 24, critical: true), new TurnBegan("player", 5)]); Take(b, "player", Stance.Evade); }));
+        studio.Sample("a-evade-again-after-critical", .7, 2.6, 3, -.1, new Cut(20, 130, 735, 380), b => { Arm(b); Take(b, "player", Stance.Evade); }, (.1, b => { Report(b, [.. Struck(b, "enemy-1", "player", 24, critical: true), new TurnBegan("player", 5)]); Take(b, "player", Stance.Evade); }));
+        studio.Sample("a-net-in-ones-turn", .5, 2.9, 3, -.1, new Cut(20, 130, 735, 380), b => Arm(b), (.1, b =>
+        {
+            Report(b, Struck(b, "player", "enemy-1", 46, then: [new EffectBegan("player", new("trap:enemy-1:net-stun", "Weighted Net", new BattleEffect.Stun()) { By = "enemy-1" })]));
+            Take(b, "player", Stance.Evade);
+            Report(b, new TurnEnded("player"), new TurnBegan("enemy-1", 5), new Meditated("enemy-1", 0));
+        }));
         studio.Sample("a-flees-after-blow", .7, 2.4, 3, -.3, new Cut(20, 100, 700, 450), b => Arm(b, companions: 1), (.1, b => Report(b, [.. Struck(b, "player", "enemy-1", 46), new EscapeTried("player", 60, true, 0)])));
         foreach (var (name, stuns) in new[] { ("net", net), ("frozen", new("status:frozen", "Frozen", new BattleEffect.Status("frozen", BattleElementsRecordTests.Game.Statuses["frozen"], 1, 1, 0, [new BattleEffect.Stun()]))) })
             studio.Sample($"a-flees-{name}", .1, 1.5, 3, -.3, new Cut(20, 100, 700, 450), b =>

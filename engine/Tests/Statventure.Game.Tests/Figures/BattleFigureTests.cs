@@ -649,10 +649,10 @@ public class BattleFigureTests
         Waits(evader, Unknown, Unknown, 0);
         evader.Play(1);
         Waits(evader, Lasts("advance"), Lasts("advance"), Lasts("advance"));
-        // Struck hard on the way it staggers, and only then goes on: the guard is taken after both, the evade behind its place as soon as it has staggered.
+        // Struck hard on the way it staggers, and only then goes on: the guard is taken after both, and the next leap leapt, which is from its place.
         evader.Figure.Play(BattleMove.CriticalHurt);
         evader.Play(1);
-        Waits(evader, Lasts("critical-hurt"), Lasts("critical-hurt") + Lasts("advance"), Lasts("critical-hurt"));
+        Waits(evader, Lasts("critical-hurt") + Lasts("advance"), Lasts("critical-hurt") + Lasts("advance"), Lasts("critical-hurt"));
 
         // It has the stance already and is on its way back into it.
         foreach (var stance in new[] { Stance.Evade, Stance.Guard })

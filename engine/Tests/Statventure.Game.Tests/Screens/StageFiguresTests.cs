@@ -1251,8 +1251,10 @@ public class StageFiguresTests(GpuFixture gpu)
         ["poison"] = (Stance.None, () => [new HpLost("player", 5, 0, null, Something, null), OwnTurn], All),
         ["stumble"] = (Stance.None, () => [new EscapeTried("player", 50, false, 3)], All),
         ["evade"] = (Stance.Evade, () => [OwnTurn], All),
+        ["evade, poison"] = (Stance.Evade, () => [new HpLost("player", 5, 0, null, Something, null), OwnTurn], All),
         ["evade, critical"] = (Stance.Evade, () => [.. Hits("enemy-1", "player", critical: true), OwnTurn], All),
-        ["evade, blow in the same turn"] = (Stance.Evade, () => OwnBlow, All),
+        ["evade, blow in the same turn"] = (Stance.Evade, () => OwnBlow, "guard flee"),
+        ["guard, blow in the same turn"] = (Stance.Guard, () => OwnBlow, "evade flee"),
         ["evade in the same turn"] = (Stance.Evade, () => [], "guard"),
         ["nothing"] = (Stance.None, () => [], ""),
         ["guard"] = (Stance.Guard, () => [OwnTurn], ""),
@@ -1265,15 +1267,23 @@ public class StageFiguresTests(GpuFixture gpu)
         ["meditate"] = (Stance.None, () => [new Meditated("player", 3)], ""),
     };
 
-    // What is told, and the states of the body that begin with it.
-    static (BattleEvent Event, Stance Stance, string[] States) Told(string order) => order switch
+    // What is told, the states of the body that begin with it (an evade is leapt, whatever it is told amid; a guard is held at once after a clip) and the one it comes to.
+    static (BattleEvent Event, Stance Stance, string[] States, string Holds) Told(string order) => order switch
     {
-        "flee" => (new EscapeTried("player", 50, true, 0), Stance.None, ["flee"]),
-        "evade" => (new StanceTaken("player", Stance.Evade, 2), Stance.Evade, ["evade", "evade-hold"]),
-        _ => (new StanceTaken("player", Stance.Guard, 2), Stance.Guard, ["guard", "guard-hold"]),
+        "flee" => (new EscapeTried("player", 50, true, 0), Stance.None, ["flee"], "flee"),
+        "evade" => (new StanceTaken("player", Stance.Evade, 2), Stance.Evade, ["evade"], "evade-hold"),
+        _ => (new StanceTaken("player", Stance.Guard, 2), Stance.Guard, ["guard", "guard-hold"], "guard-hold"),
     };
 
     static AnimationStrip StripOf(StagedBattle b, string id) => b.Figures.Of(id)!.Moves.Animator.Machine!.FadesOf("base").Entries[^1].Strip!;
+
+    // How far the evade it plays has taken it by now, were it leapt from its place, metres.
+    static double Leapt(StagedBattle b, string id)
+    {
+        var evade = StripOf(b, id);
+        double At(string marker) => evade.Start + evade.Clip.Clip.Events.Single(e => e.Name == marker).Time;
+        return BattleFigure.Leap * Math.Clamp((b.Figures.Of(id)!.Moves.Animator.Time - At("leap")) / (At("land") - At("leap")), 0, 1);
+    }
 
     static readonly (double Frame, bool Slow)[] Paces = [(1 / 60.0, true), (1 / 37.0, false), (.1, false), (.4, false), (.6, false)];
 
@@ -1295,8 +1305,8 @@ public class StageFiguresTests(GpuFixture gpu)
 
     /// <summary>
     /// Whoever evades, guards or flees while something still holds them up is done with that first (GM5-195, GM5-197): their own way back, a stagger, a stumble, the step
-    /// forward from their last evade. All that is heard and seen of it begins in the frame the leap, the guard or the run begins in, and those at the very end
-    /// of what came before, however long the frames are.
+    /// forward from their last evade, also after a blow on that way. All that is heard and seen of it begins in the frame the leap, the guard or the run begins in, and those
+    /// at the very end of what came before, however long the frames are; and a leap is one, from the place to behind it.
     /// </summary>
     [Theory]
     [MemberData(nameof(HoldUps))]
@@ -1311,7 +1321,7 @@ public class StageFiguresTests(GpuFixture gpu)
         var (stood, events, _) = Before[before];
         if (stood != Stance.None)
             Takes(b, "player", stood);
-        var (told, stance, states) = Told(order);
+        var (told, stance, states, holds) = Told(order);
         Stands(b, "player", stance);
         b.Stage.Pace.Slow = slow;
         var flees = order == "flee";
@@ -1328,12 +1338,14 @@ public class StageFiguresTests(GpuFixture gpu)
             Assert.True(b.Stage.Show.Busy);
             Assert.Equal("idle", Playing(b, "ally-1"));
             Assert.DoesNotContain(flees ? "flees" : "evade", b.Figures.Effects.On("player"));
-            Assert.DoesNotContain(Playing(b, "player"), stood == stance ? [] : states);
+            Assert.DoesNotContain(Playing(b, "player"), states);
             over = StripOf(b, "player").Start + StripOf(b, "player").Clip.Clip.Duration;
         }
         Assert.Contains(Playing(b, "player"), states);
         Assert.Equal(flees ? "flee" : "idle", Playing(b, "ally-1"));
         Assert.Equal(over, StripOf(b, "player").Start, 5);
+        if (order == "evade")
+            Assert.Equal(Leapt(b, "player"), b.Figures.Of("player")!.Moves.Back, 5);
         // Its dust and its outline, of the ally's flight too. (An evade's are as good as over within the longest frame.)
         if (flees || order == "evade" && frame < .6)
         {
@@ -1344,15 +1356,13 @@ public class StageFiguresTests(GpuFixture gpu)
             return;
         Rest(b);
         b.H.Wait(1.5);
-        Only(b, "player", states[^1]);
-        // (Whoever was struck on the way forward and evades again does so where they stood.)
-        if (before != "evade, critical" || order == "guard")
-            Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
+        Only(b, "player", holds);
+        Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
     }
 
     /// <summary>
     /// It is heard then too, a guard as long after it began as ever; and what holds nobody up isn't waited for: a drink, a throw, a blow that only hurts, a guard before, nor
-    /// what holds up somebody else.
+    /// what holds up somebody else. Whoever has the stance already stands in it, after their own blow once they are home.
     /// </summary>
     [Fact]
     public void OnlyWhatHoldsThemUpIsWaitedFor()
@@ -1369,7 +1379,9 @@ public class StageFiguresTests(GpuFixture gpu)
             var (stood, events, _) = Before[before];
             if (stood != Stance.None)
                 Takes(b, id, stood);
-            var (told, stance, states) = Told(order);
+            var (told, stance, states, holds) = Told(order);
+            if (stood == stance && !events().Contains(OwnTurn))
+                states = [holds];
             if (told is StanceTaken taken)
                 told = taken with { Fighter = id };
             Stands(b, id, stance);
@@ -1410,13 +1422,17 @@ public class StageFiguresTests(GpuFixture gpu)
         }
         foreach (var (order, sounds) in new[] { ("evade", 1), ("guard", 10), ("flee", 1) })
         {
-            foreach (var before in Before.Where(one => !one.Value.HoldsUp.Contains(order)).Select(one => one.Key))
+            string[] struck = ["blow", "evade, blow in the same turn", "guard, blow in the same turn"];
+            foreach (var before in Before.Where(one => !one.Value.HoldsUp.Contains(order)).Select(one => one.Key).Except(struck))
                 Assert.Equal((before, order, (0, sounds)), (before, order, After(before, order)));
-            // The way back lasts 28 frames, of which the beat of the blow lasts 6 more.
-            var (waits, sounded) = After("blow", order);
-            Assert.InRange(waits, 22, 23);
-            // (It begins at a frame's end then, not at its start.)
-            Assert.InRange(sounded, sounds, sounds + 1);
+            // The way back lasts 28 frames, of which the beat of the blow lasts 6 more; and as long the step forward from an evade.
+            foreach (var before in struck)
+            {
+                var (waits, sounded) = After(before, order);
+                Assert.InRange(waits - (Before[before].Stood == Stance.Evade && order == "guard" ? 28 : 0), 22, 23);
+                // (It begins at a frame's end then, not at its start.)
+                Assert.InRange(sounded, sounds, sounds + 1);
+            }
         }
         Assert.Equal(0, After("blow", "evade", "enemy-2").Waits);
         Assert.Equal(0, After("blow", "guard", "enemy-2").Waits);
@@ -1499,7 +1515,7 @@ public class StageFiguresTests(GpuFixture gpu)
     }
 
     /// <summary>
-    /// Whoever loses a turn to a stun and has the next one in the same breath is dazed no longer as it begins: what they do then, they do at once. Whoever still is stays so.
+    /// Whoever loses a turn to a stun and has the next one in the same breath is dazed no longer as it begins: what they do then, they do at once.
     /// </summary>
     [Theory]
     [InlineData("evade")]
@@ -1511,14 +1527,10 @@ public class StageFiguresTests(GpuFixture gpu)
         Rest(b);
         var stun = new TimedEffect("artifact-stun:enemy-1", "Stunned", new BattleEffect.Stun()) { Ends = 99 };
         b.S.Battle.Find("player")!.Effects = [stun];
-        Report(b, new EffectBegan("player", stun));
-        Rest(b);
-        b.H.Wait(1);
-        Report(b, OwnTurn);
+        Report(b, new TurnEnded("player"), new EffectBegan("player", stun), new TurnBegan("enemy-1", 5));
         b.H.Wait(.1);
         Assert.Equal(("stunned", true), (Playing(b, "player"), b.Stage.Show.Busy));
-        Rest(b);
-        var (told, stance, states) = Told(order);
+        var (told, stance, states, _) = Told(order);
         Stands(b, "player", stance);
         Report(b, new EffectEnded("player", stun), new TurnLost("player"), OwnTurn, told);
         while (b.Stage.Show.Beat?.Opening != told)
@@ -1527,6 +1539,176 @@ public class StageFiguresTests(GpuFixture gpu)
             b.H.Frame();
         }
         Assert.Contains(Playing(b, "player"), states);
+    }
+
+    static TimedEffect Stuns(string by) => by == "net" ? new("trap:enemy-1:net-stun", "Weighted Net", new BattleEffect.Stun()) { Ends = 99 }
+        : new("status:frozen", "Frozen", new BattleEffect.Status("frozen", BattleElementsRecordTests.Game.Statuses["frozen"], 1, 1, 0, [new BattleEffect.Stun()])) { Ends = 99 };
+
+    // What is seen on somebody of what dazes them.
+    static string[] Daze(StagedBattle b, string id) => [.. b.Figures.Effects.On(id).Where(name => name is "trap-weighted-net-holds" or "status-frozen")];
+
+    /// <summary>
+    /// Whoever is stunned in the middle of their own turn (a net springs as they strike) may act until it is over, and moves as ever until then: only as the next beat begins are
+    /// they dazed and the net or the ice on them (GM5-200), and nobody as the turn after it ends. Not whoever is free of it by then, or has fallen; and whoever is stunned outside of
+    /// their own turn is dazed at once.
+    /// </summary>
+    [Theory]
+    [InlineData("net", "evade", "")]
+    [InlineData("frozen", "guard", "")]
+    [InlineData("net", "guard", "another's ends")]
+    [InlineData("net", "evade", "one of two ends")]
+    [InlineData("net", "guard", "ends")]
+    [InlineData("frozen", "evade", "is cured")]
+    [InlineData("net", "evade", "falls")]
+    public void WhoeverIsStunnedInTheirOwnTurnIsDazedOnceItIsOver(string by, string order, string then)
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        foreach (var fighter in b.S.Battle.Fighters)
+            Hp(b, fighter.Id, 5000);
+        var (stun, look) = (Stuns(by), by == "net" ? "trap-weighted-net-holds" : "status-frozen");
+        var (told, stance, states, holds) = Told(order);
+        Stands(b, "player", stance);
+        BattleEvent[] after = then switch
+        {
+            "another's ends" => [new EffectEnded("ally-1", stun)],
+            "one of two ends" => [new EffectBegan("player", Stuns("frozen")), new EffectEnded("player", Stuns("frozen"))],
+            "ends" => [new EffectEnded("player", stun)],
+            "is cured" => [new EffectCured("player", stun, Something)],
+            "falls" => [new HpLost("player", 5000, 0, null, Something, null), new Fell("player", null), new RoseAgain("player", 30, Something)],
+            _ => [],
+        };
+        BattleBeat? beat = null;
+        b.Stage.Show.Cued += (now, _, _) => beat = now;
+        (bool Stunned, string Look) Of(string id) => (b.Figures.Of(id)!.Moves.Stunned, string.Join(' ', Daze(b, id)));
+        var (seen, ends) = (false, new TurnBegan("enemy-1", 5));
+        Report(b, [.. OwnBlow, new EffectBegan("player", stun), new EffectBegan("ally-1", stun), told, .. after, new TurnEnded("player"), ends, new TurnEnded("enemy-1"), new TurnBegan("ally-1", 5)]);
+        for (; beat?.Opening != ends; b.H.Frame())
+        {
+            Assert.Equal((false, ""), Of("player"));
+            Assert.False(b.Stage.Idle);
+            seen |= beat?.Opening == told && states.Contains(Playing(b, "player"));
+        }
+        Assert.True(seen);
+        var dazed = then is "" or "another's ends" or "one of two ends";
+        Assert.Equal((true, then == "another's ends" ? "" : look), Of("ally-1"));
+        Assert.Equal(dazed ? (true, look) : (false, ""), Of("player"));
+        Assert.Equal(dazed ? "stunned" : then == "falls" ? "idle" : holds, Playing(b, "player"));
+        while (beat == null || beat.Opening == ends)
+            b.H.Frame();
+        Assert.Equal(((false, ""), true), (Of("enemy-1"), beat.TurnOver));
+    }
+
+    /// <summary>A stun put on somebody in their own turn that is over again while nothing is played (it is sped up) dazes nobody as the turn ends.</summary>
+    [Fact]
+    public void WhoeverIsStunnedAndFreeAgainUnseenIsNotDazed()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        var (stun, player) = (Stuns("net"), b.S.Battle.Find("player")!);
+        player.Effects = [stun];
+        Report(b, new EffectBegan("player", stun));
+        Rest(b);
+        player.Effects = [];
+        b.Stage.Pace.Fast = true;
+        Report(b, new EffectCured("player", stun, Something));
+        b.H.Frame();
+        Assert.True(b.Stage.Idle);
+        b.Stage.Pace.Fast = false;
+        Report(b, new TurnEnded("player"), new TurnBegan("enemy-1", 5));
+        b.H.Frame();
+        Assert.False(b.Figures.Of("player")!.Moves.Stunned || b.Stage.Idle);
+        Assert.Empty(Daze(b, "player"));
+    }
+
+    /// <summary>A battle that was left in somebody's turn has no say in the next one, where they have none yet: stunned as it begins they are dazed at once.</summary>
+    [Fact]
+    public void WhoHadATurnInAnotherBattleHasNoneInThisOne()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.Stage.Clear();
+        Report(b, new EffectBegan("player", Stuns("net")), new TurnBegan("enemy-1", 5));
+        b.H.Frame();
+        Assert.True(b.Figures.Of("player")!.Moves.Stunned && !b.Stage.Idle);
+        Assert.Single(Daze(b, "player"));
+    }
+
+    /// <summary>
+    /// The rules' own, through the page: whoever strikes one with a net goes on with their turn undazed, also while everything rests and after the page was closed. Dazed they are once
+    /// it is the next one's turn, until theirs is lost. So the enemy that strikes the player.
+    /// </summary>
+    [Theory]
+    [InlineData("player", "enemy-1")]
+    [InlineData("enemy-1", "player")]
+    public void ANetHoldsWhoeverStruckOnceTheirTurnIsOver(string strikes, string bears)
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(1);
+        foreach (var each in b.S.Battle.Fighters)
+            Hp(b, each.Id, 5000);
+        var (who, figure) = (b.S.Battle.Find(strikes)!, b.Figures.Of(strikes)!);
+        b.S.Battle.Find(bears)!.Effects = [new("trap:net", "Weighted Net", new BattleEffect.Trap(TrapKind.WeightedNet, 1))];
+        void Press(string action) => b.S.Press(b.S.Action(action));
+        void Frames(int most, Func<bool> until, Action? each = null)
+        {
+            for (var i = 0; !until(); i++)
+            {
+                Assert.True(i < most);
+                b.H.Frame();
+                each?.Invoke();
+            }
+        }
+        void Free()
+        {
+            Assert.False(figure.Moves.Stunned);
+            Assert.Empty(Daze(b, strikes));
+        }
+        Press(strikes == "player" ? "attack" : "end");
+        Frames(900, () => who.Stunned, Free);
+        Assert.Equal(strikes, b.S.Battle.Current!.Id);
+        var turnOver = false;
+        b.Stage.Show.Cued += (beat, _, _) => turnOver |= beat.TurnOver;
+        if (strikes == "player")
+        {
+            Frames(400, () => b.Stage.Idle, Free);
+            b.H.Wait(1);
+            Free();
+            Press("evade");
+            Frames(400, () => b.Stage.Idle, Free);
+            b.H.Wait(1);
+            Assert.Equal("evade-hold", Playing(b, strikes));
+            Near(Place(b, strikes) + Leap(b, strikes), BodyAt(b, strikes));
+            b.Stage.Close();
+            b.Stage.Open();
+            b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+            b.H.Frame();
+            Free();
+            Press("end");
+        }
+        Frames(2000, () => turnOver, () =>
+        {
+            if (!turnOver)
+                Free();
+        });
+        Assert.Equal((true, "trap-weighted-net-holds"), (figure.Moves.Stunned, Assert.Single(Daze(b, strikes))));
+        Rest(b);
+        b.H.Wait(.2);
+        Assert.Equal((true, "stunned", "trap-weighted-net-holds"), (who.Stunned, Playing(b, strikes), Assert.Single(Daze(b, strikes))));
+        // The turn it costs is lost with the next one's end.
+        if (strikes == "enemy-1")
+        {
+            Press("end");
+            Frames(2000, () => b.S.Battle.Current?.Id == "player" && b.Stage.Idle);
+            Assert.False(who.Stunned);
+            Free();
+        }
     }
 
     /// <summary>While it waits, all that is left can be shown at once (nothing moves any more, or it is sped up) or not at all (the page closes); and whoever has fallen by then lies there.</summary>
@@ -1541,6 +1723,9 @@ public class StageFiguresTests(GpuFixture gpu)
     [InlineData("fast", "critical", "guard")]
     [InlineData("closed", "evade", "guard")]
     [InlineData("falls", "critical", "guard")]
+    [InlineData("still", "evade", "evade")]
+    [InlineData("closed", "evade, poison", "evade")]
+    [InlineData("fast", "evade, critical", "evade")]
     [InlineData("fast", "evade", "flee")]
     [InlineData("closed", "critical", "flee")]
     public void WhatWaitsIsShownAtOnceOrDropped(string how, string before, string order)
@@ -1553,7 +1738,7 @@ public class StageFiguresTests(GpuFixture gpu)
         var (stood, events, _) = Before[before];
         if (stood != Stance.None)
             Takes(b, "player", stood);
-        var (told, stance, states) = Told(order);
+        var (told, stance, _, stands) = Told(order);
         Stands(b, "player", stance);
         Report(b, [.. events(), told]);
         if (how == "falls")
@@ -1562,7 +1747,7 @@ public class StageFiguresTests(GpuFixture gpu)
             Hp(b, "player", 0);
         }
         // (Of the page's own the battle ends as they flee; here only the stage is told.)
-        var holds = before switch { "blow" => "return", "evade" => "evade-return", "critical" => "critical-hurt", _ => before };
+        var holds = before switch { "blow" => "return", "evade" or "evade, poison" or "evade, critical" => "evade-return", "critical" => "critical-hurt", _ => before };
         while (Playing(b, "player") != holds || b.Stage.Show.Beat is not null)
             b.H.Frame();
         List<string> cues = [];
@@ -1597,7 +1782,7 @@ public class StageFiguresTests(GpuFixture gpu)
             return;
         }
         // (As the battle has them: it isn't over, so whoever fled stands there.)
-        Only(b, "player", order == "flee" ? "idle" : states[^1]);
+        Only(b, "player", order == "flee" ? "idle" : stands);
         Near(Place(b, "player") + (order == "evade" ? Leap(b, "player") : Vector2.Zero), BodyAt(b, "player"));
     }
 
@@ -1614,7 +1799,7 @@ public class StageFiguresTests(GpuFixture gpu)
         b.Figures.Fit(0, 0);
         foreach (var order in All.Split(' '))
         {
-            var (told, stance, _) = Told(order);
+            var (told, stance, _, _) = Told(order);
             Stands(b, "player", stance);
             Report(b, [.. OwnBlow, told]);
             b.H.Wait(.1);

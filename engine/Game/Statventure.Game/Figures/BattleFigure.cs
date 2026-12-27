@@ -211,14 +211,15 @@ public sealed class BattleFigure
     /// <summary>
     /// How long it goes on with what it is at before it takes <paramref name="stance"/>, were it told now, seconds: until whatever holds it up is
     /// over, every clip that is played to its end first (its own way back, a blow taken, a stumble, the step forward from its evade …), as its machine
-    /// has them (<see cref="StateMachine.AnswersIn"/>). 0: it begins with the next frame. Infinite: what it was told since the last frame comes first,
+    /// has them (<see cref="StateMachine.AnswersIn"/>). An evade is leapt from its place: behind it, struck on the way there, it comes forward first as
+    /// for a guard. 0: it begins with the next frame. Infinite: what it was told since the last frame comes first,
     /// and nobody knows how long that lasts before it has begun. A stance it has already: until it stands in it again; a daze that keeps it from
     /// taking any: until that is seen.
     /// </summary>
     public double TakesIn(Stance stance)
     {
         // (Told nothing new it does nothing new: then until it would do something else without it.)
-        var told = stance == Stance ? Stance.None : stance;
+        var told = stance == Stance ? Stance.None : stance == Stance.Evade && Back > 0 ? Stance.Guard : stance;
         return _machine.AnswersIn(Base, Animator.Time, ("stunned", 0), (Guard, told == Stance.Guard ? 1 : 0), (Evade, told == Stance.Evade ? 1 : 0)) ?? 0;
     }
 
