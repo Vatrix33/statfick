@@ -139,7 +139,7 @@ SPELLS = {
         lambda turns, evasion: [lasting("self", effect("defense-percent", target="evasion", amount=evasion), turns), trigger("self", "missed", [hit("other")], turns=turns)],
         "Take to the air for {turns} turns: your Evasion rises by {amount}, and every attack that misses you is answered with {power} Wind damage.",
         reference=", per riposte",
-        open=("asked by step A5 (A5-Q5): does it answer an enemy's spell that misses its caster too (recommended: yes, \"every attack\"), or only a weapon's attack?",)),
+        open=("asked by step A5 (GM7-80): does it answer an enemy's spell that misses its caster too (recommended: yes, \"every attack\"), or only a weapon's attack?",)),
 
     "Control Weather": Whole(
         "",

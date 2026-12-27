@@ -214,7 +214,7 @@ SPELLS = {
         # Ranks of Effect strength raise it, and "half" couldn't follow them.
         changed={"half of the time": "{amount} of the time"},
         # The record is the same with each answer (a rule for A9).
-        open=("asked by step A5 (A5-Q4, with Water Prison): is it 15% less of what a status takes at a turn's start too (recommended: yes, of all damage, as the text says; today only of attacks)",)),
+        open=("asked by step A5 (GM7-77, with Water Prison): is it 15% less of what a status takes at a turn's start too (recommended: yes, of all damage, as the text says; today only of attacks)",)),
 
     "Boulder": Whole(
         "{status}, ready for Earth's Topple, and {status_2} (the knock-down's AP loss becomes the Off-Balance).",
@@ -248,8 +248,8 @@ SPELLS = {
         "It can't be petrified again for {restTurns} turns, and a boss resists <half|bossResists> the time.",
         # The record is the same with each answer (A13's rules).
         open=(
-            "asked by step A5 (A5-Q1): what does it do to an enemy that can't be petrified again yet (recommended: only the damage, for it is Cracked as it wakes; not Cracked at once as a boss that resists)",
-            "asked by step A5 (A5-Q2): from when do the 3 turns count (recommended: from the moment it turns to stone, so the lost turn is the first of them; not from its waking)")),
+            "asked by step A5 (GM7-74): what does it do to an enemy that can't be petrified again yet (recommended: only the damage, for it is Cracked as it wakes; not Cracked at once as a boss that resists)",
+            "asked by step A5 (GM7-75): from when do the 3 turns count (recommended: from the moment it turns to stone, so the lost turn is the first of them; not from its waking)")),
 
     "Seismic Charge": Whole(
         "For {turns} turns, the weapon attacks of yourself or an ally each deal [X] more Earth damage and have {status}.",

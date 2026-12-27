@@ -159,7 +159,7 @@ SPELLS = {
         "each with a {chance} chance to Shock; while it stands, every Lightning spell your side casts also calls a bolt from it on a random enemy for a <quarter|1.2.1.percent> of {power}. "
         "Only one may be active at a time.",
         left_out={"hp": "the creature's own (GM9)", "damage": "the old game's"},
-        open=("asked by step A5 (A5-Q6): may the bolt it is called for Shock whom it strikes too (recommended: no, the text gives the 40% to its own attacks), or yes, as \"each enemy it strikes\" of the rule line?",)),
+        open=("asked by step A5 (GM7-86): may the bolt it is called for Shock whom it strikes too (recommended: no, the text gives the 40% to its own attacks), or yes, as \"each enemy it strikes\" of the rule line?",)),
 
     "Dragonbreath - Thunder Crown": Whole(
         "Its weakening effect stays (Mind −{amount}% for {turns} turns); each enemy struck has {status}.",
