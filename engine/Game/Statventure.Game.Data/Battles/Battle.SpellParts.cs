@@ -53,13 +53,12 @@ public sealed partial class Battle
     // What a part does that is neither a hit nor a healing nor a status.
     void Give(Casting cast, SpellPart part, Fighter one)
     {
-        var (caster, cause, key) = (cast.Caster, cast.Cause, $"spell:{cast.Cause.Id}");
+        var (caster, cause) = (cast.Caster, cast.Cause);
+        var source = new Source($"spell:{cause.Id}", cause) { NeverWorse = true };
         switch (part)
         {
             case SpellPart.Barrier barrier:
-                var raised = Lasting(one, key, cause.Name, new BattleEffect.TimedBarrier(Math.Max(1, SpellNumbers.Down(PowerOf(cast, barrier.Percent)))), barrier.Turns ?? 1, caster);
-                if (!IsWorse(one, raised))
-                    Afflict(one, raised, cause);
+                Afflict(one, Lasting(one, source.Key, cause.Name, new BattleEffect.TimedBarrier(Math.Max(1, SpellNumbers.Down(PowerOf(cast, barrier.Percent)))), barrier.Turns ?? 1, caster), source);
                 break;
             case SpellPart.EndStatuses ends:
                 // As with what an element ends on allies, one that nothing takes away stays.
@@ -72,8 +71,7 @@ public sealed partial class Battle
                 break;
             case SpellPart.Lasting lasting:
                 var more = MoreFor(lasting.More, one, cast);
-                Give(caster, one, new AppliedEffect { Effect = more == 0 ? lasting.Effect : SpellRanks.Amounts(lasting.Effect, amount => amount + more, other => other), DurationTurns = lasting.Turns },
-                    new Source(key, cause) { NeverWorse = true });
+                Give(caster, one, new AppliedEffect { Effect = more == 0 ? lasting.Effect : SpellRanks.Amounts(lasting.Effect, amount => amount + more, other => other), DurationTurns = lasting.Turns }, source);
                 break;
         }
     }
@@ -102,11 +100,9 @@ public sealed partial class Battle
     // A share of the power, or none.
     static double PowerOf(Casting cast, double? percent) => SpellNumbers.Exact(cast.Numbers.Power * (percent ?? 0) / 100);
 
-    static double HealingOf(Casting cast, SpellPart.Heal heal, Fighter one)
-    {
-        var healing = CombatRules.Restored(PowerOf(cast, heal.Percent) + (heal.Amount ?? 0), MaximaOf(one).Hp, heal.MaxHpPercent ?? 0);
-        return MoreFor(heal.More, one, cast) is not 0 and var more ? Math.Max(0, SpellNumbers.Down(healing * (1 + more / 100))) : healing;
-    }
+    // All of it one sum, rounded down once (GM7-52). Less than none heals nobody and is a share of nothing, as everywhere.
+    static double HealingOf(Casting cast, SpellPart.Heal heal, Fighter one) =>
+        SpellNumbers.Down((PowerOf(cast, heal.Percent) + (heal.Amount ?? 0) + MaximaOf(one).Hp * (heal.MaxHpPercent ?? 0) / 100) * (1 + MoreFor(heal.More, one, cast) / 100));
 
     // ---------- The statuses that come with a hit or a healing ----------
 

@@ -57,7 +57,7 @@ public sealed partial class Battle
                 Afflict(fighter, Lasting(fighter, $"{source.Key}:stun", cause.Name, new BattleEffect.Stun(), turns, user), cause);
                 return true;
             case ClassPoison poison:
-                Afflict(fighter, Lasting(fighter, $"{source.Key}:poison", cause.Name, PoisonOf(user, source.Of(poison.Amount), source.Of(poison.PercentMaxHp)), turns, user), cause);
+                Afflict(fighter, Lasting(fighter, $"{source.Key}:poison", cause.Name, PoisonOf(user, source.Of(poison.Amount), source.Of(poison.PercentMaxHp)), turns, user), source);
                 return true;
             case DuelLock:
                 Challenge(user, fighter, turns, source);
@@ -69,7 +69,7 @@ public sealed partial class Battle
                 if (user.Classes.BloodSupplies is > 0 and var drunk)
                 {
                     ChangeBloodSupplies(user, -drunk, cause);
-                    Afflict(fighter, Lasting(fighter, source.Key, cause.Name, new BattleEffect.AttributePercent(null, drunk * frenzy.Amount), turns, user), cause);
+                    Afflict(fighter, Lasting(fighter, source.Key, cause.Name, new BattleEffect.AttributePercent(null, drunk * frenzy.Amount), turns, user), source);
                 }
                 return true;
             case SkillDamage damage:

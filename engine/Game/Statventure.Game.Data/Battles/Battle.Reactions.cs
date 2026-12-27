@@ -218,7 +218,7 @@ public sealed partial class Battle
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
         var damage = Landing(Strengthened(hit, met, touch), target);
         double ChanceOf(StatusChance status) =>
-            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, damage, hit.By)) ? CombatRules.Chance(status.Chance) : 0;
+            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, touch.ShareOf ?? damage, hit.By)) ? CombatRules.Chance(status.Chance) : 0;
         var statuses = Sure(touch.Statuses, met).Select(status => new TouchOutlook(status.Status, ChanceOf(status))).ToList();
         // What a reaction brings that the spell doesn't name.
         foreach (var brought in met.SelectMany(meeting => new[] { meeting.Reaction.Certain, meeting.Reaction.StruckGet }).OfType<string>())

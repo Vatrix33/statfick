@@ -82,8 +82,7 @@ public sealed partial class Battle
             // Without a duration only hits end it (IncomingAttackDamagePercent).
             if (applied.DurationTurns is null)
                 timed = timed with { Ends = null };
-            if (!source.NeverWorse || !IsWorse(fighter, timed))
-                Afflict(fighter, timed, source.Cause);
+            Afflict(fighter, timed, source);
             // What follows, follows once.
             after = [];
         }
@@ -181,12 +180,38 @@ public sealed partial class Battle
             yield return new BattleEffect.SpellDamagePercent(amount);
     }
 
-    // Whether an effect is less than what the same source put there before, which then stays (GM5-8): of two the larger, of two alike the longer, as with statuses.
+    // Puts what a source brings on a fighter; what makes nothing worse, only if it isn't less than what is there.
+    void Afflict(Fighter fighter, TimedEffect effect, Source source)
+    {
+        if (!source.NeverWorse || !IsWorse(fighter, effect))
+            Afflict(fighter, effect, source.Cause);
+    }
+
+    // Whether an effect is less than what the same source put there before, which then stays (GM5-8): of two the larger, of two alike the longer, as with statuses. One that has
+    // several numbers (HP and Mana each turn) is less if one of them is and none is more.
     static bool IsWorse(Fighter fighter, TimedEffect laid)
     {
-        static double Size(TimedEffect timed) => RecordShape.Of(timed.Effect.GetType()).Field("amount")?.Get(timed.Effect) is double amount ? Math.Abs(amount) : 0;
-        return fighter.Effects.FirstOrDefault(other => other.Key == laid.Key && other.Effect.Slot.Equals(laid.Effect.Slot)) is { } there
-            && (Size(laid) < Size(there) || Size(laid) == Size(there) && laid.Ends < there.Ends);
+        if (fighter.Effects.FirstOrDefault(other => other.Key == laid.Key && other.Effect.Slot.Equals(laid.Effect.Slot)) is not { } there)
+            return false;
+        var (less, more) = Against(SizeOf(laid.Effect), SizeOf(there.Effect));
+        var (shorter, longer) = Against(TimeOf(laid), TimeOf(there));
+        return !more && (less || shorter && !longer);
+
+        static (bool Less, bool More) Against(IEnumerable<double> laid, IEnumerable<double> there)
+        {
+            var both = laid.Zip(there).ToList();
+            return (both.Exists(one => one.First < one.Second), both.Exists(one => one.First > one.Second));
+        }
+
+        // Every number its record has, whatever it is called there, so that no kind can be forgotten; of a class's effect that it holds, that one's.
+        static IEnumerable<double> SizeOf(BattleEffect effect)
+        {
+            object its = effect is BattleEffect.Held held ? held.Effect : effect;
+            return RecordShape.Of(its.GetType()).Fields.Select(field => field.Get(its)).OfType<double>().Select(Math.Abs);
+        }
+
+        // The turn that ends it and the hits that use it up; none: neither does.
+        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, (timed.Effect as BattleEffect.Held)?.Hits ?? double.PositiveInfinity];
     }
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.

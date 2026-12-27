@@ -1,3 +1,4 @@
+using System.Reflection;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Magic;
@@ -279,6 +280,21 @@ public class BattleSpellPartsTests
         Assert.Equal((1550, 1550), (said, Damage(table.Strike(hit, [foe], touch), foe)));
     }
 
+    /// <summary>A status that is a share of what the spell did before comes without a hit of its own, or doesn't with one: what is said of it goes by that share too.</summary>
+    [Fact]
+    public void TheOutlookGoesByWhatAStatusIsAShareOf()
+    {
+        foreach (var (power, share, comes) in new (double, double?, bool)[] { (0, 1000, true), (0, null, false), (1000, 0, false), (1000, null, true) })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target)), hero, foe);
+            var (hit, touch) = (HitOf(hero, "none", power), new SpellTouch(new StatusChance("burning", 100, 2) { SharePercent = 10 }) { ShareOf = share });
+            var said = table.Battle.OutlookOf(hit, foe, touch).Statuses.Single().Chance;
+            table.Strike(hit, [foe], touch, Comes);
+            Assert.Equal((power, share, comes ? 100 : 0, comes ? "burning" : ""), (power, share, said, Borne(foe)));
+        }
+    }
+
     // ---------- Help ----------
 
     [Fact]
@@ -296,6 +312,14 @@ public class BattleSpellPartsTests
         var heals = Heals(SpellPart.Ally, 50);
         Assert.Equal((500, 507, 500 + Math.Floor(hp * 0.02)), (Of(heals), Of(heals with { Amount = 7 }), Of(heals with { MaxHpPercent = 2 })));
         Assert.Equal((750, 500), (Of(heals with { More = [More(50, new() { Status = "burning" })] }), Of(heals with { More = [More(50, new() { Status = "chilled" })] })));
+        // Rounded down once, at the end: 101.9 and half as much again are 152.85. A hair of the machine's is none (100 times 1.15). Never below none.
+        Assert.Equal((101, 152), (Of(heals with { Percent = 10.19 }), Of(heals with { Percent = 10.19, More = [More(50)] })));
+        Assert.Equal(Math.Floor((101.9m + (decimal)hp * 0.0205m) * 1.5m), (decimal)Of(heals with { Percent = 10.19, MaxHpPercent = 2.05, More = [More(50)] }));
+        Assert.Equal((115, 0), (Of(heals with { Percent = 10, More = [More(15)] }), Of(heals with { More = [More(-150)] })));
+        // Nor is a status that comes with it a share of less than none.
+        var (hero, friend) = (Hero(), Friend());
+        Begun(Casts(Spell.Ally, heals with { More = [More(-150)] }, Puts(SpellPart.Ally, "blessed") with { Percent = 10, SharePercent = 10 }), hero, friend, Foe()).Cast(friend, Comes);
+        Assert.Equal(100, Status(friend, "blessed").Amount);
     }
 
     [Fact]
@@ -435,6 +459,107 @@ public class BattleSpellPartsTests
         Assert.True(ends > friend.Turns + 5);
         table.CastAgain(hero, friend);
         Assert.Equal((20, ends), (Luck(), friend.Effects.Single().Ends));
+    }
+
+    // What a spell that puts an effect on a friend leaves on them, who may have some of the same spell already.
+    static TimedEffect Left(Effect effect, int? turns, TimedEffect? before = null)
+    {
+        var (hero, friend) = (Hero(), Friend());
+        var table = Begun(Casts(Spell.Ally, Lasts(SpellPart.Ally, effect) with { Turns = turns }), hero, friend, Foe());
+        hero.Classes = hero.Classes with { BloodSupplies = 3 };
+        if (before is not null)
+            Bear(friend, before);
+        table.Cast(friend);
+        return friend.Effects.Single();
+    }
+
+    // The effect with this number in it, and every other the same.
+    static Effect With(Type kind, PropertyInfo raised, double amount)
+    {
+        var effect = (Effect)Activator.CreateInstance(kind)!;
+        foreach (var number in kind.GetProperties().Where(number => number.PropertyType == typeof(double)))
+            number.SetValue(effect, number.Name == raised.Name ? amount : 20);
+        return effect;
+    }
+
+    /// <summary>
+    /// Whatever a spell can put on somebody for a while is only replaced by the same spell's if that is more, or as much and longer (GM5-8): every kind that has a rule, by
+    /// each of its numbers, whatever it is called. A kind that comes later has to stand here too.
+    /// </summary>
+    [Fact]
+    public void NothingASpellPutsOnSomebodyIsMadeWorseByTheSameSpell()
+    {
+        var (numbers, others) = (0, new List<string>());
+        foreach (var kind in AppliedEffect.Kinds.Where(kind => kind.Value).Select(kind => kind.Key).Concat(SpellPart.Lasting.OfSpells).Where(kind => !LaterSteps.Effects.ContainsKey(kind)))
+        {
+            // A lost turn is no part of this kind, and whom somebody fights or guards is the newest's to say (GM5's).
+            if (kind == typeof(StunChance) || kind == typeof(StunFor) || kind == typeof(DuelLock) || kind == typeof(GuardAlly))
+                continue;
+            var name = Effect.TypeOf(kind);
+            foreach (var number in kind.GetProperties().Where(number => number.PropertyType == typeof(double)).DefaultIfEmpty())
+            {
+                var small = number is null ? (Effect)Activator.CreateInstance(kind)! : With(kind, number, 20);
+                TimedEffect longer = Left(small, 9), shorter = Left(small, 2);
+                void Stays(TimedEffect there, Effect effect, int turns) => Assert.True(ReferenceEquals(there, Left(effect, turns, there)), $"{name} {number?.Name}: {there} went");
+                void Comes(TimedEffect there, Effect effect, int turns)
+                {
+                    var (comes, now) = (Left(effect, turns), Left(effect, turns, there));
+                    Assert.True(!ReferenceEquals(there, now) && (comes.Ends, $"{comes}") == (now.Ends, $"{now}"), $"{name} {number?.Name}: {now} is there, not {comes}");
+                }
+                // Of two alike the longer.
+                Stays(longer, small, 2);
+                Comes(shorter, small, 9);
+                if (number is null || $"{Left(With(kind, number, 40), 9)}" == $"{longer}")
+                {
+                    others.Add($"{name} {number?.Name}".TrimEnd());
+                    continue;
+                }
+                // Of two that differ the larger, also where the other is longer; below 0 as above.
+                foreach (var sign in new[] { 1, -1 })
+                    if (sign == 1 || $"{Left(With(kind, number, -20), 9)}" != $"{Left(With(kind, number, -40), 9)}")
+                    {
+                        var (little, much) = (With(kind, number, sign * 20), With(kind, number, sign * 40));
+                        Stays(Left(much, 2), little, 2);
+                        Stays(Left(much, 2), little, 9);
+                        Comes(Left(little, 2), much, 2);
+                        Comes(Left(little, 9), much, 2);
+                        numbers++;
+                    }
+            }
+        }
+        // Those that have no more or less of anything, and a number that says something else.
+        Assert.Equal(["control-immune", "debuff-immune", "incoming-weapon-hit-always", "turn-start-restore-percent LookbackTurns"], others.Order(StringComparer.Ordinal));
+        Assert.Equal(61, numbers);
+    }
+
+    [Fact]
+    public void WhatHasSeveralNumbersIsWorseOnlyIfNoneOfThemIsMore()
+    {
+        static TurnStartRestorePercent Restores(double hp, double mana) => new() { Hp = hp, Mana = mana };
+        var there = Left(Restores(6, 2), 3);
+        Assert.Same(there, Left(Restores(6, 1), 3, there));
+        Assert.Same(there, Left(Restores(4, 1), 9, there));
+        // More of one and less of the other: the newer one.
+        Assert.Equal(new BattleEffect.Regeneration(4, 3), Left(Restores(4, 3), 3, there).Effect);
+    }
+
+    /// <summary>What hits use up lasts as long as it has hits left, besides its turns.</summary>
+    [Fact]
+    public void HitsThatAreLeftCountAsTimeDoes()
+    {
+        static IncomingAttackDamagePercent Halves(int hits, double amount = -50) => new() { Amount = amount, AttackKinds = ["spell"], Hits = hits };
+        TimedEffect whole = Left(Halves(3), 3), used = whole with { Effect = ((BattleEffect.Held)whole.Effect) with { Hits = 1 } };
+        Assert.Same(whole, Left(Halves(1), 3, whole));
+        Assert.Equal((3, whole.Ends), (Hits(Left(Halves(3), 3, used)), Left(Halves(3), 3, used).Ends));
+        // Fewer turns, but more hits: the newer one. Less of the damage taken off: neither.
+        Assert.Equal(3, Hits(Left(Halves(3), 2, used)));
+        Assert.Same(used, Left(Halves(3, -30), 9, used));
+        // One that no turn ends is longer than any.
+        var endless = Left(Halves(3), null);
+        Assert.Null(endless.Ends);
+        Assert.Same(endless, Left(Halves(3), 9, endless));
+        Assert.Null(Left(Halves(3), null, whole).Ends);
+        static int? Hits(TimedEffect timed) => ((BattleEffect.Held)timed.Effect).Hits;
     }
 
     /// <summary>A caster in a battle knows the statuses, so of one spell's two only the one the enemy gets grows by the ranks (GM7-50).</summary>

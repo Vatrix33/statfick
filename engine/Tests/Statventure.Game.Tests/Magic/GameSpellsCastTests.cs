@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Magic;
 using static Statventure.Game.Tests.CastScenes;
 using static Statventure.Game.Tests.ElementScenes;
@@ -42,16 +43,33 @@ public class GameSpellsCastTests
         Assert.Equal([], wrong);
     }
 
-    /// <summary>The rest of a spell that waits can be played by the tests, with nothing of what waits.</summary>
+    // Parts that wait, by their kind or by what they say beside it: hits, healing and statuses that would strike, draw a miss or bring a status, were they played.
+    static readonly IReadOnlyList<SpellPart> Waiting =
+    [
+        new SpellPart.Drain { To = SpellPart.Target, Percent = 50 }, Strikes(SpellPart.AllEnemies) with { Ignores = [SpellPart.Barriers] }, Strikes(SpellPart.Target) with { DamagePercent = 50 },
+        Heals(SpellPart.Self) with { Shared = true }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new FleeDisabled()),
+    ];
+
+    /// <summary>
+    /// What waits is passed over as if it weren't there: every spell, and one here with a part of each kind that is played, does with its own such parts, and with others before and behind each
+    /// of its parts, what the rest of it does alone.
+    /// </summary>
     [Fact]
     public void TheRestOfASpellThatWaitsPlaysWithoutIt()
     {
-        foreach (var (id, spell) in Spells.Where(spell => !PartsOf(spell.Value).Any(part => part is SpellPart.Summon)))
+        Assert.All(Waiting, part => Assert.NotNull(LaterSteps.Of(part)));
+        var all = Casts(Spell.Enemy, Strikes(SpellPart.Target), Puts(SpellPart.Target, "exposed") with { Chance = 50 }, Strikes(SpellPart.AllEnemies, 10), Puts(SpellPart.AllEnemies, "soaked") with { Chance = 50 }, Heals(SpellPart.Self),
+            Puts(SpellPart.Self, "blessed") with { SharePercent = 10 }, new SpellPart.Barrier { To = SpellPart.AllAllies, Percent = 10, Turns = 2 }, new SpellPart.Cure { To = SpellPart.Self, Amount = 1 },
+            new SpellPart.EndStatuses { To = SpellPart.Target, Statuses = ["chilled"] }, Slows(SpellPart.Target));
+        foreach (var (id, spell) in Spells.Where(spell => !PartsOf(spell.Value).Any(part => part is SpellPart.Summon)).Append(KeyValuePair.Create(Id, all)))
         {
-            Assert.Null(Tried(id, spell, unfinished: true, out var happened));
-            Assert.Contains(happened, one => one is SpellCast { ActionPoints: >= 0 });
+            Assert.Null(Tried(id, With(spell, [.. PartsOf(spell).SelectMany(part => Waiting.Append(part)), .. Waiting]), unfinished: true, out var happened));
+            Assert.Null(Tried(id, With(spell, [.. PartsOf(spell).Where(part => LaterSteps.Of(part) is null)]), unfinished: true, out var alone));
+            Assert.True(BattleWhole.Difference(alone, happened) is null, $"{id}: {Told(happened)}, not {Told(alone)}");
         }
     }
+
+    static Spell With(Spell spell, IReadOnlyList<SpellPart> parts) => spell.Seasons is { Count: > 0 } seasons ? spell with { Seasons = [seasons[0] with { Parts = parts }] } : spell with { Parts = parts };
 
     // Three against three, everybody wounded and with something good and something bad on them, one of each side fallen.
     static Refusal? Tried(string id, Spell spell, bool unfinished, out IReadOnlyList<BattleEvent> happened)
