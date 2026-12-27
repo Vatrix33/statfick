@@ -269,6 +269,20 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `ManaLost` + `ManaRestored` | none | You give 39 Mana to Mira Fenwick, who gains 46. |
 | `EffectBegan` | none | Bandit Captain can't be healed for 2 turns. |
 
+**Spells: what waits for a blow, a turn or a spell** (GM7 step A10)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `SpellRepeated` | — | Recursion casts Fire Bolt a second time. |
+| `EffectBegan`, a charge | You enchants their next melee attack with Knocked. | Knocked charges your weapon for 1 attack. |
+| `EffectBegan`, a charge | — | Flame Blade charges Mira Fenwick's weapon for 2 turns. |
+| `EffectBegan`, a charge | — | Pierce In charges Bandit Captain's weapon for 3 attacks within 1 turn. |
+| `EffectBegan`, the next spell | — | Mana Focus waits for your next spell. |
+| `EffectBegan`, on an enemy | — | Suffocate takes hold of Bandit Captain for 2 turns. |
+| `EffectBegan`, on one's own side | You gains Burning Cloak for 2 turns. | You gain Burning Cloak for 2 turns. |
+| `HpLost` of a charge | Flame Blade deals 30 additional fire damage to Enemy 1. | Flame Blade deals 30 additional Fire damage to Bandit Captain. |
+| `HpLost` of an answer | Burning Cloak retaliates for 12 fire damage. | Burning Cloak deals 12 Fire damage to Bandit Captain. |
+
 **Spells: turns and Action Points, who may do what** (GM7 step A24; no old line for any of them)
 
 | Event | The old line | The line now |

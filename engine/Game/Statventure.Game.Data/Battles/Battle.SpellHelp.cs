@@ -34,7 +34,8 @@ public sealed partial class Battle
     void Help(Casting cast, Fighter one, double healing, SpellTouch touch, out Healing done)
     {
         var before = one.Effects;
-        done = HelpWith(cast.Numbers.Spell.Element, healing, cast.Caster, one, touch, cast.Cause);
+        // What comes later isn't the cast: its element ends nothing more.
+        done = HelpWith(cast.At is null ? cast.Numbers.Spell.Element : "", healing, cast.Caster, one, touch, cast.Cause);
         var gone = before.Where(timed => timed.Effect.Harmful && !Bears(one, timed)).Select(timed => timed.Effect).OfType<BattleEffect.Status>().ToList();
         cast.PutOut.AddRange(gone.Select(status => (one, status.Id)));
         if (gone.Count > 0)
@@ -92,14 +93,14 @@ public sealed partial class Battle
         RestoreMana(one, SpellNumbers.Down(given * gift.GainPercent / 100), cast.Cause);
     }
 
-    // Harmful effects taken off. One the spell's element has put out that this would take before any other is the one it takes (Tide Ward, GM7-66).
+    // Harmful effects taken off. One the spell's element has put out that this would take before any other is the one it takes (Tide Ward, GM7-66). What comes later says nothing of finding none.
     void CureOf(Casting cast, SpellPart.Cure cure, Fighter one)
     {
         var first = cure.First ?? [];
         Func<TimedEffect, bool>? only = cure.Lowers is { } attribute ? timed => Lowers(timed.Effect, attribute) : null;
         var done = cast.PutOut.RemoveAll(ended => ended.One == one && first.Contains(ended.Status));
         CureUpTo(one, cure.Amount is { } amount ? amount - done : Cure.Everything, cast.Cause, first.Count > 0 ? timed => timed.Effect is BattleEffect.Status status && first.Contains(status.Id) : null, only, cure.Newest is true,
-            relieved: !cast.Relieved.Add(one));
+            relieved: cast.At is not null || !cast.Relieved.Add(one));
     }
 
     /// <summary>
@@ -109,6 +110,8 @@ public sealed partial class Battle
     Healing HealAs(Fighter healer, Fighter fighter, double amount, Cause cause)
     {
         var done = Healed(fighter, amount, cause, healer);
+        if (done.Gain > 0)
+            AtMoment(healer, SpellPart.Trigger.Heals, fighter, amount: amount);
         if (done.CameBack > 0 && (cause.Kind != CauseKind.Class || healer.Classes.Kit.Skill(cause.Id) is not null))
             foreach (var (effect, its, _) in ClassEffects<HealingManaPercent>(healer).ToList())
                 RestoreMana(healer, SpellNumbers.Down(done.CameBack * effect.Amount / 100), its);

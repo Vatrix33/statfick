@@ -209,11 +209,30 @@ public sealed partial class Battle
         static IEnumerable<double> SizeOf(BattleEffect effect)
         {
             object its = effect is BattleEffect.Held held ? held.Effect : effect;
-            return RecordShape.Of(its.GetType()).Fields.Select(field => field.Get(its)).OfType<double>().Select(Math.Abs);
+            return NumbersIn(its).Concat(effect switch
+            {
+                BattleEffect.Trigger waits => NumbersIn(waits.Cast).Concat(waits.Part.Then.SelectMany(InPart)),
+                BattleEffect.Charge charge => [.. NumbersIn(charge.Cast), .. NumbersIn(charge.Part), .. (charge.Part.Then ?? []).SelectMany(InPart)],
+                BattleEffect.NextSpell next => NumbersIn(next.Part),
+                _ => [],
+            }).Select(Math.Abs);
         }
 
-        // The turn that ends it and the hits that use it up; none: neither does.
-        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, (timed.Effect as BattleEffect.Held)?.Hits ?? double.PositiveInfinity];
+        // One that isn't given is none, in its place, so that each number meets its own.
+        static IEnumerable<double> NumbersIn(object its) =>
+            RecordShape.Of(its.GetType()).Fields.Where(field => (field.Value.Kind == ValueKind.Nullable ? field.Value.Element! : field.Value).Kind == ValueKind.Float64).Select(field => field.Get(its) as double? ?? 0);
+
+        // What a part that waits does by then, its own turns too: ranks may have raised any of it. Without a chance it always comes.
+        static IEnumerable<double> InPart(SpellPart part) => [.. NumbersIn(part with { Chance = part.Chance ?? 100 }), .. part is SpellPart.Lasting { Effect: var effect } ? NumbersIn(effect) : [], part.ForTurns ?? 0, .. SpellRules.MoreOf(part).Select(more => more.Percent), .. part.Parts.SelectMany(InPart)];
+
+        // The turn that ends it and the hits, attacks or times that use it up; none: neither does.
+        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, timed.Effect switch
+        {
+            BattleEffect.Held held => held.Hits,
+            BattleEffect.Trigger waits => waits.Left,
+            BattleEffect.Charge charge => charge.Left,
+            _ => null,
+        } ?? double.PositiveInfinity];
     }
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.

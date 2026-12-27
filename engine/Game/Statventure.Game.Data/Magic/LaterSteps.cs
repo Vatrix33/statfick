@@ -12,7 +12,6 @@ static class LaterSteps
 {
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
-        ("A10", [typeof(SpellPart.Trigger), typeof(SpellPart.Charge), typeof(SpellPart.NextSpell)]),
         ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
             typeof(SpellPart.Link)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
@@ -38,6 +37,7 @@ static class LaterSteps
         // Of whoever bears the part it is inside of: a summon's, as it falls.
         SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
         SpellPart.Barrier { While.Count: > 0 } => "A11",
+        SpellPart.Trigger { At: SpellPart.Trigger.Falls or SpellPart.Trigger.EnemyFalls } => "A12",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
@@ -48,7 +48,6 @@ static class LaterSteps
 
     static string? Of(SpellCondition condition) => condition switch
     {
-        { AttackKinds.Count: > 0 } => "A10",
         { Resisted: true } => "A13",
         _ => null,
     };

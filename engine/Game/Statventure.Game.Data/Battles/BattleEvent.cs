@@ -254,6 +254,9 @@ public sealed record SpellMissed(string Fighter, string Target, Cause Spell) : B
 /// <summary>A spell goes on to a second target, by what its caster holds (Lament). What it does there follows.</summary>
 public sealed record SpellCarried(string Fighter, string Target, Cause Spell, Cause By) : BattleEvent;
 
+/// <summary>A spell is cast a second time at once, for nothing, by what waited for it (Recursion). What it does then follows.</summary>
+public sealed record SpellRepeated(string Fighter, string? Target, Cause Spell, Cause By) : BattleEvent;
+
 /// <summary>A skill's die was rolled. Below its highest number nothing more happens and the skill stays ready.</summary>
 public sealed record DieRolled(string Fighter, int Roll, int Sides, Cause Skill) : BattleEvent;
 

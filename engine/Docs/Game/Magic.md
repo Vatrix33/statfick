@@ -386,6 +386,13 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
 - **GM7-97: what is "its next attack or spell" (Reprimand and the like)?** (a, recommended, built) The next one that would do damage, whether it hits or misses; a spell that does none is passed over. (b) The next thing cast or struck, also a healing. (c) The next one that hits: a miss leaves it waiting.
 - **GM7-98: do Action Points that several spells take from the same next turn add up?** (a, recommended, built) No: the most counts, together with roots, as two roots do; an imbalance, a trap and a Shock come on top as today. (b) Spells' add up among themselves: two Avalanches can take 2. (c) Everything adds up, roots too.
 - **GM7-99: a blow at whoever "takes 15% less damage" from the striker (Contempt) also spreads to others. How much do these take?** (a, recommended, built) The blow's stated share of what it did, so less too: as with Armor, a guard or a barrier of the one struck (GM5-9). (b) As much as without Contempt: only its caster is spared.
+- **GM7-90. A weapon charged by a spell strikes somebody with a status the element reacts with** (Static Surge on somebody Soaked): (a) no reaction: what is added is a part of the blow (recommended; built so, as an answer sets off none, GM7-P9); (b) the added damage reacts as a spell's hit does.
+- **GM7-91. A charged attack misses:** (a) the charge is kept for the next one (recommended; the step says so and it is built so); (b) it is gone, as in the old game, where Electrocute and Knocked were used up by a miss too.
+- **GM7-92. One attack strikes several** (a skill's sweep, Vulcanic Charge) with a charge for so many attacks: (a) each of them takes the added damage and one attack is used (recommended; built so); (b) only the first one struck takes it; (c) each one struck uses one.
+- **GM7-93. A second weapon in the off hand:** (a) only the first hand's blow is charged (recommended; built so, as in the old game); (b) the off hand's blow too, for the off hand's share of it, with one attack used for both.
+- **GM7-100. What heals somebody by their weapon attacks' damage** (Bloodbrand's 15 %, Crimson Pact's 20 %, what classes, armour and artifacts drink), with a charge on the weapon: (a) by the whole attack, what the charge added with it, whatever gives the healing (recommended: a charged blow's statuses go by the whole attack too, GM7-64); (b) what spells give by the whole attack,
+  what classes and gear give by the blow alone, as in the old game; (c) by the blow alone, always (built so until it is answered; what heals by all damage, as the Bloodmoon Chalice, drinks of both). For (a) what heals in `ClassesStrike` and `Answered` gets the added damage too, in `Discharge`.
+- **GM7-101. Aerial Riposte and an attack with two weapons:** (a) one answer, if neither hand hit (recommended; built so: the text says "every enemy attack that misses you", and an attack with two weapons is one); (b) an answer for each hand that misses, so up to two for an attack, and one also where the other hand hit.
 
 
 ## What exists (checked against the code, 2026-12-25)
@@ -647,7 +654,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
 | A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | done 2026-12-27 |
 | A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | done 2026-12-27 |
-| A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | here |
+| A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | done 2026-12-27 |
 | A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
 | A12 | effects 4: falling and rising: defeats, revival, bodies, what a death brings | M | A9 | here |
 | A13 | effects 5: fields, sleep and stone, changed sides, the bear, the clone | M | A9 | here |
@@ -1908,6 +1915,110 @@ Their rows are in `Combat-Log.md`, "Spells".
 | A14 | War Horn |
 | A24 (6) | Elemental Screen, Smoke Screen, Swirling Eddy, Undertow Spear, Aether Severance, Drowning Depths |
 
+### Step A10: what waits for a blow, a turn or a spell (2026-12-27)
+
+A spell can leave three things waiting now: a charge on a weapon, what the next spell gets, and parts that wait for a moment. All kinds that waited for A10 have their rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellCharges.cs`**: all of it. What waited plays its parts by the same way a cast does (`Battle.SpellParts.cs`), with a `Casting` of its own that knows its `Moment`: whom it waited on, the other one, the kind of blow, whose spell it was.
+- **`BattleEffect.Magic.cs`**: the three kinds `Trigger`, `Charge` and `NextSpell`. Each has the spell's own part, its numbers raised by the ranks, and the numbers of the cast (`battle.cast`: element, power, Mana, penetration), so that what comes later goes by the cast and not by what became of its caster.
+- **The moments** (`AtMoment`), each called at one place: a turn's start (`Battle.Turns.cs`), an attack or a spell that strikes (`Answer`: the striker's hit, then the answer of the one struck), an attack or a spell that misses, HP lost (`Battle.Health.cs`), a status put on somebody (one's own, and one of the
+  whole side; `Battle.Statuses.cs`), a spell cast, somebody healed, an attack made. That somebody falls is A12's, and refused with that name.
+
+**How it goes, where the drafts left it open:**
+
+- **A charge** is with each attack of the bearer's first hand that hits, for the weapons it names ("unarmed" is a quarterstaff too, as with all that is for the unarmed). What it adds is a spell's damage of the spell's element, resisted as that and not stopped by Armor, never critical; the
+  "ignores 35 % of the Armor" is the blow's. It is no spell by itself: it sets off no reaction (GM7-90), no trap, and nothing that waits for a hit answers it. What the one struck wears against spells does what it does, as in the old game: a Hexbane Coat sends a quarter of it back, a Stormcatcher Coil feeds on it.
+- **What is meant for one hit is the blow's alone** (told, not asked: the old game's way, where the blow had used it up by then): World Ender's and World Saver's next attack, a Spell Rune Trap on a shot, "half of the next hit" and any ward for so many hits. What the charge adds neither gets nor uses it. So what is shown before an attack is what strikes.
+- **A hit uses it, a miss keeps it.** An attack on several is one attack: each of them takes what it adds, and it is used once. A blow that fells its target has used it. The second hand strikes without it. Attacks a skill makes count like any other, whether it makes them as it is used or as it ends.
+- **"Of the attack"**: a status's share is of the blow and what was added (Flame Blade, GM7-64). A drain in a charge goes by what the charge added (Wounded Claw's "a quarter of it"). What heals by "their weapon attacks' damage" (Bloodbrand, Crimson Pact, a class, armour, a Vampire's Fang) goes by the blow alone, as in the old game: asked as GM7-100.
+- **An answer** is given by whoever was struck, in their name, also when its caster has fallen: a ward on the whole party is everybody's own. What heals or feeds somebody at a moment is its caster's doing, its bearer's own once that one has fallen. What lies on an enemy is its caster's always.
+- **An answer always arrives**: it has no miss and no reaction, and nothing that waits for a hit answers it (GM7-23, GM7-P9). To the attacker it is an enemy's spell that strikes them, as in the old game (and as Rootbark's autumn): the traps they have laid go off, their Hexbane Coat sends a quarter back, their Stormcatcher Coil feeds on it. A toll
+  is a loss and sets off none of that. None sets itself off again while it plays, so two who both answer end after one round each.
+- **A miss is answered once for an attack**, after both hands: only if neither hit (Aerial Riposte's "every enemy attack that misses you"; built so, asked as GM7-101). In a sweep whoever was missed answers. (The Fencer's own riposte is as before: at each blow that misses, once a turn.)
+- **Who falls by an answer to a miss** does nothing more (GM5-7): a spell on several draws and tells no miss for those after, neither as it begins nor at a later strike.
+- **A later strike of the spell's own** (Arcane Cataclysm, Null Star, Ball Lightning: at the start of the caster's turns) is a strike as the cast's: it can miss, sets off reactions and is answered.
+- **At an enemy's turns** (Suffocate, Volt Pike) it is a toll as Burning's: as large as the spell's hit would be by then, resisted, soaked by barriers, no strike, and it goes on when its caster has fallen (GM5-7). A cure takes it.
+- **A status already there** as strong and as long isn't put on somebody once more, so a Capacitor gets nothing of it.
+- **"So many times"**: of all (`uses`) or in one of the bearer's turns (`usesEachTurn`).
+- **The next spell** is the next one its bearer casts, also one that misses or is for nobody; one for an element waits for a spell of that. Its better power and price are in what the caster is shown. Several that wait all go with it.
+- **Recursion** casts the spell a second time at once: for the same one, for nothing, with draws of its own, asking how everybody is anew; for all that counts casts it is one cast with the first. Nobody casts it who fell by the first. Whom the first felled the second doesn't miss, and where nobody is left for it to do anything to (the others, somebody drawn, the caster, whom Lament carried it on to) it isn't cast and nothing is told; what waited is gone all the same.
+  A share of the damage of a cast that strikes nobody is nothing, so a drain or a splash alone is no reason for it. That it then strikes another enemy is B1's (GM7-5).
+- **The same spell again** renews what waits and never makes it worse (GM5-8): what is less in a number and more in none, its own numbers or those of a part inside it, stays off, whatever time, attacks or times it would bring; of two alike the one that lasts longer stays. (On the caster itself what the next spell gets is gone with the second cast already.)
+- **How long** is counted as everywhere (GM5-16): cast in one's own turn, that turn is the first. "Your next spell within 2 turns" is this turn and the next.
+
+**What is told:** new is `SpellRepeated`. A charge's damage is told as before ("additional"), what an answer does as any spell's.
+
+The card and the icons say how many attacks a charge still has: "Arcane Infusion · 2 attacks" (`BattleTexts.Effect`). That a charge is used up is said by nothing but its last blow.
+What comes at a moment says nothing of having found no debuff or no buff to take (Life Current would say it each turn).
+
+**Changed against the design:**
+
+- **"As the old next-melee-attack" isn't so for a miss.** The step says a charge is used by a hit and kept by a miss, as the old one. The old game uses it up with a miss too (`combat.js` 2740: it is taken off after a hit and a miss alike). It is built as the step says; asked as GM7-91.
+- Of the numbers kept for A10 only `battle.effect` 47 to 49 are used. What a trigger has done is a part of its own effect (`Left`, `LastIn`, `TimesThen`), so no field of a fighter, the battle, the traits or the tally was needed.
+- Retaliation by an amount isn't a kind of its own: it is a trigger with a hit in it.
+
+**Changed in what was there:**
+
+- **A look ahead draws nothing** (`Index`, `Draw`, the split light): the order of turns that is shown, and the minds' look at the next turn, now play what comes at a turn's start. Whom a random part takes isn't foretold; where a draw decides anything else, the first or the middle one is taken.
+- **What is worse** (`IsWorse`, GM5-8) compared the numbers of an effect with those that weren't given left out, so one number could be compared with another. Now each meets its own. No effect before A10 showed the difference.
+- **A battle isn't opened with a charge or an answer that is used up**: it is left out, as an effect that is broken.
+- **`Strike` no longer tells the moment of a miss itself**: whoever makes the attack does once it is over (`Missed`: `Attack`, `StrikeBySkill`, `AttackWith`), since only they know whether another hand hit.
+- **`Fire`** (`Battle.ClassTriggers.cs`): a sweep over all enemies at another moment than a skill's use is an attack made (`AttackMade`). It is still none of those a running skill waits for (`SpendAttack`), as before; no class has one (the Berserker's is at its use).
+- `OverloadOf`, `UnreducibleBy`, `RuneAgainst` and the wards for so many hits (`IsWardFor`) pass over what a charge adds (`Hit.Charged`).
+- `Casting.GoesOn` takes the place of `Caster.Alive` where a part or a strike goes on: a toll does after its caster's fall.
+
+**Numbers given out:** `battle.effect` 47 (`Trigger`), 48 (`Charge`), 49 (`NextSpell`), and the new record `battle.cast` with the fields 1 to 5, all in version 1 (GM7-P12). The layouts and the fixture `battle.state/every-part` are recorded anew. 50 to 56 are free, and so are A10's in `battle.fighter` (28 to 31), `battle.state` (14), `battle.traits` (17, 18) and `battle.tally` (15, 16).
+
+**Checked:**
+
+- `BattleSpellChargesTests`: by hand from each draft's sentence, the spells of all six elements by their own records with a power of 1000 (the nine with a charge, the five of the next spell, the thirteen that wait for a moment), and what no record says yet by a spell made in the test (a charge that pierces Armor or does more to some, an answer so many times a turn,
+  whoever puts a status, somebody healed, two who answer each other, a charge in an answer, a Golden Apex's split light later).
+- `OldCastingTests`: 141 scenes go to their end (131 before), 976 steps, 410 casts. Each of the 13 that waited for A10 goes on; three of them part later for a reason that has a name: a knock that would end a longer stun (GM5-8, R 16), and Electrocute's slowness, which lasts whole turns (GM5-16).
+- `BattleStatePlayTests`: the random play casts five more spells with every part of A10, saved and opened before every action.
+- Every spell of the game with a part of A10's that can be cast was cast once and what the story tells read beside its text. All as the texts say.
+- 182 rules broken, each noticed, and the unbroken code passes the same tests. 24 of the first 134 weren't noticed at first. The tests for 23 were written then: a part inside another beside one outside, the ranks of a charge's penetration, what the armour gathered, a Noble Hero's second strike, who acts once a caster has fallen, a status that turns into another, a Golden Apex's light and others. The 24th was a line that nothing could notice; it went. Of the 49 for what a second look changed one wasn't: that an answer to a miss is for the kinds of attack it names; its test is written.
+- A second look at the finished step found nine things, each checked by a scene that failed before it was mended or read in the text: what was meant for one hit, Recursion on a felled target, a caster felled by an answer, a trap that went off twice for one shot, two answers to one attack, a sweep at a skill's end; and three places where the words weren't what is built (an answer and traps, "worse", what weapon
+  attacks heal).
+
+**Run:** on the final code (`30c9b856`), CPU Vulkan, Debug: all test classes of `Battles/` and `Magic/` with `BattleStoryTests`, `BattleTextsTests`, `BattleLogTests`, `BattleShowTests`, `StageEffectsTests`, `BattleReopenTests`, `MagicReferenceTests`, `OldGameReferenceTests` and `LibraryRecordLayoutTests`: 1,077 of 1,077. Not `Statventure.Tests` nor the rest of the suite.
+
+**Asked:** GM7-90 to GM7-93, GM7-100 and GM7-101 ("Open questions"). GM7-80 is built by the record, as recommended: a spell that misses is answered too. For GM7-81 nothing is taken yet: a charge, what waits for the next spell and an answer are no buffs a spell can end or steal until it is answered.
+
+**Not checked:** on a GPU, on Windows, in the battle's screen but for the story's sentences and the icon's words; how the numbers balance; the enemies' and companions' use of these spells (A22).
+
+**For later steps:**
+
+- A11: Prism Aegis's "when the barrier ends" is a trigger at `ends`; the barrier's own condition is what waits.
+- A12: `Falls` and `EnemyFalls` have their moment in the records and no call yet: `AtMoment(…)` where somebody falls, and the line in `LaterSteps`. The fallen do nothing at any other moment, so the one who falls needs an exception.
+- A13: Turn to Stone's "as it ends" is one more moment (`ends`).
+- A14: a summon's `hits`, `casts` and `turn-start` are played as anybody's once it bears them; whose doing they are is decided in `AtMoment` (`Harms`, the bearer or the owner).
+- A15: a Siren's or a Golden Apex's later strikes go by the caster's weapon of that moment, not by that of the cast.
+- A22: a mind counts a charge as if each blow of its time had it, whatever attacks are left; it gives an answer and what waits for the next spell no worth.
+- B1, for Recursion: its second cast strikes another enemy, drawn, where the first felled the target (GM7-5: `Cast`, where `Finds` leaves it out now), and a spell that leaves something counts twice (GM7-6: today Flame Blade or Burning Cloak cast twice gets nothing of the second, which is weaker and so stays off, and its line stands alone).
+- `Tools/Spells` and the records need nothing: no fault was found in a record.
+
+**Joined with A24 (2026-12-27):** what the two decided together, held by `BattleSpellsTogetherTests` (6 tests; each of seven rules broken was noticed):
+
+- "The next attack" (GM7-97) is the blow and what a charge adds to it, both less or more, and one attack is used; what is shown before the attack has both in it. What counts against one alone (Contempt) counts for a charge's damage to that one too.
+- Recursion's second cast belongs to the same next spell as the first and uses no second one.
+- What lies on an enemy and takes HP whenever it is struck is a toll: never "the next spell", also when it comes in its caster's own action.
+- An answer arrives through a chance to miss spells (Tempest Veil's kind); a later strike of the spell's own can miss by it, as the cast.
+- A Battle Standard is left out of lost Action Points by what waits as well.
+- `SpendNext` was called `TakeNext` before, which is A24's name for the points off the next turn.
+- The random play has the Hunter's mark among its rare scenes now: with nine more spells to cast none of the others came by one.
+
+**What the six elements still wait for:** 224 of their 279 spells are whole. Of the 45 spells with a part of A10's 26 are.
+
+| Step | Spells |
+|---|---|
+| A11 (13) | Basic: Arcane Reversal, Prism Aegis; Fire: Cauterize, Phoenix Mantle, Sunfire Brand; Water: Bubble Shield, Eternal Spring, Tide Ward; Wind: Calm Within, Eye of the Gale; Lightning: Grounding, Lightning Rod, Superconductor |
+| A12 (4) | Basic: Axiom Lance; Fire: Flame Rebirth, Phoenix Renewal, Wings of the Phoenix |
+| A12 and A14 (3) | Basic: Summon Mana Golem; Fire: Summon Greater Fire Spirit; Water: Summon Greater Water Spirit |
+| A13 (20) | Fire: Burning Ground; Water: Water Prison; Earth: Knocked, Meteor Spire, Obsidian Spire, Quake Hammer, Turn to Stone, World's Weight; Wind: Dragonbreath - Razor Gale, Skyglass Spear; Lightning: Conduit Pulse, Dragonbreath - Thunder Maw, Judgment of the Storm King, Static Field, Storm Burst, Storm Dominion, Thunder Judgment, Thunderclap, Thunderhead Verdict, Wrath Bolt |
+| A14 (12) | Basic: War Horn; Fire: Summon Fire Elemental, Summon Fire Spirit; Water: Summon Water Elemental, Summon Water Spirit; Earth: Summon Earth Elemental, Summon Greater Earth Spirit, Summon Stone Giant; Wind: Summon Storm Roc, Summon Wind Elemental; Lightning: Summon Lightning Elemental, Summon Storm Elemental |
+| A21 (1) | Wind: Control Weather |
+| GM13 (2) | Earth: Stonecrust; Lightning: Call the Storm |
+
 ### Step A24: turns and Action Points, damage of an element, misses, who may act on whom (2026-12-27)
 
 Every kind of part and every effect that waited for A24 has its rule. In `Game/Statventure.Game.Data/Battles/`:
@@ -2546,4 +2657,5 @@ Each step that shows or sounds something adds its part here.
   **A5's second half done:** the Earth, Wind and Lightning spells are whole, 274 of the 549 now, each element read against its drafts by somebody else (all points held and mended). GM7-86 and GM7-87 are asked.
   **D2's first two elements are drawn as samples:** the light of strong spells (in the game's player, GM7-56), Basic and Water; judged by somebody else (11 points, all held and mended). GM7-78, 79, 88 and 89 are asked.
   **A24 done:** Action Points and the turn meter by spells, damage of an element, misses, maximum HP for some turns, who can't flee, cast or be chosen; 25 spells more are whole. Read by somebody else (6 points, all held and mended). GM7-94 to GM7-99 are asked.
-  Being built: A10, A11, the samples of Earth and Wind.
+  **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
+  Being built: A11, A14, the samples of Earth and Wind.

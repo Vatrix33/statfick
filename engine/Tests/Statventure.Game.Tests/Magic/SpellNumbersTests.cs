@@ -60,7 +60,6 @@ public partial class SpellNumbersTests
         ["random-25"] = (Class, 29, 0),
         ["random-37"] = (Dryad, 28, 0),
         ["battle-a-streak-of-three"] = (Streak, 1, 1),
-        ["battle-a-penalty"] = (NextSpell, 332, 0),
         ["battle-storm-charges"] = (Class, 332, 64),
         ["battle-cardinal-priest-alone"] = (Class, 26, 386),
         ["battle-wise-man-and-cardinal-priest"] = (Class, 0, 386),
@@ -72,7 +71,7 @@ public partial class SpellNumbersTests
 
     const string LessThanNothing = "a power below 0 is 0 (GM7 step A7): the old one was no blow either",
         Dryad = "the old game never read that a Dryad's Nature spells are 20 % stronger; its passive says so",
-        Class = "a class's part: A20, its attributes GM8", Streak = "the same spell again and again: A8", NextSpell = "what the next spell loses: A10",
+        Class = "a class's part: A20, its attributes GM8", Streak = "the same spell again and again: A8",
         Shown = "the attributes the battle shows (R 11, GM5-5); the old spells took the sheet's";
 
     /// <summary>
@@ -135,13 +134,13 @@ public partial class SpellNumbersTests
 
     static SheetContext Sheets => OldScenes.Rules.Sheets;
 
-    /// <summary>A scene's effects in the port's terms: one of two elements is two of one; what the next spell loses isn't there yet (A10).</summary>
+    /// <summary>A scene's effects in the port's terms: one of two elements is two of one.</summary>
     static JsonElement InTheirTerms(JsonElement scene)
     {
         var form = JsonNode.Parse(scene.GetRawText())!.AsObject();
         foreach (var fighter in form["party"]!.AsArray().Concat(form["enemies"]!.AsArray()).Select(one => one!.AsObject()))
             if (fighter["effects"] is JsonArray effects)
-                fighter["effects"] = new JsonArray([.. effects.Select(one => one!.AsObject()).Where(one => one["type"]!.GetValue<string>() != "next-spell-penalty").SelectMany(one =>
+                fighter["effects"] = new JsonArray([.. effects.Select(one => one!.AsObject()).SelectMany(one =>
                     one["elements"] is JsonArray elements ? elements.Select(element => With(one, "element", element!.GetValue<string>())) : [one.DeepClone().AsObject()])]);
         return JsonSerializer.SerializeToElement(form);
 

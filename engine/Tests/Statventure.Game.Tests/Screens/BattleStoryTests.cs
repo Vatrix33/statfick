@@ -90,6 +90,9 @@ public class BattleStoryTests
 
     static readonly EffectBegan Burns = Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You);
 
+    // The numbers of a cast that left something waiting: the story tells none of them.
+    static readonly CastNumbers Waiting = new("fire", 30, 10, 0);
+
     // ---------- The table ----------
 
     internal sealed record Entry(string Old, BattleEvent[] Happened, string[] Lines);
@@ -135,7 +138,18 @@ public class BattleStoryTests
         Says("Enemy 1 casts a spell.", "Bandit Captain casts a spell.", new SpellCast(Foe, You, FireBolt, 3, 2), new ManaLost(Foe, 12, FireBolt, Foe), Lost(Foe, 40, FireBolt, Foe)),
         Says("Fire Bolt misses Enemy 1.", "Fire Bolt misses Bandit Captain.", new SpellMissed(You, Foe, FireBolt)),
         Says("Fire Bolt misses You.", "Fire Bolt misses you.", new SpellMissed(Foe, You, FireBolt)),
+        // What a spell has charged the weapon with, of its own strike on the one struck alone; and what answers a blow.
+        Says("You attacks Enemy 1 with Longsword: 23 damage. / Flame Blade deals 30 additional fire damage to Enemy 1.", "You attack Bandit Captain with Longsword: 23 damage. / Flame Blade deals 30 additional Fire damage to Bandit Captain.",
+            new AttackBegan(You, Foe, 3), Lands(You, Foe), Cut(Foe, 23, You), Lost(Foe, 30, Cast("flame-blade", "Flame Blade"), You, element: "fire")),
+        Says(None, "You attack Bandit Captain with Longsword: 23 damage. / Thorn Dominion deals 5 Nature damage to Highway Bandit 1.",
+            new AttackBegan(You, Foe, 3), Lands(You, Foe), Cut(Foe, 23, You), Lost(Other, 5, Cast("thorn-dominion", "Thorn Dominion"), You, element: "nature")),
+        Says("Enemy 1 attacks You: 23 damage. / Burning Cloak retaliates for 12 fire damage.", "Bandit Captain attacks you: 23 damage. / Burning Cloak deals 12 Fire damage to Bandit Captain.",
+            new AttackBegan(Foe, You, 3), Lands(Foe, You), Cut(You, 23, Foe), Lost(Foe, 12, Cast("burning-cloak", "Burning Cloak"), You, element: "fire")),
+        // A spell that attacks with the weapon deals its own damage, no charge's.
+        Says(None, "You cast Vulcanic Charge (12 Mana, 3 AP). / You attack Bandit Captain with Longsword: 23 damage. / Vulcanic Charge deals 30 Fire damage to Bandit Captain.",
+            new SpellCast(You, null, Cast("vulcanic-charge", "Vulcanic Charge"), 3, 2), new ManaLost(You, 12, Cast("vulcanic-charge", "Vulcanic Charge"), You), Lands(You, Foe), Cut(Foe, 23, You), Lost(Foe, 30, Cast("vulcanic-charge", "Vulcanic Charge"), You, element: "fire")),
         Says("Lament carries Fire Bolt to Enemy 2.", "Lament carries Fire Bolt to Highway Bandit 1.", new SpellCarried(You, Other, FireBolt, new(CauseKind.Item, "x", "Lament"))),
+        Says(None, "Recursion casts Fire Bolt a second time.", new SpellRepeated(You, Foe, FireBolt, new(CauseKind.Spell, "recursion", "Recursion"))),
         // A hit of the caster's own spell on itself is none of the price.
         Says("Fire Bolt deals 5 fire damage to You.", "You cast Fire Bolt (12 Mana, 3 AP). / Fire Bolt deals 5 Fire damage to you.",
             new SpellCast(You, null, FireBolt, 3, 2), new ManaLost(You, 12, FireBolt, You), Lost(You, 5, FireBolt, You, element: "fire")),
@@ -326,6 +340,13 @@ public class BattleStoryTests
             Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
             Began(Wolf, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 3, You)),
         Says(None, "Bandit Captain can't be healed for 2 turns.", Began(Foe, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 2, You)),
+        // What a spell leaves waiting: a charge on a weapon, what the next spell gets, an answer, what comes at each of an enemy's turns.
+        Says("You enchants their next melee attack with Knocked.", "Knocked charges your weapon for 1 attack.", Began(You, "spell:knocked", "Knocked", new BattleEffect.Charge(new(), Waiting) { Left = 1 }, null, You)),
+        Says(None, "Flame Blade charges Mira Fenwick's weapon for 2 turns.", Began(Mira, "spell:flame-blade", "Flame Blade", new BattleEffect.Charge(new(), Waiting), 2, You)),
+        Says(None, "Pierce In charges Bandit Captain's weapon for 3 attacks within 1 turn.", Began(Foe, "spell:pierce-in", "Pierce In", new BattleEffect.Charge(new(), Waiting) { Left = 3 }, 1, Foe)),
+        Says(None, "Mana Focus waits for your next spell.", Began(You, "spell:mana-focus", "Mana Focus", new BattleEffect.NextSpell(new() { PowerPercent = 15 }, 0), 2, You)),
+        Says("You gains Burning Cloak for 2 turns.", "You gain Burning Cloak for 2 turns.", Began(You, "spell:burning-cloak", "Burning Cloak", new BattleEffect.Trigger(new(), Waiting), 2, You)),
+        Says(None, "Suffocate takes hold of Bandit Captain for 2 turns.", Began(Foe, "spell:suffocate", "Suffocate", new BattleEffect.Trigger(new(), Waiting) { Harms = true }, 2, You)),
         Says(None, "You can't be healed for 1 turn.", Began(You, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 1, Foe)),
         Says(None, "Bandit Captain can't flee for 2 turns.", Began(Foe, "spell:swirling-eddy", "Swirling Eddy", new BattleEffect.Held(new FleeDisabled()), 2, You)),
         Says(None, "You can't cast spells for 1 turn.", Began(You, "spell:aether-severance", "Aether Severance", new BattleEffect.Held(new SpellcastingDisabled()), 1, Foe)),
@@ -580,7 +601,7 @@ public class BattleStoryTests
             TurnBegan => LineKind.Turn,
             HpLost or StrikeLanded or StruckAgain or PowerReleased or Reacted or BurdenShared { Healing: false } or TrapSprung { Trap: TrapKind.Spring or TrapKind.SpellRune } => LineKind.Hit,
             HpRestored or ManaRestored or Meditated or KiRestored or BurdenShared => LineKind.Heal,
-            ElementsReacted or Summoned or SpellCast or SpellCarried => LineKind.Spell,
+            ElementsReacted or Summoned or SpellCast or SpellCarried or SpellRepeated => LineKind.Spell,
             StrikeMissed or SpellMissed or EscapeTried => LineKind.Miss,
             Fell or KillCredited or WentHome => LineKind.Fall,
             _ => LineKind.Note,

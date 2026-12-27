@@ -98,6 +98,7 @@ public sealed partial class Battle
     {
         if (!fighter.Alive)
             return;
+        var by = laid.By;
         if (!TakesHold(fighter, laid))
         {
             if (Refuses(fighter, laid))
@@ -112,6 +113,7 @@ public sealed partial class Battle
         }
         if (!Becomes(fighter, laid, cause))
             Put(fighter, laid);
+        HasPut(by, fighter, ((BattleEffect.Status)laid.Effect).Id);
     }
 
     /// <summary>
@@ -147,7 +149,9 @@ public sealed partial class Battle
             return false;
         }
         End(fighter, timed => timed.Effect is BattleEffect.Status other && other.Id == status.Id);
-        return Put(fighter, turned);
+        Put(fighter, turned);
+        HasPut(turned.By, fighter, next);
+        return true;
     }
 
     // A turn starts: first what takes HP, then what gives it.

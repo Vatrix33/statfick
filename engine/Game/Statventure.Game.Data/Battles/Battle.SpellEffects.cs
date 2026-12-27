@@ -43,14 +43,14 @@ public sealed partial class Battle
 
     // What lasts on the striker for its damage to one alone (whoever put it there), or for its next attacks and spells. A share of a hit has in it what counts against everybody (GM5-9), and
     // what counts against one alone only where the hit it is a share of struck that one.
-    double DealtPercent(Hit hit, Fighter target) => DealtBy(hit.By, hit.Kind, hit.Foreseen).Sum(one => (one.Dealt.AgainstCaster ? one.By == target.Id && !hit.Struck.Contains(target) : !hit.Settled) ? one.Dealt.Amount : 0);
+    double DealtPercent(Hit hit, Fighter target) => DealtBy(hit.By, hit.Kind, hit.Foreseen, hit.Toll).Sum(one => (one.Dealt.AgainstCaster ? one.By == target.Id && !hit.Struck.Contains(target) : !hit.Settled) ? one.Dealt.Amount : 0);
 
     // The same for what is no hit of its own (thorns, a trap, an Arrowtip Rain): only what counts against this one alone, whatever the kind of damage.
-    double DealtToOnePercent(Fighter by, Fighter target) => DealtBy(by, HitKind.Extra, false).Sum(one => one.Dealt.AgainstCaster && one.By == target.Id ? one.Dealt.Amount : 0);
+    double DealtToOnePercent(Fighter by, Fighter target) => DealtBy(by, HitKind.Extra, false, false).Sum(one => one.Dealt.AgainstCaster && one.By == target.Id ? one.Dealt.Amount : 0);
 
-    IEnumerable<(DamageDealtPercent Dealt, string? By)> DealtBy(Fighter by, HitKind kind, bool foreseen)
+    IEnumerable<(DamageDealtPercent Dealt, string? By)> DealtBy(Fighter by, HitKind kind, bool foreseen, bool toll)
     {
-        foreach (var timed in by.Effects.Where(timed => timed.Effect is BattleEffect.Held { Hits: null }).Concat(NextOf(by, foreseen)))
+        foreach (var timed in by.Effects.Where(timed => timed.Effect is BattleEffect.Held { Hits: null }).Concat(toll ? [] : NextOf(by, foreseen)))
             if (timed.Effect is BattleEffect.Held { Effect: DamageDealtPercent dealt } && Counts(dealt.AttackKinds, kind))
                 yield return (dealt, timed.By);
     }
@@ -61,7 +61,7 @@ public sealed partial class Battle
 
     static bool IsForNext(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: DamageDealtPercent };
 
-    // What waits for the attack or the spell that somebody's damage is part of: all that was there as it began, for the whole of it. Thorns, a bomb and what a turn's start brings are part of none.
+    // What waits for the attack or the spell that somebody's damage is part of: all that was there as it began, for the whole of it. Thorns, a bomb, a toll and what a turn's start brings are part of none.
     IEnumerable<TimedEffect> NextOf(Fighter by, bool foreseen) => foreseen ? by.Effects.Where(IsForNext) : _acting == by.Id ? _forNext : [];
 
     void Strikes(Fighter by, HitKind kind)

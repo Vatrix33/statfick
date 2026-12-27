@@ -65,8 +65,14 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>Reckoned as if the one it lands on took no stance: what its guard keeps off is the difference.</summary>
     public bool PastStance { get; init; }
 
+    /// <summary>What a spell adds to a blow (<see cref="BattleEffect.Charge"/>): a blow's in all else, but Armor doesn't stop it and resistances to spells do. It is no hit of its own: what is meant for one hit is the blow's alone.</summary>
+    public bool Charged { get; init; }
+
+    /// <summary>What a spell takes at its target's own moments (<see cref="BattleEffect.Trigger"/>): as large as its hits, but a loss like Burning's, and no strike.</summary>
+    public bool Toll { get; init; }
+
     /// <summary>Armor doesn't stop it, resistances to spells do.</summary>
-    public bool Magic => Kind is HitKind.Spell or HitKind.Reaction;
+    public bool Magic => Charged || Kind is HitKind.Spell or HitKind.Reaction;
 
     public bool OfWeapon => Kind is HitKind.Melee or HitKind.Ranged;
 }
@@ -193,7 +199,7 @@ public sealed partial class Battle
         hit = WithLuck(hit);
         var first = FirstStrikePercent(hit) > 0;
         var (saver, ender) = (UnreducibleBy(hit), OverloadOf(hit));
-        var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null ? SplitLight(hit, target) : ExpectedLight(hit, target);
+        var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null && !_foretelling ? SplitLight(hit, target) : ExpectedLight(hit, target);
         if (saver is null)
             amount = Calmed(hit, target, amount);
         // (Whose barriers don't count holds for this hit alone: what answers it meets them.)

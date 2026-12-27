@@ -22,9 +22,6 @@ public class OldCastingTests
     /// </summary>
     static readonly (string Why, string Scenes)[] Known =
     [
-        ("A10 melee-retaliation", "lightning-form-lightning-support* crimson-shroud-blood-support*"),
-        ("A10 next-melee-attack", "crimson-pact-blood-support* knocked-earth-damage* electrocute-lightning-damage* r-16-a-knock-ends-a-longer-stun-too/0"),
-        ("A10 unarmed-bonus-damage", "rock-body-earth-support*"),
         ("A11 incoming-spell-damage-percent for so many hits", "spellstop-dark-support* r-22-gone-at-the-first-spell/0 impshield-not-against-its-own/0"),
         ("A11 incoming-weapon-damage-percent for so many hits", "holy-target-holy-damage*"),
         ("A11: a guard for so many hits", "damage-a-shield-of-a-few-spells"),
@@ -46,12 +43,12 @@ public class OldCastingTests
         ("mended: a caster who falls does nothing more (GM5-7, R 30)", "r-30-the-caster-falls-and-is-healed/0"),
         ("mended: less healing received is less from a drain too (GM5-6)", "drain-weakened-undead-and-an-enemys/0"),
         ("mended: a hit that is for nobody doesn't strike its caster (R 17)", "r-17-damage-without-a-recipient/0"),
-        ("mended: a shorter stun ends no longer one (GM5-8, R 16)", "r-16-a-short-stun-ends-a-long-one/0"),
+        ("mended: a shorter stun ends no longer one (GM5-8, R 16)", "r-16-a-short-stun-ends-a-long-one/0 r-16-a-knock-ends-a-longer-stun-too/1"),
         ("mended: no miss goes by the element (R 1)", "r-1-an-area-spell-forgets-its-element r-1-and-misses-of-one-element-never-count"),
         ("mended: what a row of casts adds is the hit's, and not rounded with the power (GM7-P8)", "cost-a-cascade/7"),
         ("mended: what is laid on another lasts whole turns of theirs, so the slowed are slow for longer (GM5-16)", "kind-curse-of-frailty-dark-damage-by-the-hero/9 "
             + "kind-curse-of-frailty-dark-damage-by-an-enemy/10 kind-worldseed-miracle-nature-support-by-the-hero/9 kind-event-horizon-dark-damage-by-the-hero/9 "
-            + "kind-event-horizon-dark-damage-by-an-enemy/10"),
+            + "kind-event-horizon-dark-damage-by-an-enemy/10 kind-electrocute-lightning-damage-by-the-hero/8 kind-electrocute-lightning-damage-by-an-enemy/9"),
         ("mended: whom a spell misses gets nothing of it, whoever else it is for (R 2)", "r-2-an-area-spell-that-misses-still-weakens/0"),
         ("never: an archived item (GM8 makes scrolls)", "echo-bell-has-nothing-to-save/2 impshield-not-an-archived-ones-mana/0 archived-used-up/0 archived-counts-in-the-streak/1 "
             + "archived-by-the-undead/0 archived-another-creatures/0"),
@@ -93,7 +90,7 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("135 scenes to their end, 906 steps, 385 spells cast, 33 refused, 67 looks at the numbers, 46 effects a turn longer (GM5-16)", told);
+        Assert.Equal("145 scenes to their end, 1012 steps, 422 spells cast, 33 refused, 79 looks at the numbers, 44 effects a turn longer (GM5-16)", told);
     }
 
     internal sealed class Tally
@@ -178,8 +175,19 @@ public class OldCastingTests
                 return (new SpellPart.Cure { To = to, Amount = 1 }, null);
             case "instant-death-per-thousand":
                 return (null, "A12 instant-death-per-thousand");
-            case "melee-retaliation" or "next-melee-attack" or "unarmed-bonus-damage":
-                return (null, $"A10 {type}");
+            case "melee-retaliation":
+                return (new SpellPart.Trigger { To = to, AttackKinds = ["melee"], At = SpellPart.Trigger.Struck, Turns = (int)turns, Then = [new SpellPart.Damage { To = SpellPart.Other, Percent = 100 }] }, null);
+            case "next-melee-attack" or "unarmed-bonus-damage":
+                // (What it pierces of the Armor is left out: Armor never met what the spell adds, and the blow didn't get it.)
+                var then = new List<SpellPart>();
+                if (Number(effect, "lifeSteal") is not 0 and var share)
+                    then.Add(new SpellPart.Drain { Percent = Math.Round(share * 100, 6) });
+                if (effect.TryGetProperty("statDebuff", out var worse) && worse.ValueKind == JsonValueKind.Object)
+                    then.Add(new SpellPart.Lasting { To = SpellPart.Other, Effect = new StatPercent { Target = worse.GetProperty("target").GetString()!, Amount = Number(worse, "amount") }, Turns = (int)Number(worse, "durationTurns") });
+                if (Number(effect, "stunChance") is not 0 and var chance)
+                    then.Add(new SpellPart.Lasting { To = SpellPart.Other, Effect = new StunFor(), Turns = (int)Number(effect, "stunDurationTurns"), Chance = chance });
+                return (type == "next-melee-attack" ? new SpellPart.Charge { To = to, Attacks = 1, WeaponType = "melee", Then = then }
+                    : new SpellPart.Charge { To = to, Turns = (int)turns, WeaponType = "unarmed", Then = then }, null);
             case "weapon-charge-all-enemies":
                 return (new SpellPart.WeaponAttack { To = to, WeaponPercent = amount }, null);
             case "seal-wound" or "storm-surge":
@@ -462,7 +470,7 @@ public class OldCastingTests
     {
         var theirs = (fields.TryGetValue("effects", out var effects) && effects.ValueKind == JsonValueKind.Array ? effects.EnumerateArray() : [])
             .Where(effect => effect.GetProperty("type").GetString() is not SpellMisses and not Season && !(effect.TryGetProperty("wearerSeason", out var season) && season.GetBoolean()))
-            .Select(effect => (What: What(effect.GetProperty("name").GetString()!.Replace(" (Lament)", ""), OldScenes.Effect(effect)), Ends: effect.GetProperty("expiresTurn").GetDouble() is < 1e9 and var end ? (int?)end : null)).ToList();
+            .Select(effect => (What: Waits(effect) ?? What(effect.GetProperty("name").GetString()!.Replace(" (Lament)", ""), OldScenes.Effect(effect)), Ends: effect.GetProperty("expiresTurn").GetDouble() is < 1e9 and var end ? (int?)end : null)).ToList();
         var left = new List<TimedEffect>();
         foreach (var timed in fighter.Effects.Where(timed => timed.Key != SpellMisses && !timed.Key.StartsWith($"{Season}:", StringComparison.Ordinal)))
         {
@@ -483,7 +491,22 @@ public class OldCastingTests
     }
 
     // (A stun is told as one whatever it is called.)
-    static string What(string name, BattleEffect effect) => effect is BattleEffect.Stun ? "Stunned" : $"{name} {Told(effect)}";
+    static string What(string name, BattleEffect effect) => effect switch
+    {
+        BattleEffect.Stun => "Stunned",
+        BattleEffect.Charge charge => $"{name} charges {charge.Part.WeaponType} for {charge.Cast.Power}, {charge.Left?.ToString() ?? "any"} attacks",
+        BattleEffect.Trigger waits => $"{name} answers {string.Join("+", waits.Part.AttackKinds ?? [])} with {waits.Cast.Power}",
+        _ => $"{name} {Told(effect)}",
+    };
+
+    // The same of the old game's, whose amount is what the spell's power was.
+    static string? Waits(JsonElement effect) => effect.GetProperty("type").GetString() switch
+    {
+        "next-melee-attack" => $"{effect.GetProperty("name").GetString()} charges melee for {Number(effect, "amount")}, {Number(effect, "remainingHits")} attacks",
+        "unarmed-bonus-damage" => $"{effect.GetProperty("name").GetString()} charges unarmed for {Number(effect, "amount")}, any attacks",
+        "melee-retaliation" => $"{effect.GetProperty("name").GetString()} answers melee with {Number(effect, "amount")}",
+        _ => null,
+    };
 
     // An effect with all its numbers, a list's entries too.
     static string Told(BattleEffect effect) => effect is BattleEffect.RaceDamageTakenPercent races ? $"Races {string.Join("+", races.Races)} {races.Amount}" : effect.ToString();

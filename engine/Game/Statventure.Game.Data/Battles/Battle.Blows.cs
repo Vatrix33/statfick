@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -175,6 +176,9 @@ public sealed partial class Battle
         if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
+            Missed(attacker, target, loadout.Primary);
+        AttackMade(attacker);
+        if (!landed)
             Consoled(attacker);
         attacker.Classes = attacker.Classes.Strike(target.Id);
         Aftermath(attacker, ranForIt);
@@ -193,7 +197,8 @@ public sealed partial class Battle
             double Damage(bool critical)
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
-                return Landing(hit with { Foreseen = true }, target);
+                // What charges the weapon strikes with it.
+                return Landing(hit with { Foreseen = true }, target) + ChargesOn(attacker, weapon, offHand).Sum(timed => Landing(AddedBy(timed, attacker, target, weapon, charge).Hit with { Foreseen = true }, target));
             }
             return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers) * (1 - CombatRules.Chance(MissChance(target, KindOf(weapon))) / 100),
                 numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
@@ -274,6 +279,7 @@ public sealed partial class Battle
         pierce += EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault()?.ArmorPiercePercent ?? 0;
         if (offHand)
             pierce += EffectsOf<OffhandArmorPiercePercent>(weapon).Sum(effect => effect.Amount);
+        pierce += PierceOf(ChargesOn(attacker, weapon, offHand));
         var boosted = !offHand && EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault() is { } boost && IsBoosted(boost, attack)
             ? 1 + (critical ? boost.CriticalAmount : boost.Amount) / 100 : 1;
         var twice = !offHand && EffectsOf<SecondStrike>(weapon).FirstOrDefault() is { } second ? 1 - second.Amount / 100 : 1;
@@ -349,6 +355,7 @@ public sealed partial class Battle
         if (EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault() is { } star && target.Alive && attacker.Alive)
             Hurt(hit with { Power = hit.Power * star.Amount / 100, Elements = BasicLight, Kind = HitKind.Extra, Critical = false, SecondShare = 0 }, target);
         ClassesStrike(attacker, target, hit, offHand, dealt, critical);
+        var whole = dealt;
         // Noble Hero: the same amount again, a hit like the first in all but the draws.
         if (!offHand && dealt > 0 && target.Alive && attacker.Alive && EffectsOf<SecondStrike>(weapon).Any())
         {
@@ -361,7 +368,10 @@ public sealed partial class Battle
                 WeaponEffectsOn(attacker, target, weapon, again, factor, charge, false);
                 ClassesStrike(attacker, target, hit, offHand, again, critical: false);
             }
+            whole += again;
         }
+        Discharge(attacker, target, weapon, offHand, whole, charge);
+        Answer(attacker, target, hit.Kind, whole);
         // Rootbark's autumn.
         if (dealt > 0 && hit.Kind == HitKind.Melee && target.Alive)
             foreach (var (turning, _, _, cause, _) in On<BattleEffect.MeleeRetaliation>(target))

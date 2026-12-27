@@ -40,11 +40,11 @@ public sealed partial class Battle
         Math.Max(0, most) * Math.Max(0, 1 - fighter.DamageSum / Math.Max(1, MaximaOf(fighter).Hp * Math.Max(1, cutoffPercent) / 100));
 
     // World Ender: only a blow or a spell releases it.
-    Reaching<NextDamageOverload>? OverloadOf(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled
+    Reaching<NextDamageOverload>? OverloadOf(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled && !hit.Toll && !hit.Charged
         ? ClassEffects<NextDamageOverload>(hit.By).Cast<Reaching<NextDamageOverload>?>().FirstOrDefault() : null;
 
     // World Saver: neither Armor nor resistance nor anything the target has lowers it; barriers still soak it.
-    Reaching<NextDamageUnreducible>? UnreducibleBy(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled
+    Reaching<NextDamageUnreducible>? UnreducibleBy(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled && !hit.Toll && !hit.Charged
         ? ClassEffects<NextDamageUnreducible>(hit.By).Cast<Reaching<NextDamageUnreducible>?>().FirstOrDefault() : null;
 
     // The Armor Pierce the classes add to a hit.
@@ -56,7 +56,11 @@ public sealed partial class Battle
         ClassTotal<IncomingAttackDamagePercent>(target, effect => Counts(effect.AttackKinds, hit.Kind) ? effect.Amount : 0)
         + ClassTotal<IncomingDamagePercentVsClass>(target, effect => IsOfClass(hit.By, effect.ClassIds) ? effect.Amount : 0)
         + ClassTotal<IncomingRaceDamagePercent>(target, effect => IsOfRace(hit.By, effect.RaceIds) ? effect.Amount : 0)
-        + (hit.Kind == HitKind.Spell ? ClassTotal<IncomingSpellDamagePercentVsRace>(target, effect => IsOfRace(hit.By, effect.RaceIds) ? effect.Amount : 0) : 0);
+        + (hit.Kind == HitKind.Spell ? ClassTotal<IncomingSpellDamagePercentVsRace>(target, effect => IsOfRace(hit.By, effect.RaceIds) ? effect.Amount : 0) : 0)
+        - (hit.Charged ? target.Effects.Where(timed => IsWardFor(timed, hit)).Sum(timed => ((IncomingAttackDamagePercent)((BattleEffect.Held)timed.Effect).Effect).Amount) : 0);
+
+    // What makes so many hits against its bearer larger or smaller, this kind of hit among them.
+    static bool IsWardFor(TimedEffect timed, Hit hit) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent taken } && Counts(taken.AttackKinds, hit.Kind);
 
     // What the attacker's classes add to a strike's own percentages (2633–2654).
     double StrikePercent(Fighter attacker, Fighter target, bool offHand) =>
@@ -137,7 +141,7 @@ public sealed partial class Battle
             foreach (var mark in MarksOn(target, hit.By).Where(mark => mark.Advance > 0).ToList())
                 foreach (var ally in AlliesOf(hit.By).Where(ally => ally != hit.By).ToList())
                     PushMeter(ally, mark.Advance);
-        // What a skill has put on it for so many hits is a hit nearer its end.
+        // What a skill has put on it for so many hits is a hit nearer its end. What a charge adds to a hit is none.
         if (target.Effects.Any(IsStruck))
             target.Effects = [.. target.Effects.SelectMany<TimedEffect, TimedEffect>(timed =>
                 !IsStruck(timed) ? [timed] : ((BattleEffect.Held)timed.Effect).Hits is > 1 and var hits ? [timed with { Effect = (BattleEffect.Held)timed.Effect with { Hits = hits - 1 } }] : [])];
@@ -148,7 +152,7 @@ public sealed partial class Battle
                 Put(target, new(cause.Id, cause.Name, new BattleEffect.DefensePercent(DefenseKeys.Armor, Math.Min(Math.Max(0, effect.Maximum), before + Math.Max(0, effect.Amount)))) { By = target.Id });
             }
 
-        bool IsStruck(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent taken } && Counts(taken.AttackKinds, hit.Kind);
+        bool IsStruck(TimedEffect timed) => !hit.Charged && IsWardFor(timed, hit);
     }
 
     // What the attacker's classes do as its strike lands, hurt or not: they drink of the damage, then the running skills' and the
