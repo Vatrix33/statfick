@@ -22,7 +22,7 @@ public partial class BattleLooksFilms
     internal static readonly string SpellSamples = Path.Combine(RaceOracle.Engine, "Tools", "Models", "stage-drawings", "samples");
 
     /// <summary>The elements that have their samples.</summary>
-    internal static readonly string[] SpellElements = ["fire", "basic"];
+    internal static readonly string[] SpellElements = ["fire", "basic", "water"];
 
     /// <summary>When what happens in a cast, seconds at the full pace. The step that builds the cast (C4) takes them over into <see cref="BeatTimes"/>.</summary>
     internal static class CastTimes
@@ -413,6 +413,8 @@ public partial class BattleLooksFilms
         var own = new Func<string, (string, double)[]>(element => [($"impact-{element}-offensive", .14), ($"impact-{element}-offensive-high", .22), ($"impact-{element}-offensive-many", .16), ($"impact-{element}-offensive-many-high", .22), ($"impact-{element}-support-high", .35)]);
         Apart(studio, "fire-apart", new(430, 92, 320, 406), Staff, [.. own("fire"), ("status-burning", .3), ("reaction-wildfire", .2), ("reaction-melt", .2), ("reaction-steam", .2), ("masterwork-hellish-rebuke-acts", .2)]);
         Apart(studio, "basic-apart", new(430, 92, 320, 406), Staff, [.. own("basic"), ("status-exposed", .3), ("status-exposed-3", .3), ("masterwork-hellish-rebuke-acts", .2), ("trap-spell-rune-springs", .2), ("guard", .2), ("status-chilled-3", .3), ("status-frozen", .3)]);
+        Apart(studio, "water-apart", new(430, 92, 320, 406), Staff, [("impact-water-offensive", .14), ("impact-water-offensive-high", .13), ("impact-water-offensive-many", .16), ("impact-water-offensive-many-high", .12), ("impact-water-support-high", .35),
+            ("impact-water-support", .5), ("status-soaked", .3), ("reaction-steam", .25), ("status-chilled-3", .3), ("status-frozen", .3), ("reaction-flash-freeze", .4)]);
 
         // Fire's films of step D1, by the names they were shown under.
         var (bolt, sun, run, rain) = (new Spell("fire", "offensive"), new Spell("fire", "offensive", High: true), new Spell("fire", "offensive", Many: true), new Spell("fire", "offensive", High: true, Many: true));

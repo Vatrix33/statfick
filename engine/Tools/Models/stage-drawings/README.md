@@ -7,7 +7,7 @@ What the battle's stage shows of blows, statuses, reactions, traps and spells is
 | `draw.py` | the game's drawings, `Assets/Data/data/battle/stage-drawings/` (`Docs/Game/Combat.md`, steps D1 and D2). The entries that show them (`stage-effects/`) are written by hand |
 | `spells.py` | how spells look, drawings and entries (`Docs/Game/Magic.md`, steps D1 and D2): writes and checks them. **Samples:** they lie in `samples/`, not in the game |
 | `pattern.py` | what all elements share: the pen, the drawings made of an element's tooth and bit, every moment |
-| `fire.py`, `basic.py` | an element each: its table and its own drawings |
+| `fire.py`, `basic.py`, `water.py` | an element each: its table and its own drawings |
 
 ```
 draw.py             writes the drawings        draw.py --check      says which file isn't what it draws
@@ -40,14 +40,14 @@ a change needs no build.
 
 ## Drawing another element
 
-An element is a file of its own (`basic.py` is the example) with three things, and its name in `ELEMENTS` in `spells.py`, in `SpellElements` in the films and in the films' list of what it must stand apart from.
+An element is a file of its own (`basic.py` and `water.py` are the examples) with three things, and its name in `ELEMENTS` in `spells.py`, in `SpellElements` in the films and in the films' list of what it must stand apart from.
 
 1. **Its letters,** three functions that everything shared is made of. `tooth(x, y, long, wide, angle, curl)`: what stands on its rings, its foot at x, y, upward. `bit(x, y, r)`: its small light. `wheel(count, inner,
    outer, curl, turn, uneven, middle, squeeze)`: a round of teeth in one outline. From them `pattern.drawings()` makes the caster's ring and what stands on it, what gathers before the fist, the ring and the flash of a hit, what
    stands before the legs, what is left of a miss, the lamp and the lights of a help, the hoop and the gate of a call, the round behind a great newcomer.
 2. **Its nine own drawings,** `own()`, by their part in the pattern: `bolt` (weak, flies), `great` and `breaks` (strong, flies, and how it bursts), `run` (along the ground at all), `low` and `high` (the hit, weak: it has a
    direction; and strong), `surge` (stands up at each), `curtain` and `curtain-behind` (round a gate), `strong-help`. Two more where they differ: `falls` (else `great` falls at all) and `fallen` (its hit; else `high`). A
-   shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`).
+   shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`; Water has all but the caster's ring and what runs out over the ground).
 3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
    ground, the sky's where they meet, how far they turn; for harm and for help. `called` gives the parts the names their files have. `measures` says what differs from Fire's sizes, times and places, by the part, or for one
    moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
@@ -67,5 +67,7 @@ An element is a file of its own (`basic.py` is the example) with three things, a
 - Teeth of one length, evenly round, are a flower or a cogwheel: shards want unlike lengths, and one light and one dark face.
 - A sky that turns to a colour takes the paler tones away from what stands before it: an element in the sky's own colour needs its dark tone outside, or its light darker than the sky.
 - Signs and strokes are looked at as small as on a phone, and from both sides: an N, an X, a Y or a 7 over somebody's head is read, beside the number most of all.
+- What flies apart is of unlike length, each its own way: evenly fanned it was a peacock's tail, evenly round a flower, drops of one size in two rows were a sign for rain. Two alike that meet are a heart.
+- Hooks round a middle are never three or four: one long turn, or many. A drop with a white core was a pin on a map: it is darker outside and lighter within, not white.
 - What stands round a body stands on the ground: its rounds are higher in the middle, as they are seen from above. With a straight foot, or higher up, it hung in the air.
 - Outlines have no holes: a ring is two halves.

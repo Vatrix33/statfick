@@ -10,7 +10,7 @@ films read the folder over the game's (as a mod's) and a later step only moves t
                          than what came, a strong spell without its light, a light that sinks on the way or jumps
     spells.py --times    says until when each moment is seen
 
-The elements: fire.py, basic.py. What they share: pattern.py. How to draw another: README.md beside this.
+The elements: fire.py, basic.py, water.py. What they share: pattern.py. How to draw another: README.md beside this.
 """
 import json, math, os, re, sys
 
@@ -18,9 +18,10 @@ import draw, pattern
 from basic import BASIC
 from fire import FIRE
 from pattern import DOWN, THROWN, UP
+from water import WATER
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "data", "battle")
-ELEMENTS = [FIRE, BASIC]
+ELEMENTS = [FIRE, BASIC, WATER]
 
 
 # ---------- what is written ----------
