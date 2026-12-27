@@ -298,7 +298,7 @@ Internal: no player, modder or save can notice them, or an earlier decision alre
   percentage is each target's own, so `StrikeWith` and `OutlookOf` take a function of the target, not one number (A8).*
 - **GM7-P9** What a reaction itself spreads, a status's toll and any other loss at the target's own turns, an answer to a blow and what a worn thing casts set off no reaction. *GM5's rule (the comment in
   `Battle.Reactions.cs`, 24); otherwise they never end.* Each strike of a spell that strikes several times reacts (the drafts of Razor Squall and Tornado), and so do Chain Resonance's arcs (its approved sample).
-  Whether the other spells' shares and later strikes do too is GM7-23.
+  The other spells' shares and later strikes do too (GM7-23).
 - **GM7-P10** "Newest" is the order of laying, which `Fighter.Effects` keeps. *No new field.*
 - **GM7-P11** The strikes of a spell at random enemies are drawn one by one, and one may be struck twice. *The plain reading of "random".*
 - **GM7-P12** `effect` becomes version 5 once for the whole milestone, `actor.sheet` version 3 once. `battle.effect`, `battle.fighter` and `battle.state` stay at 1 as long as no save holds a
@@ -363,6 +363,17 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
 - **GM7-77. "Takes 15% less damage" without a limit** (Taunting Stone; Water Prison's "half damage"; Tomb Ward's "of every kind", Hallowed Refuge; the other way round Cursed Mark and Crimson Fury): is it also less of what a Burning, a Bleeding or a poison takes at a
   turn's start? Today it lowers attacks alone, for spells, classes and gear. (a) Yes, all damage, as the texts say, and the same for whatever else says it without a limit, such as the class passive Dreamstate ("from all sources"); a Burning laid by a lowered hit
   is lowered once more then (recommended); (b) yes for spells, classes and gear stay as they are; (c) no, attacks alone, and the three texts get other words. A rule of A9; the records are the same with (a) and (b).
+- **GM7-80. Aerial Riposte, "every attack that misses you is answered":** also an enemy's spell that misses its caster? A spell misses only through what makes spells miss, such as Tempest Veil. (a) Yes, every attack, as the text says (recommended; the record says so);
+  (b) a weapon's attacks alone, and the text gets a word for it. A rule of A10.
+- **GM7-81. What is a buff that a spell can end or steal** (Oblivion Needle, Umbral Hook, Dispel Magic)? (a) Everything helpful that was put on for some turns: barriers, HP of each turn, life-steal, less damage taken and wards too, but no stance, season, trap, duel or Blessed (recommended);
+  (b) only what a class's Dispel can take today (GM5-65; built so until it is answered); (c) as a, without barriers.
+- **GM7-82. Lament carries a spell to a second target.** What the caster or another ally gets by the damage, the fall or the surplus and isn't a drain (Obsidian Pillar's and Void Grasp's barrier, Phoenix Spear's Mana, Mending Spring's surplus): (a) counts for both targets together, once (recommended);
+  (b) goes by the first target alone (built so until it is answered).
+- **GM7-83. Hemorrhage Halo cast twice on the same Bleeding:** (a) it is doubled once at most (recommended); (b) it doubles each time (built so until it is answered).
+- **GM7-84. Mana Transfer to an ally with less room than is given:** (a) only as much is given as the ally can take (recommended); (b) all of it is given and the rest is lost (built so until it is answered).
+- **GM7-85. A Battle Standard and healing:** does it take a part of what is shared out among the allies, and can it be "your most wounded ally"? (a) Neither, as a Connected Balancer passes over it (recommended); (b) both, like any ally (built so until it is answered);
+  (c) it takes its part, but is never the most wounded.
+
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -622,7 +633,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
 | A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | done 2026-12-27 |
-| A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | here |
+| A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | done 2026-12-27 |
 | A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | here |
 | A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
 | A12 | effects 4: falling and rising: defeats, revival, bodies, what a death brings | M | A9 | here |
@@ -650,7 +661,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 - **A4.** `Tools/Spells/` (Python): the drafts' rule lines into name, element, tier, kind, AP, Mana, price, power, offered attributes, order, ids; `Tools/Scripts/make-spells.sh`. It stops at a line with a
   number it didn't use. *Checked:* a C# test reads the 24 drafts itself and compares all 549; the 904 powers by the formula alone (halves to the even number).
 - **A5, A6.** A table of parts per element (`Tools/Spells/parts/<element>.py`) beside the lines a pattern covers; the approved descriptions with places for their numbers. What the answers settle (GM7-7 to GM7-9, GM7-20 to
-  GM7-22) is written as answered, each row by its number; what GM7-23 and GM7-24 leave open and the summons' rows of tables N and L stand marked in the table. *Checked:* every number of a rule line is in the record and in the text; status, chance and turns against the survey's 318.
+  GM7-22) is written as answered, each row by its number; the rows of GM7-23 and GM7-24 (answered since) and the summons' rows of tables N and L stand marked in the table. *Checked:* every number of a rule line is in the record and in the text; status, chance and turns against the survey's 318.
 - **A7.** `D/Magic/SpellNumbers.cs`, `SpellCaster.cs`, `SpellText.cs`; the worn weapon's and garment's percentages. *Checked:* A1's numbers; the 904 powers through the
   whole function, over A4's files; each rank's worth from AUG's table.
 - **A8.** `Battle.Casting.cs`, `Battle.SpellTargets.cs`; events, `CauseKind.Spell`, refusals with their sentences; recipients the drafts need (random enemies, the others, the most wounded, a fallen ally);
@@ -1591,6 +1602,106 @@ it calls (GM7-10); as many of that creature as may stand (the side's, whoever ca
 - What makes a Dragonkin's breath last longer (`weakening`) is a class's (GM8): a Dragonbreath weakens for the turns its record says.
 - Echo Bell, Impshield, the Forked Rod, Siren, Transformer and Golden Apex on spells are A15's (Lament and the Harpy's luck are in); interrupts A22's; use outside a battle B4's.
 
+### Step A9: what goes by the damage, healing and what is taken (2026-12-27)
+
+Every kind of part and every effect that waited for A9 has its rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellHits.cs`**: what a hit has beyond its size and what comes of it. The element its target resists least; statuses of the hit's element; drains; Mana burnt or stolen; a status that lasts longer, starts its turns again or is stronger; a status
+  spent; good effects ended or stolen; an attack with the weapon in hand (Vulcanic Charge).
+- **`Battle.SpellHelp.cs`**: what a spell gives. Healing, barriers and Mana by its power, by a maximum, by the damage it did, by the HP its caster paid and by what a healing had too much; Mana handed on; what a cure counts as done (Tide Ward); the Mana
+  healing brings back (Wellspring).
+- **What lasts** (`HealingManaPercent`, `HealingDisabled`, `DamageLifestealPercent`, `WeaponLifestealPercent`, `TurnStartMaxHpLossPercent`) is a `BattleEffect.Held` as A8's other ones and is asked where a class's or an artifact's own is (`ClassEffects<T>`).
+- **A status remembers the turns it came with** (`BattleEffect.Status.Turns`), so that Quick Spark's and the others' "starts again" knows them. Of two joined those of the longer count.
+
+**How it goes, where the drafts left it open:**
+
+- **Everything of a spell goes by the hits before it in its list**, all of them, on everybody: a healing of a share, a barrier, a drain, a hit that is a share of a hit. A drain's condition and burnt Mana ask each one struck for what they themselves lost. What barriers
+  took is no damage done, as everywhere.
+- **A share of nothing is nothing**: no healing, no barrier, no hit, and the element does nothing to them either (a hit that missed washes nobody). A barrier by the spell's power is 1 at the least.
+- **A hit that is a share of a hit** has the caster's bonuses in it already, so it gets none again (GM5-9); the target's resistance and what it takes more or less still count.
+- **The least resisted element** is found once for each target as the first hit asks for it, among the twelve, one draw always (also when only one is the least). All of the spell that goes by the hit's element uses the same: the hit, its reaction, its status.
+- **A status of the hit's element** is the one the element is known by (Holy: Exposed, GM7-48); of an element without one, none.
+- **The First Flame's Burning** on somebody who resists Fire wholly is a quarter of what the hit would have done without that resistance, everything else of it as it is (GM7-63).
+- **"Ignores barriers"** passes by them for that one hit; they stay as they are. What saves a life and what spreads damage counts as before.
+- **A drain** heals as any healing does: an enemy regains a fifth, what lessens healing lessens it (GM5-6). One sum for all it struck, rounded down once. The caster's element does nothing to the caster by it.
+- **Vulcanic Charge**: one attack on every enemy, each with its own draw for hit and critical hit and its own guard who steps in, as a skill's sweep; whom it hits also takes half of the weapon's power as Fire, through Armor and resistance. A drain in such a spell would count
+  the Fire alone (no spell has both).
+- **A spent Burning** takes all the HP it had left to take, half as much more (GM7-60), with no resistance between, as a reaction that does so; barriers soak it, as they do a burn's. It heals nobody but the bearer of a Bloodmoon Chalice (GM5-18).
+- **A lengthened or doubled status** is the same status: whoever put it there stays its owner. "Starts again" never makes one shorter; one that nothing would change isn't told.
+- **A buff that a spell ends or steals** is what a class's skill can take today (GM5-65), the newest first (GM7-P10). Stolen, the caster has it for as many turns as were left, what comes after it goes along (an elixir's hangover), and it never makes a better one worse (GM5-8).
+  Which effects count as buffs is asked (GM7-81).
+- **What a healing had too much** (Mending Spring) goes on by its own size, before anything made it larger or smaller for the first one, so that the second one's own bonuses count once: 1000 on somebody who needs 300 and takes twice of any healing leaves 850. A barrier of the
+  surplus (Ocean's Embrace) takes what really was too much.
+- **Wellspring** counts the HP that came back by a spell, a skill or an item (GM7-67), also those a Connected Balancer handed on. Not: what was too much, drains and life-steal, Blessed, HP of each turn, and what a class's passive heals by itself.
+- **Tide Ward** (GM7-66): the Burning its Water puts out is the one debuff it takes, if there was one; else another goes. A cure that doesn't name the Burning first takes its own beside it.
+- **A cure says that it found no debuff** only of somebody the same spell hasn't rid of one already: not under Purifying Spring of an ally whose Burning the water has just put out, nor after a part that ends named statuses (Fresh Breeze).
+- **Who can't be healed "for 2 turns"** isn't for two whole turns of theirs, and what heals them as a turn starts comes before anything ends: the start of the third gives them no HP yet.
+- **A Battle Standard** is an ally like any other: it takes its part of a healing that is shared out, and it can be the most wounded one. Whether it should is asked (GM7-85); a Connected Balancer passes over it.
+- **Immolate**: the HP go at the start of the caster's next three turns, and the debuff can be cured; the spell's power stays. That it never takes the last HP is commit 22af89b5's, and both merge without a conflict.
+- **Lament** carries what was carried before: the hits and what they put on the target, not what the caster gets by it (GM7-82).
+
+**What is told:** new is `NothingToDispel` ("Oblivion Needle finds no buff to end on Bandit Captain."), only where no hit went with it. Burnt Mana: "Mana Burn burns 40 Mana from Bandit Captain."; stolen: "Dark Siphon siphons 12 Mana from Bandit Captain.", with ", of which you gain 5"
+where the caster had no room for all; handed on: "You give 39 Mana to Mira Fenwick, who gains 46."; who can't be healed: "Bandit Captain can't be healed for 2 turns."; a buff ended: "Oblivion Needle unravels Bandit Captain's Battle Cry.";
+one stolen: "Umbral Hook steals Bandit Captain's Battle Cry: you have it for 2 turns.", or "… you have it now." where no number of turns ends it. The event is `EffectDispelled` with `StolenBy`, and the story takes the thief's `EffectBegan` right after it into the
+same sentence, so that what the effect's first source says (a Rallying Banner Pin's "… and every ally gain …") isn't said of the thief, and a source that says nothing (a smoke trap's, a weapon's) is told too. Several effects of one source are one sentence, stolen or ended. A
+thief who has a better one already is told nothing of having it: "Umbral Hook unravels …".
+
+Their rows are in `Combat-Log.md`, "Spells".
+
+**Changed against the design:** barriers and `EndStatuses` were A8's already. The table "Files that take turns" needs nothing more: no field of `battle.fighter`, `battle.state`, `battle.traits` or `battle.tally` was needed.
+
+**Changed in what was there:**
+
+- `Heal` is `Healed` with what came of it (what came back, what the Balancer's allies got, what was too much); `HealAs` is the way of a spell, a skill and an item, on which Wellspring counts.
+- `BleedFor` gives what was paid. `HelpWith` gives what came of the healing.
+- `CureUpTo` can be told that something is gone already (`relieved`), and an `EffectDispelled` whose doing takes it for itself (`StolenBy`).
+- `EndsAfter` of HP lost each turn: they go at the start of each of the turns it says, as a burn's.
+- `OldScenes` reads an old guard's owner and spikes.
+- The oracle's scenes can give a creature other classes (`scene.cjs`).
+
+**Numbers given out:** `battle.effect.status` 5 (`turns`), the layout and the fixture `every-part` recorded anew, version 1. Of A9's numbers in `battle.fighter` (24 to 27), `battle.state` (13), `battle.traits` (15, 16) and `battle.tally` (13, 14) **none is used**: they are free.
+
+**Checked:**
+
+- `BattleSpellHitsTests` and `BattleSpellHelpTests`: by hand from each draft's sentence, the spells of Basic, Fire and Water by their own records with a power of 1000, a sentence of another element's draft (Scarlet Surge, Permafrost Torrent, Hemorrhage Halo, Hemalock,
+  Crimson Renewal, Eventide Absolute...) by a spell made in the test.
+- `OldVulcanicChargeTests`: the old game's Vulcanic Charge draw by draw, 7 scenes, 26 steps, 10 casts, by a new module of the oracle, `magic-casting-charge` (reference `magic-casting-charge.json`). It is magic-casting-uniques' seven scenes with the Ram as a Soldier and a Great Beast of
+  a level without Battle-Hardened and Beast Claws: the first goes by another rule in the port (GM5-5), the second isn't in the tests' translation of the old classes. One scene, in which the Ram falls on the way, parts there: a caster who falls does nothing more (GM5-7, R 30).
+- `OldCastingTests`: 131 scenes go to their end (113 before), 870 steps, 373 casts. The old life-steal, healing and cure scenes that waited for A9 are among them, or part for a reason that has a name.
+- `BattleStatePlayTests`: the random play casts five more spells, which have every part of A9, saved and opened before every action.
+- Every spell of the game with a part of A9's was cast once and what the story tells read beside its text.
+- 132 rules broken, each noticed (111 as the step was built, 21 as a critic's points were mended). 26 of the first 111 weren't at first: the tests for them were written then (a weapon's attack as an attack like any other, a caster who falls on the way, whom it struck, an element that hurts more, a joined status's turns, Lament with a price in HP and others).
+  Two lines that nothing could notice were dead and went.
+- The tree merges with `22af89b5` and with `1e7165ff` (the Earth and Wind spells) without a conflict, builds, and passes these tests but the one that compares `data.pak` with the records, whose pack isn't made anew yet. The mends after that merge with `d97f2b70` (Lightning's spells too) without a conflict; that wasn't built.
+
+**Run:** all test classes of `Battles/` and `Magic/` with `BattleStoryTests`, `MagicReferenceTests`, `OldGameReferenceTests` and `LibraryRecordLayoutTests`, on the CPU Vulkan, Debug: 888 of 888; with the figures' packs `StageEffectsTests`, `BattleLogTests`, `BattleTextsTests` and `BattleShowTests`: 97 of 97. Not `Statventure.Tests` nor the rest of the suite.
+
+**Asked:** GM7-81 (what a buff is that a spell ends or steals), GM7-82 (Lament and what isn't a hit), GM7-83 (Hemorrhage Halo cast twice), GM7-84 (Mana Transfer to somebody without room), GM7-85 (a Battle Standard, a shared healing and "most wounded").
+
+**Not checked:** on a GPU, on Windows, in the battle's screen but for the story's sentences; how the numbers balance; Link's share of a hit (A11's; GM7-62 needs nothing of A9).
+
+**For later steps:**
+
+- A10: what goes by the damage reads `Casting.Dealt` and `DealtTo`, what goes by a price `Casting.Paid`: a charge or an answer that plays parts gives them a `Casting` of its own.
+- A11: Tide Ward's cure is whole; its ward against the next debuffs isn't.
+- A14: `Mana` by the bearer's maximum HP (`BearerMaxHpPercent`) waits for summons, now said in `LaterSteps`.
+- A24: Crimson Fury's 20 % more damage; its drink works.
+
+**What Basic, Fire and Water still wait for** (100 of 140 are whole):
+
+| Step | Spells |
+|---|---|
+| A10 (12) | Mana Focus, Flame Blade, Power Shot, Manastrike, Burning Cloak, Arcane Infusion, Glyph of Exposure, Life Current, Arcane Cataclysm, Phoenix Ward, Null Star, Recursion |
+| A10 and A11 | Prism Aegis |
+| A10 and A13 | Burning Ground |
+| A10 and A14 (7) | the summons: Water, Fire, Greater Fire and Greater Water Spirit, Mana Golem, Fire and Water Elemental |
+| A11 (6) | Tide Ward, Bubble Shield, Cauterize, Arcane Reversal, Sunfire Brand, Eternal Spring |
+| A11 and A24 | Phoenix Mantle |
+| A12 (4) | Flame Rebirth, Wings of the Phoenix, Phoenix Renewal, Axiom Lance |
+| A13 | Water Prison |
+| A14 | War Horn |
+| A24 (6) | Elemental Screen, Smoke Screen, Swirling Eddy, Undertow Spear, Aether Severance, Drowning Depths |
+
 ### Steps A17 and A19: learning, the Augmentation Circle, the shops of the Tower and the Institute (2026-12-26)
 
 Rules only: a hero in, the hero after it out. The windows are C5 to C8. In `Game/Statventure.Game.Data/`:
@@ -2056,3 +2167,5 @@ Each step that shows or sounds something adds its part here.
   **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic and Fire are done, Water), A8, A17 with A19.
 - **2026-12-26, D1's samples of Fire are drawn and approved** (GM7-53 to GM7-59) with two changes: strong from tier 5 on, and a warm light then. Being drawn next, as samples: that light, Basic, Water, Earth and Wind.
 - **2026-12-26, A5's first half done** (the same session): the Basic, Fire and Water spells are whole, 138 of the 549, each element read against its drafts by somebody else (2, 7 and 1 points, all held and mended). GM7-60 to GM7-68 came of it and of D1, and are answered the same day.
+- **2026-12-27, A9 done** (the same session, at night): what goes by the damage, healing, and what is taken or stolen; 100 of the 140 spells of Basic, Fire and Water can be cast whole. Read by somebody else (6 points: five held and mended, the sixth is a question). GM7-80 to GM7-85 are asked.
+  Being built: A10, the last reading of A5's second half, the samples of Water.
