@@ -277,8 +277,9 @@ def tail_first(name, record):
     return found
 
 
-# A knot of ink: how thick, on the average, what stands before the legs must be if it has an ink line, metres (the line is one or two centimetres on each side).
-KNOT = .06
+# A knot of ink: how thick, on the average, what stands before the legs must be if it has an ink line, metres (the line is one or two centimetres on each side); and an outline that is all line, of
+# which a picture may have so many.
+KNOT, LINE, LINES = .06, .02, 2
 
 
 def knots(path_, part, record):
@@ -286,11 +287,16 @@ def knots(path_, part, record):
     found = []
     for i, picture in enumerate(record["pictures"]):
         them = [corners_of(outline) for outline in re.findall(r"M[^Z]*Z", picture["shapes"][0]["outline"])]
-        sides = [list(zip(corners, corners[1:] + corners[:1])) for corners in them]
-        area, round_ = sum(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in one)) / 2 for one in sides), sum(math.dist(a, b) for one in sides for a, b in one)
-        if (thick := 2 * area / round_ * part["size"] / 100) < KNOT:
+        if (thick := pattern.thickness(them) * part["size"] / 100) < KNOT:
             found.append(f"{path_}: {part['drawing']}, picture {i}, is {thick * 100:.0f} cm thick, a knot of ink")
     return found
+
+
+def lines(path_, part, record):
+    """Pictures of which several outlines are so thin where they are seen that nothing but their ink line is: a small sign's strokes, slivers."""
+    size = part["size"] * max(1, part.get("grows", 1)) / 100
+    many = {i: sum(pattern.thickness([corners_of(outline)]) * size < LINE for one in picture["shapes"] for outline in re.findall(r"M[^Z]*Z", one["outline"])) for i, picture in enumerate(record["pictures"])}
+    return [f"{path_}: {part['drawing']}, picture {i}, has {count} outlines that are ink alone" for i, count in many.items() if count > LINES]
 
 
 # Where the number of a hit comes up, behind the head and over it, a little to the right: points of it, metres.
@@ -350,6 +356,8 @@ def problems(records):
                 found.append(f"{path_}: {what} is seen until {over:.2f} s, and the next beat begins at {CLOSED:.2f} s")
             if what.endswith(("-tongues", "-laps")) and part.get("ink", True):
                 found += knots(path_, part, (shared | drawn_)[what])
+            if what in drawn_ and part.get("ink", True):
+                found += lines(path_, part, drawn_[what])
             if over > LONGEST and "flies-" not in path_:
                 found.append(f"{path_}: {what} is seen until {over:.2f} s")
             if "flies-" in path_ and over < (.46 if "-high" in path_ else .62 if "-many" in path_ else .38):

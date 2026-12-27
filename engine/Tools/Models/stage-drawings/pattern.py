@@ -20,6 +20,13 @@ def curve(a, b, c, steps=6):
     return [tuple((1 - t) ** 2 * a[j] + 2 * t * (1 - t) * b[j] + t * t * c[j] for j in (0, 1)) for t in (k / steps for k in range(steps))]
 
 
+def thickness(them):
+    """How thick outlines are on the average, by their corners: twice what they cover by what goes round them."""
+    sides = [side for corners in them for side in zip(corners, corners[1:] + corners[:1])]
+    area = sum(abs(sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]))) / 2 for corners in them)
+    return 2 * area / sum(math.dist(a, b) for a, b in sides)
+
+
 def ribbon(line, width):
     """As draw.band, its corners."""
     left, right, count = [], [], len(line) - 1

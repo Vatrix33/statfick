@@ -3,7 +3,7 @@ joined by lines."""
 import math
 
 from draw import circle, path, placed, ring, shape
-from pattern import RIM, Element, pol
+from pattern import RIM, Element, pol, thickness
 
 HARM = {"deep": "#3f647c", "main": "#8fb8d2", "light": "#f1f8fc"}          # Exposed's and the circles' (tools/magic-circles), a little deeper below
 HELP = {"deep": "#6d93aa", "main": "#c4dcea", "light": "#ffffff"}          # silver
@@ -65,12 +65,22 @@ def within(outline, frame):
     return outline
 
 
-def rune(kind, tall, wide=1.0):
+def string(kind, tall):
+    """What stands on a small pane in a sign's place, about 0, 0: three stones on a line that leans, in one outline. (A sign so small was a knot of ink lines; in one outline it was a 3
+    and a Z, its stones alone were dice, and one slim stone was the slit of an eye.)"""
+    k, lean = tall / 92, (15, -15, 7)[kind % 3]
+    at, long = [(-lean * k, -36 * k, 13 * k), (0, 0, 18 * k), (lean * k, 36 * k, 13 * k)], math.hypot(lean, 36)
+    ux, uy, w = lean / long, 36 / long, max(3.4 * k, .9)
+    side = lambda way: [(x + ux * along_ - uy * across * way, y + uy * along_ + ux * across * way) for i, (x, y, r) in enumerate(at) for along_, across in ((-r, w if i else 0), (0, r), (r, w if i < 2 else 0))]
+    return [side(1) + side(-1)[-2:0:-1]]
+
+
+def rune(kind, tall):
     """One of the signs about 0, 0, `tall` high: its lines and its stones, each an outline without a corner that turns inward."""
-    stones, joined = SIGNS[kind % len(SIGNS)]
+    stones, lines = SIGNS[kind % len(SIGNS)]
     k = tall / 92
-    at, found = [(x * k * wide, y * k) for x, y, _ in stones], []
-    for a, b in joined:
+    at, found = [(x * k, y * k) for x, y, _ in stones], []
+    for a, b in lines:
         (ax, ay), (bx, by) = at[a], at[b]
         long, half = math.dist(at[a], at[b]), max(3.6 * k, .55)
         x, y = -(by - ay) / long * half, (bx - ax) / long * half
@@ -86,12 +96,12 @@ def pane(tall, by=0.0):
     return [(px * (tall * .33 - by), py * (tall * .5 - by * 1.25)) for px, py in ((0, -1), (1, -.58), (1, .58), (0, 1), (-1, .58), (-1, -.58))]
 
 
-def tablets(them, now=0):
+def tablets(them, now=0, mark=rune):
     """Its runes: dark panes with a pale edge, each x, y, tall, lean, kind, and a sign in them; the one that is lit (`now`; or several, or "all") has a white one. (The signs alone, in strokes, were a fence where two
     stood behind each other, and a sign alone was a cactus.)"""
     six = lambda x, y, tall, lean, by: path(placed(pane(tall, by), x, y, lean))
     # (So small as they go, a sign is a dot of ink: they have none.)
-    signs = [[path(placed(one, x, y, lean)) for one in rune(kind, tall * .64)] if tall > 20 else [] for x, y, tall, lean, kind in them]
+    signs = [[path(placed(one, x, y, lean)) for one in mark(kind, tall * .64)] if tall > 20 else [] for x, y, tall, lean, kind in them]
     shapes = [shape("main", *[six(x, y, tall, lean, 0) for x, y, tall, lean, _ in them]), shape("deep", *[six(x, y, tall, lean, 1.6 + tall * .045) for x, y, tall, lean, _ in them])]
     lit_, all_ = (lambda i: now == "all" or i in now) if isinstance(now, (str, tuple)) else (lambda i: i == now), list(enumerate(signs))
     dim, lit = [one for i, sign in all_ if not lit_(i) for one in sign], [one for i, sign in all_ if lit_(i) for one in sign]
@@ -110,7 +120,7 @@ def shattered(tall, x, y, lean, kind, apart, k=1.0, along=(0, 0), signs=True):
                                           lean + (26, -34, 40, -22)[i] * apart))
         rims.append(put(piece))
         faces.append(put(inner))
-        bits += [put(bit) for bit in (within(one, inner) for one in rune(kind, tall * .64)) if len(bit) > 2] if signs else []
+        bits += [put(bit) for bit in (within(one, inner) for one in rune(kind, tall * .64)) if len(bit) > 2 and thickness([bit]) * k > 1.3] if signs else []          # (a sliver of it is ink alone)
     return rims, faces, bits
 
 
@@ -162,13 +172,15 @@ def own():
         # (Of two colours: at the hand it is small, and a third within them was a knot of ink.)
         return [shape("main", *streaks(1, 1, way)), shape("deep", star7(*at, 31, turn)), shape("light", star7(*at, 19, turn, .52))]
     found["bolt"] = [bolt(0, 1), bolt(13, -.4), bolt(26, .4), bolt(39, -1)]
-    # The great one: a lance, a broad head and a long shaft, three signs in it that are lit in turn.
+    # The great one: a lance, a broad head and a long shaft, and in it a row of joined stones that light up one after another toward the head. (A sign is too small there: three were three tangles.)
     def lance(step):
         side = lambda by: [(-28 + by * .5, -15.5 + by * 1.35), (-14 - by * .6, -8.6 + by), (45 - by, -8.6 + by), (50 - by * 1.4, 0)]
         blade = lambda by: path([(-50 + by * 2.4, 0), *side(by), *[(x, -y) for x, y in side(by)[2::-1]]])
-        signs = [[path(placed(one, x, 0)) for one in rune(kind, 13.4, 1.15)] for kind, x in ((1, -5), (2, 12), (0, 29))]
-        now = (step * 2) % 3
-        return [shape("main", blade(0)), shape("deep", blade(2.9)), shape("main", *[one for i, sign in enumerate(signs) if i != now for one in sign]), shape("light", *signs[now], path([(-42.5, 0), (-28, -7), (-19, 0), (-28, 7)]))]
+        row = [(-7.5, 1.9), (5, -1.9), (17, 1.9), (28.5, -1.9), (39.5, 1.7)]
+        joints = [path([(ax, ay - .9), (bx, by - .9), (bx, by + .9), (ax, ay + .9)]) for (ax, ay), (bx, by) in zip(row, row[1:])]
+        stones = [path([(x, y - 3.7), (x + 3.9, y), (x, y + 3.7), (x - 3.9, y)]) for x, y in row]
+        lit = lambda i: i % 4 == 3 - step
+        return [shape("main", blade(0)), shape("deep", blade(2.9)), shape("main", *joints, *[one for i, one in enumerate(stones) if not lit(i)]), shape("light", *[one for i, one in enumerate(stones) if lit(i)], path([(-42.5, 0), (-28, -7), (-19, 0), (-28, 7)]))]
     found["great"] = [lance(step) for step in range(4)]
     # What falls on all: a greater star, and one broad straight trail behind it.
     def comet(turn, way):
@@ -214,7 +226,7 @@ def own():
             whole.append(path(placed(piece, x, y, lean + turns * far / 30)))
             inner.append(path(placed([(px * wide * k, py * long * k) for px, py in ((-.27, -.04), (0, -.7), (.25, -.1))], x, y, lean + turns * far / 30)))
         them = [(math.sin(math.radians(lean)) * out * (.5 + far / 40), middle[1] - math.cos(math.radians(lean)) * out * (.5 + far / 40), 33 * panes, tilt, kind) for lean, out, tilt, kind in ((-60, 38, -14, 0), (56, 38, 12, 2))] if panes else []
-        return [shape("deep", *whole), shape("main", *inner)][: faces] + (tablets(them, "all") if them else [])
+        return [shape("deep", *whole), shape("main", *inner)][: faces] + (tablets(them, "all", string) if them else [])
     crack = path([(-32, -17), (-7, -3), (2, -11), (28, 15), (4, 0), (-5, 7)])
     cracked = [shape("deep", star7(0, 4, 40, 6, .56)), shape("main", star7(0, 4, 31, 6, .56)), shape("light", star7(0, 4, 19, 6, .6)), shape("deep", crack)]
     found["fallen"] = [cracked, apart(8, .96, .8), apart(14, .92, .96), apart(19, .82, .92), apart(23, .66, .8), apart(26, .46, .56), apart(28, .4, 0, faces=1)]
@@ -222,7 +234,7 @@ def own():
     def row(step):
         them = [(-28, 48), (6, 36)]
         stones = [gem(x, 46, tall * (1 if (i + step) % 2 else .8), 9, lean) for i, (x, tall, lean) in enumerate(((29, 21, 12), (42, 14, 18)))]
-        return tablets([(x, 46 - tall / 2, tall, 0, i + step) for i, (x, tall) in enumerate(them)]) + [shape("main", *stones)]
+        return tablets([(x, 46 - tall / 2, tall, 0, i + step) for i, (x, tall) in enumerate(them)], mark=string) + [shape("main", *stones)]
     found["run"] = [row(0), row(1), row(2), row(3)]
     # And at each: the rune rears up on the near side, falls on the body and breaks there; its pieces, the sign in pieces with them, fly on past it. (It stood behind the body as a whole: a shield that
     # guarded it.)

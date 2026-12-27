@@ -34,7 +34,7 @@ has already, a moment that is seen longer than 1.05 s, a flight that is gone bef
 - a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, it lies over whoever throws it, its core passes the body, or the hit's first picture is
   lower than what came,
 - the brightest colour behind a hit's number for longer than a seventh of a second (the number is white),
-- a knot of ink: what stands before the legs has an ink line and is less than 6 cm thick,
+- a knot of ink: what stands before the legs has an ink line and is less than 6 cm thick, or a picture has more than two outlines under 2 cm, which are line alone (a small sign's strokes),
 - drops of a burst that fly tail first,
 - a strong spell without its light or a weak one with one, a light that sinks between the hand and the hit or before the next spell's comes, a light that leaps, at one enemy or at eight,
 - lights of two elements that can't be told apart on the stage, by whoever doesn't tell red from green either (less than 8 in Lab, on the ground or in the sky).
@@ -73,7 +73,7 @@ An element is a file of its own (`basic.py` and `water.py` are the examples) wit
 - Teeth of one length, evenly round, are a flower or a cogwheel: shards want unlike lengths, and one light and one dark face.
 - A sky that turns to a colour takes the paler tones away from what stands before it: an element in the sky's own colour needs its dark tone outside, or its light darker than the sky.
 - Signs and strokes are looked at as small as on a phone, and from both sides: an N, an X, a Y or a 7 over somebody's head is read, beside the number most of all. Of a few strokes nearly everything is a letter
-  somewhere: Basic's signs are stones joined by lines, and were laid beside a font that has nearly all of them.
+  somewhere: Basic's signs are stones joined by lines, and were laid beside a font that has nearly all of them. A small one is three stones in one outline: with all its lines it was a knot, and its stones alone were dice.
 - White shards that point up or stand on a ring are ice, whatever else they are blue of. Broken things lie anyhow, dark outside, and show what they were pieces of.
 - A plate that stands whole behind somebody is a shield that guards them. What strikes breaks in its second picture, and the pieces fly on.
 - What stands open like a gate, with pointed strokes in it, is a gate hung with icicles: a bell of water has a body, and what runs down it has round ends.
