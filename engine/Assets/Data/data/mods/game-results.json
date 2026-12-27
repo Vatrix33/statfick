@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "7a6cf3b9d47fa107aa46e6a9ff5027820397d3fe2e500958604ae1dfb628e407",
+  "data": "17c244c95741ecff47a0fc5bd0228e72c18847e450a98b3d2c311f4466a5b0e1",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/arrival": "audio.effect",
@@ -1344,11 +1344,14 @@
     "data/spells/abyssal-pressure-water-damage": "spell",
     "data/spells/abyssal-spear-water-damage": "spell",
     "data/spells/abyssal-torrent-water-damage": "spell",
+    "data/spells/aerial-riposte-wind-support": "spell",
     "data/spells/aether-cascade-basic-damage": "spell",
     "data/spells/aether-nova-basic-damage": "spell",
     "data/spells/aether-rupture-basic-damage": "spell",
     "data/spells/aether-severance-basic-damage": "spell",
     "data/spells/aether-verdict-basic-damage": "spell",
+    "data/spells/air-blade-wind-damage": "spell",
+    "data/spells/allgust-wind-damage": "spell",
     "data/spells/arcane-barrage-basic-damage": "spell",
     "data/spells/arcane-cataclysm-basic-damage": "spell",
     "data/spells/arcane-empowerment-basic-support": "spell",
@@ -1365,19 +1368,26 @@
     "data/spells/avalanche-earth-damage": "spell",
     "data/spells/axiom-lance-basic-damage": "spell",
     "data/spells/axiom-unbound-basic-damage": "spell",
+    "data/spells/backwind-wind-support": "spell",
     "data/spells/boulder-earth-damage": "spell",
     "data/spells/bubble-shield-water-support": "spell",
     "data/spells/burning-cloak-fire-support": "spell",
     "data/spells/burning-ground-fire-support": "spell",
     "data/spells/burning-horizon-fire-damage": "spell",
     "data/spells/call-the-storm-lightning-unique": "spell",
+    "data/spells/calm-within-wind-support": "spell",
     "data/spells/cauterize-fire-support": "spell",
     "data/spells/cinder-flick-fire-damage": "spell",
     "data/spells/cinder-flood-fire-damage": "spell",
     "data/spells/combustion-fire-damage": "spell",
     "data/spells/continental-break-earth-damage": "spell",
+    "data/spells/control-weather-wind-support": "spell",
+    "data/spells/crosswind-wind-damage": "spell",
+    "data/spells/crown-of-the-open-sky-wind-damage": "spell",
     "data/spells/crystal-shards-earth-damage": "spell",
+    "data/spells/cyclone-guard-wind-support": "spell",
     "data/spells/deepcurrent-spear-water-damage": "spell",
+    "data/spells/deflect-missiles-wind-support": "spell",
     "data/spells/deluge-water-damage": "spell",
     "data/spells/dispel-magic-basic-support": "spell",
     "data/spells/dragonbreath-aether-storm-basic-damage": "spell",
@@ -1386,6 +1396,8 @@
     "data/spells/dragonbreath-drowning-torrent-water-damage": "spell",
     "data/spells/dragonbreath-erode-earth-damage": "spell",
     "data/spells/dragonbreath-minor-ignition-fire-damage": "spell",
+    "data/spells/dragonbreath-razor-gale-wind-damage": "spell",
+    "data/spells/dragonbreath-sky-rupture-wind-damage": "spell",
     "data/spells/dragonbreath-starfire-fire-damage": "spell",
     "data/spells/dragonbreath-tidal-maw-water-damage": "spell",
     "data/spells/dragonbreath-worldfire-fire-damage": "spell",
@@ -1396,6 +1408,7 @@
     "data/spells/ember-brand-fire-damage": "spell",
     "data/spells/ember-lance-fire-damage": "spell",
     "data/spells/eternal-spring-water-support": "spell",
+    "data/spells/eye-of-the-gale-wind-support": "spell",
     "data/spells/fault-breaker-earth-damage": "spell",
     "data/spells/faultline-burst-earth-damage": "spell",
     "data/spells/faultline-earth-damage": "spell",
@@ -1407,6 +1420,11 @@
     "data/spells/flame-spiral-fire-damage": "spell",
     "data/spells/fortress-of-stone-earth-support": "spell",
     "data/spells/fracture-the-law-basic-damage": "spell",
+    "data/spells/fresh-breeze-wind-support": "spell",
+    "data/spells/gale-lance-wind-damage": "spell",
+    "data/spells/gale-rush-wind-support": "spell",
+    "data/spells/gale-spear-wind-damage": "spell",
+    "data/spells/gale-step-wind-support": "spell",
     "data/spells/glyph-of-exposure-basic-damage": "spell",
     "data/spells/grand-mana-ward-basic-support": "spell",
     "data/spells/grand-resonance-basic-damage": "spell",
@@ -1414,6 +1432,7 @@
     "data/spells/healing-mist-water-support": "spell",
     "data/spells/hellfire-pillar-fire-damage": "spell",
     "data/spells/hellfire-wave-fire-damage": "spell",
+    "data/spells/hurricane-choir-wind-damage": "spell",
     "data/spells/immolate-fire-support": "spell",
     "data/spells/inferno-orb-fire-damage": "spell",
     "data/spells/inferno-strike-fire-damage": "spell",
@@ -1436,6 +1455,7 @@
     "data/spells/mending-current-water-support": "spell",
     "data/spells/mending-spring-water-support": "spell",
     "data/spells/meteor-spire-earth-damage": "spell",
+    "data/spells/minor-boost-wind-support": "spell",
     "data/spells/minor-firewall-fire-damage": "spell",
     "data/spells/minor-fortify-earth-support": "spell",
     "data/spells/mountain-crusher-earth-damage": "spell",
@@ -1456,13 +1476,16 @@
     "data/spells/phoenix-spear-fire-damage": "spell",
     "data/spells/phoenix-ward-fire-support": "spell",
     "data/spells/power-shot-basic-damage": "spell",
+    "data/spells/pressure-vortex-wind-damage": "spell",
     "data/spells/pressure-wave-water-damage": "spell",
     "data/spells/prism-aegis-basic-support": "spell",
     "data/spells/prismatic-bolt-basic-damage": "spell",
     "data/spells/purifying-spring-water-support": "spell",
     "data/spells/quake-hammer-earth-damage": "spell",
     "data/spells/quick-drill-earth-damage": "spell",
+    "data/spells/quick-gust-wind-damage": "spell",
     "data/spells/rainveil-water-support": "spell",
+    "data/spells/razor-squall-wind-damage": "spell",
     "data/spells/recursion-basic-support": "spell",
     "data/spells/reinforce-basic-support": "spell",
     "data/spells/reservoir-blessing-water-support": "spell",
@@ -1477,6 +1500,11 @@
     "data/spells/seismic-charge-earth-support": "spell",
     "data/spells/seismic-crown-earth-damage": "spell",
     "data/spells/shattered-earth-earth-damage": "spell",
+    "data/spells/sky-cutter-wind-damage": "spell",
+    "data/spells/sky-scythe-wind-damage": "spell",
+    "data/spells/skyfall-chorus-wind-damage": "spell",
+    "data/spells/skyglass-spear-wind-damage": "spell",
+    "data/spells/skyward-rush-wind-damage": "spell",
     "data/spells/smoke-screen-fire-support": "spell",
     "data/spells/solar-lance-fire-damage": "spell",
     "data/spells/solar-pike-fire-damage": "spell",
@@ -1491,6 +1519,8 @@
     "data/spells/stone-spike-earth-damage": "spell",
     "data/spells/stonecrust-earth-unique": "spell",
     "data/spells/stoneskin-earth-support": "spell",
+    "data/spells/storm-front-wind-damage": "spell",
+    "data/spells/suffocate-wind-damage": "spell",
     "data/spells/summon-earth-elemental-earth-summon": "spell",
     "data/spells/summon-fire-elemental-fire-summon": "spell",
     "data/spells/summon-fire-spirit-fire-summon": "spell",
@@ -1500,15 +1530,22 @@
     "data/spells/summon-imp-retinue-dark-summon": "spell",
     "data/spells/summon-mana-golem-basic-summon": "spell",
     "data/spells/summon-stone-giant-earth-summon": "spell",
+    "data/spells/summon-storm-roc-wind-summon": "spell",
     "data/spells/summon-water-elemental-water-summon": "spell",
     "data/spells/summon-water-spirit-water-summon": "spell",
+    "data/spells/summon-wind-elemental-wind-summon": "spell",
     "data/spells/sundering-rift-earth-damage": "spell",
     "data/spells/sunfire-brand-fire-damage": "spell",
     "data/spells/sunforge-lance-fire-damage": "spell",
     "data/spells/surging-cure-water-support": "spell",
     "data/spells/swirling-eddy-water-damage": "spell",
+    "data/spells/tailwind-wind-support": "spell",
     "data/spells/taunting-stone-earth-support": "spell",
     "data/spells/tectonic-spike-earth-damage": "spell",
+    "data/spells/tempest-lancer-wind-damage": "spell",
+    "data/spells/tempest-needle-wind-damage": "spell",
+    "data/spells/tempest-veil-wind-damage": "spell",
+    "data/spells/tempest-wind-damage": "spell",
     "data/spells/the-first-flame-fire-damage": "spell",
     "data/spells/thunderbolt-of-talos-lightning-unique": "spell",
     "data/spells/tidal-lash-water-damage": "spell",
@@ -1517,8 +1554,10 @@
     "data/spells/tidal-spear-water-damage": "spell",
     "data/spells/tide-ward-water-support": "spell",
     "data/spells/tideborn-refuge-water-support": "spell",
+    "data/spells/tornado-wind-damage": "spell",
     "data/spells/tsunami-water-damage": "spell",
     "data/spells/turn-to-stone-earth-damage": "spell",
+    "data/spells/twister-wind-damage": "spell",
     "data/spells/undertow-spear-water-damage": "spell",
     "data/spells/vulcanic-charge-fire-unique": "spell",
     "data/spells/war-horn-basic-unique": "spell",
@@ -1526,9 +1565,16 @@
     "data/spells/water-prison-water-damage": "spell",
     "data/spells/wellspring-water-support": "spell",
     "data/spells/wheel-of-the-year-nature-unique": "spell",
+    "data/spells/whirlwind-wind-damage": "spell",
+    "data/spells/whistling-wind-wind-support": "spell",
+    "data/spells/wind-bolt-wind-damage": "spell",
+    "data/spells/wind-shear-wind-damage": "spell",
+    "data/spells/windwalk-wind-support": "spell",
     "data/spells/wings-of-the-phoenix-fire-support": "spell",
     "data/spells/world-s-weight-earth-damage": "spell",
     "data/spells/worldheart-bastion-earth-support": "spell",
+    "data/spells/zephyr-execution-wind-damage": "spell",
+    "data/spells/zephyr-touch-wind-support": "spell",
     "data/springs/bust": "spring.preset",
     "data/springs/flail-chain-abyss": "spring.preset",
     "data/springs/flail-chain-dwarven": "spring.preset",
@@ -65839,6 +65885,30 @@
       }
     },
     {
+      "path": "data/spells/air-blade-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/allgust-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/arcane-barrage-basic-damage",
       "own": [],
       "added": [],
@@ -66020,6 +66090,18 @@
       }
     },
     {
+      "path": "data/spells/calm-within-wind-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/cauterize-fire-support",
       "own": [],
       "added": [],
@@ -66074,6 +66156,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/crosswind-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -66171,6 +66265,30 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-razor-gale-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-sky-rupture-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -66381,6 +66499,31 @@
       }
     },
     {
+      "path": "data/spells/fresh-breeze-wind-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/gale-spear-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/glyph-of-exposure-basic-damage",
       "own": [],
       "added": [],
@@ -66412,6 +66555,18 @@
         "paths": [
           "data/battle/statuses/burning",
           "data/battle/statuses/hexed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hurricane-choir-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -66684,6 +66839,31 @@
       }
     },
     {
+      "path": "data/spells/quick-gust-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/razor-squall-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding",
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/reservoir-blessing-water-support",
       "own": [],
       "added": [],
@@ -66806,6 +66986,31 @@
       }
     },
     {
+      "path": "data/spells/sky-scythe-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding",
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/skyglass-spear-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/solar-lance-fire-damage",
       "own": [],
       "added": [],
@@ -66885,6 +67090,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/storm-front-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -66987,6 +67204,18 @@
       }
     },
     {
+      "path": "data/spells/summon-storm-roc-wind-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/summon-water-elemental-water-summon",
       "own": [],
       "added": [],
@@ -67005,6 +67234,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-wind-elemental-wind-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -67119,6 +67360,18 @@
       }
     },
     {
+      "path": "data/spells/tornado-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/tsunami-water-damage",
       "own": [],
       "added": [],
@@ -67138,6 +67391,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/twister-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
@@ -67174,6 +67439,54 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/whirlwind-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/whistling-wind-wind-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/wind-bolt-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/wind-shear-wind-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
         ],
         "folders": [],
         "everything": false
