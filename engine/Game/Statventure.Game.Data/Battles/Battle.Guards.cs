@@ -7,11 +7,14 @@ namespace Statventure.Game.Data.Battles;
 // redirectedGuardTarget, combat.js 66–91 and 2409–2442).
 public sealed partial class Battle
 {
+    /// <summary>The enemies a fighter can choose: those within its reach, but not one that only what strikes everybody can strike (<see cref="Untargetable"/>).</summary>
+    public IEnumerable<Fighter> OpponentsOf(Fighter fighter) => WithinReachOf(fighter).Where(foe => !IsOutOfReach(foe));
+
     /// <summary>
-    /// The enemies a fighter can choose: the living of the other side, but not one its own summon hides, and with a duel on only
+    /// The enemies that what a fighter does to all of them reaches: the living of the other side, but not one its own summon hides, and with a duel on only
     /// the partner, whom nobody else can choose.
     /// </summary>
-    public IEnumerable<Fighter> OpponentsOf(Fighter fighter)
+    internal IEnumerable<Fighter> WithinReachOf(Fighter fighter)
     {
         var partner = DuelPartnerOf(fighter);
         return FoesOf(fighter).Where(foe => !IsHidden(foe) && (partner is not null ? foe == partner : DuelPartnerOf(foe) is not { } other || other == fighter));

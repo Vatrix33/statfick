@@ -103,7 +103,7 @@ public class BattleStateCorrectedTests
         Assert.Equal(4, Right(1, one => one with { Number = 4 }).Number);
         var low = Right(1, one => one with
         {
-            NaturalArmor = -1, Barrier = -1, DamageSum = -1, Waiting = new(-1, -2, -3), Classes = one.Classes with { Ki = -1, BloodSupplies = -1, Skills = new Dictionary<string, SkillState> { ["x"] = new(Uses: -1) } },
+            NaturalArmor = -1, Barrier = -1, DamageSum = -1, Waiting = new(-1, -2, -3, -4), Classes = one.Classes with { Ki = -1, BloodSupplies = -1, Skills = new Dictionary<string, SkillState> { ["x"] = new(Uses: -1) } },
             Tally = one.Tally with { HitsWithoutCrit = -1, CritsInARow = -1, CountedAttacks = -1, EvadedPercent = -1, Kills = -1, Charges = new Dictionary<string, int> { ["a"] = -1, ["b"] = 2 } },
         });
         Assert.Equal((0, 0, 0, WaitingLosses.None), (low.NaturalArmor, low.Barrier, low.DamageSum, low.Waiting));

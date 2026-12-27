@@ -23,8 +23,10 @@ public class SpellKindsTests
     [
         typeof(SpellPart.Damage), typeof(SpellPart.Heal), typeof(SpellPart.PutStatus), typeof(SpellPart.Cure), typeof(SpellPart.EndStatuses), typeof(SpellPart.Barrier), typeof(SpellPart.Lasting),
         typeof(SpellPart.Drain), typeof(SpellPart.ManaBurn), typeof(SpellPart.Mana), typeof(SpellPart.GiveMana), typeof(SpellPart.ChangeStatus), typeof(SpellPart.SpendStatus), typeof(SpellPart.Dispel),
-        typeof(SpellPart.WeaponAttack),
+        typeof(SpellPart.WeaponAttack), typeof(SpellPart.ActionPoints), typeof(SpellPart.TurnMeter),
         typeof(HealingManaPercent), typeof(HealingDisabled), typeof(DamageLifestealPercent), typeof(WeaponLifestealPercent), typeof(TurnStartMaxHpLossPercent),
+        typeof(FleeDisabled), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(DamageDealtPercent), typeof(Untargetable), typeof(MaxHpPercent), typeof(SpellcastingDisabled),
+        typeof(IncomingWeaponHitPercent),
     ];
 
     [Fact]
@@ -73,15 +75,15 @@ public class SpellKindsTests
             (null, hit with { When = new() { NoBuff = true } }), ("A10", hit with { When = new() { AttackKinds = ["melee"] } }), ("A13", hit with { When = new() { Resisted = true } }),
             (null, hit with { More = More(new() { NoBuff = true }) }), ("A10", heal with { More = More(new() { AttackKinds = ["melee"] }) }), ("A13", status with { More = More(new() { Resisted = true }) }),
             (null, hit with { More = [CastScenes.More(10, per: SpellMore.CastsInARow)] }), ("A12", hit with { More = [CastScenes.More(10, per: SpellMore.EnemiesDefeated)] }),
-            (null, CastScenes.Slows(SpellPart.Target)), ("A24", CastScenes.Lasts(SpellPart.Target, new FleeDisabled())),
+            (null, CastScenes.Slows(SpellPart.Target)), ("A14", CastScenes.Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 })),
         ];
         Assert.All(parts, one => Assert.Equal((one.Step, one.Part), (LaterSteps.Of(one.Part), one.Part)));
         // Each step once, whatever the part it is inside waits for itself.
         var spell = CastScenes.Casts(Spell.Enemy);
         static string Steps(Spell spell, params SpellPart[] parts) => string.Join(" ", LaterSteps.Of(spell, parts));
         Assert.Equal("", Steps(spell, hit, status));
-        Assert.Equal("A13 A24", Steps(spell, hit, status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Target, new FleeDisabled()), status with { While = inside }));
-        Assert.Equal("A10 A13 A24", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, Turns = 2, Then = [status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Bearer, new FleeDisabled())] }));
+        Assert.Equal("A13 A14", Steps(spell, hit, status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 }), status with { While = inside }));
+        Assert.Equal("A10 A13 A14", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, Turns = 2, Then = [status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Bearer, new HealingGivenPercent { Amount = 20 })] }));
         Assert.Equal("A12", Steps(spell with { UsesFallen = 1 }, hit));
     }
 

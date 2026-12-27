@@ -291,6 +291,8 @@ static class OldScenes
                 form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
             "melee-retaliation" => new BattleEffect.MeleeRetaliation(amount, Text(form, "element") ?? "physical"),
             "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
+            "incoming-ranged-hit-percent" => new BattleEffect.Held(new IncomingWeaponHitPercent { Amount = amount, WeaponType = "ranged" }),
+            "flee-disabled" => new BattleEffect.Held(new FleeDisabled()),
             "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
             "target-priority-flat" => new BattleEffect.Held(new TargetPriorityFlat { Amount = amount }),
             "trap-spring" => Trap(TrapKind.Spring),

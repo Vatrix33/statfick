@@ -39,8 +39,6 @@ public class OldCastingTests
             + "mark-of-a-general"),
         ("A21 weather-control", "control-weather-wind-support* r-1-the-thunderstorm/0 weather-torrential-rain/0 weather-blizzard/0 weather-drought/0 weather-sunny-day/0 "
             + "weather-thunderstorm/0 weather-the-window-that-asks/1 weather-one-after-another/0 r-24-the-weather-is-over-and-still-noted/0 weather-newcomers-stand-outside/0"),
-        ("A24 flee-disabled", "deadly-glare-death-damage*"),
-        ("A24 incoming-ranged-hit-percent", "deflect-missiles-wind-support*"),
         ("B4: use outside a battle", "outside-every-spell r-4-a-heal-that-heals-nobody outside-without-the-mana outside-with-a-skill-that-waits-for-any-spell "
             + "outside-with-a-skill-that-waits-for-a-fire-spell outside-with-two-skills outside-with-a-skill-and-too-little-mana"),
         ("C2: the spell book's button", "refused-from-the-book-on-anothers-turn/1 r-5-nobody-is-asked/0"),
@@ -95,7 +93,7 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("131 scenes to their end, 870 steps, 373 spells cast, 33 refused, 63 looks at the numbers, 42 effects a turn longer (GM5-16)", told);
+        Assert.Equal("135 scenes to their end, 906 steps, 385 spells cast, 33 refused, 67 looks at the numbers, 46 effects a turn longer (GM5-16)", told);
     }
 
     internal sealed class Tally
@@ -190,7 +188,7 @@ public class OldCastingTests
             case "defense-flat" or "incoming-ranged-armor-percent" or "incoming-spell-damage-from-target-percent" or "no-such-effect":
                 return (null, $"never: {type}");
             case "incoming-ranged-hit-percent":
-                return (new SpellPart.Lasting { To = to, Effect = new IncomingWeaponHitPercent { Amount = amount }, Turns = (int)turns }, null);
+                return (new SpellPart.Lasting { To = to, Effect = new IncomingWeaponHitPercent { Amount = amount, WeaponType = "ranged" }, Turns = (int)turns }, null);
             case "summon-friendly":
                 return (new SpellPart.Summon { Creature = effect.GetProperty("enemyId").GetString()!, MostActive = (int)Number(effect, "maxActive") }, null);
             case "stun":

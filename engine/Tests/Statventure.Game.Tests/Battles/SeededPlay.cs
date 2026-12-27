@@ -61,6 +61,15 @@ static class SeededPlay
             new SpellPart.GiveMana { To = SpellPart.Ally, Percent = 10, GainPercent = 120 }, CastScenes.Lasts(SpellPart.AllAllies, new HealingManaPercent { Amount = 10 }, 3)) with { HpPercent = 5 },
         ["hunger"] = Spelled("blood", Spell.Nobody, CastScenes.Lasts(SpellPart.Self, new DamageLifestealPercent { Amount = 10 }, 3), CastScenes.Lasts(SpellPart.AllAllies, new WeaponLifestealPercent { Amount = 15 }, 3),
             CastScenes.Lasts(SpellPart.Self, new TurnStartMaxHpLossPercent { Amount = 3 }, 3)),
+        // Step A24: Action Points and the turn meter, damage of an element, to one alone and of the next blow, misses, the maximum HP, and who can't flee, cast or be chosen.
+        ["quake"] = Spelled("earth", Spell.Nobody, CastScenes.Strikes(SpellPart.AllEnemies, 40), new SpellPart.ActionPoints { To = SpellPart.AllEnemies, Amount = -1, Chance = 60 }, new SpellPart.TurnMeter { To = SpellPart.AllEnemies, Percent = -20 },
+            new SpellPart.TurnMeter { To = SpellPart.AllAllies, Percent = 15 }, new SpellPart.ActionPoints { To = SpellPart.Self, Amount = 2, When = new() { Defeated = true } }),
+        ["cage"] = Spelled("lightning", Spell.Enemy, CastScenes.Lasts(SpellPart.Target, new FleeDisabled()), CastScenes.Lasts(SpellPart.Target, new SpellcastingDisabled(), 1) with { Chance = 50 },
+            CastScenes.Lasts(SpellPart.Target, new DamageDealtPercent { Amount = -15, AgainstCaster = true }), CastScenes.Lasts(SpellPart.AllEnemies, new DamageDealtPercent { Amount = -30, Hits = 2 }), CastScenes.Strikes(SpellPart.Target, 40)),
+        ["veil"] = Spelled("wind", Spell.Nobody, CastScenes.Lasts(SpellPart.AllAllies, new IncomingAttackMissChance { Amount = 20, AttackKinds = ["ranged", "spell"] }), CastScenes.Lasts(SpellPart.OtherAllies, new IncomingWeaponHitPercent { Amount = -30 }, 3),
+            CastScenes.Lasts(SpellPart.AllAllies, new IncomingElementDamagePercent { Amount = -40, Elements = ["fire", "wind", "water"] }, 3), CastScenes.Lasts(SpellPart.Self, new Untargetable(), 1)),
+        ["grove"] = Spelled("nature", Spell.Ally, CastScenes.Lasts(SpellPart.Ally, new MaxHpPercent { Amount = 20 }), CastScenes.Heals(SpellPart.Ally, 200), CastScenes.Lasts(SpellPart.AllEnemies, new MaxHpPercent { Amount = -10 }, 1),
+            CastScenes.Lasts(SpellPart.Ally, new TurnStartRestorePercent { Hp = 5, UnlessDamagedByElement = "fire", LookbackTurns = 1 }, 3)),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

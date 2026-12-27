@@ -39,6 +39,7 @@ public enum ActionPointLoss
     Stagger,
     Traps,
     Shock,
+    Spell,
 }
 
 /// <summary>

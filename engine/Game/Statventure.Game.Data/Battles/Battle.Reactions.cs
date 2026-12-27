@@ -156,15 +156,15 @@ public sealed partial class Battle
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
-                Drink(caster, Lose(target, Of(TollOf(target, timed) * left), [status.Kind.Element], cause, caster));
+                Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
         }
-        if (reaction.ActionPoints > 0)
-            Stagger(target, reaction.ActionPoints, cause);
+        if (reaction.ActionPoints > 0 && target.Alive)
+            TakeNext(target, reaction.ActionPoints, ActionPointLoss.Stagger, cause);
         foreach (var effect in reaction.Effects.SelectMany(effect => LastingIn(effect, target, new($"reaction:{meeting.Id}", cause) { Times = touch.ReactionStrength })))
             Afflict(target, Lasting(target, $"reaction:{meeting.Id}", reaction.Name, effect, reaction.Turns, caster), cause);
         // One the spell brings itself has the spell's turns, and comes with its other statuses.
@@ -185,20 +185,6 @@ public sealed partial class Battle
             }
         if (reaction.CasterHealPercent > 0)
             Heal(caster, Math.Floor(dealt * Of(reaction.CasterHealPercent) / 100), cause, caster);
-    }
-
-    // Staggered: Action Points off the next turn's start, of several the most. Not of one who can't be bound.
-    void Stagger(Fighter fighter, double amount, Cause cause)
-    {
-        if (!fighter.Alive)
-            return;
-        if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
-        {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Stagger, cause));
-            return;
-        }
-        fighter.Waiting = fighter.Waiting with { Stagger = Math.Max(fighter.Waiting.Stagger, amount) };
-        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Stagger, cause));
     }
 
     /// <summary>
@@ -223,7 +209,7 @@ public sealed partial class Battle
     /// <summary>What a spell would do to a target it hits, by the same functions as the hit: nothing is drawn and nothing changes.</summary>
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
-        hit = OfElement(hit, touch);
+        hit = OfElement(hit, touch) with { Foreseen = true };
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
         var full = Strengthened(hit, met, touch);
         var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));

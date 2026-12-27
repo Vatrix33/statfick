@@ -73,7 +73,7 @@ static class BattleTexts
         Refusal.TooFewActionPoints => $"You need {Number(cost)} AP, you have {Number(battle.ActionPoints)}",
         Refusal.NoTarget => ChooseEnemy,
         Refusal.AnswerFirst => "Answer the question first",
-        Refusal.HeldFast => $"You can't flee while {battle.Current!.Effects.First(effect => effect.Effect is BattleEffect.Status { Kind.HoldsFast: true }).Name}",
+        Refusal.HeldFast when Battle.HeldBy(battle.Current!) is { } held => held.Effect is BattleEffect.Status ? $"You can't flee while {held.Name}" : $"{held.Name} keeps you from fleeing",
         Refusal.Forbidden => battle.ForbiddenBy(action) is { Name.Length: > 0 } cause ? $"{cause.Name} forbids it" : "A class or a skill forbids it",
         // What only a skill is refused for gets its words with the skills' row (GM8).
         _ => battle.Outcome is not null ? "The battle is over" : NotYourTurn,

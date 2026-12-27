@@ -30,6 +30,8 @@ static class BattleWhole
         ["Battle._firstStrike"] = "holds only within an action",
         ["Battle._acting"] = "holds only within an action",
         ["Battle._letGo"] = "holds only within an action",
+        ["Battle._forNext"] = "holds only within an action",
+        ["Battle._struckWith"] = "holds only within an action",
         ["Battle._sharing"] = "holds only within an action",
         ["Battle._reflecting"] = "holds only within an action",
         ["Battle._pastBarriersOf"] = "holds only while a hit lands",

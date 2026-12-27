@@ -120,14 +120,14 @@ public sealed partial class Battle
             fighter.NaturalArmor = Rules.Items.WornDefenseItems(fighter.Sheet).Count > 0 ? 0 : CombatRules.NaturalArmor(fighter.Sheet.Level);
     }
 
-    // As they are without any weather: a summon's too, which comes in the middle of one.
+    // As they are without any weather: a summon's too, which comes in the middle of one. And without what raises them for a while, which counts on top of what is fixed.
     void FixMaxima(Fighter fighter)
     {
-        var air = _air;
-        _air = Air.Still;
+        var (air, lasting) = (_air, fighter.Effects);
+        (_air, fighter.Effects) = (Air.Still, [.. lasting.Where(timed => !ChangesMaxHp(timed))]);
         var values = ValuesOf(fighter);
         (fighter.MaxHp, fighter.MaxMana) = (values.MaxHp, values.MaxMana);
-        _air = air;
+        (_air, fighter.Effects) = (air, lasting);
     }
 
     static void Fill(Fighter fighter) =>

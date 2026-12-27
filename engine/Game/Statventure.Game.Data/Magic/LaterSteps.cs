@@ -19,7 +19,6 @@ static class LaterSteps
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
         ("A14", [typeof(SpellPart.Summon)]),
         ("A21", [typeof(SpellPart.Weather)]),
-        ("A24", [typeof(SpellPart.ActionPoints), typeof(SpellPart.TurnMeter)]),
         // A boss's own: Nygheir's wounds and the storm of Talos.
         ("GM13", [typeof(SpellPart.SealWound), typeof(SpellPart.StormSurge)]));
 
@@ -28,9 +27,7 @@ static class LaterSteps
         ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
-        ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]),
-        ("A24", [typeof(FleeDisabled), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(DamageDealtPercent), typeof(Untargetable), typeof(MaxHpPercent),
-            typeof(SpellcastingDisabled), typeof(IncomingWeaponHitPercent)]));
+        ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]));
 
     static Dictionary<Type, string> By(params (string Step, Type[] Kinds)[] steps) =>
         steps.SelectMany(step => step.Kinds.Select(kind => (kind, step.Step))).ToDictionary(one => one.kind, one => one.Step);

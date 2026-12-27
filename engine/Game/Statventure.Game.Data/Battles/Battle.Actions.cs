@@ -26,7 +26,7 @@ public sealed partial class Battle
     public Refusal? WhyNotMeditate => WhyNotAct(MeditateCost, ActionRestriction.Meditate);
 
     /// <summary>Why the one whose turn it is can't try to run; none: it can.</summary>
-    public Refusal? WhyNotRun => WhyNotAct(0, ActionRestriction.Run) ?? (HeldFast(Current!) ? Refusal.HeldFast : WhyNotAct(RunCost, ActionRestriction.Run));
+    public Refusal? WhyNotRun => WhyNotAct(0, ActionRestriction.Run) ?? (HeldBy(Current!) is not null ? Refusal.HeldFast : WhyNotAct(RunCost, ActionRestriction.Run));
 
     /// <summary>The one whose turn it is guards until its next turn, in place of any stance before.</summary>
     public IReadOnlyList<BattleEvent> Guard() => Happened(() => Stand(Stance.Guard, WhyNotGuard));
@@ -52,11 +52,11 @@ public sealed partial class Battle
         RestoreMana(fighter, CombatRules.Meditation(values.MaxMana, values.Attributes.Mind, values.Attributes.Luck), new(CauseKind.Nature, fighter.Id, fighter.Name));
     });
 
-    /// <summary>The chance in percent that <paramref name="fighter"/> gets its side out of the battle: against the quickest of those it could choose.</summary>
+    /// <summary>The chance in percent that <paramref name="fighter"/> gets its side out of the battle: against the quickest of those within its reach.</summary>
     public double EscapeChanceOf(Fighter fighter)
     {
         var own = ValuesOf(fighter).Attributes;
-        return CombatRules.EscapeChance(own.Speed, own.Luck, OpponentsOf(fighter).Select(foe => ValuesOf(foe).Attributes.Speed).Append(0).Max());
+        return CombatRules.EscapeChance(own.Speed, own.Luck, WithinReachOf(fighter).Select(foe => ValuesOf(foe).Attributes.Speed).Append(0).Max());
     }
 
     /// <summary>

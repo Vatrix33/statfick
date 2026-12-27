@@ -109,6 +109,8 @@ public sealed partial class Battle
         // What the caster's armour has gathered goes with a spell that strikes, hit or miss, as with an attack.
         if (parts.Any(part => part is SpellPart.Damage or SpellPart.WeaponAttack))
             LetGo(caster);
+        if (parts.Any(part => part is SpellPart.Damage))
+            Strikes(caster, HitKind.Spell);
         Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
         if (second is { Alive: true } && caster.Alive)
         {
@@ -177,7 +179,7 @@ public sealed partial class Battle
     // By what lasts on the one it is for and the weather, and by its race (a Harpy's).
     bool MissedNow(Casting cast, Fighter foe)
     {
-        if (!Roll(Total<BattleEffect.SpellsMissPercent>(foe, misses => misses.Amount) + RaceEffects<IncomingSpellMissChance>(foe).Sum(misses => misses.Amount)))
+        if (!Roll(Total<BattleEffect.SpellsMissPercent>(foe, misses => misses.Amount) + RaceEffects<IncomingSpellMissChance>(foe).Sum(misses => misses.Amount) + MissChance(foe, HitKind.Spell)))
             return false;
         Tell(new SpellMissed(cast.Caster.Id, foe.Id, cast.Cause));
         return true;
