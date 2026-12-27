@@ -40,12 +40,13 @@ def star7(x, y, r, turn, inner=.46, squeeze=1.0, long=()):
 
 
 # The signs of its runes: lines that join, by their points and which of them are joined. (Made up: no letters of any people, and none that could be read as a letter or a figure, from
-# either side: a 7 beside whoever was struck was taken for the damage; a great Y was a Y, and a stem with two arms a man.)
+# either side: a 7 beside whoever was struck was taken for the damage; a great Y was a Y, a stem with two arms a man, and N and X stood over a number. No hooks that turn, nor any other
+# sign that has been a badge of hatred.)
 SIGNS = [
-    ([(0, 46), (0, 16), (0, -16), (0, -46), (24, -40), (-24, 40)], [(0, 1), (1, 2), (2, 3), (2, 4), (1, 5)]),
+    ([(0, 46), (0, 10), (0, -24), (0, -46), (-22, -12), (22, -36), (22, 34)], [(0, 1), (1, 2), (2, 3), (2, 4), (2, 5), (1, 6)]),
     ([(0, 46), (0, 17), (0, -17), (0, -46), (-24, 5), (24, 29), (-24, -29), (24, -5)], [(0, 1), (1, 2), (2, 3), (1, 4), (1, 5), (2, 6), (2, 7)]),
-    ([(0, 46), (0, 4), (-22, 4), (22, 4), (-22, -30), (22, -46)], [(0, 1), (1, 2), (1, 3), (2, 4), (3, 5)]),
-    ([(-18, 46), (0, 18), (18, 46), (0, -14), (-20, -38), (20, -46)], [(0, 1), (1, 2), (1, 3), (3, 4), (3, 5)]),
+    ([(0, -46), (0, -4), (-22, -4), (22, -4), (-22, 44), (22, 44)], [(0, 1), (1, 2), (1, 3), (2, 4), (3, 5)]),
+    ([(0, 46), (0, 18), (0, -18), (0, -46), (-22, 2), (22, 34), (22, -36)], [(0, 1), (1, 2), (2, 3), (1, 4), (1, 5), (2, 6)]),
 ]
 
 
@@ -143,7 +144,7 @@ def own():
     def lance(step):
         side = lambda by: [(-28 + by * .5, -15.5 + by * 1.35), (-14 - by * .6, -8.6 + by), (45 - by, -8.6 + by), (50 - by * 1.4, 0)]
         blade = lambda by: path([(-50 + by * 2.4, 0), *side(by), *[(x, -y) for x, y in side(by)[2::-1]]])
-        signs = [rune(kind, x, 0, 11.6, 3.5, 0, 1.25) for kind, x in ((1, -5), (3, 12), (0, 29))]
+        signs = [rune(kind, x, 0, 10.8, 3.1, 0, 1.25) for kind, x in ((1, -5), (3, 12), (0, 29))]
         now = (step * 2) % 3
         return [shape("main", blade(0)), shape("deep", blade(2.9)), shape("main", *[one for i, one in enumerate(signs) if i != now]), shape("light", signs[now], path([(-42.5, 0), (-28, -7), (-19, 0), (-28, 7)]))]
     found["great"] = [lance(step) for step in range(4)]
