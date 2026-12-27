@@ -193,14 +193,14 @@ def own():
     # ---------- what it does ----------
     # The rock breaks on the body. Its pieces are thrown on past it, and they are heavy: they fall. (From the chest, 24, 0.)
     # (Dust behind each of the great ones says where they come from: alone they were crates that hung in the air.)
-    PIECES = [(21, -8, -15.5, -17, 11.5, 0, 30), (18, 1, -11, -8, 14.5, 1, 18), (23, 9, -5, 0, 10.5, 2, -34), (20, -4, -21, -15, 7, 2, 50), (22, 6, -20, -2, 6.4, 0, 60)]
+    PIECES = [(21, -8, -14.8, -17, 11.5, 0, 30), (18, 1, -8, -8, 14.5, 1, 18), (23, 9, -3, 0, 10.5, 2, -34), (20, -4, -21, -15, 7, 2, 50), (22, 6, -20, -2, 6.4, 0, 60)]
     def wake(t, falls, thick, back):
-        """The dust behind the first three, from where they were `back` pictures ago."""
+        """The dust behind those of the first three that are in the air, from where they were `back` pictures ago."""
         at = lambda one, when: (one[0] + one[2] * when, one[1] + one[3] * when + falls * when * when)
-        return shape("dust", *[path(ribbon([at(one, max(0, t - back) + (t - max(0, t - back)) * k / 8) for k in range(9)], lambda share: 1.5 + one[4] * thick * share ** .7)) for one in PIECES[:3]])
+        return shape("dust", *[path(ribbon([at(one, max(0, t - back) + (t - max(0, t - back)) * k / 8) for k in range(9)], lambda share: 1.5 + one[4] * thick * share ** .7)) for one in PIECES[:3] if at(one, t)[1] < 47 - one[4] * .8])
     found["low"] = [
-        [shape("dust", puff(16, 0, 24, 0))] + flown(PIECES[:3], .25, 5, k=1.1), [wake(1.1, 5, 1.5, 2)] + flown(PIECES, 1.1, 5, k=1.04), [wake(2, 5, 1.3, 1.5)] + flown(PIECES, 2, 5),
-        [wake(2.8, 5, .9, .9)] + flown(PIECES[:3], 2.8, 5, k=.94), flown(PIECES[:3], 3.6, 5, k=.8), flown(PIECES[:3], 3.8, 5, 2, k=.5)]
+        [shape("dust", puff(16, 0, 24, 0))] + flown(PIECES[:3], .25, 7, k=1.1), [wake(1.1, 7, 1.2, .8)] + flown(PIECES, 1.1, 7, k=1.04), [wake(2, 7, 1.3, 1.5)] + flown(PIECES, 2, 7),
+        [wake(2.9, 7, .9, .9)] + flown(PIECES[:3], 2.9, 7, k=.94), flown(PIECES[:3], 3.8, 7, k=.8), flown(PIECES[:3], 4.3, 7, 2, k=.55)]
     # Where it breaks, before the body.
     def broken(them, k, out, faces=3):
         return stones([stone(math.cos(math.radians(a)) * out * far, -math.sin(math.radians(a)) * out * far + down * out / 40, r * k, a * 1.7 + out * 2, i) for i, (a, far, r, down) in enumerate(them)], faces)
@@ -304,15 +304,15 @@ def own():
 def topples():
     """The great slab as it falls over whoever is struck, in seven pictures."""
     foot, edge = 49, 25
-    clods = [(-4, 38, -5, -25, 7, 0, 40), (18, 40, 5, -20, 6.4, 1, -50), (-24, 40, -5, -17, 6, 2, 60), (6, 38, 1.5, -31, 5, 2, 30)]
+    clods = [(-4, 38, -5, -25, 7, 0, 40), (18, 40, 5, -20, 6.4, 1, -50), (-24, 40, -5, -17, 6, 2, 60), (13, 38, 3, -31, 5, 2, 30)]
     dust = lambda wide, high, seed: shape("dust", billow(-28, foot, wide, high, seed, -.3), billow(31, foot, wide * .84, high * .8, seed + 1, .3))
     comes = [shape("dust", billow(38, foot, 12, 14, 0))] + stones([tilting(edge, foot, 27, 74, 36, 0, 5)]) + [shape("deep", crack(-4, -2, 24, -46))]
     strikes = stones([tilting(edge, foot, 27, 73, 72, 0, 5)]) + [shape("deep", crack(-8, 9, 18, 16), crack(12, 16, 17, 14)), dust(14, 9, 1)]
     def pieces(hop, apart, k=1.0, faces=3):
         them = [(17, 13, 1), (-7, 13.5, 0), (-32, 12, 2)]
         return stones([stone(x + (x + 7) * apart * .1, foot - r * k - hop * (.6, 1, .8)[i], r * k, (-6, 5, -9)[i] * apart, kind, 1.06) for i, (x, r, kind) in enumerate(them)], faces)
-    return [comes, strikes, flown(clods, .8, 4.6) + pieces(0, 0) + [dust(18, 15, 2)], flown(clods, 1.9, 4.6) + pieces(7, 1) + [dust(20, 18, 3)], flown(clods, 3, 4.6) + pieces(2, 1.4) + [dust(20, 15, 4)],
-            flown(clods, 4.1, 4.6, k=.8) + pieces(0, 1.5, .84) + [dust(18, 9, 5)], pieces(0, 1.5, .62) + [dust(15, 4, 6)]]
+    return [comes, strikes, flown(clods, .8, 6.2) + pieces(0, 0) + [dust(18, 15, 2)], flown(clods, 1.9, 6.2) + pieces(7, 1) + [dust(20, 18, 3)], flown(clods, 3, 6.2) + pieces(2, 1.4) + [dust(20, 15, 4)],
+            flown(clods, 4.1, 6.2, k=.8) + pieces(0, 1.5, .84) + [dust(18, 9, 5)], flown(clods[3:], 5, 6.2, 2, k=.7) + pieces(0, 1.5, .62) + [dust(15, 4, 6)]]
 
 
 def splits():
