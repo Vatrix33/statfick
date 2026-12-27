@@ -345,7 +345,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194 (15).
 14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
-15. **Done (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196): "The way home first …". **Being built:** whatever else holds a figure up is waited for too (GM5-197).
+15. **Done (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196): "The way home first …". Whatever else holds a figure up is waited for too (GM5-197), and a stun in one's own turn dazes after it (GM5-200): "Whatever holds a figure up is over first".
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -955,7 +955,7 @@ rule. No spell brings them yet (GM7): the tests call what a cast will call.
   immunity, cures, durations and the forecast hold for it as for every other. What it changes is in its `Parts`, which every rule reads
   as if they were on the fighter itself (`BattleEffect.Of<T>`). One of a kind per fighter, whoever put it on: `status:<id>`.
 - **What the spell says** (`StatusChance`): chance, turns, stacks, strength (SP14's Effect strength, a factor on every number), its
-  share of the hit or the healing. Frozen lasts 1 turn and Shocked until it is paid, whatever the spell says.
+  share of the hit or the healing. Frozen lasts 1 turn and Shocked until it is paid, unless the spell names turns of its own (Frozen Tomb's 2; GM7's step A8).
 - **Two of the same** (`Joined`, the one place): stacks add up to the most there can be, the strongest counts for all, and the later
   end stays. Of what doesn't stack the larger replaces the smaller, with its own turns; of two alike the longer one stays (GM5-8).
 - **Who can't have one** (`Withstands`): whoever resists its element by 100 or more, by race, gear, artifacts or elixir (Exposed
@@ -2133,8 +2133,8 @@ The cloud session, on lavapipe; not run on a graphics card, Windows or the user'
   otherwise and go with it. The line under its picture in the inventory and the shops, "Poison · thrown at an enemy · 1 AP in battle · half strength on bosses", ends after "1 AP in battle" for a poison that takes AP
   (`ItemRules.ConsumableUsage`). The log said "Paralytic Toxin (half strength) roots …: 2 AP lost" and names it without the bracket now (`Battle.Throw`: what takes AP is told as of the whole poison). The other eleven poisons'
   sentences are true, their numbers and turns are halved; the traps' texts don't speak of bosses.
-- **GM5-195, the way back first.** A beat may wait (`BattleShow.Waits`): an evade until its fighter is home from its own blow, a flight until the last of the party who still stands is (`StageFigures.HomeIn`; how long, the figure's clip
-  says: `BattleFigure.Returns`). The beat as a whole waits, up to 0.37 s: the sound, the dust and the dashed outline begin with the leap or the run, in the same frame (the sound is heard in the next, as every one of the stage) and at the very end of the clip; the line in the log, the banner
+- **GM5-195, the way back first.** A beat may wait (`BattleShow.Waits`): an evade until its fighter is home from its own blow, a flight until the last of the party who still stands is (how long, the figure says;
+  since GM5-197 for whatever holds it up: `StageFigures.MakeReady`). The beat as a whole waits, up to 0.37 s: the sound, the dust and the dashed outline begin with the leap or the run, in the same frame (the sound is heard in the next, as every one of the stage) and at the very end of the clip; the line in the log, the banner
   "Escaped" and whatever comes next follow it as far behind as ever. No word floats up for an evade or a flight. What the page writes at the click (AP, buttons, the plate's icon) it writes at the click, as before.
   - *At any speed:* asked anew each frame, on the stage's clock, so "Slow", a long frame and a page that stands still change nothing. With "Reduce motion", without combat animations and with "Speed up" nothing waits: all of it is
     shown at once, also from the middle of a wait. A page closed meanwhile drops it. Whatever was reported after it (a blow, a fall) stays behind it; shown at once, whoever fell lies there.
@@ -2151,7 +2151,32 @@ The cloud session, on lavapipe; not run on a graphics card, Windows or the user'
   (a flight that waits for nobody fails at all six settings).
 - **Where the gap is left** (every pair of what came before and an evade, a flight or a guard, reported in one go, 60 frames a second; nothing changed). The sound comes before the figure moves, after: a critical hit (evade and flight 19
   frames, guard 10), a failed escape's stumble (23 and 14), one's own blow (guard 12): these are GM5-197, answered "all of them wait too". And after the step forward from one's last evade as the new turn begins (evade and flight 20 frames, 0.33 s,
-  guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick sees it. Being built. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
+  guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick saw it. All of them are closed since: the next part. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
+
+### Whatever holds a figure up is over first (GM5-197, GM5-200, 2026-12-26)
+
+The cloud session, on lavapipe; not run on a graphics card, Windows or the user's PC.
+
+- **What it does.** An evade, a guard and a flight wait until nothing holds the figure up any more, by the wait GM5-195 built (`BattleShow.Waits`). The stage asks the figure's state machine, not a list of cases: `StateMachine.AnswersIn` goes
+  through what a layer does next twice, once as it does anyway and once as if it were told now, clip after clip, up to the first transition it takes only when told; that is how long the beat waits. So a clip a mod puts there, or a later one, is
+  covered with its own length. `BattleFigure.TakesIn` (a stance) and `RunsIn` (a flight) ask it, `StageFigures.MakeReady` hands the answer to the show.
+  - *Never longer than the gap was:* the beat begins at the very moment the clip begins, within the frame. *Never endless:* the wait ends with the clips; a machine that goes round in circles, or can't do what it is told, holds nothing up. What
+    was told in the same frame and hasn't begun (long frames) is asked again with the next. On a stage without a size (a mod's sheet hides it) no clip goes on, so nothing is waited for there: since GM5-195 the battle would have stood still for good.
+  - *A flight* still waits for the last of the party who stands (GM5-198), now also for an ally's stagger. *At any speed*, with "Reduce motion", no combat animations, "Speed up", a closed page and a fall in between: as GM5-195.
+- **Beside it, by the same "always".** Whoever guards in the turn they evaded in stood behind their place; sound and shield came while they stepped forward (28 frames early). They step forward at once, as before, and the guard
+  begins there. Whoever lost a turn to a stun and got the next one in the same report was still dazed if the player was quick: a daze that is over ends as the turn begins (`TurnBegan`). Whoever evaded last turn, is hurt by a poison before the new turn
+  begins and evades again leaps from their place.
+- **GM5-200:** a stun in the middle of one's own turn (an enemy's Weighted Net as one strikes it) is seen as a daze once that turn is over; until then the figure moves as ever. The rules are as they were: it costs the next turn.
+- **Measured** (42 things before × evade, guard, flight, in one report, 60 frames a second). Frames from the beat to the clip, before; after, 0 for all of them:
+  own blow, miss, fists, two blows: guard 22. A critical hit: all three 20, an arrow's 25, without a turn begun after it 27. A stumble: 24. The step forward from the last evade: 21; struck on that way, the guard 36 (poison) or 48 (critical).
+  Not known before: poison's hurt as the turn begins 8, an arrow's hurt 4 (11 without the turn), an ordinary hurt without a turn begun after it 6 (a reaction). Guard after evade and blow in one turn: 50. Beside a foe who was felled and raised: guard 9.
+  *No gap, and nothing waited for, before and after:* the bow's and the crossbow's shot, every throw (poison, flask, bomb), a trap laid, a drink, a skill, Meditate, a miss, an ordinary hit before the turn, a guard before.
+  (The guard's sound comes 9 to 11 frames after its beat, by the clip's `guard` marker, as ever.)
+- **Played:** 12 battles by the rules through the page, somebody pressing at random as soon as a button lets them: 87 stances and flights, each in its clip's frame or held already; the longest wait 29 frames. With the waits switched off 4 of these battles show 9 that come too early.
+- **Films** (`BattleLooksFilms.Acts.cs`: `a-guard-after-blow`, `a-evade-after-critical`), looked at in single pictures. Before: the shield is up while the hero still walks back; the outline and the dust are at the feet
+  of somebody who stands and staggers, and gone when the leap comes. After: the shield as the hero stands in place; the outline where the hero stood, the dust under the feet that leave the ground.
+- **Held by** `StateMachineTests.ALayerSaysWhenItWouldAnswer`, `BattleFigureTests.ItSaysHowLongItIsHeldUp` (every state of the body × evade, guard, flight × three frame lengths) and `WhatHoldsItUpIsWhatHasToEndFirst`, and `StageFiguresTests`
+  (whatever holds somebody up is over first; only that is waited for; a party runs once the last of it is ready; a stage without a size waits for nobody; a stun in one's own turn dazes after it). Every rule broken one at a time was noticed.
 
 ### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
 
@@ -2749,3 +2774,4 @@ Each step that shows or sounds something adds its part here.
   it at half strength", which holds for the stun's chance alone (GM5-194: the text says so since the same day). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.
 - **2026-12-26, GM5-194 to GM5-196 built** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade or a flight begins, sound and dust and all, when its figure is home from its own blow; a stunned ally runs with the others;
   of a boss only the toxin's stun is said to be halved. Read by somebody else, who found a hole in a test and nothing in the game. GM5-197 to GM5-199 came of it and are answered.
+- **2026-12-27, GM5-197 and GM5-200 built** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): an evade, a guard and a flight wait for whatever still holds their figure up, so sound, dust and movement always start together; a stun in one's own turn dazes after it.
