@@ -35,7 +35,8 @@ static partial class SpellSurvey
         from row in Rows("### 6.1")
         where row[0].StartsWith('`') && !Elsewhere.Contains(row[0].Trim('`'))
         from found in Named(row[^1], int.Parse(row[1]))
-        select (found.Spell, row[0].Trim('`') + (found.How.Length > 0 ? $": {found.How}" : "") + (row[0] == "`spell-damage-taken`" && OfAnElement.Contains(found.Spell) ? $", {WhateverItComesFrom}" : ""));
+        select (found.Spell, row[0].Trim('`') + (found.How.Length > 0 ? $": {found.How}" : "") + (row[0] == "`spell-damage-taken`" && OfAnElement.Contains(found.Spell) ? $", {WhateverItComesFrom}" : "")
+            + (row[0] == "`stun`" && WeakenByAStun.Contains(found.Spell) ? $", {WhatABreathWeakens}" : ""));
 
     /// <summary>What a spell of <see cref="OfAnElement"/> has more in its line.</summary>
     public const string WhateverItComesFrom = "whatever it comes from";
@@ -45,6 +46,15 @@ static partial class SpellSurvey
 
     [GeneratedRegex(@"^- (?<spells>[^\n]+)\n  cut ""Fire damage"" and the like", RegexOptions.Multiline)]
     private static partial Regex DamageOfAnElement();
+
+    /// <summary>What the stun of a <see cref="WeakenByAStun"/> has more in its line.</summary>
+    public const string WhatABreathWeakens = "(D)";
+
+    /// <summary>The survey marks what a Dragonbreath weakens by among the percentages (6.4) and leaves it out where that is a stun; their drafts say "Its weakening effect stays (a 10% chance to stun …".</summary>
+    static readonly string[] WeakenByAStun = [.. SpellDrafts.All.Where(draft => WeakensByAStun().IsMatch(draft.Rule)).Select(draft => draft.Name)];
+
+    [GeneratedRegex(@"\. Its weakening effect stays \(a \d+% chance to stun ")]
+    private static partial Regex WeakensByAStun();
 
     static readonly string[] Elsewhere = ["damage", "damage-more", "heal", "stat-percent", "status", "summon", "summon-grows"];
 

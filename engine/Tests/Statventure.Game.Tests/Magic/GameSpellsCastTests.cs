@@ -60,8 +60,8 @@ public class GameSpellsCastTests
         if (spell.Casters is { Count: > 0 } casters)
             all[0] = new("hero", "Hero", BattleSide.Party, all[0].Sheet) { CalledAs = casters[0] };
         var rules = RulesWith(new Dictionary<string, Spell> { [id] = spell }, unfinished);
-        var random = new System.Random(7);
-        var battle = new Battle(rules, all, random.NextDouble);
+        // Whatever may happen does: Whistling Wind has nothing but a chance.
+        var battle = new Battle(rules, all, () => 0);
         battle.Start();
         foreach (var fighter in all)
         {

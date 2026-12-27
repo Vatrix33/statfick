@@ -175,7 +175,7 @@ public partial class SpellDraftTests
             var named = KeptByTheDragonkin().Match(draft.Row[5]);
             if (!SpellDrafts.Heads.TryGetValue(id, out var head))
             {
-                Assert.Equal((id, named.Success), (id, SpellRecordTests.PartsOf(spell).Any(part => part is SpellPart.Lasting { Weakening: true })));
+                Assert.Equal((id, named.Success), (id, SpellRecordTests.PartsOf(spell).Any(part => part is SpellPart.Lasting { Weakening: true } or SpellPart.Hold { Weakening: true })));
                 continue;
             }
             Assert.Equal((id, named.Success), (id, head.Weakening is not null));

@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Tempest",
+  "element": "wind",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 54,
+  "priceSilver": 6000,
+  "power": {
+    "base": 10,
+    "primary": "wisdom",
+    "primaryRatio": 0.61,
+    "secondary": "speed",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.turn-meter",
+      "to": "all-enemies",
+      "percent": -20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Engulf all enemies in a violent tempest for {power} Wind damage, pushing back each one's next turn by {2.percent}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1640
+}

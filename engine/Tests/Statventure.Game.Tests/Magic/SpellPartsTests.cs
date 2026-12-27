@@ -42,6 +42,10 @@ public partial class SpellPartsTests
         ["Fire Whip"] = "Lash one enemy with a whip of flame for [X] Fire damage, with a 25% chance to set it Burning for 2 turns. This spell costs 2 AP.",
         ["Seablade"] = "Shoot out a quick slice of seawater for [X] Water damage, with a 30% chance to Soak the target for 2 turns. This spell costs 2 AP.",
         ["Knocked"] = "Weigh your weapon with stone: your next attack deals [X] more Earth damage, with a 40% chance to Crack the target and a 10% chance to stun it. This spell costs 2 AP.",
+        // Accuracy is what the game calls it everywhere (GM6-64), and a share of it is taken, not of the chance.
+        ["Deflect Missiles"] = "Raise a wall of wind around the party: for 3 turns, enemy ranged attacks have 30% less Accuracy.",
+        // The five weathers are all 23 now, and it is cast on the map too (WX4, WX6 and WX10 in Engine-Plan.md; its hours and its reach: GM7-13).
+        ["Control Weather"] = "Choose any weather. In battle it lasts 15 turns or until replaced; on the map it holds for 4 hours, 30 km around the place where you cast it.",
     };
 
     /// <summary>A number as a line or a record has it. The unit: "%", "turns", "stacks", "AP", "word" for a word alone, or nothing (points, attacks, bolts).</summary>
@@ -148,6 +152,9 @@ public partial class SpellPartsTests
             "Sunforge Lance: 25%", "The First Flame: 20%", // what the old ones took of Armor
             "Summon - Water Spirit: 3, 50", "Summon - Greater Water Spirit: 13, 133, 25%, 40%", "Summon - Water Elemental: 25, 228", // the creatures' own, and what the old one had more
             "Summon - Greater Earth Spirit: 18, 195, 30%, 20%", "Summon - Earth Elemental: 25, 300, 30%", "Summon - Stone Giant: 48",
+            "Quick Gust: 8, 5", // its Mana now and before
+            "Tempest: 20%", // the same said twice
+            "Summon - Wind Elemental: 25, 190", "Summon - Storm Roc: 50, 50, 600",
         ]);
         AreThese(added,
         [
@@ -224,6 +231,11 @@ public partial class SpellPartsTests
             "Granite Bulwark: 3 turns", // one "for 3 turns" for two things
             // How much more it can be at most, and what counts for it.
             "Mountain Crusher: 45%", "Faultline Burst: 30%", "World's Weight: 1%, 2, 1 turns",
+            "Quick Gust: 8, 5", "Tempest: 20%",
+            "Summon - Wind Elemental: 25, 190, 2 turns", "Summon - Storm Roc: 50, 50, 600, 30%, 15%, 2 turns", // nor by how much more it evades, and how far its hits push a turn back
+            // For how long one is Off-Balance, bleeds or is stunned.
+            "Razor Squall: 2 turns, 3 turns", "Sky Scythe: 3 turns", "Dragonbreath - Sky Rupture: 2 turns", "Skyglass Spear: 1 turns", "Twister: 2 turns", "Tornado: 2 turns", "Whirlwind: 2 turns", "Gale Spear: 2 turns",
+            "Storm Front: 2 turns",
         ]);
     }
 
@@ -329,6 +341,15 @@ public partial class SpellPartsTests
             "Seismic Charge: Charge the weapon of yourself or an ally with seismic force for {3} turns → weapon-charge",
             "Granite Bulwark: every ally gains a barrier that absorbs [X] damage and 20% more Armor for {3} turns. → barrier",
             "Shattered Earth: Cracking every one of them three times over for {3} turns. → Cracked",
+            "Eye of the Gale: Gather the party in the eye of the gale for {3} turns → speed",
+            "Aerial Riposte: Take to the air for {2} turns → evasion",
+            "Dragonbreath - Sky Rupture: reducing their Evasion by {30%} for 2 turns → evasion",
+            "Dragonbreath - Sky Rupture: reducing their Evasion by 30% for {2} turns → evasion",
+            "Dragonbreath - Sky Rupture: with a {30%} chance to put each Off-Balance. → Off-Balance",
+            "Tempest Veil: for {2} turns → spells-miss",
+            "Tempest Veil: enemy spells and ranged attacks have a {20%} chance to miss them. → spells-miss",
+            "Crown of the Open Sky: lowering their Evasion by 40% and their Speed by 25% for {2} turns → evasion",
+            "Calm Within: Give yourself or an ally the calm within the storm for {3} turns → accuracy",
         ]);
     }
 
@@ -366,7 +387,7 @@ public partial class SpellPartsTests
             Assert.Equal((spell.Name, whom switch
             {
                 "one target" or "one target and the others" or "one target and every Soaked enemy" or "an enemy or an ally" => SpellPart.Target,
-                "all enemies" => SpellPart.AllEnemies,
+                "all enemies" or "all enemies (no damage)" or "all enemies; defensive, all allies" => SpellPart.AllEnemies,
                 "random enemies" => SpellPart.RandomEnemy,
                 "yourself" or "defensive and offensive, yourself" or "yourself (your next weapon attack)" or "yourself (your next two weapon attacks)" => SpellPart.Self,
                 "yourself or an ally" or "yourself or an ally, fallen or not" or "an ally" or "an ally (not yourself)" => SpellPart.Ally,
@@ -376,7 +397,7 @@ public partial class SpellPartsTests
                 "summon" or "the whole field" => null,
                 _ => $"nobody here knows \"{whom}\"",
             }), (spell.Name, spell.Parts[0].To));
-            Assert.Equal((spell.Name, whom == "summon", whom == "the whole field"), (spell.Name, spell.Parts[0] is SpellPart.Summon, spell.Parts[0] is SpellPart.SpellField));
+            Assert.Equal((spell.Name, whom == "summon", whom == "the whole field"), (spell.Name, spell.Parts[0] is SpellPart.Summon, spell.Parts[0] is SpellPart.SpellField or SpellPart.Weather));
         }
     }
 
@@ -428,7 +449,7 @@ public partial class SpellPartsTests
         Assert.Empty(ordinary.Except(found));
 
         static string? Struck(SpellDrafts.Draft draft) => !draft.Whom.StartsWith("offensive, ", StringComparison.Ordinal) ? null
-            : SideAndMarks().Replace(draft.Whom, "") switch { "one target" or "one target and the others" or "one target and every Soaked enemy" => "the target", "all enemies" => "every enemy", "random enemies" => "a random enemy", _ => null };
+            : SideAndMarks().Replace(draft.Whom, "") switch { "one target" or "one target and the others" or "one target and every Soaked enemy" => "the target", "all enemies" or "all enemies; defensive, all allies" => "every enemy", "random enemies" => "a random enemy", _ => null };
     }
 
     /// <summary>The survey is read to its last entry, and names the drafts' spells: 383 things that aren't in a table of their own, nine that strike more than once, 43 ways to do more damage, 44 heals, 34 summons, 318 statuses, 103 percentages.</summary>

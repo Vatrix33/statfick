@@ -1,0 +1,67 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-miss-chance": 1,
+    "effect.incoming-attack-miss-chance": 1
+  },
+  "name": "Tempest Veil",
+  "element": "wind",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 240,
+  "priceSilver": 33000,
+  "power": {
+    "base": 27,
+    "primary": "wisdom",
+    "primaryRatio": 1.57,
+    "secondary": "speed",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-spell-miss-chance",
+        "amount": 20
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-attack-miss-chance",
+        "amount": 20,
+        "attackKinds": [
+          "ranged"
+        ]
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Rake all enemies for {power} Wind damage and draw a veil of storms over the party: for {turns} turns, enemy spells and ranged attacks have a {amount} chance to miss them.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3550
+}

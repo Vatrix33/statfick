@@ -35,6 +35,10 @@ class Whole:
     changed: dict[str, str] = field(default_factory=dict)
     # What an answer of the user put behind the approved text.
     added: str = ""
+    # What the user decided later about the spell, as its draft has it under the spell, quoted in the same way. It overrules the rule and the approved text: `rule` is empty then, and the text a new one.
+    later: str = ""
+    # Numbers of such a new text that an answer gave and no part has: `<hours>`.
+    answers: dict[str, "Number"] = field(default_factory=dict)
     # A number word of a spell that offers ranks of just such a number: why they don't raise this one.
     fixed: dict[str, str] = field(default_factory=dict)
     # Questions the user hasn't answered yet; the record is written as recommended.
@@ -104,8 +108,8 @@ def lasting(to, lasts, turns=None, **fields):
     return part("lasting", to, effect=lasts, turns=turns, **fields)
 
 
-def stun(to, chance, turns):
-    return part("hold", to, as_="stunned", chance=chance, turns=turns)
+def stun(to, chance, turns, **fields):
+    return part("hold", to, as_="stunned", chance=chance, turns=turns, **fields)
 
 
 def trigger(to, at, then, **fields):

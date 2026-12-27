@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.status": 1
+  },
+  "name": "Whistling Wind",
+  "element": "wind",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 6,
+  "priceSilver": 700,
+  "parts": [
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 30,
+      "status": "off-balance",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Send a whistling wind through the enemy line; each enemy has a {chance} chance to be put Off-Balance for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 212
+}

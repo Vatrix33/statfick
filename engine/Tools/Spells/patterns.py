@@ -7,8 +7,8 @@ WORDS = {
 }
 WORD = rf"(?<![\w-])(?<!\bat )(?:{'|'.join(WORDS)})(?![\w-])"
 DIGITS = r"\d+(?:,\d{3})*(?:\.\d+)?(?![\w.,]*\d)"
-# "SP29", "GM7-8", "task 10": a decision's name or a port task's, not a number.
-LABEL = r"\b(?:[A-Z]+\d+(?:-\d+)?|task \d+)\b"
+# "SP29", "GM7-8", "task 10", "`15_Weather/weather-list.md`": a decision's name, a port task's or a file's, not a number.
+LABEL = r"\b(?:[A-Z]+\d+(?:-\d+)?|task \d+)\b|`[^`]*`"
 
 STATUSES = {
     word: status for status, words in {

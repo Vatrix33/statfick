@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Tempest Lancer",
+  "element": "wind",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 190,
+  "priceSilver": 25000,
+  "power": {
+    "base": 32,
+    "primary": "wisdom",
+    "primaryRatio": 1.89,
+    "secondary": "speed",
+    "secondaryRatio": 0.54
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "speed",
+        "amount": -30
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Strike one enemy with a tempest lance for {power} Wind damage and lower its Speed by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3320
+}
