@@ -354,6 +354,15 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
   after (built so until it is answered); (c) as b, and the window warns before such a rank is bought.
 - **GM7-73. Lament when both of its targets are drawn to the same enemy** (needed by A15). Lament carries a spell to a second enemy for more Mana. If a taunt draws both to one enemy, the port strikes it twice, as the old game does (built so until it is
   answered); A15's plan says "never the same target twice". What becomes of the extra Mana? (a) One strike, and only the normal price is paid (recommended); (b) one strike, and the extra Mana is lost; (c) two strikes on the same enemy, as in the old game.
+- **GM7-74. Turn to Stone on an enemy that can't be petrified again yet** (within its 3 turns). (a) Only the damage: by its text an enemy is Cracked as it wakes, and here nobody wakes (recommended); (b) the damage, and Cracked with 2 stacks for
+  3 turns at once, as a boss that resists (GM7-71). A rule of A13; the record is the same.
+- **GM7-75. Turn to Stone: from when do the 3 turns count in which the same enemy can't be petrified again?** (a) From the moment it turns to stone, so the turn it loses is the first of them and it loses one turn in three at most (recommended); (b) from its
+  waking: one turn in four, as Frozen counts its "can't be Chilled for 1 turn". A rule of A13; the record is the same.
+- **GM7-76. Immolate, worn beside an ally's Connected Balancer:** the ally takes half of what the fire costs its caster each turn. May the ally fall by that? (a) No, the fire takes nobody's last HP (recommended; built so until it is answered); (b) yes, a share is
+  damage like any other the Balancer hands on; (c) the Balancer doesn't share this loss, since it is the spell's price.
+- **GM7-77. "Takes 15% less damage" without a limit** (Taunting Stone; Water Prison's "half damage"; Tomb Ward's "of every kind", Hallowed Refuge; the other way round Cursed Mark and Crimson Fury): is it also less of what a Burning, a Bleeding or a poison takes at a
+  turn's start? Today it lowers attacks alone, for spells, classes and gear. (a) Yes, all damage, as the texts say, and the same for whatever else says it without a limit, such as the class passive Dreamstate ("from all sources"); a Burning laid by a lowered hit
+  is lowered once more then (recommended); (b) yes for spells, classes and gear stay as they are; (c) no, attacks alone, and the three texts get other words. A rule of A9; the records are the same with (a) and (b).
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -1353,7 +1362,7 @@ The breaks of the 37 stops of `whole.py`, `make.py` and `records.py` and of 9 of
     Tsunami's "Burning ones are Steamed (the reaction)" is the ordinary reaction: no part, and the test names it (`ordinary`).
   - Mending Spring heals, then the most wounded other ally gets all of what was too much (`surplusPercent`); Ocean's Embrace makes a barrier of that.
   - The order of the parts is the rule line's: Purifying Spring cures, then heals; Ocean's Mercy the other way round.
-  - Water Prison: the hit, then `spell.hold` "held" for one turn with 50% less damage of every kind inside, then Soaked for 3 turns.
+  - Water Prison: the hit, then `spell.hold` "held" for one turn with 50% less damage inside (of attacks; of statuses too: GM7-77), then Soaked for 3 turns.
   - Lesser Cascade: 15% more damage for each cast in a row before (`per: casts-in-a-row`); the 10% Mana were in its head already.
   - Tidal Lash strikes the target and every other enemy that is Soaked. That is asked as it was before the spell, as for Undertow Spear, Drowning Depths, Pressure Wave and Abyssal Compression.
   - In the record and not in the approved text: for how long Lesser Cascade, Abyssal Spear, Tsunami and the three summons Soak, and for how long Riptide and Tsunami put Off-Balance.
