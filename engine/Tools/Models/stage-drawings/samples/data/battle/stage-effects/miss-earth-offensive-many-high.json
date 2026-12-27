@@ -29,10 +29,10 @@
       "at": 0,
       "drawing": "earth-heaved",
       "every": 0.06,
-      "size": 0.7,
+      "size": 1.12,
       "place": [
         0.6,
-        0.7789999999999999,
+        0.976,
         -1.56
       ],
       "colours": {
@@ -43,13 +43,13 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.18,
+      "at": 0.06,
       "drawing": "earth-left",
       "every": 0.08,
-      "size": 0.85,
+      "size": 1.36,
       "place": [
         0.7,
-        0.849,
+        1.089,
         -1.56
       ],
       "colours": {
@@ -68,9 +68,9 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#40311d",
-      "horizon": "#c4ac88",
-      "share": 0.62,
+      "colour": "#4a2e0e",
+      "horizon": "#deac58",
+      "share": 0.7,
       "comes": 0.2,
       "goes": 0.5
     }

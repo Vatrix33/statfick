@@ -402,7 +402,9 @@ def moments(e, pictures):
     beside = [part("tongues", 0, .06, .7, (x, 0, z), measured="tongues-beside")] if e.measures.get("tongues-beside", {}) is not None else []
     for one in beside:
         one["place"][1] = y + stood(one["size"], 0, e.measures.get("tongues", {}).get("foot", 46))
-    left = out(e.measures.get("out-beside", {}).get("at", .18), .85, x + .1, y + (stood(.85, 0, lowest) if lowest > 34 else .5), z, (0, .5, 0))
+    own = e.measures.get("out-beside", {})
+    size = round(.85 * own.get("by", 1), 3)
+    left = out(own.get("at", .18), size, x + .1, y + (stood(size, 0, lowest) if lowest > 34 else .5), z, (0, .5, 0))
     moment("miss-offensive-many-high", [part("ring", 0, .06, 1.2, (x, .03 + y, z), measured="ring-beside", lies=True), *beside, left], .1, .6)
 
     # ---------- help ----------

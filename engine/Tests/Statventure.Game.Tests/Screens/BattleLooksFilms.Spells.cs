@@ -418,7 +418,7 @@ public partial class BattleLooksFilms
         Apart(studio, "water-apart", new(430, 92, 320, 406), Staff, [("impact-water-offensive", .14), ("impact-water-offensive-high", .13), ("impact-water-offensive-many", .16), ("impact-water-offensive-many-high", .12), ("miss-water-offensive-many-high", .13), ("impact-water-support-high", .35),
             ("impact-water-support", .5), ("status-soaked", .3), ("reaction-steam", .25), ("status-chilled-3", .3), ("status-frozen", .3), ("reaction-flash-freeze", .4)]);
         Apart(studio, "earth-apart", new(430, 92, 320, 406), Staff, [("impact-earth-offensive", .14), ("impact-earth-offensive-high", .13), ("impact-earth-offensive-many", .16), ("impact-earth-offensive-many-high", .16), ("miss-earth-offensive-many-high", .13),
-            ("impact-earth-support", .5), ("impact-earth-support-high", .35), ("status-cracked-3", .3), ("reaction-topple", .2), ("guard", .2), ("guarded", .1), ("masterwork-sunder", .2), ("masterwork-golden-apex", .2)]);
+            ("impact-earth-support", .5), ("impact-earth-support-high", .35), ("status-cracked-3", .3), ("reaction-topple", .2), ("guard", .2), ("masterwork-jackhammer", .2), ("status-frozen", .3)]);
 
         // Fire's films of step D1, by the names they were shown under.
         var (bolt, sun, run, rain) = (new Spell("fire", "offensive"), new Spell("fire", "offensive", High: true), new Spell("fire", "offensive", Many: true), new Spell("fire", "offensive", High: true, Many: true));

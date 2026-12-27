@@ -297,7 +297,7 @@ def own():
         return [one for course in courses if course for one in stones(course, 3 if up > .4 else 1)]
     for name, before in (("curtain", True), ("curtain-behind", False)):
         found[name] = [piles(.3, before), piles(.85, before), piles(1.25, before), piles(1.3, before), piles(1.25, before), piles(.7, before), piles(.25, before)]
-    found["fingers"] = [portal(.3), portal(.72), portal(1, 9), portal(1, 0, True), portal(1, 0), portal(.62, 0), portal(.24, 0)]
+    found["fingers"] = [portal(.3), portal(.72), portal(1, 9), portal(1, 0, True), portal(1, 0), portal(.58, 0), portal(.15, 0)]
     return found
 
 
@@ -312,7 +312,7 @@ def topples():
         them = [(17, 13, 1), (-7, 13.5, 0), (-32, 12, 2)]
         return stones([stone(x + (x + 7) * apart * .1, foot - r * k - hop * (.6, 1, .8)[i], r * k, (-6, 5, -9)[i] * apart, kind, 1.06) for i, (x, r, kind) in enumerate(them)], faces)
     return [comes, strikes, flown(clods, .8, 4.6) + pieces(0, 0) + [dust(18, 15, 2)], flown(clods, 1.9, 4.6) + pieces(7, 1) + [dust(20, 18, 3)], flown(clods, 3, 4.6) + pieces(2, 1.4) + [dust(20, 15, 4)],
-            flown(clods, 4.1, 4.6, k=.8) + pieces(0, 1.5, .84) + [dust(18, 9, 5)], pieces(0, 1.5, .55, 2)]
+            flown(clods, 4.1, 4.6, k=.8) + pieces(0, 1.5, .84) + [dust(18, 9, 5)], pieces(0, 1.5, .62) + [dust(15, 4, 6)]]
 
 
 def splits():
@@ -324,7 +324,7 @@ def splits():
     def rolled(t, k, high, seed, faces=3):
         dust = [shape("dust", billow(-31, foot, 18, high, seed, -.3), billow(32, foot, 18, high * .85, seed + 1, .3))] if high else []
         return stones([stone(x + vx * t, min(y + vy * t + 8 * t * t, foot - r * k), r * k, turns * t, kind) for x, y, vx, vy, r, kind, turns in parts], faces) + dust
-    return [whole, rolled(.6, 1.02, 15, 1), rolled(1.4, 1, 18, 2), rolled(1.9, .98, 16, 3), rolled(2.1, .94, 12, 4), rolled(2.2, .76, 7, 5), rolled(2.2, .5, 0, 6, 2)]
+    return [whole, rolled(.6, 1.02, 15, 1), rolled(1.4, 1, 18, 2), rolled(1.9, .98, 16, 3), rolled(2.1, .94, 12, 4), rolled(2.4, .78, 8, 5), rolled(2.6, .58, 4, 6)]
 
 
 def wall(up):
@@ -332,8 +332,8 @@ def wall(up):
     above: farther up in the middle.)"""
     shapes, foot = [], 46
     at = lambda a: (math.sin(math.radians(a)) * 43, foot - math.cos(math.radians(a)) * 43 * RIM)
-    tall = 44 * up
-    for course, (low, high, joints) in enumerate(((0, 15, (-90, -52, -28, -6, 16, 42, 90)), (15, 30, (-90, -40, -16, 7, 31, 56, 90)), (30, 44, (-90, -50, -27, -3, 18, 42, 57, 90)))):
+    tall = 36 * up
+    for course, (low, high, joints) in enumerate(((0, 13, (-90, -50, -19, 12, 46, 90)), (13, 25, (-90, -34, -3, 27, 60, 90)), (25, 36, (-90, -46, -20, 14, 44, 90)))):
         if low >= tall:
             continue
         them = []
@@ -361,11 +361,11 @@ def portal(up, above=None, lands=False):
 
 EARTH = Element(
     "earth", HARM, HELP, lean="#5c4128", hole="#1d130a", glints=("#efd49c", "#7d5730"),
-    light=("#40311d", "#c4ac88", .62), help_light=("#8a6b42", "#ecdcb8", .5),
+    light=("#4a2e0e", "#deac58", .7), help_light=("#8a6b42", "#ecdcb8", .5),
     tooth=tooth, bit=bit, wheel=wheel, own=own, grain=("particle.shard", 1),
     called={"bolt": "rock", "great": "slab", "breaks": "chips", "low": "pieces", "high": "topples", "run": "slabs", "surge": "breaks-out", "falls": "boulder", "fallen": "boulder-breaks", "tongues": "heaved",
             "out": "left", "candles": "stones", "strong-help": "wall", "curtain": "piles", "fingers": "portal"},
     measures={"seal": {"ink": False}, "bolt": {"size": .8, "grown": 2.2, "held": -24, "begins": -.31, "falls": -2.2}, "great": {"size": 1.0, "grown": 3.0, "held": 4, "begins": -.15, "slows": 2.3, "stands": 47},
               "falls-down": {"size": 1.65, "held": -18}, "breaks-many": {"by": .9}, "high": {"by": 1.08, "foot": 49}, "surge": {"foot": 46}, "fallen": {"foot": 48}, "tongues": {"foot": 47},
-              "tongues-many": {"foot": 47}, "tongues-beside": {"foot": 47}, "ring-beside": {"ink": False}, "out": {"ink": False, "moves": [-.2, 0, 0], "lowest": 47}, "out-thrown": {"ink": False, "moves": [-.5, -1.9, 0]},
+              "tongues-many": {"foot": 47}, "tongues-beside": {"foot": 47, "by": 1.6}, "ring-beside": {"ink": False}, "out": {"ink": False, "moves": [-.2, 0, 0], "lowest": 47}, "out-thrown": {"ink": False, "moves": [-.5, -1.9, 0]}, "out-beside": {"at": .06, "by": 1.6},
               "candles": {"ink": True}, "strong-help": {"by": 1.1, "place": (0, 0, -.35), "foot": 46}})

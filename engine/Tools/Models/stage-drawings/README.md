@@ -58,7 +58,7 @@ An element is a file of its own (`basic.py`, `water.py` and `earth.py` are the e
    moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside` (`None`: a miss at all has none), `out-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
    `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, `on` for how it goes on when it
    misses and `falls` for how fast it falls the while. With `stands` (how far its foot is below its middle) it comes along the ground as Earth's slab does: it grows and shrinks from its foot, whoever casts it throws to the
-   ground first, and the stage must keep it upright.
+   ground first, and the stage must keep it upright. (`out-beside` has only `at` and `by`.)
 
 `pattern.moments()` makes the 24 entries from it, with Fire's times. Draw, run `spells.py` and `spells.py --check`, then look at the films `<element>-…`: every rule below was a mistake first.
 
