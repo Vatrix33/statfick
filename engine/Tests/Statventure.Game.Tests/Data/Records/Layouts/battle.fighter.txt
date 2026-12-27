@@ -15,7 +15,7 @@ battle.fighter 1
   14 lastLostTurn: int32 = 0
   15 effects: list<battle.timed-effect> = []
   16 barrier: float64 = 0
-  17 waiting: battle.waiting-losses = {"roots":0,"stagger":0,"traps":0}
+  17 waiting: battle.waiting-losses = {"roots":0,"stagger":0,"traps":0,"spells":0}
   18 classes: battle.class-state = {"skills":{},"ki":0,"bloodSupplies":0,"resting":[],"struckLastTurn":[],"struckThisTurn":[]}
   19 passives: list<class.passive> = []
   20 tally: battle.tally = {"hitsWithoutCrit":0,"critsInARow":0,"countedAttacks":0,"evadedPercent":0,"kills":0,"once":[],"charges":{},"castsInARow":0,"castsByElement":{}}

@@ -912,8 +912,9 @@
       "barrier": 124.25,
       "waiting": {
         "roots": 454.25,
-        "stagger": 455.25,
-        "traps": 456.25
+        "stagger": 456.25,
+        "traps": 457.25,
+        "spells": 455.25
       },
       "classes": {
         "skills": {
@@ -1611,23 +1612,23 @@
     }
   },
   "plumes": {
-    "text 695": {
-      "fallen": "text 699",
-      "percent": 800.25,
+    "text 697": {
+      "fallen": "text 701",
+      "percent": 802.25,
       "cause": {
         "kind": "spell",
-        "id": "text 697",
-        "name": "text 698"
+        "id": "text 699",
+        "name": "text 700"
       },
       "waits": true
     },
-    "text 696": {
-      "fallen": "text 703",
-      "percent": 804.25,
+    "text 698": {
+      "fallen": "text 705",
+      "percent": 806.25,
       "cause": {
         "kind": "spell",
-        "id": "text 701",
-        "name": "text 702"
+        "id": "text 703",
+        "name": "text 704"
       },
       "waits": true
     }
@@ -1660,48 +1661,48 @@
       "manaCost": 116.25
     }
   ],
-  "summoned": 815,
+  "summoned": 817,
   "armorBreaks": 118,
   "outcome": "escaped",
   "spoils": {
-    "experience": 805.25,
+    "experience": 807.25,
     "learned": {
-      "text 706": 808.25,
-      "text 707": 809.25
+      "text 708": 810.25,
+      "text 709": 811.25
     },
-    "silver": 814.25,
+    "silver": 816.25,
     "loot": [
-      {
-        "item": "text 711",
-        "from": "text 710"
-      },
       {
         "item": "text 713",
         "from": "text 712"
+      },
+      {
+        "item": "text 715",
+        "from": "text 714"
       }
     ]
   },
   "weather": {
-    "place": "text 716",
+    "place": "text 718",
     "set": {
-      "kind": "text 719",
-      "by": "text 717",
-      "ends": 818
+      "kind": "text 721",
+      "by": "text 719",
+      "ends": 820
     }
   },
   "page": {
-    "target": "text 694",
-    "escapeChance": 791.25,
+    "target": "text 696",
+    "escapeChance": 793.25,
     "log": [
       {
         "kind": "result",
-        "text": "text 692"
+        "text": "text 694"
       },
       {
         "kind": "result",
-        "text": "text 693"
+        "text": "text 695"
       }
     ],
-    "endedIn": "text 690"
+    "endedIn": "text 692"
   }
 }

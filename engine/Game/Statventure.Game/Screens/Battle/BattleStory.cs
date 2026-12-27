@@ -257,6 +257,7 @@ sealed class BattleStory
             ActionPointLoss.Roots => $"{Named(id).Does("struggle")} against the binding roots",
             ActionPointLoss.Stagger => Named(id).Does("reel"),
             ActionPointLoss.Traps => $"{Named(id).Is} caught in the traps",
+            ActionPointLoss.Spell => $"still {Named(id).Does("reel")} from a spell",
             _ => $"{Named(id).Is} shocked",
         }} and {Named(id).Does("lose")} {Number(amount)} AP."),
         ActionPointsGained(var id, var amount, var cause) => Note(cause.Kind == CauseKind.Item ? $"{Named(id).Subject} {Named(id).Does("gain")} {Number(amount)} AP from {The(cause.Name)}."
@@ -384,12 +385,12 @@ sealed class BattleStory
     {
         var (id, cause) = (lost.Fighter, lost.Cause);
         // It is on them, or something in these events took it away.
-        var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss)?.Effect;
+        var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss or BattleEffect.Held { Effect: MaxHpPercent { Amount: > 0 } })?.Effect;
         return effect switch
         {
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
             BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from {cause.Name}.",
-            BattleEffect.DelayedLoss => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
+            BattleEffect.DelayedLoss or BattleEffect.Held => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
             _ when lost.By is { } by && by != id && Of(by)?.Effects.Any(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.MeleeRetaliation) == true => $"{cause.Name} turns {Damage(lost, named: true)} back on {who.Them}.",
             _ => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} to {cause.Name}{Notes(null, lost)}.",
         };
@@ -486,6 +487,9 @@ sealed class BattleStory
         {
             BattleEffect.Status status => Note($"{who.Subject} {who.Is} {name}{(status.Stacks > 1 ? $" ({status.Stacks}×)" : "")}{turns}."),
             BattleEffect.Held { Effect: HealingDisabled } => Note($"{who.Subject} can't be healed{turns}."),
+            BattleEffect.Held { Effect: FleeDisabled } => Note($"{who.Subject} can't flee{turns}."),
+            BattleEffect.Held { Effect: SpellcastingDisabled } => Note($"{who.Subject} can't cast spells{turns}."),
+            BattleEffect.Held { Effect: Untargetable } => Note($"No single-target attack or spell can reach {who.Them}{turns}."),
             BattleEffect.StatusWard => Note($"{who.Subject} {who.Is} {name}{turns}."),
             _ when source is [.. var worn, "aftermath"] => Note($"{string.Join(":", worn)} fades and takes its toll on {who.Them}."),
             BattleEffect.Trap => Note($"{by.Subject} {by.Does("place")} {name}{(by == who ? "" : $" around {who.Them}")}."),

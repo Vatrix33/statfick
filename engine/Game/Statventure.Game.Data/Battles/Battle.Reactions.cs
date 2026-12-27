@@ -156,7 +156,7 @@ public sealed partial class Battle
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
-                Drink(caster, Lose(target, Of(TollOf(target, timed) * left), [status.Kind.Element], cause, caster));
+                Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
@@ -223,7 +223,7 @@ public sealed partial class Battle
     /// <summary>What a spell would do to a target it hits, by the same functions as the hit: nothing is drawn and nothing changes.</summary>
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
-        hit = OfElement(hit, touch);
+        hit = OfElement(hit, touch) with { Foreseen = true };
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
         var full = Strengthened(hit, met, touch);
         var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));

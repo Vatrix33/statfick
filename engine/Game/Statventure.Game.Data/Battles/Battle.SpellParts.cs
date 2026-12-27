@@ -92,8 +92,17 @@ public sealed partial class Battle
             case SpellPart.Dispel dispel:
                 Dispel(cast, dispel, one);
                 break;
+            case SpellPart.ActionPoints points:
+                ChangePoints(one, points.Amount, cause);
+                break;
+            case SpellPart.TurnMeter meter:
+                Push(one, meter.Percent * TurnMeter.Full / 100, cause);
+                break;
             case SpellPart.Lasting lasting:
                 var more = MoreFor(lasting.More, one, cast);
+                // Two casters' stand side by side, each for its own.
+                if (lasting.Effect is DamageDealtPercent { AgainstCaster: true })
+                    source = source with { Key = $"{source.Key}:{caster.Id}" };
                 Give(caster, one, new AppliedEffect { Effect = more == 0 ? lasting.Effect : SpellRanks.Amounts(lasting.Effect, amount => amount + more, other => other), DurationTurns = lasting.Turns }, source);
                 break;
         }

@@ -29,7 +29,7 @@ public enum Refusal
     /// <summary>The fighter's side has as many traps laid as it may (<see cref="Battle.TrapsOf"/>, <see cref="Battle.TrapLimitOf"/>).</summary>
     TooManyTraps,
 
-    /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="BattleStatus.HoldsFast"/>).</summary>
+    /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="Battle.HeldBy"/>).</summary>
     HeldFast,
 
     /// <summary>A class or a running skill of the fighter's forbids such an action (<see cref="ActionRestriction"/>).</summary>
@@ -121,7 +121,8 @@ public sealed partial class Battle
     bool IsForbidden(Fighter fighter, string action) => ForbidderOf(fighter, action) is not null;
 
     Cause? ForbidderOf(Fighter fighter, string action) =>
-        ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause).FirstOrDefault();
+        ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause)
+            .Concat(action == ActionRestriction.Spell ? SilencersOf(fighter) : []).FirstOrDefault();
 
     /// <summary>
     /// The passive, skill or effect that forbids the one whose turn it is an action (<see cref="ActionRestriction"/>'s names), for the
@@ -192,9 +193,9 @@ public sealed partial class Battle
             double Damage(bool critical)
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
-                return Landing(hit, target);
+                return Landing(hit with { Foreseen = true }, target);
             }
-            return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers),
+            return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers) * (1 - CombatRules.Chance(MissChance(target, KindOf(weapon))) / 100),
                 numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
         }
         return loadout.OffHand is { } second ? [Of(loadout.Primary, false), Of(second, true)] : [Of(loadout.Primary, false)];
@@ -297,12 +298,13 @@ public sealed partial class Battle
     // Gives whether it landed.
     bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
     {
+        Strikes(attacker, KindOf(weapon));
         var numbers = NumbersOf(attacker, weapon);
         var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
         if (boost is not null)
             attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
         var chance = CritChance(attacker, target, weapon, numbers);
-        if (!NeverMisses(target, numbers) && !Roll(HitChance(attacker, target, weapon, numbers, hitPercent)))
+        if (!NeverMisses(target, numbers) && (!Roll(HitChance(attacker, target, weapon, numbers, hitPercent)) || Eludes(target, weapon)))
         {
             Tell(new StrikeMissed(attacker.Id, target.Id, weapon, offHand));
             // Phantom Step Pin: the one it missed strikes harder next time.
@@ -374,7 +376,7 @@ public sealed partial class Battle
     /// bonuses are in the blow already. Gives whom it hurt.
     /// </summary>
     List<Fighter> Splash(Fighter attacker, Fighter struck, Weapon weapon, double amount) =>
-        amount > 0 ? [.. OpponentsOf(attacker).Where(foe => foe != struck).ToList()
+        amount > 0 ? [.. WithinReachOf(attacker).Where(foe => foe != struck).ToList()
             .Where(foe => Hurt(new(amount, [weapon.Item?.Element ?? Physical], HitKind.Extra, attacker, CauseOf(attacker, weapon)) { Settled = true }, foe) > 0)] : [];
 
     /// <summary>
@@ -422,7 +424,7 @@ public sealed partial class Battle
     void Prick(Fighter attacker, Fighter target, double amount, GameItem item)
     {
         if (attacker.Alive)
-            Lose(attacker, ShareOf(amount, attacker, target), [Physical], Of(item), target);
+            Lose(attacker, ShareOf(amount, attacker, target, Physical), [Physical], Of(item), target);
     }
 
     // An effect that takes hold by chance: no draw where it couldn't.
@@ -459,7 +461,7 @@ public sealed partial class Battle
         if (IsRanged(weapon) && dealt > 0 && attacker.Alive)
             foreach (var (rain, share) in ArtifactEffects<RangedSplashPercent>(attacker).ToList())
                 foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
-                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null), [item?.Element ?? Physical], Of(rain), attacker));
+                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null, item?.Element ?? Physical), [item?.Element ?? Physical], Of(rain), attacker));
         if (item is null)
             return;
         // Everybody this strike has hurt: a Kugelblitz marks them all.

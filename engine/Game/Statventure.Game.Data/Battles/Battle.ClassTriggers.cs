@@ -40,7 +40,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Fighter user, Fighter? target, string recipient) => recipient switch
     {
         AppliedEffect.AllAllies => [.. AlliesOf(user)],
-        AppliedEffect.AllEnemies => [.. OpponentsOf(user)],
+        AppliedEffect.AllEnemies => [.. WithinReachOf(user)],
         AppliedEffect.Summons => [.. AlliesOf(user).Where(ally => ally.SummonedBy is not null)],
         AppliedEffect.Target => target is { } enemy && enemy.Side != user.Side ? [enemy] : [],
         AppliedEffect.FriendlyTarget => target is { } friend && friend.Side == user.Side ? [friend] : [],

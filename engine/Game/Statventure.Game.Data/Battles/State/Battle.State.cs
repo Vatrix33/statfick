@@ -81,7 +81,7 @@ public sealed partial class Battle
         Traits = fighter.Traits,
         SummonedBy = fighter.SummonedBy,
         CalledAs = fighter.CalledAs,
-        MaxHp = fighter.MaxHp,
+        MaxHp = fighter.FixedMaxHp,
         MaxMana = fighter.MaxMana,
         NaturalArmor = fighter.NaturalArmor,
         Meter = fighter.Meter,

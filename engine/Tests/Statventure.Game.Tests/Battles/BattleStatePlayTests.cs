@@ -58,6 +58,12 @@ public class BattleStatePlayTests
         // (No item, class or spell of these scenes brings those; as records they are BattleStateTests'.)
         Assert.Equal(["MeleeRetaliation", "PermanentAttributePercent", "PermanentDefensePercent", "RaceDamageTakenPercent", "SpellDamagePercent", "WeaponDamageTakenPercent"],
             typeof(BattleEffect).GetCustomAttributes<SubtypeAttribute>().Select(subtype => subtype.Type).Except(tried.Effects).Select(type => type.Name).Order(StringComparer.Ordinal));
+        // What only a spell's effects hold as the data says them (GM7 step A24).
+        Assert.Superset(new HashSet<Type>
+        {
+            typeof(FleeDisabled), typeof(SpellcastingDisabled), typeof(Untargetable), typeof(DamageDealtPercent), typeof(MaxHpPercent), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(IncomingWeaponHitPercent),
+            typeof(TurnStartRestorePercent),
+        }, tried.Effects);
     }
 
     /// <summary>The same under each kind of weather that changes something (step A7), somebody setting another over it now and then.</summary>
@@ -88,7 +94,7 @@ public class BattleStatePlayTests
         var (state, whole, before) = (Written(kept, binary: true), BattleWhole.Of(kept), tried.Wrong.Count);
         for (var step = 0; step < Longest; step++)
         {
-            tried.Effects.UnionWith(state.State.Fighters.SelectMany(fighter => fighter.Effects).Select(timed => timed.Effect.GetType()));
+            tried.Effects.UnionWith(state.State.Fighters.SelectMany(fighter => fighter.Effects).SelectMany(timed => timed.Effect is BattleEffect.Held held ? new[] { held.GetType(), held.Effect.GetType() } : [timed.Effect.GetType()]));
             tried.Held.UnionWith(Kept(state.State).Where(one => one.Is).Select(one => one.What));
             tried.Weathers.Add(state.State.Weather);
             if (NotAsItWas(state, rules) is { } changed)
@@ -138,6 +144,8 @@ public class BattleStatePlayTests
             ("Ki", state.Fighters.Any(fighter => fighter.Classes.Ki > 0)), ("Blood Supplies", state.Fighters.Any(fighter => fighter.Classes.BloodSupplies > 0)), ("something resting", state.Fighters.Any(fighter => fighter.Classes.Resting.Count > 0)),
             ("a charge", state.Fighters.Any(fighter => fighter.Tally.Charges.Count > 0)), ("something done once", state.Fighters.Any(fighter => fighter.Tally.Once.Count > 0)), ("a memory", state.Fighters.Any(fighter => fighter.Memory.History.Count > 0)),
             ("a spell again and again", state.Fighters.Any(fighter => fighter.Tally.CastsInARow > 1)), ("spells counted", state.Fighters.Any(fighter => fighter.Tally.CastsByElement.Count > 1)),
+            ("points a spell took", state.Fighters.Any(fighter => fighter.Waiting.Spells > 0)), ("HP above the fixed maximum", state.Fighters.Any(fighter => fighter.Sheet?.Hp > fighter.MaxHp)),
+            ("a blow counted down", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.Effect is BattleEffect.Held { Hits: 1, Effect: DamageDealtPercent { Hits: 2 } }))),
             ("an aftermath", state.Fighters.Any(fighter => fighter.Effects.Any(timed => timed.Aftermath.Count > 0))),
         ];
 

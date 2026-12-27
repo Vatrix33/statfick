@@ -123,6 +123,8 @@ public sealed partial class Battle
                 NamePrefix = its.NamePrefix, MinTier = its.MinTier, MaxTier = its.MaxTier, SummonOnly = its.SummonOnly, Categories = Named(its.Categories), ExcludeElement = its.ExcludeElement,
             }],
             HealingReceivedPercent e => [new BattleEffect.HealingPercent(Of(e.Amount))],
+            // One that some damage stops is asked at each turn's start, as a class's is.
+            TurnStartRestorePercent { UnlessDamagedByElement.Length: > 0 } e => [new BattleEffect.Held(e with { Hp = Of(e.Hp), Mana = Of(e.Mana) })],
             TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
             TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],
             PoisonDot e => [new BattleEffect.Poison(Math.Max(0, Of(e.Amount)), Math.Max(0, Of(e.PercentMaxHp)), Resisted: true)],
@@ -132,11 +134,16 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable => [new BattleEffect.Held(effect)],
             HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             WeaponLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             TurnStartMaxHpLossPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingElementDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingAttackMissChance e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingWeaponHitPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            DamageDealtPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
+            MaxHpPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             _ => [],
         };
     }
@@ -147,20 +154,15 @@ public sealed partial class Battle
     /// </summary>
     internal static bool Harms(Effect effect) => LastingIn(effect, null, new("", new(CauseKind.Nature, "", ""))).ToList() is { Count: > 0 } known ? known.Exists(one => one.Harmful) : effect switch
     {
-        IncomingElementDamagePercent e => e.Amount > 0,
-        IncomingWeaponHitPercent e => e.Amount > 0,
         IncomingDefeatChanceTimes e => e.Times > 1,
-        DamageDealtPercent e => e.Amount < 0,
-        MaxHpPercent e => e.Amount < 0,
         AllStatsPercentPerBloodSupply e => e.Amount < 0,
         LowHpFury e => e.Amount < 0 || e.Evasion < 0,
-        IncomingAttackMissChance e => e.Amount < 0,
         InterceptAllyAttackChance e => e.Amount < 0,
         HealingGivenPercent e => e.Amount < 0,
         DrainHealingPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
-        FleeDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
-        // The immunities, whoever can't be chosen, a duel, an ally that is guarded, a barrier.
+        StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        // The immunities, a duel, an ally that is guarded, a barrier.
         _ => false,
     };
 

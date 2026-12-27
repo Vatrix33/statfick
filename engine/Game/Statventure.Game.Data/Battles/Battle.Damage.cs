@@ -44,6 +44,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>The factor of the charges released for this action (the Seventh Cycle's).</summary>
     public double Charge { get; init; } = 1;
 
+    /// <summary>It is only looked at what it would do (<see cref="Battle.OutlookOf(Fighter, Fighter)"/>).</summary>
+    public bool Foreseen { get; init; }
+
     /// <summary>The weapon it is struck with, a blow's; none: no weapon's.</summary>
     public Weapon? Weapon { get; init; }
 
@@ -143,11 +146,11 @@ public sealed partial class Battle
         var percent = Worn<IncomingRaceDamagePercent>(ward => ward.RaceIds.Contains(hit.By.Sheet.Race ?? ""), ward => ward.Amount)
             + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
             + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0)
-            + ClassTakenPercent(hit, target);
+            + ClassTakenPercent(hit, target) + ElementTakenPercent(target, elements, hit.SecondShare, hit.Kind);
         if (hit.OfWeapon)
             percent += Total<BattleEffect.WeaponDamageTakenPercent>(target, effect => effect.Amount);
         if (!hit.Settled)
-            percent += Total<BattleEffect.DamagePercent>(hit.By, effect => effect.Amount)
+            percent += Total<BattleEffect.DamagePercent>(hit.By, effect => effect.Amount) + DealtPercent(hit, target)
                 + (hit.OfWeapon ? Total<BattleEffect.WeaponDamagePercent>(hit.By, effect => effect.Ranged is { } only && only != (hit.Kind == HitKind.Ranged) ? 0 : effect.Amount) : 0)
                 + (hit.Kind == HitKind.Spell ? Total<BattleEffect.SpellDamagePercent>(hit.By, effect => effect.Amount) : 0);
         if (hit.Kind != HitKind.Spell)
@@ -168,9 +171,9 @@ public sealed partial class Battle
     /// A share of a hit that comes back or spreads without Armor and resistances (thorns, Arrowtip Rain): times what lowers
     /// every damage this one takes, and what <paramref name="by"/> adds to all it does, if it isn't in it already.
     /// </summary>
-    double ShareOf(double amount, Fighter target, Fighter? by) =>
+    double ShareOf(double amount, Fighter target, Fighter? by, params IReadOnlyList<string> elements) =>
         Math.Floor(Math.Max(0, amount) * Math.Max(0, 1 + (Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
-            + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect.AttackKinds.Count == 0 ? effect.Amount : 0)) / 100)
+            + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect.AttackKinds.Count == 0 ? effect.Amount : 0) + ElementTakenPercent(target, elements)) / 100)
             * (1 + ArtifactDamagePercent(by, target) / 100));
 
     /// <summary>
@@ -182,6 +185,7 @@ public sealed partial class Battle
     {
         if (!target.Alive)
             return 0;
+        Strikes(hit.By, hit.Kind);
         hit = WithLuck(hit);
         var first = FirstStrikePercent(hit) > 0;
         var (saver, ender) = (UnreducibleBy(hit), OverloadOf(hit));

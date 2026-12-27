@@ -38,7 +38,7 @@ public sealed record FighterState
     [Field(8)] [Help("Its sheet as it is now (none: the save has it elsewhere, as the hero's).")]
     public ActorSheet? Sheet { get; init; }
 
-    /// <summary>The battle's fixed maximum of HP; none: worked out as the battle is opened.</summary>
+    /// <summary>The battle's fixed maximum of HP, without what lasts on it and raises it (<see cref="Fighter.FixedMaxHp"/>); none: worked out as the battle is opened.</summary>
     [Field(9)] [Help("Its maximum HP, fixed for the battle.")]
     public double? MaxHp { get; init; }
 
@@ -96,11 +96,12 @@ public sealed record FighterState
         var turns = BattleState.Turns(Turns);
         // Without one the battle fixes it anew.
         double? maxHp = MaxHp >= 1 ? Math.Floor(MaxHp.Value) : null, maxMana = MaxMana >= 0 ? Math.Floor(MaxMana.Value) : null;
+        List<TimedEffect> effects = [.. Effects.Where(timed => IsWhole(timed, rules) && IsAllowed(timed)).Select(timed => Corrected(timed, turns, rules))];
         return this with
         {
             Number = Number is > 0 ? Number : null,
             Traits = Traits with { Bounty = BattleState.Corrected(Traits.Bounty) },
-            Sheet = Sheet is { } sheet ? Corrected(sheet, maxHp, maxMana, rules) : null,
+            Sheet = Sheet is { } sheet ? Corrected(sheet, maxHp is { } hp ? Fighter.MaxHpWith(hp, TimedTotals.Of(effects).MaxHpPercent) : null, maxMana, rules) : null,
             MaxHp = maxHp,
             MaxMana = maxMana,
             NaturalArmor = Math.Max(0, NaturalArmor),
@@ -108,9 +109,9 @@ public sealed record FighterState
             Meter = Math.Clamp(Meter, 0, TurnMeter.Full + 1),
             Turns = turns,
             LastLostTurn = Math.Clamp(LastLostTurn, 0, turns),
-            Effects = [.. Effects.Where(timed => IsWhole(timed, rules) && IsAllowed(timed)).Select(timed => Corrected(timed, turns, rules))],
+            Effects = effects,
             Barrier = Math.Max(0, Barrier),
-            Waiting = new(Math.Max(0, Waiting.Roots), Math.Max(0, Waiting.Stagger), Math.Max(0, Waiting.Traps)),
+            Waiting = new(Math.Max(0, Waiting.Roots), Math.Max(0, Waiting.Stagger), Math.Max(0, Waiting.Traps), Math.Max(0, Waiting.Spells)),
             Classes = Classes with
             {
                 Skills = new Dictionary<string, SkillState>(Classes.Skills.Select(used => KeyValuePair.Create(used.Key,

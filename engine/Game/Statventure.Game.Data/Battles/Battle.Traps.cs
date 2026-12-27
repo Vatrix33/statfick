@@ -90,7 +90,7 @@ public sealed partial class Battle
 
     // A trap's damage: through the attacker's Armor, then as every share that comes back.
     void Snap(Fighter bearer, Fighter attacker, double amount, BattleEffect.Trap trap, Cause cause) =>
-        Lose(attacker, ShareOf(CombatRules.Damage(Math.Floor(Math.Max(0, amount) * (1 + trap.MoreDamage / 100)), ValuesOf(attacker).Armor * (1 - Math.Clamp(trap.Pierce, 0, 100) / 100)), attacker, bearer),
+        Lose(attacker, ShareOf(CombatRules.Damage(Math.Floor(Math.Max(0, amount) * (1 + trap.MoreDamage / 100)), ValuesOf(attacker).Armor * (1 - Math.Clamp(trap.Pierce, 0, 100) / 100)), attacker, bearer, Physical),
             [Physical], cause, bearer);
 
     // Action Points off the next turn's start; what traps take adds up. It is a harm like others, so not from one immune to those.

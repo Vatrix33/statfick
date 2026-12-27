@@ -81,10 +81,11 @@ public sealed record FighterTraits
     [Field(14)] public bool CastsDespiteRace { get; init; }
 }
 
-/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken.</summary>
+/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken; of what roots and what spells take only the larger counts.</summary>
 [NotAPackKind]
 [Record("battle.waiting-losses", 1)]
-public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0)
+public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0,
+    [property: Field(4)] double Spells = 0)
 {
     public static WaitingLosses None { get; } = new();
 }
@@ -131,10 +132,19 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>The sheet as it is now, its HP and Mana the battle's too.</summary>
     public ActorSheet Sheet { get; set; } = sheet;
 
-    /// <summary>The battle's fixed maximum of HP, set once everybody stands (<see cref="Battle"/>); until then none.</summary>
-    public double? MaxHp { get; internal set; }
+    /// <summary>
+    /// The maximum of HP: the battle's fixed one, set once everybody stands (<see cref="Battle"/>), until then none; with it what lasts on the fighter and raises
+    /// or lowers it for a while. What is set is the fixed one.
+    /// </summary>
+    public double? MaxHp { get => FixedMaxHp is { } hp ? MaxHpWith(hp, Timed.MaxHpPercent) : null; internal set => FixedMaxHp = value; }
 
-    /// <summary>The battle's fixed maximum of Mana, as <see cref="MaxHp"/>.</summary>
+    /// <summary>The battle's fixed maximum of HP, without what lasts on the fighter: a save keeps this one.</summary>
+    internal double? FixedMaxHp { get; private set; }
+
+    /// <summary>A fixed maximum of HP higher or lower by so many percent; nobody's falls below 1 by it.</summary>
+    internal static double MaxHpWith(double hp, double percent) => percent == 0 ? hp : Math.Max(Math.Min(hp, 1), Magic.SpellNumbers.Down(hp * (1 + percent / 100)));
+
+    /// <summary>The battle's fixed maximum of Mana.</summary>
     public double? MaxMana { get; internal set; }
 
     /// <summary>

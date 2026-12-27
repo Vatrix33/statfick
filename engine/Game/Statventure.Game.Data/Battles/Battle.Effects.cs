@@ -23,6 +23,8 @@ public sealed partial class Battle
         fighter.Effects = [.. fighter.Effects.Where(other => stun ? other.Effect is not BattleEffect.Stun
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
         Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });
+        if (ChangesMaxHp(effect))
+            LoseSurplus(fighter, Of(effect));
         return true;
     }
 
@@ -69,7 +71,7 @@ public sealed partial class Battle
             // just starting is a stun's first.
             BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } => starting ? -1 : 0,
             BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss or BattleEffect.Status { ActsEachTurn: true }
-                or BattleEffect.Held { Effect: TurnStartMaxHpLossPercent } => 0,
+                or BattleEffect.Held { Effect: TurnStartMaxHpLossPercent or TurnStartRestorePercent } => 0,
             // Given after a turn's start has ended what is over: a turn that has started gave its own already.
             BattleEffect.TurnActionPoints => starting ? 0 : 1,
             _ => WholeTurns(bearer),

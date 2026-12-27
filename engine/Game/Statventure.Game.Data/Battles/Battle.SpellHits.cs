@@ -97,7 +97,7 @@ public sealed partial class Battle
         if (StatusOn(one, spend.Status) is not { Effect: BattleEffect.Status status } there)
             return;
         var rest = TollOf(one, there) * TurnsLeft(one, there) * (1 + (spend.MorePercent ?? 0) / 100);
-        Drink(cast.Caster, Lose(one, SpellNumbers.Down(rest), [status.Kind.Element], cast.Cause, cast.Caster));
+        Drink(cast.Caster, Lose(one, OfElements(one, SpellNumbers.Down(rest), status.Kind.Element), [status.Kind.Element], cast.Cause, cast.Caster));
         if (one.Alive && Bears(one, there))
             Wash(one, there, cast.Cause);
     }

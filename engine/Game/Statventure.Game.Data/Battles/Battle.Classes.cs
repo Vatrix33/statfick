@@ -81,7 +81,7 @@ public sealed partial class Battle
         if (condition.EnemyRaces.Count > 0 && !FoesOf(fighter).Any(foe => IsOfRace(foe, condition.EnemyRaces)))
             return false;
         // In a duel there is only one to face, however many stand.
-        if (condition.EnemiesAtLeast > 0 && FoesOf(fighter).Count() < condition.EnemiesAtLeast || condition.EnemiesAtMost > 0 && OpponentsOf(fighter).Count() > condition.EnemiesAtMost)
+        if (condition.EnemiesAtLeast > 0 && FoesOf(fighter).Count() < condition.EnemiesAtLeast || condition.EnemiesAtMost > 0 && WithinReachOf(fighter).Count() > condition.EnemiesAtMost)
             return false;
         if (condition.Alone && AlliesOf(fighter).Any(ally => ally != fighter && ally.SummonedBy is null))
             return false;

@@ -170,7 +170,7 @@ public sealed partial class Battle
     void TakeToll(Fighter fighter, TimedEffect timed)
     {
         var (kind, caster) = (((BattleEffect.Status)timed.Effect).Kind, timed.By is { } id ? Find(id) : null);
-        var lost = Lose(fighter, TollOf(fighter, timed), [kind.Element], Of(timed), caster);
+        var lost = Lose(fighter, OfElements(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
         if (caster is not null)
             Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
     }
@@ -186,6 +186,4 @@ public sealed partial class Battle
     double EndShocks(Fighter fighter) => End(fighter, timed => timed.Effect is BattleEffect.Status { Kind.ActionPoints: > 0 })
         .Sum(timed => timed.Effect is BattleEffect.Status shock ? Math.Max(1, Math.Floor(shock.Kind.ActionPoints * shock.Stacks * shock.Strength)) : 0);
 
-    /// <summary>Whether a status keeps the fighter from fleeing. It holds nobody else: another of the side can still try for all.</summary>
-    static bool HeldFast(Fighter fighter) => fighter.Effects.Any(timed => timed.Effect is BattleEffect.Status { Kind.HoldsFast: true });
 }

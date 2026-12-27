@@ -395,17 +395,29 @@ public abstract partial record BattleEffect
         public override bool Harmful => Effect switch
         {
             IncomingAttackDamagePercent e => e.Amount > 0,
-            IncomingWeaponHitAlways => true,
+            IncomingWeaponHitAlways or HealingDisabled or FleeDisabled or SpellcastingDisabled => true,
             TargetPriorityFlat e => e.Amount > 0,
-            HealingDisabled => true,
             TurnStartMaxHpLossPercent e => e.Amount > 0,
             HealingManaPercent e => e.Amount < 0,
             DamageLifestealPercent e => e.Amount < 0,
             WeaponLifestealPercent e => e.Amount < 0,
+            IncomingElementDamagePercent e => e.Amount > 0,
+            IncomingWeaponHitPercent e => e.Amount > 0,
+            IncomingAttackMissChance e => e.Amount < 0,
+            DamageDealtPercent e => e.Amount < 0,
+            MaxHpPercent e => e.Amount < 0,
             _ => false,
         };
 
-        internal override object Slot => (GetType(), Effect.GetType(), Effect is IncomingAttackDamagePercent e ? string.Join('+', e.AttackKinds) : "");
+        internal override object Slot => (GetType(), Effect.GetType(), Effect switch
+        {
+            IncomingAttackDamagePercent e => string.Join('+', e.AttackKinds),
+            IncomingAttackMissChance e => string.Join('+', e.AttackKinds),
+            IncomingElementDamagePercent e => $"{string.Join('+', e.Elements)} {string.Join('+', e.AttackKinds)}",
+            IncomingWeaponHitPercent e => e.WeaponType,
+            DamageDealtPercent e => $"{e.AgainstCaster} {e.Hits > 0} {string.Join('+', e.AttackKinds)}",
+            _ => "",
+        });
     }
 
     /// <summary>

@@ -40,6 +40,9 @@ public sealed record TimedTotals
     /// <summary>Percent for every healing received (<c>healing-received-percent</c>), less what the worst poison takes off it.</summary>
     public double HealingPercent { get; init; }
 
+    /// <summary>Percent for the battle's fixed maximum of HP (<c>max-hp-percent</c> put on somebody for a while).</summary>
+    public double MaxHpPercent { get; init; }
+
     /// <summary>The stance: the first one found, as the old game looks for it.</summary>
     public Stance Stance { get; init; }
 
@@ -59,6 +62,7 @@ public sealed record TimedTotals
             Accuracy = Accuracy + other.Accuracy,
             ActionPoints = ActionPoints + other.ActionPoints,
             HealingPercent = HealingPercent + other.HealingPercent,
+            MaxHpPercent = MaxHpPercent + other.MaxHpPercent,
         };
     }
 
@@ -93,6 +97,7 @@ public sealed record TimedTotals
                 BattleEffect.AccuracyFlat { Amount: var amount } => totals with { Accuracy = totals.Accuracy + amount },
                 BattleEffect.TurnActionPoints { Amount: var amount } => totals with { ActionPoints = totals.ActionPoints + amount },
                 BattleEffect.HealingPercent { Amount: var amount } => totals with { HealingPercent = totals.HealingPercent + amount },
+                BattleEffect.Held { Effect: MaxHpPercent { Amount: var amount } } => totals with { MaxHpPercent = totals.MaxHpPercent + amount },
                 BattleEffect.Stanced { Stance: var stance } when totals.Stance == Stance.None => totals with { Stance = stance },
                 _ => totals,
             };
