@@ -16,5 +16,6 @@ public sealed partial class Battle
             BattlePower = [.. Lasting<BattleEffect.SpellPowerPercent>(fighter).Select(more => new SpellPercent(more.Amount, more.Spells))],
             BattleCost = [.. Lasting<BattleEffect.SpellCostPercent>(fighter).Select(less => new SpellPercent(less.Amount, less.Spells))],
             BattleFactor = FocusOf(fighter),
+            Statuses = Rules.Elements.Statuses,
         };
 }

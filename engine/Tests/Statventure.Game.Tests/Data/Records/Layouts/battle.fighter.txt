@@ -3,7 +3,7 @@ battle.fighter 1
   2 name: string = ""
   3 number: int32? = null
   4 side: enum int32 {party = 0, enemies = 1} = "party"
-  5 traits: battle.traits = {"resistances":{},"maxHpPercent":0,"maxManaPercent":0,"sparkling":false,"empowered":false,"boss":false,"bounty":{"experienceFactor":1,"silverFactor":1,"drops":[],"keeps":[],"ingredients":[],"sureIngredients":[]},"turnStartManaPercent":0,"inert":false}
+  5 traits: battle.traits = {"resistances":{},"maxHpPercent":0,"maxManaPercent":0,"sparkling":false,"empowered":false,"boss":false,"bounty":{"experienceFactor":1,"silverFactor":1,"drops":[],"keeps":[],"ingredients":[],"sureIngredients":[]},"turnStartManaPercent":0,"inert":false,"castsDespiteRace":false}
   6 summonedBy: string? = null
   7 calledAs: string? = null
   8 sheet: actor.sheet? = null
@@ -18,7 +18,7 @@ battle.fighter 1
   17 waiting: battle.waiting-losses = {"roots":0,"stagger":0,"traps":0}
   18 classes: battle.class-state = {"skills":{},"ki":0,"bloodSupplies":0,"resting":[],"struckLastTurn":[],"struckThisTurn":[]}
   19 passives: list<class.passive> = []
-  20 tally: battle.tally = {"hitsWithoutCrit":0,"critsInARow":0,"countedAttacks":0,"evadedPercent":0,"kills":0,"once":[],"charges":{}}
+  20 tally: battle.tally = {"hitsWithoutCrit":0,"critsInARow":0,"countedAttacks":0,"evadedPercent":0,"kills":0,"once":[],"charges":{},"castsInARow":0,"castsByElement":{}}
   21 memory: battle.memory = {"history":[]}
   22 damageSum: float64 = 0
   23 damageHistory: list<battle.damage-taken> = []

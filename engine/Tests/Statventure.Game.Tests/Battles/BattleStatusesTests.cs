@@ -274,10 +274,13 @@ public class BattleStatusesTests
         table = new(caster = One("caster", caster.Side, 63), bearer = One("bearer", bearer.Side, 61));
         table.Lay(caster, bearer, Sure("chilled", 9) with { Stacks = 3, Strength = 1.5, Incurable = true });
         Assert.Equal(("frozen", 1, 33.0, false), (Borne(bearer), On(bearer, "frozen")!.Ends, table.Battle.AttributesOf(bearer).Speed, On(bearer, "frozen")!.Curable));
-        // Frozen by a spell itself: one turn too.
+        // Frozen by a spell itself: one turn too, or as many as the spell says.
         bearer.Effects = [];
-        table.Lay(caster, bearer, Sure("frozen", 9));
+        table.Lay(caster, bearer, new StatusChance("frozen", 100, null));
         Assert.Equal(1, On(bearer, "frozen")!.Ends);
+        bearer.Effects = [];
+        table.Lay(caster, bearer, Sure("frozen", 2));
+        Assert.Equal(2, On(bearer, "frozen")!.Ends);
         // A cold nothing keeps off is a frost nothing keeps off.
         bearer.Effects = [For(99, new BattleEffect.DebuffImmune())];
         table.Lay(caster, bearer, Sure("chilled") with { Stacks = 3, Unpreventable = true });

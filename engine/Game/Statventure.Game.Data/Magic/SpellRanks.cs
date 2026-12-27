@@ -38,27 +38,31 @@ readonly partial struct SpellRanks(Spell spell, KnownSpell? known)
     public Spell Raised(SpellCaster caster)
     {
         var ranks = this;
-        IReadOnlyList<SpellPart> All(IReadOnlyList<SpellPart> parts, SpellPart? holder) => [.. parts.Select(part => One(part, holder))];
-        SpellPart One(SpellPart part, SpellPart? holder) => Holding(ranks.Raised(part, holder, caster.Attributes), inside => All(inside, part));
+        IReadOnlyList<SpellPart> All(IReadOnlyList<SpellPart> parts, SpellPart? holder, bool bearer) => [.. parts.Select(part => One(part, holder, bearer))];
+        SpellPart One(SpellPart part, SpellPart? holder, bool bearer)
+        {
+            var own = part.IsForTheCastersSide(holder, bearer, caster.Statuses);
+            return Holding(ranks.Raised(part, holder, own, caster), inside => All(inside, part, own));
+        }
         return spell with
         {
-            Parts = All(spell.Parts, null),
-            Seasons = spell.Seasons is { } seasons ? [.. seasons.Select(season => season with { Parts = All(season.Parts, null) })] : null,
+            Parts = All(spell.Parts, null, true),
+            Seasons = spell.Seasons is { } seasons ? [.. seasons.Select(season => season with { Parts = All(season.Parts, null, true) })] : null,
         };
     }
 
-    SpellPart Raised(SpellPart part, SpellPart? holder, AttributeValues attributes)
+    SpellPart Raised(SpellPart part, SpellPart? holder, bool own, SpellCaster caster)
     {
         var chance = ChanceStep * In(Spell.AugmentChance);
         if (part.Chance is { } likely)
             part = part with { Chance = Math.Min(100, More(likely, chance)) };
         if (part is SpellPart.Defeat { PerThousand: { } sudden } fall)
-            part = fall with { PerThousand = Sudden(sudden, fall.LuckPercent, attributes.Luck, chance), LuckPercent = null };
+            part = fall with { PerThousand = Sudden(sudden, fall.LuckPercent, caster.Attributes.Luck, chance), LuckPercent = null };
         if (part is SpellPart.Damage hit && Penetration is > 0 and var penetration)
             part = hit with { Penetration = Math.Min(100, (hit.Penetration ?? 0) + penetration) };
         if (In(Spell.AugmentDuration) is > 0 and var turns)
             part = Longer(part, turns);
-        return In(Spell.AugmentStrength) is > 0 and var strength ? Stronger(part, holder, StrengthStep * strength) : part;
+        return In(Spell.AugmentStrength) is > 0 and var strength ? Stronger(part, holder, own, StrengthStep * strength, caster.Statuses) : part;
     }
 
     /// <summary>So many percent of a number more (whole numbers first: 7.7, not 7.700000000000001).</summary>

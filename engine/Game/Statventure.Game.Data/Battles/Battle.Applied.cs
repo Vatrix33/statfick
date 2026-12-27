@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Magic;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -24,6 +25,9 @@ public sealed partial class Battle
 
         /// <summary>What a skill's user foretells (<see cref="Foretellable"/>); empty: nothing.</summary>
         public string Foretelling { get; init; } = "";
+
+        /// <summary>What it put on somebody before is only replaced by something better (<see cref="IsWorse"/>): a spell's, which another caster, or fewer ranks, may make weaker.</summary>
+        public bool NeverWorse { get; init; }
     }
 
     /// <summary>The living of the fighter's own side, itself among them.</summary>
@@ -59,7 +63,7 @@ public sealed partial class Battle
                 RestoreMana(fighter, CombatRules.Restored(source.Of(mana.Amount), MaximaOf(fighter).Mana, source.Of(mana.MaxPercent)), source.Cause);
                 return;
             case Cure cure:
-                CureUpTo(fighter, Math.Max(1, JsValues.ToInteger(source.Of(cure.Amount), 1)), cure.PoisonFirst, source.Cause);
+                CureUpTo(fighter, Math.Max(1, JsValues.ToInteger(source.Of(cure.Amount), 1)), source.Cause, cure.PoisonFirst ? timed => timed.Effect is BattleEffect.Poison : null);
                 return;
             case RootAp root:
                 // Not halved for a boss, as nothing that takes Action Points is (Shocked, Topple, the traps).
@@ -76,7 +80,10 @@ public sealed partial class Battle
         {
             var timed = Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after };
             // Without a duration only hits end it (IncomingAttackDamagePercent).
-            Afflict(fighter, applied.DurationTurns is null ? timed with { Ends = null } : timed, source.Cause);
+            if (applied.DurationTurns is null)
+                timed = timed with { Ends = null };
+            if (!source.NeverWorse || !IsWorse(fighter, timed))
+                Afflict(fighter, timed, source.Cause);
             // What follows, follows once.
             after = [];
         }
@@ -131,6 +138,33 @@ public sealed partial class Battle
         };
     }
 
+    /// <summary>
+    /// Whether an effect that lasts harms whoever has it. What the battle makes of it says so (<see cref="BattleEffect.Harmful"/>), so that whatever a cure can take away is what ranks
+    /// leave as it is on the caster's own side (GM7-50); the kinds that no rule turns into anything yet say it here, and a step that brings one takes it off.
+    /// </summary>
+    internal static bool Harms(Effect effect) => LastingIn(effect, null, new("", new(CauseKind.Nature, "", ""))).ToList() is { Count: > 0 } known ? known.Exists(one => one.Harmful) : effect switch
+    {
+        IncomingElementDamagePercent e => e.Amount > 0,
+        IncomingWeaponHitPercent e => e.Amount > 0,
+        TurnStartMaxHpLossPercent e => e.Amount > 0,
+        IncomingDefeatChanceTimes e => e.Times > 1,
+        DamageDealtPercent e => e.Amount < 0,
+        MaxHpPercent e => e.Amount < 0,
+        AllStatsPercentPerBloodSupply e => e.Amount < 0,
+        LowHpFury e => e.Amount < 0 || e.Evasion < 0,
+        IncomingAttackMissChance e => e.Amount < 0,
+        InterceptAllyAttackChance e => e.Amount < 0,
+        HealingGivenPercent e => e.Amount < 0,
+        DrainHealingPercent e => e.Amount < 0,
+        HealingManaPercent e => e.Amount < 0,
+        DamageLifestealPercent e => e.Amount < 0,
+        WeaponLifestealPercent e => e.Amount < 0,
+        DefeatChanceTimes e => e.Times < 1,
+        FleeDisabled or HealingDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        // The immunities, whoever can't be chosen, a duel, an ally that is guarded, a barrier.
+        _ => false,
+    };
+
     // Those of the data's effects that only change a number while they last (BattleStatus.Kinds): all a status or a weather does so.
     static IEnumerable<BattleEffect> ChangesIn(IEnumerable<Effect> effects, Fighter? bearer, Source source) =>
         effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).SelectMany(effect => LastingIn(effect, bearer, source));
@@ -147,14 +181,22 @@ public sealed partial class Battle
             yield return new BattleEffect.SpellDamagePercent(amount);
     }
 
-    // Takes harmful effects away, each by a draw among what is there; a poison first, if that is asked. What takes everything
-    // also gives back the Action Points that wait to be taken off (GM5-22).
-    void CureUpTo(Fighter fighter, double most, bool poisonFirst, Cause cause)
+    // Whether an effect is less than what the same source put there before, which then stays (GM5-8): of two the larger, of two alike the longer, as with statuses.
+    static bool IsWorse(Fighter fighter, TimedEffect laid)
     {
-        var lifted = most >= Cure.Everything && fighter.Waiting != WaitingLosses.None ? fighter.Waiting : null;
+        static double Size(TimedEffect timed) => RecordShape.Of(timed.Effect.GetType()).Field("amount")?.Get(timed.Effect) is double amount ? Math.Abs(amount) : 0;
+        return fighter.Effects.FirstOrDefault(other => other.Key == laid.Key && other.Effect.Slot.Equals(laid.Effect.Slot)) is { } there
+            && (Size(laid) < Size(there) || Size(laid) == Size(there) && laid.Ends < there.Ends);
+    }
+
+    // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.
+    // What takes everything also gives back the Action Points that wait to be taken off (GM5-22).
+    void CureUpTo(Fighter fighter, double most, Cause cause, Func<TimedEffect, bool>? first = null, Func<TimedEffect, bool>? only = null, bool newest = false)
+    {
+        var lifted = most >= Cure.Everything && only is null && fighter.Waiting != WaitingLosses.None ? fighter.Waiting : null;
         for (var cured = 0; cured < most; cured++)
         {
-            var harmful = fighter.Effects.Where(timed => timed.Curable).ToList();
+            var harmful = fighter.Effects.Where(timed => timed.Curable && (only is null || only(timed))).ToList();
             if (harmful.Count == 0)
             {
                 if (lifted is not null)
@@ -166,10 +208,9 @@ public sealed partial class Battle
                     Tell(new NothingToCure(fighter.Id, cause));
                 return;
             }
-            var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
-            var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
+            var among = first is not null && harmful.Where(first).ToList() is { Count: > 0 } before ? before : harmful;
             // In which order everything goes is only told: no way of its own where every way is tried (eight harms had 336).
-            Wash(fighter, _ways is not null && most - cured >= harmful.Count ? harmful[0] : Pick(among), cause);
+            Wash(fighter, newest ? among[^1] : _ways is not null && most - cured >= harmful.Count ? harmful[0] : Pick(among), cause);
         }
     }
 
