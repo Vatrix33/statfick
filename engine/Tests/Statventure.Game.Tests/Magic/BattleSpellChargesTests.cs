@@ -136,6 +136,15 @@ public class BattleSpellChargesTests
         var blow = ByBlow(happened, foe);
         Assert.InRange(blow, 10, 900);
         Assert.Equal(Math.Floor((blow + 1000) * 0.15 + 1e-9), Math.Floor(Status(foe, "burning").Amount + 1e-9));
+        // A Noble Hero's second strike is a part of it, and the charge is with the attack once.
+        (hero, foe) = (Hero(worn: Holding("weapon-masterwork-noble-hero-40-rtmyt-abrei-bbsth-s1")), Foe());
+        table = Begun(Known("flame-blade-fire-support"), hero, foe);
+        table.Cast(hero);
+        table.UntilNextTurnOf(hero);
+        happened = Swing(table, foe, Lands, Plain, Comes);
+        blow = ByBlow(happened, foe);
+        Assert.Equal([blow, blow, 1000], Losses(happened, "foe").Select(lost => lost.Amount));
+        Assert.Equal(Math.Floor((2 * blow + 1000) * 0.15 + 1e-9), Math.Floor(Status(foe, "burning").Amount + 1e-9));
     }
 
     /// <summary>Rock Body: "your unarmed blows": bare hands, and a quarterstaff as with all that is for the unarmed; Armor +20 % for as long.</summary>
@@ -329,6 +338,45 @@ public class BattleSpellChargesTests
         }
     }
 
+    /// <summary>What the armour has gathered goes with the blow and with what the charge adds; what waits for the attack is no part of it.</summary>
+    [Fact]
+    public void WhatTheArmourGatheredGoesWithACharge()
+    {
+        const string Cycle = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", Stored = $"{Cycle}/damage-charge";
+        double[] Of(SpellPart part, params double[] draws)
+        {
+            var (hero, foe) = (Hero(worn: new() { PrimaryHand = Sword, Armor = Cycle }), Foe());
+            hero.Tally = hero.Tally with { Charges = new Dictionary<string, int> { [Stored] = 3 } };
+            var table = Begun(Casts(Spell.Nobody, part), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            var happened = Swing(table, foe, draws);
+            Assert.Equal(0, hero.Tally.Charges.GetValueOrDefault(Stored));
+            return BySpells(happened, foe);
+        }
+        // Three wounds are 30 % more.
+        Assert.Equal([1300], Of(Charges(1, null), Lands, Plain));
+        Assert.Equal([1000], Of(Waits(At.Attacks, 9, Strikes(SpellPart.AllEnemies)), Misses));
+    }
+
+    /// <summary>The ranks bought for a charge's penetration (GM7-1) are for the damage it adds: 10 points of the resistance to its element each.</summary>
+    [Fact]
+    public void AChargesRanksPassByResistance()
+    {
+        double Of(double resistance, int ranks)
+        {
+            var spell = Known("flame-blade-fire-support");
+            Assert.Contains(Spell.AugmentPenetration, spell.Augments);
+            var (hero, foe) = (Hero(), Foe(Resisting("fire", resistance)));
+            var table = Begun(spell, hero, foe);
+            Knowing(hero, new KnownSpell { Id = Id, Ranks = ranks == 0 ? new Dictionary<string, int>() : new Dictionary<string, int> { [Spell.AugmentPenetration] = ranks } });
+            table.Cast(hero);
+            table.UntilNextTurnOf(hero);
+            return BySpells(Swing(table, foe, Lands, Plain, Fails), foe).Single();
+        }
+        Assert.Equal((600, 800, 1000), (Of(40, 0), Of(40, 2), Of(40, 5)));
+    }
+
     /// <summary>Of two charges both strike, what came first first; the same spell again gives what it gives anew (GM5-8).</summary>
     [Fact]
     public void SeveralChargesLieSideBySide()
@@ -341,6 +389,14 @@ public class BattleSpellChargesTests
         Assert.Equal([200], BySpells(Swing(table, foe, Lands, Plain), foe));
         table.CastAgain(hero);
         Assert.Equal([1, 3], hero.Effects.Select(timed => ((BattleEffect.Charge)timed.Effect).Left));
+        // One that an answer gives lies beside the one the cast gave.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Casts(Spell.Nobody, Charges(1, null) with { Percent = 10 }, Waits(At.Struck, 9, Charges(1, null) with { To = SpellPart.Bearer, Percent = 20 })), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Swing(table, hero, Lands, Plain);
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([100, 200], BySpells(Swing(table, foe, Lands, Plain), foe));
     }
 
     // ---------- Answers to a blow ----------
@@ -384,6 +440,20 @@ public class BattleSpellChargesTests
         Assert.Equal((1, 1, 1), (Of(null, null).Length, Of(null, Bow).Length, Of(null, null, spell: true).Length));
         // A spell that only leaves something hasn't struck.
         Assert.Empty(Of(null, null, spell: true, strikes: false));
+    }
+
+    /// <summary>Oneself, in what waits on an ally, is whoever cast it; and what one of one's own side does to one is no attack to answer.</summary>
+    [Fact]
+    public void WhatWaitsOnAnAllyMayBeForItsCaster()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Ally, Waits(At.Struck, 9, Heals(SpellPart.Self)) with { To = SpellPart.Ally }), ["burst"] = Casts(Spell.Nobody, Strikes(SpellPart.Self, 1)) }), hero, friend, foe);
+        table.Cast(friend);
+        table.UntilNextTurnOf(friend);
+        Hurt(hero, 100);
+        Assert.DoesNotContain(table.Do(battle => battle.Cast("burst")), one => one is HpRestored);
+        table.UntilNextTurnOf(foe);
+        Assert.Equal(1000, Healed(Swing(table, friend, Lands, Plain), "hero"));
     }
 
     /// <summary>Phoenix Ward: "the whole party": whoever is struck answers themselves, when its caster has fallen too.</summary>
@@ -492,6 +562,15 @@ public class BattleSpellChargesTests
             Assert.Equal(1, BySpells(Swing(table, hero, Lands, Plain), foe).Length);
             Assert.Empty(BySpells(Swing(table, hero, Lands, Plain), foe));
         }
+        // Twice, whoever strikes.
+        (hero, foe) = (Hero(), Foe());
+        var other = Foe(id: "other");
+        table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other)) with { UsesEachTurn = 2 }), hero, foe, other);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Assert.Equal([1, 1], new[] { 0, 0 }.Select(_ => BySpells(Swing(table, hero, Lands, Plain), foe).Length));
+        table.UntilNextTurnOf(other);
+        Assert.Empty(BySpells(Swing(table, hero, Lands, Plain), other));
     }
 
     /// <summary>Whoever the answer fells is gone, and one who has fallen by the blow answers nothing (GM5-7).</summary>
@@ -506,6 +585,26 @@ public class BattleSpellChargesTests
         Assert.Empty(BySpells(Swing(table, friend, Lands, Plain), foe));
         Hurt(foe, 5);
         Assert.Contains(Swing(table, hero, Lands, Plain, NoArtifact), one => one is Fell { Fighter: "foe" });
+        // Nor does what is its caster's doing come for one who has fallen, and nobody answers an attacker who has fallen by the answer before.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Begun(Casts(Spell.Nobody, Waits(At.Hurt, 9, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies }, Waits(At.Struck, 9, Strikes(SpellPart.Other)), Waits(At.Struck, 9, Heals(SpellPart.Self))), hero, friend, foe, Foe(id: "other"));
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        (hero.Sheet, foe.Sheet) = (hero.Sheet with { Hp = 5000 }, foe.Sheet with { Hp = 5 });
+        Hurt(friend, 1);
+        Assert.Equal(0, Healed(Swing(table, friend, Lands, Plain), "hero"));
+        // (One healing: of the loss.)
+        Assert.Equal([1000], Swing(table, hero, Lands, Plain, NoArtifact).OfType<HpRestored>().Select(healed => healed.Amount));
+        // Whoever falls by a spell of their own has cast it, but nothing comes of that any more, not what another gave them either.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, Waits(At.Casts, 9, Strikes(SpellPart.AllEnemies)) with { To = SpellPart.AllAllies }), ["burst"] = Casts(Spell.Nobody, Strikes(SpellPart.Self, 1)) }), hero, friend, foe);
+        table.Cast();
+        table.UntilNextTurnOf(friend);
+        Assert.Equal([1000], BySpells(table.Do(battle => battle.Cast("burst")), foe));
+        table.UntilNextTurnOf(friend);
+        Hurt(friend, 1);
+        Assert.Empty(BySpells(table.Do(battle => battle.Cast("burst")), foe));
+        Assert.False(friend.Alive);
     }
 
     // ---------- Answers to a miss ----------
@@ -562,7 +661,13 @@ public class BattleSpellChargesTests
         Assert.Contains(happened, one => one is SpellMissed { Target: "other" });
         Assert.Empty(hero.Effects);
         Assert.Empty(BySpells(table.UntilNextTurnOf(hero), foe));
-        // Ball Lightning on the Soaked, by one whose own weapon's answers it meets.
+        // By who holds the Golden Apex it is split light, by three draws, which nobody takes as the turns to come are looked at.
+        (hero, foe) = (Hero(worn: Holding("weapon-masterwork-golden-apex-40-imdia3-hfsta-elwht")), Foe());
+        table = Begun(Casts(Spell.Nobody, Waits(At.TurnStart, 2, Strikes(SpellPart.AllEnemies))) with { Element = "basic" }, hero, foe);
+        table.Cast();
+        Assert.Equal(6, table.Battle.Forecast(6).Count);
+        Assert.Single(table.UntilNextTurnOf(hero, Hits, 0, 0.5, 0.9), one => one is LightSplit);
+        // Ball Lightning on the Soaked.
         (hero, foe) = (Hero(), Foe());
         table = Begun(Known("ball-lightning-lightning-damage"), hero, foe);
         table.Cast();
@@ -661,6 +766,15 @@ public class BattleSpellChargesTests
             return BySpells(table.UntilNextTurnOf(foe), foe);
         }
         Assert.Equal([600], Of(null, (hero, _) => Hurt(hero, 0)));
+        // As its caster's doing still.
+        var (fallen, choked) = (Hero(), Foe());
+        var choking = Begun(Known("suffocate-wind-damage"), fallen, Friend(), choked);
+        choking.Cast(choked, Hits);
+        Hurt(fallen, 0);
+        Assert.Equal("hero", Losses(choking.UntilNextTurnOf(choked), "foe").Single().By);
+        // What makes only the caster's next hit larger, or lets it through, waits for a hit.
+        Assert.Equal([600], Of(null, (hero, _) => Bear(hero, For(9, new BattleEffect.Held(new NextDamageOverload { Amount = 100 })))));
+        Assert.Equal([450], Of(Resisting("wind", 25), (hero, _) => Bear(hero, For(9, new BattleEffect.Held(new NextDamageUnreducible())))));
         Assert.Equal([450], Of(Resisting("wind", 25), (_, _) => { }));
         Assert.Equal([100], Of(null, (_, foe) => foe.Barrier = 500));
         // What makes its caster's spells strike harder by then makes it larger, as what makes the one it lies on take more does.
@@ -718,7 +832,14 @@ public class BattleSpellChargesTests
             Assert.Single(table.UntilNextTurnOf(friend, 0), one => one is EffectCured);
             Assert.Equal(left, friend.Effects.Count(timed => timed.Effect is BattleEffect.Status));
         }
-        Assert.DoesNotContain(table.UntilNextTurnOf(friend), one => one is EffectCured);
+        // Where there is nothing to wash away nothing is told, nor of a buff to end.
+        friend.Effects = [.. friend.Effects.Where(timed => timed.Effect is BattleEffect.Trigger)];
+        table.CastAgain(hero, friend);
+        table.UntilNextTurnOf(friend);
+        Assert.DoesNotContain(table.UntilNextTurnOf(friend), one => one is NothingToCure);
+        table = Begun(Casts(Spell.Nobody, Waits(At.TurnStart, 9, new SpellPart.Dispel { To = SpellPart.AllEnemies, Amount = 1 })), hero = Hero(), foe = Foe());
+        table.Cast();
+        Assert.DoesNotContain(table.UntilNextTurnOf(hero), one => one is NothingToDispel);
     }
 
     static double MaximaTenth(Fighter fighter) => Math.Floor(fighter.MaxHp!.Value / 10);
@@ -758,6 +879,14 @@ public class BattleSpellChargesTests
         Assert.Equal([100], BySpells(table.Lay(hero, foe, "chilled"), foe));
         Assert.Empty(BySpells(table.Lay(friend, foe, "chilled"), foe));
         Assert.Empty(BySpells(table.Lay(hero, foe, "hexed"), foe));
+        // One that turns into another is that one put (the third Chilled: Frozen).
+        table = Begun(Casts(Spell.Nobody, Waits(At.PutsStatus, 9, Strikes(SpellPart.Other, 10)) with { Status = "frozen" }), hero = Hero(), foe = Foe());
+        table.Cast();
+        Assert.Empty(BySpells(table.Lay(hero, foe, "chilled"), foe));
+        Assert.Empty(BySpells(table.Lay(hero, foe, "chilled"), foe));
+        Assert.Equal([100], BySpells(table.Lay(hero, foe, "chilled"), foe));
+        table = Begun(Casts(Spell.Nobody, Waits(At.PutsStatus, 9, Strikes(SpellPart.Other, 10)) with { Status = "chilled" }), hero = Hero(), foe = Foe());
+        table.Cast();
         // One that didn't take hold was put on nobody.
         Bear(foe, For(9, new BattleEffect.DebuffImmune()));
         Assert.Empty(BySpells(table.Lay(hero, foe, "chilled"), foe));
@@ -799,6 +928,16 @@ public class BattleSpellChargesTests
         table.UntilNextTurnOf(hero);
         Assert.Equal([100], BySpells(Swing(table, foe, Lands, Plain, Lands, Plain), foe));
         Assert.Equal([100], BySpells(Swing(table, foe, Misses, Misses), foe));
+        // On an ally it is their own doing.
+        foreach (var moment in new[] { At.Attacks, At.Hits })
+        {
+            (hero, foe) = (Hero(), Foe());
+            var friend = Friend();
+            table = Begun(Casts(Spell.Nobody, Waits(moment, 9, Strikes(SpellPart.AllEnemies, 10)) with { To = SpellPart.AllAllies }), hero, friend, foe);
+            table.Cast();
+            table.UntilNextTurnOf(friend);
+            Assert.Equal("friend", Losses(Swing(table, foe, Lands, Plain), "foe").Single(lost => lost.Cause.Kind == CauseKind.Spell).By);
+        }
     }
 
     /// <summary>The bearer's hits, by weapon or spell: a share of the damage is that hit's, the other one is who was struck, and a spell's strikes are one moment each.</summary>
@@ -819,6 +958,20 @@ public class BattleSpellChargesTests
         Assert.Equal("soaked", Borne(foe));
         Assert.Equal([30, 30], table.Do(battle => battle.Cast("bolt", foe), Hits, Fails, Fails).OfType<HpRestored>().Select(healed => healed.Amount));
         Assert.Empty(BySpells(Swing(table, foe, Misses), foe));
+        // A drain asks whom that hit struck.
+        double Drained(string? status)
+        {
+            (hero, foe) = (Hero(), Foe());
+            table = Begun(Casts(Spell.Nobody, Waits(At.Hits, 9, new SpellPart.Drain { Percent = 100, When = new() { Status = "hexed" } })), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            Hurt(hero, 100);
+            if (status is not null)
+                Bear(foe, Bearing(status));
+            happened = Swing(table, foe, Lands, Plain);
+            return Healed(happened, "hero") / Math.Floor(Damage(happened, foe));
+        }
+        Assert.Equal((0, 1), (Drained(null), Drained("hexed")));
     }
 
     /// <summary>"Every Lightning spell your side casts" (a Storm Elemental's, which A14 brings with it): after the spell, one that misses too, and only of the element.</summary>
@@ -855,6 +1008,13 @@ public class BattleSpellChargesTests
         Hurt(friend, 100);
         table.Do(battle => battle.Cast("mend", friend));
         Assert.Equal((100, 0), (friend.BarrierTotal, hero.BarrierTotal));
+        // What was healed is no damage a share could be of.
+        table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, Waits(At.Heals, 9, new SpellPart.Barrier { To = SpellPart.Other, DamagePercent = 10, Turns = 2 })), ["mend"] = Casts(Spell.Ally, Heals(SpellPart.Ally)) }), hero = Hero(), friend = Friend(), Foe());
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Hurt(friend, 100);
+        table.Do(battle => battle.Cast("mend", friend));
+        Assert.Equal(0, friend.BarrierTotal);
     }
 
     /// <summary>What a part inside asks is asked as everybody is at the moment, not as they were at the cast; and by the kind of the blow it plays with.</summary>
@@ -896,6 +1056,15 @@ public class BattleSpellChargesTests
         Assert.Same(there, Left(Answer(3, 90), there: there));
         Assert.Same(there, Left(Answer(9, 100, chance: 40), there: there));
         Assert.Same(there, Left(Answer(3, 100), 900, there));
+        // What has no chance always comes.
+        static At Sure(double? chance) => Waits(At.Struck, 3, Puts(SpellPart.Other, "hexed") with { Chance = chance });
+        var sure = Left(Sure(null));
+        Assert.Same(sure, Left(Sure(60), there: sure));
+        // A part inside one inside counts as well.
+        static At Deep(double chance) => Waits(At.Struck, 3, Charges(1, null, Puts(SpellPart.Other, "hexed") with { Chance = chance }));
+        var deep = Left(Deep(50));
+        Assert.Same(deep, Left(Deep(40), there: deep));
+        Assert.NotSame(deep, Left(Deep(60), there: deep));
         // Any number that is more, and more time, is the newer one's.
         foreach (var better in new[] { Answer(3, 110), Answer(3, 90, chance: 60), Answer(3, 90, more: 11), Answer(3, 90, amount: 6), Answer(3, 90, lasts: 3), Answer(4, 100) })
             Assert.NotSame(there, Left(better, there: there));
@@ -907,6 +1076,12 @@ public class BattleSpellChargesTests
         Assert.Same(there, Left(Answer(3, 100, uses: 9), there: there));
         var charge = Left(Charges(2, null));
         Assert.Same(charge, Left(Charges(1, null), there: charge));
+        Assert.Same(charge, Left(Charges(2, null), 900, charge));
+        Assert.NotSame(charge, Left(Charges(2, null), 1100, charge));
+        static SpellPart.Charge Hexes(double chance) => Charges(2, null, Puts(SpellPart.Other, "hexed") with { Chance = chance });
+        var hexes = Left(Hexes(50));
+        Assert.Same(hexes, Left(Hexes(40), there: hexes));
+        Assert.NotSame(hexes, Left(Hexes(60), there: hexes));
         Assert.Same(charge, Left(Charges(2, null) with { Percent = 90 }, there: charge));
         Assert.NotSame(charge, Left(Charges(3, null), there: charge));
         Assert.NotSame(charge, Left(Charges(2, null) with { Percent = 90, ArmorPiercePercent = 10 }, there: charge));

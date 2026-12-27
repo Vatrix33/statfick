@@ -112,8 +112,8 @@ public sealed partial class Battle
     {
         var caster = cast.Caster;
         var good = one.Effects.Where(IsEnhancement).Reverse().Take(dispel.Amount ?? int.MaxValue).ToList();
-        // A hit has done something without it.
-        if (good.Count == 0 && !cast.Struck.Contains(one))
+        // A hit has done something without it; what comes later says nothing of finding none.
+        if (good.Count == 0 && !cast.Struck.Contains(one) && cast.At is null)
             Tell(new NothingToDispel(one.Id, cast.Cause));
         foreach (var timed in good)
         {

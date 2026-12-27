@@ -179,8 +179,9 @@ public sealed partial class Battle
     void AttackMade(Fighter fighter)
     {
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.Charge).ToList())
-            if (_discharged.Remove(NameOf(fighter, timed)) && timed.Effect is BattleEffect.Charge { Left: { } left } charge)
+            if (_discharged.Contains(NameOf(fighter, timed)) && timed.Effect is BattleEffect.Charge { Left: { } left } charge)
                 Swap(fighter, timed, left > 1 ? charge with { Left = left - 1 } : null);
+        _discharged.RemoveWhere(one => one.Bearer == fighter.Id);
         AtMoment(fighter, SpellPart.Trigger.Attacks);
     }
 

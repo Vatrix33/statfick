@@ -141,6 +141,9 @@ public class BattleStoryTests
             new AttackBegan(You, Foe, 3), Lands(You, Foe), Cut(Foe, 23, You), Lost(Other, 5, Cast("thorn-dominion", "Thorn Dominion"), You, element: "nature")),
         Says("Enemy 1 attacks You: 23 damage. / Burning Cloak retaliates for 12 fire damage.", "Bandit Captain attacks you: 23 damage. / Burning Cloak deals 12 Fire damage to Bandit Captain.",
             new AttackBegan(Foe, You, 3), Lands(Foe, You), Cut(You, 23, Foe), Lost(Foe, 12, Cast("burning-cloak", "Burning Cloak"), You, element: "fire")),
+        // A spell that attacks with the weapon deals its own damage, no charge's.
+        Says(None, "You cast Vulcanic Charge (12 Mana, 3 AP). / You attack Bandit Captain with Longsword: 23 damage. / Vulcanic Charge deals 30 Fire damage to Bandit Captain.",
+            new SpellCast(You, null, Cast("vulcanic-charge", "Vulcanic Charge"), 3, 2), new ManaLost(You, 12, Cast("vulcanic-charge", "Vulcanic Charge"), You), Lands(You, Foe), Cut(Foe, 23, You), Lost(Foe, 30, Cast("vulcanic-charge", "Vulcanic Charge"), You, element: "fire")),
         Says("Lament carries Fire Bolt to Enemy 2.", "Lament carries Fire Bolt to Highway Bandit 1.", new SpellCarried(You, Other, FireBolt, new(CauseKind.Item, "x", "Lament"))),
         Says(None, "Recursion casts Fire Bolt a second time.", new SpellRepeated(You, Foe, FireBolt, new(CauseKind.Spell, "recursion", "Recursion"))),
         // A hit of the caster's own spell on itself is none of the price.

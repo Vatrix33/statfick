@@ -93,14 +93,14 @@ public sealed partial class Battle
         RestoreMana(one, SpellNumbers.Down(given * gift.GainPercent / 100), cast.Cause);
     }
 
-    // Harmful effects taken off. One the spell's element has put out that this would take before any other is the one it takes (Tide Ward, GM7-66).
+    // Harmful effects taken off. One the spell's element has put out that this would take before any other is the one it takes (Tide Ward, GM7-66). What comes later says nothing of finding none.
     void CureOf(Casting cast, SpellPart.Cure cure, Fighter one)
     {
         var first = cure.First ?? [];
         Func<TimedEffect, bool>? only = cure.Lowers is { } attribute ? timed => Lowers(timed.Effect, attribute) : null;
         var done = cast.PutOut.RemoveAll(ended => ended.One == one && first.Contains(ended.Status));
         CureUpTo(one, cure.Amount is { } amount ? amount - done : Cure.Everything, cast.Cause, first.Count > 0 ? timed => timed.Effect is BattleEffect.Status status && first.Contains(status.Id) : null, only, cure.Newest is true,
-            relieved: !cast.Relieved.Add(one));
+            relieved: cast.At is not null || !cast.Relieved.Add(one));
     }
 
     /// <summary>
