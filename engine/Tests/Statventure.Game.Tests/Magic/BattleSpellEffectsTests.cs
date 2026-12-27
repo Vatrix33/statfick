@@ -80,6 +80,12 @@ public class BattleSpellEffectsTests
         Assert.Equal("Roots 1", Of(new(Roots: 1), false, -1));
         Assert.Equal("Spell 2", Of(new(Roots: 1), false, -2));
         Assert.Equal("Spell 1, Stagger 1, Traps 1, Shock 2", Of(new(Stagger: 1, Traps: 1), true, -1));
+        // Roots and an imbalance go the same way, each beside its own.
+        var (rooter, rooted) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.Target(new RootAp { Amount = 1 })))), ClassScenes.Foe());
+        var skills = ClassScenes.Begun(rooter, rooted);
+        rooted.Waiting = new(Roots: 2, Stagger: 3, Spells: 1);
+        skills.Use(rooted);
+        Assert.Equal(new WaitingLosses(Roots: 2, Stagger: 3, Spells: 1), rooted.Waiting);
     }
 
     /// <summary>
@@ -561,7 +567,7 @@ public class BattleSpellEffectsTests
     [Fact]
     public void WhatComesBackToTheCasterIsLessToo()
     {
-        double Of(TimedEffect? lessened, string by, string cause, ActorEquipment? worn, BattleEffect? bears)
+        double Of(TimedEffect? lessened, string by, string cause, ActorEquipment worn, BattleEffect? bears)
         {
             var (hero, friend, foe) = (Hero(worn: Holding(ClassScenes.Greatsword)), Friend(worn: Holding(ClassScenes.Greatsword)), Foe(worn: worn));
             var table = new Table(hero, friend, foe);
@@ -570,18 +576,23 @@ public class BattleSpellEffectsTests
             if (table.Battle.Current != striker)
                 table.UntilNextTurnOf(striker);
             Bear(foe, [.. lessened is null ? Array.Empty<TimedEffect>() : [lessened], .. bears is null ? [] : new[] { For(9, bears, "bears") }]);
+            // The foe's artifacts have more for one who is nearly down.
+            if (worn.Artifact2 is not null)
+                Hurt(striker, Math.Floor(striker.MaxHp!.Value / 10));
             var happened = bears is BattleEffect.Held ? table.Strike(HitOf(striker, "fire"), foe) : table.Do(battle => battle.Attack(foe), 0, 0.999);
             return Losses(happened, by).Single(lost => lost.Cause.Name == cause).Amount;
         }
-        foreach (var (cause, worn, bears) in new (string, ActorEquipment?, BattleEffect?)[]
+        foreach (var (cause, worn, bears) in new (string, ActorEquipment, BattleEffect?)[]
         {
-            ("Thornknot Brooch", new() { Artifact1 = "artifact-thornknot-brooch-artifact" }, null), ("Test", null, new BattleEffect.Trap(TrapKind.Spring, 20, 1000)),
-            ("Test", null, new BattleEffect.Held(new ReflectSpellDamagePercent { Amount = 50 })),
+            ("Thornknot Brooch", new() { Artifact1 = "artifact-thornknot-brooch-artifact" }, null), ("Test", new(), new BattleEffect.Trap(TrapKind.Spring, 20, 1000)),
+            ("Test", new(), new BattleEffect.Held(new ReflectSpellDamagePercent { Amount = 50 })),
         })
         {
             var whole = Of(null, "hero", cause, worn, bears);
             IsHalf(whole, Of(Contempt(), "hero", cause, worn, bears));
-            Assert.Equal((whole, whole), (Of(Contempt(), "friend", cause, worn, bears), Of(For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -50 }), "weak"), "hero", cause, worn, bears)));
+            Assert.Equal((whole, whole), (Of(Contempt(), "friend", cause, worn, bears), Of(For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -50 }), "weak") with { By = "hero" }, "hero", cause, worn, bears)));
+            // What its artifacts add to all it does is in none of them yet.
+            Assert.True(Of(null, "hero", cause, worn with { Artifact2 = "artifact-executioners-mark-artifact" }, bears) > whole, cause);
         }
     }
 
@@ -910,8 +921,9 @@ public class BattleSpellEffectsTests
     {
         string Of(params string[] away)
         {
-            var (hero, friend, foe) = (Hero(), Friend(), Foe(worn: new() { Artifact1 = "artifact-starfall-orb-artifact" }));
-            var table = new Table(hero, friend, foe);
+            // Nor on something that never has a turn, which stands first.
+            var (thing, hero, friend, foe) = (Friend(new() { Inert = true }, id: "thing"), Hero(), Friend(), Foe(worn: new() { Artifact1 = "artifact-starfall-orb-artifact" }));
+            var table = new Table(thing, hero, friend, foe);
             table.UntilNextTurnOf(friend);
             foreach (var one in away)
                 Bear(table.Battle.Find(one)!, For(9, new BattleEffect.Held(new Untargetable())));
