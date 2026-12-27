@@ -37,7 +37,7 @@ public sealed class BattleFigure
     /// <summary>The clip whoever is raised gets up by (<see cref="Rise"/>), which not every library has.</summary>
     public const string GetsUp = "rise";
 
-    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeHold = "evade-hold", EvadeReturn = "evade-return", Return = "return", Death = "death";
+    const string Base = "base", Action = "action", Guard = "guard", Evade = "evade", EvadeHold = "evade-hold", EvadeReturn = "evade-return", Death = "death";
 
     /// <summary>Seconds: longer than any clip, and next to nothing.</summary>
     const double PastAll = 3, Blink = 1e-4;
@@ -155,7 +155,7 @@ public sealed class BattleFigure
     public Task Play(BattleMove move, Action<string>? marker = null) => move switch
     {
         BattleMove.Advance => Once(Base, "advance", marker),
-        BattleMove.Return => Once(Base, Return, marker),
+        BattleMove.Return => Once(Base, "return", marker),
         BattleMove.Hurt => Once(Base, "hurt", marker),
         BattleMove.CriticalHurt => Once(Base, "critical-hurt", marker),
         BattleMove.Stumble => Once(Base, "stumble", marker),
@@ -208,9 +208,23 @@ public sealed class BattleFigure
     public double Falls => _machine.StateOf(Action) == Death && _machine.FadesOf(Action).Entries[^1].Strip is { } strip
         ? Math.Max(0, strip.Start + strip.Clip.Clip.Duration - Animator.Time) : Fallen ? _machine.ClipOf(Action, Death)!.Clip.Duration : 0;
 
-    /// <summary>How long it is still on its way back (<see cref="BattleMove.Return"/>), seconds: until its clip is over, nobody knows how long before that begins; 0 at any other time.</summary>
-    public double Returns => _playing is { State: Return, Start: null } ? double.PositiveInfinity
-        : _machine.StateOf(Base) == Return && _machine.FadesOf(Base).Entries[^1].Strip is { } strip ? strip.Start + strip.Clip.Clip.Duration - Animator.Time : 0;
+    /// <summary>
+    /// How long it goes on with what it is at before it takes <paramref name="stance"/>, were it told now, seconds: until whatever holds it up is
+    /// over, every clip that is played to its end first (its own way back, a blow taken, a stumble, the step forward from its evade …), as its machine
+    /// has them (<see cref="StateMachine.AnswersIn"/>). An evade is leapt from its place: behind it, struck on the way there, it comes forward first as
+    /// for a guard. 0: it begins with the next frame. Infinite: what it was told since the last frame comes first,
+    /// and nobody knows how long that lasts before it has begun. A stance it has already: until it stands in it again; a daze that keeps it from
+    /// taking any: until that is seen.
+    /// </summary>
+    public double TakesIn(Stance stance)
+    {
+        // (Told nothing new it does nothing new: then until it would do something else without it.)
+        var told = stance == Stance ? Stance.None : stance == Stance.Evade && Back > 0 ? Stance.Guard : stance;
+        return _machine.AnswersIn(Base, Animator.Time, ("stunned", 0), (Guard, told == Stance.Guard ? 1 : 0), (Evade, told == Stance.Evade ? 1 : 0)) ?? 0;
+    }
+
+    /// <summary>The same before it runs, were it told to flee now, also whoever is dazed (GM5-196).</summary>
+    public double RunsIn => _machine.AnswersIn(Base, Animator.Time, ("stunned", 0), ("flee", 1)) ?? 0;
 
     /// <summary>
     /// It gets up again (<see cref="GetsUp"/>), as soon as it lies there; the task completes when it is on

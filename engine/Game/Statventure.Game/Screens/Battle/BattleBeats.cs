@@ -61,6 +61,9 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
     /// <summary>What it began with (<see cref="AttackBegan"/>, <see cref="ItemUsed"/>, <see cref="TurnBegan"/> …); none: nobody did anything.</summary>
     public BattleEvent? Opening { get; init; }
 
+    /// <summary>Whether a turn was over after the beat before it: whoever had it has it no more as this one begins.</summary>
+    public bool TurnOver { get; init; }
+
     public List<BeatPart> Parts { get; } = [new()];
 
     /// <summary>How the fighter strikes with the weapon in its right hand (an attack).</summary>
@@ -101,10 +104,12 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
     {
         List<BattleBeat> beats = [];
         BattleBeat? open = null;
+        var over = false;
         BattleBeat Begin(BattleBeat beat)
         {
-            beats.Add(open = beat);
-            return beat;
+            beats.Add(open = beat with { TurnOver = over });
+            over = false;
+            return open;
         }
         foreach (var e in events)
         {
@@ -117,7 +122,7 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                     Blow(who, whom, e);
                     continue;
                 case TurnEnded:
-                    open = null;
+                    (open, over) = (null, true);
                     continue;
                 case TurnLost lost:
                     (open is { Kind: BeatKind.Loose } ? open : Begin(new(BeatKind.Loose))).Parts[^1].Events.Add(lost);
