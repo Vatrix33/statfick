@@ -44,7 +44,7 @@ public sealed partial class Battle
                 return;
         }
         foreach (var one in RecipientsOf(cast, part))
-            if (caster.Alive && (part.Chance is not { } chance || Roll(chance)))
+            if (cast.GoesOn && (part.Chance is not { } chance || Roll(chance)))
             {
                 // Whatever a spell does for an ally, its element does what it does to them (any Water spell puts out a fire).
                 if (one.Side == caster.Side)
@@ -92,6 +92,9 @@ public sealed partial class Battle
             case SpellPart.Dispel dispel:
                 Dispel(cast, dispel, one);
                 break;
+            case SpellPart.Trigger or SpellPart.Charge or SpellPart.NextSpell:
+                LeaveWaiting(cast, part, one, source);
+                break;
             case SpellPart.Lasting lasting:
                 var more = MoreFor(lasting.More, one, cast);
                 Give(caster, one, new AppliedEffect { Effect = more == 0 ? lasting.Effect : SpellRanks.Amounts(lasting.Effect, amount => amount + more, other => other), DurationTurns = lasting.Turns }, source);
@@ -112,9 +115,9 @@ public sealed partial class Battle
         var hit = HitOf(cast, part.DamagePercent is null ? PowerOf(cast, part.Percent) : SpellNumbers.Exact(ShareOf(cast, part.DamagePercent, null))) with
         {
             Penetration = part.Ignores?.Contains(SpellPart.Resistance) == true ? double.PositiveInfinity : part.Penetration ?? 0, PastBarriers = part.Ignores?.Contains(SpellPart.Barriers) == true,
-            Settled = part.DamagePercent is not null, Charge = LetGo(cast.Caster),
+            Settled = part.DamagePercent is not null, Charge = cast.At is null ? LetGo(cast.Caster) : 1,
         };
-        for (var strike = 0; strike < (part.Strikes ?? 1) && cast.Caster.Alive; strike++)
+        for (var strike = 0; strike < (part.Strikes ?? 1) && cast.GoesOn; strike++)
         {
             // Whose miss wasn't drawn yet it is drawn for now; one drawn for this strike may be missed each time.
             var struck = RecipientsOf(cast, part).Where(foe => !(foe.Side != cast.Caster.Side && (part.To == SpellPart.RandomEnemy ? MissedNow(cast, foe) : Misses(cast, foe)))
@@ -127,7 +130,7 @@ public sealed partial class Battle
         }
     }
 
-    static Hit HitOf(Casting cast, double power) => new(power, [cast.Numbers.Spell.Element], HitKind.Spell, cast.Caster, cast.Cause);
+    static Hit HitOf(Casting cast, double power) => new(power, [cast.Numbers.Spell.Element], HitKind.Spell, cast.Caster, cast.Cause) { Toll = cast.At is { Toll: true } };
 
     // A share of the power, or none.
     static double PowerOf(Casting cast, double? percent) => SpellNumbers.Exact(cast.Numbers.Power * (percent ?? 0) / 100);
@@ -151,7 +154,7 @@ public sealed partial class Battle
         var statuses = Enumerable.Range(at, cast.Parts.Count - at)
             .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
             .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null };
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = cast.At is null or { Strikes: true } };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

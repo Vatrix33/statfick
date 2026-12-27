@@ -138,6 +138,8 @@ public sealed partial class Battle
             target = Redirected(user, target, KindOf(weapon));
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
         var landed = Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
+        if (!sweep)
+            AttackMade(user);
         if (landed)
             GiveBack(user, strike.RefundAp, cause);
         else if (strike.MissEndsTurn && _current == user.Id && ActionPoints > 0)
@@ -169,6 +171,7 @@ public sealed partial class Battle
     void AttackOver(Fighter fighter, Weapon weapon, List<ClassSkill> ranForIt)
     {
         SpendAttack(fighter, weapon);
+        AttackMade(fighter);
         Aftermath(fighter, ranForIt);
     }
 

@@ -34,7 +34,8 @@ public sealed partial class Battle
     void Help(Casting cast, Fighter one, double healing, SpellTouch touch, out Healing done)
     {
         var before = one.Effects;
-        done = HelpWith(cast.Numbers.Spell.Element, healing, cast.Caster, one, touch, cast.Cause);
+        // What comes later isn't the cast: its element ends nothing more.
+        done = HelpWith(cast.At is null ? cast.Numbers.Spell.Element : "", healing, cast.Caster, one, touch, cast.Cause);
         var gone = before.Where(timed => timed.Effect.Harmful && !Bears(one, timed)).Select(timed => timed.Effect).OfType<BattleEffect.Status>().ToList();
         cast.PutOut.AddRange(gone.Select(status => (one, status.Id)));
         if (gone.Count > 0)
@@ -109,6 +110,8 @@ public sealed partial class Battle
     Healing HealAs(Fighter healer, Fighter fighter, double amount, Cause cause)
     {
         var done = Healed(fighter, amount, cause, healer);
+        if (done.Gain > 0)
+            AtMoment(healer, SpellPart.Trigger.Heals, fighter, amount: amount);
         if (done.CameBack > 0 && (cause.Kind != CauseKind.Class || healer.Classes.Kit.Skill(cause.Id) is not null))
             foreach (var (effect, its, _) in ClassEffects<HealingManaPercent>(healer).ToList())
                 RestoreMana(healer, SpellNumbers.Down(done.CameBack * effect.Amount / 100), its);

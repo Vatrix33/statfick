@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -177,7 +178,10 @@ public sealed partial class Battle
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
         }
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
+        {
             AnswerDamage(fighter, lost + diverted, elements, by);
+            AtMoment(fighter, SpellPart.Trigger.Hurt, amount: lost + diverted);
+        }
         return lost + diverted;
     }
 

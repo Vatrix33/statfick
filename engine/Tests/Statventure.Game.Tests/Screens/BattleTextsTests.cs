@@ -79,4 +79,16 @@ public class BattleTextsTests
         var effect = new TimedEffect("weak", "Weak", new BattleEffect.DamagePercent(-20)) { Ends = ends is { } end ? end + 1 : null };
         Assert.Equal(left, BattleTexts.TurnsLeft(effect, bearer, acting));
     }
+
+    /// <summary>A charge on a weapon says how many attacks it still has, and the turns it has besides, if it has any (GM7 step A10).</summary>
+    [Theory]
+    [InlineData(3, null, "Arcane Infusion · 3 attacks")]
+    [InlineData(1, null, "Arcane Infusion · 1 attack")]
+    [InlineData(null, 2, "Arcane Infusion · 2 turns")]
+    [InlineData(2, 1, "Arcane Infusion · 2 attacks · 1 turn")]
+    public void AChargeSaysItsAttacks(int? attacks, int? turns, string named)
+    {
+        var hero = ElementScenes.Hero();
+        Assert.Equal(named, BattleTexts.Effect(new("spell:x", "Arcane Infusion", new BattleEffect.Charge(new(), new("basic", 10, 5, 0)) { Left = attacks }) { Ends = hero.Turns + turns }, hero, acting: true));
+    }
 }

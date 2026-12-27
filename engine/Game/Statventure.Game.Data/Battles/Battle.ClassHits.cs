@@ -40,11 +40,11 @@ public sealed partial class Battle
         Math.Max(0, most) * Math.Max(0, 1 - fighter.DamageSum / Math.Max(1, MaximaOf(fighter).Hp * Math.Max(1, cutoffPercent) / 100));
 
     // World Ender: only a blow or a spell releases it.
-    Reaching<NextDamageOverload>? OverloadOf(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled
+    Reaching<NextDamageOverload>? OverloadOf(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled && !hit.Toll
         ? ClassEffects<NextDamageOverload>(hit.By).Cast<Reaching<NextDamageOverload>?>().FirstOrDefault() : null;
 
     // World Saver: neither Armor nor resistance nor anything the target has lowers it; barriers still soak it.
-    Reaching<NextDamageUnreducible>? UnreducibleBy(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled
+    Reaching<NextDamageUnreducible>? UnreducibleBy(Hit hit) => hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell && !hit.Settled && !hit.Toll
         ? ClassEffects<NextDamageUnreducible>(hit.By).Cast<Reaching<NextDamageUnreducible>?>().FirstOrDefault() : null;
 
     // The Armor Pierce the classes add to a hit.

@@ -1,0 +1,1080 @@
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
+using static Statventure.Game.Tests.BattleSpellHitsTests;
+using static Statventure.Game.Tests.CastScenes;
+using static Statventure.Game.Tests.ElementScenes;
+using At = Statventure.Game.Data.Magic.SpellPart.Trigger;
+using Spell = Statventure.Game.Data.Magic.Spell;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>
+/// What a spell leaves waiting (GM7 step A10; Docs/Game/Magic.md, "Effects"): charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss, a
+/// status or a spell. The spells the game has are cast by their own records with a power of 1000 (<see cref="Known"/>); a sentence of a draft that isn't one yet is made here.
+/// </summary>
+public class BattleSpellChargesTests
+{
+    // ---------- What the tests share ----------
+
+    /// <summary>The draws of a blow that lands, and is no critical one; and of one that misses.</summary>
+    const double Lands = 0, Plain = 0.999, Misses = 0.999;
+
+    /// <summary>A chance that doesn't come.</summary>
+    const double Fails = 0.999;
+
+    const string Sword = ClassScenes.Sword, Dagger = ClassScenes.Dagger, Bow = ClassScenes.Bow, Staff = ClassScenes.Staff;
+
+    static ActorEquipment Holding(string weapon, string? other = null) => new() { PrimaryHand = weapon, OffHand = other };
+
+    static IReadOnlyList<BattleEvent> Swing(Table table, Fighter target, params double[] draws) => table.Do(battle => battle.Attack(target), draws);
+
+    /// <summary>What spells took from somebody in these events, each loss by itself.</summary>
+    static double[] BySpells(IEnumerable<BattleEvent> happened, Fighter fighter) => [.. Losses(happened, fighter.Id).Where(lost => lost.Cause.Kind == CauseKind.Spell).Select(lost => lost.Amount)];
+
+    static double ByBlow(IEnumerable<BattleEvent> happened, Fighter fighter) => Losses(happened, fighter.Id).First(lost => lost.Cause.Kind != CauseKind.Spell).Amount;
+
+    /// <summary>A battle of spells that wait for a later step's rule besides.</summary>
+    static Table Unfinished(Spell spell, params Fighter[] fighters) => Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell }, unfinished: true), fighters);
+
+    static BattleEffect.Charge? ChargeOn(Fighter fighter) => fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Charge>().SingleOrDefault();
+
+    static SpellPart.Charge Charges(int? attacks, int? turns, params SpellPart[] then) => new() { To = SpellPart.Self, Attacks = attacks, Turns = turns, Then = then };
+
+    static At Waits(string at, int turns, params SpellPart[] then) => new() { To = SpellPart.Self, At = at, Turns = turns, Then = then };
+
+    // ---------- Charges on the weapon ----------
+
+    /// <summary>1000 Seagulls: "your next three attacks each deal [X] more Lightning damage, with a 15% chance to Shock". A hit uses one, a miss keeps it.</summary>
+    [Fact]
+    public void AChargeIsUsedByAHitAndKeptByAMiss()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("1000-seagulls-lightning-damage"), hero, foe);
+        Assert.Equal("SpellCast ManaLost EffectBegan", Told(table.Cast()));
+        // It is the hero's until its attacks are over: no turn ends it.
+        Assert.Equal((3, null, "hero"), (ChargeOn(hero)!.Left, hero.Effects.Single().Ends, hero.Effects.Single().By));
+        for (var left = 2; left >= 0; left--)
+        {
+            table.UntilNextTurnOf(hero);
+            Assert.Empty(BySpells(Swing(table, foe, Misses), foe));
+            Assert.Equal(left + 1, ChargeOn(hero)!.Left);
+            var happened = Swing(table, foe, Lands, Plain, left == 0 ? 0.149 : 0.15);
+            Assert.Equal([1000], BySpells(happened, foe));
+            Assert.Equal(("lightning", "hero", "1000 Seagulls"), Losses(happened, "foe")[1] is { } lost ? (lost.Element, lost.By, lost.Cause.Name) : default);
+            Assert.Equal((left == 0 ? null : left, left == 0 ? "shocked" : ""), (ChargeOn(hero)?.Left, Borne(foe)));
+            // That it is over is told by nothing: its last blow was.
+            Assert.DoesNotContain(happened, one => one is EffectEnded);
+        }
+        Assert.Empty(BySpells(Swing(table, foe, Lands, Plain), foe));
+    }
+
+    /// <summary>
+    /// The charges of the game's spells: how many attacks or turns each lasts, and what each blow leaves by which chance: Arcane Infusion, Electrocute, Flame Blade, Knocked, Manastrike,
+    /// 1000 Seagulls, Seismic Charge and Static Surge. (Knocked's stun is A13's.)
+    /// </summary>
+    [Theory]
+    [InlineData("arcane-infusion-basic-support", 2, null, "exposed", 50, 2)]
+    [InlineData("electrocute-lightning-damage", 1, null, "shocked", 40, null)]
+    [InlineData("flame-blade-fire-support", null, 2, "burning", 20, 2)]
+    [InlineData("knocked-earth-damage", 1, null, "cracked", 40, 3)]
+    [InlineData("manastrike-basic-damage", 1, null, "exposed", 50, 2)]
+    [InlineData("1000-seagulls-lightning-damage", 3, null, "shocked", 15, null)]
+    [InlineData("seismic-charge-earth-support", null, 3, "cracked", 50, 3)]
+    [InlineData("static-surge-lightning-support", null, 2, "shocked", 30, null)]
+    public void EachBlowDealsThePowerMoreAndMayLeaveItsStatus(string id, int? attacks, int? turns, string status, double chance, int? lasts)
+    {
+        foreach (var comes in new[] { true, false })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var spell = Known(id);
+            var table = Unfinished(spell, hero, foe);
+            table.Cast(spell.Target == Spell.Ally ? hero : null);
+            Assert.Equal((attacks, turns is { } last ? hero.Turns + last : null), (ChargeOn(hero)!.Left, hero.Effects.Single(timed => timed.Effect is BattleEffect.Charge).Ends));
+            table.UntilNextTurnOf(hero);
+            Assert.Equal([1000], BySpells(Swing(table, foe, Lands, Plain, chance / 100 - (comes ? 0.001 : 0)), foe));
+            Assert.Equal(comes ? status : "", Borne(foe));
+            if (comes && lasts is { } whole)
+                Assert.Equal(foe.Turns + whole + (status == "burning" ? 0 : 1), On(foe, status)!.Ends);
+        }
+    }
+
+    /// <summary>Flame Blade, Seismic Charge, Static Surge: "the weapon of yourself or an ally … for 2 turns: each attack": as many as they make, on the ally's own weapon and in the ally's name.</summary>
+    [Fact]
+    public void AChargeForTurnsIsWithEveryAttackOfItsBearers()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Known("static-surge-lightning-support"), hero, friend, foe);
+        table.Cast(friend);
+        table.UntilNextTurnOf(friend);
+        for (var attack = 0; attack < 2; attack++)
+        {
+            var happened = Swing(table, foe, Lands, Plain, Fails);
+            Assert.Equal([1000], BySpells(happened, foe));
+            Assert.Equal("friend", Losses(happened, "foe")[1].By);
+        }
+        // The hero's own weapon has nothing of it; whoever gave it may have fallen.
+        table.UntilNextTurnOf(hero);
+        Assert.Empty(BySpells(Swing(table, foe, Lands, Plain), foe));
+        Hurt(hero, 0);
+        table.UntilNextTurnOf(friend);
+        Assert.Equal([1000], BySpells(Swing(table, foe, Lands, Plain, Fails), foe));
+        Assert.Contains(table.UntilNextTurnOf(friend), one => one is EffectEnded { Fighter: "friend", Effect.Name: "Static Surge" });
+        Assert.Empty(BySpells(Swing(table, foe, Lands, Plain), foe));
+    }
+
+    /// <summary>Flame Blade: "Burning takes 15 % of the attack": of the whole of it, the blow and the added Fire damage (GM7-64).</summary>
+    [Fact]
+    public void WhatAChargedBlowLeavesIsAShareOfTheWholeAttack()
+    {
+        var (hero, foe) = (Hero(worn: Holding(Sword)), Foe());
+        var table = Begun(Known("flame-blade-fire-support"), hero, foe);
+        table.Cast(hero);
+        table.UntilNextTurnOf(hero);
+        var happened = Swing(table, foe, Lands, Plain, Comes);
+        var blow = ByBlow(happened, foe);
+        Assert.InRange(blow, 10, 900);
+        Assert.Equal(Math.Floor((blow + 1000) * 0.15 + 1e-9), Math.Floor(Status(foe, "burning").Amount + 1e-9));
+    }
+
+    /// <summary>Rock Body: "your unarmed blows": bare hands, and a quarterstaff as with all that is for the unarmed; Armor +20 % for as long.</summary>
+    [Fact]
+    public void AChargeIsForTheWeaponsItNames()
+    {
+        double[] Of(string? weapon, SpellPart.Charge charge)
+        {
+            var (hero, foe) = (Hero(worn: weapon is null ? null : Holding(weapon)), Foe());
+            var table = Begun(Casts(Spell.Nobody, charge), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            var struck = BySpells(Swing(table, foe, Lands, Plain), foe);
+            Assert.Equal(struck.Length == 0 ? 2 : 1, ChargeOn(hero)!.Left);
+            return struck;
+        }
+        var rock = Charges(2, null) with { WeaponType = "unarmed" };
+        Assert.Equal((1, 1, 0, 0), (Of(null, rock).Length, Of(Staff, rock).Length, Of(Sword, rock).Length, Of(Bow, rock).Length));
+        // "Your next attack, melee or ranged", and one for either alone.
+        Assert.Equal((1, 1, 1), (Of(null, Charges(2, null)).Length, Of(Sword, Charges(2, null)).Length, Of(Bow, Charges(2, null)).Length));
+        Assert.Equal((1, 0), (Of(Sword, rock with { WeaponType = "melee" }).Length, Of(Bow, rock with { WeaponType = "melee" }).Length));
+        var (body, other) = (Hero(), Foe());
+        var table = Begun(Known("rock-body-earth-support"), body, other);
+        var armor = table.Battle.ValuesOf(body).Armor;
+        table.Cast();
+        Assert.Equal((body.Turns + 3, body.Turns + 3), (body.Effects[0].Ends, body.Effects[1].Ends));
+        Assert.Contains(body.Effects, timed => timed.Effect is BattleEffect.DefensePercent { Amount: 20 });
+        table.UntilNextTurnOf(body);
+        Assert.Equal([1000], BySpells(Swing(table, other, Lands, Plain, 0.299), other));
+        Assert.Equal("cracked", Borne(other));
+    }
+
+    /// <summary>Wounded Claw: "[X] more Blood damage and heals you for a quarter of it, with a 40% chance to cause Bleeding for 3 turns": of what the charge added (GM7-8), as much as it really took.</summary>
+    [Fact]
+    public void ADrainInAChargeGoesByWhatItAdded()
+    {
+        double Of(FighterTraits? traits, double barrier = 0)
+        {
+            var (hero, foe) = (Hero(), Foe(traits));
+            var table = Begun(Casts(Spell.Nobody, Charges(1, null, new SpellPart.Drain { Percent = 25 }, Puts(SpellPart.Other, "bleeding") with { Chance = 40, SharePercent = 10 })), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            Hurt(hero, 100);
+            foe.Barrier = barrier;
+            var happened = Swing(table, foe, Lands, Plain, 0.399);
+            Assert.Equal("bleeding", Borne(foe));
+            return Healed(happened, "hero");
+        }
+        Assert.Equal(250, Of(null));
+        Assert.Equal(150, Of(Resisting("none", 40)));
+        Assert.Equal(0, Of(null, barrier: 5000));
+    }
+
+    /// <summary>Sanguine Pact, Bloodbrand: the healing by a share of all of it is the same sum; Shroud of Silence: "always Hexes the target": the chance is drawn at 100 % too (GM5-P4).</summary>
+    [Fact]
+    public void AStatusOfAChargeWithoutAChanceAlwaysComes()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Charges(1, null, Puts(SpellPart.Other, "hexed"))), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Swing(table, foe, Lands, Plain, Fails);
+        Assert.Equal("hexed", Borne(foe));
+    }
+
+    /// <summary>Pierce In: "your next attack ignores 35% of the target's Armor": the blow does; what the charge adds is a spell's, which Armor doesn't stop at all.</summary>
+    [Fact]
+    public void AChargedBlowPassesByArmor()
+    {
+        (double Blow, double Added) Of(double armor, double? pierces, double own = 0)
+        {
+            var (hero, foe) = (Hero(worn: Holding(Sword)), Foe());
+            Bear(foe, For(99, new BattleEffect.DefenseFlat(DefenseKeys.Armor, armor)));
+            var table = Begun(Casts(Spell.Nobody, Charges(1, null) with { ArmorPiercePercent = pierces }), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            if (own > 0)
+                Bear(hero, For(99, new BattleEffect.ArmorPiercePercent(own)));
+            var happened = Swing(table, foe, Lands, Plain);
+            return (ByBlow(happened, foe), BySpells(happened, foe).Single());
+        }
+        Assert.Equal((1000, 1000), (Of(0, null).Added, Of(100, null).Added));
+        Assert.True(Of(0, null).Blow > Of(100, 35).Blow && Of(100, 35).Blow > Of(100, null).Blow, $"{Of(0, null)} {Of(100, 35)} {Of(100, null)}");
+        // As much as any other that is for the weapon, and together with it.
+        Assert.Equal(Of(100, null, own: 35), Of(100, 35));
+        Assert.Equal(Of(100, null, own: 55), Of(100, 35, own: 20));
+    }
+
+    /// <summary>Bless Weapon: "half more against Devils, Demons and the Undead".</summary>
+    [Fact]
+    public void AChargeMayDoMoreToSome()
+    {
+        double Of(string? race)
+        {
+            var (hero, foe) = (Hero(), Foe(race: race));
+            var table = Begun(Casts(Spell.Nobody, Charges(null, 2) with { More = [More(50, new() { Races = ["dwarf", "orc"] })] }), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            return BySpells(Swing(table, foe, Lands, Plain), foe).Single();
+        }
+        Assert.Equal((1500, 1000), (Of("dwarf"), Of("elf")));
+    }
+
+    /// <summary>What a charge adds is a spell's damage of its element: resisted as that and pierced as ranks say, never critical, and no spell of its own: it sets off no reaction (GM7-23) and no trap.</summary>
+    [Fact]
+    public void TheAddedDamageIsNoSpellByItself()
+    {
+        IReadOnlyList<BattleEvent> Of(Fighter foe, double critical = Plain, params TimedEffect[] bears)
+        {
+            var hero = Hero();
+            var table = Begun(Casts(Spell.Nobody, Charges(1, null)) with { Element = "lightning" }, hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            Bear(foe, bears);
+            return Swing(table, foe, Lands, critical);
+        }
+        var foe = Foe(Resisting("lightning", 30));
+        Assert.Equal([700], BySpells(Of(foe), foe));
+        foe = Foe();
+        var happened = Of(foe, critical: 0);
+        Assert.True(happened.OfType<StrikeLanded>().Single().Critical);
+        Assert.Equal([1000], BySpells(happened, foe));
+        // The Soaked are struck by lightning, and nothing comes of it: a spell cast on them sets off a reaction.
+        happened = Of(foe = Foe(), Plain, Bearing("soaked"), new("rune", "Spell Rune", new BattleEffect.Trap(TrapKind.SpellRune, 50, 0, 1)) { By = "foe" });
+        Assert.Equal([1000], BySpells(happened, foe));
+        Assert.DoesNotContain(happened, one => one is ElementsReacted or TrapSprung);
+        Assert.Contains(foe.Effects, timed => timed.Effect is BattleEffect.Trap { Left: 1 });
+    }
+
+    static TimedEffect Bearing(string status, int ends = 9) => new($"status:{status}", status, new BattleEffect.Status(status, Rules.Elements.Statuses[status], 1, 1, 0, [])) { Ends = ends };
+
+    /// <summary>The first hand's alone: the second weapon's blow is a part of the same attack.</summary>
+    [Fact]
+    public void TheOffHandStrikesWithoutIt()
+    {
+        var (hero, foe) = (Hero(worn: Holding(Dagger, Dagger)), Foe());
+        var table = Begun(Casts(Spell.Nobody, Charges(2, null)), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        var happened = Swing(table, foe, Lands, Plain, Lands, Plain);
+        Assert.Equal((2, 1), (happened.OfType<StrikeLanded>().Count(), BySpells(happened, foe).Length));
+        Assert.Equal(1, ChargeOn(hero)!.Left);
+        // The first hand misses and the second lands: the charge is there still.
+        Assert.Empty(BySpells(Swing(table, foe, Misses, Lands, Plain), foe));
+        Assert.Equal(1, ChargeOn(hero)!.Left);
+    }
+
+    /// <summary>A blow that fells its target used the charge up, and what it would have added has nobody to strike.</summary>
+    [Fact]
+    public void ABlowThatFellsUsesTheChargeUp()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Charges(1, null, new SpellPart.Drain { Percent = 50 }, Puts(SpellPart.Other, "hexed"))), hero, foe, Foe(id: "other"));
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Hurt(foe, 1);
+        var happened = Swing(table, foe, Lands, Plain, NoArtifact);
+        Assert.Contains(happened, one => one is Fell);
+        Assert.Empty(BySpells(happened, foe));
+        Assert.Null(ChargeOn(hero));
+    }
+
+    /// <summary>An attack that strikes several is one attack: each of them takes what the charge adds, and it is used once (Vulcanic Charge's way over all enemies).</summary>
+    [Fact]
+    public void AnAttackThatStrikesSeveralUsesItOnce()
+    {
+        var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, Charges(2, null)), ["sweep"] = Casts(Spell.Nobody, new SpellPart.WeaponAttack { To = SpellPart.AllEnemies }) }), hero, foe, other);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        var happened = table.Do(battle => battle.Cast("sweep"), Lands, Plain, Lands, Plain);
+        Assert.All(new[] { foe, other }, struck => Assert.Equal([1000], BySpells(happened, struck).Where(lost => lost > 0)));
+        Assert.Equal(1, ChargeOn(hero)!.Left);
+    }
+
+    /// <summary>What the one who picks a target is shown counts the charge as the blow will: critical or not, by the target's resistance.</summary>
+    [Fact]
+    public void TheOutlookOfAnAttackHasTheChargeInIt()
+    {
+        foreach (var (critical, draw) in new[] { (false, Plain), (true, 0.0) })
+        {
+            var (hero, foe) = (Hero(worn: Holding(Sword)), Foe(Resisting("none", 30)));
+            Bear(foe, For(99, new BattleEffect.DefenseFlat(DefenseKeys.Armor, 80)));
+            var table = Begun(Casts(Spell.Nobody, Charges(2, null) with { ArmorPiercePercent = 50, More = [More(10)] }), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(hero);
+            var strike = table.Battle.OutlookOf(hero, foe).Single();
+            var happened = Swing(table, foe, Lands, draw);
+            Assert.Equal(Damage(happened, foe), critical ? strike.CriticalDamage : strike.Damage);
+            Assert.Equal([770], BySpells(happened, foe));
+        }
+    }
+
+    /// <summary>Of two charges both strike, what came first first; the same spell again gives what it gives anew (GM5-8).</summary>
+    [Fact]
+    public void SeveralChargesLieSideBySide()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Charges(1, null) with { Percent = 10 }, Charges(3, null) with { Percent = 20 }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([100, 200], BySpells(Swing(table, foe, Lands, Plain), foe));
+        Assert.Equal([200], BySpells(Swing(table, foe, Lands, Plain), foe));
+        table.CastAgain(hero);
+        Assert.Equal([1, 3], hero.Effects.Select(timed => ((BattleEffect.Charge)timed.Effect).Left));
+    }
+
+    // ---------- Answers to a blow ----------
+
+    /// <summary>Burning Cloak: "melee attackers take [X] Fire damage, with a 50% chance to be set Burning for 2 turns": 15 % of [X] (GM7-7), for 2 turns, whatever the blow took.</summary>
+    [Fact]
+    public void ACloakAnswersEveryMeleeBlow()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("burning-cloak-fire-support"), hero, foe);
+        table.Cast();
+        Assert.Equal((hero.Turns + 2, "hero"), (hero.Effects.Single().Ends, hero.Effects.Single().By));
+        table.UntilNextTurnOf(foe);
+        var happened = Swing(table, hero, Lands, Plain, 0.499);
+        Assert.Equal([1000], BySpells(happened, foe));
+        Assert.Equal(("fire", "hero", "Burning Cloak"), Losses(happened, "foe").Single() is { } lost ? (lost.Element, lost.By, lost.Cause.Name) : default);
+        Assert.Equal((150, foe.Turns + 2), (Status(foe, "burning").Amount, On(foe, "burning")!.Ends));
+        // Each blow; one that takes nothing too; none that misses.
+        hero.Barrier = 1e6;
+        Assert.Equal([1000], BySpells(Swing(table, hero, Lands, Plain, 0.5), foe));
+        Assert.Empty(BySpells(Swing(table, hero, Misses), foe));
+    }
+
+    /// <summary>"Melee attackers": no arrow and no spell; without a kind every attack and every spell that strikes is one.</summary>
+    [Fact]
+    public void AnAnswerIsToTheKindsOfAttackItNames()
+    {
+        double[] Of(IReadOnlyList<string>? kinds, string? weapon, bool spell = false, bool strikes = true)
+        {
+            var (hero, foe) = (Hero(), Foe(worn: weapon is null ? null : Holding(weapon)));
+            var table = Begun(RulesWith(new Dictionary<string, Spell>
+            {
+                [Id] = Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other)) with { AttackKinds = kinds }), ["bolt"] = Casts(Spell.Enemy, strikes ? Strikes(SpellPart.Target, 10) : Puts(SpellPart.Target, "hexed")),
+            }), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(foe);
+            return BySpells(spell ? table.Do(battle => battle.Cast("bolt", hero), [Hits, .. strikes ? Array.Empty<double>() : [Comes]]) : Swing(table, hero, Lands, Plain), foe);
+        }
+        Assert.Equal((1, 0, 0), (Of(["melee"], null).Length, Of(["melee"], Bow).Length, Of(["melee"], null, spell: true).Length));
+        Assert.Equal((0, 1, 1), (Of(["ranged", "spell"], null).Length, Of(["ranged", "spell"], Bow).Length, Of(["ranged", "spell"], null, spell: true).Length));
+        Assert.Equal((1, 1, 1), (Of(null, null).Length, Of(null, Bow).Length, Of(null, null, spell: true).Length));
+        // A spell that only leaves something hasn't struck.
+        Assert.Empty(Of(null, null, spell: true, strikes: false));
+    }
+
+    /// <summary>Phoenix Ward: "the whole party": whoever is struck answers themselves, when its caster has fallen too.</summary>
+    [Fact]
+    public void AWardOnTheWholePartyAnswersForWhomeverIsStruck()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Known("phoenix-ward-fire-support"), hero, friend, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        foreach (var struck in new[] { hero, friend })
+        {
+            var happened = Swing(table, struck, Lands, Plain, struck == hero ? 0.299 : 0.3);
+            Assert.Equal((struck.Id, 1000), Losses(happened, "foe").Single() is { } lost ? (lost.By, lost.Amount) : default);
+        }
+        Assert.Equal("burning", Borne(foe));
+        Hurt(hero, 0);
+        table.UntilNextTurnOf(foe);
+        Assert.Equal([1000], BySpells(Swing(table, friend, Lands, Plain, Fails), foe));
+    }
+
+    /// <summary>Static Veil: Evasion +15 % for as long, and a chance to Shock whoever strikes. An answer sets off no reaction and draws no miss (GM7-23, "Only a cast spell reacts").</summary>
+    [Fact]
+    public void AnAnswerIsNoSpellByItself()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("static-veil-lightning-support"), hero, foe);
+        table.Cast();
+        Assert.Contains(hero.Effects, timed => timed.Effect is BattleEffect.DefensePercent { Amount: 15 });
+        table.UntilNextTurnOf(foe);
+        Bear(foe, Bearing("soaked"), For(9, Dodging));
+        var happened = Swing(table, hero, Lands, Plain, 0.499);
+        Assert.Equal([1000], BySpells(happened, foe));
+        Assert.DoesNotContain(happened, one => one is ElementsReacted or SpellMissed);
+        Assert.Contains("shocked", Borne(foe), StringComparison.Ordinal);
+    }
+
+    static readonly BattleEffect Dodging = new BattleEffect.SpellsMissPercent(100);
+
+    /// <summary>Two who both answer: the blow is answered, the answer isn't, and neither calls the other again. Losses that answer losses end as well.</summary>
+    [Fact]
+    public void NoTwoAnswersCallEachOther()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other)), Waits(At.Hurt, 9, Strikes(SpellPart.AllEnemies, 10))), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        table.Cast();
+        // The hero is hurt (100 to the foe, who is hurt: 100 to the hero, whose loss is being answered), then answers the blow (1000, whose loss is answered: 100 to the hero, 100 to the foe).
+        var happened = Swing(table, hero, Lands, Plain);
+        Assert.Equal([100, 1000, 100], BySpells(happened, foe));
+        Assert.Equal([100, 100], BySpells(happened, hero));
+        Assert.Equal((2, 2), (hero.Effects.Count, foe.Effects.Count));
+    }
+
+    /// <summary>Crimson Shroud: "melee attackers take [X] Blood damage, with a 50% chance to Bleed, and you heal for half of what they take": of the answer's own damage, not of the blow.</summary>
+    [Fact]
+    public void AnAnswersDrainGoesByWhatTheAttackerTook()
+    {
+        var (hero, foe) = (Hero(), Foe(Resisting("none", 20)));
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 2, Strikes(SpellPart.Other), Puts(SpellPart.Other, "bleeding") with { Chance = 50 }, new SpellPart.Drain { Percent = 50 }) with { AttackKinds = ["melee"] }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Hurt(hero, 5000);
+        Assert.Equal(400, Healed(Swing(table, hero, Lands, Plain, 0.499), "hero"));
+        Assert.Equal("bleeding", Borne(foe));
+        // Before an own hit a share is the blow's.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 2, new SpellPart.Heal { To = SpellPart.Bearer, DamagePercent = 50 })), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        var happened = Swing(table, hero, Lands, Plain);
+        Assert.Equal(Math.Floor(Damage(happened, hero) / 2), Healed(happened, "hero"));
+    }
+
+    /// <summary>Sapling Guard: "the first enemy to strike is Rooted"; Black Sanctuary: "the next": once, and then it is gone. Frost Armor, Eclipse Mantle: a status without damage.</summary>
+    [Fact]
+    public void AnAnswerMayBeForSoManyTimes()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Puts(SpellPart.Other, "hexed")) with { Uses = 2 }), hero, foe);
+        table.Cast();
+        for (var left = 1; left >= 0; left--)
+        {
+            table.UntilNextTurnOf(foe);
+            foe.Effects = [];
+            Assert.Empty(BySpells(Swing(table, hero, Lands, Plain, Fails), foe));
+            Assert.Equal(("hexed", left == 0 ? 0 : 1), (Borne(foe), hero.Effects.Count));
+        }
+        foe.Effects = [];
+        table.UntilNextTurnOf(foe);
+        Swing(table, hero, Lands, Plain);
+        Assert.Equal("", Borne(foe));
+    }
+
+    /// <summary>So many times in one of its bearer's turns: the count is of the turn it is in, and begins anew with the next.</summary>
+    [Fact]
+    public void AnAnswerMayBeForSoManyTimesATurn()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other)) with { UsesEachTurn = 1 }), hero, foe);
+        table.Cast();
+        for (var turn = 0; turn < 2; turn++)
+        {
+            table.UntilNextTurnOf(foe);
+            Assert.Equal(1, BySpells(Swing(table, hero, Lands, Plain), foe).Length);
+            Assert.Empty(BySpells(Swing(table, hero, Lands, Plain), foe));
+        }
+    }
+
+    /// <summary>Whoever the answer fells is gone, and one who has fallen by the blow answers nothing (GM5-7).</summary>
+    [Fact]
+    public void TheFallenAnswerNothing()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other)) with { To = SpellPart.AllAllies }), hero, friend, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Hurt(friend, 1);
+        Assert.Empty(BySpells(Swing(table, friend, Lands, Plain), foe));
+        Hurt(foe, 5);
+        Assert.Contains(Swing(table, hero, Lands, Plain, NoArtifact), one => one is Fell { Fighter: "foe" });
+    }
+
+    // ---------- Answers to a miss ----------
+
+    /// <summary>
+    /// Aerial Riposte: "every attack that misses you is answered with [X] Wind damage": each of them, not one a turn, of any weapon; and by the record, which names no kind of attack, a spell that misses
+    /// too (GM7-80, open).
+    /// </summary>
+    [Fact]
+    public void EveryMissIsAnswered()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known("aerial-riposte-wind-support"), ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target, 10)) }), hero, friend, foe);
+        table.Cast();
+        Assert.Contains(hero.Effects, timed => timed.Effect is BattleEffect.DefensePercent { Amount: 20 });
+        table.UntilNextTurnOf(foe);
+        for (var miss = 0; miss < 2; miss++)
+        {
+            var happened = Swing(table, hero, Misses);
+            Assert.Equal([1000], BySpells(happened, foe));
+            Assert.Equal(("wind", "hero"), Losses(happened, "foe").Single() is { } lost ? (lost.Element, lost.By) : default);
+        }
+        // Not one that hits, nor one that misses somebody else.
+        table.UntilNextTurnOf(foe);
+        Assert.Empty(BySpells(Swing(table, hero, Lands, Plain), foe));
+        Assert.Empty(BySpells(Swing(table, friend, Misses), foe));
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known("aerial-riposte-wind-support"), ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target, 10)) }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Bear(hero, For(9, Dodging));
+        var missed = table.Do(battle => battle.Cast("bolt", hero), Hits);
+        Assert.Equal("SpellCast ManaLost SpellMissed HpLost", Told(missed));
+        Assert.Equal([1000], BySpells(missed, foe));
+    }
+
+    // ---------- At the start of turns ----------
+
+    /// <summary>
+    /// Arcane Cataclysm: "it strikes them again at the start of your next turn for half of that": once, everybody who stands then, each with a miss of their own to draw, and as the spell's own strike it
+    /// sets off reactions (GM7-23) and is answered.
+    /// </summary>
+    [Fact]
+    public void ALaterStrikeIsTheSpellsOwn()
+    {
+        var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = Begun(Known("arcane-cataclysm-basic-damage"), hero, foe, other);
+        Assert.Equal([1000], BySpells(table.Cast(null, Hits, Hits), foe));
+        Bear(other, For(9, Dodging));
+        var happened = table.UntilNextTurnOf(hero, Hits, Hits);
+        Assert.Equal([500], BySpells(happened, foe));
+        Assert.Equal("hero", Losses(happened, "foe").Single().By);
+        Assert.Empty(BySpells(happened, other));
+        Assert.Contains(happened, one => one is SpellMissed { Target: "other" });
+        Assert.Empty(hero.Effects);
+        Assert.Empty(BySpells(table.UntilNextTurnOf(hero), foe));
+        // Ball Lightning on the Soaked, by one whose own weapon's answers it meets.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Known("ball-lightning-lightning-damage"), hero, foe);
+        table.Cast();
+        Bear(foe, Bearing("soaked"));
+        Assert.Contains(table.UntilNextTurnOf(hero, 0, Hits, Fails), one => one is ElementsReacted);
+    }
+
+    /// <summary>Null Star: "at the start of each of your next 2 turns it strikes them again for 55% of that and Exposes them" for 2 turns.</summary>
+    [Fact]
+    public void AStarStrikesInEachOfTheNextTurns()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("null-star-basic-damage"), hero, foe);
+        table.Cast(null, Hits);
+        for (var turn = 0; turn < 2; turn++)
+        {
+            foe.Effects = [];
+            Assert.Equal([550], BySpells(table.UntilNextTurnOf(hero, Hits, Fails), foe));
+            Assert.Equal(("exposed", foe.Turns + 3), (Borne(foe), On(foe, "exposed")!.Ends));
+        }
+        Assert.Empty(BySpells(table.UntilNextTurnOf(hero), foe));
+    }
+
+    /// <summary>Ball Lightning: "at the start of each of your turns it strikes a random enemy for [X] Lightning damage, with a 20% chance to Shock": three turns, whom it strikes drawn each time, and Shocked is whoever was struck.</summary>
+    [Fact]
+    public void ABallStrikesOneDrawnEachTurn()
+    {
+        var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = Begun(Known("ball-lightning-lightning-damage"), hero, foe, other);
+        Assert.Equal("SpellCast ManaLost EffectBegan", Told(table.Cast()));
+        foreach (var (draw, struck, spared) in new[] { (0.4, foe, other), (0.6, other, foe), (0.6, other, foe) })
+        {
+            var happened = table.UntilNextTurnOf(hero, draw, Hits, 0.199);
+            Assert.Equal([1000], BySpells(happened, struck));
+            Assert.Empty(BySpells(happened, spared));
+            Assert.Equal(("shocked", ""), (Borne(struck), Borne(spared)));
+        }
+        Assert.Empty(hero.Effects);
+        // The look ahead draws nothing: whom of two it strikes isn't foretold, but one alone it does, who falls of it.
+        table.CastAgain(hero);
+        Hurt(foe, 10);
+        Assert.Equal(["foe", "other", "hero", "foe"], table.Battle.Forecast(4));
+        Hurt(other, 0);
+        Assert.Equal(["foe"], table.Battle.Forecast(4));
+    }
+
+    /// <summary>What fell on the way is struck no more, and a caster who falls takes what waits on them along (GM5-7).</summary>
+    [Fact]
+    public void WhatWaitsOnTheFallenIsGone()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Known("arcane-cataclysm-basic-damage"), hero, friend, foe);
+        table.Cast(null, Hits);
+        Hurt(hero, 0);
+        table.UntilNextTurnOf(friend);
+        Assert.Empty(BySpells(table.UntilNextTurnOf(friend), foe));
+    }
+
+    // ---------- On an enemy ----------
+
+    /// <summary>Suffocate: "at the start of each of its next 2 turns it chokes for 60% of that again"; Volt Pike once for 40 %: a loss like Burning's, that sets off no reaction and nothing answers (GM7-P9).</summary>
+    [Theory]
+    [InlineData("suffocate-wind-damage", 600, 2)]
+    [InlineData("volt-pike-lightning-damage", 400, 1)]
+    public void ATollIsTakenAtTheStartOfItsBearersTurns(string id, double toll, int turns)
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known(id), hero, foe);
+        table.Cast(foe, Hits);
+        Assert.Equal(("hero", true), (foe.Effects.Single().By, foe.Effects.Single().Effect.Harmful));
+        // The Soaked would be struck by lightning, the Burning fanned by wind; and a spell that struck would spring this and be answered.
+        Bear(foe, Bearing("soaked"), Bearing("burning"), For(9, Dodging), new("rune", "Spell Rune", new BattleEffect.Trap(TrapKind.SpellRune, 50, 0, 1)) { By = "foe" },
+            For(9, new BattleEffect.Trigger(Waits(At.Struck, 9, Strikes(SpellPart.Other)), new("none", 1000, 0, 0)), "answer"));
+        for (var turn = 0; turn < turns; turn++)
+        {
+            var happened = table.UntilNextTurnOf(foe);
+            Assert.Equal([toll], BySpells(happened, foe));
+            Assert.Equal("hero", Losses(happened, "foe").Single(lost => lost.Cause.Kind == CauseKind.Spell).By);
+            Assert.Empty(Losses(happened, "hero"));
+            Assert.DoesNotContain(happened, one => one is ElementsReacted or SpellMissed or TrapSprung);
+        }
+        Assert.Empty(BySpells(table.UntilNextTurnOf(foe), foe));
+        Assert.DoesNotContain(foe.Effects, timed => timed.Key == $"spell:{Id}");
+    }
+
+    /// <summary>It goes on when its caster has fallen, as Burning does (GM5-7), and is as large as a hit: resisted, soaked by a barrier, and cured like any harm.</summary>
+    [Fact]
+    public void ATollIsASizeOfTheSpellsAndGoesOnWithoutItsCaster()
+    {
+        double[] Of(FighterTraits? traits, Action<Fighter, Fighter> before)
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe(traits));
+            var table = Begun(Known("suffocate-wind-damage"), hero, friend, foe);
+            table.Cast(foe, Hits);
+            before(hero, foe);
+            return BySpells(table.UntilNextTurnOf(foe), foe);
+        }
+        Assert.Equal([600], Of(null, (hero, _) => Hurt(hero, 0)));
+        Assert.Equal([450], Of(Resisting("wind", 25), (_, _) => { }));
+        Assert.Equal([100], Of(null, (_, foe) => foe.Barrier = 500));
+        // What makes its caster's spells strike harder by then makes it larger, as what makes the one it lies on take more does.
+        Assert.Equal([900], Of(null, (hero, _) => Bear(hero, For(9, new BattleEffect.SpellDamagePercent(50)))));
+        var (caster, struck) = (Hero(), Foe());
+        var cured = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known("suffocate-wind-damage"), ["cure"] = Casts(Spell.Nobody, new SpellPart.Cure { To = SpellPart.Self, Amount = 1 }) }), caster, struck);
+        cured.Cast(struck, Hits);
+        Assert.Equal([600], BySpells(cured.UntilNextTurnOf(struck), struck));
+        cured.Do(battle => battle.Cast("cure"), 0);
+        Assert.Empty(BySpells(cured.UntilNextTurnOf(struck), struck));
+    }
+
+    /// <summary>Glyph of Exposure: "at the start of each of its next 3 turns it is Exposed once more"; Static Cage: "loses 2 AP at the start of each of its turns" for 2 (that it can't flee is A24's).</summary>
+    [Fact]
+    public void AStatusComesAgainAtTheStartOfEachTurn()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("glyph-of-exposure-basic-damage"), hero, foe);
+        table.Cast(foe, Hits);
+        Assert.Equal("Glyph of Exposure", Borne(foe));
+        for (var turn = 0; turn < 3; turn++)
+        {
+            foe.Effects = [.. foe.Effects.Where(timed => timed.Effect is not BattleEffect.Status)];
+            table.UntilNextTurnOf(foe, Fails);
+            Assert.Equal((foe.Turns + 2, "hero"), (On(foe, "exposed")!.Ends, On(foe, "exposed")!.By));
+        }
+        table.UntilNextTurnOf(foe);
+        Assert.DoesNotContain(foe.Effects, timed => timed.Effect is BattleEffect.Trigger);
+
+        (hero, foe) = (Hero(), Foe());
+        table = Unfinished(Known("static-cage-lightning-damage"), hero, foe);
+        table.Cast(foe, Hits);
+        for (var turn = 0; turn < 2; turn++)
+        {
+            Assert.Contains(new ActionPointsLost("foe", 2, ActionPointLoss.Shock), table.UntilNextTurnOf(foe, Fails));
+            Assert.Equal(table.Battle.ActionPointsOf(foe) - 2, table.Battle.ActionPoints);
+        }
+        Assert.DoesNotContain(table.UntilNextTurnOf(foe), one => one is ActionPointsLost);
+    }
+
+    /// <summary>Life Current: healing now, and "at the start of each of their next 3 turns, washes away one debuff": one, drawn among all as any cure's, and no more by its element.</summary>
+    [Fact]
+    public void ACurrentWashesOneOffEachTurn()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Known("life-current-water-support"), hero, friend, foe);
+        Hurt(friend, 1);
+        Assert.Equal(1000 + MaximaTenth(friend), Healed(table.Cast(friend), "friend"));
+        table.UntilNextTurnOf(friend);
+        Bear(friend, Bearing("hexed", 99), Bearing("burning", 99), Bearing("chilled", 99), Bearing("cracked", 99));
+        // Which it will be isn't drawn as the turns to come are looked at.
+        Assert.Equal(6, table.Battle.Forecast(6).Count);
+        foreach (var left in new[] { 3, 2 })
+        {
+            Assert.Single(table.UntilNextTurnOf(friend, 0), one => one is EffectCured);
+            Assert.Equal(left, friend.Effects.Count(timed => timed.Effect is BattleEffect.Status));
+        }
+        Assert.DoesNotContain(table.UntilNextTurnOf(friend), one => one is EffectCured);
+    }
+
+    static double MaximaTenth(Fighter fighter) => Math.Floor(fighter.MaxHp!.Value / 10);
+
+    // ---------- Statuses, losses, attacks, spells and healing ----------
+
+    /// <summary>Capacitor: "every time your side Shocks an enemy, you regain 3% of your maximum Mana": by whomever of them and by whatever; not by an enemy's, nor another status.</summary>
+    [Fact]
+    public void EveryShockOfTheSideFeedsACapacitor()
+    {
+        var (hero, friend, foe) = (Minded(Hero()), Friend(), Foe());
+        var table = Begun(Known("capacitor-lightning-support"), hero, friend, foe);
+        table.Cast();
+        HasMana(hero, 100);
+        var share = Math.Floor(hero.MaxMana!.Value * 3 / 100);
+        ManaRestored? Of(Fighter by, Fighter on, string status) => table.Lay(by, on, status).OfType<ManaRestored>().SingleOrDefault();
+        Assert.Equal(("hero", share, "Capacitor"), Of(hero, foe, "shocked") is { } own ? (own.Fighter, own.Amount, own.Cause.Name) : default);
+        // One who is Shocked already isn't once more.
+        Assert.Null(Of(friend, foe, "shocked"));
+        foe.Effects = [];
+        Assert.Equal(share, Of(friend, foe, "shocked")?.Amount);
+        Assert.Equal((null, null), (Of(foe, hero, "shocked"), Of(hero, foe, "exposed")));
+        // An answer's too: the friend's veil Shocks whoever strikes it.
+        Bear(friend, For(99, new BattleEffect.Trigger(Waits(At.Struck, 9, Puts(SpellPart.Other, "shocked")), new("lightning", 1000, 0, 0)), "veil"));
+        table.UntilNextTurnOf(foe);
+        foe.Effects = [];
+        Assert.Contains(Swing(table, friend, Lands, Plain, Fails), one => one is ManaRestored { Fighter: "hero" });
+    }
+
+    /// <summary>One's own statuses alone, whom it was put on the other one of the moment.</summary>
+    [Fact]
+    public void WhoeverPutsAStatusMayDoMoreWithIt()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.PutsStatus, 9, Strikes(SpellPart.Other, 10)) with { Status = "chilled" }), hero, friend, foe);
+        table.Cast();
+        Assert.Equal([100], BySpells(table.Lay(hero, foe, "chilled"), foe));
+        Assert.Empty(BySpells(table.Lay(friend, foe, "chilled"), foe));
+        Assert.Empty(BySpells(table.Lay(hero, foe, "hexed"), foe));
+        // One that didn't take hold was put on nobody.
+        Bear(foe, For(9, new BattleEffect.DebuffImmune()));
+        Assert.Empty(BySpells(table.Lay(hero, foe, "chilled"), foe));
+    }
+
+    /// <summary>Mending Vow: "the next time they are hurt within 3 turns, they are healed for [X]": once, by any loss, and by whoever cast it.</summary>
+    [Fact]
+    public void AVowHealsWhoeverIsHurtOnce()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Casts(Spell.Ally, Waits(At.Hurt, 3, Heals(SpellPart.Bearer)) with { To = SpellPart.Ally, Uses = 1 }), hero, friend, foe);
+        Hurt(friend, 5000);
+        table.Cast(friend);
+        table.UntilNextTurnOf(foe);
+        var happened = Swing(table, friend, Lands, Plain);
+        Assert.Equal((1000, "hero"), (Healed(happened, "friend"), happened.OfType<HpRestored>().Single().By));
+        Assert.Empty(friend.Effects);
+        Assert.Equal(0, Healed(Swing(table, friend, Lands, Plain), "friend"));
+        // A barrier that takes it all leaves nobody hurt; and what heals is its caster's doing until they fall, then its bearer's own.
+        table.UntilNextTurnOf(hero);
+        table.Cast(friend);
+        table.UntilNextTurnOf(foe);
+        friend.Barrier = 1e6;
+        Assert.Equal(0, Healed(Swing(table, friend, Lands, Plain), "friend"));
+        Assert.Single(friend.Effects);
+        friend.Barrier = 0;
+        Hurt(hero, 0);
+        happened = Swing(table, friend, Lands, Plain);
+        Assert.Equal((1000, "friend"), (Healed(happened, "friend"), happened.OfType<HpRestored>().Single().By));
+    }
+
+    /// <summary>Thorn Dominion: "each of your weapon attacks": one for each attack, whether it hits or not, with both hands together too.</summary>
+    [Fact]
+    public void EachAttackIsOneMoment()
+    {
+        var (hero, foe) = (Hero(worn: Holding(Dagger, Dagger)), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Attacks, 9, Strikes(SpellPart.AllEnemies, 10))), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([100], BySpells(Swing(table, foe, Lands, Plain, Lands, Plain), foe));
+        Assert.Equal([100], BySpells(Swing(table, foe, Misses, Misses), foe));
+    }
+
+    /// <summary>The bearer's hits, by weapon or spell: a share of the damage is that hit's, the other one is who was struck, and a spell's strikes are one moment each.</summary>
+    [Fact]
+    public void EveryHitIsAMomentOfWhoeverStrikes()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell>
+        {
+            [Id] = Casts(Spell.Nobody, Waits(At.Hits, 9, new SpellPart.Heal { To = SpellPart.Bearer, DamagePercent = 10 }, Puts(SpellPart.Other, "soaked", 2))),
+            ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target, 30, 2)),
+        }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Hurt(hero, 100);
+        var happened = Swing(table, foe, Lands, Plain, Fails);
+        Assert.Equal(Math.Floor(Damage(happened, foe) / 10), Healed(happened, "hero"));
+        Assert.Equal("soaked", Borne(foe));
+        Assert.Equal([30, 30], table.Do(battle => battle.Cast("bolt", foe), Hits, Fails, Fails).OfType<HpRestored>().Select(healed => healed.Amount));
+        Assert.Empty(BySpells(Swing(table, foe, Misses), foe));
+    }
+
+    /// <summary>"Every Lightning spell your side casts" (a Storm Elemental's, which A14 brings with it): after the spell, one that misses too, and only of the element.</summary>
+    [Fact]
+    public void EverySpellOfAnElementIsAMoment()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var bolt = Casts(Spell.Enemy, Strikes(SpellPart.Target));
+        var table = Begun(RulesWith(new Dictionary<string, Spell>
+        {
+            [Id] = Casts(Spell.Nobody, Waits(At.Casts, 9, Strikes(SpellPart.RandomEnemy, 25)) with { Element = "lightning" }), ["lightning"] = bolt with { Element = "lightning" }, ["fire"] = bolt with { Element = "fire" },
+        }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([1000, 250], BySpells(table.Do(battle => battle.Cast("lightning", foe), Hits, 0), foe));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([1000], BySpells(table.Do(battle => battle.Cast("fire", foe), Hits), foe));
+        table.UntilNextTurnOf(hero);
+        Bear(foe, For(99, Dodging));
+        Assert.Equal([250], BySpells(table.Do(battle => battle.Cast("lightning", foe), Hits, 0), foe));
+    }
+
+    /// <summary>When the bearer heals somebody: the other one is who was healed, and only what really came back counts.</summary>
+    [Fact]
+    public void HealingSomebodyIsAMoment()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, Waits(At.Heals, 9, new SpellPart.Barrier { To = SpellPart.Other, Percent = 10, Turns = 2 })), ["mend"] = Casts(Spell.Ally, Heals(SpellPart.Ally)) }), hero, friend, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        table.Do(battle => battle.Cast("mend", friend));
+        Assert.Equal(0, friend.BarrierTotal);
+        table.UntilNextTurnOf(hero);
+        Hurt(friend, 100);
+        table.Do(battle => battle.Cast("mend", friend));
+        Assert.Equal((100, 0), (friend.BarrierTotal, hero.BarrierTotal));
+    }
+
+    /// <summary>What a part inside asks is asked as everybody is at the moment, not as they were at the cast; and by the kind of the blow it plays with.</summary>
+    [Fact]
+    public void WhatWaitsAsksAtItsMoment()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other, 10) with { When = new() { AttackKinds = ["melee"], Status = "hexed" }, More = [More(100, new() { HpBelowPercent = 50 })] })), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        Assert.Empty(BySpells(Swing(table, hero, Lands, Plain), foe));
+        Bear(foe, Bearing("hexed"));
+        Assert.Equal([100], BySpells(Swing(table, hero, Lands, Plain), foe));
+        Hurt(foe, 5000);
+        table.UntilNextTurnOf(foe);
+        Assert.Equal([200], BySpells(Swing(table, hero, Lands, Plain), foe));
+        // Of a cast there is no blow to be of a kind.
+        table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target) with { When = new() { AttackKinds = ["melee"] } }), hero = Hero(), foe = Foe());
+        Assert.Empty(BySpells(table.Cast(foe, Hits), foe));
+    }
+
+    static TimedEffect Left(SpellPart part, double power = 1000, TimedEffect? there = null)
+    {
+        var hero = Hero();
+        var table = Begun(Casts(Spell.Nobody, part) with { Power = new() { Base = power } }, hero, Foe());
+        if (there is not null)
+            Bear(hero, there);
+        table.Cast();
+        return hero.Effects.Single();
+    }
+
+    /// <summary>The same spell anew renews what waits, but doesn't make it worse (GM5-8): worse is what has no number that is more, its own or one of a part inside it, and no more time.</summary>
+    [Fact]
+    public void WhatWaitsIsNeverMadeWorse()
+    {
+        At Answer(int turns, double percent, double chance = 50, double more = 10, double amount = 5, int lasts = 2, int? uses = null) => Waits(At.Struck, turns, Strikes(SpellPart.Other, percent) with { More = [More(more)] },
+            Puts(SpellPart.Other, "burning", lasts) with { Chance = chance, SharePercent = 15 }, Lasts(SpellPart.Other, new DefensePercent { Target = "armor", Amount = -amount })) with { Uses = uses };
+        var there = Left(Answer(3, 100));
+        Assert.Same(there, Left(Answer(3, 90), there: there));
+        Assert.Same(there, Left(Answer(9, 100, chance: 40), there: there));
+        Assert.Same(there, Left(Answer(3, 100), 900, there));
+        // Any number that is more, and more time, is the newer one's.
+        foreach (var better in new[] { Answer(3, 110), Answer(3, 90, chance: 60), Answer(3, 90, more: 11), Answer(3, 90, amount: 6), Answer(3, 90, lasts: 3), Answer(4, 100) })
+            Assert.NotSame(there, Left(better, there: there));
+        Assert.NotSame(there, Left(Answer(3, 90), 1100, there));
+        // The times and the attacks it is still good for are its time.
+        var few = Left(Answer(3, 100, uses: 2));
+        Assert.Same(few, Left(Answer(3, 100, uses: 1), there: few));
+        Assert.NotSame(few, Left(Answer(3, 100, uses: 3), there: few));
+        Assert.Same(there, Left(Answer(3, 100, uses: 9), there: there));
+        var charge = Left(Charges(2, null));
+        Assert.Same(charge, Left(Charges(1, null), there: charge));
+        Assert.Same(charge, Left(Charges(2, null) with { Percent = 90 }, there: charge));
+        Assert.NotSame(charge, Left(Charges(3, null), there: charge));
+        Assert.NotSame(charge, Left(Charges(2, null) with { Percent = 90, ArmorPiercePercent = 10 }, there: charge));
+        Assert.NotSame(charge, Left(Charges(2, null, new SpellPart.Drain { Percent = 10 }), there: charge));
+        // What waits for somebody's next spell: an ally's, for the caster's own goes with the second cast.
+        SpellPart.NextSpell next = new() { To = SpellPart.Ally, Turns = 2, PowerPercent = 25 };
+        var (hero, friend) = (Hero(), Friend());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Ally, next) }), hero, friend, Foe());
+        table.Cast(friend);
+        var waits = friend.Effects.Single();
+        foreach (var (other, worse) in new[] { (next with { PowerPercent = 20 }, true), (next with { PowerPercent = 20, ManaPercent = -10 }, false), (next with { PowerPercent = 30 }, false) })
+        {
+            friend.Effects = [];
+            table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Ally, other) }), hero = Hero(), friend = Friend(), Foe());
+            Bear(friend, waits);
+            table.Cast(friend);
+            Assert.Equal(worse, ReferenceEquals(waits, friend.Effects.Single()));
+        }
+    }
+
+    // ---------- The next spell ----------
+
+    static readonly Spell Bolt = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Mana = 100, Element = "fire" };
+
+    static Table WithBolts(Spell spell, params Fighter[] fighters) => Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell, ["bolt"] = Bolt, ["spark"] = Bolt with { Element = "lightning" }, ["mend"] = Casts(Spell.Nobody, Heals(SpellPart.Self)) with { Mana = 100 } }), fighters);
+
+    static (double Damage, double Mana) Costs(IReadOnlyList<BattleEvent> happened, Fighter foe) => (Damage(happened, foe), happened.OfType<ManaLost>().Sum(lost => lost.Amount));
+
+    /// <summary>Mana Focus: "your next spell within 2 turns costs 30% less Mana": the next one alone, whichever it is, and what the caster is shown and asked for is that price.</summary>
+    [Fact]
+    public void TheNextSpellCostsLess()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = WithBolts(Known("mana-focus-basic-support"), hero, foe);
+        Assert.Equal("SpellCast ManaLost EffectBegan", Told(table.Cast()));
+        Assert.Equal((70, 1000), (table.Battle.NumbersFor(hero, "bolt")!.Mana, table.Battle.NumbersFor(hero, "bolt")!.Power));
+        table.UntilNextTurnOf(hero);
+        HasMana(hero, 70);
+        Assert.Equal((1000, 70), Costs(table.Do(battle => battle.Cast("bolt", foe), Hits), foe));
+        Assert.Empty(hero.Effects);
+        Assert.Equal(100, table.Battle.NumbersFor(hero, "bolt")!.Mana);
+        // One for nobody uses it as well, and one that misses.
+        foreach (var spell in new[] { "mend", "bolt" })
+        {
+            table.CastAgain(hero);
+            table.UntilNextTurnOf(hero);
+            Bear(foe, For(99, Dodging));
+            table.Do(battle => battle.Cast(spell, foe), spell == "bolt" ? [Hits] : []);
+            Assert.DoesNotContain(hero.Effects, timed => timed.Effect is BattleEffect.NextSpell);
+        }
+    }
+
+    /// <summary>"Within 2 turns": this one and the next, as with all that lasts on whoever's turn it is (GM5-16); then it is gone, and that is told.</summary>
+    [Fact]
+    public void WhatWaitsForASpellWaitsSoManyTurns()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = WithBolts(Known("mana-focus-basic-support"), hero, foe);
+        table.Cast();
+        Assert.DoesNotContain(table.UntilNextTurnOf(hero), one => one is EffectEnded);
+        Assert.Equal(70, table.Battle.NumbersFor(hero, "bolt")!.Mana);
+        Assert.Contains(table.UntilNextTurnOf(hero), one => one is EffectEnded { Effect.Name: "Mana Focus" });
+        Assert.Equal(100, table.Battle.NumbersFor(hero, "bolt")!.Mana);
+    }
+
+    /// <summary>Power Shot: "[X] Basic damage; your next spell within 2 turns gains 15% power": the next, not the shot itself; a second shot is stronger and leaves its own.</summary>
+    [Fact]
+    public void AShotStrengthensTheSpellAfterIt()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = WithBolts(Known("power-shot-basic-damage"), hero, foe);
+        Assert.Equal(1000, Damage(table.Cast(foe, Hits), foe));
+        Assert.Equal(1150, table.Battle.NumbersFor(hero, "bolt")!.Power);
+        Assert.Equal(1150, Damage(table.CastAgain(hero, foe, Hits), foe));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal(1150, Damage(table.Do(battle => battle.Cast("bolt", foe), Hits), foe));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal(1000, Damage(table.Do(battle => battle.Cast("bolt", foe), Hits), foe));
+    }
+
+    /// <summary>Static Charge: "your next Lightning spell … gains 25% power": one of another element neither has it nor uses it.</summary>
+    [Fact]
+    public void AStaticChargeWaitsForItsElement()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = WithBolts(Known("static-charge-lightning-support"), hero, foe);
+        table.Cast();
+        Assert.Equal((1000, 1250), (table.Battle.NumbersFor(hero, "bolt")!.Power, table.Battle.NumbersFor(hero, "spark")!.Power));
+        Assert.Equal(1000, Damage(table.Do(battle => battle.Cast("bolt", foe), Hits), foe));
+        Assert.Single(hero.Effects);
+        table.UntilNextTurnOf(hero);
+        Assert.Equal(1250, Damage(table.Do(battle => battle.Cast("spark", foe), Hits), foe));
+        Assert.Empty(hero.Effects);
+    }
+
+    /// <summary>Supercharge: "yourself or an ally: their next spell within 2 turns gains 40% power but costs 30% more Mana".</summary>
+    [Fact]
+    public void AnAllysNextSpellMayBeStrongerAndDearer()
+    {
+        var (hero, friend, foe) = (Minded(Hero()), Minded(Friend()), Foe());
+        var table = WithBolts(Known("supercharge-lightning-support"), hero, friend, foe);
+        table.Cast(friend);
+        Assert.Equal((1000, 100), (table.Battle.NumbersFor(hero, "bolt")!.Power, table.Battle.NumbersFor(hero, "bolt")!.Mana));
+        table.UntilNextTurnOf(friend);
+        Assert.False(friend.Effects.Single().Effect.Harmful);
+        Assert.Equal((1400, 130), Costs(table.Do(battle => battle.Cast("bolt", foe), Hits), foe));
+        Assert.Empty(friend.Effects);
+    }
+
+    /// <summary>
+    /// Recursion: "within 2 turns, it is cast a second time for free with 60% of its power": all of it once more, for the same one, with draws of its own; one cast for all that counts casts.
+    /// </summary>
+    [Fact]
+    public void TheNextSpellIsCastTwice()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = WithBolts(Known("recursion-basic-support"), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        var happened = table.Do(battle => battle.Cast("bolt", foe), Hits, Hits);
+        Assert.Equal("SpellCast ManaLost HpLost SpellRepeated HpLost", Told(happened));
+        Assert.Equal([1000, 600], BySpells(happened, foe));
+        Assert.Equal(100, Costs(happened, foe).Mana);
+        Assert.Equal(new SpellRepeated("hero", "foe", new(CauseKind.Spell, "bolt", "Test Spell"), new(CauseKind.Spell, Id, "Recursion")), happened.OfType<SpellRepeated>().Single());
+        Assert.Empty(hero.Effects);
+        Assert.Equal((1, "bolt"), (hero.Tally.CastsInARow, hero.Tally.LastSpell));
+        // It misses by itself; healing comes twice; an answer to the first strike that fells the caster leaves no second.
+        table.CastAgain(hero);
+        table.UntilNextTurnOf(hero);
+        Hurt(hero, 100);
+        Assert.Equal([1000, 600], table.Do(battle => battle.Cast("mend")).OfType<HpRestored>().Select(healed => healed.Amount));
+        table.CastAgain(hero);
+        table.UntilNextTurnOf(hero);
+        Bear(foe, For(99, new BattleEffect.SpellsMissPercent(50)));
+        Assert.Equal([600], BySpells(table.Do(battle => battle.Cast("bolt", foe), 0, 0.9), foe));
+        foe.Effects = [For(99, new BattleEffect.Trigger(Waits(At.Struck, 9, Strikes(SpellPart.Other)), new("none", 1e6, 0, 0)))];
+        table.CastAgain(hero);
+        table.UntilNextTurnOf(hero);
+        Assert.DoesNotContain(table.Do(battle => battle.Cast("bolt", foe), Hits), one => one is SpellRepeated);
+    }
+
+    /// <summary>What asks how somebody is, asks for the second cast after the first.</summary>
+    [Fact]
+    public void TheSecondCastLooksAnew()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell>
+        {
+            [Id] = Known("recursion-basic-support"), ["mark"] = Casts(Spell.Enemy, Strikes(SpellPart.Target) with { More = [More(50, new() { Status = "hexed" })] }, Puts(SpellPart.Target, "hexed")),
+        }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Assert.Equal([1000, 900], BySpells(table.Do(battle => battle.Cast("mark", foe), Hits, Comes, Hits, Comes), foe));
+    }
+
+    /// <summary>All that waits for the next spell goes with it, each its own way; a penalty is a harm that a cure takes.</summary>
+    [Fact]
+    public void AllThatWaitsForASpellGoesWithIt()
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        static SpellPart.NextSpell Next(double? power = null, double? mana = null, double? repeat = null) => new() { To = SpellPart.Self, Turns = 2, PowerPercent = power, ManaPercent = mana, RepeatPercent = repeat };
+        var table = WithBolts(Casts(Spell.Nobody, Next(power: 25), Next(power: -10, mana: 50), Next(repeat: 50)), hero, foe);
+        table.Cast();
+        Assert.Equal([false, true, false], hero.Effects.Select(timed => timed.Effect.Harmful));
+        table.UntilNextTurnOf(hero);
+        var happened = table.Do(battle => battle.Cast("bolt", foe), Hits, Hits);
+        Assert.Equal([1150, 575], BySpells(happened, foe));
+        Assert.Equal(150, Costs(happened, foe).Mana);
+        Assert.Empty(hero.Effects);
+    }
+}

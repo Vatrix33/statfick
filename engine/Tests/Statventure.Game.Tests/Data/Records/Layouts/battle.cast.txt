@@ -1,0 +1,6 @@
+battle.cast 1
+  1 element: string (required)
+  2 power: float64 (required)
+  3 mana: int32 (required)
+  4 place: int32 (required)
+  5 penetration: float64 = 0

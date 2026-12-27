@@ -24,6 +24,11 @@ public sealed partial class Battle
     // What the hits did, in all and to each.
     static void Count(Casting cast, IReadOnlyList<Fighter> struck, IReadOnlyList<double> lost)
     {
+        if (cast.OfTheBlow)
+        {
+            (cast.OfTheBlow, cast.Dealt) = (false, 0);
+            cast.DealtTo.Clear();
+        }
         foreach (var (one, damage) in struck.Zip(lost))
             cast.DealtTo[one] = cast.DealtTo.GetValueOrDefault(one) + damage;
         cast.Dealt += lost.Sum();

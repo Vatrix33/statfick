@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -200,6 +201,7 @@ public sealed partial class Battle
         foreach (var timed in On<BattleEffect.DelayedLoss>(fighter))
             if (timed.Ends <= fighter.Turns)
                 Lose(fighter, Share(fighter.Sheet.Hp, timed.Effect.Percent), [], timed.Cause, timed.By);
+        AtMoment(fighter, SpellPart.Trigger.TurnStart);
         RaisePlume(fighter);
         Artifacts(fighter);
         CallStars(fighter);

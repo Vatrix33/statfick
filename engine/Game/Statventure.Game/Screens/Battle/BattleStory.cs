@@ -283,6 +283,7 @@ sealed class BattleStory
         SpellCast cast => (LineKind.Spell, Spoken(cast)),
         SpellMissed(_, var target, var spell) => (LineKind.Miss, $"{spell.Name} misses {Named(target).Them}."),
         SpellCarried(_, var target, var spell, var by) => (LineKind.Spell, $"{by.Name} carries {spell.Name} to {Named(target).Them}."),
+        SpellRepeated(_, _, var spell, var by) => (LineKind.Spell, $"{by.Name} casts {spell.Name} a second time."),
 
         // One that needs luck is told with its roll.
         SkillUsed used => _events.Skip(_at).OfType<DieRolled>().Any(rolled => rolled.Skill == used.Skill) ? null : Note(Activated(used)),
@@ -360,6 +361,9 @@ sealed class BattleStory
             CauseKind.Item when _strike is { } strike && strike.Weapon.Name == cause.Name && strike.Fighter == lost.By => Hit(More(lost, strike, who)),
             // What a class adds to a strike.
             CauseKind.Class when _strike is { } strike && strike.Fighter == lost.By && strike.Target == lost.Fighter => Hit($"{cause.Name} deals {Damage(lost, named: true, kind: "additional ")} to {who.Them}."),
+            // What a spell has charged a weapon with. (A spell that attacks with the weapon in the same events has its own words.)
+            CauseKind.Spell when _strike is { } strike && strike.Fighter == lost.By && strike.Target == lost.Fighter && !_events.OfType<SpellCast>().Any(cast => cast.Spell == cause)
+                => Hit($"{cause.Name} deals {Damage(lost, named: true, kind: "additional ")} to {who.Them}."),
             _ => Hit($"{cause.Name} deals {Damage(lost, named: true)} to {who.Them}."),
         };
     }
@@ -491,6 +495,9 @@ sealed class BattleStory
             BattleEffect.Trap => Note($"{by.Subject} {by.Does("place")} {name}{(by == who ? "" : $" around {who.Them}")}."),
             BattleEffect.Poison => Note($"{name} poisons {who.Them}{turns}."),
             BattleEffect.TimedBarrier barrier => Note($"{name} wraps {who.Them} in {A(barrier.Amount, "HP barrier")}."),
+            BattleEffect.Charge charge => Note($"{name} charges {who.Theirs} weapon{(charge.Left is { } left ? $" for {Count(left, "attack", "attacks")}{(turns.Length > 0 ? " within" + turns[4..] : "")}" : turns)}."),
+            BattleEffect.NextSpell => Note($"{name} waits for {who.Theirs} next spell."),
+            BattleEffect.Trigger { Harms: true } => Note($"{name} takes hold of {who.Them}{turns}."),
             BattleEffect.Stun => Note(FromClass(timed) is { } stunner ? $"{who.Subject} {who.Is} stunned by {stunner.Name}." : $"{StunnedBy(timed)} stuns {who.Them}."),
             BattleEffect.Duel => Duel(timed, who),
             BattleEffect.Guarded => Note($"{by.Subject} {by.Does("guard")} {who.Them} with {name}."),

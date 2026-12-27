@@ -61,6 +61,19 @@ static class SeededPlay
             new SpellPart.GiveMana { To = SpellPart.Ally, Percent = 10, GainPercent = 120 }, CastScenes.Lasts(SpellPart.AllAllies, new HealingManaPercent { Amount = 10 }, 3)) with { HpPercent = 5 },
         ["hunger"] = Spelled("blood", Spell.Nobody, CastScenes.Lasts(SpellPart.Self, new DamageLifestealPercent { Amount = 10 }, 3), CastScenes.Lasts(SpellPart.AllAllies, new WeaponLifestealPercent { Amount = 15 }, 3),
             CastScenes.Lasts(SpellPart.Self, new TurnStartMaxHpLossPercent { Amount = 3 }, 3)),
+        // Step A10: charges on the weapon, what the next spell gets, and what waits for a turn, a blow, a miss, a status or a spell.
+        ["edge"] = Spelled("fire", Spell.Ally, new SpellPart.Charge { To = SpellPart.Ally, Percent = 50, Turns = 2, Then = [CastScenes.Puts(SpellPart.Other, "burning", 2) with { Chance = 40, SharePercent = 15 }] },
+            new SpellPart.Charge { To = SpellPart.Self, Percent = 40, Attacks = 2, ArmorPiercePercent = 35, More = [CastScenes.More(50, new() { Status = "burning" })], Then = [new SpellPart.Drain { Percent = 50 }, CastScenes.Slows(SpellPart.Other) with { Chance = 10 }] }),
+        ["cloak"] = Spelled("lightning", Spell.Nobody, new SpellPart.Trigger { To = SpellPart.AllAllies, At = SpellPart.Trigger.Struck, AttackKinds = ["melee"], Turns = 2, Then = [CastScenes.Strikes(SpellPart.Other, 60), CastScenes.Puts(SpellPart.Other, "shocked", 2) with { Chance = 50 }] },
+            new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Missed, Turns = 2, Then = [CastScenes.Strikes(SpellPart.Other)] },
+            new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.SidePutsStatus, Status = "shocked", Turns = 3, Then = [new SpellPart.Mana { To = SpellPart.Self, MaxManaPercent = 3 }] }),
+        ["ball"] = Spelled("lightning", Spell.Enemy, new SpellPart.Trigger { To = SpellPart.Self, Turns = 3, Then = [CastScenes.Strikes(SpellPart.RandomEnemy, 50), CastScenes.Puts(SpellPart.RandomEnemy, "shocked", 2) with { Chance = 20 }] },
+            new SpellPart.Trigger { To = SpellPart.Target, Turns = 2, Then = [CastScenes.Strikes(SpellPart.Bearer, 40), CastScenes.Puts(SpellPart.Bearer, "exposed", 2)] }),
+        ["focus"] = Spelled("fire", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 30), new SpellPart.NextSpell { To = SpellPart.Self, Turns = 2, PowerPercent = 25, ManaPercent = -30, Elements = ["lightning", "ice"] },
+            new SpellPart.NextSpell { To = SpellPart.Self, Turns = 1, RepeatPercent = 60 }),
+        ["vow"] = Spelled("holy", Spell.Ally, new SpellPart.Trigger { To = SpellPart.Ally, At = SpellPart.Trigger.Hurt, Uses = 1, Turns = 3, Then = [CastScenes.Heals(SpellPart.Bearer)] },
+            new SpellPart.Trigger { To = SpellPart.Ally, At = SpellPart.Trigger.Hits, UsesEachTurn = 1, Turns = 3, Then = [new SpellPart.Heal { To = SpellPart.Bearer, DamagePercent = 10 }] },
+            new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Casts, Element = "fire", Turns = 3, Then = [CastScenes.Strikes(SpellPart.RandomEnemy, 20)] }),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

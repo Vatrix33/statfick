@@ -111,7 +111,10 @@ public sealed partial class Battle
     {
         (_acting, _letGo) = (fighter?.Id, null);
         if (fighter is null)
+        {
             _firstStrike = null;
+            _discharged.Clear();
+        }
     }
 
     // The factor of the action a fighter's damage is part of; damage that is part of none lets nothing go.
