@@ -200,7 +200,7 @@ public abstract record StagePart
 
     /// <summary>
     /// Sky and ground lean toward a colour, as a strong spell lights them (GM7-56). The figures, the drawings and all that is written keep theirs. It swells and goes softly, and never
-    /// quicker than <see cref="Quickest"/>: it can't flash. Two at once are no stronger than one (<c>StageEffects</c>).
+    /// quicker than <see cref="Quickest"/>: it can't flash. Several at once are one light, no stronger and no quicker (<c>StageLight</c>).
     /// </summary>
     [Record("battle.stage-part.light", 1)]
     [Help("Sky and ground turn toward a colour and back. The figures and the drawings keep theirs.")]
@@ -224,6 +224,9 @@ public abstract record StagePart
             foreach (var colour in new[] { Colour, Horizon ?? Colour }.Distinct())
                 if (!StageColour.Is(colour))
                     yield return $"\"{colour}\" isn't a colour";
+            // (Cut short it would have to leap.)
+            if (Lasts < Comes + Goes - 1e-6)
+                yield return FormattableString.Invariant($"it lasts {Lasts} s, and it takes {Comes + Goes} s to come and to go");
         }
     }
 }

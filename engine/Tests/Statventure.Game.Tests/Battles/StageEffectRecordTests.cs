@@ -115,13 +115,16 @@ public partial class StageEffectRecordTests
             Assert.Equal([$"\"{colour}\" isn't a colour (at $.parts[0])"], Of(new StagePart.Tint { Colour = colour }));
         Assert.Empty(Of(new StagePart.Tint { Colour = "#0aF9bE" }));
         // A light's two colours (the lower one may be left out), and no light so quick that it could flash.
-        Assert.Empty(Of(new StagePart.Light { Colour = "#0aF9bE" }));
-        Assert.Empty(Of(new StagePart.Light { Colour = "#0aF9bE", Horizon = "#f7b96a", Comes = .2, Goes = .2 }));
-        Assert.Equal(["\"warm\" isn't a colour (at $.parts[0])"], Of(new StagePart.Light { Colour = "warm" }));
-        Assert.Equal(["\"\" isn't a colour (at $.parts[0])"], Of(new StagePart.Light { Horizon = "" }));
-        foreach (var quick in new[] { new StagePart.Light { Comes = .19 }, new StagePart.Light { Goes = .19 } })
+        var light = new StagePart.Light { Colour = "#0aF9bE", Lasts = 1 };
+        Assert.Empty(Of(light));
+        Assert.Empty(Of(light with { Horizon = "#f7b96a", Comes = .2, Goes = .2, Lasts = .4 }));
+        Assert.Equal(["\"warm\" isn't a colour (at $.parts[0])"], Of(light with { Colour = "warm" }));
+        Assert.Equal(["\"\" isn't a colour (at $.parts[0])"], Of(light with { Horizon = "" }));
+        foreach (var quick in new[] { light with { Comes = .19 }, light with { Goes = .19 } })
             Assert.Contains("0.2", Assert.Single(Of(quick)));
-        Assert.Single(Of(new StagePart.Light { Share = 1.1f }));
+        Assert.Single(Of(light with { Share = 1.1f }));
+        // One that would have to go before it has come.
+        Assert.Equal(["it lasts 0.7 s, and it takes 0.8 s to come and to go (at $.parts[0])"], Of(light with { Lasts = .7 }));
         Assert.Equal(["it has no particles (at $.parts[0])"], Of(new StagePart.Sparks()));
         Assert.Empty(Of(new StagePart.Sparks { Effect = Dust }));
         Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));

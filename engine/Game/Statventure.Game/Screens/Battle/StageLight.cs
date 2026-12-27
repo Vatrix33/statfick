@@ -56,32 +56,60 @@ sealed class StageLight(UiDocument document, UiElement scenery)
         return $"#{Of(colour.X):x2}{Of(colour.Y):x2}{Of(colour.Z):x2}";
     }
 
-    /// <summary>How far <paramref name="light"/> has come <paramref name="since"/> seconds after it began, or is still there: 0 to 1, soft at both ends.</summary>
-    public static float Come(StagePart.Light light, double since) =>
-        MathF.Min(Soft(since / light.Comes), Soft((light.Lasts - since) / light.Goes));
+    /// <summary>
+    /// A light that is there now: how far it has come by itself (0 to 1, soft at both ends), how long it has been there, and when it is gone, seconds; and how long ago it let go, below 0
+    /// while it comes or stays.
+    /// </summary>
+    public readonly record struct Shining(StagePart.Light Light, float Come, double Since, double Left, double Going)
+    {
+        /// <summary><paramref name="light"/> <paramref name="since"/> seconds after it began, in its own course.</summary>
+        public static Shining Of(StagePart.Light light, double since)
+        {
+            // (One that is too short to come all the way turns where its coming and its going meet.)
+            var turns = Math.Max(light.Lasts - light.Goes, light.Lasts * light.Comes / (light.Comes + light.Goes));
+            return new(light, MathF.Min(Soft(since / light.Comes), Soft((light.Lasts - since) / light.Goes)), since, light.Lasts - since, since - turns);
+        }
+
+        /// <summary>The same light cut off <paramref name="ago"/> seconds ago: it goes from where it was, as softly as it would have.</summary>
+        public Shining CutOff(double ago) => this with { Come = Come * Soft(1 - ago / Light.Goes), Left = Light.Goes - ago, Going = ago };
+    }
 
     /// <summary>From 0 to 1 as <paramref name="share"/> goes from 0 to 1, slow at both ends.</summary>
-    public static float Soft(double share)
+    static float Soft(double share)
     {
         var s = (float)Math.Clamp(share, 0, 1);
         return s * s * (3 - 2 * s);
     }
 
+    // How far all the lights together have come, 0 to 1, at an even pace.
+    double _come;
+
     /// <summary>
-    /// Several at once, each with how far it has come: together they come as far as one alone does, never farther. So a spell at eight is no brighter than one at one, and where a
-    /// light goes while the next one comes they make up one that stays. Between two colours it goes over from one to the other.
+    /// The light that <paramref name="lights"/> make together, <paramref name="seconds"/> later than it was last asked for. It is one for the whole stage: it comes while any of them is
+    /// there and goes when the last one has let go, till that one has gone. So a spell at eight is no brighter than one at one, comes and goes no quicker, and where one light goes while
+    /// the next one comes it stays. Each by itself has its colours in it as far as it has come: between two it goes over from one to the other.
     /// </summary>
-    public static Seen Together(IReadOnlyList<(StagePart.Light Light, float Come)> lights)
+    public Seen Together(IReadOnlyList<Shining> lights, double seconds)
     {
-        var (come, share, above, horizon) = (0f, 0f, Vector4.Zero, Vector4.Zero);
-        foreach (var (light, far) in lights)
+        if (lights.Count == 0)
         {
-            var strength = far * light.Share;
-            come += far;
-            share += strength;
-            above += strength * Colors.FromHex(light.Colour);
-            horizon += strength * Colors.FromHex(light.Horizon ?? light.Colour);
+            _come = 0;
+            return default;
         }
-        return share <= 0 ? default : new(above / share, horizon / share, share / Math.Max(1, come));
+        var (comes, left, going) = (0.0, 0.0, seconds);
+        var (come, share, above, horizon) = (0f, 0f, Vector4.Zero, Vector4.Zero);
+        foreach (var one in lights)
+        {
+            if (one.Going < 0)
+                comes = Math.Max(comes, Math.Min(seconds, one.Since) / one.Light.Comes);
+            (left, going) = (Math.Max(left, one.Left), Math.Min(going, one.Going));
+            var strength = one.Come * one.Light.Share;
+            come += one.Come;
+            share += strength;
+            above += strength * Colors.FromHex(one.Light.Colour);
+            horizon += strength * Colors.FromHex(one.Light.Horizon ?? one.Light.Colour);
+        }
+        _come = going < 0 ? Math.Min(1, _come + comes) : _come * left / (left + going);
+        return share <= 0 ? default : new(above / share, horizon / share, share / come * Soft(_come));
     }
 }

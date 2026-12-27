@@ -149,14 +149,16 @@ public partial class StageEffectsTests
         void Now(string whom, string name) => PlayNow(b, whom, name);
         // At two at once, a moment apart: as strong as one, never more.
         Now("enemy-1", "hit");
+        var one = Shares(b, 75);
+        Now("enemy-1", "hit");
         var shares = Shares(b, 80, i =>
         {
             if (i == 5)
                 Now("enemy-2", "hit");
         });
         Assert.Equal(.6f, shares.Max(), 3);
-        // Both are there and going the same way: it takes the second as long as ever to go.
-        Assert.InRange(shares[50], .59f, .6f);
+        // It goes with the second one, just as that one would by itself.
+        Assert.All(shares.Skip(45).Zip(one.Skip(40)), pair => Assert.Equal(pair.Second, pair.First, 2));
         Assert.Equal(0, shares[^1]);
         // The next one begins as the last one begins to go: it neither sinks between them nor grows.
         Now("enemy-1", "hit");
@@ -184,6 +186,34 @@ public partial class StageEffectsTests
         Now("enemy-1", "hit");
         Now("enemy-2", "critical");
         Assert.InRange(Shares(b, 40)[30], .3f, .5f);
+    }
+
+    /// <summary>What strikes eight throws eight lights: they come and go as one does, begun together or one after another.</summary>
+    [Fact]
+    public void EightLightsComeAndGoNoQuickerThanOne()
+    {
+        using var data = Data(("hit", Once(Warm with { At = 0 })));
+        using var b = Fought(data);
+        List<float> Course(int count, int apart) => Shares(b, 100, i =>
+        {
+            for (var k = 0; k < count; k++)
+                if (i == 5 + k * apart)
+                    PlayNow(b, $"enemy-{1 + k % 2}", "hit");
+            Assert.InRange(b.Figures.Effects.Count, i is > 40 and < 60 ? count : 0, count);
+        });
+        static (float Up, float Down) Quickest(List<float> shares) => shares.Zip(shares.Skip(1), (a, b) => b - a) is var steps ? (steps.Max(), -steps.Min()) : default;
+        var one = Course(1, 0);
+        var (up, down) = Quickest(one);
+        Assert.Equal((.6f, 0), (MathF.Round(one.Max(), 3), one[^1]));
+        // In the same moment: the very same light.
+        Assert.All(Course(8, 0).Zip(one), pair => Assert.Equal(pair.Second, pair.First, 3));
+        // A moment apart, as a spell strikes one after another: it stays longer, and is as gentle.
+        var eight = Course(8, 3);
+        Assert.Equal((.6f, 0), (MathF.Round(eight.Max(), 3), eight[^1]));
+        Assert.Equal(one.Count(share => share > .59f) + 21, eight.Count(share => share > .59f));
+        var (upAll, downAll) = Quickest(eight);
+        Assert.InRange(upAll, 0, up + .002f);
+        Assert.InRange(downAll, 0, down + .002f);
     }
 
     // One of the test's entries on a fighter, now.
@@ -224,7 +254,7 @@ public partial class StageEffectsTests
     [Fact]
     public void WithoutMovementOrWithThePageLeftThereIsNoLight()
     {
-        using var data = Data(("hit", Once(Seen(every: 1), Warm with { At = 0, Lasts = 3 })), ("status-burning", Again(2, Warm with { At = 0, Lasts = 2, Goes = 2 })));
+        using var data = Data(("hit", Once(Seen(every: 1), Warm with { At = 0, Lasts = 3 })), ("status-burning", Again(4, Warm with { At = 0, Lasts = 4, Goes = 2 })));
         using var b = Fought(data);
         void Moves(bool so) => b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = !so });
         Moves(false);
@@ -269,6 +299,12 @@ public partial class StageEffectsTests
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         for (var i = 0; i < 20; i++, b.H.Frame())
             Assert.Null(Sky(b));
+        // The next one comes out of the dark, as ever. (With the figures gone there is no stage any more.)
+        if (b.Figures.Scene is null)
+            return;
+        PlayNow(b, "enemy-1", "hit");
+        Assert.InRange(Shares(b, 5)[^1], .01f, .3f);
+        b.Figures.Effects.Clear();
     }
 
     static void Burns(StagedBattle b, bool so)

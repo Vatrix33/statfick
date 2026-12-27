@@ -99,11 +99,13 @@ public class SpellSampleRecordTests
         void Goes(string cast, string arrival, double way, double next)
         {
             var (thrown, there) = (LightOf($"cast-{element}-{cast}-high")!, LightOf($"{arrival}-{element}-{cast}-high")!);
-            float At(double time) => StageLight.Together([.. new[] { (thrown, 0), (there, way), (thrown, way + next), (there, way + next + way) }
-                .Where(one => time >= one.Item2 + one.Item1.At && time < one.Item2 + one.Item1.At + one.Item1.Lasts).Select(one => (one.Item1, StageLight.Come(one.Item1, time - one.Item2 - one.Item1.At)))]).Share;
-            for (var time = thrown.At + thrown.Comes; time < way + next + way; time += 1 / 60.0)
-                Assert.InRange(At(time), thrown.Share * .99f, thrown.Share + 1e-4f);
-            Assert.Equal(0, At(way + next + way + 1.5));
+            var shares = Course((thrown, 0), (there, way), (thrown, way + next), (there, way + next + way));
+            Assert.All(shares[(int)Math.Ceiling((thrown.At + thrown.Comes) * 60)..(int)((way + next + way) * 60)], share => Assert.InRange(share, thrown.Share * .99f, thrown.Share + 1e-4f));
+            Assert.Equal(0, shares[^1]);
+            // At eight, at once or .03 or .06 s apart: what they do together is no quicker than what one does.
+            var one = Quickest(Course((thrown, 0), (there, way)));
+            foreach (var apart in new[] { 0, .03, .06 })
+                Assert.InRange(Quickest(Course([(thrown, 0), .. Enumerable.Range(0, 8).Select(i => (there, way + i * apart))])), 0, one + 1e-3f);
         }
         foreach (var arrival in new[] { "impact", "miss" })
         {
@@ -115,6 +117,17 @@ public class SpellSampleRecordTests
         Goes("support", "impact", .28, BattleLooksFilms.CastTimes.Helped + BattleLooksFilms.CastTimes.AfterHelp);
         Goes("summon", "impact", .28, BattleLooksFilms.CastTimes.Opens + BattleLooksFilms.CastTimes.Comes + BattleLooksFilms.CastTimes.AfterCall);
     }
+
+    /// <summary>How far the sky turns in each frame until the last of <paramref name="lights"/> is gone, each with when its moment begins.</summary>
+    static float[] Course(params (StagePart.Light Light, double From)[] lights)
+    {
+        // (It is only reckoned: there is nothing to be painted on.)
+        var stage = new StageLight(null!, null!);
+        return [.. Enumerable.Range(0, (int)((lights.Max(one => one.From + one.Light.At + one.Light.Lasts) + .2) * 60)).Select(frame => stage.Together([.. lights
+            .Select(one => (one.Light, Since: frame / 60.0 - one.From - one.Light.At)).Where(one => one.Since >= 0 && one.Since < one.Light.Lasts).Select(one => StageLight.Shining.Of(one.Light, one.Since))], 1 / 60.0).Share)];
+    }
+
+    static float Quickest(float[] shares) => shares.Zip(shares.Skip(1), (a, b) => MathF.Abs(b - a)).Max();
 
     /// <summary>What misses goes on from where it was when it passed its target, as it is seen: the same drawing, in the same place and size, no jump.</summary>
     [Theory]
