@@ -1457,7 +1457,7 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 4. `TownButtons.Arrived(place, hero)` when a journey ends in a settlement.
 5. `styles/map.css`, from the old `styles.css` 737–738, 1136 (narrow: no margin) and 2730–2736 (the keys): `#map-camp { margin-left: auto; color: var(--ember-dark); border-color: var(--ember) }`, `#map-rest { color: var(--sage); border-color: var(--sage) }`, `[data-map-hotkey]::after` as there; off as the pack's Use: `[aria-disabled="true"] { cursor: not-allowed; opacity: .45 }`.
 
-**Later.** GM8: `keepChance`, the sum of the hero's classes (as remade: Traveler 50 at level 1, Pilgrim 25 at 2, Camp Cook 20 at 3, Cartographer 20 at 4; the old game's Traveler had it at 2), and Keen Harvest's count (`town.state` field 7).
+**Later.** GM8: `keepChance`, the sum of the hero's classes (as remade: Traveler 50 at level 1, Pilgrim 25 at 2, Camp Cook 20 at 3, Cartographer 20 at 4; the old game's Traveler had it at 2), and Keen Harvest's count (`town.state` field 8; 7 is what the Institute has, GM7's step A19).
 GM10: Forage stands between Rest and Blacksmith; its count is the next field. Each new field is a new version of `town.state` once saves have it. GM7 and GM13: the Institute's and the Storm Reliquary's own masterworks
 (Doctor's Orders, Stormhide Cuirass) have a `SoldAt` but no offer; on a shelf of `shop.stocks` `Corrected` would take them away, so it needs a word about them then. GM11: the companions, as `Drinker`s (id, name, sheet).
 

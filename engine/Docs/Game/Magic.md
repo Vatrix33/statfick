@@ -347,7 +347,11 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
+GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here. Open:
+
+- **GM7-72. May a rank in "Effect chance" still be bought when the chance is at 100 % already?** A rank adds a fifth of the chance, so every chance of 56 % and more gets there before its fifth rank: Minor Firewall (80 %) with the
+  second, Cinder Flood (70 %) with the third, Deluge (60 %) with the fourth. The ranks after it change nothing. (a) No, with the reason "Effect chance is at 100% already." (recommended); (b) yes, and the circle shows "100%" before and
+  after (built so until it is answered); (c) as b, and the window warns before such a rank is bought.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -615,9 +619,9 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | here |
 | A15 | what is worn and waits for a cast: masterworks, artifacts, races, casters' percentages | M | A8 | here |
 | A16 | the others' choices with spells, and their time | M | A9, A14, A21, A24 | here |
-| A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | here |
+| A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | done 2026-12-27 |
 | A18 | the runes' rules: what fits, fitting, taking out, buying, selling | M | A2 | done 2026-12-26 |
-| A19 | the Tower's and the Institute's goods and prices | M | A2, A17 | here |
+| A19 | the Tower's and the Institute's goods and prices | M | A2, A17 | done 2026-12-27 |
 | A20 | the 16 class kinds that change a cast: cost, power, elements, AP, the next spell, how many summons | M | A8, A14 | here |
 | A21 | Control Weather in a battle, with the tests' 23 kinds | S | A8 | here |
 | A22 | the 11 class kinds a cast sets off: repeated, copied, interrupted, paid back, points; "a spell was cast" as a trigger | M | A9, A20 | here |
@@ -1424,7 +1428,7 @@ circle and the picker will. In `Game/Statventure.Game.Data/Magic/`:
   what comes again and again: healing by the maximum and a share of [X] at the start of each turn, what comes back at whoever struck. Not: a share of [X] otherwise (that is the power's), healing by the maximum at once, a drain, more damage
   on a condition, anything counted (stacks, uses, Action Points), a status's strength in a reaction.
 - A number is raised without rounding (15 % by one rank: 16.5 %) and held to its field's limits. **Ranks in what a spell doesn't offer do nothing.** The user's answer GM7-45 has them taken off as the character opens, without a refund.
-  A17 does that: with them goes their part of what was paid, which only the ranks' prices give (`PaidSilver` is one sum, GM7-P15). Until then `SpellNumbers` passes over them.
+  A17 does that: with them goes their part of what was paid, each rank standing for the same part of it (`PaidSilver` is one sum, GM7-P15).
 
 **The text.** "turn" or "turns" right behind a place goes by the number ("for 1 turn", with a rank "for 2 turns"), whatever the file says. What a status takes or heals each turn is shown times its strength. Sudden Heart Attack's
 `{perThousand}` is a tenth of the caster's Luck with its ranks, a whole number as [X] was.
@@ -1481,6 +1485,103 @@ Tomb's 2 turns still give way to Frozen's own (A3's note). `EffectWords` says on
 
 **Answered since:** ranks in "Effect strength" leave what harms the spell's own caster or side as it is (GM7-50) and Mana is exact (GM7-52), both against what is built here: mended at the start of A8; the seven kept spells are told by `inCatalogue: false` (GM7-51).
 Bloodbath's and Arterial Ruin's "6%" gets a place of its own in A6, a status's own share times its strength: the approved words stay, the number follows the ranks (as GM7-49 has it).
+
+### Steps A17 and A19: learning, the Augmentation Circle, the shops of the Tower and the Institute (2026-12-26)
+
+Rules only: a hero in, the hero after it out. The windows are C5 to C8. In `Game/Statventure.Game.Data/`:
+
+- **`Magic/SpellLearning.cs`.** A `Learner` is whoever learns: the hero, or the hero and a companion. The spells and the level are the learner's own (SP13), the money is
+  always the hero's.
+  - `WhyNot`, `Learn`, `QuestionBeforeUnlearning`, `Unlearn`. Refused, in this order: no tower teaches it, its creature isn't there yet (GM7-10), known already, the level, the
+    coins. Who is refused gets the very same sheets back.
+  - A tier's spells are meant for level 1, 10, 20, … 90 and can be learned up to ten levels early, as before (`LevelOf`, `EarlyLevels`; the stock's draws ask the same two now). Who is too young
+    even for that is told the first level at which it goes: a spell of tier 4 "is learned from level 20".
+  - The price is the spell's own less the classes' percents, which are added up and handed in (GM8), a part of a Silver dropped. A tenth off 650 is 585; a whole Silver isn't
+    lost to a double's rounding any more (GM6-31).
+  - Unlearning gives nothing back for the spell and half of what its ranks cost. The question says so when there are ranks.
+- **`Magic/Augmentation.cs`**, made for a place (`MagicPlace`, as `RuneTrade`).
+  - `Spots(spell, who, caster)` is the circle's list: each thing the spell offers in the approved order, its ranks and their most, what the next rank changes, what it costs, why it
+    can't be bought. `WhyNot`, `Raise`, `QuestionBeforeReset`, `Reset`.
+  - **What a rank changes comes from `SpellNumbers`**, with the ranks as they are and with one more: the power, the Mana, a summon's three percentages, else each place of the spell's
+    text whose number changes ("2" → "3", "10%" → "12%"; GM7-49). So menu, book and cast can't differ.
+  - **Where the text has no number for it** (Fireball says neither its Burning's 15 % nor its turns), the numbers come from the spell's parts, as a text would show them (`SpellPlaces.Numbers.cs`):
+    the draft wants every spot to say what the next rank adds (3.3). A status that takes or heals what the spell says has that times its strength ("15%" → "16.5%"); one whose numbers are its
+    own (Exposed) has the share of them ("100%" → "110%"). How the window words that is C7's.
+  - **Where a rank adds nothing, before and after are the same:** a small number that is rounded (9 Mana, a power of 8), and a chance that is at 100 % already ("100%" → "100%"). Such a rank is
+    still on sale, at its full price, until GM7-72 is answered.
+  - **The price:** the k-th rank of a *spell* costs k tenths of its price at the Tower, whatever it raises (AUG 6). At the Institute a quarter less. To the nearest Silver, a half up,
+    as the Institute's other prices. The approved table comes out whole (a price of 600: 60, 600, 3,300 and, at the Institute, 2,475). For a spell of 650: 65 … 650, together 3,575; at the Institute 2,683, as each
+    rank is rounded by itself.
+  - `DiscountOf` is the one place where a discount of the circle is said. The Church of Talos (10 %, 40 % for Lightning and Wind; GM13) and the Spellweaver (GM8) come in there;
+    nothing of them is built.
+- **Ranks in what a spell no longer offers** (GM7-45): `KnownSpell.OnlyOffered(spell)`, called by `SheetCorrection.Correct` after the limits when it is given the spells, as
+  `SaveGame.Corrected(…, spells)` and `GameSession` do. A line in the log says it happened.
+  - **Their part of the money:** which rank was bought when, and at which discount, isn't kept (one sum, GM7-P15). So each rank stands for the same part of the sum: with 2 of 5 ranks two
+    fifths go, a part of a Silver with them. It is fair on the whole, not to the Silver: the first ranks of a spell are its cheapest.
+  - The limits come first: ranks above them take no money along, as in A23. A spell the data doesn't have stays as it is (GM7-P14). Without the game's data no rank goes.
+- **`Shops/MagicShops.cs`**, for a Tower (with its settlement) or the Institute: `Goods`, `PriceOf` (a piece, a spell), `Buy`, `WhyNotLearn`, `Learn`.
+  - The Institute takes 85 % for staffs, wands and clothing (`TradeRules.InstituteFactor`, as before) and 80 % for spells, both to the nearest Silver. Runes stay
+    `RuneTrade`'s, selling stays `TradeRules`'.
+  - **Doctor's Orders is forged at the buyer's level** (R11): shown and sold at it, with the parts and slots of the one on the shelf. 30 Platinum at every level; the
+    classes' discount is taken off as off every price.
+  - A spell whose mod is gone isn't on the list. It stays on the saved shelf.
+- **`shop.institute`** (`Shops/InstituteStock.cs`, version 1; GM7-P16): window, staffs and wands, clothing with Doctor's Orders at its end, spells. `StockMaker.StockUpInstitute` makes it, for twelve
+  hours as every shop's (GM6-3), draw for draw as the old one. `Corrected` keeps what can lie there and Doctor's Orders alone of all masterworks (W 23: the old Institute sold what it found).
+  - It is **field 7 of `town.state`, which stays at version 1**: nothing stores a `town.state` yet, it comes into `save.game` with GM4's B3 (Towns.md: a new field is a new version once saves
+    have it). Its layout and its fixture were recorded anew. Keen Harvest's count (GM8) is field 8 (`Towns.md`).
+- **`ShopGoods.Of(items, spells)`**: the spells for sale are the catalogue's that a tower teaches and whose creatures are there (`SpellCatalogue.HasCreaturesOf`, GM7-10: a creature is there when
+  `data/creatures/<id>` is a record). When GM9 brings the files the summons come on by themselves. The 32 of the 549 aren't offered until then. The
+  game itself teaches the spells whose files are there: A5's, then A6's.
+
+**Otherwise than in the old game**, each named in `OldMagicShopTests` with its place and what the port says there:
+
+| | Old | Now |
+| --- | --- | --- |
+| W 2 | every loading made the goods anew | they stay for their window |
+| W 23 | an opened Institute kept a sword among the staffs, a staff or a seventh robe among the clothes; a Tower's shelf with one odd thing was made anew whole | what can't lie there goes, the rest stays |
+| W 23 | a spell far too high, or a creature's, had a "Learn" button that did nothing | the reason |
+| R11 | Doctor's Orders had the level the hero had as the shelves were filled | the buyer's |
+| W 4, GM6-5 | bought at the Institute, sold dearer elsewhere by a Treasure Seeker | no shop pays more than it costs there |
+| GM6-31 | a third or an eighth off could lose a whole Silver | it doesn't (166 of 7,048 prices are a Silver dearer) |
+| W 19 | a companion learned a spell of any level, at a Tower only | as the hero, by the companion's own level; the rules teach one at the Institute too (whether its window does is GM11's) |
+| GM7-P14 | a spell whose mod was gone was dropped at the next start; the question before was "Unlearn Nothing?" | it stays and isn't shown |
+| | an open Tower's window went on teaching its spells in another city | who goes away leaves it |
+
+**New sentences** (the old ones stay as they were): "That spell is no longer on offer.", "Summon - Wolf can't be learned yet: what it calls isn't there.", "Fire Bolt is known already.", "Comet is learned from
+level 20.", "That spell isn't known.", "… Its 3 ranks are undone, and half of what they cost comes back: 1 Gold · 95 Silver." (of one: "Its rank is undone, and half of what it cost …"), "Fire Bolt unlearned.
+1 Gold · 95 Silver paid back for its ranks.", "This spell holds 10 ranks.", "Power is at its highest rank.", "This rank costs 65 Silver.", "Fire Bolt has no Summon Might to raise.", "Fire Bolt: Power raised to rank 1
+for 65 Silver.", "Reset Fire Bolt? Its 3 ranks …", "Fire Bolt has no ranks.", "Fire Bolt reset. … paid back for its ranks."
+
+- **Checked:**
+  - `OldMagicShopTests`: A2's 61 price lists (7,048 prices: all 388 old spells and every class that lowers them, at the Tower, the Institute and for a companion) and its 193 visits,
+    with the old 388 spells (GM7-P17) and goods for six hours: goods draw by draw, after each click the purse, the pack, the spells, the shelves, the question and the status line, at each look the list with its
+    prices and buttons. 52 visits differ, each named with the reason and the port's exact words: another wrong answer at such a place fails too. The anvil's clicks are taken over from the old results (GM6 holds it), the
+    circle's are `OldRuneTests`'; "Use" (B4), the book's and the map's words (C2, C4, C8) aren't compared here.
+  - `AugmentationTests`: the approved price table whole; all ten ranks of all 549 spells at both places; both limits; a reset after two different discounts; a full purse; each new spell's spots beside
+    `SpellNumbers` with the rank bought. What the circle says where the text has no number (a status that takes something, one that doesn't, two numbers in one part), and where a rank adds nothing any more
+    (a chance of 80 %: "80% → 96%", "96% → 100%", then three times "100% → 100%"). **No spot is silent:** each kind of part and each of the 62 lasting effects alone, as a season's too, with ranks in strength, duration
+    and chance: whenever a rank changes the spell, the circle says a number that changes, and only then (`NoPartIsPassedOver`). `NoSpotOfTheGamesSpellsIsSilent` asks the same of every spell in `data/spells/`, so A5's and A6's
+    are held to it as they are merged.
+    `SpellLearningTests`: each of the 517 learned at a Tower at the first level it is offered from and with exactly its price, a level less (with the level it named) and a Silver less refused; the 32 with
+    creatures; what both places draw at levels 1 to 100 can be learned there; unlearned and learned again; a summon with none, one and all of its creatures. `MagicShopsTests`: the Institute's goods at every level, their window, a save, Doctor's Orders at five levels,
+    no piece sold dearer than it costs there (480 pieces, both classes' bonuses), and 4,800 clicks at random in which the money is right to the Silver, never below 0 nor above the most.
+    `KnownSpellTests`: GM7-45 by hand and through the real session, with a mod, without the mod, without data. `OldStockTests` still draws from the old 388.
+  - 87 rules were broken one at a time (levels, prices, discounts, both limits, whose coins and whose level, the money back, GM7-45's share, what lies on the Institute's shelves, its hours and draws, Doctor's Orders, the summons, how two states
+    are compared). The tests noticed 84 at once; the other three (one creature of two is enough, the creatures' files aren't asked, any file of that name will do) have a test of their own now (`ASummonComesWithItsCreatures`)
+    and are noticed. For what the circle says of effects, a rank at its end and the refusal's level another 28: 26 were noticed at once, the other two
+    (a part inside another, the parts' numbers beside the text's) after a line more in the tests.
+- **Run**, with the model packs beside the data: 3,846 tests of the game passed, in three runs of one build, since the machine was started anew twice. One didn't, `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`: it locks
+  a folder, which root can open all the same. Not run to their end: the tests that draw figures, pictures and live views (`ItemPicturesTests`, `GarmentReferenceTests`, `LiveViewsTests` and their like).
+  After the mends (what the circle says, the refusal's level) the 287 tests round spells, stocks, shops, saves and mods passed again.
+  Of `Statventure.Tests` the classes that load the game's library, the end-to-end tests, the packs' and the records' (597): all pass with the model packs beside them but three of `EntryListTests`, which don't know the
+  shops' pictures in this step's older base and were mended in the joined state already (e9546e45). The rest of that project was not run. No asset, data file or pack was changed, so no pack was made anew.
+- **Not checked:** the packs' game with spells to learn: there are none in its data yet, so the shops' own draws were tried with the drafts' 549. An effect's strength, duration and chance in the
+  circle were tried on parts made for the tests and on A5's first 138 spells, in a copy joined with A5's first half and A8 (280 tests round spells and the magic shops:
+  all of this step's passed). Once they are merged, `NoSpotOfTheGamesSpellsIsSilent` asks each new file by itself.
+- **Left out:** the windows with their notes, circle and sounds; that nothing goes on in a battle, on the way or with an encounter waiting (the caller's); the discounts of the classes
+  (GM8 hands them in), of the Church and its place (GM13); what a companion's window says (GM11).
+
+`Battles/State/FighterState.cs` corrects a battle's sheets without the spells, as before: a hero comes there corrected, and a rank in what isn't offered does nothing there (A7).
 
 ### Step C1: captures of the old windows of magic (2026-12-26)
 
