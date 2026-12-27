@@ -278,7 +278,14 @@ public sealed record BloodSuppliesChanged(string Fighter, int Amount, int Left, 
 public sealed record MeterPushed(string Fighter, double Amount, Cause Cause) : BattleEvent;
 
 /// <summary>A helpful effect is taken away before its time.</summary>
-public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent;
+public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent
+{
+    /// <summary>Who takes it for themselves; that it began for them (<see cref="EffectBegan"/>) comes right after, unless they have a better one. None: it is only gone.</summary>
+    public string? StolenBy { get; init; }
+}
+
+/// <summary>A spell that takes good effects away, and does nothing else to this one, found none.</summary>
+public sealed record NothingToDispel(string Fighter, Cause Cause) : BattleEvent;
 
 /// <summary>A weapon changes hands: it is in <paramref name="Fighter"/>'s pack now.</summary>
 public sealed record WeaponStolen(string Fighter, string From, string Item, Cause Cause) : BattleEvent;

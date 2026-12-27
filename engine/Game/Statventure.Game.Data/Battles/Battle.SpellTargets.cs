@@ -64,7 +64,7 @@ public sealed partial class Battle
         // One draw, however few there are.
         IEnumerable<Fighter> Drawn(List<Fighter> among) => among.Count == 0 ? [] : [Pick(among)];
 
-        // Of several alike the first.
+        // Of several alike the first. A Battle Standard is one of them (GM7-85).
         static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
     }
 
@@ -76,7 +76,7 @@ public sealed partial class Battle
             return true;
         var was = cast.Before.Find(who.Id) ?? who;
         return (condition.Status is not { } status || StatusOn(was, status) is not null) && (condition.Without is not { } without || StatusOn(was, without) is null)
-            && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
+            && (condition.NoBuff is not true || !was.Effects.Any(IsEnhancement)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
             && (condition.Defeated is not true || (cast.Struck.Contains(who) ? !who.Alive : cast.Struck.Any(struck => !struck.Alive)));
     }
 

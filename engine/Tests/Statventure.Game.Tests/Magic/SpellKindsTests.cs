@@ -20,7 +20,12 @@ public class SpellKindsTests
 
     /// <summary>The parts that have a rule. A step that brings one takes it off the game's list and names it here.</summary>
     static IReadOnlyList<Type> HaveARule { get; } =
-        [typeof(SpellPart.Damage), typeof(SpellPart.Heal), typeof(SpellPart.PutStatus), typeof(SpellPart.Cure), typeof(SpellPart.EndStatuses), typeof(SpellPart.Barrier), typeof(SpellPart.Lasting)];
+    [
+        typeof(SpellPart.Damage), typeof(SpellPart.Heal), typeof(SpellPart.PutStatus), typeof(SpellPart.Cure), typeof(SpellPart.EndStatuses), typeof(SpellPart.Barrier), typeof(SpellPart.Lasting),
+        typeof(SpellPart.Drain), typeof(SpellPart.ManaBurn), typeof(SpellPart.Mana), typeof(SpellPart.GiveMana), typeof(SpellPart.ChangeStatus), typeof(SpellPart.SpendStatus), typeof(SpellPart.Dispel),
+        typeof(SpellPart.WeaponAttack),
+        typeof(HealingManaPercent), typeof(HealingDisabled), typeof(DamageLifestealPercent), typeof(WeaponLifestealPercent), typeof(TurnStartMaxHpLossPercent),
+    ];
 
     [Fact]
     public void EveryKindHasItsRuleOrTheStepThatBringsIt()
@@ -59,13 +64,14 @@ public class SpellKindsTests
         (string? Step, SpellPart Part)[] parts =
         [
             (null, hit with { Strikes = 3, Penetration = 20, Element = "fire", ReactionStrength = 2, Chance = 50, When = new() { Status = "soaked", Without = "burning", HpBelowPercent = 50, Races = ["elf"], Defeated = true } }),
-            ("A9", hit with { DamagePercent = 50 }), ("A9", hit with { Ignores = [SpellPart.Barriers] }), ("A9", hit with { Element = SpellPart.Damage.LeastResisted }),
-            (null, heal with { MaxHpPercent = 10, Amount = 5 }), ("A9", heal with { DamagePercent = 50 }), ("A9", heal with { PaidPercent = 50 }), ("A9", heal with { SurplusPercent = 50 }), ("A9", heal with { Shared = true }),
-            (null, barrier with { Turns = 2 }), ("A9", barrier with { DamagePercent = 50 }), ("A9", barrier with { PaidPercent = 50 }), ("A9", barrier with { SurplusPercent = 50 }), ("A11", barrier with { While = inside }),
+            (null, hit with { DamagePercent = 50, Ignores = [SpellPart.Barriers, SpellPart.Resistance] }), (null, hit with { Element = SpellPart.Damage.LeastResisted }),
+            (null, heal with { MaxHpPercent = 10, Amount = 5, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50, Shared = true }),
+            (null, barrier with { Turns = 2, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50 }), ("A11", barrier with { While = inside }),
+            (null, new SpellPart.Mana { To = SpellPart.Self, Percent = 50, MaxManaPercent = 5, CostPercent = 50 }), ("A14", new SpellPart.Mana { To = SpellPart.AllAllies, BearerMaxHpPercent = 5 }),
             (null, status with { SharePercent = 15, Percent = 10, MaxHpPercent = 1, Stacks = 2, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures] }),
-            ("A9", status with { OfElement = true }), ("A13", status with { While = inside }), ("A13", status with { BossResistsPercent = 50 }),
-            ("A9", hit with { When = new() { NoBuff = true } }), ("A10", hit with { When = new() { AttackKinds = ["melee"] } }), ("A13", hit with { When = new() { Resisted = true } }),
-            ("A9", hit with { More = More(new() { NoBuff = true }) }), ("A10", heal with { More = More(new() { AttackKinds = ["melee"] }) }), ("A13", status with { More = More(new() { Resisted = true }) }),
+            (null, status with { Status = null, OfElement = true }), ("A13", status with { While = inside }), ("A13", status with { BossResistsPercent = 50 }),
+            (null, hit with { When = new() { NoBuff = true } }), ("A10", hit with { When = new() { AttackKinds = ["melee"] } }), ("A13", hit with { When = new() { Resisted = true } }),
+            (null, hit with { More = More(new() { NoBuff = true }) }), ("A10", heal with { More = More(new() { AttackKinds = ["melee"] }) }), ("A13", status with { More = More(new() { Resisted = true }) }),
             (null, hit with { More = [CastScenes.More(10, per: SpellMore.CastsInARow)] }), ("A12", hit with { More = [CastScenes.More(10, per: SpellMore.EnemiesDefeated)] }),
             (null, CastScenes.Slows(SpellPart.Target)), ("A24", CastScenes.Lasts(SpellPart.Target, new FleeDisabled())),
         ];
@@ -74,8 +80,8 @@ public class SpellKindsTests
         var spell = CastScenes.Casts(Spell.Enemy);
         static string Steps(Spell spell, params SpellPart[] parts) => string.Join(" ", LaterSteps.Of(spell, parts));
         Assert.Equal("", Steps(spell, hit, status));
-        Assert.Equal("A9 A24", Steps(spell, hit, hit with { DamagePercent = 50 }, CastScenes.Lasts(SpellPart.Target, new FleeDisabled()), heal with { Shared = true }));
-        Assert.Equal("A10 A9 A24", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, Turns = 2, Then = [hit with { DamagePercent = 50 }, CastScenes.Lasts(SpellPart.Bearer, new FleeDisabled())] }));
+        Assert.Equal("A13 A24", Steps(spell, hit, status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Target, new FleeDisabled()), status with { While = inside }));
+        Assert.Equal("A10 A13 A24", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, Turns = 2, Then = [status with { BossResistsPercent = 50 }, CastScenes.Lasts(SpellPart.Bearer, new FleeDisabled())] }));
         Assert.Equal("A12", Steps(spell with { UsesFallen = 1 }, hit));
     }
 

@@ -528,8 +528,8 @@ public class BattleSpellPartsTests
             }
         }
         // Those that have no more or less of anything, and a number that says something else.
-        Assert.Equal(["control-immune", "debuff-immune", "incoming-weapon-hit-always", "turn-start-restore-percent LookbackTurns"], others.Order(StringComparer.Ordinal));
-        Assert.Equal(61, numbers);
+        Assert.Equal(["control-immune", "debuff-immune", "healing-disabled", "incoming-weapon-hit-always", "turn-start-restore-percent LookbackTurns"], others.Order(StringComparer.Ordinal));
+        Assert.Equal(69, numbers);
     }
 
     [Fact]

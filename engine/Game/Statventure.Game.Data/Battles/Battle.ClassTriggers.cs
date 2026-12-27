@@ -76,7 +76,7 @@ public sealed partial class Battle
                 Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
                 return true;
             case SkillHeal heal:
-                Heal(fighter, Math.Floor(PowerOf(user, heal.Power, cause)), cause, user);
+                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause)), cause);
                 return true;
             case SkillMana mana:
                 RestoreMana(fighter, CombatRules.Restored(PowerOf(user, mana.Power, cause), MaximaOf(fighter).Mana, mana.MaxPercent), cause);
@@ -190,7 +190,7 @@ public sealed partial class Battle
         {
             var left = Math.Max(0, Math.Floor(hp));
             if (left > fighter.Sheet.Hp)
-                Heal(fighter, left - fighter.Sheet.Hp, cause, fighter);
+                HealAs(fighter, fighter, left - fighter.Sheet.Hp, cause);
             else if (fighter.Sheet.Hp - left is > 0 and var lost)
             {
                 SetHp(fighter, left);

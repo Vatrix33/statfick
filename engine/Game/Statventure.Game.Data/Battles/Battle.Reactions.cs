@@ -13,6 +13,9 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     /// <summary>What the spell's hit does more to this one, in percent ("50 % more to Frozen ones"): it adds to the reactions' (GM7-P8).</summary>
     public double DamagePercent { get; init; }
 
+    /// <summary>The element the spell's hit has against this one, where that isn't the same for everybody (the one it resists least); none: the hit's.</summary>
+    public string? Element { get; init; }
+
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
 }
@@ -63,8 +66,10 @@ public sealed partial class Battle
     {
         var touches = targets.Select(touchOf).ToList();
         var borne = targets.Select(target => target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet()).ToList();
-        return [.. targets.Select((target, i) => StrikeOne(hit, target, borne[i], touches[i]))];
+        return [.. targets.Select((target, i) => StrikeOne(OfElement(hit, touches[i]), target, borne[i], touches[i]))];
     }
+
+    static Hit OfElement(Hit hit, SpellTouch touch) => touch.Element is { } its ? hit with { Elements = [its] } : hit;
 
     /// <summary>
     /// A spell strikes one target: its hit, larger by the reactions it sets off and against the target as it still is; then what the
@@ -81,7 +86,10 @@ public sealed partial class Battle
         foreach (var meeting in atOnce)
             Tell(Reacts(hit, target, meeting, touch));
         // A spell without a hit sets off no trap, no answer.
-        var dealt = hit.Power > 0 ? Hurt(Strengthened(hit, atOnce, touch), target) : 0;
+        var full = Strengthened(hit, atOnce, touch);
+        var unresisted = Unresisted(full, target, touch);
+        var dealt = hit.Power > 0 ? Hurt(full, target) : 0;
+        double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt);
         foreach (var meeting in atOnce)
             Follow(hit, target, meeting, touch, dealt);
         foreach (var status in Sure(touch.Statuses, met))
@@ -90,11 +98,11 @@ public sealed partial class Battle
                 break;
             if (!Comes(target, status))
                 continue;
-            var laid = Made(target, status, touch.ShareOf ?? dealt, hit.By);
+            var laid = Made(target, status, ShareOf(status), hit.By);
             if (met.Find(meeting => meeting.Reaction.Feeds == status.Status && meeting.Statuses.Any(timed => Bears(target, timed))) is { } fed && TakesHold(target, laid))
             {
                 Tell(Reacts(hit, target, fed, touch));
-                Lay(target, Made(target, status with { Stacks = int.CreateSaturating((long)status.Stacks + fed.Reaction.MoreStacks) }, touch.ShareOf ?? dealt, hit.By), hit.Cause);
+                Lay(target, Made(target, status with { Stacks = int.CreateSaturating((long)status.Stacks + fed.Reaction.MoreStacks) }, ShareOf(status), hit.By), hit.Cause);
                 Follow(hit, target, fed, touch, dealt);
             }
             else
@@ -196,16 +204,16 @@ public sealed partial class Battle
     /// <summary>
     /// A spell helps one of its caster's side, the caster too: first it ends what its element ends on allies, then it heals, then its
     /// statuses come, one draw for each in their order. <paramref name="healing"/>: 0 for a spell that doesn't heal; a status's share
-    /// is of this, whatever was missing (or of <see cref="SpellTouch.ShareOf"/>). Gives the HP that came back.
+    /// is of this, whatever was missing (or of <see cref="SpellTouch.ShareOf"/>). Gives what came of the healing.
     /// </summary>
-    internal double HelpWith(string element, double healing, Fighter caster, Fighter ally, SpellTouch touch, Cause cause)
+    internal Healing HelpWith(string element, double healing, Fighter caster, Fighter ally, SpellTouch touch, Cause cause)
     {
         if (!ally.Alive)
-            return 0;
+            return default;
         foreach (var reaction in Rules.Elements.Reactions.Values.Where(reaction => reaction.EndsOnAllies && reaction.Element == element))
             foreach (var timed in ally.Effects.Where(timed => !timed.Incurable && timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status)).ToList())
                 Wash(ally, timed, cause);
-        var healed = Heal(ally, healing, cause, caster);
+        var healed = HealAs(caster, ally, healing, cause);
         foreach (var status in touch.Statuses)
             if (Comes(ally, status))
                 Lay(ally, Made(ally, status, touch.ShareOf ?? healing, caster), cause);
@@ -215,10 +223,12 @@ public sealed partial class Battle
     /// <summary>What a spell would do to a target it hits, by the same functions as the hit: nothing is drawn and nothing changes.</summary>
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
+        hit = OfElement(hit, touch);
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
-        var damage = Landing(Strengthened(hit, met, touch), target);
+        var full = Strengthened(hit, met, touch);
+        var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));
         double ChanceOf(StatusChance status) =>
-            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, touch.ShareOf ?? damage, hit.By)) ? CombatRules.Chance(status.Chance) : 0;
+            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : damage), hit.By)) ? CombatRules.Chance(status.Chance) : 0;
         var statuses = Sure(touch.Statuses, met).Select(status => new TouchOutlook(status.Status, ChanceOf(status))).ToList();
         // What a reaction brings that the spell doesn't name.
         foreach (var brought in met.SelectMany(meeting => new[] { meeting.Reaction.Certain, meeting.Reaction.StruckGet }).OfType<string>())
