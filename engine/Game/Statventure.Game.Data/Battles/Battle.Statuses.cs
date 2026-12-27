@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -55,7 +56,8 @@ public sealed partial class Battle
     {
         var kind = Rules.Elements.Statuses[id];
         var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, kind.EachTurn == BattleStatus.Nothing ? 0 : amount, bearer);
-        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, said ?? kind.FixedTurns ?? turns, by);
+        var lasts = said ?? kind.FixedTurns ?? turns;
+        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect with { Turns = Math.Max(1, JsNumbers.ToInt(JsValues.ToInteger(lasts))) }, lasts, by);
         if (kind.Respite is { } respite)
             timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses) { LostTurnsDontCount = true }, respite.Turns) { Name = respite.Name }] };
         // It waits for the turn that pays for it, a lost one doesn't.
@@ -115,20 +117,21 @@ public sealed partial class Battle
     /// <summary>
     /// Two of the same status on one fighter, the one there and a new one; none: the one there stays as it is. Stacks add up, with
     /// the greater strength and the later end (a new one never makes it worse, GM5-8). Of what doesn't stack the larger stays,
-    /// with its own turns; of two alike the one that lasts longer.
+    /// with its own turns; of two alike the one that lasts longer. Whichever stays, what no cure takes away stays so (Hemalock).
     /// </summary>
     static TimedEffect? Joined(Fighter fighter, TimedEffect there, TimedEffect laid)
     {
         var (old, status) = ((BattleEffect.Status)there.Effect, (BattleEffect.Status)laid.Effect);
         var longer = there.Ends is { } ends && !(laid.Ends <= ends);
+        laid = laid with { Incurable = there.Incurable || laid.Incurable };
         if (status.Kind.MostStacks > 1)
             return laid with
             {
-                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter),
+                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns },
                 Ends = longer ? laid.Ends : there.Ends,
             };
         var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));
-        return larger > 0 || larger == 0 && longer ? laid : null;
+        return larger > 0 || larger == 0 && longer ? laid : laid.Incurable && !there.Incurable ? there with { Incurable = true } : null;
     }
 
     // The last stack of a status that turns into another: that one comes in its place, unless the fighter can't have it.

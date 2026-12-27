@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Twister",
+  "element": "wind",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 4,
+    "primary": "wisdom",
+    "primaryRatio": 0.23,
+    "secondary": "speed",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "strikes": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 20,
+      "status": "off-balance",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Catch one enemy in a twister that strikes it three times for {power} Wind damage, each with a {chance} chance to put it Off-Balance.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1171
+}

@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Wind Bolt",
+  "element": "wind",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 12,
+  "priceSilver": 650,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.33,
+    "secondary": "speed",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 20,
+      "status": "off-balance",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "A bolt of wind that deals {power} Wind damage, with a {chance} chance to put the target Off-Balance for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 180
+}

@@ -78,7 +78,10 @@ public abstract partial record SpellPart
     public const string OtherEnemies = "other-enemies";
     /// <summary>An enemy drawn anew for each strike.</summary>
     public const string RandomEnemy = "random-enemy";
-    /// <summary>One drawn among <see cref="OtherEnemies"/> whom no part of this cast has struck.</summary>
+    /// <summary>
+    /// One drawn among <see cref="OtherEnemies"/> whom no part of this cast has struck; inside a part that waits for its bearer's hits neither
+    /// the one just struck (<see cref="Other"/>) nor one that the parts in there have struck since.
+    /// </summary>
     public const string AnotherEnemy = "another-enemy";
     /// <summary>The caster's whole side.</summary>
     public const string AllAllies = "all-allies";
@@ -142,7 +145,8 @@ public abstract partial record SpellPart
         Target or AllEnemies or OtherEnemies or RandomEnemy or AnotherEnemy => false,
         Bearer => bearer,
         // Whom somebody heals is of its own side, and so is whoever it gives a status that helps; all others of a moment are its enemies.
-        Other => holder is Trigger { At: Trigger.Heals } || holder is Trigger { At: Trigger.PutsStatus, Status: { } status } && statuses.GetValueOrDefault(status) is { Helps: true } ? bearer : !bearer,
+        Other => holder is Trigger { At: Trigger.Heals }
+            || holder is Trigger { At: Trigger.PutsStatus or Trigger.SidePutsStatus, Status: { } status } && statuses.GetValueOrDefault(status) is { Helps: true } ? bearer : !bearer,
         _ => true,
     };
 

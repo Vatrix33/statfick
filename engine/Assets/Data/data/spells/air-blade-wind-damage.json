@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Air Blade",
+  "element": "wind",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.46,
+    "secondary": "speed",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 30,
+          "when": {
+            "status": "off-balance"
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Cut one enemy with a blade of air for {power} Wind damage, {more} more if it is Off-Balance.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 692
+}

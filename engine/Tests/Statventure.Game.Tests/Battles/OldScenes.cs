@@ -235,7 +235,7 @@ static class OldScenes
         {
             Ends = double.IsFinite(end) ? (int)end : null,
             Begins = (int)Number(form, "startsTurn"),
-            By = Text(form, "ownerId") ?? Text(form, "healerId"),
+            By = Text(form, "ownerId") ?? Text(form, "healerId") ?? Text(form, "guardianId"),
             UntilTurnOf = Text(form, "smokeOwnerId"),
             Aftermath = form.TryGetProperty("aftermath", out var after) ? [.. after.EnumerateArray().Select(one => new Aftermath(Effect(one), (int)Number(one, "durationTurns")))] : [],
         };
@@ -289,6 +289,7 @@ static class OldScenes
             "guardian-ward" => new BattleEffect.Guarded(),
             "incoming-damage-percent" or "incoming-attack-damage-percent" => new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = List("attackKinds") },
                 form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
+            "melee-retaliation" => new BattleEffect.MeleeRetaliation(amount, Text(form, "element") ?? "physical"),
             "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
             "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
             "target-priority-flat" => new BattleEffect.Held(new TargetPriorityFlat { Amount = amount }),

@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Gale Rush",
+  "element": "wind",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "parts": [
+    {
+      "$type": "spell.turn-meter",
+      "to": "all-allies",
+      "percent": 25
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "mana"
+  ],
+  "description": "Send a rushing gale behind the party: every ally's next turn comes {percent} sooner.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1671
+}

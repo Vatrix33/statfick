@@ -1,0 +1,67 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1,
+    "effect.spell-cost-percent": 2,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Lightning Form",
+  "element": "lightning",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 42,
+  "priceSilver": 5700,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "speed",
+        "amount": 20
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.spell-cost-percent",
+        "amount": 20,
+        "namePrefix": "",
+        "element": "lightning",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "lightning",
+        "amount": 10,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Become living lightning for {turns} turns: your Speed rises by {amount}, and your Lightning spells cost {2.amount} less Mana and gain {3.amount} power.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1740
+}

@@ -4,6 +4,7 @@ must see. Prints each case as ok or FAILED; ends with 1 if any failed."""
 import contextlib
 import dataclasses
 import io
+import itertools
 import shutil
 import sys
 import tempfile
@@ -11,9 +12,11 @@ from pathlib import Path
 
 import make
 from drafts import FOLDER, Stop
-from words import Whole, barrier, effect, hit, lasting, part, said
+from parts.wind import SPELLS
+from words import Whole, answered, barrier, effect, hit, lasting, part, said
 
-BASIC, FIRE, WATER, WIND, BLOOD = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-05-Wind.md", "Batch-12-Blood.md"
+BASIC, FIRE, WATER, EARTH = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-04-Earth.md"
+WIND, BLOOD = "Batch-05-Wind.md", "Batch-12-Blood.md"
 NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
 CURVE = "Spell-Augmentation.md"
 BOLT = "3 AP, 10 Mana; power 6 + Int ×0.33 + Wis ×0.1 (95% of the tier's reference). A 15%"  # Spell Bolt's rule line
@@ -70,6 +73,9 @@ CASES = [
     ("a price in HP in other words", BLOOD, {"you lose 5% of your maximum HP; the ally": "you pay 5% of your maximum HP; the ally"}, "\"5% of your maximum HP\": is it a price?"),
     ("a second price in HP", BLOOD, {"you lose 5% of your maximum HP; the ally": "you lose 5% of your maximum HP, you pay 3% of your maximum HP; the ally"}, "\"3% of your maximum HP\": is it a price?"),
     ("casts in a row in other words", WATER, {"adds 15% damage and 10% Mana (was": "adds 15% damage, and its Mana grows by 10% (was"}, "casts in a row, said in no way known here"),
+    ("other words in a later decision", WIND, {"for its 15 turns; and it is": "for its 15 rounds; and it is"}, "Control Weather: its later decision goes on with \"", "- **Changed by port task 15"),
+    ("a later decision that goes on", WIND, {"when the weather is built (WX12).": "when the weather is built (WX12). It lasts 3 days."},
+     "Control Weather: its later decision goes on with \" It lasts 3 days.\", and the parts don't", "- **Changed by port task 15"),
     ("another later decision", WIND, {"**Changed by port task 15 (": "**Changed by port task 16 ("}, "Control Weather has the lines Augments, Changed by port task 16", "### Control Weather: Tier 7"),
     ("a later decision about a cost", WIND, {"Control Weather offers every event": "Control Weather costs 5 AP and offers every event"}, "\"5 AP\": a later decision about its head", "- **Changed by port task 15"),
     # Lines nobody knows; spells that are missing or there twice.
@@ -101,6 +107,10 @@ CASES = [
     ("another limit of HP in a rule than in its text", WATER, {"more on a target below 30% of its HP": "more on a target below 35% of its HP"}, "Surging Cure: its text has \"30\" where the parts have 35, {hpBelow}",
      '- **Description:** "Restore [X] HP plus 5%'),
     ("another number word in a text", BASIC, {'"Rain five bolts': '"Rain six bolts'}, "its text has \"six\" where the parts have 5, {strikes}"),
+    ("a stack more in a text than two parts have together", EARTH, {"a 40% chance to Crack it twice": "a 40% chance to Crack it three times"}, "Seismic Crown: its text has \"three\" where the parts have 2, {2.stacks+3.stacks}",
+     '- **Description:** "Fracture the ground'),
+    ("another growth of a summon, without a decision's name", EARTH, {"every attack it makes by 25% of [X]; each of its hits": "every attack it makes by 30% of [X]; each of its hits"},
+     "Summon - Stone Giant: its text has \"quarter\" where the parts have 30, {hitsOfPower}", '- **Description:** "Summon a friendly Stone Giant'),
     ("half as a word where it is a third", BASIC, {"your next turn for half of [X]": "your next turn for a third of [X]"}, "a number is expected for {share}, and its rule has \"a third of [X]", "- **Reworked:** 3 AP, 96 Mana"),
     ("a number the text leaves open", BASIC, {"it deals 20% more for each different": "it deals 25% more for each different"}, "its text has \"25% more"),
     ("other words in a text", BASIC, {'"Rend all enemies for': '"Rend every enemy for'}, "Arcane Sundering: its text goes on with \"Rend every enemy"),
@@ -142,6 +152,9 @@ PARTS_CASES = [
      "the \"five\" of its text, \"Rain five bolts of Mana on random enemies, each dealing\", is no place"),
     ("a number word that isn't changed", "The First Flame", {"changed": {}}, "the \"halved\" of its text"),
     ("a place nothing fills", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {stacks} turns."}, "no part has a number for {stacks}"),
+    ("a single stack, which no record writes, as a place", "Seismic Crown", {"text": "Fracture the ground under all enemies for {power} Earth damage, Cracking each for {3.stacks} turns."}, "no part has a number for {3.stacks}"),
+    ("another stack than a word says", "Seismic Crown", {"parts": lambda status, second: [hit("all-enemies"), status.on("all-enemies"), part("status", "all-enemies", status="cracked", stacks=said(2, "a second stack"), chance=second)]},
+     "Batch-04-Earth.md: its text has \"twice\" where the parts have 3, {2.stacks+3.stacks}"),
     ("a place in no part", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {2.turns} turns."}, "no part of it is {2.turns}"),
     ("a number in the text the rule doesn't name", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within <many> turns."}, "many is in its text, and its rule doesn't name it"),
     ("a power in the text of a spell without one", "Reinforce", {"text": "{power}"}, "Batch-01-Basic.md: its text has"),
@@ -150,6 +163,19 @@ PARTS_CASES = [
     ("a word nobody says it stays for", "Prism Aegis", {"fixed": {}}, "\"half\" can't stay a word: ranks of strength raise its number (1.2.1.percent)"),
     ("words to change that aren't there", "Mana Ward", {"changed": {"thirds": "{turns}"}}, "\"thirds\" is to be changed, and is 0 times in its text"),
     ("an added sentence with a place nothing fills", "Overcharge Cannon", {"added": " This spell costs {turns} AP."}, "no part has a number for {turns}"),
+    # A later decision, and the new text that goes with it.
+    ("a later decision its draft doesn't have", "Reinforce", {"later": "the weathers are now the world's shared set"}, "a later decision is quoted, and its draft has none"),
+    ("an answer to a spell without a later decision", "Reinforce", {"answers": {"hours": answered(4, "GM7-13")}}, "a later decision is quoted, and its draft has none"),
+    ("a rule that a later decision overrules", "Control Weather", {"rule": "Kept as it is"}, "a later decision overrules its rule and its text"),
+    ("words to change in a new text", "Control Weather", {"changed": {"Choose": "Pick"}}, "a later decision overrules its rule and its text"),
+    ("a sentence behind a new text", "Control Weather", {"added": " It rains."}, "a later decision overrules its rule and its text"),
+    ("a number of a later decision in no part", "Control Weather", {"parts": lambda: [part("weather", turns=said(15, "for 15 turns"))]}, "Batch-05-Wind.md: the 15 (turns) of its rule is in no part"),
+    ("a number of a later decision quoted as it is", "Control Weather", {"later": but(SPELLS["Control Weather"].later, "{turns}", "15")}, "nothing uses the \"15\" of its later decision"),
+    ("a number of a new text from nowhere", "Control Weather", {"text": "On the map it holds for <hours> hours, <km> km around you, <turns> turns in battle, and costs 160 Mana."}, "the \"160\" of its new text is no place"),
+    ("a number word of a new text from nowhere", "Control Weather", {"text": "It lasts {turns} turns, <hours> hours and <km> km, or twice as long."}, "the \"twice\" of its new text is no place"),
+    ("an answer the new text doesn't have", "Control Weather", {"text": "It lasts {turns} turns, or <hours> hours."}, "an answer gave km, and its new text doesn't have it"),
+    ("a place nothing fills in a new text", "Control Weather", {"text": "It lasts {stacks} turns, or <hours> hours, for <km> km."}, "no part has a number for {stacks}"),
+    ("a number of a new text nobody names", "Control Weather", {"text": "It lasts {turns} turns, or <hours> hours, for <km> km and <days> days."}, "days is in its text, and its rule doesn't name it"),
     ("changed words with a place nothing fills", "Mana Fracture", {"changed": {"half of the damage": "{3.percent} of the damage"}}, "no part of it is {3.percent}"),
 ]
 
@@ -191,11 +217,12 @@ def refuses(wholes, name, message, **other):
     except Stop as stop:
         said = str(stop)
     at, problem = f"{where[0]}:{where[1]}", message
-    if message.startswith(BASIC):
-        text = (FOLDER / BASIC).read_text("utf-8").splitlines()
-        heading = next(i for i, line in enumerate(text) if line.startswith(f"### {name}: "))
-        lines = [i + 1 for i, line in enumerate(text) if i > heading and line.startswith(("- **Reworked:**", "- **Description:**"))][:2]
-        at, problem = tuple(f"{BASIC}:{line}" for line in lines), message.removeprefix(f"{BASIC}: ")
+    if message.startswith((BASIC, EARTH, WIND)):
+        file, _, problem = message.partition(": ")
+        lines = [*enumerate((FOLDER / file).read_text("utf-8").splitlines(), 1)]
+        its = lines[next(number for number, line in lines if line.startswith(f"### {name}: ")):]
+        said_by = ("- **Changed by",) if whole.later else ("- **Reworked:**", "- **Description:**")
+        at = tuple(f"{file}:{number}" for number, line in itertools.takewhile(lambda one: not one[1].startswith("### "), its) if line.startswith(said_by))
     return said.startswith(at) and f"{name}: {problem}" in said, said
 
 

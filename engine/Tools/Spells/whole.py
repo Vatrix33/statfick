@@ -2,13 +2,14 @@
 
 Nothing of the draft gets lost on the way, and nothing is added: the quoted rule must be the draft's word by word; each number in it, in digits or
 as a word, gets into a part, follows from others or is named as left out with the reason; each number of a part is from the rule, from words of
-the draft or from an answer; the text with the parts' numbers in its places is the approved one.
+the draft or from an answer; the text with the parts' numbers in its places is the approved one. Where a later decision of the user, which the
+draft has under the spell, overrules the rule and the text, that decision is quoted instead, and each number of the new text is from somewhere.
 """
 import inspect
 import re
 
 import patterns
-from drafts import Stop
+from drafts import CHANGED, Stop
 from patterns import DIGITS, LABEL, WORD
 from records import Unwritable, written
 from words import Id, Number, Whole, number_of, read_phrase
@@ -56,14 +57,19 @@ class Joined:
     def broken(self, problem, line=None):
         """Something in the draft isn't what the parts say."""
         file, number = self.where
-        return Stop(self.draft.file, line or self.draft.line, f"{self.draft.name}: {problem} ({file}:{number})")
+        return Stop(self.draft.file, line or self.draft.changed_line or self.draft.line, f"{self.draft.name}: {problem} ({file}:{number})")
 
     # The rule.
 
     def read(self):
-        if self.draft.changed is not None:
-            raise self.broken("a later decision overrules its rule and its text, and nothing reads it here")
-        self.quoted("rule", self.whole.rule, without_the_old(self.draft.rule))
+        if self.draft.changed is None:
+            if self.whole.later or self.whole.answers:
+                raise self.stop("a later decision is quoted, and its draft has none")
+            self.quoted("rule", self.whole.rule, without_the_old(self.draft.rule))
+        elif not self.whole.later or self.whole.rule or self.whole.changed or self.whole.added:
+            raise self.stop("a later decision overrules its rule and its text: that one is quoted, and the text is a new one")
+        else:
+            self.quoted("later decision", self.whole.later, self.draft.changed.removeprefix(f"{CHANGED}: "))
         if self.draft.reference is not None:
             found = re.match(REFERENCE, self.draft.reference)
             self.numbers["tier_share"] = Number(float(found["share"]))
@@ -163,8 +169,11 @@ class Joined:
 
     def write_text(self):
         """The approved text with the parts' numbers in its places; then the words that can't stay are changed, and what an answer added comes behind it."""
+        if self.whole.later:
+            self.write_new_text()
+            return
         text, left, line = self.whole.text, self.draft.description, self.draft.description_line
-        for literal, place, word, of, name in re.findall(r"([^{}<>]*)(?:\{([\w.]+)\}|<([\w-]+)\|(=?[\w.]+)>|<(\w+)>|$)", text):
+        for literal, place, word, of, name in re.findall(r"([^{}<>]*)(?:\{([\w.]+)\}|<([\w-]+)\|(=?[\w.+]+)>|<(\w+)>|$)", text):
             if not left.startswith(literal):
                 same = next(i for i in range(len(literal)) if literal[i:i + 1] != left[i:i + 1])
                 raise self.broken(f"its text goes on with \"{left[max(0, same - 20):same + 40]}\", the parts' with \"{literal[max(0, same - 20):same + 40]}\"", line)
@@ -181,7 +190,7 @@ class Joined:
             elif place or word:
                 found = re.match(rf"{DIGITS}|{WORD}", left, re.IGNORECASE)
                 taken = found[0] if found else ""
-                ranks, value = (None, self.named(of[1:])) if of.startswith("=") else self.number_at(place or of)
+                ranks, value = self.worded(of) if word else self.number_at(place)
                 if word and taken.lower() != word.lower() or not self.says(taken, value, word):
                     raise self.broken(f"its text has \"{taken or left[:20]}\" where the parts have {abs(value):g}, {{{place or of}}}", line)
                 if word and ranks and word not in self.whole.fixed:
@@ -206,13 +215,25 @@ class Joined:
         for new in [*self.whole.changed.values(), self.whole.added]:
             for place in re.findall(r"\{([\w.]+)\}", new):
                 self.number_at(place)
-        text = re.sub(r"<([\w-]+)\|=?[\w.]+>", r"\1", text)
+        text = re.sub(r"<([\w-]+)\|=?[\w.+]+>", r"\1", text)
         self.record["description"] = re.sub(r"<(\w+)>", lambda found: f"{self.numbers[found[1]].value:g}", text)
 
+    def write_new_text(self):
+        """The text of a spell whose approved one no longer holds. There is none to compare it with, but no number in it is from nowhere."""
+        text, named = self.whole.text, {*re.findall(r"<(\w+)>", self.whole.text)}
+        if bare := bare_numbers(re.sub(r"\{[\w.]+\}|<\w+>", "", text)):
+            raise self.stop(f"the \"{bare[0]}\" of its new text is no place, and nothing says where it is from")
+        if unused := self.whole.answers.keys() - named:
+            raise self.stop(f"an answer gave {min(unused)}, and its new text doesn't have it")
+        for place in re.findall(r"\{([\w.]+)\}", text):
+            self.number_at(place)
+        self.record["description"] = re.sub(r"<(\w+)>", lambda found: f"{self.named(found[1]):g}", text)
+
     def named(self, name):
-        if name not in self.numbers:
+        number = self.numbers.get(name) or self.whole.answers.get(name)
+        if number is None:
             raise self.stop(f"{name} is in its text, and its rule doesn't name it")
-        return self.numbers[name].value
+        return number.value
 
     @staticmethod
     def says(taken, value, word):
@@ -222,7 +243,14 @@ class Joined:
         said = number_of(taken)
         return said == abs(value) or bool(word) and round(said * 100, 9) == abs(value)
 
-    def number_at(self, place):
+    def worded(self, of):
+        """What a word of the text stands for: a number of the rule by its name, or that of a place, or of several places together."""
+        if of.startswith("="):
+            return None, self.named(of[1:])
+        found = [self.number_at(place, a_word=True) for place in of.split("+")]
+        return next((ranks for ranks, _ in found if ranks), None), sum(value for _, value in found)
+
+    def number_at(self, place, a_word=False):
         """The ranks that raise the number a place of the text stands for, if the spell offers such, and the number. It is looked up as the game does (SpellPlaces.Of)."""
         *way, name = place.split(".")
         parts, one = self.record["parts"], None
@@ -234,6 +262,9 @@ class Joined:
         found = in_part(one, name) if one else next(filter(None, (in_part(part, name) for part in parts)), None)
         if found is None and not way:
             found = in_fields(self.record, name)
+        if found is None and a_word and name == "stacks" and one and one["$type"] == "spell.status":
+            # One stack, which the record doesn't write; so a place in braces finds none.
+            return None, 1
         if found is None:
             raise self.stop(f"no part has a number for {{{place}}}")
         kind, field, value = found

@@ -12,8 +12,6 @@ static class LaterSteps
 {
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
-        ("A9", [typeof(SpellPart.Drain), typeof(SpellPart.ManaBurn), typeof(SpellPart.Mana), typeof(SpellPart.GiveMana), typeof(SpellPart.ChangeStatus), typeof(SpellPart.SpendStatus),
-            typeof(SpellPart.Dispel), typeof(SpellPart.WeaponAttack)]),
         ("A10", [typeof(SpellPart.Trigger), typeof(SpellPart.Charge), typeof(SpellPart.NextSpell)]),
         ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
             typeof(SpellPart.Link)]),
@@ -27,7 +25,6 @@ static class LaterSteps
 
     /// <summary>The effects a <see cref="SpellPart.Lasting"/> can hold that the battle puts on nobody for a while: those only spells have, and those that until now somebody only had by race, class or what is worn.</summary>
     public static IReadOnlyDictionary<Type, string> Effects { get; } = By(
-        ("A9", [typeof(HealingManaPercent), typeof(HealingDisabled), typeof(DamageLifestealPercent), typeof(WeaponLifestealPercent), typeof(TurnStartMaxHpLossPercent)]),
         ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
@@ -41,11 +38,9 @@ static class LaterSteps
     /// <summary>The step a part waits for; none: it is played. By its kind first, then by what else it says.</summary>
     public static string? Of(SpellPart part) => Kinds.GetValueOrDefault(part.GetType()) ?? part switch
     {
-        SpellPart.Damage { DamagePercent: not null } or SpellPart.Damage { Ignores.Count: > 0 } or SpellPart.Damage { Element: SpellPart.Damage.LeastResisted } => "A9",
-        SpellPart.Heal { DamagePercent: not null } or SpellPart.Heal { PaidPercent: not null } or SpellPart.Heal { SurplusPercent: not null } or SpellPart.Heal { Shared: true } => "A9",
-        SpellPart.Barrier { DamagePercent: not null } or SpellPart.Barrier { PaidPercent: not null } or SpellPart.Barrier { SurplusPercent: not null } => "A9",
+        // Of whoever bears the part it is inside of: a summon's, as it falls.
+        SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
         SpellPart.Barrier { While.Count: > 0 } => "A11",
-        SpellPart.PutStatus { OfElement: true } => "A9",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
@@ -56,7 +51,6 @@ static class LaterSteps
 
     static string? Of(SpellCondition condition) => condition switch
     {
-        { NoBuff: true } => "A9",
         { AttackKinds.Count: > 0 } => "A10",
         { Resisted: true } => "A13",
         _ => null,

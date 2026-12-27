@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Seismic Crown",
+  "element": "earth",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 96,
+  "priceSilver": 11300,
+  "power": {
+    "base": 15,
+    "primary": "intelligence",
+    "primaryRatio": 0.88,
+    "secondary": "strength",
+    "secondaryRatio": 0.25
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "cracked",
+      "turns": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 40,
+      "status": "cracked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Fracture the ground under all enemies for {power} Earth damage, Cracking each for {turns} turns, with a {chance} chance to Crack it twice.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2610
+}

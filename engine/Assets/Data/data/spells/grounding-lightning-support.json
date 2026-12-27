@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-element-damage-percent": 1,
+    "effect.status-immune": 1
+  },
+  "name": "Grounding",
+  "element": "lightning",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -30,
+        "elements": [
+          "lightning"
+        ],
+        "attackKinds": []
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "shocked"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Ground the whole party for {turns} turns: {amount} less Lightning damage, and no Shock can take hold.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 771
+}

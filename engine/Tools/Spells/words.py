@@ -18,8 +18,9 @@ class Whole:
     is the same number twice. `{spell.actionPoints}` is one the head has already. `{status}` (`{status_2}` …) and `{grows}` stand for a whole phrase that many spells have (patterns.py).
 
     The text is the approved one, with a place for each number a part has, as `spell.description` writes them (`{power}` for [X], `{2.turns}`).
-    A number that stays a word is written `<twice|stacks>`: the word, and the place whose number it says; `<once|=stacks>`, a number the rule
-    names so and no part writes down. `<each>` is such a number in digits, written into the text as it is.
+    A number that stays a word is written `<twice|stacks>`: the word, and the place whose number it says, or the places whose numbers it adds up
+    (`<twice|2.stacks+3.stacks>`); `<once|=stacks>`, a number the rule names so and no part writes down. `<each>` is such a number in digits, written
+    into the text as it is.
     """
     rule: str
     parts: Callable[..., list]
@@ -34,6 +35,10 @@ class Whole:
     changed: dict[str, str] = field(default_factory=dict)
     # What an answer of the user put behind the approved text.
     added: str = ""
+    # What the user decided later about the spell, as its draft has it under the spell, quoted in the same way. It overrules the rule and the approved text: `rule` is empty then, and the text a new one.
+    later: str = ""
+    # Numbers of such a new text that an answer gave and no part has: `<hours>`.
+    answers: dict[str, "Number"] = field(default_factory=dict)
     # A number word of a spell that offers ranks of just such a number: why they don't raise this one.
     fixed: dict[str, str] = field(default_factory=dict)
     # Questions the user hasn't answered yet; the record is written as recommended.
@@ -103,6 +108,10 @@ def lasting(to, lasts, turns=None, **fields):
     return part("lasting", to, effect=lasts, turns=turns, **fields)
 
 
+def stun(to, chance, turns, **fields):
+    return part("hold", to, as_="stunned", chance=chance, turns=turns, **fields)
+
+
 def trigger(to, at, then, **fields):
     return part("trigger", to, at=at, then=then, **fields)
 
@@ -119,6 +128,11 @@ def of_level(creature, level):
 def reaction(name):
     """A reaction of the statuses as the game has it."""
     return json.loads((ENGINE / "Assets" / "Data" / "data" / "battle" / "reactions" / f"{name}.json").read_text("utf-8"))
+
+
+def status_record(name):
+    """A status as the game has it."""
+    return json.loads((ENGINE / "Assets" / "Data" / "data" / "battle" / "statuses" / f"{name}.json").read_text("utf-8"))
 
 
 def number_of(word):

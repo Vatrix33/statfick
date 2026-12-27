@@ -1,0 +1,70 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Chain Lightning",
+  "element": "lightning",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 38,
+  "priceSilver": 3450,
+  "power": {
+    "base": 11,
+    "primary": "intelligence",
+    "primaryRatio": 0.65,
+    "secondary": "speed",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 20,
+      "status": "shocked"
+    },
+    {
+      "$type": "spell.damage",
+      "to": "another-enemy",
+      "percent": 70
+    },
+    {
+      "$type": "spell.status",
+      "to": "another-enemy",
+      "chance": 20,
+      "status": "shocked"
+    },
+    {
+      "$type": "spell.damage",
+      "to": "another-enemy",
+      "percent": 50
+    },
+    {
+      "$type": "spell.status",
+      "to": "another-enemy",
+      "chance": 20,
+      "status": "shocked"
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Loose lightning that strikes one enemy for {power} Lightning damage and chains to up to two more for {3.percent} and then {5.percent} of that, each with a {chance} chance to be Shocked.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1220
+}

@@ -9,7 +9,7 @@ namespace Statventure.Game.Data.Battles;
 public sealed partial class Battle
 {
     /// <summary>One cast while it goes on, for the one target it has (a second one, Lament's, has one of its own).</summary>
-    sealed class Casting(Fighter caster, SpellNumbers numbers, IReadOnlyList<SpellPart> parts, Cause cause, Fighter? target, Battle before)
+    sealed partial class Casting(Fighter caster, SpellNumbers numbers, IReadOnlyList<SpellPart> parts, Cause cause, Fighter? target, Battle before)
     {
         public Fighter Caster { get; } = caster;
 
@@ -101,7 +101,7 @@ public sealed partial class Battle
         // Told before its price, as a skill is.
         Tell(new SpellCast(caster.Id, target?.Id, cause, numbers.ActionPoints, ActionPoints));
         TakeMana(caster, numbers.Mana, cause, caster);
-        BleedFor(caster, cast.HpPercent ?? 0, cause);
+        var paid = BleedFor(caster, cast.HpPercent ?? 0, cause);
         Acted(caster, ActionRestriction.Spell);
         if (season is not null)
             Tell(new SeasonTurned(caster.Id, season.Name, cause));
@@ -109,11 +109,11 @@ public sealed partial class Battle
         // What the caster's armour has gathered goes with a spell that strikes, hit or miss, as with an attack.
         if (parts.Any(part => part is SpellPart.Damage or SpellPart.WeaponAttack))
             LetGo(caster);
-        Happens(new(caster, numbers, parts, cause, target, before));
+        Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
         if (second is { Alive: true } && caster.Alive)
         {
             Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before));
+            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
         }
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);

@@ -385,8 +385,8 @@ public abstract partial record BattleEffect
     }
 
     /// <summary>
-    /// An effect of a class's that a skill has put on it and that no kind above says (GM5 step A8): it is read where the same kind is
-    /// read as it stands (<see cref="Battle"/>'s ClassEffects).
+    /// An effect of a class's that a skill or a spell has put on it and that no kind above says (GM5 step A8, GM7 step A9): it is read where
+    /// the same kind is read as it stands (<see cref="Battle"/>'s ClassEffects).
     /// </summary>
     /// <param name="Hits">After how many hits it is about it is used up; none: hits don't end it.</param>
     [NotAPackKind] [Record("battle.effect.held", 1)]
@@ -397,6 +397,11 @@ public abstract partial record BattleEffect
             IncomingAttackDamagePercent e => e.Amount > 0,
             IncomingWeaponHitAlways => true,
             TargetPriorityFlat e => e.Amount > 0,
+            HealingDisabled => true,
+            TurnStartMaxHpLossPercent e => e.Amount > 0,
+            HealingManaPercent e => e.Amount < 0,
+            DamageLifestealPercent e => e.Amount < 0,
+            WeaponLifestealPercent e => e.Amount < 0,
             _ => false,
         };
 

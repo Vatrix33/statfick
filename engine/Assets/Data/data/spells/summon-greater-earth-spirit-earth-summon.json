@@ -1,0 +1,79 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.trigger": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.intercept-ally-attack-chance": 2
+  },
+  "name": "Summon - Greater Earth Spirit",
+  "element": "earth",
+  "tier": 4,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 56,
+  "priceSilver": 6700,
+  "power": {
+    "base": 16,
+    "primary": "intelligence",
+    "primaryRatio": 0.94,
+    "secondary": "strength",
+    "secondaryRatio": 0.27
+  },
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "greater-earth-spirit-level-18",
+      "count": 1,
+      "mostActive": 1,
+      "fromFallen": false,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "hits",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "other",
+              "chance": 40,
+              "status": "cracked",
+              "turns": 3
+            }
+          ]
+        },
+        {
+          "$type": "spell.lasting",
+          "to": "summon",
+          "effect": {
+            "$type": "effect.intercept-ally-attack-chance",
+            "amount": 25,
+            "attackKinds": [
+              "melee",
+              "ranged"
+            ],
+            "onlySummoner": true
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "Summon a friendly Greater Earth Spirit whose maximum HP rises by twice {power} and whose attacks deal a quarter of {power} more, each with a {chance} chance to Crack; it has a {amount} chance to step in front of a weapon attack aimed at you. Only one may be active at a time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1600
+}

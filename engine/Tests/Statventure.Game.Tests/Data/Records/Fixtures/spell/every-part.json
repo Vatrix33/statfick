@@ -36,6 +36,7 @@
     "effect.status-full-at": 1,
     "effect.debuffs-wait": 1,
     "effect.intercept-ally-attack-chance": 2,
+    "effect.turn-start-max-hp-loss-percent": 2,
     "spell.hold": 1,
     "spell.action-points": 1,
     "spell.turn-meter": 1,
@@ -516,6 +517,16 @@
           "ranged"
         ],
         "onlySummoner": true
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.turn-start-max-hp-loss-percent",
+        "amount": 3,
+        "leavesLastHp": true
       },
       "turns": 3
     },

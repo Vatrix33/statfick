@@ -14,7 +14,7 @@ public class GameSpellsCastTests
     static readonly IReadOnlyDictionary<string, string> Kept = new Dictionary<string, string>
     {
         ["call-the-storm-lightning-unique"] = "GM13", ["stonecrust-earth-unique"] = "GM13", ["summon-imp-retinue-dark-summon"] = "A14 A24", ["thunderbolt-of-talos-lightning-unique"] = "",
-        ["vulcanic-charge-fire-unique"] = "A9", ["war-horn-basic-unique"] = "A14", ["wheel-of-the-year-nature-unique"] = "",
+        ["vulcanic-charge-fire-unique"] = "", ["war-horn-basic-unique"] = "A14", ["wheel-of-the-year-nature-unique"] = "",
     };
 
     static IReadOnlyDictionary<string, Spell> Spells => SpellDataTests.Committed().Spells;
@@ -37,7 +37,7 @@ public class GameSpellsCastTests
             var why = Tried(id, spell, unfinished: false, out var happened);
             if (why != (waits ? PartsOf(spell).Any(part => part is SpellPart.Summon) ? Refusal.NoSuchCreature : Refusal.SpellUnfinished : null))
                 wrong.Add($"{id}: {why}");
-            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or EffectBegan or BarrierRaised or EffectCured))
+            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel))
                 wrong.Add($"{id}: nothing but {Told(happened)}");
         }
         Assert.Equal([], wrong);
@@ -46,8 +46,8 @@ public class GameSpellsCastTests
     // Parts that wait, by their kind or by what they say beside it: hits, healing and statuses that would strike, draw a miss or bring a status, were they played.
     static readonly IReadOnlyList<SpellPart> Waiting =
     [
-        new SpellPart.Drain { To = SpellPart.Target, Percent = 50 }, Strikes(SpellPart.AllEnemies) with { Ignores = [SpellPart.Barriers] }, Strikes(SpellPart.Target) with { DamagePercent = 50 },
-        Heals(SpellPart.Self) with { Shared = true }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new FleeDisabled()),
+        new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 1000 }, Strikes(SpellPart.AllEnemies) with { When = new() { Resisted = true } }, Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.EnemiesDefeated)] },
+        Heals(SpellPart.Self) with { When = new() { AttackKinds = ["melee"] } }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new FleeDisabled()),
     ];
 
     /// <summary>
@@ -78,12 +78,12 @@ public class GameSpellsCastTests
         if (spell.Casters is { Count: > 0 } casters)
             all[0] = new("hero", "Hero", BattleSide.Party, all[0].Sheet) { CalledAs = casters[0] };
         var rules = RulesWith(new Dictionary<string, Spell> { [id] = spell }, unfinished);
-        var random = new System.Random(7);
-        var battle = new Battle(rules, all, random.NextDouble);
+        // Whatever may happen does: Whistling Wind has nothing but a chance.
+        var battle = new Battle(rules, all, () => 0);
         battle.Start();
         foreach (var fighter in all)
         {
-            Knowing(fighter, new KnownSpell { Id = id }).Sheet = fighter.Sheet with { Hp = fighter.Sheet.Hp / 3 + 1, Mana = 1000 };
+            Knowing(fighter, new KnownSpell { Id = id }).Sheet = fighter.Sheet with { Hp = fighter.Sheet.Hp / 3 + 1, Mana = fighter == all[0] ? 1000 : 10 };
             foreach (var status in new[] { "bleeding", "blessed", "chilled" })
                 Bear(fighter, new TimedEffect($"status:{status}", status, new BattleEffect.Status(status, Rules.Elements.Statuses[status], 1, 1, 5, [])) { Ends = 9 });
         }

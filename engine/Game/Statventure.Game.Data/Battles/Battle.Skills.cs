@@ -106,15 +106,16 @@ public sealed partial class Battle
     public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : (int)Math.Min(BattleState.Longest, (long)skill.Turns
         + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0));
 
-    // A share of the maximum HP paid for a skill or a spell: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
-    void BleedFor(Fighter user, double percent, Cause cause)
+    // A share of the maximum HP paid for a skill or a spell: never the last one. No barrier pays it, and it counts as damage taken (4762–4768). Gives what was paid.
+    double BleedFor(Fighter user, double percent, Cause cause)
     {
         var paid = Math.Min(user.Sheet.Hp - 1, Math.Floor(MaximaOf(user).Hp * Math.Max(0, percent) / 100));
         if (paid <= 0)
-            return;
+            return 0;
         SetHp(user, user.Sheet.Hp - paid);
         user.DamageSum += paid;
         Tell(new HpLost(user.Id, paid, 0, null, cause, user.Id));
+        return paid;
     }
 
     // An item a skill uses up leaves the pack; of what is worn no more stays than there are copies, the first slots first.

@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.link": 1
+  },
+  "name": "Superconductor",
+  "element": "lightning",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "power": {
+    "base": 25,
+    "primary": "intelligence",
+    "primaryRatio": 1.44,
+    "secondary": "speed",
+    "secondaryRatio": 0.41
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.link",
+      "to": "all-enemies",
+      "onto": "other-enemies",
+      "turns": 3,
+      "percent": 30,
+      "elements": [
+        "lightning"
+      ],
+      "moves": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Turn the enemy line into a superconductor for {power} Lightning damage: for {turns} turns, Lightning damage to any of them also strikes all the others for {2.percent}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3601
+}

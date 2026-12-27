@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Dragonbreath - Storm of Ages",
+  "element": "lightning",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 240,
+  "priceSilver": 33000,
+  "power": {
+    "base": 29,
+    "primary": "intelligence",
+    "primaryRatio": 1.7,
+    "secondary": "speed",
+    "secondaryRatio": 0.49
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 35,
+      "status": "shocked"
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "mind",
+        "amount": -20
+      },
+      "turns": 2,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Exhale an ancient storm on all enemies for {power} Lightning damage, lowering their Mind by {amount} for {turns} turns, with a {chance} chance to Shock each.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3590
+}

@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.hold": 1
+  },
+  "name": "Skyglass Spear",
+  "element": "wind",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 260,
+  "priceSilver": 37000,
+  "power": {
+    "base": 43,
+    "primary": "wisdom",
+    "primaryRatio": 2.49,
+    "secondary": "speed",
+    "secondaryRatio": 0.71
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "off-balance",
+      "turns": 3
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "chance": 20,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Pierce one enemy with a skyglass spear for {power} Wind damage, putting it Off-Balance for {2.turns} turns, with a {chance} chance to stun it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3560
+}

@@ -115,7 +115,7 @@ public sealed record DamageDealtPercent : Effect
     }
 }
 
-/// <summary><c>speed-loss-immune</c>: nothing lowers its bearer's Speed (Eye of the Gale, Calm Within). Which statuses it keeps off is GM7-24, still to be asked.</summary>
+/// <summary><c>speed-loss-immune</c>: nothing lowers its bearer's Speed (Eye of the Gale, Calm Within). A status that would (Chilled, Soaked) takes hold all the same, without the loss of Speed (GM7-24).</summary>
 [Record("effect.speed-loss-immune", 1)]
 [Kind("Can't be slowed")]
 [Help("No effect lowers its bearer's Speed.")]

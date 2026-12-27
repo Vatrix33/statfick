@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.hold": 1
+  },
+  "name": "Obsidian Spire",
+  "element": "earth",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8900,
+  "power": {
+    "base": 19,
+    "primary": "intelligence",
+    "primaryRatio": 1.1,
+    "secondary": "strength",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "chance": 25,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Impale one enemy with jagged obsidian for {power} Earth damage, with a {chance} chance to stun it for {turns} turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2120
+}

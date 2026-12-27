@@ -135,11 +135,11 @@ public class BattleStateTests
     public void AStatusKeepsItsStacksAndItsStrength()
     {
         var state = Begun(Hero(), Foe()).Battle.ToState();
-        var saved = new BattleEffect.SavedStatus("chilled", 2, 1.5, 7);
+        var saved = new BattleEffect.SavedStatus("chilled", 2, 1.5, 7) { Turns = 3 };
         state = state with { Fighters = [state.Fighters[0], state.Fighters[1] with { Effects = [new("status:chilled", "Chilled", saved) { Ends = 4 }] }] };
         var battle = Battle.Open(ElementScenes.Rules, state)!;
         var chilled = ElementScenes.Status(battle.Find("foe")!, "chilled");
-        Assert.Equal((2, 1.5, 7.0), (chilled.Stacks, chilled.Strength, chilled.Amount));
+        Assert.Equal((2, 1.5, 7.0, 3), (chilled.Stacks, chilled.Strength, chilled.Amount, chilled.Turns));
         Assert.Equal(saved, battle.ToState().Fighters[1].Effects.Single().Effect);
     }
 

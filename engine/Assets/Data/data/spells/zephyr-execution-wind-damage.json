@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.action-points": 1,
+    "spell.condition": 1
+  },
+  "name": "Zephyr Execution",
+  "element": "wind",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 104,
+  "priceSilver": 11800,
+  "power": {
+    "base": 22,
+    "primary": "wisdom",
+    "primaryRatio": 1.32,
+    "secondary": "speed",
+    "secondaryRatio": 0.38
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.action-points",
+      "to": "self",
+      "when": {
+        "defeated": true
+      },
+      "amount": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Strike one enemy with compressed wind for {power} Wind damage; if it falls, you regain {amount} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2640
+}

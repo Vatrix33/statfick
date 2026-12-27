@@ -189,6 +189,93 @@ public class BattleClassTriggersTests
         Assert.Equal([hp[0], hp[0] - share, hp[0] - 2 * share, hp[0] - 2 * share], hp);
     }
 
+    /// <summary>What costs its bearer HP every turn takes the last one too, unless it says that it leaves that (Immolate, GM7-65).</summary>
+    [Fact]
+    public void WhatCostsHpEveryTurnMayLeaveTheLast()
+    {
+        const int Share = 118;
+        // The hero's HP after each of three turns that begin with a loss of a tenth, from so many HP and with such a barrier; what is left of that; what was told of it.
+        static (List<double> Hp, double Barrier, List<BattleEvent> Told, Fighter Hero) From(int hp, bool leaves, double barrier = 0, ActorEquipment? worn = null, params Effect[] beside)
+        {
+            var hero = Hero(Skills(Runs(0, 4, [new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves }, .. beside])), worn);
+            var table = Begun(hero, Foe(), Friend());
+            table.Use();
+            Assert.Equal(Share, Math.Floor(hero.MaxHp!.Value / 10));
+            Hurt(hero, hp);
+            hero.Barrier = barrier;
+            var (after, told) = (new List<double>(), new List<BattleEvent>());
+            for (var turn = 0; turn < 3 && hero.Alive; turn++)
+            {
+                do
+                    told.AddRange(table.Do(battle => battle.EndTurn()).Where(one => one is HpLost or ManaLost or Saved or Fell));
+                while (hero.Alive && table.Battle.Current != hero);
+                after.Add(hero.Sheet.Hp);
+            }
+            return (after, hero.Barrier, told, hero);
+        }
+        Assert.Equal([25, 0], From(Share + 25, leaves: false).Hp);
+        // It takes all of its share as long as it can, then what there is but one HP, then nothing, and says nothing of that.
+        var (left, _, told, _) = From(Share + 25, leaves: true);
+        Assert.Equal([25, 1, 1], left);
+        Assert.Equal([Share, 24], told.Cast<HpLost>().Select(lost => lost.Amount));
+        // A barrier is spent on it as on every loss; only what gets past that stops at the last HP.
+        (left, var barrier, told, _) = From(100, leaves: true, barrier: Share + 60);
+        Assert.Equal([100, 42, 1], left);
+        Assert.Equal(0, barrier);
+        Assert.Equal([(0, Share), (58, 60), (41, 0)], told.Cast<HpLost>().Select(lost => (lost.Amount, lost.Absorbed)));
+        (left, barrier, _, _) = From(1, leaves: true, barrier: 3 * Share + 7);
+        Assert.Equal([1, 1, 1], left);
+        Assert.Equal(7, barrier);
+        // What saves a life isn't used up for it.
+        var locket = new ActorEquipment { Artifact1 = "artifact-second-chance-locket-artifact" };
+        Assert.DoesNotContain(FighterTally.DeathSaved, From(15, leaves: true, worn: locket).Hero.Tally.Once);
+        Assert.Contains(FighterTally.DeathSaved, From(15, leaves: false, worn: locket).Hero.Tally.Once);
+        // Nor does a Lich pay with its Mana.
+        Assert.DoesNotContain(From(15, leaves: true, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+        Assert.Contains(From(15, leaves: false, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+    }
+
+    /// <summary>
+    /// Allies who share such a loss for a Connected Balancer's wearer keep their last HP too (GM7-65 says it of the caster; of the allies it is asked). Where it can take nothing, nobody shares it, and
+    /// nothing is used up against it.
+    /// </summary>
+    [Fact]
+    public void WhatLeavesTheLastHpLeavesItToThoseWhoShareItToo()
+    {
+        // The hero's HP and barrier and the friend's HP after a turn that begins with a loss of a tenth, from so many; what was told of it.
+        static (double Hp, double Barrier, double Friend, List<BattleEvent> Told, Fighter Hero) From(int hp, int friendHp, bool leaves, ActorEquipment worn, double barrier = 0)
+        {
+            var (hero, friend) = (Hero(Skills(Runs(0, 4, new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves })), worn), Friend());
+            var table = Begun(hero, Foe(), friend);
+            table.Use();
+            Hurt(hero, hp);
+            Hurt(friend, friendHp);
+            hero.Barrier = barrier;
+            var told = table.UntilTurnOf(hero).Where(one => one is HpLost or BurdenShared or DamageSoftened or Fell).ToList();
+            return (hero.Sheet.Hp, hero.Barrier, friend.Sheet.Hp, told, hero);
+        }
+        var balancer = new ActorEquipment { Armor = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1" };
+        // An ally takes half of it, which is more than it has left.
+        var (hp, _, friend, told, hero) = From(500, 20, leaves: true, balancer);
+        var share = Math.Floor(hero.MaxHp!.Value / 10);
+        var half = Math.Floor(share / 2);
+        Assert.True(half > 20, "it would defeat the ally");
+        Assert.Equal((500 - (share - half), 1), (hp, friend));
+        Assert.Equal((19, half), (Losses(told, "friend").Single().Amount, told.OfType<BurdenShared>().Single().Each));
+        Assert.DoesNotContain(told, one => one is Fell);
+        Assert.Contains(From(500, 20, leaves: false, balancer).Told, one => one is Fell { Fighter: "friend" });
+        // The wearer can lose nothing: neither does the ally, and nothing is told. With a barrier there is something to share.
+        (hp, _, friend, told, _) = From(1, 20, leaves: true, balancer);
+        Assert.Equal((1, 20), (hp, friend));
+        Assert.Empty(told);
+        (hp, var barrier, friend, _, _) = From(1, 200, leaves: true, balancer, barrier: 300);
+        Assert.Equal((1, 300 - (share - half), 200 - half), (hp, barrier, friend));
+        // A Warding Cord softens the first loss there is, not one of nothing.
+        var cord = new ActorEquipment { Artifact1 = "artifact-warding-cord-artifact" };
+        Assert.DoesNotContain(FighterTally.FirstHitSoftened, From(1, 20, leaves: true, cord).Hero.Tally.Once);
+        Assert.Contains(FighterTally.FirstHitSoftened, From(500, 20, leaves: true, cord).Hero.Tally.Once);
+    }
+
     // ---------- What the effects do ----------
 
     // What happens as the hero uses a skill that does this, and the battle.

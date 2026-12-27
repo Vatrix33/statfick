@@ -257,6 +257,18 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `WonUnhurt` | You finishes combat without taking damage. | You finish combat without taking damage. |
 | `WonUnhurt` | the same | Mira Fenwick finishes combat without taking damage. |
 
+**Spells: what goes by damage, healing and what is taken** (GM7 step A9; no old line for any of them)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `EffectDispelled` + `EffectBegan` | none | Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. |
+| `EffectDispelled` + `EffectBegan` | none | Umbral Hook steals your Barkskin Tonic: Bandit Captain has it now. |
+| `EffectDispelled` | none | Oblivion Needle unravels Bandit Captain's Barkskin Tonic. |
+| `NothingToDispel` | none | Dispel Magic finds no buff to end on Bandit Captain. |
+| `ManaLost` + `ManaRestored` | none | Dark Siphon siphons 12 Mana from Bandit Captain, of which you gain 5. |
+| `ManaLost` + `ManaRestored` | none | You give 39 Mana to Mira Fenwick, who gains 46. |
+| `EffectBegan` | none | Bandit Captain can't be healed for 2 turns. |
+
 **The weather** (step A7; nobody sets one before GM7)
 
 | Event | The old line | The line now |

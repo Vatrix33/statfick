@@ -403,8 +403,11 @@ public class SpellRanksTests
                 Holds(!own, At(to, moment), SpellPart.Other);
             Holds(!own, part => new SpellPart.Charge { To = to, Then = [part] }, SpellPart.Other);
             Holds(own, At(to, SpellPart.Trigger.Heals), SpellPart.Other);
-            Holds(own, At(to, SpellPart.Trigger.PutsStatus, "blessed"), SpellPart.Other);
-            Holds(!own, At(to, SpellPart.Trigger.PutsStatus, "chilled"), SpellPart.Other);
+            foreach (var moment in new[] { SpellPart.Trigger.PutsStatus, SpellPart.Trigger.SidePutsStatus })
+            {
+                Holds(own, At(to, moment, "blessed"), SpellPart.Other);
+                Holds(!own, At(to, moment, "chilled"), SpellPart.Other);
+            }
             // Deeper down: who bears what is on whoever struck.
             Holds(!own, part => At(to, SpellPart.Trigger.Struck)(new SpellPart.PutStatus { To = SpellPart.Other, While = [part] }), SpellPart.Bearer);
             // The caster's own words mean the caster's side wherever they stand.
