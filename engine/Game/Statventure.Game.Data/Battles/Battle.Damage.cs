@@ -56,6 +56,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>A share of a hit that has landed: the striker's bonuses are in it, and aren't counted again (GM5-9).</summary>
     public bool Settled { get; init; }
 
+    /// <summary>Those struck by the hit it is a share of, if it can strike them too: what the striker does less to one of them alone is in it already.</summary>
+    public IReadOnlyCollection<Fighter> Struck { get; init; } = [];
+
     /// <summary>The weather's factor is in it already: a spell a coat sends back.</summary>
     public bool Weathered { get; init; }
 
@@ -146,11 +149,11 @@ public sealed partial class Battle
         var percent = Worn<IncomingRaceDamagePercent>(ward => ward.RaceIds.Contains(hit.By.Sheet.Race ?? ""), ward => ward.Amount)
             + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
             + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0)
-            + ClassTakenPercent(hit, target) + ElementTakenPercent(target, elements, hit.SecondShare, hit.Kind);
+            + ClassTakenPercent(hit, target) + ElementTakenPercent(target, elements, hit.SecondShare, hit.Kind) + DealtPercent(hit, target);
         if (hit.OfWeapon)
             percent += Total<BattleEffect.WeaponDamageTakenPercent>(target, effect => effect.Amount);
         if (!hit.Settled)
-            percent += Total<BattleEffect.DamagePercent>(hit.By, effect => effect.Amount) + DealtPercent(hit, target)
+            percent += Total<BattleEffect.DamagePercent>(hit.By, effect => effect.Amount)
                 + (hit.OfWeapon ? Total<BattleEffect.WeaponDamagePercent>(hit.By, effect => effect.Ranged is { } only && only != (hit.Kind == HitKind.Ranged) ? 0 : effect.Amount) : 0)
                 + (hit.Kind == HitKind.Spell ? Total<BattleEffect.SpellDamagePercent>(hit.By, effect => effect.Amount) : 0);
         if (hit.Kind != HitKind.Spell)
@@ -169,12 +172,13 @@ public sealed partial class Battle
 
     /// <summary>
     /// A share of a hit that comes back or spreads without Armor and resistances (thorns, Arrowtip Rain): times what lowers
-    /// every damage this one takes, and what <paramref name="by"/> adds to all it does, if it isn't in it already.
+    /// every damage this one takes and what <paramref name="by"/> does to this one alone, and what that one adds to all it does,
+    /// if it isn't in it already (<paramref name="settled"/>).
     /// </summary>
-    double ShareOf(double amount, Fighter target, Fighter? by, params IReadOnlyList<string> elements) =>
+    double ShareOf(double amount, Fighter target, Fighter by, bool settled, params IReadOnlyList<string> elements) =>
         Math.Floor(Math.Max(0, amount) * Math.Max(0, 1 + (Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
-            + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect.AttackKinds.Count == 0 ? effect.Amount : 0) + ElementTakenPercent(target, elements)) / 100)
-            * (1 + ArtifactDamagePercent(by, target) / 100));
+            + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect.AttackKinds.Count == 0 ? effect.Amount : 0) + ElementTakenPercent(target, elements) + DealtToOnePercent(by, target)) / 100)
+            * (1 + ArtifactDamagePercent(settled ? null : by, target) / 100));
 
     /// <summary>
     /// A hit lands: its damage, by what is worn and lasts on both, less what a Spell Rune Trap turns back, then what answers it,

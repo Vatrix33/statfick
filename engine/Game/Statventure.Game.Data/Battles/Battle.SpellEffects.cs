@@ -19,14 +19,8 @@ public sealed partial class Battle
             GiveBack(fighter, amount, cause);
             return;
         }
-        // As roots take them, of several the most, but in words of its own. Not from one who can't be bound.
-        if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
-        {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Spell, cause));
-            return;
-        }
-        fighter.Waiting = fighter.Waiting with { Spells = Math.Max(fighter.Waiting.Spells, -(double)amount) };
-        Tell(new LossAwaits(fighter.Id, -(double)amount, ActionPointLoss.Spell, cause));
+        // As roots take them, but in words of its own.
+        TakeNext(fighter, -(double)amount, ActionPointLoss.Spell, cause);
     }
 
     // ---------- Damage ----------
@@ -47,9 +41,19 @@ public sealed partial class Battle
     double OfElements(Fighter fighter, double amount, params IReadOnlyList<string> elements) => ElementTakenPercent(fighter, elements) is var percent && (percent == 0 || amount < 1) ? amount
         : percent <= -100 ? 0 : Math.Max(1, SpellNumbers.Down(amount * (1 + percent / 100)));
 
-    // What lasts on the striker for its damage to one alone (whoever put it there), or for its next attacks and spells.
-    double DealtPercent(Hit hit, Fighter target) => hit.By.Effects.Where(timed => timed.Effect is BattleEffect.Held { Hits: null }).Concat(NextOf(hit))
-        .Sum(timed => timed.Effect is BattleEffect.Held { Effect: DamageDealtPercent dealt } && Counts(dealt.AttackKinds, hit.Kind) && (!dealt.AgainstCaster || timed.By == target.Id) ? dealt.Amount : 0);
+    // What lasts on the striker for its damage to one alone (whoever put it there), or for its next attacks and spells. A share of a hit has in it what counts against everybody (GM5-9), and
+    // what counts against one alone only where the hit it is a share of struck that one.
+    double DealtPercent(Hit hit, Fighter target) => DealtBy(hit.By, hit.Kind, hit.Foreseen).Sum(one => (one.Dealt.AgainstCaster ? one.By == target.Id && !hit.Struck.Contains(target) : !hit.Settled) ? one.Dealt.Amount : 0);
+
+    // The same for what is no hit of its own (thorns, a trap, an Arrowtip Rain): only what counts against this one alone, whatever the kind of damage.
+    double DealtToOnePercent(Fighter by, Fighter target) => DealtBy(by, HitKind.Extra, false).Sum(one => one.Dealt.AgainstCaster && one.By == target.Id ? one.Dealt.Amount : 0);
+
+    IEnumerable<(DamageDealtPercent Dealt, string? By)> DealtBy(Fighter by, HitKind kind, bool foreseen)
+    {
+        foreach (var timed in by.Effects.Where(timed => timed.Effect is BattleEffect.Held { Hits: null }).Concat(NextOf(by, foreseen)))
+            if (timed.Effect is BattleEffect.Held { Effect: DamageDealtPercent dealt } && Counts(dealt.AttackKinds, kind))
+                yield return (dealt, timed.By);
+    }
 
     // What the one who acts had for its next attacks and spells as it began, and what it has struck with since, hit or miss.
     readonly List<TimedEffect> _forNext = [];
@@ -57,8 +61,8 @@ public sealed partial class Battle
 
     static bool IsForNext(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: DamageDealtPercent };
 
-    // What waits for the attack or the spell that a hit is part of: all that was there as it began, for the whole of it. Thorns, a bomb and what a turn's start brings are part of none.
-    IEnumerable<TimedEffect> NextOf(Hit hit) => hit.Foreseen ? hit.By.Effects.Where(IsForNext) : _acting == hit.By.Id ? _forNext : [];
+    // What waits for the attack or the spell that somebody's damage is part of: all that was there as it began, for the whole of it. Thorns, a bomb and what a turn's start brings are part of none.
+    IEnumerable<TimedEffect> NextOf(Fighter by, bool foreseen) => foreseen ? by.Effects.Where(IsForNext) : _acting == by.Id ? _forNext : [];
 
     void Strikes(Fighter by, HitKind kind)
     {

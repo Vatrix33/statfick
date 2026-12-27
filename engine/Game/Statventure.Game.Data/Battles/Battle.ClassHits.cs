@@ -124,7 +124,7 @@ public sealed partial class Battle
                 foreach (var (effect, cause, _) in ClassEffects<ManaFromElementalSpellDamage>(target).ToList())
                     RestoreMana(target, lost * effect.Amount / 100, cause);
             foreach (var (effect, cause, _) in ClassEffects<ReflectSpellDamagePercent>(target).ToList())
-                Lose(hit.By, ShareOf(Math.Floor(lost * effect.Amount / 100), hit.By, target, hit.Elements), hit.Elements, cause, target);
+                Lose(hit.By, ShareOf(Math.Floor(lost * effect.Amount / 100), hit.By, target, false, hit.Elements), hit.Elements, cause, target);
         }
         if (saver is { } saved)
             RunOut(hit.By, saved.Cause);
@@ -177,7 +177,7 @@ public sealed partial class Battle
             Hurt(hit with
             {
                 Power = dealt * echoes.Sum(echo => echo.Effect.Amount) / 100, Elements = [hit.Weapon?.Item?.Element ?? Physical], Cause = echoes[0].Cause,
-                Critical = false, SecondShare = 0, ArmorPierce = 0, Settled = true,
+                Critical = false, SecondShare = 0, ArmorPierce = 0, Settled = true, Struck = [target],
             }, target);
         }
 

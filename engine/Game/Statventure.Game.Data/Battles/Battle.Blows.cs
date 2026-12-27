@@ -109,7 +109,7 @@ public sealed partial class Battle
     public const double OffHandShare = 0.25;
 
     // Why the one whose turn it is can't do something (ActionRestriction's names) that costs so much and needs nothing else; none:
-    // it can. What a spell forbids comes here too (GM7: fear, the old flee-disabled).
+    // it can. What a spell forbids comes here too: casting (SilencersOf), with GM7's step A13 what fear does. That somebody can't flee is asked in WhyNotRun (HeldBy).
     Refusal? WhyNotAct(double cost, string action) =>
         Waiting is not null ? Refusal.AnswerFirst
         : Current is not { Alive: true } fighter ? Refusal.NotItsTurn
@@ -424,7 +424,7 @@ public sealed partial class Battle
     void Prick(Fighter attacker, Fighter target, double amount, GameItem item)
     {
         if (attacker.Alive)
-            Lose(attacker, ShareOf(amount, attacker, target, Physical), [Physical], Of(item), target);
+            Lose(attacker, ShareOf(amount, attacker, target, false, Physical), [Physical], Of(item), target);
     }
 
     // An effect that takes hold by chance: no draw where it couldn't.
@@ -461,7 +461,7 @@ public sealed partial class Battle
         if (IsRanged(weapon) && dealt > 0 && attacker.Alive)
             foreach (var (rain, share) in ArtifactEffects<RangedSplashPercent>(attacker).ToList())
                 foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
-                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null, item?.Element ?? Physical), [item?.Element ?? Physical], Of(rain), attacker));
+                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, attacker, true, item?.Element ?? Physical), [item?.Element ?? Physical], Of(rain), attacker));
         if (item is null)
             return;
         // Everybody this strike has hurt: a Kugelblitz marks them all.
@@ -521,7 +521,8 @@ public sealed partial class Battle
             return;
         foreach (var (item, orb) in ArtifactEffects<TurnStartStar>(fighter).ToList())
         {
-            var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert).ToList();
+            // Like a spell's bolt at one of them, whichever, it can't take one that nothing single reaches (A24-Q1).
+            var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert && !IsOutOfReach(foe)).ToList();
             if (foes.Count == 0 || _foretelling)
                 return;
             var struck = foes[(int)Math.Floor(_random() * foes.Count)];

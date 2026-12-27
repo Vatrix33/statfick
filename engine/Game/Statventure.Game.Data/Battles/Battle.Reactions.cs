@@ -163,8 +163,8 @@ public sealed partial class Battle
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
         }
-        if (reaction.ActionPoints > 0)
-            Stagger(target, reaction.ActionPoints, cause);
+        if (reaction.ActionPoints > 0 && target.Alive)
+            TakeNext(target, reaction.ActionPoints, ActionPointLoss.Stagger, cause);
         foreach (var effect in reaction.Effects.SelectMany(effect => LastingIn(effect, target, new($"reaction:{meeting.Id}", cause) { Times = touch.ReactionStrength })))
             Afflict(target, Lasting(target, $"reaction:{meeting.Id}", reaction.Name, effect, reaction.Turns, caster), cause);
         // One the spell brings itself has the spell's turns, and comes with its other statuses.
@@ -185,20 +185,6 @@ public sealed partial class Battle
             }
         if (reaction.CasterHealPercent > 0)
             Heal(caster, Math.Floor(dealt * Of(reaction.CasterHealPercent) / 100), cause, caster);
-    }
-
-    // Staggered: Action Points off the next turn's start, of several the most. Not of one who can't be bound.
-    void Stagger(Fighter fighter, double amount, Cause cause)
-    {
-        if (!fighter.Alive)
-            return;
-        if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
-        {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Stagger, cause));
-            return;
-        }
-        fighter.Waiting = fighter.Waiting with { Stagger = Math.Max(fighter.Waiting.Stagger, amount) };
-        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Stagger, cause));
     }
 
     /// <summary>

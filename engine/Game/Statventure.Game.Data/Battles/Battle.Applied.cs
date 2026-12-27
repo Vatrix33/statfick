@@ -67,7 +67,7 @@ public sealed partial class Battle
                 return;
             case RootAp root:
                 // Not halved for a boss, as nothing that takes Action Points is (Shocked, Topple, the traps).
-                Root(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), source.Cause);
+                TakeNext(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), ActionPointLoss.Roots, source.Cause);
                 return;
             case StunChance stun:
                 Stun(user, fighter, source.Of(stun.Amount), source.Cause, $"{source.Key}:stun", turns);
@@ -241,15 +241,21 @@ public sealed partial class Battle
         }
     }
 
-    // Roots take Action Points off the next turn's start: of several the strongest counts. Not of one who can't be bound.
-    void Root(Fighter fighter, double amount, Cause cause)
+    // Roots, an imbalance or a spell take Action Points off the next turn's start: of several of the same the strongest counts. Not of one who can't be bound.
+    void TakeNext(Fighter fighter, double amount, ActionPointLoss loss, Cause cause)
     {
         if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
         {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Roots, cause));
+            Tell(new LossRefused(fighter.Id, loss, cause));
             return;
         }
-        fighter.Waiting = fighter.Waiting with { Roots = Math.Max(fighter.Waiting.Roots, amount) };
-        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Roots, cause));
+        var waiting = fighter.Waiting;
+        fighter.Waiting = loss switch
+        {
+            ActionPointLoss.Roots => waiting with { Roots = Math.Max(waiting.Roots, amount) },
+            ActionPointLoss.Stagger => waiting with { Stagger = Math.Max(waiting.Stagger, amount) },
+            _ => waiting with { Spells = Math.Max(waiting.Spells, amount) },
+        };
+        Tell(new LossAwaits(fighter.Id, amount, loss, cause));
     }
 }

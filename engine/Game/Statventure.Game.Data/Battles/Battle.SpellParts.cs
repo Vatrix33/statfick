@@ -43,7 +43,8 @@ public sealed partial class Battle
                         Help(cast, ally, TouchOf(cast, at, ally));
                 return;
         }
-        foreach (var one in RecipientsOf(cast, part))
+        // One that never has a turn has nothing to lose or gain of the next, and isn't drawn for.
+        foreach (var one in RecipientsOf(cast, part).Where(one => !one.Traits.Inert || part is not (SpellPart.ActionPoints or SpellPart.TurnMeter)))
             if (caster.Alive && (part.Chance is not { } chance || Roll(chance)))
             {
                 // Whatever a spell does for an ally, its element does what it does to them (any Water spell puts out a fire).
@@ -121,7 +122,7 @@ public sealed partial class Battle
         var hit = HitOf(cast, part.DamagePercent is null ? PowerOf(cast, part.Percent) : SpellNumbers.Exact(ShareOf(cast, part.DamagePercent, null))) with
         {
             Penetration = part.Ignores?.Contains(SpellPart.Resistance) == true ? double.PositiveInfinity : part.Penetration ?? 0, PastBarriers = part.Ignores?.Contains(SpellPart.Barriers) == true,
-            Settled = part.DamagePercent is not null, Charge = LetGo(cast.Caster),
+            Settled = part.DamagePercent is not null, Struck = part.DamagePercent is null ? [] : [.. cast.Struck], Charge = LetGo(cast.Caster),
         };
         for (var strike = 0; strike < (part.Strikes ?? 1) && cast.Caster.Alive; strike++)
         {

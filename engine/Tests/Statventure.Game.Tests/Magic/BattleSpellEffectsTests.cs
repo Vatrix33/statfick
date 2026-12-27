@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Magic;
@@ -172,6 +173,34 @@ public class BattleSpellEffectsTests
         Assert.Equal((100, 300, 300, "foe -200"), Of("tempest-wind-damage", null, 300, 500, 1));
     }
 
+    /// <summary>A Battle Standard never has a turn: nothing is lost of its next one and nothing hurries or delays it, whoever's it is, and where there is a chance none is drawn for it.</summary>
+    [Fact]
+    public void AStandardHasNoNextTurn()
+    {
+        (string Lost, string Pushed) Of(Spell spell, bool own, bool alone, params double[] draws)
+        {
+            var (hero, foe, kit) = (Hero(), Foe(), ClassScenes.Skills(ClassScenes.Does(ClassScenes.Self(new RaiseStandard()))));
+            var bearer = own ? hero : foe;
+            var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell }, classes: sheet => sheet.Attributes.Speed == bearer.Sheet.Attributes.Speed ? kit : ClassKit.None), hero, foe);
+            if (!own)
+                table.UntilNextTurnOf(foe);
+            table.Do(battle => battle.UseSkill("test:skill"));
+            table.UntilNextTurnOf(hero);
+            var standard = table.Battle.Fighters.Single(one => one.CalledAs == Battle.StandardId);
+            (hero.Meter, foe.Meter, standard.Meter) = (500, 500, 500);
+            var happened = table.Cast(alone ? standard : null, draws);
+            Assert.Equal((WaitingLosses.None, 500), (standard.Waiting, standard.Meter));
+            return (string.Join(" ", happened.OfType<LossAwaits>().Select(lost => lost.Fighter)), string.Join(" ", happened.OfType<MeterPushed>().Select(pushed => $"{pushed.Fighter} {pushed.Amount}")));
+        }
+        Assert.Equal(("foe", ""), Of(Known("seismic-cathedral-earth-damage"), false, false, Hits, Hits));
+        // The hits, the stones that crack both, and one draw for who loses a point.
+        Assert.Equal(("foe", ""), Of(Known("avalanche-earth-damage"), false, false, Hits, Hits, 0.99, 0.99, 0.1));
+        Assert.Equal(("", "foe -200"), Of(Known("tempest-wind-damage"), false, false, Hits, Hits));
+        Assert.Equal(("", "foe -200"), Of(Casts(Spell.Nobody, new SpellPart.TurnMeter { To = SpellPart.AllEnemies, Percent = -20, Chance = 25 }), false, false, 0.1));
+        Assert.Equal(("", "hero 250"), Of(Known("gale-rush-wind-support"), true, false));
+        Assert.Equal(("", ""), Of(Known("backwind-wind-support"), true, true));
+    }
+
     // ---------- Who may flee and cast ----------
 
     /// <summary>Pressure Vortex: "it can't flee for 2 turns". Nothing else is forbidden, and another of its side can still try for all.</summary>
@@ -222,16 +251,17 @@ public class BattleSpellEffectsTests
 
     // ---------- Accuracy and misses ----------
 
-    /// <summary>Deflect Missiles: "enemy ranged attacks have 30% less Accuracy"; Smoke Screen and Calm Within: every weapon attack.</summary>
+    /// <summary>Deflect Missiles: "enemy ranged attacks have 30% less Accuracy"; Smoke Screen: every weapon attack; Calm Within: every one on whom it was given to, and on nobody else.</summary>
     [Fact]
     public void WeaponsHitSomebodyLess()
     {
-        double Of(string spell, string weapon)
+        double Of(string spell, string weapon, bool alone = false)
         {
             var (hero, friend, foe) = (Hero(), Friend(), Foe(worn: Holding(weapon)));
-            var table = Begun(Known(spell), hero, friend, foe);
-            table.Cast();
-            Assert.Equal(table.Battle.OutlookOf(foe, hero)[0].HitPercent, table.Battle.OutlookOf(foe, friend)[0].HitPercent);
+            // Calm Within waits for A11 with the rest of what it does.
+            var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known(spell) }, unfinished: alone), hero, friend, foe);
+            table.Cast(alone ? hero : null);
+            Assert.Equal(alone ? Chance(weapon, 1) : table.Battle.OutlookOf(foe, hero)[0].HitPercent, table.Battle.OutlookOf(foe, friend)[0].HitPercent);
             return table.Battle.OutlookOf(foe, hero)[0].HitPercent;
         }
         double Chance(string weapon, double factor)
@@ -243,6 +273,7 @@ public class BattleSpellEffectsTests
         Assert.True(Chance(ClassScenes.Bow, 0.7) < Chance(ClassScenes.Bow, 0.85) && Chance(ClassScenes.Bow, 0.85) < Chance(ClassScenes.Bow, 1) && Chance(ClassScenes.Sword, 0.85) < Chance(ClassScenes.Sword, 1));
         Assert.Equal((Chance(ClassScenes.Bow, 0.7), Chance(ClassScenes.Sword, 1)), (Of("deflect-missiles-wind-support", ClassScenes.Bow), Of("deflect-missiles-wind-support", ClassScenes.Sword)));
         Assert.Equal((Chance(ClassScenes.Bow, 0.85), Chance(ClassScenes.Sword, 0.85)), (Of("smoke-screen-fire-support", ClassScenes.Bow), Of("smoke-screen-fire-support", ClassScenes.Sword)));
+        Assert.Equal((Chance(ClassScenes.Bow, 0.7), Chance(ClassScenes.Sword, 0.7)), (Of("calm-within-wind-support", ClassScenes.Bow, alone: true), Of("calm-within-wind-support", ClassScenes.Sword, alone: true)));
     }
 
     /// <summary>Tempest Veil: "enemy spells and ranged attacks have a 20% chance to miss them". The blow that would hit is drawn for once more; a sword's isn't.</summary>
@@ -459,6 +490,99 @@ public class BattleSpellEffectsTests
         table.UntilNextTurnOf(foe);
         Assert.Equal((1000, 0), (On(hero), foe.Effects.Count));
         Assert.True(new BattleEffect.Held(contempt.Parts.OfType<SpellPart.Lasting>().Single().Effect).Harmful);
+    }
+
+    static TimedEffect Contempt(int? hits = null) => For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -50, Hits = hits ?? 0, AgainstCaster = true }, hits), "contempt") with { By = "hero" };
+
+    // Half as much, but for what was rounded down on the way.
+    static void IsHalf(double whole, double half) => Assert.True(whole >= 8 && half >= Math.Floor(whole / 2) - 1 && half <= Math.Floor((whole + 1) / 2), $"{half} of {whole}");
+
+    /// <summary>
+    /// Whatever it does to the caster is less, also what reaches them as a share of a blow, a shot, a spell or a reaction at somebody else, which does that one as much as ever. Of a blow at the caster
+    /// what spreads to others is a share of what it did (GM5-9), and so is what strikes the caster themselves once more: it isn't lessened twice.
+    /// </summary>
+    [Fact]
+    public void WhatReachesTheCasterAsAShareIsLessToo()
+    {
+        const string Kugelblitz = "weapon-masterwork-kugelblitz-40-ctmyt-abrei-hmsth-s1", Rain = "artifact-arrowtip-rain-artifact";
+        Dictionary<string, Spell> spells = new()
+        {
+            ["shares"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Damage { To = SpellPart.OtherEnemies, DamagePercent = 50 }),
+            ["again"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Damage { To = SpellPart.Target, DamagePercent = 50 }),
+            ["spark"] = Bolt with { Element = "lightning" },
+        };
+        (double Hero, double Friend) Of(TimedEffect? contempt, string at, ActorEquipment? worn, string? spell)
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe(worn: worn));
+            var table = Begun(RulesWith(spells), hero, friend, foe);
+            Bare(hero, friend);
+            table.UntilNextTurnOf(foe);
+            Bear(foe, contempt is null ? [] : [contempt]);
+            if (spell == "spark")
+            {
+                Bear(hero, Bearing("soaked"));
+                Bear(friend, Bearing("soaked"));
+            }
+            var struck = table.Battle.Find(at)!;
+            var happened = spell is null ? table.Do(battle => battle.Attack(struck), 0, 0.999) : table.Do(battle => battle.Cast(spell, struck), spell == "shares" ? [Hits, Hits] : [Hits]);
+            return (Damage(happened, hero), Damage(happened, friend));
+        }
+        foreach (var contempt in new[] { Contempt(), Contempt(hits: 1) })
+            foreach (var (worn, spell) in new (ActorEquipment?, string?)[] { (Holding(Kugelblitz), null), (Holding(ClassScenes.Bow) with { Artifact1 = Rain }, null), (null, "shares"), (null, "spark") })
+            {
+                var (whole, less) = (Of(null, "friend", worn, spell), Of(contempt, "friend", worn, spell));
+                Assert.Equal(whole.Friend, less.Friend);
+                IsHalf(whole.Hero, less.Hero);
+                (whole, less) = (Of(null, "hero", worn, spell), Of(contempt, "hero", worn, spell));
+                IsHalf(whole.Hero, less.Hero);
+                IsHalf(whole.Friend, less.Friend);
+            }
+        Assert.Equal((1500, 750), (Of(null, "hero", null, "again").Hero, Of(Contempt(), "hero", null, "again").Hero));
+        // What lessens all it does is in the shares already too.
+        var weak = For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -50 }), "weak");
+        Assert.Equal(((250, 500), (500, 250)), (Of(weak, "friend", null, "shares"), Of(weak, "hero", null, "shares")));
+        IsHalf(Of(null, "friend", Holding(ClassScenes.Bow) with { Artifact1 = Rain }, null).Hero, Of(weak, "friend", Holding(ClassScenes.Bow) with { Artifact1 = Rain }, null).Hero);
+
+        // An Echo Knight's strikes the same one again.
+        double Echoed(TimedEffect? contempt)
+        {
+            var (hero, foe) = (ClassScenes.Hero(), ClassScenes.Foe(ClassScenes.Kit(new EchoWeaponHit { Amount = 100, EveryHit = true }), worn: Holding(ClassScenes.Sword)));
+            var table = ClassScenes.Begun(hero, foe);
+            table.UntilTurnOf(foe);
+            foe.Effects = contempt is null ? [] : [contempt];
+            var lost = Losses(table.Do(battle => battle.Attack(hero), ClassScenes.Lands), "hero");
+            Assert.Equal((2, lost[0].Amount), (lost.Count, lost[1].Amount));
+            return lost[0].Amount;
+        }
+        IsHalf(Echoed(null), Echoed(Contempt()));
+    }
+
+    /// <summary>Its thorns, its trap and what it throws back do the caster less as well, and everybody else as much as ever. What changes all the damage it deals doesn't change them, a skill's as a spell's.</summary>
+    [Fact]
+    public void WhatComesBackToTheCasterIsLessToo()
+    {
+        double Of(TimedEffect? lessened, string by, string cause, ActorEquipment? worn, BattleEffect? bears)
+        {
+            var (hero, friend, foe) = (Hero(worn: Holding(ClassScenes.Greatsword)), Friend(worn: Holding(ClassScenes.Greatsword)), Foe(worn: worn));
+            var table = new Table(hero, friend, foe);
+            Bare(hero, friend, foe);
+            var striker = table.Battle.Find(by)!;
+            if (table.Battle.Current != striker)
+                table.UntilNextTurnOf(striker);
+            Bear(foe, [.. lessened is null ? Array.Empty<TimedEffect>() : [lessened], .. bears is null ? [] : new[] { For(9, bears, "bears") }]);
+            var happened = bears is BattleEffect.Held ? table.Strike(HitOf(striker, "fire"), foe) : table.Do(battle => battle.Attack(foe), 0, 0.999);
+            return Losses(happened, by).Single(lost => lost.Cause.Name == cause).Amount;
+        }
+        foreach (var (cause, worn, bears) in new (string, ActorEquipment?, BattleEffect?)[]
+        {
+            ("Thornknot Brooch", new() { Artifact1 = "artifact-thornknot-brooch-artifact" }, null), ("Test", null, new BattleEffect.Trap(TrapKind.Spring, 20, 1000)),
+            ("Test", null, new BattleEffect.Held(new ReflectSpellDamagePercent { Amount = 50 })),
+        })
+        {
+            var whole = Of(null, "hero", cause, worn, bears);
+            IsHalf(whole, Of(Contempt(), "hero", cause, worn, bears));
+            Assert.Equal((whole, whole), (Of(Contempt(), "friend", cause, worn, bears), Of(For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -50 }), "weak"), "hero", cause, worn, bears)));
+        }
     }
 
     /// <summary>
@@ -778,6 +902,22 @@ public class BattleSpellEffectsTests
         Assert.Equal((0, 1000), (Damage(happened, hero), Damage(happened, friend)));
         happened = table.Do(on => on.Cast("others", friend), Hits, Hits);
         Assert.Equal((1000, 1000), (Damage(happened, hero), Damage(happened, friend)));
+    }
+
+    /// <summary>A Starfall Orb's star falls on "a random enemy": on one of the others too, and on nobody, without a draw, where there is no other.</summary>
+    [Fact]
+    public void AFallingStarPassesByWhoeverIsOutOfReach()
+    {
+        string Of(params string[] away)
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe(worn: new() { Artifact1 = "artifact-starfall-orb-artifact" }));
+            var table = new Table(hero, friend, foe);
+            table.UntilNextTurnOf(friend);
+            foreach (var one in away)
+                Bear(table.Battle.Find(one)!, For(9, new BattleEffect.Held(new Untargetable())));
+            return string.Join(" ", table.Do(battle => battle.EndTurn(), away.Length < 2 ? [0.0] : []).OfType<HpLost>().Select(lost => lost.Fighter));
+        }
+        Assert.Equal(("hero", "friend", "hero", ""), (Of(), Of("hero"), Of("friend"), Of("hero", "friend")));
     }
 
     /// <summary>With nobody else to choose nothing single can be done to that side; its taunt draws nothing and it steps before nobody, and the enemies' own choice passes it by.</summary>
