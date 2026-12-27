@@ -248,6 +248,9 @@ public class AugmentationTests
         // One that names a chance and no turns: so for each of the three by itself.
         said = Changes(spell with { Description = "{2.chance} to stun." }, Caster);
         Assert.Equal(("2 → 3", "10% → 12%"), (said["duration"], said["chance"]));
+        // Numbers of a part inside another: what happens at a moment.
+        said = Changes(spell with { Description = "It burns.", Parts = [new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Struck, Then = spell.Parts }] }, Caster);
+        Assert.Equal(("20% → 22%", "2 → 3", "10% → 12%"), (said["strength"], said["duration"], said["chance"]));
     }
 
     /// <summary>
@@ -276,6 +279,8 @@ public class AugmentationTests
         // Of two chances the one that rises, whether the text names it or not; one that is always 100 % is none that a rank raises.
         foreach (var text in new[] { "{1.chance} and {2.chance}.", "{1.chance} to chill, and maybe again." })
             Assert.Equal(("42% → 48%", "36% → 42%"), (Chance(Of(text, 80, 30), 2), Chance(Of(text, 100, 30), 1)));
+        // While the one that the text names rises, it alone is said.
+        Assert.Equal("96% → 100%", Chance(Of("{1.chance} to chill, and maybe again.", 80, 30), 1));
         // None rises any more: those the text names.
         var sudden = Of("{2.perThousand} in 1000 to fall.", 90);
         sudden = sudden with { Parts = [.. sudden.Parts, new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 900 }] };
@@ -310,11 +315,11 @@ public class AugmentationTests
                 };
                 if (expected is { } numbers)
                     Assert.Equal(numbers, (Assert.Single(spot.Changes).Before, spot.Changes[0].After));
-                foreach (var change in spot.Changes.Where(change => change.Before != change.After))
+                if ((expected is not null || spot.Attribute == "penetration") && spot.Changes.Any(change => change.Before != change.After))
                     changed[spot.Attribute] = changed.GetValueOrDefault(spot.Attribute) + 1;
             }
         }
-        // Penetration has a number for each spell that has damage; a place of an effect none before the spells have their parts (GM7 steps A5 and A6).
+        // Penetration has a number for each spell that has damage. The effects' come with the spells' parts (GM7 steps A5 and A6), which NoSpotOfTheGamesSpellsIsSilent asks about.
         var told = string.Join(", ", changed.Select(one => $"{one.Key} {one.Value}"));
         Assert.True(told == "mana 548, might 32, penetration 355, power 420, speed 32, vitality 32", told);
     }
