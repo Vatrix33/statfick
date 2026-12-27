@@ -352,6 +352,8 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
 - **GM7-72. May a rank in "Effect chance" still be bought when the chance is at 100 % already?** A rank adds a fifth of the chance, so every chance of 56 % and more gets there before its fifth rank: Minor Firewall (80 %) with the
   second, Cinder Flood (70 %) with the third, Deluge (60 %) with the fourth. The ranks after it change nothing. (a) No, with the reason "Effect chance is at 100% already." (recommended); (b) yes, and the circle shows "100%" before and
   after (built so until it is answered); (c) as b, and the window warns before such a rank is bought.
+- **GM7-73. Lament when both of its targets are drawn to the same enemy** (needed by A15). Lament carries a spell to a second enemy for more Mana. If a taunt draws both to one enemy, the port strikes it twice, as the old game does (built so until it is
+  answered); A15's plan says "never the same target twice". What becomes of the extra Mana? (a) One strike, and only the normal price is paid (recommended); (b) one strike, and the extra Mana is lost; (c) two strikes on the same enemy, as in the old game.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -506,8 +508,8 @@ The order in which old modifiers round is held to the old game by A1's module; w
 | --- | --- | --- |
 | 1 | May it happen? The turn, a class's or an Undead's ban, known, its casters, the target, a body, the creature (there, under its limit), AP, Mana, HP | none |
 | 2 | Whom does it strike? Taunts, guards, whoever steps in, a rod that draws lightning | as for a blow, for each target |
-| 3 | AP and HP are paid; if the Mana cost is above 0, the Echo Bells one after another until one rings; else the Mana | one for each bell asked |
-| 4 | `SpellCast` is told: spell, target, what was paid | none |
+| 3 | `SpellCast` is told: spell, target, what is paid | none |
+| 4 | AP and HP are paid; if the Mana cost is above 0, the Echo Bells one after another until one rings; else the Mana | one for each bell asked |
 | 5 | A class that interrupts (GM8's; the seam is A22) | one if somebody can |
 | 6 | Impshield, once for the whole cast: each one it would strike who wears one may drink it, and is passed over every time | one for each wearer |
 | 7 | Each time: who else is passed over, for all targets before the first part: swallowed, turned back, caught by an image, missed. Prismatic Bolt's element is picked here, by its target | one each where it is asked |
@@ -610,7 +612,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A5 | parts and descriptions: Basic, Fire, Water (done 2026-12-26); then Earth, Wind, Lightning | M each | A4 | here |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
-| A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | here |
+| A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | done 2026-12-27 |
 | A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | here |
 | A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | here |
 | A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
@@ -1485,6 +1487,100 @@ Tomb's 2 turns still give way to Frozen's own (A3's note). `EffectWords` says on
 
 **Answered since:** ranks in "Effect strength" leave what harms the spell's own caster or side as it is (GM7-50) and Mana is exact (GM7-52), both against what is built here: mended at the start of A8; the seven kept spells are told by `inCatalogue: false` (GM7-51).
 Bloodbath's and Arterial Ruin's "6%" gets a place of its own in A6, a status's own share times its strength: the approved words stay, the number follows the ranks (as GM7-49 has it).
+
+### GM7-50: only what is good grows (2026-12-26)
+
+"Effect strength" raises a number only if that is good for the caster's side: what helps on its own side, what harms on an enemy. What a spell takes from its own caster or their allies stays as its record says, and so does what it would give an
+enemy. `SpellRanks.Strength.cs` goes by what a part does and for whom it is, number by number, never by a spell's name: `Battle.Harms(effect)` (`Battle.Applied.cs`) says whether an effect harms its bearer (what the battle itself says of it where it
+puts it on somebody, a short list for the kinds that have no rule yet), `BattleStatus.Helps` whether a status does good, and `SpellPart` whose side a part's recipients are on, inside a trigger too.
+
+- **Of the 549 approved drafts five offer "Effect strength" and take something from their own side:** Fortress of Stone, Stone Bastion, Crimson Fury, Immolate, Supercharge. Beside them Sanguine Bond's share grows: it is what the ally is spared, though the caster
+  bears it. A test holds these.
+- A caster has to know the statuses (`SpellCaster.Statuses`), or one that harms its own side would be taken for one that helps. `Battle.CasterOf` hands them over. **Whoever asks for a spell's numbers outside a battle (the book, the Tower, the circle: A17,
+  C1, C2) must hand `BattleElements.Statuses` over too.**
+
+### GM7-52: exact Mana costs (2026-12-26)
+
+The machine's binary fractions made some of the old game's costs 1 too low (a Dragon paid 4 for Erode and pays 5 now). `SpellNumbers` rounds down only after nine places are kept (`Down`, `Exact`), the battle's share of a cost too, and everything a
+cast works out goes by the same (powers, shares, "more damage if"). A healing is one sum, its share of the power, its HP, its share of the maximum and what it does more, rounded down once at the end. The 28 casters of the old cases where a cost differs stand by name in `SpellNumbersTests`, each with how many of the 388 old spells differ; each by 1 Mana.
+
+### Step A8: casting (2026-12-26)
+
+A fighter casts a spell it knows. In the game's own screens nobody can yet: the spells are handed to its battles with the picker (C3); until then `BattleRules.Spells` is empty there. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.Casting.cs`**: `WhyNotCast(spell, target, second)`, `Cast(…)` in the order of "A cast, in order", and `NumbersFor(fighter, spell)`, which is what the picker shows, what the refusals go by and what a cast pays and does.
+- **`Battle.SpellTargets.cs`**: whom a caster can pick, whom each part reaches, whether a condition holds, what "more if" counts. New beside what skills had: random enemies (one draw for each strike), another enemy, the others, the most wounded (by their
+  share of HP; of several alike the first), the most afflicted, a fallen ally or all of them.
+- **`Battle.SpellParts.cs`**: hits, healing, barriers, statuses, their end, cures and lasting effects. A hit and its statuses go together in one `SpellTouch`, as the design says, for each target its own (`StrikeEach`).
+- **`Magic/LaterSteps.cs` is the one place that says what is missing.** It lists each kind of part, each effect of a `spell.lasting` and each field or condition that no rule knows yet, with the step that brings it (A9 to A14, A21, A24; GM13 for two bosses' own parts). A cast passes such a
+  part over, and `WhyNotCast` refuses a spell that has one (`SpellUnfinished`), so nobody can cast half a spell for the whole. Only the tests can (`BattleRules.PlaysUnfinishedSpells`, internal). A step that brings a rule takes its lines off; with the last line the
+  file, the refusal and the switch go. `SpellKindsTests` holds that every kind is either played or listed.
+
+**The refusals**, in this order; the first that holds counts, and nothing is drawn, paid or changed: the turn and a class's ban; the race's (Undead); not known; only for others; the target; the second target; no fallen enemy to use; no file for the creature
+it calls (GM7-10); as many of that creature as may stand (the side's, whoever called them); unfinished; AP; Mana; HP. `BattleTexts.Cast` has a sentence for each.
+
+**How a cast goes, where the table left it open:**
+
+- **Misses** (the old rule: GM7-4 is B1's). First the one it is meant for: missed, nothing at all happens. Then everybody a hit for all or for the other enemies would reach, one draw each, before the first part. A strike at random draws its miss anew. Whoever is missed gets nothing else of the
+  spell. One for many that does no damage asks nobody; one that is meant for one enemy asks for that one whatever it does.
+- **Conditions and counts** are as they were before the spell (all of one spell's parts see the same battle); only "if it defeats" is asked as it is now.
+- **A status** comes with the last hit or healing before it that is for the same one; several without a hit come together with the first, so they set off reactions once. A status for the caster after a hit is a share of all the damage so far.
+- **"More damage if" adds up with the reactions'** (GM7-P8), also in the outlook (`SpellTouch.DamagePercent`), which knows too when a status is a share of an earlier hit (`ShareOf`).
+- **Whatever a spell does for an ally**, its element does to them what it does (any Water spell puts out their fire).
+- **What lasts** goes by the spell (`spell:<id>`), so the same spell cast again takes its own place and no more, and one that is less (another caster's, or with fewer ranks) leaves what is there (GM5-8). `IsWorse` (`Battle.Applied.cs`) decides it: of two the larger, with its own
+  turns, also where the other would last longer; of two alike the longer. Every number of the effect counts, whatever it is called (the HP and the Mana of each turn, a chance to taunt, the share an Undying one heals), and the hits it has left count as its turns do. Of several numbers it is
+  less if one is and none is more; with one more and the other less the newer one comes (ranks raise both, so only a mod's spell can do that). A duel and a guard keep the rule they have from GM5: the newest holds.
+- **HP as a price**: refused at 1 HP, else at most down to 1. It is no hit: no barrier pays it.
+- **Lament**: what is for the one target goes to the second too, with a miss of its own. What the caster gets from the spell itself comes once.
+- **The row** (Lesser Cascade) goes on over attacks and turns; only another spell ends it. A missed cast counts.
+- **Wheel of the Year** is cast in its first season, as in the old game, until a boss turns them (GM13).
+
+**What is told:** `SpellCast` ("You cast Fire Bolt (12 Mana, 3 AP)."; an enemy "casts a spell."), `SpellMissed`, `SpellCarried` ("Lament carries Fire Bolt to …"), `SeasonTurned` for the Wheel. The stage plays a cast as a skill until C4.
+
+**Changed against the design:** `SpellCast` is told before its price (steps 3 and 4 the other way round), as a skill's use is, so the story has cast and price in one sentence. `WhyNotCast` asks for no weather yet (A21). Barriers and named statuses ended came from A9 to here.
+
+**Changed in what was there:**
+
+- **Frozen Tomb's two turns win over Frozen's own one:** a spell that says its turns has them, also for a status with `fixedTurns`; without any the status's own hold (reactions, the third Chilled).
+- `CureUpTo` can take the newest first, some statuses before others, or only what lowers an attribute.
+- `FighterTraits.CastsDespiteRace` (the old "unliving caster") and the file an enemy is made from (`calledAs`, until now a summon's only) are there for spells that only some cast.
+- **A saved battle with somebody who knows a spell could not be opened** (A23's): the check of the numbers of a saved battle didn't know the kind of number of the Silver paid. Found by the test of a row in a saved battle, mended.
+- **Numbers given out:** `battle.traits` 14, `battle.tally` 10, 11 and 12. None in `battle.effect` (next free 47), `battle.fighter` (24) and `battle.state` (13). All stay at version 1 (GM7-P12); four layouts and the fixture `every-part` were recorded anew.
+
+**Of the old mistakes** these are mended: R 1 (no miss goes by a spell's element), R 2 (whoever is missed gets nothing of it), R 12, R 13, R 16, R 17, R 30.
+
+**Checked:**
+
+- **The 250 old scenes of A1 (`magic-casting`), draw by draw** (`OldCastingTests`): refusals, prices, misses, damage, healing, cures, what lasts, the row, Lament, turns and the numbers of everybody after each step. **113 go to their end, 790 steps, 335 casts, 33 refusals.** The other 137 are followed to where
+  the port parts from them and stand by name and step in the test, by why: A9 (20), A10 (13), A11 (7), A12 (7), A14 (2), A15 (14), A16 (1), A20 (7), A21 (12), A24 (4), B4 (7), C2 (2), GM9 (2); mended on purpose 11 (R 1, R 2, R 16, R 17, GM5-16, GM7-P8); and 28 with what no spell of the port does any more. A step that brings a rule has to take its lines out, or the test fails.
+- `BattleCastingTests`, `BattleSpellPartsTests`: every rule above by itself with small spells made for it; a refused cast leaves the battle the same in every field and takes no draw.
+- **What lasts** (`NothingASpellPutsOnSomebodyIsMadeWorseByTheSameSpell`): each kind of effect that has a rule, by each of its numbers and both signs, 61 in all: the weaker after the stronger, the stronger but shorter after the weaker, the shorter after the longer. A kind a later step
+  brings is tried by itself as its line leaves `LaterSteps`; one without a number has to be named there.
+- **The game's own spells** (`GameSpellsCastTests`): of the seven kept only Thunderbolt of Talos and Wheel of the Year are whole today; Vulcanic Charge waits for A9, War Horn and Imp Retinue for A14 (Imp Retinue for A24 too), Call the Storm and Stonecrust for GM13. Every spell of the catalogue, also one that is added, is cast whole or refused with
+  the step it waits for. What waits is passed over as if it weren't there: every spell, with its own such parts and with six others put before and behind each of its parts, tells the same events as the rest of it alone.
+- **A5's spells tried** (145 files as they stood, copied, nothing kept of it): both tests of `GameSpellsCastTests` hold for all 144 that can be read. 79 are whole and were cast and read beside their texts; the 65 others wait for A9 (24), A10 (21), A14 (9), A11 (8), A24 (8), A12 (4), A13 (2) and GM13 (2), some for two or three
+  of them. One can't be read here yet (Combustion: a new field of A5's).
+- `magic-casting-uniques` (41 cases) isn't followed: its casters are made from the old enemies' files, which are GM9's. That only those a spell names can cast it is held by `BattleCastingTests`.
+- A battle saved in the middle of a row goes on alike (`ARowGoesOnInABattleThatWasSaved`), and the random play of the battle's rules (`BattleStatePlayTests`) casts six spells with every part that has a rule, saved and opened before every action, under every weather too.
+- **166 rules were broken one at a time** (26 of the ranks and the costs, 140 of casting): 165 are noticed. The one that isn't can't be (see below). Most were built once behind a switch and tried in one run, which took 7 s where a
+  build for each took a minute.
+- **A critic's four findings** are mended and in the texts above: a weaker cast made HP and Mana each turn, the damage taken from attacks and a taunt weaker, and a stronger but shorter one did nothing; a healing with "so much more if" was rounded down twice; the outlook didn't know
+  a status that is a share of an earlier hit; and the test of what waits couldn't fail.
+- **Run:** `Statventure.Game.Tests` in parts, with the model packs beside the data. On the final code: every test of the battle, the classes, the spells, the items, the old scenes and the random play (1,470), the 28 classes that a restart of the machine had cut
+  off (775) and `GarmentReferenceTests` (138): all passed but two pixels of its `shield-buckler-roundtable`, known on this machine. The others on the code before the critic's mending, which they don't touch: one failed,
+  `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`, known too (it makes a folder that can't be written to, which doesn't hold for root).
+
+**Not checked, not there:**
+
+- `Statventure.Tests` (no file of `Engine/` has changed), a GPU and Windows.
+- Nobody has cast a spell in the game's own window (C3), so how a cast looks and sounds is C4's. The tests' random player of the screens presses what is there and can't cast before C3; the random play of the rules does.
+- **Lament and a taunt:** when both targets are drawn to the same enemy, it is struck twice, as in the old game. A15's "never the same target twice" changes that; what becomes of the Mana paid for the second is open there.
+- **For A9:** any Water spell ends an ally's Burning already, also where only a barrier or a lasting part lies on them (`Battle.SpellParts.cs`, `Play`). Tide Ward's cure doesn't count that Burning as its one debuff yet (GM7-66): the element ends it first, then
+  the cure takes another. Nobody can cast it before A11.
+- `SpendStatus` has `MorePercent` since the merge with A5, and only what is added grows (GM7-60).
+- `SpellRanks.Amounts` asks for a second number of an effect apart from its first; no effect there is gives another answer for the two, so no test can tell (one mutation for that survives).
+- What makes a Dragonkin's breath last longer (`weakening`) is a class's (GM8): a Dragonbreath weakens for the turns its record says.
+- Echo Bell, Impshield, the Forked Rod, Siren, Transformer and Golden Apex on spells are A15's (Lament and the Harpy's luck are in); interrupts A22's; use outside a battle B4's.
 
 ### Steps A17 and A19: learning, the Augmentation Circle, the shops of the Tower and the Institute (2026-12-26)
 
