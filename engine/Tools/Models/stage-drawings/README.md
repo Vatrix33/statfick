@@ -7,7 +7,7 @@ What the battle's stage shows of blows, statuses, reactions, traps and spells is
 | `draw.py` | the game's drawings, `Assets/Data/data/battle/stage-drawings/` (`Docs/Game/Combat.md`, steps D1 and D2). The entries that show them (`stage-effects/`) are written by hand |
 | `spells.py` | how spells look, drawings and entries (`Docs/Game/Magic.md`, steps D1 and D2): writes and checks them. **Samples:** they lie in `samples/`, not in the game |
 | `pattern.py` | what all elements share: the pen, the drawings made of an element's tooth and bit, every moment |
-| `fire.py`, `basic.py`, `water.py` | an element each: its table and its own drawings |
+| `fire.py`, `basic.py`, `water.py`, `earth.py` | an element each: its table and its own drawings |
 
 ```
 draw.py             writes the drawings        draw.py --check      says which file isn't what it draws
@@ -45,19 +45,20 @@ a change needs no build.
 
 ## Drawing another element
 
-An element is a file of its own (`basic.py` and `water.py` are the examples) with three things, and its name in `ELEMENTS` in `spells.py`, in `SpellElements` in the films and in the films' list of what it must stand apart from.
+An element is a file of its own (`basic.py`, `water.py` and `earth.py` are the examples) with three things, and its name in `ELEMENTS` in `spells.py`, in `SpellElements` in the films and in the films' list of what it must stand apart from.
 
 1. **Its letters,** three functions that everything shared is made of. `tooth(x, y, long, wide, angle, curl)`: what stands on its rings, its foot at x, y, upward. `bit(x, y, r)`: its small light. `wheel(count, inner,
    outer, curl, turn, uneven, middle, squeeze)`: a round of teeth in one outline. From them `pattern.drawings()` makes the caster's ring and what stands on it, what gathers before the fist, the ring and the flash of a hit, what
    stands before the legs, what is left of a miss, the lamp and the lights of a help, the hoop and the gate of a call, the round behind a great newcomer.
 2. **Its nine own drawings,** `own()`, by their part in the pattern: `bolt` (weak, flies), `great` and `breaks` (strong, flies, and how it bursts), `run` (along the ground at all), `low` and `high` (the hit, weak: it has a
    direction; and strong), `surge` (stands up at each), `curtain` and `curtain-behind` (round a gate), `strong-help`. Two more where they differ: `falls` (else `great` falls at all) and `fallen` (its hit; else `high`). A
-   shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`; Water has all but the caster's ring and what runs out over the ground).
-3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
+   shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`; Water has all but the caster's ring and what runs out over the ground, Earth all of them).
+3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`; Earth has a fourth, its `dust`: a drawing names the ones it has), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
    ground, the sky's where they meet, how far they turn; for harm and for help. `called` gives the parts the names their files have. `measures` says what differs from Fire's sizes, times and places, by the part, or for one
    moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside` (`None`: a miss at all has none), `out-beside`, `breaks-many`, `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
-   `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, and `on` for how it goes on when it
-   misses.
+   `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, `on` for how it goes on when it
+   misses and `falls` for how fast it falls the while. With `stands` (how far its foot is below its middle) it comes along the ground as Earth's slab does: it grows and shrinks from its foot, whoever casts it throws to the
+   ground first, and the stage must keep it upright.
 
 `pattern.moments()` makes the 24 entries from it, with Fire's times. Draw, run `spells.py` and `spells.py --check`, then look at the films `<element>-…`: every rule below was a mistake first.
 
@@ -81,4 +82,10 @@ An element is a file of its own (`basic.py` and `water.py` are the examples) wit
 - What flies apart is of unlike length, each its own way: evenly fanned it was a peacock's tail, evenly round a flower, drops of one size in two rows were a sign for rain. Two alike that meet are a heart.
 - Hooks round a middle are never three or four: one long turn, or many. A drop with a white core was a pin on a map: it is darker outside and lighter within, not white.
 - What stands round a body stands on the ground: its rounds are higher in the middle, as they are seen from above. With a straight foot, or higher up, it hung in the air.
+- Stone is thick and never even: six or seven corners, one of them broken off, a lit edge above and a dark one below. With eight it was a nut or a nugget, square all round a crate. The smaller a stone, the fewer its
+  faces: three, two (lit to its middle), one colour.
+- What is heavy falls: stones that hang in the air are crates. Dust drawn out behind them says where they come from, and in the third or fourth picture they lie.
+- A slab has its head broken off aslant: with both corners off it was a coffin. Slim ones that stand upright are crystals: they are thick, and lean.
+- Dust on the ground is lumps of unlike size, its edge down to the ground: with soft sides it was a loaf. In the air it isn't drawn round: with chips on it, it was a face.
+- An upright square frame is a picture's.
 - Outlines have no holes: a ring is two halves.

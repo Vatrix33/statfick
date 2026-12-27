@@ -1,0 +1,94 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "earth-seal",
+      "every": 0.075,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#7d5730",
+        "light": "#efd49c"
+      },
+      "lies": true,
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.07,
+      "drawing": "earth-gather",
+      "every": 0.055,
+      "size": 0.85,
+      "place": [
+        0.72,
+        1.22,
+        0.55
+      ],
+      "colours": {
+        "deep": "#7d5730",
+        "main": "#c0904f",
+        "light": "#efd49c"
+      },
+      "moves": [
+        0.3,
+        0,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.4,
+      "drawing": "earth-rock",
+      "every": 0.0175,
+      "size": 0.8,
+      "place": [
+        1.0,
+        1.0,
+        0.55
+      ],
+      "colours": {
+        "deep": "#7d5730",
+        "main": "#c0904f",
+        "light": "#efd49c",
+        "dust": "#e4cfa0"
+      },
+      "moves": [
+        4.285714285714286,
+        -12.14285714285714,
+        0
+      ],
+      "angle": 109
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.47000000000000003,
+      "drawing": "earth-ring",
+      "every": 0.06,
+      "size": 0.95,
+      "place": [
+        1.35,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#7d5730",
+        "light": "#efd49c"
+      },
+      "lies": true,
+      "ink": false
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

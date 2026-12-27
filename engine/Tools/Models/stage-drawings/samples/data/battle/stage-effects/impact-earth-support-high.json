@@ -1,0 +1,103 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 2,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.light": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "earth-stones",
+      "every": 0.085,
+      "size": 1.8,
+      "place": [
+        0,
+        0.05,
+        0.8
+      ],
+      "colours": {
+        "deep": "#a07a48",
+        "main": "#e0c48c",
+        "light": "#fff3d2"
+      },
+      "ink": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "earth-stones-behind",
+      "every": 0.085,
+      "size": 1.8,
+      "place": [
+        0,
+        0.122,
+        -0.25
+      ],
+      "colours": {
+        "deep": "#a07a48",
+        "main": "#e0c48c",
+        "light": "#fff3d2"
+      },
+      "ink": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.04,
+      "drawing": "earth-wall",
+      "every": 0.085,
+      "size": 2.2,
+      "place": [
+        0,
+        1.132,
+        -0.35
+      ],
+      "colours": {
+        "deep": "#a07a48",
+        "main": "#e0c48c",
+        "light": "#fff3d2"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "earth-lights",
+      "every": 0.08,
+      "size": 1.8,
+      "place": [
+        0,
+        0.95,
+        0.7
+      ],
+      "colours": {
+        "deep": "#a07a48",
+        "main": "#e0c48c",
+        "light": "#fff3d2"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.0,
+      "lasts": 0.66,
+      "colour": "#fff3d2",
+      "share": 0.65,
+      "eases": 0.45
+    },
+    {
+      "$type": "battle.stage-part.light",
+      "at": 0,
+      "lasts": 0.95,
+      "colour": "#8a6b42",
+      "horizon": "#ecdcb8",
+      "share": 0.5,
+      "comes": 0.2,
+      "goes": 0.5
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

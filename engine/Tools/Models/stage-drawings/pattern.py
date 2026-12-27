@@ -278,12 +278,13 @@ def moments(e, pictures):
 
     def headed(name, every, rounds, size, grown, held, begins, slows, z):
         """What flies: it grows from `size` to `grown` over all its pictures while the point `held` of the drawing (its X: its tip, its core) stays at one place of the way (X `begins`; it falls
-        back by `slows` a second), so that it begins at the hand and ends at the chest, whatever its size."""
+        back by `slows` a second), so that it begins at the hand and ends at the chest, whatever its size. With `stands` it comes along the ground: that is how far its foot is below its middle."""
         own = {"every": every, "rounds": rounds, "size": size, "grown": grown, "held": held, "begins": begins, "slows": slows, "z": z} | e.measures.get(name, {})
         every, rounds, size, grown, held, begins, slows, z = (own[key] for key in ("every", "rounds", "size", "grown", "held", "begins", "slows", "z"))
-        lasts = every * rounds * len(pictures[name])
-        return drawn(called(e, name), {colour: e.harm[colour] for colour in e.harm if colour in colours_of[name]}, 0, every, size, (round(begins - held / 100 * size, 3), HIGH, z),
-                     rounds=rounds, grows=round(grown / size, 3), moves=[round(slows - held / 100 * (grown - size) / lasts, 3), 0, 0])
+        lasts, stands = every * rounds * len(pictures[name]), own.get("stands")
+        high, rises = (HIGH, 0) if stands is None else (stood(size, 0, stands), round(stands / 100 * (grown - size) / lasts, 3))
+        return drawn(called(e, name), {colour: e.harm[colour] for colour in e.harm if colour in colours_of[name]}, 0, every, size, (round(begins - held / 100 * size, 3), high, z),
+                     rounds=rounds, grows=round(grown / size, 3), moves=[round(slows - held / 100 * (grown - size) / lasts, 3), rises, 0])
 
     def glints(place, **more):
         return sparks(*e.glints, place, shape_=e.grain, **more)
@@ -305,14 +306,14 @@ def moments(e, pictures):
         return part("gather", at, every, size, (HAND[0], HAND[1], .55), moves=[.3, 0, 0])
     embers = lambda: glints((0, .1, .3), rate=26, lasts=.45, at=.08, wide=50, speed=(1.6, 3), falls=.6)
     moment("cast-offensive", [sign(2.1), ball(.85)], .3)
-    moment("cast-offensive-high", [sign(2.9), *standing(2.9), ball(1.35), embers(), tint(e.harm["main"], .3, .5, .05)], .3)
-    # (At all enemies: what was gathered goes where it then comes from. Low: thrown to the ground, whence it runs.)
+    # (What was gathered goes where the spell then comes from. Thrown to the ground, whence it runs: weak at all, and a great one that stands on the ground.)
     drops = .07
-    moment("cast-offensive-many", [
-        sign(2.1), ball(.85),
-        part("bolt", THROWN, drops / 4, .8, (1.0, 1.0, .55), measured="bolt-thrown", moves=[.3 / drops, -.85 / drops, 0], angle=109),
-        part("ring", THROWN + drops, .06, .95, (1.35, .03, 0), lies=True, ink=False)], .3)
-    # (High: thrown up out of the picture, and down it comes.)
+    def thrown_down(by=1):
+        return [part("bolt", THROWN, drops / 4, .8 * by, (1.0, 1.0, .55), measured="bolt-thrown", moves=[.3 / drops, -.85 / drops, 0], angle=109),
+                part("ring", THROWN + drops, .06, .95 * by, (1.35, .03, 0), lies=True, ink=False)]
+    moment("cast-offensive-high", [sign(2.9), *standing(2.9), ball(1.35), *(thrown_down(1.4) if "stands" in e.measures.get("great", {}) else []), embers(), tint(e.harm["main"], .3, .5, .05)], .3)
+    moment("cast-offensive-many", [sign(2.1), ball(.85), *thrown_down()], .3)
+    # (Strong at all: thrown up out of the picture, and down it comes.)
     falling = "falls" if "falls" in pictures else "great"
     moment("cast-offensive-many-high", [
         sign(2.9), *standing(2.9), ball(1.35), part(falling, THROWN, .05, 1.25, (1.0, 1.5, .55), moves=[3, 21, 0], angle=-98), embers(), tint(e.harm["main"], .3, .5, .05)], .3)
@@ -371,8 +372,8 @@ def moments(e, pictures):
 
     # ---------- nothing hit ----------
     # What will miss is aimed beside its target from the first (BESIDE), so it comes here behind it, and goes on.
-    def out(at, size, x, y, z, moves=(-.4, .5, 0)):
-        return part("out", at, .08, size, (x, y, z), moves=list(moves))
+    def out(at, size, x, y, z, moves=(-.4, .5, 0), measured=None):
+        return part("out", at, .08, size, (x, y, z), measured=measured, moves=list(moves))
     dust = lambda: drawn("dust", {"dust": "#dcc391"}, .08, .08, 1.15, (-.42, .46, .25))
     def goes_on(name, of, behind, every, moves, shrinks):
         """What flew, from where it was as it came (its aim `behind` its target) on: as large, in the same place."""
@@ -381,22 +382,27 @@ def moments(e, pictures):
         size = flew["size"] * (1 + (flew.get("grows", 1) - 1) * share)
         place, came = flew["place"], [a * takes for a in flew.get("moves", (0, 0, 0))]
         z = (place[2] * UP - behind) / UP
-        return drawn(flew["drawing"], flew["colours"], 0, every, round(size, 3), (round(.3 + place[0] + came[0], 3), round(place[1] + (place[2] - z) * DOWN, 3), round(z, 3)), moves=list(moves), grows=shrinks)
+        return drawn(flew["drawing"], flew["colours"], 0, every, round(size, 3), (round(.3 + place[0] + came[0], 3), round(place[1] + came[1] + (place[2] - z) * DOWN, 3), round(z, 3)), moves=list(moves), grows=shrinks)
+    lowest = e.measures.get("out", {}).get("lowest", 34)          # (how far below its middle what is left of a miss comes to lie)
     for high, name in (("", "bolt"), ("-high", "great")):
         # (`on`: how fast it goes on, and how far from its middle what is left of it is seen: a long one's head is gone farther by then.)
-        speed, ends = e.measures.get(name, {}).get("on", (-6 if high else -7.5, -1.45))
-        flew = goes_on(name, f"flies-{e.name}-offensive{high}", BESIDE["flies"], .05 if high else .04, (speed, 0, 0), .4)
+        # (`falls`: how fast it falls the while. What stands on the ground stays there as it shrinks.)
+        own, every = e.measures.get(name, {}), .05 if high else .04
+        speed, ends = own.get("on", (-6 if high else -7.5, -1.45))
+        flew = goes_on(name, f"flies-{e.name}-offensive{high}", BESIDE["flies"], every, (speed, own.get("falls", 0), 0), .4)
         x, y, z = flew["place"]
-        moment("miss-offensive" + high, [flew, out(.18 if high else .15, 1.25 if high else .9, round(x + ends, 3), y, z), dust()], .07, .6)
+        if "stands" in own:
+            flew["moves"][1], y = round(-own["stands"] / 100 * flew["size"] * .6 / (every * len(pictures[name])), 3), stood(1.25, z, lowest)
+        moment("miss-offensive" + high, [flew, out(.18 if high else .15, 1.25 if high else .9, round(x + ends, 3), y, z, measured=None if "stands" in own else "out-thrown"), dust()], .07, .6)
     # (What is left of it stays low, on the ground well behind the heels: close behind a crouching body it seemed to come out of it.)
-    moment("miss-offensive-many", [goes_on("run", f"flies-{e.name}-offensive-many", BESIDE["runs"], .05, (-2.8, -1.1, 0), .35), out(.17, .72, -.6, stood(.72, -.4, 34), -.4, (0, .1, 0))], .07, .6)
+    moment("miss-offensive-many", [goes_on("run", f"flies-{e.name}-offensive-many", BESIDE["runs"], .05, (-2.8, -1.1, 0), .35), out(.17, .72, -.6, stood(.72, -.4, lowest), -.4, (0, .1, 0))], .07, .6)
     # (What fell goes out on the ground beside, small, before whoever stands farther off.)
     x, y, z = BESIDE["falls"]
     # (None where an element has none there: `tongues-beside`.)
     beside = [part("tongues", 0, .06, .7, (x, 0, z), measured="tongues-beside")] if e.measures.get("tongues-beside", {}) is not None else []
     for one in beside:
         one["place"][1] = y + stood(one["size"], 0, e.measures.get("tongues", {}).get("foot", 46))
-    left = out(e.measures.get("out-beside", {}).get("at", .18), .85, x + .1, y + .5, z, (0, .5, 0))
+    left = out(e.measures.get("out-beside", {}).get("at", .18), .85, x + .1, y + (stood(.85, 0, lowest) if lowest > 34 else .5), z, (0, .5, 0))
     moment("miss-offensive-many-high", [part("ring", 0, .06, 1.2, (x, .03 + y, z), measured="ring-beside", lies=True), *beside, left], .1, .6)
 
     # ---------- help ----------

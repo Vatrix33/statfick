@@ -11,18 +11,19 @@ films read the folder over the game's (as a mod's) and a later step only moves t
                          without its light, a light that sinks on the way or jumps, or is like another element's
     spells.py --times    says until when each moment is seen
 
-The elements: fire.py, basic.py, water.py. What they share: pattern.py. How to draw another: README.md beside this.
+The elements: fire.py, basic.py, water.py, earth.py. What they share: pattern.py. How to draw another: README.md beside this.
 """
 import json, math, os, re, sys
 
 import draw, pattern
 from basic import BASIC
+from earth import EARTH
 from fire import FIRE
 from pattern import DOWN, THROWN, UP
 from water import WATER
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "data", "battle")
-ELEMENTS = [FIRE, BASIC, WATER]
+ELEMENTS = [FIRE, BASIC, WATER, EARTH]
 
 
 # ---------- what is written ----------
@@ -337,7 +338,7 @@ def problems(records):
                         found.append(f"{name}, picture {i}: {one['colour']} leaves the square")
                     if crosses(corners):
                         found.append(f"{name}, picture {i}: {one['colour']} crosses itself")
-    used = set()
+    used, before = set(), {pattern.called(e, "tongues") for e in ELEMENTS}
     for path_, record in records.items():
         if path_.startswith("stage-drawings/"):
             continue
@@ -354,7 +355,7 @@ def problems(records):
             over = part["at"] + runs(part, shared | drawn_)
             if "impact-" in path_ and "-summon" in path_ and over > CLOSED + 1e-6:
                 found.append(f"{path_}: {what} is seen until {over:.2f} s, and the next beat begins at {CLOSED:.2f} s")
-            if what.endswith(("-tongues", "-laps")) and part.get("ink", True):
+            if what in before and part.get("ink", True):
                 found += knots(path_, part, (shared | drawn_)[what])
             if what in drawn_ and part.get("ink", True):
                 found += lines(path_, part, drawn_[what])
