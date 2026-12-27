@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Ice",
+  "patterns": [],
+  "glow": 0,
+  "water": false
+}

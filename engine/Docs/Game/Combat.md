@@ -325,6 +325,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-197 | The same gap is left elsewhere (by the clips' lengths, not filmed): an evade or a flight right after a critical hit (up to 0.31 s) or a failed escape's stumble (up to 0.39 s), and a guard right after one's own blow (0.2 s) | all of them wait too | only the evade and the flight, the guard stays · all stay as they are | `BattleShow`, `StageFigures` | as recommended |
 | GM5-198 | The party flees while one of them is on the way back from a blow | all run together, those who stand ready wait for the last one (0.37 s at most; as built with GM5-195) | each as soon as they are ready | `StageFigures` | as recommended |
 | GM5-199 | The line under Paralytic Toxin's picture said "half strength on bosses", which isn't so | nothing about bosses there; the description says that the stun's chance is halved (as built with GM5-194) | the line says it too | `ItemRules.ConsumableUsage` | as recommended |
+| GM5-200 | Whoever is stunned in the middle of their own turn (a Weighted Net springs as they strike) may act until it ends, but their figure is dazed at once: an evade or a guard is heard and nobody moves | the daze is seen only once that turn is over, until then they move as ever | "Dazed after the turn (Recommended)" |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -344,7 +345,7 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 13. **Done (2026-12-26).** 2 AP for Tripwire and Paralytic Toxin, their descriptions too (GM5-193). Both on one enemy take 4 of its 5 AP, which leaves it no attack in that turn. Asked from it: GM5-194 (15).
 14. **With later milestones:** Torrential Rain, Electrocute and the four weak reactions played again with the real spells (GM5-170 to GM5-172, GM7); how long enemies think, measured with items in their packs (GM5-161, GM9); a line in
     the end-to-end run from each step that brings a look (GM5-187).
-15. **Done (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196): "The way home first …". **Being built:** whatever else holds a figure up is waited for too (GM5-197).
+15. **Done (2026-12-26):** the toxin's words for bosses (GM5-194), sound, dust and outline wait for the leap or the run (GM5-195), a stunned ally runs as the party flees (GM5-196): "The way home first …". Whatever else holds a figure up is waited for too (GM5-197), and a stun in one's own turn dazes after it (GM5-200): "Whatever holds a figure up is over first".
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -397,7 +398,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM5-P10 The weather's factor stands alone:** a spell's damage × (1 + the weather's percent / 100), after all other
   bonuses, so "+10 %" on the screen is 10 % of the blow.
 - **GM5-P11 Records, not tables in code,** for what a mod may want to change: `battle.status`, `battle.reaction`, and the
-  battle's part of `world.weather-kind`. What each kind of effect does stays code.
+  battle's part of `world.weather`. What each kind of effect does stays code.
 - **GM5-P12 The interpreter knows every effect the old battle reads,** as the plan says, also those only the old classes
   carried: the new classes' drafts use them. Of the old data's effects 126 kinds are records today; the consumables and
   spells need about 40 more and the classes about 116 (counted by script from the data and `combat.js`).
@@ -425,7 +426,10 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-199 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). None is open.
+GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). One is open:
+
+- **GM5-201. Somebody takes a stance they already have** (the rules allow it, 2 AP). Evade pressed again in the same turn plays its sound, outline and dust at the empty place while the figure stands still behind it; Guard pressed again
+  plays its sound and shield with the guard already up. (a) Nothing is heard or seen of it on the stage, only the log's line comes (recommended: nobody moves); (b) they step forward and leap anew, a guard is lowered and raised anew; (c) as it is.
 
 What a step finds is asked then and added above.
 
@@ -525,7 +529,7 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
   outside a battle), `GameRandom` and the tests' `ScriptedRandom`, the forge, masterworks and artifacts, natural weapons.
 - **The figures are there:** the bodies, 34 clips with their markers (`hit`, `shoot`, `cast`, `leap`, `land`, `fall` …),
   weapons, shields and heavy armour on the figure, spring bones.
-- **The weather's rules are there** since GM4's A3; which weather lies over a place needs GM4's B10.
+- **The weather's rules are there** since GM4's A3, and since its B10 which weather lies over a place.
 - **`IGameRandom` lives in the program,** `Statventure.Game/Random`; the rules' library can't see it. The forge takes a
   `Func<double>`, and the battle does the same.
 
@@ -616,7 +620,7 @@ but for the GPU run.
 | **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
 | **A6** | **Done 2026-12-23.** The twelve statuses and twelve reactions, as records | M | A5 | yes |
-| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; the kinds' own field with GM4's B10 | S | A5; the kinds' file is GM4's B10 | yes |
+| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; the kinds' numbers as data: open, beside `world.weather` | S | A5; the kinds' files are GM4's (A5) | yes |
 | **A8** | **Done 2026-12-24.** The classes' old effect kinds, as records: passives, skills, guards, duels | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
 | A10 | The AI: **done 2026-12-24** | L | A5, A6 | yes |
@@ -661,7 +665,7 @@ bring them, GM5-187); E4 the close.
 ### Files that take turns
 
 `save.game` (GM4's B3 before A11); `data.pak` (one step at a time runs `make-data-pack.sh`); `Renderer3D.cs`, the skinning and
-its shaders (B2, with GM4's B6); `world.weather-kind` (B10 alone; A7's part is a type of its own).
+its shaders (B2, with GM4's B6); `world.weather` (whoever brings the battle's numbers; A7's part is a type of its own).
 
 ### What the user approves, beside the questions
 
@@ -954,7 +958,7 @@ rule. No spell brings them yet (GM7): the tests call what a cast will call.
   immunity, cures, durations and the forecast hold for it as for every other. What it changes is in its `Parts`, which every rule reads
   as if they were on the fighter itself (`BattleEffect.Of<T>`). One of a kind per fighter, whoever put it on: `status:<id>`.
 - **What the spell says** (`StatusChance`): chance, turns, stacks, strength (SP14's Effect strength, a factor on every number), its
-  share of the hit or the healing. Frozen lasts 1 turn and Shocked until it is paid, whatever the spell says.
+  share of the hit or the healing. Frozen lasts 1 turn and Shocked until it is paid, unless the spell names turns of its own (Frozen Tomb's 2; GM7's step A8).
 - **Two of the same** (`Joined`, the one place): stacks add up to the most there can be, the strongest counts for all, and the later
   end stays. Of what doesn't stack the larger replaces the smaller, with its own turns; of two alike the longer one stays (GM5-8).
 - **Who can't have one** (`Withstands`): whoever resists its element by 100 or more, by race, gear, artifacts or elixir (Exposed
@@ -1032,8 +1036,8 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 
 | For | What |
 | --- | --- |
-| GM4 B10 | `world.weather-kind` gets one field of the type `WeatherInBattle` (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test B10 hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind is in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
-| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
+| The numbers as data (nobody's step yet: GM4's A5 and B10 shipped the 23 kinds as `world.weather` without them) | `world.weather` gets one field of the type `WeatherInBattle` and so version 2, or the numbers a file of their own by the kind's id, as `WorldWeather`'s own note has it: to be settled when it is built (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test the step hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind's numbers are in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
+| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (the step above sets it) |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what. A lost blow is judged already: 2 AP gone is one attack of two (`NextTurn` plays the real turn's start) |
 
 **Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
@@ -1371,7 +1375,7 @@ program when somebody couldn't strike at it (a duel, a hidden Summoner, a forbid
    (`Corrected` gives everybody a sheet, the hero too: harmless, since the save's own is taken as it is opened, but there twice until the next `SaveBattle`; take it out again there.)
 4. On `Opened` the battle's screen calls `Reopen(save.Battle)`; false: the field is set to none, unless the rules couldn't be read (point 3; `Reopen` gives false for both, so ask `Rules()` first). `Leave` and closing the program call `SaveBattle` once more, for a target chosen since the last action.
 5. When it is written: after everything the rules did (as `SaveBattle` is called now), as the rewards are taken or left, on leaving and closing. Not at a choice of target alone (the old game did).
-6. The weather (A7) is in, but nobody knows a kind yet: GM4's B10 sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
+6. The weather (A7) is in, but nobody knows a kind yet: whoever brings the kinds' numbers as data ("Step A7") sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
    giving the battle its weather as it starts. Forgotten, every saved battle would lose its weather without a word. A set weather outlasts its setter (GM5-153): the record holds who counts now, its layout is as it was; "Clear" has its `Called` (GM5-155). As no save holds a battle before B3, `battle.state` and its parts are still version 1: a change until then is recorded anew
    (delete the layout in `Layouts/` and `Fixtures/battle.state/`, run once with `STATVENTURE_RECORD_FIXTURES=1`); afterwards it is version 2.
 7. GM11's companions: their sheets are in the battle's record until the save has them; then their ids go into `elsewhere` and `sheets`. GM8's classes: `BattleRules.Classes` is asked for the sheet that was opened, so it must go by the sheet's content, not the object. It is asked for
@@ -1435,7 +1439,7 @@ figures' `figure`, on the same clips. Three layers, each replacing what is below
   idle's one-handed arms at the end of each blow.
 - **After a clip played once** the figure is again what it is told to be: dazed, else fleeing, else evading, else on its way
   back (`away`), else guarding, else idle. A guard is held then, not taken up from its beginning, and so is an evade that has
-  leapt (`away`); one that hasn't leaps then.
+  leapt (`away`); one that hasn't leaps then, and one taken anew in a later turn comes forward first (GM5-197).
 - **Whoever is told to flee runs at once,** out of a guard and an evade too, and an action still going on ends (since 2026-12-26).
 - **Dazed, the arms are the clip's own:** GM2-P21's list of what a hold lies over doesn't have `stunned`.
 - **The fades:** 0.05 s into a reaction, 0.1 s into an action, 0.15 s out of either, 0.2 s between ways of standing.
@@ -1908,7 +1912,8 @@ where more than half was asked; 45 % is asked now.
 **A battle shown, end to end** (step E3's part for the looks, 2026-12-25): `battle_runs` has a third part, `battle_shown`: two more starts of the game on the battles' hero, now weak (Strength, Dexterity, Vitality 1) and with Speed 25,
 with a bow, two Spring Traps, a Toxic Vial and a Phoenix Tonic from Dev Mode's catalogue, against four Adult Wolves, at the battle's own pace ("Speed up" off).
 
-1. *A trap laid:* the picture is judged (the stage's grass; before the hero's feet .38 to .54 of the patch are the trap's iron, .04 without it).
+1. *A trap laid, then Guard:* the picture is judged (the stage's grass; before the hero's feet over .15 of the patch are the trap's iron: .42 with it, .04 to .08 without). It waits for Guard's line in the battle's log, since the trap comes
+   .38 s after the click and falls for .22 s, and the next thing is shown only then. Until 2026-12-26 it was taken two frames after the click: too early on a GPU, whose two frames took .23 s (0 of 20 right there; 10 of 10 since).
 2. *All of a battle:* tonic, trap, flask at a wolf, an arrow, "End turn"; a wolf's blow springs the trap, the tonic raises the hero once, a later blow fells them; the result's window, the sheet. By the rules it goes so in 19,999 of 20,000
    battles (in one all eight blows missed); three blows are enough in 70 %, eight are the most. From "End turn" to the result 3.5 to 10 s pass on the game's clock, whether a frame takes 1/30 s or 1 s (280 battles); a click waits up to
    15 s, so a slow machine doesn't fail it. The lines: the looks in order (trap, flask, its breaking, arrow, the trap's springing and catching), "rises again" once before "falls" once and the hero lying, eight sounds, the battle's own
@@ -1981,7 +1986,7 @@ from the game and named none to be made again (GM5-139 to GM5-143). A change is 
 | The flask breaks, on everyone it strikes | `breaks-<item id>`, `breaks` |
 | What a weapon does to another one beside its foe | `cleaved` |
 | Guard, a blow it took; Evade, a miss it made; Meditate; Run, and its failing | `guard`, `guarded`, `evade`, `evaded`, `meditates`, `flees` (everyone of the side who stands), `stumbles` |
-| A trap: as long as it waits; going off; on each it does something to; the net while it holds | `trap-<kind>`, `-springs`, `-catches`, `-holds` (the kind in small letters: `trap-spell-rune`) |
+| A trap: as long as it waits; going off; on each it does something to; the net while it holds (sprung in its bearer's own turn, once that is over: GM5-200) | `trap-<kind>`, `-springs`, `-catches`, `-holds` (the kind in small letters: `trap-spell-rune`) |
 | A masterwork: each blow with it that hits, over the blow's own | `masterwork-<key>`, `masterwork` |
 | A masterwork: a blow its wearer took; what it does by itself or lays on somebody; a charge gathered; all of them let go | `masterwork-<key>-struck`, `-acts`, `-gathers`, `-lets-go` |
 | A Sparkling enemy, from the moment it comes until it falls | `sparkling` |
@@ -2131,8 +2136,8 @@ The cloud session, on lavapipe; not run on a graphics card, Windows or the user'
   otherwise and go with it. The line under its picture in the inventory and the shops, "Poison · thrown at an enemy · 1 AP in battle · half strength on bosses", ends after "1 AP in battle" for a poison that takes AP
   (`ItemRules.ConsumableUsage`). The log said "Paralytic Toxin (half strength) roots …: 2 AP lost" and names it without the bracket now (`Battle.Throw`: what takes AP is told as of the whole poison). The other eleven poisons'
   sentences are true, their numbers and turns are halved; the traps' texts don't speak of bosses.
-- **GM5-195, the way back first.** A beat may wait (`BattleShow.Waits`): an evade until its fighter is home from its own blow, a flight until the last of the party who still stands is (`StageFigures.HomeIn`; how long, the figure's clip
-  says: `BattleFigure.Returns`). The beat as a whole waits, up to 0.37 s: the sound, the dust and the dashed outline begin with the leap or the run, in the same frame (the sound is heard in the next, as every one of the stage) and at the very end of the clip; the line in the log, the banner
+- **GM5-195, the way back first.** A beat may wait (`BattleShow.Waits`): an evade until its fighter is home from its own blow, a flight until the last of the party who still stands is (how long, the figure says;
+  since GM5-197 for whatever holds it up: `StageFigures.MakeReady`). The beat as a whole waits, up to 0.37 s: the sound, the dust and the dashed outline begin with the leap or the run, in the same frame (the sound is heard in the next, as every one of the stage) and at the very end of the clip; the line in the log, the banner
   "Escaped" and whatever comes next follow it as far behind as ever. No word floats up for an evade or a flight. What the page writes at the click (AP, buttons, the plate's icon) it writes at the click, as before.
   - *At any speed:* asked anew each frame, on the stage's clock, so "Slow", a long frame and a page that stands still change nothing. With "Reduce motion", without combat animations and with "Speed up" nothing waits: all of it is
     shown at once, also from the middle of a wait. A page closed meanwhile drops it. Whatever was reported after it (a blow, a fall) stays behind it; shown at once, whoever fell lies there.
@@ -2149,7 +2154,37 @@ The cloud session, on lavapipe; not run on a graphics card, Windows or the user'
   (a flight that waits for nobody fails at all six settings).
 - **Where the gap is left** (every pair of what came before and an evade, a flight or a guard, reported in one go, 60 frames a second; nothing changed). The sound comes before the figure moves, after: a critical hit (evade and flight 19
   frames, guard 10), a failed escape's stumble (23 and 14), one's own blow (guard 12): these are GM5-197, answered "all of them wait too". And after the step forward from one's last evade as the new turn begins (evade and flight 20 frames, 0.33 s,
-  guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick sees it. Being built. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
+  guard 11), which the question didn't name and the answer covers ("Sound, dust and movement always start together"): whoever evades turn after turn and is quick saw it. All of them are closed since: the next part. No gap after an ordinary hit, a drink, a throw, Meditate or a guard. A bow's shot wasn't measured.
+
+### Whatever holds a figure up is over first (GM5-197, GM5-200, 2026-12-26 and 27)
+
+The cloud session, on lavapipe; not run on a graphics card, Windows or the user's PC.
+
+- **What it does.** An evade, a guard and a flight wait until nothing holds the figure up any more, by the wait GM5-195 built (`BattleShow.Waits`). The stage asks the figure's state machine, not a list of cases: `StateMachine.AnswersIn` goes
+  through what a layer does next twice, as it does anyway and as if it were told now, clip after clip, up to the first transition it takes only when told; that is how long the beat waits. So a mod's or a later clip is covered with its own length.
+  `BattleFigure.TakesIn` (a stance) and `RunsIn` (a flight) ask it, `StageFigures.MakeReady` (was `HomeIn`) hands the answer to the show; `BattleFigure.Returns` is gone.
+  - *Never longer than the gap was:* the beat begins at the very moment the clip begins, within the frame. *Never endless:* the wait ends with the clips; a machine that goes round in circles, or can't do what it is told, holds nothing up. On a stage without
+    a size (a mod's sheet hides it) no clip goes on, so nothing is waited for: since GM5-195 the battle would have stood still for good. *A flight* waits for the last of the party who stands (GM5-198), now also for an ally's stagger.
+- **Beside it, by the same "always".** *Whoever guards in the turn they evaded in* stood behind their place, sound and shield 28 frames before the guard: they step forward first. *Whoever evaded last turn, is hurt or struck critically before their new turn and evades
+  again* never leapt: the clip that ended left them in the evade, while sound, outline and dust played alone at the empty place (2 of 37 evades in played battles). They come forward first too and leap from there, as if one had pressed a moment later (`TakesIn`).
+- **A stun in the middle of one's own turn** (GM5-200, "Dazed after the turn"; a net as one strikes its bearer). `BattleBeat.TurnOver` marks the first beat after a turn's end; `StageFigures` keeps whose turn is shown and what stuns them in it, and only as that beat begins are
+  they dazed, with the net or the ice on them (`DazesLater`, `EndTurn`; `StageEffects.Bear`). Until then nothing of it is seen on the body, also at rest and after the page was closed; not at all if it is over by then or they fell. The net still springs as they strike; the plate's
+  sign and the log tell of the stun at once, as before. So nobody is shown dazed in a turn of their own, also not who acts in spite of an older stun (Steadfast) or has the turn after a lost one in the same report. Outside of one's own turn: dazed at once, as before.
+- **Measured** (46 things before × evade, guard, flight, in one report, 60 frames a second). Frames from the beat to the clip before; after, 0 for all 138, and every evade leaps from its place to 0.85 m
+  behind it, but the five of somebody who has the stance already (GM5-201). The first measurement took the state `evade-hold` for the movement and so didn't see the two evades above that nobody leapt.
+  One's own blow, miss, fists, two blows: guard 22. A critical hit: 20, an arrow's 25, without a turn begun after it 27. A stumble: 24. The step forward from the last evade: 21; struck on that way, the guard 36 (poison) or 48 (critical).
+  Not known before: poison's hurt as the turn begins 8, an arrow's 4 (11 without the turn), an ordinary hurt without a turn after it 6. Guard after evade and blow in one turn: 50; beside a foe felled and raised: 9. A net's stun in one's own turn: evade 32, guard 22.
+  A turn lost and the next in the same report: evade 31, guard 21. *No gap, nothing waited for, before and after:* the bow's and the crossbow's shot, every throw, a trap laid, a drink, a skill, Meditate, a miss, an ordinary hit before the turn, a guard before.
+- **Played** by the rules through the page, somebody pressing at random. 12 battles: 87 stances and flights, each in its clip's frame or held already, the longest wait 29 frames; with the waits off, 9 come too early. 12 more with poison, nets, "Speed up",
+  pace, animations and page switched at random: of 86, 70 in the beat's frame, 12 held already, 4 a frame later (three as the page opens again, their sound with the clip; one as a heavy blow's hold ends). At rest everybody is as the battle has them.
+- **Films** (`BattleLooksFilms.Acts.cs`: `a-guard-after-blow`, `a-evade-after-critical`, `a-evade-again-after-critical`, `a-net-in-ones-turn`), looked at in single pictures. Before: the shield is up while the hero walks back; outline and dust are gone
+  when the leap comes. After: the shield as the hero stands in place, the outline and the dust with the leap; with the net's stun the hero strikes, walks home, leaps, and the net falls on them as the foe's turn begins.
+- **Held by** `StateMachineTests.ALayerSaysWhenItWouldAnswer`; `BattleFigureTests.ItSaysHowLongItIsHeldUp`, `WhatHoldsItUpIsWhatHasToEndFirst`; `StageFiguresTests`: `WhateverHoldsSomebodyUpIsOverFirst` (was `WhoeverEvadesOrFleesAfterTheirOwnBlowIsHomeFirst`; an evade counts only as a
+  leap), `OnlyWhatHoldsThemUpIsWaitedFor` (was `OnlyWhoeverIsOnTheirOwnWayBackIsWaitedFor`), `APartyRunsOnceTheLastOfItIsReady`, `WhoeverGuardsAfterTheirEvadeComesForwardFirst`, `WhatWaitsIsShownAtOnceOrDropped`, `AStageWithoutASizeWaitsForNobody`, `ADazeThatIsOverHoldsNobodyUp`; the
+  daze by four tests that begin `WhoeverIsStunned…InTheir…Turn` or `WhoHadATurn…`, `ANetHoldsWhoeverStruckOnceTheirTurnIsOver` (the rules' own) and, over a whole battle, `OfAWholeBattleOnlyWhatTheBattleHasIsLeftAfterEachAction`.
+  67 breaks, each noticed: 33 of the wait, 34 of the leap and the daze. Six went unnoticed until their tests had cases more.
+- **Run:** on the last commit's code 575 of the game's tests (figures, stage, effects, sounds, pace, log, screens), all pass. The engine's 539 on animation ran before the leap and the daze, which touch none of its code: 538 pass, `SpringReferenceTests.TheScenesAreWhatTheTestsMake`
+  fails here without this step too. The first 12 battles and the two first films are of the code before the leap and the daze, all else of the final game code. The whole suites didn't run. No data file changed.
 
 ### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
 
@@ -2534,7 +2569,7 @@ prints each row twice, as the game is and with the changed entries over it (as a
   HP is the finer of the two; +5 HP is about +4 fights won. *±* is one standard error: what is smaller than twice that may be luck, and what is under 1 nobody feels. It says how sure the number is for these fights, not for all there could be. *Fights unchanged*: those that went exactly alike.
 - **Which fights.** `cases.cjs` makes 2,442 of the old game's encounter groups (its real enemies with their gear) and parties by the levelling rules with forged gear of their level, always the same ones: fighters alone, in twos and threes; with one caster; with two; and fighters against enemies with a caster. The study plays each five
   times and keeps up to three a party and level that can go either way, about 310: the others end the same whatever is changed. The luck of a fight comes from its seed, so with and without a thing it is the same as long as the fights are.
-- **What is made up until GM7:** `Spell.cs`, the casters' bolt (3 AP, the approved curve's power and Mana, one status), and `Study.ChanceOf`, how long a status lasts. GM7 puts its spells there. The weathers' numbers are the tests' (`TestWeatherInBattle.cs`) until B10's records hold them: then `StudyRules` reads them from the data, and `--with`
+- **What is made up until GM7:** `Spell.cs`, the casters' bolt (3 AP, the approved curve's power and Mana, one status), and `Study.ChanceOf`, how long a status lasts. GM7 puts its spells there. The weathers' numbers are the tests' (`TestWeatherInBattle.cs`) until records hold them: then `StudyRules` reads them from the data, and `--with`
   works for them too. New statuses and reactions of the data have their rows by themselves: a reaction's pair of spells is made from its record.
 - **Checked** (`BattleStudyTests`, 26): what the casters do (tier, Mana, targets, healing, failing), that a seed is a fight, that each reaction's pair sets it off, what is compared with what, the errors, the choice of even fights, a folder of changes. 47 broken rules tried: 46 noticed (nine only after a test more), one is no change at whole Action
   Points. Held against the first study fight by fight: 3,801 of 3,822 the same to the last HP; the other 21 are of the two enemies whose loot draws differently. The whole study by the tool (85,640 fights, 10 seeds) finds the same: Shocked 0.0 on enemies, Steam −3.8, Miasma −4.4, Bloom +3.7.
@@ -2747,3 +2782,4 @@ Each step that shows or sounds something adds its part here.
   it at half strength", which holds for the stun's chance alone (GM5-194: the text says so since the same day). The old game's 1 is kept in the tests (`OldItemFiles.Losses`), which play its scenes with it.
 - **2026-12-26, GM5-194 to GM5-196 built** (the same cloud session; not run on a graphics card, Windows or the user's PC): an evade or a flight begins, sound and dust and all, when its figure is home from its own blow; a stunned ally runs with the others;
   of a boss only the toxin's stun is said to be halved. Read by somebody else, who found a hole in a test and nothing in the game. GM5-197 to GM5-199 came of it and are answered.
+- **2026-12-27, GM5-197 and GM5-200 built** (the same cloud session, at night; not run on a graphics card, Windows or the user's PC): an evade, a guard and a flight wait for whatever still holds their figure up, so sound, dust and movement always start together; a stun in one's own turn dazes after it.

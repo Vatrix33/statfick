@@ -30,8 +30,8 @@ sealed class BattleShow(StagePace pace)
     public Func<string, double>? Rising { get; set; }
 
     /// <summary>
-    /// How long a beat that is next must wait before it begins, seconds from now (GM5-195); none: it begins at once. Asked anew each
-    /// time the show goes on: everything after the beat waits with it.
+    /// How long a beat that is next must wait before it begins, seconds from now (GM5-195, GM5-197); none: it begins at once. Asked anew
+    /// each time the show goes on, so whoever acts in it can make ready meanwhile: everything after the beat waits with it.
     /// </summary>
     public Func<BattleBeat, double>? Waits { get; set; }
 

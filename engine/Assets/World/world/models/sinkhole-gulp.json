@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.opening": 1,
+    "world.opening-round": 1,
+    "world.stance": 1
+  },
+  "name": "Sinkhole that swallows a stream",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/sink-gulp-near",
+        "models/map/landmarks/sink-gulp-mid",
+        "models/map/landmarks/sink-gulp-far"
+      ]
+    }
+  ],
+  "opening": {
+    "$type": "world.opening-round",
+    "radius": 20.8,
+    "squash": 0.86
+  },
+  "stance": {
+    "room": 24,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 1.2,
+    "covers": false
+  }
+}

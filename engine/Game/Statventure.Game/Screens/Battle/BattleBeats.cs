@@ -61,6 +61,9 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
     /// <summary>What it began with (<see cref="AttackBegan"/>, <see cref="ItemUsed"/>, <see cref="TurnBegan"/> …); none: nobody did anything.</summary>
     public BattleEvent? Opening { get; init; }
 
+    /// <summary>Whether a turn was over after the beat before it: whoever had it has it no more as this one begins.</summary>
+    public bool TurnOver { get; init; }
+
     public List<BeatPart> Parts { get; } = [new()];
 
     /// <summary>How the fighter strikes with the weapon in its right hand (an attack).</summary>
@@ -101,10 +104,12 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
     {
         List<BattleBeat> beats = [];
         BattleBeat? open = null;
+        var over = false;
         BattleBeat Begin(BattleBeat beat)
         {
-            beats.Add(open = beat);
-            return beat;
+            beats.Add(open = beat with { TurnOver = over });
+            over = false;
+            return open;
         }
         foreach (var e in events)
         {
@@ -117,7 +122,7 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                     Blow(who, whom, e);
                     continue;
                 case TurnEnded:
-                    open = null;
+                    (open, over) = (null, true);
                     continue;
                 case TurnLost lost:
                     (open is { Kind: BeatKind.Loose } ? open : Begin(new(BeatKind.Loose))).Parts[^1].Events.Add(lost);
@@ -133,6 +138,8 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                 AttackBegan attack => Attack(attack.Fighter, attack.Target),
                 ItemUsed used => new(Drunk(used) ? BeatKind.Drink : BeatKind.Item, used.Fighter, used.Target) { Thrown = UseOf(used) == ItemConsumable.Poison },
                 SkillUsed used => new(BeatKind.Skill, used.Fighter, used.Target),
+                // As a skill, until spells have beats of their own (GM7 step C4).
+                SpellCast cast => new(BeatKind.Skill, cast.Fighter, cast.Target),
                 StanceTaken taken => new(BeatKind.Stance, taken.Fighter),
                 Meditated meditated => new(BeatKind.Meditate, meditated.Fighter),
                 EscapeTried tried => new(tried.Escaped ? BeatKind.Flight : BeatKind.Stumble, tried.Fighter),

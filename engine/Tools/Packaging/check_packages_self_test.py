@@ -5,9 +5,11 @@ a native library's needs, and on Linux the program's run), packed again and chec
 the rule. The archive packed again unbroken must pass. Prints each break as killed or SURVIVED. The packs' own rules
 (GM2 step 13: a race's models pack missing or extra, a name the game doesn't mount, a pack the engine can't open, one
 with no entry or over 100 MiB) are shown on packs committed and shipped alike: those breaks give the check a scratch
-copy of the committed packs changed the same way (committed_as)."""
+copy of the committed packs changed the same way (committed_as). First the area packs' names are held to the engine's own
+list (area_packs_problem); without an archive only that."""
 import hashlib
 import os
+import re
 import shutil
 import struct
 import tarfile
@@ -385,8 +387,42 @@ def breaks():
     ]
 
 
+APPLICATION = os.path.join(c.ENGINE, "Engine", "Statventure", "Core", "Application.cs")
+
+
+def area_packs_problem(names):
+    """Why `names` aren't the area packs the engine mounts, in its order (Application.AreaPacks, read out of its source), or None."""
+    with open(APPLICATION, encoding="utf-8") as f:
+        found = re.findall(r"IReadOnlyList<string> AreaPacks \{ get; \} = \[([^\]]*)\];", f.read())
+    engine = tuple(re.findall(r'"([^"]+)"', found[0])) if len(found) == 1 else ()
+    if not engine:
+        return "area packs: Application.cs has no list AreaPacks to read"
+    return None if tuple(names) == engine else f"area packs: AREA_PACKS is {', '.join(names)}, the engine mounts {', '.join(engine)}"
+
+
+def area_packs():
+    """The check's own list of the area packs is the engine's, and a list that isn't is told: (breaks, survived), or None when it isn't."""
+    problem = area_packs_problem(c.AREA_PACKS)
+    if problem:
+        print(f"FAILED {problem}")
+        return None
+    names = list(c.AREA_PACKS)
+    broken = [(f"{name} left out", [n for n in names if n != name]) for name in names]
+    broken += [(f"{a} and {b} swapped", [{a: b, b: a}.get(n, n) for n in names]) for a, b in zip(names, names[1:])]
+    broken.append(("a name more", names + ["things"]))
+    survived = 0
+    for label, changed in broken:
+        told = area_packs_problem(changed) is not None
+        survived += not told
+        print(f"{'killed' if told else 'SURVIVED'} the area packs' names: {label}")
+    return len(broken), survived
+
+
 def run(archives, work):
-    survived = total = 0
+    listed = area_packs()
+    if listed is None:
+        return 1
+    total, survived = listed
     flat = os.path.join(work, "flat.png")
     png(flat, 1)
     picture = os.path.join(work, "picture.png")

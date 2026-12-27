@@ -1,0 +1,3 @@
+world.standing 1
+  1 shares: map<string, float64> (required)
+  2 hours: float64 = 8

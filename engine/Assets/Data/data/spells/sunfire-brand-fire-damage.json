@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.link": 1
+  },
+  "name": "Sunfire Brand",
+  "element": "fire",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "power": {
+    "base": 38,
+    "primary": "intelligence",
+    "primaryRatio": 2.23,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.64
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.link",
+      "to": "target",
+      "onto": "other-enemies",
+      "turns": 3,
+      "percent": 30,
+      "elements": [
+        "fire"
+      ],
+      "moves": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Brand one enemy with sunfire for {power} Fire damage: for {turns} turns it Burns, and every time it takes Fire damage, every other enemy takes {3.percent} of it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3501
+}

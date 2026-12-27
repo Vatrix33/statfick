@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.turn-start-restore-percent": 2,
+    "effect.status-immune": 1
+  },
+  "name": "Eternal Spring",
+  "element": "water",
+  "tier": 9,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 8,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 4
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "burning"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Let an eternal spring flow through the party for {turns} turns: every ally regains {hp} of maximum HP and {mana} of maximum Mana at the start of each of their turns, and no fire takes hold.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3521
+}

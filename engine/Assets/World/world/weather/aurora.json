@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.weather": 1
+  },
+  "name": "Aurora",
+  "order": 210,
+  "rank": 6,
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": []
+}

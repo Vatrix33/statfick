@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Grave",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/grave-1-near",
+        "models/map/relics/grave-1-mid",
+        "models/map/relics/grave-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/relics/grave-2-near",
+        "models/map/relics/grave-2-mid",
+        "models/map/relics/grave-2-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 1.3,
+    "turnWest": 180,
+    "turnEast": 10,
+    "seasons": [],
+    "seenFrom": 0.4,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 2.3,
+    "covers": false
+  }
+}

@@ -38,6 +38,15 @@ public sealed record FighterTally
     /// <summary>The charges its armour has gathered from damage, by <see cref="ChargeKey"/>.</summary>
     [Field(9)] public IReadOnlyDictionary<string, int> Charges { get; init; } = new Dictionary<string, int>();
 
+    /// <summary>The spell it cast last, by its id; not set: none yet.</summary>
+    [Field(10)] public string? LastSpell { get; init; }
+
+    /// <summary>How often in a row it has cast that one, missed casts too: only another spell ends the row, no attack and no other turn (Lesser Cascade).</summary>
+    [Field(11)] public int CastsInARow { get; init; }
+
+    /// <summary>How many spells of each element it has cast, missed ones too (Thunderbolt Ascendant).</summary>
+    [Field(12)] public IReadOnlyDictionary<string, int> CastsByElement { get; init; } = new Dictionary<string, int>();
+
     internal const string FirstHitSoftened = "first-hit";
     internal const string DeathSaved = "death-save";
     internal const string BellRung = "bell";
@@ -64,6 +73,14 @@ public sealed record FighterTally
             all.Remove(ChargeKey(item, effect));
         return this with { Charges = all };
     }
+
+    /// <summary>How often in a row it has cast this spell, up to now.</summary>
+    public int InARow(string spell) => LastSpell == spell ? CastsInARow : 0;
+
+    internal FighterTally WithCast(string spell, string element) => this with
+    {
+        LastSpell = spell, CastsInARow = InARow(spell) + 1, CastsByElement = new Dictionary<string, int>(CastsByElement) { [element] = CastsByElement.GetValueOrDefault(element) + 1 },
+    };
 
     internal FighterTally Mark(string once) => Once.Contains(once) ? this : this with { Once = [.. Once, once] };
 }

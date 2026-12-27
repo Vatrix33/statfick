@@ -36,9 +36,12 @@ public class BattleFigureTests
     {
         readonly double _start;
 
-        public Stand(WeaponMoves? weapon = null)
+        /// <param name="plays">Another clip for a state.</param>
+        public Stand(WeaponMoves? weapon = null, (string State, string Clip)? plays = null)
         {
             var (body, clips, machine) = Data.Value;
+            if (plays is { } other)
+                machine = machine with { Layers = [.. machine.Layers.Select(layer => layer with { States = [.. layer.States.Select(state => state.Name == other.State ? state with { Clip = other.Clip } : state)] })] };
             Node = new SceneNode("place").Add("figure");
             Figure = new BattleFigure(BattleFigure.AnimatorOf(new AnimationStack(new Skeleton(body)), machine, clips), Node, weapon ?? Sword);
             _start = Figure.Animator.Time;
@@ -558,37 +561,115 @@ public class BattleFigureTests
         Assert.Equal("guard", stand.Machine.StateOf("base"));
     }
 
-    /// <summary>How long it is still on its way back, to the end of that clip: with it what it was told meanwhile begins, to the frame; nobody knows before it began.</summary>
-    [Theory]
-    [InlineData(1)]
-    [InlineData(.7)]
-    [InlineData(5)]
-    public void ItSaysWhenItIsBack(double step)
+    public static TheoryData<string, double> HeldUp => InSteps(At.Keys, 1, .7, 5);
+
+    // What it is told: a stance, or to run as the stage has them run.
+    static readonly string[] Orders = ["evade", "guard", "flee"];
+
+    static double WaitsFor(Stand stand, string order) => 60 * (order == "flee" ? stand.Figure.RunsIn : stand.Figure.TakesIn(order == "evade" ? Stance.Evade : Stance.Guard));
+
+    static void Tell(Stand stand, string order)
     {
-        var stand = new Stand();
-        Assert.Equal(0, stand.Figure.Returns);
-        foreach (var move in new[] { BattleMove.Advance, BattleMove.Hurt, BattleMove.Attack })
+        if (order == "flee")
+            (stand.Figure.Stunned, stand.Figure.Fleeing) = (false, true);
+        else
+            stand.Figure.Take(order == "evade" ? Stance.Evade : Stance.Guard);
+    }
+
+    static (string State, double Since) Plays(Stand stand) => (stand.Machine.StateOf("base"), stand.Now - (stand.Figure.Animator.Time - stand.Machine.FadesOf("base").Entries[^1].Strip!.Start) * 60);
+
+    /// <summary>
+    /// How long it is held up before it takes a stance or runs, to the frame (GM5-195, GM5-197): by every clip that is played to its end first, and by nothing
+    /// else. Told so within the frame that ends in, it begins there.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(HeldUp))]
+    public void ItSaysHowLongItIsHeldUp(string state, double step)
+    {
+        foreach (var order in Orders)
         {
-            stand.Figure.Play(move);
-            stand.Play(3);
-            Assert.Equal(0, stand.Figure.Returns);
-        }
-        stand.Figure.Play(BattleMove.Return);
-        Assert.Equal(double.PositiveInfinity, stand.Figure.Returns);
-        stand.Step(step);
-        var length = Clip("return").Duration;
-        Assert.Equal(length, stand.Figure.Returns, 6);
-        stand.Step(step);
-        Assert.Equal(length - step * Frame, stand.Figure.Returns, 6);
-        while (stand.Figure.Returns > step * Frame + 1e-6)
+            var stand = Being(state);
+            // (Of a clip played once two frames have passed.)
+            var left = PlayedOnce.Contains(state) ? Clip(state == "evade-return" ? "advance" : state).Duration * 60.0 - 2 : 0;
+            for (; left > step + .001; left -= step)
+            {
+                Assert.Equal(left, WaitsFor(stand, order), 3);
+                stand.Step(step);
+            }
+            Assert.Equal((order, Math.Round(left, 3)), (order, Math.Round(WaitsFor(stand, order), 3)));
+            var (was, over) = (Plays(stand), stand.Now + (left > 0 ? left : step));
+            Tell(stand, order);
             stand.Step(step);
-        // Within the next frame: whatever it is told now begins then.
-        var over = stand.Figure.Animator.Time + stand.Figure.Returns;
-        stand.Figure.Take(Stance.Evade);
-        Assert.Equal("return", stand.Machine.StateOf("base"));
-        stand.Step(step);
-        Assert.Equal(("evade", 0.0), (stand.Machine.StateOf("base"), stand.Figure.Returns));
-        Assert.Equal(over, stand.Machine.FadesOf("base").Entries[^1].Strip!.Start, 5);
+            // What it holds already it holds on, dazed it takes no stance; and nobody guards behind their place, or takes a guard up from its beginning after a clip.
+            var expected = (state, order) switch
+            {
+                ("stunned", "evade" or "guard") or ("evade" or "evade-hold", "evade") or ("guard" or "guard-hold", "guard") => state,
+                ("evade" or "evade-hold", "guard") => "evade-return",
+                (_, "guard") when left > 0 => "guard-hold",
+                _ => order,
+            };
+            var plays = Plays(stand);
+            Assert.Equal((order, expected), (order, plays.State));
+            Assert.Equal(expected == state ? was.Since : over, plays.Since, 3);
+        }
+    }
+
+    /// <summary>
+    /// What it was told since the last frame comes first, and nobody knows how long that lasts before it has begun. An action holds nothing up, nor what it stands in. It waits
+    /// through as many clips as come first, whichever a machine has, for a stance it has already until it stands in it again, and never for what it can't take.
+    /// </summary>
+    [Fact]
+    public void WhatHoldsItUpIsWhatHasToEndFirst()
+    {
+        void Waits(Stand stand, double evade, double guard, double flee) =>
+            Assert.Equal((evade, guard, flee), (Math.Round(WaitsFor(stand, "evade"), 3), Math.Round(WaitsFor(stand, "guard"), 3), Math.Round(WaitsFor(stand, "flee"), 3)));
+        double Lasts(string clip) => Math.Round(Clip(clip).Duration * 60.0, 3);
+        const double Unknown = double.PositiveInfinity;
+        foreach (var (weapon, move) in new[] { Sword, new(WeaponHold.Bow, "bow"), new(WeaponHold.Crossbow, "crossbow") }.SelectMany(weapon => Enum.GetValues<BattleMove>().Select(move => (weapon, move))))
+        {
+            var stand = new Stand(weapon);
+            stand.Figure.Play(move);
+            var over = move is BattleMove.Advance or BattleMove.Return or BattleMove.Hurt or BattleMove.CriticalHurt or BattleMove.Stumble;
+            Waits(stand, over ? Unknown : 0, over ? Unknown : 0, over ? Unknown : 0);
+            stand.Play(1);
+            var lasts = over ? Lasts(Clips[move]) : 0;
+            Waits(stand, lasts, lasts, lasts);
+        }
+        // The hurt of a machine that has another clip for it.
+        var mod = new Stand(plays: ("hurt", "victory"));
+        mod.Figure.Play(BattleMove.Hurt);
+        mod.Play(1);
+        Waits(mod, Lasts("victory"), Lasts("victory"), Lasts("victory"));
+        Assert.NotEqual(Lasts("hurt"), Lasts("victory"));
+
+        // Told to come forward, it can run from where it stands; to evade again it is on its way first.
+        var evader = Being("evade-hold");
+        Waits(evader, 0, 0, 0);
+        evader.Figure.Take(Stance.None);
+        Waits(evader, Unknown, Unknown, 0);
+        evader.Play(1);
+        Waits(evader, Lasts("advance"), Lasts("advance"), Lasts("advance"));
+        // Struck hard on the way it staggers, and only then goes on: the guard is taken after both, and the next leap leapt, which is from its place.
+        evader.Figure.Play(BattleMove.CriticalHurt);
+        evader.Play(1);
+        Waits(evader, Lasts("critical-hurt") + Lasts("advance"), Lasts("critical-hurt") + Lasts("advance"), Lasts("critical-hurt"));
+
+        // It has the stance already and is on its way back into it.
+        foreach (var stance in new[] { Stance.Evade, Stance.Guard })
+        {
+            var holds = Being(stance == Stance.Evade ? "evade-hold" : "guard-hold");
+            holds.Figure.Play(BattleMove.Return);
+            holds.Play(3);
+            Waits(holds, Lasts("return") - 2, Lasts("return") - 2, Lasts("return") - 2);
+        }
+        // Dazed by the blow it is seen to be so first, though it takes no stance then.
+        var dazed = Being("hurt");
+        dazed.Figure.Stunned = true;
+        Waits(dazed, Lasts("hurt") - 2, Lasts("hurt") - 2, Lasts("hurt") - 2);
+        // Told so and not yet seen, that holds nothing up.
+        var told = new Stand();
+        told.Figure.Stunned = true;
+        Waits(told, 0, 0, 0);
     }
 
     /// <summary>It falls whatever it was at, is down at the marker and plays nothing more.</summary>

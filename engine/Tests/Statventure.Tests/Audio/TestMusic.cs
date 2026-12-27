@@ -15,8 +15,29 @@ internal static class TestMusic
         return MusicLibrary.Load(data);
     });
 
-    /// <summary>The 55 themes, 34 instruments, 21 percussion voices and 7 rooms of the committed pack, and the game's 65 sound effects.</summary>
+    /// <summary>The old game's 55 themes and the seven new ones, 34 instruments, 21 percussion voices and 7 rooms of the committed pack, and the game's 65 sound effects.</summary>
     public static MusicLibrary Library => s_library.Value;
+}
+
+/// <summary>
+/// The game's own themes (Docs/Audio.md, "The game's own themes"; GM4 step B9): the title theme, the three new regions'
+/// and their battles', each chosen by the user's ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87); their sources the
+/// JSON forms in engine/Assets/Audio/themes/, packed into audio.pak by make-music-data.sh as audio/themes/&lt;name&gt;.
+/// </summary>
+internal static class NewThemes
+{
+    /// <summary>Each by the id the game plays it by, in the library's order (their paths'), with the draft's id the user heard it under.</summary>
+    public static readonly (string Id, string Draft)[] All =
+    [
+        ("combat@hollow-tors", "tors-battle"), ("combat@low-city", "city-battle"), ("combat@starpit-plain", "star-battle"),
+        ("hollow-tors", "tors-1"), ("low-city", "city-2"), ("starpit-plain", "star-1"), ("title", "title-c"),
+    ];
+
+    /// <summary>engine/Assets/Audio/themes/.</summary>
+    public static string Folder => Path.GetFullPath(Path.Combine(TestPaths.Packs, "..", "Audio", "themes"));
+
+    /// <summary>The source of the theme <paramref name="id"/>, its record's JSON form.</summary>
+    public static string Source(string id) => File.ReadAllText(Path.Combine(Folder, MusicNames.ToPathName(id) + ".json"));
 }
 
 /// <summary>

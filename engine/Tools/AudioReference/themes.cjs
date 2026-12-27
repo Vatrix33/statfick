@@ -1,20 +1,30 @@
 "use strict";
 // The full themes' references (Docs/Audio.md, step 6: opt-in, kept in the build cache): every theme
-// rendered by the old game's own music.js renderOffline in Chromium 152, at 44.1 kHz, `runs` times
+// rendered by the old game's own music.js renderOffline (over old-composer.cjs) in Chromium 152, at 44.1 kHz, `runs` times
 // (Chromium's summing order differs each time), with a suspend every render quantum so the notes'
 // onended cleanups land where the engine's do. Writes <out>/<id>.min.f32.gz and <id>.max.f32.gz
 // (planar float32, the per-sample minimum and maximum over the runs) and <out>/themes.json (each
-// theme's frames and largest spread). Run by Tools/Scripts/make-theme-references.sh.
+// theme's frames and largest spread). The game's own themes (--new-themes=<folder>, engine/Assets/Audio/themes; GM4 step B9)
+// are rendered after the old game's by the same code, each with its seed. Run by Tools/Scripts/make-theme-references.sh.
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+const oldComposer = require("./old-composer.cjs");
+const { newThemes } = require("./music.cjs");
 
 async function run(window, argument) {
   const scripts = argument("--old-game"), out = argument("--themes-out"), runs = Number(argument("--runs") || 4);
   const only = argument("--only")?.split(",");
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ["music-composer.js", "music-themes.js", "music.js"])
-    await window.webContents.executeJavaScript(fs.readFileSync(path.join(scripts, file), "utf8") + "\n;0");
+  const more = newThemes(argument("--new-themes")), seeds = Object.fromEntries(more.map(spec => [spec.id, spec.seed]));
+  const load = file => window.webContents.executeJavaScript(fs.readFileSync(path.join(scripts, file), "utf8") + "\n;0");
+  await window.webContents.executeJavaScript(oldComposer.read(scripts) + "\n;0");
+  await load("music-themes.js");
+  await window.webContents.executeJavaScript(`(() => {
+    const old = window.MusicThemes.all, more = ${JSON.stringify(more)};
+    window.MusicThemes.all = () => [...old(), ...more];
+  })(); 0`);
+  await load("music.js");
   await window.webContents.executeJavaScript(`(() => {
     const Base = window.OfflineAudioContext;
     window.OfflineAudioContext = class extends Base {
@@ -32,7 +42,7 @@ async function run(window, argument) {
     let min = null, max = null;
     for (let r = 0; r < runs; r++) {
       const channels = await window.webContents.executeJavaScript(`(async () => {
-        const buffer = await window.Music.renderOffline(${JSON.stringify(id)}, 44100);
+        const buffer = await window.Music.renderOffline(${JSON.stringify(id)}, 44100, { seed: ${JSON.stringify(seeds[id] ?? 0)} });
         const result = [];
         for (let c = 0; c < buffer.numberOfChannels; c++) {
           const bytes = new Uint8Array(buffer.getChannelData(c).buffer);

@@ -5,7 +5,8 @@
 # ui/fonts/, and the port's stylesheets (engine/Assets/UI/styles/*.css, GM1-P8) at ui/styles/, then packs that folder
 # into engine/Assets/Packs/ui.pak (unchanged entries keep their stored bytes). The packer's UI importer compiles
 # each .css into the record at its path without the ending (ui/styles/game). Since GM2 step 10 also the race emblems'
-# pictures (engine/Assets/UI/emblems/*.png) at ui/emblems/.
+# pictures (engine/Assets/UI/emblems/*.png) at ui/emblems/, and since GM4 step C2 the map's gauntlets
+# (engine/Assets/UI/cursors/*.png) at ui/cursors/.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 fonts="$STATVENTURE_OLD_GAME/objects/fonts"
@@ -21,6 +22,9 @@ if compgen -G "$STATVENTURE_SOURCE/Assets/UI/emblems/*.png" >/dev/null; then
   mkdir -p "$out/ui/emblems"
   cp "$STATVENTURE_SOURCE"/Assets/UI/emblems/*.png "$out/ui/emblems/"
 fi
+# The map's gauntlets (GM4 step C2: made by the game's tests from the drawings in cursors/source/, which stay out).
+mkdir -p "$out/ui/cursors"
+cp "$STATVENTURE_SOURCE"/Assets/UI/cursors/*.png "$out/ui/cursors/"
 while read -r from to; do
   cp "$fonts/$from" "$out/ui/fonts/$to"
 done <<'LIST'

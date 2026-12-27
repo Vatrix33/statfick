@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Milestone",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/milestone-near",
+        "models/map/landmarks/milestone-mid",
+        "models/map/landmarks/milestone-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 0.8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.5,
+    "allFrom": 0.5,
+    "shadow": true,
+    "lies": false,
+    "tall": 2.4,
+    "covers": false
+  }
+}

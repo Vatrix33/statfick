@@ -140,7 +140,57 @@ public class TransformPaintReferenceTests(GpuFixture gpu)
         return new PaintFixture("box-slant", 640, 320, css, html);
     }
 
-    public static readonly PaintFixture[] All = [Scale(), Slant()];
+    /// <summary>
+    /// Text under transforms that turn or slant it (GM4 step C2: the map's river names): the letters turn with their line, unhinted, each at a quarter pixel
+    /// on both axes; at right angles they keep their hinting; synthetic italics and bold, a scale after the turn, a skew, and the map's edge of ink.
+    /// </summary>
+    static PaintFixture TurnedText()
+    {
+        const string css = """
+            body { background: #75814e; }
+            p { position: absolute; margin: 0; white-space: nowrap; transform-origin: 0 0; color: #1a120c; font-size: 16px; line-height: 20px; }
+            .stix { font: italic 18.75px/1 "STIX Two Text"; letter-spacing: 3px; color: #d4dcd2; }
+            .ink { text-shadow: 1.5px 0 #140d08, 0 1.5px #140d08, -1.5px 0 #140d08, 0 -1.5px #140d08; }
+            .bold { font-weight: 700; }
+            .oblique { font-style: italic; }
+            """;
+        const string html = """
+            <p style="left: 20px; top: 20px; transform: rotate(8deg)">Turned by eight degrees</p>
+            <p class="stix ink" style="left: 260px; top: 20px; transform: rotate(82deg)">River Aster</p>
+            <p class="stix ink" style="left: 300px; top: 120px; transform: rotate(-35deg)">The Lostwater</p>
+            <p style="left: 480px; top: 20px; transform: rotate(90deg)">Down the screen</p>
+            <p style="left: 500px; top: 160px; transform: rotate(-90deg)">Up the screen</p>
+            <p style="left: 580px; top: 40px; transform: rotate(180deg)">On its head</p>
+            <p class="bold" style="left: 20px; top: 100px; transform: rotate(15deg)">Bold and turned</p>
+            <p class="oblique" style="left: 20px; top: 160px; transform: rotate(15deg)">Slanting and turned</p>
+            <p class="stix bold" style="left: 180px; top: 200px; transform: rotate(-12deg)">Bold water</p>
+            <p style="left: 340px; top: 180px; transform: rotate(20deg) scale(1.5)">Turned and larger</p>
+            <p style="left: 540px; top: 100px; transform: skewX(-20deg)">Skewed across</p>
+            <p style="left: 540px; top: 160px; transform: skewY(12deg)">Skewed down</p>
+            <p style="left: 560px; top: 240px; transform: scaleX(-1)">In a mirror</p>
+            <p style="left: 20px; top: 240px; font-size: 40px; line-height: 1; transform: rotate(5deg)">Too large</p>
+            """;
+        return new PaintFixture("text-turned", 680, 300, css, html);
+    }
+
+    /// <summary>
+    /// Text that runs straight down and up (GM4 step C2), between two pixels: hinted as text across is, and its baseline on a whole one. In a picture of its own,
+    /// small enough that one line that is off is past the tolerance.
+    /// </summary>
+    static PaintFixture TextDown()
+    {
+        const string css = """
+            body { background: #75814e; }
+            p { position: absolute; margin: 0; white-space: nowrap; transform-origin: 0 0; color: #1a120c; font-size: 16px; line-height: 20px; }
+            """;
+        const string html = """
+            <p style="left: 20px; top: 4px; transform: translateX(10.4px) rotate(90deg)">Down</p>
+            <p style="left: 40px; top: 36px; transform: translate(3.4px, 16px) rotate(-90deg)">Upon</p>
+            """;
+        return new PaintFixture("text-down", 80, 60, css, html);
+    }
+
+    public static readonly PaintFixture[] All = [Scale(), Slant(), TurnedText(), TextDown()];
 
     /// <summary>The share of pixels allowed past the tolerance: the paint fixtures' 0.2%, and 1% for the slanted edges (see <see cref="Slant"/>).</summary>
     static double MaxDifferentRatio(string name) => name == "box-slant" ? 0.01 : 0.002;
@@ -177,7 +227,7 @@ public class TransformPaintReferenceTests(GpuFixture gpu)
 
     [Theory]
     [MemberData(nameof(Fixtures))]
-    public void TheBoxesLookAsInChromium(string name, float scale)
+    public void TheyLookAsInChromium(string name, float scale)
     {
         var fixture = All.Single(f => f.Name == name);
         var document = PaintReferenceTests.Build(fixture, scale);

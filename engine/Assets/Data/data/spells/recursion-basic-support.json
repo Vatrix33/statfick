@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.next-spell": 1
+  },
+  "name": "Recursion",
+  "element": "basic",
+  "tier": 8,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 126,
+  "priceSilver": 25000,
+  "parts": [
+    {
+      "$type": "spell.next-spell",
+      "to": "self",
+      "turns": 2,
+      "repeatPercent": 60
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Fold your next spell back on itself: within {turns} turns, it is cast a second time for free with {repeat} of its power. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3241
+}

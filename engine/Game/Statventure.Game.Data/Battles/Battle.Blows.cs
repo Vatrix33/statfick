@@ -53,10 +53,10 @@ public enum Refusal
     /// <summary>The skill foretells what its target will do, and nothing was said (<see cref="Battle.Foretellable"/>).</summary>
     NothingForetold,
 
-    /// <summary>The skill costs HP, and only the last one is left.</summary>
+    /// <summary>The skill or the spell costs HP, and only the last one is left.</summary>
     TooFewHp,
 
-    /// <summary>Less Mana than the skill costs.</summary>
+    /// <summary>Less Mana than the skill or the spell costs.</summary>
     TooLittleMana,
 
     /// <summary>Less Ki than the skill costs.</summary>
@@ -67,6 +67,30 @@ public enum Refusal
 
     /// <summary>Less money than the skill costs.</summary>
     TooLittleMoney,
+
+    /// <summary>The fighter's race casts no spells (an Undead's).</summary>
+    RaceCannotCast,
+
+    /// <summary>The fighter knows no such spell.</summary>
+    NotItsSpell,
+
+    /// <summary>The spell is only for others to cast (<see cref="Magic.Spell.Casters"/>).</summary>
+    OthersSpell,
+
+    /// <summary>The second target can't be one: nothing the fighter holds carries the spell on, or there is no other whom it can be cast on.</summary>
+    NoSecondTarget,
+
+    /// <summary>The spell uses up fallen enemies, and too few lie there.</summary>
+    NoFallenEnemy,
+
+    /// <summary>The game has no file for the creature the spell calls (GM7-10: until GM9).</summary>
+    NoSuchCreature,
+
+    /// <summary>As many of the spell's creature stand on the fighter's side as may.</summary>
+    TooManySummons,
+
+    /// <summary>The spell does something that has no rule yet (<see cref="Magic.LaterSteps"/>).</summary>
+    SpellUnfinished,
 }
 
 /// <summary>

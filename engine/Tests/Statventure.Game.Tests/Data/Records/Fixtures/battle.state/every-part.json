@@ -95,57 +95,58 @@
       "number": 209,
       "side": "enemies",
       "traits": {
-        "baseArmor": 421.25,
-        "naturalWeapon": "text 340",
-        "attackElement": "text 320",
+        "baseArmor": 427.25,
+        "naturalWeapon": "text 346",
+        "attackElement": "text 326",
         "resistances": {
-          "text 341": 443.25,
-          "text 342": 444.25
+          "text 347": 449.25,
+          "text 348": 450.25
         },
-        "maxHpPercent": 438.25,
-        "maxManaPercent": 439.25,
+        "maxHpPercent": 444.25,
+        "maxManaPercent": 445.25,
         "sparkling": true,
         "empowered": true,
         "boss": true,
         "bounty": {
-          "experienceFactor": 430.25,
-          "silverFactor": 435.25,
+          "experienceFactor": 436.25,
+          "silverFactor": 441.25,
           "drops": [
             {
-              "item": "text 323",
-              "chance": 422.25,
-              "minimum": 425,
-              "maximum": 424
+              "item": "text 329",
+              "chance": 428.25,
+              "minimum": 431,
+              "maximum": 430
             },
             {
-              "item": "text 327",
-              "chance": 426.25,
-              "minimum": 429,
-              "maximum": 428
+              "item": "text 333",
+              "chance": 432.25,
+              "minimum": 435,
+              "maximum": 434
             }
           ],
           "keeps": [
-            "text 333",
-            "text 334"
+            "text 339",
+            "text 340"
           ],
           "ingredients": [
             {
-              "item": "text 331",
+              "item": "text 337",
               "seldom": true
             },
             {
-              "item": "text 332",
+              "item": "text 338",
               "seldom": true
             }
           ],
           "sureIngredients": [
-            "text 336",
-            "text 337"
+            "text 342",
+            "text 343"
           ]
         },
-        "turnStartManaPercent": 446.25,
+        "turnStartManaPercent": 452.25,
         "inert": true,
-        "staysTurns": 445
+        "staysTurns": 451,
+        "castsDespiteRace": true
       },
       "summonedBy": "text 306",
       "calledAs": "text 25",
@@ -246,7 +247,7 @@
       "maxMana": 193.25,
       "naturalArmor": 208.25,
       "meter": 206.25,
-      "turns": 447,
+      "turns": 453,
       "lastLostTurn": 191,
       "effects": [
         {
@@ -909,9 +910,9 @@
       ],
       "barrier": 124.25,
       "waiting": {
-        "roots": 448.25,
-        "stagger": 449.25,
-        "traps": 450.25
+        "roots": 454.25,
+        "stagger": 455.25,
+        "traps": 456.25
       },
       "classes": {
         "skills": {
@@ -1539,18 +1540,24 @@
         }
       ],
       "tally": {
-        "hitsWithoutCrit": 415,
-        "critsInARow": 412,
-        "countedAttacks": 411,
-        "evadedPercent": 414.25,
-        "defyChance": 413.25,
-        "season": 419,
-        "kills": 416,
+        "hitsWithoutCrit": 420,
+        "critsInARow": 417,
+        "countedAttacks": 416,
+        "evadedPercent": 419.25,
+        "defyChance": 418.25,
+        "season": 425,
+        "kills": 421,
         "once": [
-          "text 317",
-          "text 318"
+          "text 323",
+          "text 324"
         ],
         "charges": {
+          "text 312": 414,
+          "text 313": 415
+        },
+        "lastSpell": "text 322",
+        "castsInARow": 411,
+        "castsByElement": {
           "text 307": 409,
           "text 308": 410
         }
@@ -1603,23 +1610,23 @@
     }
   },
   "plumes": {
-    "text 683": {
-      "fallen": "text 687",
-      "percent": 788.25,
+    "text 695": {
+      "fallen": "text 699",
+      "percent": 800.25,
       "cause": {
-        "kind": "class",
-        "id": "text 685",
-        "name": "text 686"
+        "kind": "spell",
+        "id": "text 697",
+        "name": "text 698"
       },
       "waits": true
     },
-    "text 684": {
-      "fallen": "text 691",
-      "percent": 792.25,
+    "text 696": {
+      "fallen": "text 703",
+      "percent": 804.25,
       "cause": {
-        "kind": "class",
-        "id": "text 689",
-        "name": "text 690"
+        "kind": "spell",
+        "id": "text 701",
+        "name": "text 702"
       },
       "waits": true
     }
@@ -1629,7 +1636,7 @@
       "fighter": "text 5",
       "attacker": "text 2",
       "item": {
-        "kind": "class",
+        "kind": "spell",
         "id": "text 6",
         "name": "text 7"
       },
@@ -1642,7 +1649,7 @@
       "fighter": "text 13",
       "attacker": "text 10",
       "item": {
-        "kind": "class",
+        "kind": "spell",
         "id": "text 14",
         "name": "text 15"
       },
@@ -1652,48 +1659,48 @@
       "manaCost": 116.25
     }
   ],
-  "summoned": 803,
+  "summoned": 815,
   "armorBreaks": 118,
   "outcome": "escaped",
   "spoils": {
-    "experience": 793.25,
+    "experience": 805.25,
     "learned": {
-      "text 694": 796.25,
-      "text 695": 797.25
+      "text 706": 808.25,
+      "text 707": 809.25
     },
-    "silver": 802.25,
+    "silver": 814.25,
     "loot": [
       {
-        "item": "text 699",
-        "from": "text 698"
+        "item": "text 711",
+        "from": "text 710"
       },
       {
-        "item": "text 701",
-        "from": "text 700"
+        "item": "text 713",
+        "from": "text 712"
       }
     ]
   },
   "weather": {
-    "place": "text 704",
+    "place": "text 716",
     "set": {
-      "kind": "text 707",
-      "by": "text 705",
-      "ends": 806
+      "kind": "text 719",
+      "by": "text 717",
+      "ends": 818
     }
   },
   "page": {
-    "target": "text 682",
-    "escapeChance": 779.25,
+    "target": "text 694",
+    "escapeChance": 791.25,
     "log": [
       {
         "kind": "result",
-        "text": "text 680"
+        "text": "text 692"
       },
       {
         "kind": "result",
-        "text": "text 681"
+        "text": "text 693"
       }
     ],
-    "endedIn": "text 678"
+    "endedIn": "text 690"
   }
 }

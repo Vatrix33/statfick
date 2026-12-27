@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Surging Cure",
+  "element": "water",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 36,
+  "priceSilver": 3290,
+  "power": {
+    "base": 11,
+    "primary": "wisdom",
+    "primaryRatio": 0.65,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 5,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "hpBelowPercent": 30
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Restore {power} HP plus {maxHp} of maximum HP to yourself or an ally, half again as much if they are below {hpBelow} HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1090
+}

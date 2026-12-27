@@ -4,16 +4,27 @@
 # from cc's debug trace, into Tests/Statventure.Tests/Reference/scaled/game-layers@<scale>.json
 # (Tools/GameReference --layers), driven by the committed capture script Reference/game-capture.js. On the PC run
 # it inside a headless compositor with its own Xwayland (it needs X11).
+#   make-layer-references.sh [scale] [ui|map] [--out <folder>]
+# map: the old map window's states, as game-layers-map@<scale>.json (make-game-references.sh).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-SCALE="${1:-1.65}"
 TESTS="$STATVENTURE_SOURCE/Tests/Statventure.Tests"
 GAME="$STATVENTURE_OLD_GAME"
+SCALE=1.65 SET=ui OUT="$TESTS/Reference/scaled"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    ui | map) SET="$1"; shift ;;
+    --out) OUT="$2"; shift 2 ;;
+    [0-9]*) SCALE="$1"; shift ;;
+    *) echo "usage: make-layer-references.sh [scale] [ui|map] [--out <folder>]" >&2; exit 2 ;;
+  esac
+done
+STEM=game-layers; [ "$SET" = ui ] || STEM="game-layers-$SET"
 REPORT="$(mktemp -d)/report.json"
 timeout 900 "$STATVENTURE_SCRIPTS/chromium.sh" "$STATVENTURE_SOURCE/Tools/GameReference" --ozone-platform=x11 --scale="$SCALE" --game-folder="$GAME" \
-  --script="$TESTS/Reference/game-capture.js" --call=uiCapture --report="$REPORT" --timeout=850 --layers 2>&1 | grep -v "radv is not a conformant" || true
-mkdir -p "$TESTS/Reference/scaled"
-python3 - "$REPORT" "$TESTS/Reference/scaled/game-layers@$SCALE.json" <<'PY'
+  --script="$TESTS/Reference/game-capture.js" --call="${SET}Capture" --report="$REPORT" --timeout=850 --layers 2>&1 | grep -v "radv is not a conformant" || true
+mkdir -p "$OUT"
+python3 - "$REPORT" "$OUT/$STEM@$SCALE.json" <<'PY'
 import json, os, sys, glob
 report = json.load(open(sys.argv[1]))
 profile = report.get("profile", "")

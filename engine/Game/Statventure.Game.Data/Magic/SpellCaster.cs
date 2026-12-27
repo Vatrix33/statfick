@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 
@@ -38,6 +39,21 @@ public sealed record SpellCaster
 
     /// <summary>The factor a skill that runs gives all it does in a battle, after everything else (Ki Focus).</summary>
     public double BattleFactor { get; init; } = 1;
+
+    /// <summary>
+    /// How often in a row it has cast the spell that is asked for, before now (<see cref="FighterTally.CastsInARow"/>): one that gets dearer with each cast
+    /// (<see cref="Spell.RepeatManaPercent"/>) does so by them. 0 outside a battle.
+    /// </summary>
+    public int CastsInARow { get; init; }
+
+    /// <summary>The percentage a second target adds to the Mana cost (Lament); 0: there is none.</summary>
+    public double SecondTargetPercent { get; init; }
+
+    /// <summary>
+    /// The statuses there are (<see cref="BattleRules.Elements"/>): one that harms isn't raised by ranks where the spell puts it on the caster's own side (GM7-50).
+    /// One that isn't among them is.
+    /// </summary>
+    public IReadOnlyDictionary<string, BattleStatus> Statuses { get; init; } = new Dictionary<string, BattleStatus>();
 
     /// <summary>
     /// The one whose sheet this is. <paramref name="context"/> reads its gear (<see cref="ItemRules.Context"/>); <paramref name="attributes"/>:

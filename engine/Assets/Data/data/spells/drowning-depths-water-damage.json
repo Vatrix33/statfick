@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.action-points": 1,
+    "spell.condition": 1
+  },
+  "name": "Drowning Depths",
+  "element": "water",
+  "tier": 8,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 180,
+  "priceSilver": 25000,
+  "power": {
+    "base": 22,
+    "primary": "wisdom",
+    "primaryRatio": 1.26,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.36
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.action-points",
+      "to": "all-enemies",
+      "when": {
+        "status": "soaked"
+      },
+      "amount": -1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Pull all enemies into the drowning depths for {power} Water damage; every Soaked one loses {amount} AP on its next turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3281
+}

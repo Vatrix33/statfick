@@ -1,0 +1,8 @@
+world.ground 1
+  1 tones: list<world.tone> = []
+  2 patterns: list<world.pattern> = []
+  3 relief: float64 = 1
+  4 contourStep: float64 = 0
+  5 contourMajor: int32 = 5
+  6 roadWidth: float64 = 2.6
+  7 riverWidth: float64 = 7

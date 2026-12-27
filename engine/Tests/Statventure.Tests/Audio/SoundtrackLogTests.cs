@@ -61,6 +61,34 @@ public class SoundtrackLogTests
         Assert.Equal("alder-vale", music.Theme);
     }
 
+    /// <summary>A crossfade's line says so and how long, the start of the line as every theme's (the end-to-end flow reads that).</summary>
+    [Fact]
+    public void ACrossfadeIsLoggedWithItsLength()
+    {
+        var graph = new AudioGraph(48000, 2);
+        var music = Played(graph);
+        var log = AudioLog(() =>
+        {
+            // With nothing playing it is a plain start, and the line says no more than that.
+            music.Play("alder-vale", 4);
+            music.Play("verdant-reach", 4);
+            music.PlayAt(9.5, "alder-vale", 2.5);
+        });
+        Assert.Equal(["Info theme alder-vale started", "Info theme verdant-reach started, crossing over in 4 s",
+            "Info theme alder-vale scheduled at 9.5 s, crossing over in 2.5 s"], log);
+        // A length that isn't one is refused without a line.
+        log = AudioLog(() =>
+        {
+            foreach (var length in new[] { -0.1, double.NaN, double.PositiveInfinity })
+            {
+                Assert.Throws<ArgumentOutOfRangeException>(() => music.Play("alder-vale", length));
+                Assert.Throws<ArgumentOutOfRangeException>(() => music.PlayAt(20, "alder-vale", length));
+            }
+        });
+        Assert.Empty(log);
+        Assert.Equal("verdant-reach", music.Theme);
+    }
+
     [Fact]
     public void AThemeTheLibraryHasntIsRefusedWithoutALine()
     {

@@ -88,7 +88,7 @@ public sealed partial class Battle
         }
         if (used.Item.Length > 0)
             UseUp(user, used.Item);
-        BleedFor(user, used, cause);
+        BleedFor(user, used.HpPercent, cause);
         var turns = used.Turns == 0 ? 0 : TurnsOf(user, used);
         user.Classes = user.Classes.With(skill, state with { Running = used.Runs, Ends = turns > 0 ? user.Turns + turns : null, AttacksLeft = used.Attacks > 0 ? used.Attacks : null, Uses = state.Uses + 1 });
         if (used.RestDays > 0)
@@ -106,10 +106,10 @@ public sealed partial class Battle
     public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : (int)Math.Min(BattleState.Longest, (long)skill.Turns
         + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0));
 
-    // HP paid for a skill: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
-    void BleedFor(Fighter user, ClassSkill skill, Cause cause)
+    // A share of the maximum HP paid for a skill or a spell: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
+    void BleedFor(Fighter user, double percent, Cause cause)
     {
-        var paid = Math.Min(user.Sheet.Hp - 1, Math.Floor(MaximaOf(user).Hp * Math.Max(0, skill.HpPercent) / 100));
+        var paid = Math.Min(user.Sheet.Hp - 1, Math.Floor(MaximaOf(user).Hp * Math.Max(0, percent) / 100));
         if (paid <= 0)
             return;
         SetHp(user, user.Sheet.Hp - paid);

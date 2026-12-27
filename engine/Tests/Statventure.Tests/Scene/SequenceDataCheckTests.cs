@@ -100,6 +100,19 @@ public class SequenceDataCheckTests
         Assert.Equal(7, problems.Count);
     }
 
+    /// <summary>A held sound is refused at every cue that names it, though its entry is read once.</summary>
+    [Fact]
+    public void AHeldSoundIsReportedAtEachCue()
+    {
+        var sequence = With(Sounds(new AudioCue(0, AudioCueKind.Effect, "rain"), new AudioCue(0, AudioCueKind.Effect, "boom"), new AudioCue(1, AudioCueKind.Effect, "rain")));
+        var problems = Check(sequence, w =>
+        {
+            w.AddRecord("audio/effects/rain", Patch() with { Held = true });
+            w.AddRecord("audio/effects/boom", Patch());
+        });
+        Assert.Equal(["$.tracks[1].cues[0].name", "$.tracks[1].cues[2].name"], problems.Select(p => p.Path.ToString()));
+    }
+
     public static TheoryData<string> Cases => [.. Broken.Keys];
 
     /// <summary>Each way a sequence's effects and sounds miss the data, at the cue's field, in the sequence's words or the entry's own error.</summary>
@@ -123,6 +136,8 @@ public class SequenceDataCheckTests
             "cue 0 plays the effect boom!, which no data path can hold"),
         ["sound of another kind"] = (Sounds(new AudioCue(0, AudioCueKind.Effect, "boom")), w => w.AddRecord("audio/effects/boom", ParticleTests.Full()), "$.tracks[1].cues[0].name",
             "entry 'audio/effects/boom'"),
+        ["sound held"] = (Sounds(new AudioCue(0, AudioCueKind.Effect, "rain")), w => w.AddRecord("audio/effects/rain", Patch() with { Held = true }), "$.tracks[1].cues[0].name",
+            "the sequence data, track 1 (audio): cue 0 plays the effect rain, which is held: it would never end"),
         ["theme missing"] = (Sounds(new AudioCue(0, AudioCueKind.Music, "great-ogre")), null, "$.tracks[1].cues[0].name",
             "cue 0 plays the theme great-ogre, which isn't in the game's data (audio/themes/great-ogre)"),
         ["theme no path holds"] = (Sounds(new AudioCue(1, AudioCueKind.Effect, "boom"), new AudioCue(0, AudioCueKind.Music, "Ogre Theme")), w => w.AddRecord("audio/effects/boom", Patch()),

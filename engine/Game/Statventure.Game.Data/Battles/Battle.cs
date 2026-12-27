@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -32,6 +33,12 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 
     /// <summary>The elements' statuses and reactions.</summary>
     public BattleElements Elements { get; init; } = BattleElements.None;
+
+    /// <summary>The spells there are (GM7 step A8; none until step C3 hands the game's to its battles).</summary>
+    public SpellCatalogue Spells { get; init; } = SpellCatalogue.None;
+
+    /// <summary>For the tests alone: a spell with parts that no rule knows yet can be cast, and does the rest (<see cref="LaterSteps"/>).</summary>
+    internal bool PlaysUnfinishedSpells { get; init; }
 }
 
 /// <summary>

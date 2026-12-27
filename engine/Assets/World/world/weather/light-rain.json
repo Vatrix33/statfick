@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1,
+    "world.weather-height": 1
+  },
+  "name": "Light Rain",
+  "order": 30,
+  "rank": 50,
+  "easesTo": "overcast",
+  "front": {
+    "radiusLow": 35,
+    "radiusHigh": 110,
+    "speedHigh": 55
+  },
+  "lasts": {
+    "least": 1,
+    "usual": 4,
+    "most": 10
+  },
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": [
+    {
+      "above": 0.45,
+      "becomes": "snowfall"
+    }
+  ]
+}

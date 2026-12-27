@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Ashfall Crown",
+  "element": "fire",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 240,
+  "priceSilver": 33000,
+  "power": {
+    "base": 27,
+    "primary": "intelligence",
+    "primaryRatio": 1.57,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Crown the enemy line in falling fire for {power} Fire damage; every one of them burns for {share} of that at the start of each of its next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3490
+}

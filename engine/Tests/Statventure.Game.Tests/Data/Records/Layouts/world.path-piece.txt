@@ -1,0 +1,5 @@
+world.path-piece 1 union
+  1 world.path-line
+  2 world.path-quadratic
+  3 world.path-cubic
+  4 world.path-points

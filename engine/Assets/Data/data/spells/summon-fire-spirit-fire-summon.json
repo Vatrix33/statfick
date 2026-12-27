@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Summon - Fire Spirit",
+  "element": "fire",
+  "tier": 2,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 25,
+  "priceSilver": 1600,
+  "power": {
+    "base": 9,
+    "primary": "intelligence",
+    "primaryRatio": 0.54,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.16
+  },
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "fire-spirit-mage-level-8",
+      "count": 1,
+      "mostActive": 1,
+      "fromFallen": false,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "hits",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "other",
+              "chance": 30,
+              "status": "burning",
+              "turns": 2,
+              "sharePercent": 15
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "Summon a friendly Fire Spirit whose maximum HP rises by twice {power} and whose attacks and spells deal a quarter of {power} more, each with a {chance} chance to set its target Burning. Only one may be active at a time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 550
+}

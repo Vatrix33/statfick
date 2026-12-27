@@ -1,0 +1,3 @@
+world.opening-round 1
+  1 radius: float64 (required)
+  2 squash: float64 = 1

@@ -62,8 +62,8 @@ Asked before the milestone started; also in `Docs/Engine-Plan.md`, "Decisions fo
     music.js's fades, `Stop()`; choosing the theme (`desiredTheme`) comes with the game port.
     Since port task 8 (2026-11-07, old game only) music.js crossfades between two region themes: the old one plays on
     while it fades out over 4 seconds and the new one fades in over the same time (`fadeOut`, `scheduleFading`; W14),
-    and in the empty regions the last charted region's theme plays on (W28). `Play` here switches as music.js did
-    before task 8; the game port adds the crossfade.
+    and in the empty regions the last charted region's theme plays on (W28). `Play(id, crossfade)` does the same since
+    GM4's step A2 ("The region crossfade" below); without a length it switches as music.js did before task 8.
   - *Voice cleanup:* at the end of the render quantum in which a voice's first source ended; the
     fixtures make Chromium do the same by suspending its render every quantum.
   - *Fixture sums (asked during step 6):* fixtures whose notes sum three or more inputs at a node
@@ -398,8 +398,9 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   mallet partials below the clamped Nyquist; glass with tremolo; a sine sub), the percussion
   (pitch sweeps, noise bursts, metal partials, swells, thunder), the textures, and the sequencer
   (`step`: the form looping after its end, swing, dynamics across a section, bar filters, voice-led
-  pads, drones, arpeggio/bass/pulse patterns with held steps, strums, melodies and lines with
-  doublings and harmonies, drums with rolls and flams, hits tuned to degrees or chords, drips).
+  pads (in the theme's own key: "The old themes' chords" below), drones, arpeggio/bass/pulse
+  patterns with held steps, strums, melodies and lines with doublings and harmonies, drums with
+  rolls and flams, hits tuned to degrees or chords, drips).
   Every random draw (mulberry32 seeded with the theme id's FNV hash), double computation and Web
   Audio call is in the script's order, through `GraphBuilder`: one call each for node creation,
   `param.value =`, the automation calls, connections, starts and stops, types, buffers, loops,
@@ -411,10 +412,10 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   the volume; 1 for exports) into the limiter (−18 dB, knee 18, ratio 3, attack 6 ms, release
   220 ms); `Play(id)` (sync: the old bus held and ramped to 0 over 0.55 s and disconnected 1.8 s
   later, the new performance's bus from 0 to 1 over 0.8 s, its first step 60 ms ahead; the theme
-  playing does nothing); `Stop()`; `Volume` (a 40 ms ramp); `Schedule()`, to be called before each
-  render quantum (by `AudioSystem`, step 7): due timers at the first quantum boundary at or after their
-  time, then every step starting within 0.2 s (music.js's 45 ms timer schedules the same notes; a
-  note's nodes being made earlier or later changes nothing heard). music.js's old score engine's
+  playing does nothing); `Play(id, crossfade)` ("The region crossfade" below); `Stop()`; `Volume` (a 40 ms ramp);
+  `Schedule()`, to be called before each render quantum (by `AudioSystem`, step 7): due timers at the first
+  quantum boundary at or after their time, then every step starting within 0.2 s (music.js's 45 ms timer
+  schedules the same notes; a note's nodes being made earlier or later changes nothing heard). music.js's old score engine's
   delay and hall are left out: no theme feeds them (the master fixtures include them in Chromium
   and match). `RenderOffline(id)` is music.js's `renderOffline`.
 - **How it is checked:** the math against the system's pow (`Reference/libm.json`, native) and
@@ -422,7 +423,9 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   argument families of 4 Mi each, drawn from mulberry32 the same way in C, JavaScript and C#
   (random doubles, near 1 with large exponents, negative bases, specials, the composer's own
   arguments; for exp also every room response's arguments at 44.1 and 48 kHz), plus exp's slow
-  passes on their own. The score and composer against the old composer in Chromium
+  passes on their own. Beside them stands `Math.hypot` of two numbers (`JsMath.Hypot`, GM4 step B1: the world's distances),
+  in three families. The score and composer against the old composer in Chromium (its
+  pads put into the theme's key since GM4's step B9a, `Tools/AudioReference/old-composer.cjs`)
   (`Reference/music-scores.json`, `music-logs.json`, `make-music-references.sh`): every theme's
   compiled score as a digest, lint's findings (none in the themes; small specs with clashes in
   `Reference/lint-specs.json`), and the whole performance of every theme (renderOffline's steps
@@ -564,7 +567,8 @@ the output's level). `Audio/Output/Audibility.cs`, ported from `media/base/audio
 
 ### Sound effects (step 8)
 
-`Engine/Statventure/Audio/Effects/`; the game sees `AudioSystem.Effects` and `Actor.Sounds`.
+`Engine/Statventure/Audio/Effects/`; the game sees `AudioSystem.Effects` and `Actor.Sounds`. Sounds that are held, faded and
+stopped came with GM4's step A8 ("Held sounds" below).
 
 - **Patches (`EffectPatch.cs`):** records: a patch has layers, a level, a voice limit (4 by default)
   and optional pitch and level ranges; a layer is a tone (sine, square, sawtooth, triangle, or
@@ -613,7 +617,7 @@ For the sequencer's audio cues (Docs/Scene.md, M10-8, Q27, S6-B, S6-C); the game
   audio thread publishes it after taking the calls before each quantum; it stands still while the sound
   is paused (a minimized window). It is ahead of what is heard by what is queued (about 20 ms) and the
   device's latency, which nothing corrects (Q27).
-- **Calls at a time:** `Effects.PlayAt(time, id, volume, pan, pitch)`, `Music.PlayAt(time, themeId)`,
+- **Calls at a time:** `Effects.PlayAt(time, id, volume, pan, pitch)`, `Music.PlayAt(time, themeId, crossfade)`,
   `Music.StopAt(time)`, each queued like every call and giving a `ScheduledSound` (`Time`, `State`:
   pending, done or cancelled as the audio thread last left it, `Cancel()`, itself queued: it drops the call
   if its time hasn't come when the audio thread takes it). The checks are the immediate calls' (an unknown
@@ -648,12 +652,9 @@ For the sequencer's audio cues (Docs/Scene.md, M10-8, Q27, S6-B, S6-C); the game
   written out by hand at those times; a switch at a quantum's start as the switch made for it, one to the
   theme playing doing nothing, one cancelled; a reload after a switch at a time, a switch now (a skip) and
   a stop at a time; through the audio system with the game's themes.
-- **Found:** Blink's `cancelAndHoldAtTime` at the current time during a linear ramp whose first event is
-  past prunes that event (`InsertEvent`'s removal of old events) and holds a wrong value, so music.js's
-  switch made at a quantum's start while the old theme is still in its 0.8 s fade-in cuts the old theme
-  within a quantum instead of fading it out; a switch at a time inside a quantum fades it. Ported line for
-  line in step 1, the M8 fixtures switch only after a fade-in finished, so this isn't checked against
-  Chromium; the engine's path is unchanged.
+- **Found:** a switch made at a quantum's start while the old theme is still in its fade-in can cut the old theme at
+  once instead of fading it. Not every one does, as this said until 2026-12-22, and the old game does the same: see "The
+  region crossfade", "A switch inside a fade-in".
 
 ### Checks and marks (M11 step 5, 2026-11-07)
 
@@ -735,7 +736,8 @@ as it was (the 61 performances' call logs, the scores and lint, the fixtures).
   parts read by the music's rule. `AudioMarksTests.cs`: the kinds, folders and rule (every name of the game's music
   both ways), the choices against the score's and composer's lists, the references with their kinds, folders,
   rules and conditions, units, help, the limits against the patch's check value for value, the patch's and the
-  order's problems at their paths, the committed `audio.pak`'s 118 records (126 since GM1 step 4's eight sound effects) and the proof cutscene's three patches
+  order's problems at their paths, the committed `audio.pak`'s 118 records (126 since GM1 step 4's eight sound effects, 145
+  with the 20 effects and GM4's seven themes, 163 with the map's 18 sounds) and the proof cutscene's three patches
   passing every check, mark and reference. `MusicLibraryTests`: a theme the composer can't play refused at load
   (a pack, a loose file, a mod) with its entry and field, the older checks' words first, a loaded library's themes
   compiled by its check (equal to the score's) and a library given in code compiling as before.
@@ -869,6 +871,284 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   through OpenAL Soft's wave-file writer as the device: what it prints, the order, the pauses, the effects volume, the
   candidates, the refusals; the second: the pack made again byte for byte, an importer writing `audio/effects/` refused).
 
+### The region crossfade (GM4 step A2, 2026-12-22)
+
+music.js's change at a region border (port task 8, W14): the old region's theme plays on in its own score while it fades
+out over 4 s, and the new one fades in over the same time. `Audio/Music/Soundtrack.cs`; which theme plays where, and when a
+change is a border's, is the game's (GM4's step D3).
+
+- **The calls:** `Music.Play(themeId, crossfade)` and `Music.PlayAt(time, themeId, crossfade)`; the length in seconds, 0 (the
+  default) the plain switch as before, sample for sample. The old game's border is 4. A length that is negative or not
+  finite is an `ArgumentOutOfRangeException`. A crossfade's line in the log ends ", crossing over in 4 s"
+  ("[Audio] theme verdant-reach started, crossing over in 4 s"): the lines still start with "theme ", which the
+  end-to-end flow reads.
+- **What happens:** the old performance's bus is held where it is and ramped to 0 over the length, the new one's goes from 0 to 1
+  over the same, its first step 60 ms after the switch, as ever. The old performance moves to a list of fading ones, each with its
+  own place in its score, its next step's time and its end; before each quantum they are given their steps first (0.2 s
+  ahead, none that starts at the fade's end or later), then the theme playing its own. A performance leaves the list at its
+  fade's end; its bus stays connected 1.8 s longer, for its room's tail, as music.js leaves it.
+- **Several changes in a row:** each theme fades from where it was to its own end, so crossing a border back and forth has
+  one more theme sounding than borders were crossed in the last 4 s. A theme always starts from its beginning, also the one
+  just left: its earlier playing still fades while the new one begins.
+- **A plain switch during a crossfade** (a battle's start) ends only the newer theme in 0.55 s; the older one plays its fade to
+  the end under the battle's music. `Stop` ends every theme in 0.55 s.
+- **With nothing playing** a crossfade is the plain start (0.8 s), as in the old game: the game may ask for one at every change of
+  region without checking first. After a reload of the data the theme playing restarts by the plain switch if its
+  music changed; the fading ones go on as they were.
+- **A switch inside a fade** always fades from where the theme is (the user's GM4-19, 2026-12-22, "Both": one of the
+  port's two departures from the old game's music, the other being the pads' key, "The old themes' chords"; GM4 step
+  A8). *In the old game* (found in M10 step 6; measured in Chromium 152 with music.js itself, its buses fed a constant
+  and switched at every quantum of a fade-in) the old theme normally fades from where it is, but at some quanta it falls
+  silent at once, with a click. A switch happens at a quantum's start, whose time is its frame divided by the rate;
+  where that time multiplied by the rate rounds below the frame, Blink takes the hold for past and drops the value it
+  held (`IsEventCurrent`). Counted: a battle in the 0.8 s fade-in, 19 of 297 quanta at 48 kHz and 18 of 272 at 44.1 kHz;
+  back over a border in the 4 s one, 78 of 1,497 and 82 of 1,375; about 1 in 14 in a longer session. The same held for a
+  stop or a border while a theme still faded out. *The repair* is `AudioParam.Hold`, which `Soundtrack.Fade`, the one
+  place where a bus is held, uses for the plain switch, the crossfade and the stop: where the time rounds below, the
+  hold is made one rounding step later, still at that frame. And two changes before the same quantum (two borders in one
+  frame) no longer cut either: a second hold at one time, with which Blink loses the value at twice as many quanta,
+  takes back the line begun there. Every other render stays as it is.
+- **Cost** (`Tools/Scripts/audio-benchmark.sh --crossfade`, Release, 48 kHz, the 17 regions' themes one after the other;
+  a quantum lasts 2.67 ms). Measured on 2026-12-22 with other work running on the PC, so these are the audio thread's own processor
+  time a quantum (a scratch copy of the benchmark; the benchmark itself prints the time passed, not yet run on a quiet PC):
+  - *One theme:* mean 0.20 ms, 99.9th percentile 2.07 to 2.18 ms (step 7 measured 2.08).
+  - *Two at once*, one border crossed: mean 0.33 ms, 99th percentile 2.0 ms, 99.9th 3.0 ms; 222 to 224 of 75,000 quanta (0.3 %) take
+    longer than they last. In the run that counted it, the thread was never more than 9.2 ms behind real time by its own work, of about 21 ms queued.
+  - *Five at once*, a border every second: mean 1.0 ms, 99.9th percentile 3.4 to 3.6 ms, about 2 % of the quanta over.
+- **How it is checked:** six fixtures against Chromium (`MusicFixtures.Crossings`) in which the whole of music.js plays live on the
+  offline context (`Tools/AudioReference/old-music.js`: its own `sync`, 45 ms timer, fades and disconnects, with small themes as
+  its regions' and a battle's): a border; two in a row; back and across again (four playings at once); a battle inside the
+  crossfade and back to the region; a stop inside it and a start after; a border and a stop at two of the quanta that cut in the old
+  game (`crossfade-always`: there music.js runs with its holds made as `AudioParam.Hold` makes them, `alwaysFades`). All within step 6's
+  shuffled-sums rule; four more runs of Chromium's own differ from the committed ones by up to 6.7e-7. `CrossfadeTests`: when each
+  theme leaves the list and each bus is let go, the notes up to the fade's end and none after, the plain switch, the stop, the
+  start with nothing playing, the audio system's calls, a reload, a fade ending just at a quantum's start, and every quantum of a
+  fade-in: Blink's hold cuts at Chromium's measured list, the soundtrack's at none, also changed twice at once.
+  `ScheduledSoundTests`: crossfades at times inside quanta as made by hand. `SoundtrackLogTests`: the lines and the refused
+  lengths.
+
+### Held sounds (GM4 step A8, 2026-12-22)
+
+Sounds the game keeps hold of (the user's GM4-19): rain, wind and waves go on for as long as they are wanted, follow a distance
+or a strength, and end with a fade. `Audio/Effects/SoundEffects.cs`, `EffectPatch.cs`. Short sounds are played as before, their
+renders byte for byte.
+
+- **`Effects.Start(id, volume, pan, pitch)`** plays a registered patch as `Play` does and gives a `PlayingSound`:
+  - `FadeTo(volume, seconds)`: a straight line from wherever it is, also inside another fade, to a volume meant as `Play`'s (1 is
+    the patch as it is made). Called every frame it follows a distance without a click. Asked again for the volume it is
+    going to, it keeps the fade that ends sooner, so the same call may be repeated.
+  - `Release()` lets a held sound go: each layer dies away over its own `length`, as the patch is made; one not yet begun
+    never sounds.
+  - `Stop(seconds)` fades it to nothing, held or not, and ends it; of two stops the sooner end holds.
+  - `HasEnded`. Once a sound is over, or taken by a voice limit, its calls do nothing.
+  No fade is shorter than 5 ms. The calls are queued and applied before the next quantum, like all others.
+- **`held` on the patch** (`audio.effect` version 2; version 1 comes in as `false`, which every short sound is): each layer rises over
+  its attack and stays at its level until the sound is let go. `Play`, `PlayAt` and a cutscene's cue refuse a held patch, as
+  nothing would end it: the first two with an `InvalidOperationException`, the cue in the cutscene's checks and when it
+  starts. The game's own interface skips such a sound with one warning in the log. Held noise layers loop twelve
+  seconds of noise of their own (made when the first held patch is registered, 2.3 MB at 48 kHz): in the short sounds' two
+  seconds a rain would pulse. A held patch has no swell of its own: swells are the game's (`Docs/Game/World.md`, "The sounds").
+- **Silent, it costs nothing:** a held sound faded to 0 gives its nodes up when it is there, and one started at 0 has none. Faded
+  up again it starts anew (its attacks, its delays, another place in the noise) with the pitch and loudness it drew when it was
+  started. So the game may keep a sound for everything near and let the volumes decide.
+- **The limits:** a held sound counts as a voice while it sounds. Past 32 the oldest voice that isn't held goes first, so clicks
+  never end the rain; only 32 held ones take the oldest of theirs. A patch's own limit (`maxVoices`) takes its oldest, held or not.
+- **Volume, mute, window, device:** a held sound goes on unheard at volume 0 and is where it would have been when the volume comes
+  back (the buses ramp over 40 ms). A minimized window pauses all sound, held ones too, and it goes on from there. Without a
+  device the graph runs on in silence. Data read again reaches the next start; what sounds keeps its patch. These are the audio
+  system's rules (step 7), which held sounds are under like everything else.
+- **Where a line starts:** Web Audio's ramps begin at the event before them, however long ago, and a hold adds nothing after a value
+  already reached. So a fade first sets that value anew where it begins (`AudioParam.LineTo`); without it a fade a second after the
+  start is nearly done at its first sample.
+- **Found, not changed:** the fade of a voice taken by a limit (step 8, "the oldest fades over 5 ms") lacks just that: a short
+  sound 0.1 s old drops to about 5 % at once. Chromium renders the same graph the same, so the two limit fixtures agree with it.
+  Held sounds taken by a limit fade as they should.
+- **Cost** (`Tools/Scripts/audio-benchmark.sh --held`, Release, 48 kHz, 60 s each; measured with its clock replaced by the thread's own
+  processor time, since other work ran on the PC): eight held sounds of three layers each, all asked for a new volume 62 times a
+  second, add 0.02 to 0.025 ms to a quantum's 2.67 (alder-vale's mean 0.19 to 0.21 ms, great-imp-jiruan's 0.30 to 0.32; the 99.9th
+  percentiles stay at 2.0 and 2.2). The same eight silent add nothing.
+- **How it is checked:** four fixtures against Chromium, exact, with the same graph and calls stated in JavaScript: held past the
+  noise's end and let go; fades turned round and asked for at every quantum, then a stop; silent, up, down, up again and let go
+  before its last layer began; a sound that isn't held faded and stopped. `HeldSoundTests`: the gain sample by sample against the
+  same sound left alone (a straight line, no step over 1,500 quanta, two calls at once), the voices and sources in every state, the
+  limits, the volume setting, the refusals, and a mod's pack from before this step (`Data/Audio/sounds-of-version-1.pak`, packed by the
+  packer as it was then). The 20 game sounds, the 12 older effect fixtures and the proof cutscene's three render byte for byte as
+  before the step, from version 1 data and from version 2.
+- **Listening:** `play-sounds.sh` plays a held patch for eight seconds and lets it go.
+
+### The old themes' chords (GM4 step B9a, 2026-12-24)
+
+A deliberate difference from the old game. The user, on 2026-12-24 (GM4-78, asked whether the old themes' background
+chords should be corrected, with three themes both ways to compare by ear): **"Correct them everywhere"**.
+
+- **The fault:** music-composer.js's `voiceLead`, which spreads a chord over the voices of a `pad` layer (strings,
+  choir, organ), lays the chord's tones on `tonic - tonic % 12`, the C below the key, where everything else counts from
+  the tonic. In a theme in C that is the same; in any other key the pads play the right chords in the wrong key. Counted
+  over the 55 themes, one pass each: 3,305 of the pads' 4,590 notes aren't in the chord the rest is playing. 46 themes
+  have it. The eight in C never had it (`stormwake-hills`, `deep-desert`, `cinder-isle`, their three battle
+  arrangements, `ornn-god-of-the-forge`, `ornn-forge-erupts`), and `gaian-severed` has no pads.
+- **The correction** is one term in one place: `Performance.VoiceLead` (`Audio/Music/Composer.cs`) lays the tones on the
+  tonic. Which inversion is nearest is chosen by the same rule as before, so a pad may also lie a little higher or lower
+  than it did. No random draw is added or dropped: every other note keeps its time, loudness and place, bit for bit.
+- **The references** still are the old composer's own output. `old-game/` is as it was;
+  `Tools/AudioReference/old-composer.cjs`, through which the harness reads music-composer.js for every reference
+  (`main.cjs`, `music.cjs`, `themes.cjs`), changes the same term as it loads the script, and stops with a message if
+  that place isn't there exactly once, word for word. No limit and no tolerance was touched.
+- **Every reference that holds music,** made again with the correction in it:
+  - `Reference/music-logs.json`: 51 of its 61 performances changed (46 themes at 44.1 kHz, five of the six that are also
+    at 48 kHz), in 1,582 of all 25,329 steps, those on which a pad starts a chord, and with as many calls as before. The
+    other ten, the themes in C and the one without pads, are as before.
+  - `Reference/music-scores.json`: byte for byte as before (the compiled scores hold the chords, not the pads' voices).
+  - The rendered fixtures (`Golden/audio/`): ten have a pad, all of them in C (`synth-ensemble`, `synth-master`,
+    `synth-fades`, `output-buses`, the six `crossfade-…`), so the committed files stay. Rendered again, 129 of all 166
+    come out byte for byte. The other 37 differ by at most 7.1e-6, as they do rendered again without the correction (40
+    files, at most 6.4e-6): it is Chromium's summing order, which changes from run to run where three or more sounds
+    meet.
+  - The full themes' renders in the build cache (`make-theme-references.sh`): 46 of the 55 had to be made again (two minutes
+    a theme beside other work; the script takes their names). Against its old renders `nygheir-the-wounded` fails the check, by
+    up to 0.31 at 10.7 million samples.
+  - **The check of all 55 against them (2026-12-24; 39 minutes beside other work): 54 pass.** The one that doesn't,
+    `combat@verdant-reach`, misses at 11 of its 5.7 million samples, by up to 0.000157 where 0.000137 is allowed, all at
+    27.318 s. It is Chromium's summing order: one stretch of 18 ms there comes out in one of two ways, up to 0.00016 apart, and
+    the four renders of the reference all have the one, the engine's four the other. Rendered 24 more times in Chromium and
+    in 24 orders in the engine, and compared four against four by the check's own rule: Chromium fails against itself at the
+    same samples (2 of 21 pairs, both with this reference), the engine passes 41 of its 42 pairs with Chromium, and outside
+    the 18 ms the pairs that fail are less than 0.00002 apart.
+  - **`combat@verdant-reach` has a reference of 28 renders (the user, 2026-12-24, GM4-98: "Better reference"),** not of four: the
+    first four and the 24 that found the cause, none left out. The distance allowed for this one theme is therefore 0.000172,
+    Chromium's own spread over the 28, where it was 0.000137; the rule and its code stay as they are for every theme. (Not
+    chosen: 16 orders in the test for a theme that fails; leaving it.) The engine is then 0.0000008 off at most: all 55 pass.
+    `make-theme-references.sh` renders every theme four times, so whoever makes the references again makes this one after it, from
+    `engine/`, after `source Tools/Scripts/env.sh` (about ten minutes; on the PC from a script inside a headless compositor):
+    `Tools/Scripts/chromium.sh "$PWD/Tools/AudioReference" --old-game="$PWD/../old-game/scripts" --themes-out="$STATVENTURE_CACHE/audio-themes" --new-themes="$PWD/Assets/Audio/themes" --runs=28 --only=combat@verdant-reach`
+  - The math references hold no music.
+- **The levels** (the whole of each theme once, as `RenderOffline` plays it, integrated loudness before and after): it
+  moves by 0.22 LU at most in 54 of the 55, by 0.0 in the mean. One moves by more than 0.3: `combat@ancient-battlefield`
+  is 0.48 LU louder, −16.9 LUFS where it was −17.4 (battles are trimmed to about −17). No trim was changed. The highest
+  true peak, −0.95 dBFS in `stormwake-hills`, is as before.
+- **How it is checked:** `MusicTests`: every call of every theme against the corrected old composer's, and, without any
+  reference, that each note of each pad is a tone of its chord in the theme's key
+  (`ThePadsPlayTheirChordsInTheThemesKey`). Broken on purpose and noticed each time: the correction taken out of the
+  port, taken out of the harness (which then gives the old references again, byte for byte), applied to the themes in C
+  too, the tonic counted twice, the middle of the voices' range laid on C; and the harness stops at a changed
+  music-composer.js in all four of its uses.
+
+### The game's own themes (GM4 step B9, 2026-12-24)
+
+Seven pieces the old game doesn't have, written for this one: the start screen's, one for each of the three new regions and
+one for the battles in each. The user chose every one by ear from drafts: the title theme from three (GM4-77), the regions'
+from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft, GM4-82), and each battle piece as drafted
+(GM4-85 to GM4-87).
+
+| Theme | Title | Beats a bar and a minute, key, room | Length, where it loops to | Loudness, true peak |
+| --- | --- | --- | --- | --- |
+| `title` | What the Fire Remembers | 3, 60, C aeolian, cathedral | 180.1 s, the beginning | −17.5 LUFS, −3.3 dBFS |
+| `hollow-tors` | Hollow Tors · What the Stone Gives Back | 3, 70, G sharp dorian, cavern | 108.0 s, past the intro | −17.6, −1.6 |
+| `starpit-plain` | Starpit Plain · Night Shift | 4, 76, E hungarian, open | 129.5 s, past the intro | −17.2, −3.6 |
+| `low-city` | Low City · Evensong | 3, 58, F sharp locrian, cathedral | 102.4 s, past the intro | −17.4, −4.4 |
+| `combat@hollow-tors` | Battle · Hollow Tors | 4, 126, G sharp aeolian, cavern | 76.2 s, past the intro | −17.0, −2.4 |
+| `combat@starpit-plain` | Battle · Starpit Plain | 4, 132, E hungarian, open | 72.7 s, past the intro | −17.0, −4.8 |
+| `combat@low-city` | Battle · Low City | 4, 122, F sharp hungarian, cathedral | 78.7 s, past the intro | −17.1, −3.6 |
+
+- **Where they are:** the sources are the records' JSON forms in `engine/Assets/Audio/themes/<name>.json`, each exactly as
+  `RecordSerializer.ToJson` writes it. `make-music-data.sh` copies them in beside the importer's, as it does the sound
+  effects, and stops if one has an old theme's name. The theme order doesn't name them, so the library lists them after
+  the old game's 55, in path order. `audio.pak` holds 208 entries: the old game's 118 of
+  music, these seven, the game's 65 sounds and the map's 18.
+- **The seed** (`ThemeSpec.Seed`, `audio.theme` version 2; a version 1 theme reads as one without): a theme's draws, the small
+  unevenness of its notes in time and loudness, its textures and drips, come from its id. A piece approved as the draft
+  `tors-1` would sound a little different as `hollow-tors`. With the seed Hash(new id) ^ Hash(old id) it draws what the draft
+  drew. The old composer has the same number as `perform`'s `options.seed`. Rendered from the committed `audio.pak`, all seven
+  are the files the user heard, byte for byte.
+- **The references are the old composer's own,** as for the old themes: `make-music-references.sh` and
+  `make-theme-references.sh` give it the records back in its own form (`newThemes` in `Tools/AudioReference/music.cjs`, which
+  stops unless a theme written as a record again gives its file byte for byte). `music-scores.json` and `music-logs.json`
+  hold them beside the 55, whose entries are as they were.
+- **How they are written:** no `pad` layer (the chords are written out as `line`s, so every note is the author's); no semitone
+  held between the tune and the chords, but for three short ones in the Low City's battle, which are meant; the battle
+  pieces take their region's tune, and none has more sources sounding at once than the busiest old battle theme (126 at
+  most, `combat@stormwake-hills` 127). The limiter takes 0.2 to 0.5 dB off the battles, against 0.2 off `combat`.
+- **With the effects over them:** the limiter sits on the music alone; the effects go past it into the mix, which clips at
+  full scale. Measured with each of the 20 sound effects, eight draws of each, set on the worst sample of each piece, at the
+  first start's volumes (music 100 %, effects 60 %) and with everything at 100 %:
+
+  | Piece | Music alone, true peak | Worst instant at the first start | Worst instant, all at 100 % |
+  | --- | --- | --- | --- |
+  | `hollow-tors` | −1.6 dBFS | +0.6 | +1.9 |
+  | `combat@hollow-tors` | −2.4 | +0.2 | +1.6 |
+  | `combat@starpit-plain` | −4.8 | −1.7 | 0.0 |
+  | `combat@low-city` | −3.6 | −0.8 | +0.7 |
+  | `stormwake-hills`, for comparison | −0.95 | +1.2 | +2.4 |
+
+  In the four new pieces that is one sample over full scale in the worst instant at the first start, and at most nine (0.2 ms)
+  with everything at 100 %. Started at every 20 ms of each of the four (657,480 starts), no effect passes full scale at the first
+  start's volumes, and one start does at 100 %. The game's battle sounds don't exist yet (GM5): they have to be measured the same
+  way. Left as it is (GM4-102, 2026-12-24), and measured again once the battle's and the map's sounds are in the game.
+- **To add another:** its JSON form into the folder, then `make-music-data.sh`, `make-data-pack.sh` (which holds a check over
+  every pack), `make-music-references.sh` and `make-theme-references.sh <id>`, and its line in `NewThemes`
+  (`Tests/Statventure.Tests/Audio/TestMusic.cs`), and the counts in the tests. A mod adds one with its entry alone.
+- **How it is checked:** `MusicTests` over all 62 themes: the compiled score, lint and every call against the old composer's.
+  `NewThemesTests`: the folder holds the seven and nothing else, each in its exact form and passing the theme's checks; the pack
+  holds each as its source; each makes the same calls as the draft the user heard; a seed draws anew, and 0 is none.
+  `MusicLibraryTests`: a version 1 theme has no seed; the pack's counts and order. 23 rules broken on purpose, 13 in the engine
+  and the data, ten in the harness and the scripts: 22 noticed; the other, a layer's chords read back wrongly, touches none
+  of the seven, and reading the old 55 back notices it.
+- **The full renders against Chromium's (`test-themes.sh`, 2026-12-24, in three parts): all 62 themes pass,** the seven new
+  ones at the first try. Beside other work the check takes 47 minutes, and making the references about two minutes a theme:
+  two hours for all 62, then ten minutes for `combat@verdant-reach`'s 28 renders (GM4-98). They take 3.1 GB in the build
+  cache. `make-theme-references.sh` now stops only after four hours: at that pace two weren't enough for 62 themes.
+
+### The map's and the weather's sounds (GM4 step C9, 2026-12-24)
+
+The open map's eleven sounds (GM4-30), each chosen by the user by ear from three (GM4-109 to GM4-119), made of 18 patches in
+`Assets/Audio/effects/` beside the interface's. When each plays is GM4's step E2; the numbers it plays them with are in
+`Docs/Game/World.md`, "The sounds". Nothing new in `Engine/Statventure/Audio/`.
+- **The 18** (as in the interface's table: noise unless a wave is named; attack and length in ms; LP, BP and HP are the filters):
+
+  | Sound | What it is | Layers | Patch level |
+  | --- | --- | --- | --- |
+  | `travel-step` | a boot on a dirt road | the heel: LP 430 Hz, 2/42, and sine 106→70 Hz, level 0.4; grit: BP 1.9 kHz at 26 ms, 3.8 kHz at 33 ms; the toe: BP 1 kHz at 118 ms, 14/42, level 0.26 | 0.4416 |
+  | `travel-hoof` | one hoof on a hard road | triangle 620→480 Hz, 0.8/34, level 0.6; sines 1240→1080 and 165→110 Hz; a click (BP 2.3 kHz, 0.5/7); LP 900 Hz, 1/14 | 0.2818 |
+  | `boat-waves` (held) | the bow cuts the water | BP 1.1 kHz Q 0.45, level 0.4; LP 300 Hz, level 0.7; HP 3.8 kHz, level 0.05; 1200–1500/1200 | 0.1862 |
+  | `boat-swell` | the bow goes into a wave | LP 480→950 Hz, 420/1300; BP 1.5→2.9 kHz at 260 ms, 300/1100, level 0.26 | 0.2455 |
+  | `boat-creak` | the wood creaks | sawtooths 34→53 Hz through BP 780→1080 Hz Q 4, 90/330, and at 390 ms 49→38 Hz through 990→760 Hz, 60/230, level 0.6 | 0.7244 |
+  | `caravan-wheels` (held) | the wagon rolls | LP 230 Hz, level 0.9; BP 500 Hz, level 0.3; 350/500 | 0.2089 |
+  | `caravan-goods` | a bump: harness and goods clink | LP 420 Hz, 2/50; BP 760 Hz, 0.8/22; sines 2350, 3720, 5210 Hz at 14 ms and 2790, 4380 Hz at 61 ms, 45–95 long | 0.4027 |
+  | `rain` (held) | rain on leaves | BP 3.4 kHz Q 0.5, level 0.4; BP 900 Hz, level 0.12; 1500/1500 | 0.0891 |
+  | `rain-heavy` (held) | what heavier rain adds | BP 3 kHz Q 0.45 and LP 600 Hz, level 0.6 each; 1500/1500 | 0.1109 |
+  | `rain-drop` | one drop on a leaf | BP 2.6 kHz Q 2.2, 0.5/9; sine 900→700 Hz, 0.5/13; LP 800 Hz, 0.8/12 | 0.4571 |
+  | `thunder` | a long roll | LP 190, 140, 230 and 120 Hz at 0, 0.55, 1.15 and 1.75 s, 180–350/1300–2200; BP 420→260 Hz and 360→220 Hz over it, levels 0.16 and 0.09 | 1.9275 |
+  | `wind` (held) | a broad, low wind | BP 400 Hz Q 1; LP 250 Hz, level 0.5; BP 1.4 kHz, level 0.08; 2000/2000 | 0.2483 |
+  | `wind-gale` (held) | what a gale adds | LP 170 Hz; BP 650 Hz Q 1.4, level 0.6; BP 2.2 kHz, level 0.13; 2000/2000 | 0.4732 |
+  | `hail` (held) | hail coming down | HP 5 kHz, level 0.3; LP 500 Hz, level 0.18; 1000/1000 | 0.0794 |
+  | `hail-grain` | one grain on stone | BP 4 kHz Q 3, 0.5/8; sines 5200 Hz and 610→480 Hz, 0.5/9–14 | 0.4898 |
+  | `destination-set` | two pen strokes, a cross | BP 1.9→3.3 kHz Q 1.6, 10/66; BP 3.3→1.9 kHz at 122 ms, 9/78 | 0.5689 |
+  | `arrival` | the pack set down | the thud: LP 420 Hz, 2/78, sine 118→70 Hz, BP 1 kHz; the buckle: sines 3300, 4720, 3560 Hz at 58–97 ms; the cloth: BP 1.5 kHz→950 Hz at 70 ms, 850→560 Hz at 290 ms | 0.8610 |
+  | `region-entered` | the parchment pulled back and laid flat | BP 750→2700 Hz over 0.8 s, 480/420; LP 420 Hz; 13 crackles (BP 2–4.7 kHz) between 60 and 930 ms; laid down at 960 ms: LP 650 Hz, sine 135→82 Hz, BP 1.3 kHz | 0.2851 |
+
+  Those heard again and again draw their pitch and loudness anew for every play (step, hoof, creak, swell, goods, drop, grain and
+  thunder). Each held patch has room for four voices, as the map starts each bed twice.
+- **Wide without being louder:** a held sound started once sits in the middle of the head in a headset. The map starts each twice,
+  to the left and to the right, each at 0.71 (√½) of its volume: every start draws its own place in the noise, so the two
+  don't match, and together they are as loud as one in the middle.
+- **How loud** (at the first start's volumes, by the interface's measure: the mean of the K- and A-weighted loudness over the
+  loudest 100 ms): a step −38.5 dB, a hoof −37, a destination set −31.5 as the interface's sounds are, an arrival −29.6, a region
+  entered −29.0, thunder −28.9. What goes on averages −36 to −43 dB; a region's music is at about −19.
+  The highest sample over 200 draws, 20 of a held one: an arrival −9.1 dBFS (its thud depends on the place in the noise), thunder −12.6, every
+  other below −13; the interface's `ui-press` reaches −9.7 the same way.
+- **Without a seam:** no step and no change of level in any held one over 40 s; its noise repeats after 12 s.
+- **Cost:** everything at once (rain, gale and hail twice each, their drops and grains, hooves, thunder) over a region's music is a mean
+  of 0.271 ms of a quantum's 2.67, the music alone 0.216; 18 voices of the 32.
+- **Rain in the Stormwake Hills** (GM4-120): its music has rain and thunder of its own, and the game's come on top as loud as everywhere:
+  +0.2 dB in all.
+- **How it is checked:** a fixture per patch against Chromium (`EffectFixtures.MapSound`; exact with up to two layers, else step 6's
+  shuffled sums): 48 kHz and played to its end; thunder, the swell and the held ones at 22,050 Hz, which keeps the 18 renders at
+  3.3 MB, the held ones let go after 0.6 s. `MapSoundsTests`: the sources in their exact form, held where they should be; each that
+  sounds once is over in its time; each held one can't be played once, goes on evenly and is over in its time once let go; the
+  peaks; everything at once has room and ends no held one. `SoundNamesTests`: the game's names (`MapSoundNames`) are the pack's.
+  The 23 renders the user heard come out of the committed pack again byte for byte.
+  20 rules broken on purpose, nine of them in the pack itself: all noticed.
+
 ## Status
 
 - **Step 1, harness and render core: done (2026-10-31, 681 tests).** 39 fixtures (buffer sources:
@@ -1000,11 +1280,9 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   "The clock and scheduled calls"; Docs/Scene.md, S6-B, S6-C). The synthesizer's renders didn't change (the
   immediate calls are applied as before; only calls at a time are new), so the opt-in theme check wasn't
   run again.
-- **Open (found 2026-11-04, M10 step 6):** music.js's switch made exactly at a quantum's start while the old theme
-  is still in its 0.8 s fade-in cuts the old theme within a quantum instead of fading it (Blink's
-  `cancelAndHoldAtTime` rule as ported line for line in step 1; "The clock and scheduled calls", "Found"). Not
-  checked against Chromium: to check against a Chromium render whether music.js does the same, and if not, find
-  the rule (Docs/Engine-Plan.md, "Small tasks left from earlier milestones").
+- **A switch inside a fade-in (found 2026-11-04, M10 step 6; measured 2026-12-22, GM4 step A2):** checked against Chromium:
+  the old game cuts the old theme too, at the same quanta, about 1 in 14. Repaired by GM4's step A8 the same day (the user's
+  GM4-19: "The region crossfade", "A switch inside a fade").
 - **Two outputs in one process (2026-11-05, the flaky `TheDefaultDevicePacesTheGraph`):** the output made its
   OpenAL context the process-wide current one, so a second output (in the full suite's parallel phase only
   `ApplicationMusicTests`' application) took over the first's AL calls and, once closed, left it none: the first
@@ -1040,3 +1318,17 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
     `PausingFreezesTheGraphAndResumingGoesOn`, but it is 100,000 buffers, about nine minutes of a theme. The thread can't
     render that before the test pauses after its first 20, so that test has no such race. The engine's audio is
     unchanged.
+- **The region crossfade (2026-12-22, GM4 step A2):** `Play` and `PlayAt` take a crossfade's length ("The region crossfade").
+  Without one nothing changed: the plain switch's code makes the same calls (`synth-fades` against Chromium and the by-hand
+  switches in `ScheduledSoundTests` pass as they were), and a theme on its own plays as before, so the opt-in theme check
+  wasn't run again. 18 new tests, each shown able to fail on its own; of 34 mutations of the crossfade 32 make a test fail.
+  The other two change nothing that can be tested: whether the fading themes' notes or the playing one's are made first in a
+  quantum (only the order of sums), and music.js's catching up of a theme half a second behind, kept from before, which can't
+  happen on the graph's own clock.
+- **The music always fades; held sounds (2026-12-22, GM4 step A8, the user's GM4-19):** "The region crossfade", "A switch inside a
+  fade", and "Held sounds". The renders of all short sounds are byte for byte the old ones, and Chromium's references of the
+  old game's music hold as they were, but for the two switches at quanta that cut: `crossfade-cut` is now `crossfade-always`,
+  against a music.js that holds as the port does, and the old cuts stay pinned on Blink's own hold (`CrossfadeTests`). The opt-in
+  theme check wasn't run again: a theme that isn't switched makes the same calls. 40 new tests; 67 mutations, each killed. Ten of
+  the first 69 weren't: seven showed a test that didn't reach its rule, three showed code that did nothing (a second check in
+  `Release`, and the editor's Stop stopping a theme that can't be playing there), which went.

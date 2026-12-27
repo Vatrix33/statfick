@@ -1,0 +1,9 @@
+world.climate 1
+  1 fronts: map<string, float64> = {}
+  2 seasons: map<string, world.climate-season> = {}
+  3 lettingIn: map<string, float64> = {}
+  4 standing: world.standing? = null
+  5 rule: world.climate-rule? = null
+  6 spells: list<world.spell> = []
+  7 sources: list<world.weather-source> = []
+  8 wind: world.wind? = null

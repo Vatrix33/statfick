@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Crevasse",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/crevasse-near",
+        "models/map/rocks/crevasse-mid",
+        "models/map/rocks/crevasse-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 5.5,
+    "turnWest": 180,
+    "turnEast": 180,
+    "even": 90,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
+}

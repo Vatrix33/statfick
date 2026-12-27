@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Castle city of the Stormwake Hills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-stormwake-hills-near",
+        "models/map/towns/castle-city-stormwake-hills-mid",
+        "models/map/towns/castle-city-stormwake-hills-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 24,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 0,
+    "behind": 24.6,
+    "before": 21.2,
+    "covers": false
+  }
+}

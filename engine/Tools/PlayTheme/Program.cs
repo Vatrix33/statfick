@@ -93,11 +93,11 @@ static MusicLibrary RepoMusic()
 /// or when there is none every patch whose name is it and "-" and more (<c>ui-press</c>: <c>ui-press-a</c>,
 /// <c>ui-press-b</c> …), in name order; no names play every patch in name order. --volume is the effects volume, 60 by
 /// default (the game's first start, Docs/Game/Foundation.md, Q22). Each sound's name is printed, it plays, and the next
-/// follows a pause (1.2 s) after its end.
+/// follows a pause (1.2 s) after its end. A held sound (Docs/Audio.md, "Held sounds") is let go after eight seconds.
 /// </summary>
 static int PlayEffects(List<string> arguments)
 {
-    const int PauseMilliseconds = 1200;
+    const int PauseMilliseconds = 1200, HeldMilliseconds = 8000;
     var volume = 60.0;
     var volumeAt = arguments.IndexOf("--volume");
     if (volumeAt >= 0)
@@ -183,18 +183,26 @@ static int PlayEffects(List<string> arguments)
     audio.EffectsVolume = volume / 100;
     // Each patch once, silently, so the first sound heard isn't the one the code is compiled on.
     foreach (var name in order.Distinct())
-        audio.Effects.Play(name, volume: 0);
+        if (patches[name].Held)
+            audio.Effects.Start(name, volume: 1e-9).Stop(0.2);
+        else
+            audio.Effects.Play(name, volume: 0);
     Thread.Sleep(600);
     Console.WriteLine($"Effects volume {volume.ToString(CultureInfo.InvariantCulture)} %, master 100 %.");
     foreach (var name in order)
     {
         Console.WriteLine(name);
-        audio.Effects.Play(name);
+        var sound = audio.Effects.Start(name);
+        if (patches[name].Held)
+        {
+            Thread.Sleep(HeldMilliseconds);
+            sound.Release();
+        }
         Thread.Sleep((int)Math.Ceiling(EffectLength(patches[name]) * 1000) + PauseMilliseconds);
     }
     return 0;
 }
 
-/// <summary>Seconds from a play's start to its last layer's stop (SoundEffects stops a layer 50 ms after its length).</summary>
+/// <summary>Seconds from a play's start (at most, from a held sound's letting go) to its last layer's stop (SoundEffects stops a layer 50 ms after its length).</summary>
 static double EffectLength(EffectPatch patch) => patch.Layers.Max(l => l.Delay + l.Attack + l.Length + 0.05);
 

@@ -21,10 +21,24 @@ public sealed class SpellCatalogue
     /// <summary>No spells.</summary>
     public static SpellCatalogue None { get; } = new(new Dictionary<string, Spell>());
 
-    internal SpellCatalogue(IReadOnlyDictionary<string, Spell> spells) => Spells = spells;
+    /// <summary>The folder of the creatures that spells call; step B3 brings the record and the files, which are GM9's (GM7-10).</summary>
+    internal const string Creatures = "data/creatures";
+
+    readonly HashSet<string> _creatures;
+
+    /// <param name="spells">The spells by id.</param>
+    /// <param name="creatures">The creatures there are, of those the spells call.</param>
+    internal SpellCatalogue(IReadOnlyDictionary<string, Spell> spells, IEnumerable<string>? creatures = null) =>
+        (Spells, _creatures) = (spells, new(creatures ?? [], StringComparer.Ordinal));
 
     /// <summary>The spells by id, in their order.</summary>
     public IReadOnlyDictionary<string, Spell> Spells { get; }
+
+    /// <summary>
+    /// Whether the game has every creature the spell calls (one that calls none: yes). While it hasn't, no tower offers the spell and it can't be
+    /// learned (GM7-10); with the creatures' files that comes on by itself.
+    /// </summary>
+    public bool HasCreaturesOf(Spell spell) => SpellRules.CreaturesOf(spell).All(_creatures.Contains);
 
     /// <summary>
     /// The spells a sheet's bearer knows, in the order they were learned, each with its ranks. One that isn't among the game's is passed over:
@@ -48,7 +62,7 @@ public sealed class SpellCatalogue
                 spells.Add(id, spell);
             else if (strict)
                 throw data.Problem(NameRule.Plain.PathOf(Spell.Folder, id)!, problem);
-        return new(spells);
+        return new(spells, spells.Values.SelectMany(SpellRules.CreaturesOf).Distinct().Where(id => NameRule.Plain.PathOf(Creatures, id) is { } path && data.Exists(path) && data.IsRecord(path)));
     }
 
     // The first thing wrong with it: by itself, then in what it names, then as its statuses are.

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "House of the Hollow Tors",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/hollow-tors-near",
+        "models/map/houses/hollow-tors-mid",
+        "models/map/houses/hollow-tors-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 2.6,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": false,
+    "tall": 3.4,
+    "covers": false
+  }
+}

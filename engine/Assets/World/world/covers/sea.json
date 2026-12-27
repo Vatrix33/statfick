@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Sea",
+  "patterns": [],
+  "glow": 0,
+  "water": true
+}

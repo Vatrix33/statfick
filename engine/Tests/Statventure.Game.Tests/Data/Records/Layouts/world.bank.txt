@@ -1,0 +1,5 @@
+world.bank 1
+  1 at: world.point (required)
+  2 radius: float64 (required)
+  3 colour: string = "#f6f4ec"
+  4 strength: float64 = 0.55

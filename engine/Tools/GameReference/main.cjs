@@ -13,6 +13,7 @@
 //
 // Usage: stat-fick-tests --no-sandbox --ozone-platform=x11 --scale=1.65 --game-folder=/abs/Stats --script=/abs/capture.js --call=uiCapture --report=/abs/report.json [--focused] [--layers]
 const { app, BrowserWindow, Menu, protocol, session, ipcMain } = require("electron");
+const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -44,6 +45,12 @@ process.on("uncaughtException", finish);
 process.on("unhandledRejection", finish);
 setTimeout(() => finish(new Error("timed out")), Number(argument("--timeout") || "600") * 1000);
 
+// Inside a headless cage a window fills the output, whatever size it asks for, so there the output is made the window's
+// size in device pixels (wlr-randr; only an output of wlroots' headless backend is ever named HEADLESS-1, so anywhere
+// else this does nothing).
+const fitOutput = (width, height) => new Promise(resolve =>
+  execFile("wlr-randr", ["--output", "HEADLESS-1", "--custom-mode", `${Math.round(width * scale)}x${Math.round(height * scale)}`], () => resolve()));
+
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   const gameRoot = argument("--game-folder");
@@ -65,6 +72,7 @@ app.whenReady().then(async () => {
     const current = await window.webContents.executeJavaScript("[innerWidth, innerHeight]", true);
     if (current[0] !== width || current[1] !== height) {
       window.setContentSize(width, height);
+      await fitOutput(width, height);
       // The window manager may not give the window its size at once: wait until the page has it.
       for (let i = 0; i < 50; i++) {
         const size = await window.webContents.executeJavaScript("[innerWidth, innerHeight]", true);

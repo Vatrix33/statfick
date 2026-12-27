@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "world.tile": 1,
+    "world.tile-ground": 1
+  },
+  "grounds": [
+    {
+      "region": "alder-vale",
+      "cover": "grass",
+      "tone": "grass.1"
+    },
+    {
+      "region": "gloamfen-marsh"
+    }
+  ],
+  "lowest": -12,
+  "heights": "AAEC+gAAAf8=",
+  "cells": "AAABAQ==",
+  "shore": "IAD/Aw==",
+  "second": "AAEBAQ==",
+  "share": "/8g4AA==",
+  "third": "AAECAg==",
+  "thirdShare": "AAkBAA=="
+}

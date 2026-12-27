@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.end-statuses": 1
+  },
+  "name": "Reservoir Blessing",
+  "element": "water",
+  "tier": 7,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 20,
+    "primary": "wisdom",
+    "primaryRatio": 1.18,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100,
+      "maxHpPercent": 5
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "all-allies",
+      "statuses": [
+        "burning"
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Open a reservoir over the party: every ally regains {power} HP plus {maxHp} of maximum HP and any Burning is put out.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2950
+}

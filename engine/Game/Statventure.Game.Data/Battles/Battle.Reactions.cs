@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -8,6 +9,12 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
 {
     /// <summary>The factor on what the reactions do that it sets off: their damage, healing and effects (a spell with twice the Resonance, the Catalyst's).</summary>
     public double ReactionStrength { get; init; } = 1;
+
+    /// <summary>What the spell's hit does more to this one, in percent ("50 % more to Frozen ones"): it adds to the reactions' (GM7-P8).</summary>
+    public double DamagePercent { get; init; }
+
+    /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
+    public double? ShareOf { get; init; }
 }
 
 /// <summary>A reaction or a status a spell would bring if it hits, and its chance in percent.</summary>
@@ -49,10 +56,14 @@ public sealed partial class Battle
     /// A spell strikes each of its targets, one after another, with all it brings (<see cref="StrikeOne"/>). What each bears is looked
     /// at before the first is struck, so a fire a gust has just spread isn't met by the same gust. Gives the HP each lost.
     /// </summary>
-    internal IReadOnlyList<double> StrikeWith(Hit hit, IReadOnlyList<Fighter> targets, SpellTouch touch)
+    internal IReadOnlyList<double> StrikeWith(Hit hit, IReadOnlyList<Fighter> targets, SpellTouch touch) => StrikeEach(hit, targets, _ => touch);
+
+    /// <summary>The same for a spell that brings something else to each: that too is asked for all of them before the first is struck.</summary>
+    internal IReadOnlyList<double> StrikeEach(Hit hit, IReadOnlyList<Fighter> targets, Func<Fighter, SpellTouch> touchOf)
     {
+        var touches = targets.Select(touchOf).ToList();
         var borne = targets.Select(target => target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet()).ToList();
-        return [.. targets.Select((target, i) => StrikeOne(hit, target, borne[i], touch))];
+        return [.. targets.Select((target, i) => StrikeOne(hit, target, borne[i], touches[i]))];
     }
 
     /// <summary>
@@ -79,11 +90,11 @@ public sealed partial class Battle
                 break;
             if (!Comes(target, status))
                 continue;
-            var laid = Made(target, status, dealt, hit.By);
+            var laid = Made(target, status, touch.ShareOf ?? dealt, hit.By);
             if (met.Find(meeting => meeting.Reaction.Feeds == status.Status && meeting.Statuses.Any(timed => Bears(target, timed))) is { } fed && TakesHold(target, laid))
             {
                 Tell(Reacts(hit, target, fed, touch));
-                Lay(target, Made(target, status with { Stacks = int.CreateSaturating((long)status.Stacks + fed.Reaction.MoreStacks) }, dealt, hit.By), hit.Cause);
+                Lay(target, Made(target, status with { Stacks = int.CreateSaturating((long)status.Stacks + fed.Reaction.MoreStacks) }, touch.ShareOf ?? dealt, hit.By), hit.Cause);
                 Follow(hit, target, fed, touch, dealt);
             }
             else
@@ -108,9 +119,10 @@ public sealed partial class Battle
     static ElementsReacted Reacts(Hit hit, Fighter target, Meeting meeting, SpellTouch touch) =>
         new(hit.By.Id, target.Id, meeting.Cause, [.. meeting.Statuses.Select(timed => ((BattleEffect.Status)timed.Effect).Id)], meeting.DamagePercent * touch.ReactionStrength);
 
-    // In the power, so all that raises or lowers a spell's damage counts for the reaction's part as for the rest.
+    // In the power, so all that raises or lowers a spell's damage counts for the reaction's part and the spell's own "more damage if" as for the rest. Without the hair a share like
+    // 1.15 is off by: 20 and 15 % more are 23.
     static Hit Strengthened(Hit hit, IEnumerable<Meeting> met, SpellTouch touch) =>
-        hit with { Power = hit.Power * (1 + met.Sum(meeting => meeting.DamagePercent) * touch.ReactionStrength / 100) };
+        hit with { Power = SpellNumbers.Exact(hit.Power * Math.Max(0, 1 + (met.Sum(meeting => meeting.DamagePercent) * touch.ReactionStrength + touch.DamagePercent) / 100)) };
 
     // The spell's statuses, those a reaction makes certain at 100 %.
     static IEnumerable<StatusChance> Sure(IEnumerable<StatusChance> statuses, IReadOnlyList<Meeting> met) =>
@@ -127,7 +139,7 @@ public sealed partial class Battle
     {
         var (reaction, cause, caster) = (meeting.Reaction, meeting.Cause, hit.By);
         double Of(double amount) => amount * touch.ReactionStrength;
-        void Give(Fighter fighter, string status) => Lay(fighter, Made(fighter, status, 1, reaction.Turns, 1, 0, caster), cause);
+        void Give(Fighter fighter, string status) => Lay(fighter, Made(fighter, status, 1, null, reaction.Turns, 1, 0, caster), cause);
         if (!caster.Alive)
             return;
         foreach (var timed in meeting.Statuses)
@@ -139,7 +151,7 @@ public sealed partial class Battle
                 Drink(caster, Lose(target, Of(TollOf(target, timed) * left), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
-                    Lay(foe, Made(foe, status.Id, status.Stacks, left, status.Strength, status.Amount, caster), cause);
+                    Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
         }
@@ -184,7 +196,7 @@ public sealed partial class Battle
     /// <summary>
     /// A spell helps one of its caster's side, the caster too: first it ends what its element ends on allies, then it heals, then its
     /// statuses come, one draw for each in their order. <paramref name="healing"/>: 0 for a spell that doesn't heal; a status's share
-    /// is of this, whatever was missing. Gives the HP that came back.
+    /// is of this, whatever was missing (or of <see cref="SpellTouch.ShareOf"/>). Gives the HP that came back.
     /// </summary>
     internal double HelpWith(string element, double healing, Fighter caster, Fighter ally, SpellTouch touch, Cause cause)
     {
@@ -196,7 +208,7 @@ public sealed partial class Battle
         var healed = Heal(ally, healing, cause, caster);
         foreach (var status in touch.Statuses)
             if (Comes(ally, status))
-                Lay(ally, Made(ally, status, healing, caster), cause);
+                Lay(ally, Made(ally, status, touch.ShareOf ?? healing, caster), cause);
         return healed;
     }
 
@@ -206,7 +218,7 @@ public sealed partial class Battle
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
         var damage = Landing(Strengthened(hit, met, touch), target);
         double ChanceOf(StatusChance status) =>
-            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, damage, hit.By)) ? CombatRules.Chance(status.Chance) : 0;
+            Rules.Elements.Statuses.ContainsKey(status.Status) && TakesHold(target, Made(target, status, touch.ShareOf ?? damage, hit.By)) ? CombatRules.Chance(status.Chance) : 0;
         var statuses = Sure(touch.Statuses, met).Select(status => new TouchOutlook(status.Status, ChanceOf(status))).ToList();
         // What a reaction brings that the spell doesn't name.
         foreach (var brought in met.SelectMany(meeting => new[] { meeting.Reaction.Certain, meeting.Reaction.StruckGet }).OfType<string>())

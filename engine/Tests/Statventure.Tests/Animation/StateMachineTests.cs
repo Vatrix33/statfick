@@ -288,6 +288,93 @@ public class StateMachineTests
         Assert.Contains("+none@61", rig.Log);
     }
 
+    /// <summary>
+    /// A layer says how long it goes on before it does anything about what it would be told: until the clips it has to end first are over, however
+    /// many and however fast; not at all where nothing holds it up; never where it makes no difference. Told it then, it does it at that very moment.
+    /// </summary>
+    [Fact]
+    public void ALayerSaysWhenItWouldAnswer()
+    {
+        var rig = new Rig(new StateMachineBuilder("m").Trigger("go").Bool("on").Bool("off").Bool("down").Bool("up")
+            .Layer("l", BlendMode.Replace, "a", l => l
+                .State("a", "idle", loop: true)
+                .State("b", "swing", speed: 2)
+                .State("c", "pulse")
+                .State("d", "twist")
+                .State("e", "twist")
+                .Transition("a", "b", 0.1, Trigger("go"))
+                .TransitionAfter("b", "c", 1, 0.1)
+                .TransitionAfter("c", "d", 1, 0.1, Is("on"))
+                .TransitionAfter("c", "a", 1, 0.1, IsNot("off"))
+                .TransitionAfter("d", "a", 0.5, 0.1, Is("up"))
+                .FromAny("e", 0.1, false, Is("down")))
+            .Build());
+        // In frames.
+        double? Answers(params (string, double)[] told) => rig.Machine.AnswersIn("l", rig.Animator.Time, told) * 60 is { } frames ? Math.Round(frames, 4) : null;
+        rig.Play(5);
+        Assert.Equal((null, null, null, null, 0.0), (Answers(), Answers(("on", 1)), Answers(("off", 1)), Answers(("down", 0)), Answers(("down", 1))));
+
+        // Told since the last update, it goes to b first: how long that lasts nobody knows before it has begun. Whatever comes over anything does at once.
+        rig.Machine.SetTrigger("go");
+        Assert.Equal((double.PositiveInfinity, double.PositiveInfinity, 0.0, null), (Answers(("on", 1)), Answers(("off", 1)), Answers(("down", 1)), Answers(("up", 1))));
+        // Asking changes nothing.
+        Assert.Equal((1.0, 0.0, "a"), (rig.Machine.Get("go"), rig.Machine.Get("on"), rig.Machine.StateOf("l")));
+
+        // b lasts 18 frames at its speed, c 40: at its end it goes on to d, or doesn't go back to a.
+        rig.Play(7);
+        Assert.Equal((52.0, 52.0, 0.0, null), (Answers(("on", 1)), Answers(("off", 1)), Answers(("down", 1)), Answers(("up", 1))));
+        rig.Animator.Advance(Frame / 2);
+        Assert.Equal(51.5, Answers(("on", 1)));
+        rig.Play(20);
+        Assert.Equal(("c", 31.5), (rig.Machine.StateOf("l"), Answers(("on", 1))));
+        rig.Machine.SetBool("on", true);
+        Assert.Null(Answers(("on", 1)));
+        Assert.Equal(31.5, Answers(("on", 0)));
+        rig.Play(40);
+        Assert.StartsWith("+b@6, -a@12, +c@24, -b@30, +d@64", rig.Log);
+
+        // Halfway through its clip (frame 30) d may go; from then on it goes at once.
+        Assert.Equal((21.5, 0.0), (Answers(("up", 1)), Answers(("down", 1))));
+        rig.Play(30);
+        Assert.Equal(0, Answers(("up", 1)));
+
+        // What it was told and wouldn't do now it does all the same: only then is it asked.
+        rig = new Rig(new StateMachineBuilder("m").Bool("out").Bool("back")
+            .Layer("l", BlendMode.Replace, "in", l => l
+                .State("in", "idle", loop: true).State("way", "swing").State("out", "idle", loop: true)
+                .Transition("in", "way", 0, Is("out")).TransitionAfter("way", "out", 1, 0, Is("out")).TransitionAfter("way", "in", 1, 0).Transition("out", "in", 0, Is("back")))
+            .Build());
+        rig.Machine.SetBool("out", true);
+        Assert.Equal(double.PositiveInfinity, Answers(("out", 0)));
+        rig.Play(1);
+        // Out there it would answer at once: but it has to be there first.
+        Assert.Equal((36.0, 36.0), (Answers(("out", 0)), Answers(("back", 1))));
+
+        // A clip that ended as the last update did has ended: what waits for that alone goes on with the next.
+        rig = new Rig(new StateMachineBuilder("m").Bool("on")
+            .Layer("l", BlendMode.Replace, "a", l => l.State("a", "swing").State("b", "idle", loop: true).TransitionAfter("a", "b", 1, 0, Is("on")))
+            .Build());
+        rig.Play(35);
+        Assert.Equal(1, Answers(("on", 1)));
+        rig.Play(1);
+        Assert.Equal(0, Answers(("on", 1)));
+        rig.Machine.SetBool("on", true);
+        rig.Play(1);
+        Assert.Equal("-a@37, +b@37", rig.Log);
+
+        // A trigger that waits is used up on the way: nothing is left for the combo. And a machine that goes round in circles never answers.
+        rig = new Rig();
+        rig.Machine.SetTrigger("hurt");
+        rig.Machine.SetTrigger("attack");
+        rig.Play(1);
+        Assert.Null(rig.Machine.AnswersIn("action", rig.Animator.Time, ("combo", 2)));
+        rig = new Rig(new StateMachineBuilder("m").Bool("on")
+            .Layer("l", BlendMode.Replace, "a", l => l.State("a", "swing").State("b", "pulse").State("c", "idle").TransitionAfter("a", "b", 1, 0).TransitionAfter("b", "a", 1, 0).TransitionAfter("c", "a", 1, 0, Is("on")))
+            .Build());
+        rig.Play(5);
+        Assert.Null(Answers(("on", 1)));
+    }
+
     [Fact]
     public void AnInterruptingFadeGoesOverTheCurrentMixWhileBothClipsPlay()
     {

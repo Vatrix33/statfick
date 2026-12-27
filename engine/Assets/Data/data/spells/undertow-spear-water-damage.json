@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.action-points": 1,
+    "spell.condition": 1
+  },
+  "name": "Undertow Spear",
+  "element": "water",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 71,
+  "priceSilver": 8400,
+  "power": {
+    "base": 19,
+    "primary": "wisdom",
+    "primaryRatio": 1.1,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.action-points",
+      "to": "target",
+      "when": {
+        "status": "soaked"
+      },
+      "amount": -1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Drive a spear of deep water through one enemy for {power} Water damage; if it is Soaked, the undertow costs it {amount} AP on its next turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2080
+}

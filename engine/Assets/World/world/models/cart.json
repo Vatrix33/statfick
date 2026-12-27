@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Broken cart",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/cart-near",
+        "models/map/relics/cart-mid",
+        "models/map/relics/cart-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 3,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.5,
+    "shadow": true,
+    "lies": false,
+    "tall": 2.3,
+    "covers": false
+  }
+}

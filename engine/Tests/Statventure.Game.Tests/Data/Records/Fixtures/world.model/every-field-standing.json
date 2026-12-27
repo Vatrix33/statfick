@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Every Field",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/rift-near"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 3.5,
+    "turnWest": 90,
+    "turnEast": 15,
+    "even": 8,
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "seenFrom": 0.25,
+    "allFrom": 0.9,
+    "shadow": false,
+    "lies": true,
+    "tall": 4.5,
+    "behind": 21.5,
+    "before": 24,
+    "covers": true
+  }
+}

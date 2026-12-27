@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Dragonbreath - Aether Storm",
+  "element": "basic",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8600,
+  "power": {
+    "base": 15,
+    "primary": "intelligence",
+    "primaryRatio": 0.85,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 25,
+      "status": "exposed",
+      "turns": 2
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": -15
+      },
+      "turns": 2,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Exhale raw aether across all enemies for {power} Basic damage, reducing their Evasion by {amount} for {3.turns} turns, with a {chance} chance to Expose each for {2.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2000
+}

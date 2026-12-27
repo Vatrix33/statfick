@@ -12,3 +12,4 @@ battle.traits 1
   11 turnStartManaPercent: float64 = 0
   12 inert: bool = false
   13 staysTurns: int32? = null
+  14 castsDespiteRace: bool = false

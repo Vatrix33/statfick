@@ -1,0 +1,46 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.cure": 1
+  },
+  "name": "Ocean's Mercy",
+  "element": "water",
+  "tier": 8,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 170,
+  "priceSilver": 23000,
+  "power": {
+    "base": 25,
+    "primary": "wisdom",
+    "primaryRatio": 1.47,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.42
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100,
+      "maxHpPercent": 10
+    },
+    {
+      "$type": "spell.cure",
+      "to": "all-allies",
+      "amount": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Pour the ocean's mercy over the party: every ally regains {power} HP plus {maxHp} of maximum HP and is cleansed of one debuff.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3270
+}

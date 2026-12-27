@@ -17,7 +17,7 @@ readonly record struct StoryLine(BattleEvent With, LineKind Kind, string Text);
 /// old log told it (<c>old-game/scripts/combat.js</c>, every <c>log(</c>) in correct English (GM5-14): "You attack Bandit Captain", "for 1 turn".
 /// Several events may be one sentence (a strike and its damage), and what a player sees elsewhere has none. Which event it is
 /// decides everything, the line's colour too; no text is read back.
-/// <para>As in the old log what an enemy strikes with and what it drank stay unsaid.</para>
+/// <para>As in the old log what an enemy strikes with, what it drank and which spell it casts stay unsaid.</para>
 /// </summary>
 sealed class BattleStory
 {
@@ -270,6 +270,7 @@ sealed class BattleStory
         ElementsReacted(var id, var target, var reaction, var statuses, var percent) => (LineKind.Spell, $"{Named(id).Subject} {Named(id).Does("set")} off {reaction.Name} on {Named(target).Them} "
             + $"({All([.. statuses.Select(status => _battle.Rules.Elements.Statuses.GetValueOrDefault(status)?.Name ?? status)])}){(percent > 0 ? $": +{Number(percent)}% damage" : "")}."),
         StanceTaken(var id, var stance, _) => Note($"{Named(id).Subject} {Named(id).Does("use")} {stance} until {Named(id).Their} next turn."),
+        SeasonTurned(var id, _, { Kind: CauseKind.Spell } spell) => Note($"{Named(id).Subject} {Named(id).Does("turn")} {The(spell.Name)}!"),
         SeasonTurned(var id, var season, var cause) => Note($"{Named(id).Whose} {cause.Name} turns to {season}."),
         WeatherSet(var id, var weather, var cause) => Note($"{Named(id).Subject} {Named(id).Does("change")} the weather to {weather.Name} with {cause.Name}."),
         // Its end is told (GM5-155), unless the place's own is the same: then nothing has changed.
@@ -277,6 +278,10 @@ sealed class BattleStory
         Summoned(var id, var summoner, var cause) => (LineKind.Spell, Called(id, Named(summoner), cause)),
         // Who got away is told as the battle's result.
         EscapeTried(var id, var chance, false, _) => (LineKind.Miss, $"{Named(id).Subject} {Named(id).Does("fail")} to escape ({Number(chance)}% chance)."),
+
+        SpellCast cast => (LineKind.Spell, Spoken(cast)),
+        SpellMissed(_, var target, var spell) => (LineKind.Miss, $"{spell.Name} misses {Named(target).Them}."),
+        SpellCarried(_, var target, var spell, var by) => (LineKind.Spell, $"{by.Name} carries {spell.Name} to {Named(target).Them}."),
 
         // One that needs luck is told with its roll.
         SkillUsed used => _events.Skip(_at).OfType<DieRolled>().Any(rolled => rolled.Skill == used.Skill) ? null : Note(Activated(used)),
@@ -635,6 +640,17 @@ sealed class BattleStory
         double? mana = Next<ManaLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == skill)?.Amount, points = SkillOf(id, skill)?.ActionPoints;
         string[] price = [.. new[] { mana is { } spent ? $"{Number(spent)} Mana" : null, points is { } paid ? $"{Number(paid)} AP" : null }.OfType<string>()];
         return $"{Named(id).Subject} {Named(id).Does("activate")} {skill.Name}{(price.Length > 0 ? $" ({string.Join(", ", price)})" : "")}.";
+    }
+
+    // Its price is told with it; an enemy's only as far as anybody sees.
+    string Spoken(SpellCast cast)
+    {
+        var (id, spell, who) = (cast.Fighter, cast.Spell, Named(cast.Fighter));
+        var (mana, hp) = (Next<ManaLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == spell), Next<HpLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == spell && lost.Element is null));
+        if (!OfParty(id))
+            return $"{who.Subject} {who.Does("cast")} a spell.";
+        string[] price = [.. new[] { mana is null ? null : Mana(mana.Amount), hp is null ? null : Hp(hp.Amount), $"{Number(cast.Cost)} AP" }.OfType<string>()];
+        return $"{who.Subject} {who.Does("cast")} {spell.Name} ({string.Join(", ", price)}).";
     }
 
     // Whoever struck or used a skill last did it; a helpful effect that goes without either goes by what took it.

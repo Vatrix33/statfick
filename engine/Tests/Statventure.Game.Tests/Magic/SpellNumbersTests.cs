@@ -16,7 +16,7 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// A spell's numbers for one who casts it (<see cref="SpellNumbers"/>; GM7 step A7; Docs/Game/Magic.md, "One function for a spell's numbers"): the
 /// old game's for its 388 spells and 120 casters (Reference/old-game/magic-numbers.json; Tools/OldGameOracle/modules/magic-numbers.cjs), as far as
-/// their rules are there and the rework keeps them; the 904 powers of the approved drafts; the same numbers for the same person in a battle
+/// their rules are there, the rework keeps them and the Mana was the exact number; the 904 powers of the approved drafts; the same numbers for the same person in a battle
 /// and outside; and the rules by hand where no old case tells them apart.
 /// </summary>
 public partial class SpellNumbersTests
@@ -74,6 +74,46 @@ public partial class SpellNumbersTests
         Dryad = "the old game never read that a Dryad's Nature spells are 20 % stronger; its passive says so",
         Class = "a class's part: A20, its attributes GM8", Streak = "the same spell again and again: A8", NextSpell = "what the next spell loses: A10",
         Shown = "the attributes the battle shows (R 11, GM5-5); the old spells took the sheet's";
+
+    /// <summary>
+    /// The casters who pay more for some spells than in the old game because the exact number counts (GM7-52, the user: "Use exact Mana costs"), and for how many of the 388: each costs exactly
+    /// 1 Mana more. The old game rounded down what the machine's binary shares had left a hair below the whole number: 25 Mana with 80 % off were 4 to a Dragon.
+    /// </summary>
+    static readonly IReadOnlyDictionary<string, int> OneManaMore = new Dictionary<string, int>
+    {
+        ["race-dragon"] = 6,
+        ["forged-hand-spell-power-percent-element+hand-spell-cost-percent+hand-spell-cost-percent-support+hand-spell-cost-percent-element+hand-spell-power-percent-damage+hand-spell-cost-percent-damage"] = 1,
+        ["a-wand-in-each-hand"] = 18,
+        ["masterwork-hellish-rebuke"] = 5,
+        ["masterwork-golden-apex"] = 5,
+        ["masterwork-staff-of-the-guild"] = 5,
+        ["masterwork-plasma-blade"] = 7,
+        ["masterwork-lament"] = 3,
+        ["r-14-cultist-with-a-wand-of-another-element"] = 5,
+        ["r-14-the-wand-without-the-class"] = 5,
+        ["cultist-with-a-staff-of-the-guild"] = 5,
+        ["random-1"] = 7,
+        ["random-4"] = 3,
+        ["random-6"] = 1,
+        ["random-9"] = 1,
+        ["random-12"] = 7,
+        ["random-13"] = 4,
+        ["random-19"] = 2,
+        ["random-20"] = 2,
+        ["random-21"] = 1,
+        ["random-23"] = 2,
+        ["random-28"] = 4,
+        ["random-30"] = 6,
+        ["random-31"] = 15,
+        ["random-32"] = 1,
+        ["random-35"] = 7,
+        ["random-40"] = 6,
+        ["battle-all-but-ice"] = 26,
+    };
+
+    /// <summary>The Mana as the old game worked it out: rounded down as the machine had it.</summary>
+    static double OldMana(Spell spell, SpellCaster caster) =>
+        Math.Floor(Math.Max(0, Math.Floor((spell.Mana - caster.CostFlat(spell)) * (1 - caster.CostPercent(spell) / 100))) * (1 - SpellPercent.Sum(caster.BattleCost, spell) / 100));
 
     /// <summary>An old spell as far as its numbers go. All of them round down, as the old game did.</summary>
     static Spell Old(JsonElement spell)
@@ -133,7 +173,7 @@ public partial class SpellNumbersTests
     {
         var cases = OldGameReference.Load("magic-numbers").Cases;
         Assert.Equal(OldSpells.All.Keys, cases[0].Output.EnumerateArray().Select(id => id.GetString()!));
-        var (wrong, found) = (new List<string>(), new Dictionary<string, (string Why, int Powers, int Costs)>());
+        var (wrong, found, more) = (new List<string>(), new Dictionary<string, (string Why, int Powers, int Costs)>(), new Dictionary<string, int>());
         foreach (var (scene, output) in cases.Skip(1))
         {
             var (name, caster) = (scene.GetProperty("name").GetString()!, CasterOf(scene));
@@ -147,8 +187,13 @@ public partial class SpellNumbersTests
                 double Expected(string of) => OldGameReference.Number(output.GetProperty(of)[i]);
                 // Outside a battle the old game kept what the sheet's percentages leave behind the point, and its texts rounded it down.
                 powers += numbers.Power == Math.Floor(Expected("power")) ? 0 : 1;
-                costs += numbers.Mana == Expected("mana") ? 0 : 1;
-                if ((numbers.Power != Math.Floor(Expected("power")) || numbers.Mana != Expected("mana")) && !Different.ContainsKey(name) && wrong.Count < 40)
+                // The old number, or the one it was a hair below.
+                var hair = numbers.Mana == Expected("mana") + 1 && OldMana(spell, caster) == Expected("mana");
+                if (hair)
+                    more[name] = more.GetValueOrDefault(name) + 1;
+                var paid = hair || numbers.Mana == Expected("mana");
+                costs += paid ? 0 : 1;
+                if ((numbers.Power != Math.Floor(Expected("power")) || !paid) && !Different.ContainsKey(name) && wrong.Count < 40)
                     wrong.Add($"{name}: {spell.Name} {numbers.Power} for {numbers.Mana}, the old game {Expected("power")} for {Expected("mana")}");
             }
             if ((powers, costs) != (0, 0))
@@ -156,6 +201,11 @@ public partial class SpellNumbersTests
         }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong) + "\n" + string.Join("\n", found.Select(one => $"[\"{one.Key}\"] = (\"{one.Value.Why}\", {one.Value.Powers}, {one.Value.Costs}),")));
         Assert.Equal(Different.OrderBy(one => one.Key), found.OrderBy(one => one.Key));
+        Assert.Equal(OneManaMore.OrderBy(one => one.Key), more.OrderBy(one => one.Key));
+        // The six of the Dragon's own.
+        var dragon = CasterOf(cases.Skip(1).Single(one => one.Input.GetProperty("name").GetString() == "race-dragon").Input);
+        Assert.Equal([("Dragonbreath - Erode", 5), ("Dragonbreath - Aether Storm", 15), ("Dragonbreath - Dawnfire", 16), ("Dragonbreath - Worldfire", 34), ("Dragonbreath - Sky Rupture", 34), ("Dragonbreath - Storm of Ages", 48)],
+            OldOnes.Where(spell => SpellNumbers.Of(spell, dragon).Mana != OldMana(spell, dragon)).Select(spell => (spell.Name, SpellNumbers.Of(spell, dragon).Mana)));
         Assert.Equal((120, 388), (cases.Count - 1, OldOnes.Count));
     }
 
@@ -357,11 +407,23 @@ public partial class SpellNumbersTests
         Assert.Equal(15, Worth(10.4, plain with { BattlePower = [Every(40)] }));
         // The cost: 99 with 10 % off is 89, and half of that 44.
         Assert.Equal(44, Of(plain with { GearCost = [Every(10)], BattleCost = [Every(50)] }, spell: Hundred with { Mana = 99 }).Mana);
-        // 25 with 80 % off is a hair less than 5 to the machine, and 4 as in the old game (a Dragon's Dragonbreaths). Ranks alone leave the exact number.
-        Assert.Equal(4, Of(plain with { GearCost = [Every(80)] }, spell: Hundred with { Mana = 25 }).Mana);
+        // 25 with 80 % off is a hair less than 5 to the machine, and 5 all the same (GM7-52): the old game's Dragon paid 4 for Erode. So for every percentage that makes a cost lower or higher, from the
+        // sheet, from the battle, or both, and for the ranks: the exact number, rounded down.
+        Assert.Equal(5, Of(plain with { GearCost = [Every(80)] }, spell: Hundred with { Mana = 25 }).Mana);
         foreach (var mana in Enumerable.Range(0, 301))
+        {
+            var spell = Hundred with { Mana = mana };
             for (var bought = 0; bought <= 5; bought++)
-                Assert.Equal((mana, bought, mana * (100 - 5 * bought) / 100), (mana, bought, Of(plain, mana: bought, spell: Hundred with { Mana = mana }).Mana));
+                Assert.Equal((mana, bought, mana * (100 - 5 * bought) / 100), (mana, bought, Of(plain, mana: bought, spell: spell).Mana));
+            for (var off = -100; off <= 100; off++)
+            {
+                Assert.Equal((mana, off, mana * (100 - off) / 100), (mana, off, Of(plain with { GearCost = [Every(off)] }, spell: spell).Mana));
+                Assert.Equal((mana, off, mana * (100 - off) / 100), (mana, off, Of(plain with { BattleCost = [Every(off)] }, spell: spell).Mana));
+                Assert.Equal((mana, off, mana * (100 - off) * 85 / 10000 * 70 / 100), (mana, off, Of(plain with { GearCost = [Every(off)], BattleCost = [Every(30)] }, mana: 3, spell: spell).Mana));
+            }
+        }
+        // A cost that is really below a whole number is rounded down as before.
+        Assert.Equal(4, Of(plain with { GearCost = [Every(80.001)] }, spell: Hundred with { Mana = 25 }).Mana);
         // Neither is ever below 0, and a spell can't cost more than a number holds.
         Assert.Equal((0, 0), Of(plain with { GearPower = [Every(-130)], GearCost = [Every(130)] }));
         Assert.Equal((0, 0), Of(plain with { BattlePower = [Every(-130)], BattleCost = [Every(130)] }));

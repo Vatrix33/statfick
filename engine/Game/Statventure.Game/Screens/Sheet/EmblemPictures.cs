@@ -27,7 +27,8 @@ public sealed class EmblemPictures
     /// 120.96 CSS px (89.28 × 96.48, 61.92 × 69.12), the square picture as wide as the box (object-fit: contain); at 1.65 the
     /// border a whole device pixel;</item>
     /// <item>the carousel's medallion: its inside, 96 px less its 1 px border (races.css);</item>
-    /// <item>a medallion of the carousel's strip: its inside, 38 px less its 1 px border.</item>
+    /// <item>a medallion of the carousel's strip: its inside, 38 px less its 1 px border;</item>
+    /// <item>the hero's marker on the map (map.css, GM4-41), as large as it gets: over the whole continent it is smaller.</item>
     /// </list>
     /// </summary>
     public static readonly IReadOnlyList<(string Place, float Scale, float Size)> Places =
@@ -37,6 +38,7 @@ public sealed class EmblemPictures
         ("the sheet's seal at 650 px or less", 1, 61.92f), ("the sheet's seal at 650 px or less", 1.65f, 103.10f),
         ("the carousel's medallion", 1, 94), ("the carousel's medallion", 1.65f, 156.4f),
         ("a medallion of the carousel's strip", 1, 36), ("a medallion of the carousel's strip", 1.65f, 60.7f),
+        ("the hero's marker on the map", 1, 29.12f), ("the hero's marker on the map", 1.65f, 48.05f),
     ];
 
     /// <summary>The pictures' sizes, device pixels, smallest first: every place at both scales, rounded.</summary>

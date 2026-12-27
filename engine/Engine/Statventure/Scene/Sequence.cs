@@ -1028,6 +1028,7 @@ internal sealed class SequenceChecks
     {
         var s = _sequence;
         var read = new Dictionary<string, Exception?>(StringComparer.Ordinal);
+        var held = new HashSet<string>(StringComparer.Ordinal);
         Exception? Read(string path, Action load)
         {
             if (read.TryGetValue(path, out var outcome))
@@ -1082,8 +1083,16 @@ internal sealed class SequenceChecks
                     {
                         var stored = MusicNames.ToPathName(name) ?? throw Problem($"cue {i} plays the {what} {name}, which no data path can hold", F("name"));
                         var path = folder + "/" + stored;
-                        Action load = cue.Kind == AudioCueKind.Effect ? () => data.Load<EffectPatch>(path) : () => data.Load<ThemeSpec>(path);
+                        Action load = cue.Kind == AudioCueKind.Effect
+                            ? () =>
+                            {
+                                if (data.Load<EffectPatch>(path).Held)
+                                    held.Add(path);
+                            }
+                            : () => data.Load<ThemeSpec>(path);
                         Entry(path, load, $"cue {i} plays the {what} {name}, which isn't in the game's data ({path})", F("name"));
+                        if (held.Contains(path))
+                            Fail($"cue {i} plays the effect {name}, {EffectPatch.HeldInACutscene}", F("name"));
                     });
                 }
         }

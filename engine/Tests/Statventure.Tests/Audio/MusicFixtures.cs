@@ -187,6 +187,51 @@ internal static partial class AudioFixtures
           { "t": "drips", "i": "kalimba", "chance": 0.4, "o": 0, "v": 0.6 } ] }
         """, "\"intro\", \"A\"", loop: 1, extra: ", \"swing\": 0.15");
 
+    /// <summary>The crossfade fixtures' themes: three regions' and a battle's.</summary>
+    static readonly string[] CrossingThemes =
+    [
+        Theme("synth-region-a", 120, "1 | 4 | 5 | 1", """{ "t": "pad", "i": "violins", "o": 0, "v": 0.7, "n": 2 }, { "t": "bass", "i": "sub", "o": -2, "v": 0.7, "p": "1" }"""),
+        Theme("synth-region-b", 100, "6 | 4 | 1", """{ "t": "drone", "i": "organ", "o": 0, "v": 0.6, "deg": ["1"], "every": 2 }, { "t": "drums", "v": 0.6, "p": { "frame": "x." } }"""),
+        Theme("synth-region-c", 140, "1 | 5", """{ "t": "arp", "i": "harp", "o": 0, "v": 0.8, "p": "5" }"""),
+        Theme("synth-battle", 160, "1 | 6", """{ "t": "bass", "i": "cellos", "o": -1, "v": 0.7, "p": "1" }, { "t": "drums", "v": 0.7, "p": { "tom": "x" } }""", extra: ", \"battle\": true"),
+    ];
+
+    /// <summary>
+    /// The old game's music.js crossing from theme to theme (Tools/AudioReference/old-music.js: the whole script, its own
+    /// sync, timers and fades, on the offline context) against the soundtrack asked for the same: each step a time, a
+    /// theme (null the music's stop, the page hidden) and the crossfade the soundtrack is asked for. music.js decides by
+    /// itself: 4 s from one region's theme to another's, else its plain switch. At 11025 Hz, where a quantum's time rounds as it does at 44.1 kHz.
+    /// </summary>
+    static AudioFixture Crossings(string name, double seconds, params (double Time, string? Theme, double Crossfade)[] steps) => Crossings(name, seconds, false, steps);
+
+    /// <summary>
+    /// With <paramref name="alwaysFades"/> music.js runs with the port's one departure from it (the user's GM4-19): its holds never lose
+    /// their value, where in the old game a bus still fading fell silent at once at some quanta (CrossfadeTests has which).
+    /// </summary>
+    static AudioFixture Crossings(string name, double seconds, bool alwaysFades, params (double Time, string? Theme, double Crossfade)[] steps)
+    {
+        var calls = steps.Select(s =>
+        {
+            var call = s.Theme is null ? "music.hide()" : $"music.{(s.Theme == "synth-battle" ? "battle" : "region")}(\"{s.Theme}\")";
+            return s.Time == 0 ? call + ";" : FormattableString.Invariant($"at({s.Time}, () => {call});");
+        });
+        var script = $"const music = oldMusic(ctx, at, [{string.Join(",\n", CrossingThemes)}]{(alwaysFades ? ", { alwaysFades: true }" : "")});\n{string.Join("\n", calls)}\n";
+        return F(name, 2, (int)Math.Ceiling(seconds * 11025), 11025, script, r =>
+        {
+            var soundtrack = new Soundtrack(r.G, r.G.Destination, TestMusic.Library);
+            var themes = CrossingThemes.Select(ThemeJson.Parse).ToDictionary(t => t.Id, Score.Compile);
+            foreach (var (time, theme, crossfade) in steps)
+            {
+                Action call = theme is null ? soundtrack.Stop : () => soundtrack.Play(theme, themes[theme], crossfade: crossfade);
+                if (time == 0)
+                    call();
+                else
+                    r.Suspend(time, call);
+            }
+            r.EveryQuantum.Add(soundtrack.Schedule);
+        }, ShuffledSums) with { Quanta = true };
+    }
+
     static IEnumerable<AudioFixture> Synthesizer()
     {
         // ---- Instruments: one note or a short phrase each, mono at 22.05 kHz. ----
@@ -321,6 +366,22 @@ internal static partial class AudioFixtures
             r.Suspend(1.5, () => soundtrack.Play("b", b));
             r.Suspend(2.9, soundtrack.Stop);
         }, ShuffledSums) with { Quanta = true };
+
+        // ---- The region crossfade: the old game's own music.js played live (Docs/Audio.md, "The region crossfade"). ----
+        const string A = "synth-region-a", B = "synth-region-b", C = "synth-region-c", Fight = "synth-battle";
+        // One border crossed: the old theme plays on for 4 s and falls silent.
+        yield return Crossings("crossfade-once", 5, (0, A, 0), (0.5, B, 4));
+        // Another border inside the crossfade: three themes, the first two fading from where each was.
+        yield return Crossings("crossfade-twice", 5.6, (0, A, 0), (0.5, B, 4), (1.4, C, 4));
+        // Back over the border and across again: a theme always starts from its beginning, its earlier playing fading on.
+        yield return Crossings("crossfade-back", 6.6, (0, A, 0), (0.5, B, 4), (1.6, A, 4), (2.4, B, 4));
+        // A battle inside the crossfade ends the newer theme shortly, the older one fades on under it; then the region again.
+        yield return Crossings("crossfade-battle", 4.8, (0, A, 0), (0.5, B, 4), (1.5, Fight, 0), (3, B, 0));
+        // A stop inside the crossfade ends both shortly; then a crossfade asked for with nothing playing, which is a plain start.
+        yield return Crossings("crossfade-stop", 3.6, (0, A, 0), (0.5, B, 4), (1.7, null, 0), (2.6, B, 4));
+        // Switches at quanta 92 and 184, whose times round below their first frames: what still faded fell silent at once in the
+        // old game, and fades from where it is here (GM4-19), as music.js does with holds that keep their value.
+        yield return Crossings("crossfade-always", 3, true, (0, A, 0), (0.5, B, 4), (1.06, A, 4), (2.13, null, 0));
 
         // ---- The audio system's mixer (step 7): music.js's chain into the master bus, a tone on the effects bus, every volume ramped. ----
         var busTheme = Theme("synth-buses", 120, "1 | 5", """{ "t": "pad", "i": "violins", "o": 0, "v": 0.8, "n": 2 }, { "t": "bass", "i": "sub", "o": -2, "v": 0.7, "p": "1" }""");

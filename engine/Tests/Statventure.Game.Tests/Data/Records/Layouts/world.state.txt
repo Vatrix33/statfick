@@ -1,0 +1,15 @@
+world.state 1
+  1 seed: uint64 = 0
+  2 minute: float64 = 480
+  3 timeSpeed: float64 = 1
+  4 region: string = ""
+  5 position: world.point? = null
+  6 onContinent: world.point? = null
+  7 destination: world.point? = null
+  8 route: list<world.point> = []
+  9 entered: list<string> = []
+  10 caravans: list<string> = []
+  11 carriage: world.carriage? = null
+  12 km: float64 = 0
+  13 caravanTrips: int32 = 0
+  14 boatTrips: int32 = 0

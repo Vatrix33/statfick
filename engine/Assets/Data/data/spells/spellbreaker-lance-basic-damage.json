@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.dispel": 1
+  },
+  "name": "Spellbreaker Lance",
+  "element": "basic",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 74,
+  "priceSilver": 8600,
+  "power": {
+    "base": 19,
+    "primary": "intelligence",
+    "primaryRatio": 1.1,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 20,
+          "when": {
+            "noBuff": true
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.dispel",
+      "to": "target",
+      "amount": 1,
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Drive a spellbreaking lance through one enemy for {power} Basic damage, ending its newest buff; an enemy without one takes {more} more.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1980
+}

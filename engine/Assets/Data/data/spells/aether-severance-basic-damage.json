@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.spellcasting-disabled": 1
+  },
+  "name": "Aether Severance",
+  "element": "basic",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 104,
+  "priceSilver": 11700,
+  "power": {
+    "base": 21,
+    "primary": "intelligence",
+    "primaryRatio": 1.25,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.36
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "chance": 50,
+      "effect": {
+        "$type": "effect.spellcasting-disabled"
+      },
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Sever one enemy's Mana flow for {power} Basic damage, with a {chance} chance that it can't cast spells on its next turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2520
+}

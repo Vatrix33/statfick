@@ -1,0 +1,76 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.trigger": 1,
+    "spell.status": 1,
+    "spell.mana": 1
+  },
+  "name": "Summon - Mana Golem",
+  "element": "basic",
+  "tier": 4,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 56,
+  "priceSilver": 6000,
+  "power": {
+    "base": 16,
+    "primary": "intelligence",
+    "primaryRatio": 0.94,
+    "secondary": "mind",
+    "secondaryRatio": 0.27
+  },
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "mana-golem-level-18",
+      "count": 1,
+      "mostActive": 1,
+      "fromFallen": false,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "hits",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "other",
+              "chance": 40,
+              "status": "exposed",
+              "turns": 2
+            }
+          ]
+        },
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "falls",
+          "then": [
+            {
+              "$type": "spell.mana",
+              "to": "self",
+              "bearerMaxHpPercent": 10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "Summon a friendly Mana Golem whose maximum HP rises by twice {power} and whose attacks deal a quarter of {power} more, each with a {chance} chance to Expose; when it falls, you regain Mana equal to a tenth of its maximum HP. Only one may be active at a time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1511
+}

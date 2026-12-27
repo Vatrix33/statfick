@@ -383,22 +383,23 @@ public class UiResourcesTests
     ];
 
     /// <summary>The port's stylesheets in the pack (GM1-P8): each compiled from engine/Assets/UI/styles/&lt;name&gt;.css (GM1 step 8's document, dialogs and controls beside step 1a's game; step 10's picker, settings and slots; step 9's start, sheet, menu and about; GM3 step 15's inventory, step 17's catalogue; GM5 step C2's battle; GM6 step B2's shop, step B4's apothecary).</summary>
-    public static readonly string[] Stylesheets = ["about", "apothecary", "battle", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "menu", "picker", "races", "settings", "sheet", "shop", "shop-rooms", "slots", "start"];
+    public static readonly string[] Stylesheets = ["about", "apothecary", "battle", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "map", "menu", "picker", "races", "settings", "sheet", "shop", "shop-rooms", "slots", "start"];
 
     static string StylesheetSource(string name) => Path.Combine(TestPaths.Packs, "..", "UI", "styles", name + ".css");
 
-    /// <summary>The race emblems' pictures (GM2 step 10): engine/Assets/UI/emblems/*.png, at ui/emblems/ as they are (the game's tests hold what they show).</summary>
-    static IReadOnlyList<string> Emblems => [.. Directory.GetFiles(Path.Combine(TestPaths.Packs, "..", "UI", "emblems"), "*.png").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)];
+    /// <summary>The pictures of a folder of engine/Assets/UI, which are in the pack at ui/ as they are (the game's tests hold what they show): the race emblems (GM2 step 10, two sizes more for the map's hero in GM4 step C2) and the map's gauntlets (GM4 step C2).</summary>
+    static IReadOnlyList<string> Pictures(string folder) => [.. Directory.GetFiles(Path.Combine(TestPaths.Packs, "..", "UI", folder), "*.png").Select(f => $"{folder}/{Path.GetFileName(f)}").Order(StringComparer.Ordinal)];
 
     [Fact]
     public void TheCommittedPackHoldsTheOldGamesFiveFontsTheirLicencesAndThePortsStylesheets()
     {
         using var pack = PackFile.Open(CommittedPack);
-        Assert.Equal(90, Emblems.Count);
-        Assert.Equal(Contents.Select(c => (c.Path, false)).Concat(Stylesheets.Select(s => ($"ui/styles/{s}", true))).Concat(Emblems.Select(e => ($"ui/emblems/{e}", false))).Order(),
+        var (emblems, cursors) = (Pictures("emblems"), Pictures("cursors"));
+        Assert.Equal((108, 6), (emblems.Count, cursors.Count));
+        Assert.Equal(Contents.Select(c => (c.Path, false)).Concat(Stylesheets.Select(s => ($"ui/styles/{s}", true))).Concat(emblems.Concat(cursors).Select(e => ($"ui/{e}", false))).Order(),
             pack.Entries.Select(e => (e.Path, e.IsRecord)).Order());
-        foreach (var emblem in Emblems)
-            Assert.Equal(File.ReadAllBytes(Path.Combine(TestPaths.Packs, "..", "UI", "emblems", emblem)), pack.Read(pack.Find($"ui/emblems/{emblem}")!));
+        foreach (var picture in emblems.Concat(cursors))
+            Assert.Equal(File.ReadAllBytes(Path.Combine(TestPaths.Packs, "..", "UI", picture)), pack.Read(pack.Find($"ui/{picture}")!));
         foreach (var (path, file) in Contents)
         {
             var content = pack.Read(pack.Find(path)!);

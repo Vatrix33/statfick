@@ -5,6 +5,7 @@
 using System.Reflection;
 using Statventure.Packs;
 using Statventure.Records;
+using Statventure.Tools.Packer;
 
 const string Usage = """
     Usage:
@@ -28,6 +29,28 @@ const string Usage = """
                                            data/mods/game-results)
       packer game-results --check <packs>  whether the game's packs in <packs> hold it as it is made over them now;
                                            exit code 1, and why, when they don't
+      packer land <packs> <land.json> <region> <seed>
+                                           land for a region of the game's packs in <packs> that lies in the sea: grows the
+                                           continent's picture named by its description <land.json>, whose points that are
+                                           land stay as they are, and writes the region and the seed beside it; refuses to
+                                           cover a boat's way, a harbour, a pier or a river's mouth; tells the lost shores
+      packer land --mod <mod.pak> <packs> <region> <seed> <folder>
+                                           the same for a region of a mod, over the game: its land as a description and a
+                                           picture of its own, <folder>/<region>.land.json and .png, to be imported into
+                                           the mod and named by the region
+      packer bake <packs> <ground> <file.pak>
+                                           the map's ground baked into its tiles, anew into <file.pak>: by the world of the
+                                           game's packs in <packs> and the regions' ground in the folder <ground>
+                                           (Assets/Ground); the places no region's picture has ground for are told
+      packer bake --check <packs> <ground> whether the packs' tiles are the ones it makes now; exit code 1 when not
+      packer bake --mod <mod.pak> <mod's ground> <packs> <ground>
+                                           a mod's map baked over the game's: the tiles that come out otherwise than the
+                                           game's are put into <mod.pak>, whose regions' ground is looked for in the
+                                           folder <mod's ground> first
+      packer strew <packs> <file.pak>      where the trees, rocks and ruins of the map stand, anew into <file.pak>: by the
+                                           regions' rules and the baked ground in the game's packs in <packs>. (A mod needs
+                                           none: the game works a changed region out while it loads.)
+      packer strew --check <packs>         whether the packs' places are the ones the rules give now; exit code 1 when not
     """;
 
 var gameData = Assembly.Load("Statventure.Game.Data");
@@ -94,7 +117,7 @@ try
         }
         case ["game-results", "--check", var packs]:
         {
-            var game = GameMounts(packs);
+            var game = GroundBake.GameMounts(packs);
             var made = RecordSerializer.ToBinary(typeof(GameCheckResults), GameCheckResults.Make(game, types));
             using var data = new VirtualFileSystem(game);
             string? why = null;
@@ -114,28 +137,33 @@ try
         }
         case ["game-results", var packs, var json]:
         {
-            var game = GameMounts(packs);
+            var game = GroundBake.GameMounts(packs);
             var results = GameCheckResults.Make(game, types);
             File.WriteAllBytes(json, RecordSerializer.ToJsonUtf8(typeof(GameCheckResults), results));
             Console.WriteLine($"{Path.GetFullPath(json)}: {results.Kinds.Count} records ({results.Checked.Length} asking the data) over {game.Count} packs");
             return 0;
         }
+        case ["land", "--mod", var mod, var packs, var region, var seed, var folder]:
+            return LandGrow.ForMod(mod, packs, region, seed, folder);
+        case ["land", var packs, var description, var region, var seed]:
+            return LandGrow.ForGame(packs, description, region, seed);
+        case ["bake", "--check", var packs, var ground]:
+            return GroundBake.Check(packs, ground);
+        case ["bake", "--mod", var mod, var modGround, var packs, var ground]:
+            return GroundBake.BakeMod(mod, modGround, packs, ground);
+        case ["bake", var packs, var ground, var pak]:
+            return GroundBake.Bake(packs, ground, pak);
+        case ["strew", "--check", var packs]:
+            return Strewing.Check(packs);
+        case ["strew", var packs, var pak]:
+            return Strewing.Strew(packs, pak);
         default:
             Console.Error.WriteLine(Usage);
             return 2;
     }
 }
-catch (Exception problem) when (problem is IOException or ArgumentException or UnauthorizedAccessException or InvalidOperationException)
+catch (Exception problem) when (problem is IOException or ArgumentException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.Text.Json.JsonException)
 {
     Console.Error.WriteLine(problem.Message);
     return 1;
-}
-
-/// <summary>The game's packs in <paramref name="folder"/> as the game mounts them (<see cref="Statventure.Core.Application.GamePackFiles"/>).</summary>
-static List<Mount> GameMounts(string folder)
-{
-    var files = Statventure.Core.Application.GamePackFiles(Path.GetFullPath(folder));
-    if (files.Count == 0)
-        throw new ArgumentException($"no game packs in {Path.GetFullPath(folder)}");
-    return [.. files.Select(Mount.Pack)];
 }

@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Reinforce",
+  "element": "basic",
+  "tier": 1,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 12,
+  "priceSilver": 600,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "strength",
+        "amount": 8
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "dexterity",
+        "amount": 8
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Reinforce yourself or an ally with Mana, raising Strength and Dexterity by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 30
+}

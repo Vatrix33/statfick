@@ -4,7 +4,8 @@
     "shop.stocks": 1,
     "shop.settlement": 1,
     "shop.entry": 1,
-    "shop.apothecary": 1
+    "shop.apothecary": 1,
+    "shop.institute": 1
   },
   "stocks": {
     "settlements": {
@@ -335,5 +336,78 @@
   "itemsSold": 41,
   "potionsBrewed": 12,
   "itemsReforged": 7,
-  "bowsReforged": 3
+  "bowsReforged": 3,
+  "institute": {
+    "window": 6,
+    "casters": [
+      {
+        "item": "weapon-forged-staff-45-imlap2-hfdws-ctred",
+        "quantity": 1
+      },
+      {
+        "item": "weapon-forged-staff-45-imlap3-elegw-hfbrn",
+        "quantity": 1
+      },
+      {
+        "item": "weapon-forged-wand-45-imeme1-ctbir-hfwht",
+        "quantity": 1
+      },
+      {
+        "item": "weapon-forged-wand-45-imaqu3-dwoak-elgld",
+        "quantity": 1
+      },
+      {
+        "item": "weapon-forged-wand-45-imrub1-hfmoo-imwht",
+        "quantity": 1
+      },
+      {
+        "item": "weapon-forged-wand-45-imsap2-hmlum-imbrn",
+        "quantity": 1
+      }
+    ],
+    "clothing": [
+      {
+        "item": "armor-forged-coat-45-imlin-imwoo-ctste-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-forged-coat-45-imwma-hmvoi-hmsth-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-forged-robe-45-imslk-bbsca-eliro-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-forged-robe-45-imwma-hmboi-imbla-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-forged-garb-45-imwst-bbboi-imdra-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-forged-garb-45-imdra-ctsha-ctbor-s1",
+        "quantity": 1
+      },
+      {
+        "item": "armor-masterwork-doctors-orders-45-immyt-bbwyv-ctlin-s1",
+        "quantity": 1
+      }
+    ],
+    "spells": [
+      "grave-lance-death-damage",
+      "sundering-rift-earth-damage",
+      "eclipse-verdict-dark-damage",
+      "petrifying-grasp-earth-damage",
+      "frost-prison-ice-damage",
+      "scarlet-surge-blood-damage",
+      "rock-body-earth-support",
+      "dragonbreath-dawnfire-holy-damage",
+      "backwind-wind-support",
+      "mourning-bell-death-damage",
+      "aether-nova-basic-damage",
+      "crimson-nova-blood-damage"
+    ]
+  }
 }
