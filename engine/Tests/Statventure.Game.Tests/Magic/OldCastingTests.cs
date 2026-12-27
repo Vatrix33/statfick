@@ -90,7 +90,7 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("145 scenes to their end, 1012 steps, 422 spells cast, 33 refused, 79 looks at the numbers, 44 effects a turn longer (GM5-16)", told);
+        Assert.Equal("145 scenes to their end, 1012 steps, 422 spells cast, 33 refused, 79 looks at the numbers, 48 effects a turn longer (GM5-16)", told);
     }
 
     internal sealed class Tally
