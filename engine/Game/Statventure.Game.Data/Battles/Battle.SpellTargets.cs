@@ -64,7 +64,7 @@ public sealed partial class Battle
         // One draw, however few there are.
         IEnumerable<Fighter> Drawn(List<Fighter> among) => among.Count == 0 ? [] : [Pick(among)];
 
-        // Of several alike the first.
+        // Of several alike the first. A Battle Standard is one of them (A9-Q5).
         static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
     }
 

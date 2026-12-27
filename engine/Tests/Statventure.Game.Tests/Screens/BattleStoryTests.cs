@@ -82,6 +82,10 @@ public class BattleStoryTests
     static HpRestored Healed(string id, double amount, Cause cause) => new(id, amount, cause, id);
     static EffectBegan Began(string id, string key, string name, BattleEffect effect, int? turns = null, string? by = null) => new(id, new(key, name, effect) { By = by }) { Turns = turns };
 
+    // A good effect that a spell takes from somebody, for another if there is one, and that one having it.
+    static EffectDispelled Taken(string from, string? thief, string key) => new(from, new(key, "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Cast("umbral-hook", "Umbral Hook")) { StolenBy = thief };
+    static EffectBegan Has(string id, string key, int? turns) => Began(id, key, "Barkskin Tonic", new BattleEffect.DamagePercent(5), turns, id);
+
     static EffectBegan Marked(string id) => Began(id, "equipment:x:spell-cost-mark", "Kugelblitz", new BattleEffect.SpellCostPercent(-20), 1, You);
 
     static readonly EffectBegan Burns = Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You);
@@ -338,6 +342,20 @@ public class BattleStoryTests
         Says(None, "Dispel Magic finds no buff to end on Bandit Captain.", new NothingToDispel(Foe, Cast("dispel-magic", "Dispel Magic"))),
         Says(None, "Dispel Magic finds no buff to end on you.", new NothingToDispel(You, Cast("dispel-magic", "Dispel Magic"))),
         Says(None, "Oblivion Needle unravels Bandit Captain's Barkskin Tonic.", new EffectDispelled(Foe, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Cast("oblivion-needle", "Oblivion Needle"))),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns.", Taken(Foe, You, "x"), Has(You, "x", 2)),
+        Says(None, "Umbral Hook steals your Barkskin Tonic: Bandit Captain has it now.", Taken(You, Foe, "x"), Has(Foe, "x", null)),
+        // Its first source's own sentence isn't said of the thief, and a source without one is told all the same.
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: Mira Fenwick has it for 1 turn.", Taken(Foe, Mira, "artifact:enemy-1:rally"), Has(Mira, "artifact:enemy-1:rally", 1)),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 3 turns.", Taken(Foe, You, "equipment:x:damage-buff"), Has(You, "equipment:x:damage-buff", 3)),
+        // Of one source it is one sentence; of two who had it, two.
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 4 turns.", Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Foe, You, "x"), Taken(Foe, You, "x"), Has(You, "x", 4)),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. / Umbral Hook steals Highway Bandit 1's Barkskin Tonic: you have it for 2 turns.",
+            Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Other, You, "x"), Has(You, "x", 2)),
+        // The thief has a better one already.
+        Says(None, "Umbral Hook unravels Bandit Captain's Barkskin Tonic. / You gain Barkskin Tonic for 2 turns.", Taken(Foe, You, "x"), Has(You, "y", 2)),
+        Says(None, "Umbral Hook unravels Bandit Captain's Barkskin Tonic.", Taken(Foe, null, "x"), Taken(Foe, null, "x")),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. / Umbral Hook unravels Bandit Captain's Barkskin Tonic. / Mira Fenwick gains Barkskin Tonic for 2 turns.",
+            Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Foe, null, "x"), Has(Mira, "x", 2)),
         Says(None, "Unravel unravels your Barkskin Tonic.", new EffectDispelled(You, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
         Says("Enemy 1 resists the stun from Paralytic Toxin.", "Bandit Captain resists the stun from Paralytic Toxin.", new EffectRefused(Foe, new("x", "Stunned", new BattleEffect.Stun()), Pack("paralytic-toxin"))),
         Says(None, "Bandit Captain can't be Frozen.", new EffectRefused(Foe, new("x", "Frozen", Status("frozen")), Rally)),

@@ -216,7 +216,7 @@ public sealed partial class Battle
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.
     // What takes everything also gives back the Action Points that wait to be taken off (GM5-22).
-    void CureUpTo(Fighter fighter, double most, Cause cause, Func<TimedEffect, bool>? first = null, Func<TimedEffect, bool>? only = null, bool newest = false)
+    void CureUpTo(Fighter fighter, double most, Cause cause, Func<TimedEffect, bool>? first = null, Func<TimedEffect, bool>? only = null, bool newest = false, bool relieved = false)
     {
         var lifted = most >= Cure.Everything && only is null && fighter.Waiting != WaitingLosses.None ? fighter.Waiting : null;
         for (var cured = 0; cured < most; cured++)
@@ -229,7 +229,7 @@ public sealed partial class Battle
                     fighter.Waiting = WaitingLosses.None;
                     Tell(new LossesLifted(fighter.Id, lifted, cause));
                 }
-                else if (cured == 0)
+                else if (cured == 0 && !relieved)
                     Tell(new NothingToCure(fighter.Id, cause));
                 return;
             }

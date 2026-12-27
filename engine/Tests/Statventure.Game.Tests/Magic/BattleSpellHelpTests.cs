@@ -46,6 +46,22 @@ public class BattleSpellHelpTests
         Assert.Equal("friend 420", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30) with { Percent = 5, More = [More(20)] }));
     }
 
+    /// <summary>A Battle Standard stands on the caster's side like anybody: it takes its part of what is shared out, and can be the most wounded (A9-Q5).</summary>
+    [Fact]
+    public void AStandardIsAnAllyToo()
+    {
+        string Of(string target, params SpellPart[] parts)
+        {
+            Fighter[] all = [Hero(), Friend(), Friend(new() { Inert = true }, id: "standard"), Foe()];
+            var table = Begun(Casts(target, parts), all);
+            foreach (var (one, hp) in all.Zip(new[] { 200, 100, 50 }))
+                Hurt(one, hp);
+            return string.Join(", ", table.Cast(target == Spell.Nobody ? null : all[3], Hits).OfType<HpRestored>().Select(healed => $"{healed.Fighter} {healed.Amount}"));
+        }
+        Assert.Equal("hero 83, friend 83, standard 83", Of(Spell.Nobody, Strikes(SpellPart.AllEnemies), Shares(SpellPart.AllAllies, 25) with { Shared = true }));
+        Assert.Equal("standard 300", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30)));
+    }
+
     /// <summary>A healing that may come is drawn for each it is for.</summary>
     [Fact]
     public void AHealingsChanceIsDrawnForEach()
@@ -190,7 +206,7 @@ public class BattleSpellHelpTests
         }
         // 5 % of 2050 are 102.5.
         Assert.Equal(((0, 1102), (0, 102), (205, 205)), (Of(Known("mana-spring-water-support")), Of(Known("mana-tide-water-support")), Of(Known("ocean-without-shores-water-support"))));
-        Assert.Equal((0, 1002), Of(Casts(Spell.Ally, new SpellPart.Mana { To = SpellPart.Ally, Percent = 90.004, MaxManaPercent = 5 }) with { Power = new() { Base = 1000 } }) is var one ? (one.Hero, one.Friend + 0) : default);
+        Assert.Equal((0, 1002), Of(Casts(Spell.Ally, new SpellPart.Mana { To = SpellPart.Ally, Percent = 90.004, MaxManaPercent = 5 }) with { Power = new() { Base = 1000 } }) is var one ? (one.Hero, one.Friend) : default);
         Assert.Equal((512, 0), Of(Casts(Spell.Nobody, new SpellPart.Mana { To = SpellPart.Self, MaxManaPercent = 25 }) with { Mana = 0, HpPercent = 15 }, mana: 0));
         // No more than there is room for.
         Assert.Equal((2050, 205), Of(Known("ocean-without-shores-water-support"), mana: 2050));
@@ -280,6 +296,42 @@ public class BattleSpellHelpTests
         Assert.Equal(("Test Spell", "hexed, Test Spell"), (Borne(hero), Borne(friend)));
     }
 
+    /// <summary>Whom the spell has rid of something isn't told to have had nothing; whoever had nothing is.</summary>
+    [Fact]
+    public void ACureKnowsWhatTheSpellHasTakenOffAlready()
+    {
+        string Of(Spell spell, Action<Fighter>? before = null, params string[] statuses)
+        {
+            var (hero, friend) = (Hero(), Friend());
+            var table = Begun(spell, hero, friend, Foe());
+            Bear(friend, [.. statuses.Select(status => Bearing(status))]);
+            before?.Invoke(friend);
+            var battle = new Battle(table.Battle.Rules, table.Battle.ToState(), () => 0);
+            var happened = battle.Cast(Id, spell.Target == Spell.Nobody ? null : battle.Find("friend"));
+            return string.Join(", ", happened.Select(one => one switch
+            {
+                EffectCured cured => $"{cured.Fighter} {cured.Effect.Name}",
+                NothingToCure nothing => $"{nothing.Fighter} nothing",
+                LossesLifted lifted => $"{lifted.Fighter} lifted",
+                _ => null,
+            }).OfType<string>());
+        }
+        // The Burning goes with the water: each of these cures has no debuff left to take.
+        foreach (var id in new[] { "purifying-spring-water-support", "ocean-without-shores-water-support", "tideborn-refuge-water-support", "soothing-rain-water-support", "ocean-s-mercy-water-support" })
+            Assert.Equal((id, "hero nothing, friend burning"), (id, string.Join(", ", Of(Known(id), null, "burning").Split(", ").OrderBy(one => one != "hero nothing"))));
+        Assert.Equal(("friend burning", "friend nothing", "friend burning, friend chilled"),
+            (Of(Known("restoration-tide-water-support"), null, "burning"), Of(Known("restoration-tide-water-support")), Of(Known("restoration-tide-water-support"), null, "burning", "chilled")));
+        // Fresh Breeze: "removes Soaked and Chilled and what lowers their Speed".
+        var breeze = Casts(Spell.Ally, new SpellPart.EndStatuses { To = SpellPart.Ally, Statuses = ["chilled"] }, new SpellPart.Cure { To = SpellPart.Ally, Lowers = "speed" });
+        Assert.Equal(("friend chilled", "friend nothing"), (Of(breeze, null, "chilled"), Of(breeze, null, "burning")));
+        // Of two cures the second says nothing new.
+        var one = new SpellPart.Cure { To = SpellPart.Ally, Amount = 1 };
+        Assert.Equal(("friend nothing", "friend chilled"), (Of(Casts(Spell.Ally, one, one)), Of(Casts(Spell.Ally, one, one), null, "chilled")));
+        // One of everything still gives back the Action Points that wait to be taken off, whatever burnt before.
+        foreach (var first in new[] { null, new[] { "burning" } })
+            Assert.Equal("friend burning, friend lifted", Of(Casts(Spell.Ally, one with { Amount = null, First = first }) with { Element = "water" }, friend => friend.Waiting = new(1), "burning"));
+    }
+
     // ---------- What lasts ----------
 
     /// <summary>Solar Condemnation: "can't be healed for 2 turns"; a cure takes it away.</summary>
@@ -294,9 +346,11 @@ public class BattleSpellHelpTests
         Assert.Equal((0, true, 3), (Healed(table.Help(other, foe, "none", 5000, new()), "foe"), foe.Effects[0].Curable, foe.Effects[0].Ends));
         Assert.Equal(0, Healed(table.UntilNextTurnOf(foe), "foe"));
         Assert.Equal(0, Healed(table.UntilNextTurnOf(foe), "foe"));
-        // The third turn's start ends it before the regeneration.
-        table.UntilNextTurnOf(foe);
+        // The third turn's start ends it, after the regeneration of that start.
+        Assert.Equal(0, Healed(table.UntilNextTurnOf(foe), "foe"));
         Assert.Equal(1000, Healed(table.Help(other, foe, "none", 5000, new()), "foe"));
+        Hurt(foe, 100);
+        Assert.Equal(Math.Floor(Math.Floor(foe.MaxHp!.Value * 0.05) / 5), Healed(table.UntilNextTurnOf(foe), "foe"));
     }
 
     /// <summary>Crimson Fury: "heals for 10% of all damage it does"; Bloodbrand: "15% of its weapon damage".</summary>
@@ -413,7 +467,7 @@ public class BattleSpellHelpTests
     {
         Fighter[] all = [Hero(), Friend(), Foe()];
         Begun(Known("wellspring-water-support"), all).Cast();
-        Assert.Equal([(1, 3), (1, 4), (0, 0)], all.Select(one => (one.Effects.Count, (one.Effects.SingleOrDefault()?.Ends ?? one.Turns) - one.Turns + (one.Id == "hero" ? 0 : 0))));
+        Assert.Equal([(1, 3), (1, 4), (0, 0)], all.Select(one => (one.Effects.Count, (one.Effects.SingleOrDefault()?.Ends ?? one.Turns) - one.Turns)));
         Assert.All(all[..2], one => Assert.False(one.Effects[0].Effect.Harmful));
     }
 }

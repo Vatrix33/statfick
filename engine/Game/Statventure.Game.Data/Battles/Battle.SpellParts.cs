@@ -66,7 +66,10 @@ public sealed partial class Battle
             case SpellPart.EndStatuses ends:
                 // As with what an element ends on allies, one that nothing takes away stays.
                 foreach (var timed in one.Effects.Where(timed => !timed.Incurable && timed.Effect is BattleEffect.Status status && ends.Statuses.Contains(status.Id)).ToList())
+                {
                     Wash(one, timed, cause);
+                    cast.Relieved.Add(one);
+                }
                 break;
             case SpellPart.Cure cure:
                 CureOf(cast, cure, one);

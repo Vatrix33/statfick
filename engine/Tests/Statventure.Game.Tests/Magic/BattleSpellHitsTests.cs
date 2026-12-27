@@ -208,6 +208,15 @@ public class BattleSpellHitsTests
         Assert.Equal("1000 fire, 450 fire", string.Join(", ", Losses(happened, "foe").Select(lost => $"{lost.Amount} {lost.Element}")));
         Assert.Equal(("", 1), (Borne(burnt), happened.Count(one => one is EffectCured)));
         Assert.Empty(Losses(table.UntilNextTurnOf(burnt), "foe"));
+        // No resistance is between, but barriers soak it as they do a burn's: 1000 of the hit, then as much of the 450 as they can.
+        foreach (var (barrier, lost, left) in new[] { (5000, "0 (1000), 0 (450)", 3550), (1300, "0 (1000), 150 (300)", 0) })
+        {
+            var (burner, warded) = (Hero(), Foe(Resisting("fire", 50)));
+            table = Begun(Known("combustion-fire-damage") with { Power = new() { Base = 2000 } }, burner, warded);
+            Bear(warded, Bearing("burning", 100));
+            warded.Barrier = barrier;
+            Assert.Equal((lost, left, ""), (string.Join(", ", Losses(table.Cast(warded, Hits), "foe").Select(one => $"{one.Amount} ({one.Absorbed})")), warded.Barrier, Borne(warded)));
+        }
         // Two left; none.
         Assert.Equal([1000, 300], Losses(Of(Bearing("burning", 100, ends: 2), out _, out _), "foe").Select(lost => lost.Amount));
         Assert.Equal([1000], Losses(Of(null, out _, out _), "foe").Select(lost => lost.Amount));
@@ -397,12 +406,26 @@ public class BattleSpellHitsTests
         // The hero's own turn that runs is the first of them.
         Assert.Equal((hero.Turns + 1, "hero", new BattleEffect.AttributePercent("luck", 7)), (hero.Effects[0].Ends, hero.Effects[0].By, (BattleEffect.AttributePercent)hero.Effects[0].Effect));
         Assert.Equal("SpellCast ManaLost HpLost EffectDispelled EffectBegan", Told(happened));
-        Assert.Equal(1, happened.OfType<EffectBegan>().Single().Turns);
+        Assert.Equal((1, "hero"), (happened.OfType<EffectBegan>().Single().Turns, happened.OfType<EffectDispelled>().Single().StolenBy));
         Steal(null, out hero, out foe);
         Assert.Equal(("", "short, long", hero.Turns + 2), (Borne(foe), Borne(hero), hero.Effects[1].Ends));
         // A better one of the same kind that the caster has already isn't made worse by it (GM5-8).
         Steal(1, out hero, out foe, Good("short", amount: 20));
         Assert.Equal(("long", 20.0), (Borne(foe), ((BattleEffect.AttributePercent)hero.Effects.Single().Effect).Amount));
+    }
+
+    /// <summary>What is stolen is told as the thief's, not as what its source gives: the Rallying Banner Pin gives its bearer's whole side, and only the thief has it now.</summary>
+    [Fact]
+    public void AStolenEffectIsToldAsTheThiefs()
+    {
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(worn: new() { Artifact1 = "artifact-rallying-banner-pin-artifact" }), Foe(id: "other"));
+        var table = Begun(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Steals = true }) with { Name = "Umbral Hook" }, hero, friend, foe, other);
+        // Nothing else tells of what a trap's smoke, or a weapon, gives its bearer.
+        Bear(foe, [.. foe.Effects, new("trap:foe:smoke", "Smoke Bomb", new BattleEffect.DefensePercent(DefenseKeys.Evasion, 20)) { UntilTurnOf = "foe", By = "foe" },
+            new("equipment:x:damage-buff", "Trident", new BattleEffect.WeaponDamagePercent(5)) { Ends = foe.Turns + 3, By = "foe" }]);
+        var told = Screens.Battle.BattleStory.Tell(table.Battle, table.Cast(foe, Hits)).Select(line => line.Text);
+        Assert.Equal(["Hero casts Umbral Hook (10 Mana, 3 AP).", "Umbral Hook steals foe's Trident: hero has it for 2 turns.", "Umbral Hook steals foe's Smoke Bomb: hero has it now.", "Umbral Hook steals foe's Rallying Banner Pin: hero has it for 1 turn."], told);
+        Assert.Equal(("Trident, Smoke Bomb, Rallying Banner Pin", "", "Rallying Banner Pin", ""), (Borne(hero), Borne(friend), Borne(other), Borne(foe)));
     }
 
     /// <summary>Spellbreaker Lance: "20% more to a target without a buff", as it was before the spell, and it ends one.</summary>

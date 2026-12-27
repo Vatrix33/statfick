@@ -666,8 +666,28 @@ sealed class BattleStory
     string Unravelled(EffectDispelled dispelled)
     {
         var (id, effect, cause) = dispelled;
+        if (Gained(dispelled) is { Count: > 0 } gained)
+        {
+            var (thief, turns) = (Named(dispelled.StolenBy!), Turns(gained.Max(began => began.Turns)));
+            return $"{cause.Name} steals {Named(id).Theirs} {effect.Name}: {thief.Them} {thief.Has} it{(turns.Length == 0 ? " now" : turns)}.";
+        }
         var by = _events.Take(_at).Select(one => one is StrikeLanded strike ? strike.Fighter : one is SkillUsed used ? used.Fighter : null).LastOrDefault(one => one is not null);
         return $"{(by is null ? $"{cause.Name} unravels" : $"{Named(by).Subject} {Named(by).Does("unravel")}")} {Named(id).Theirs} {effect.Name}.";
+    }
+
+    // What a thief has of what was taken: each began for them right after it ended. Several effects of one source that somebody loses are one sentence.
+    List<EffectBegan> Gained(EffectDispelled dispelled)
+    {
+        var gained = new List<EffectBegan>();
+        for (var i = _at + 1; i < _events.Count; i++)
+        {
+            if (_events[i] is EffectBegan began && began.Fighter == dispelled.StolenBy && began.Effect.Key == dispelled.Effect.Key)
+                gained.Add(began);
+            else if (_events[i] is not EffectDispelled other || other.Fighter != dispelled.Fighter || other.StolenBy != dispelled.StolenBy || other.Effect.Key != dispelled.Effect.Key)
+                break;
+            _told.Add(i);
+        }
+        return gained;
     }
 
     // ---------- What is foreseen ----------

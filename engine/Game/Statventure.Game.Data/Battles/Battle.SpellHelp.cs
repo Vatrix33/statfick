@@ -25,6 +25,9 @@ public sealed partial class Battle
 
         /// <summary>The statuses its element has ended on its caster's side, by id, that no cure has counted yet.</summary>
         public List<(Fighter One, string Status)> PutOut { get; } = [];
+
+        /// <summary>Whom it has rid of something harmful, or has tried to: a cure that finds nothing on them has nothing more to tell.</summary>
+        public HashSet<Fighter> Relieved { get; } = [];
     }
 
     // The spell helps one of its caster's side. What its element puts out by that is remembered.
@@ -32,12 +35,15 @@ public sealed partial class Battle
     {
         var before = one.Effects;
         done = HelpWith(cast.Numbers.Spell.Element, healing, cast.Caster, one, touch, cast.Cause);
-        cast.PutOut.AddRange(before.Where(timed => timed.Effect.Harmful && !Bears(one, timed)).Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => (one, status.Id)));
+        var gone = before.Where(timed => timed.Effect.Harmful && !Bears(one, timed)).Select(timed => timed.Effect).OfType<BattleEffect.Status>().ToList();
+        cast.PutOut.AddRange(gone.Select(status => (one, status.Id)));
+        if (gone.Count > 0)
+            cast.Relieved.Add(one);
     }
 
     void Help(Casting cast, Fighter one, SpellTouch touch) => Help(cast, one, 0, touch, out _);
 
-    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's.
+    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's. Shared out, a Battle Standard takes its part as anybody does (A9-Q5).
     void Heal(Casting cast, SpellPart.Heal heal, int at)
     {
         var (caster, unused, recipients) = (cast.Caster, cast.Unused, RecipientsOf(cast, heal));
@@ -92,9 +98,8 @@ public sealed partial class Battle
         var first = cure.First ?? [];
         Func<TimedEffect, bool>? only = cure.Lowers is { } attribute ? timed => Lowers(timed.Effect, attribute) : null;
         var done = cast.PutOut.RemoveAll(ended => ended.One == one && first.Contains(ended.Status));
-        if (done > 0 && (cure.Amount <= done || !one.Effects.Any(timed => timed.Curable && only?.Invoke(timed) != false)))
-            return;
-        CureUpTo(one, cure.Amount is { } amount ? amount - done : Cure.Everything, cast.Cause, first.Count > 0 ? timed => timed.Effect is BattleEffect.Status status && first.Contains(status.Id) : null, only, cure.Newest is true);
+        CureUpTo(one, cure.Amount is { } amount ? amount - done : Cure.Everything, cast.Cause, first.Count > 0 ? timed => timed.Effect is BattleEffect.Status status && first.Contains(status.Id) : null, only, cure.Newest is true,
+            relieved: !cast.Relieved.Add(one));
     }
 
     /// <summary>

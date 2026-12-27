@@ -114,7 +114,7 @@ public sealed partial class Battle
         {
             var left = TurnsLeft(one, timed);
             one.Effects = [.. one.Effects.Where(other => !ReferenceEquals(other, timed))];
-            Tell(new EffectDispelled(one.Id, timed, cast.Cause));
+            Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = dispel.Steals ? caster.Id : null });
             if (dispel.Steals)
                 Afflict(caster, timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, left), By = caster.Id }, new Source(timed.Key, cast.Cause) { NeverWorse = true });
         }
