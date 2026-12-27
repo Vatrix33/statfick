@@ -48,11 +48,11 @@
       "at": 0.04,
       "drawing": "basic-dome",
       "every": 0.085,
-      "size": 2.0,
+      "size": 2.2,
       "place": [
         0,
-        1.32,
-        -0.5
+        1.11,
+        -0.35
       ],
       "colours": {
         "deep": "#6d93aa",

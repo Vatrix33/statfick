@@ -200,11 +200,12 @@ def own():
     found["tongues"] = [stand(38, .8, 0, 1), stand(66, .95), stand(74, .95), stand(52, 1, 22), stand(24, 1.15, 50, 1)]
 
     # ---------- help ----------
-    # A dome of flat panes that stands behind whoever is helped: three-cornered ones, set in from the ground up, bright by turns, that part and rise.
+    # A dome of flat panes that stands on the ground behind whoever is helped: three-cornered ones, set in from the ground up, bright by turns, that part and rise. (It is seen from above: its
+    # rounds are higher in the middle. With a straight foot, half a metre up, it was a glass house that hung in the air.)
     # (Those behind the head are never white: the number is read before them.)
     def dome(storeys, turn, apart=0.0, bright=3):
         r, foot = 46, 45
-        at = lambda up, across: (math.sin(math.radians(across)) * math.cos(math.radians(up)) * r, foot - math.sin(math.radians(up)) * r * 1.98)
+        at = lambda up, across: (math.sin(math.radians(across)) * math.cos(math.radians(up)) * r, foot - math.sin(math.radians(up)) * r * 1.98 - math.cos(math.radians(across)) * math.cos(math.radians(up)) * 9)
         # (The corners of each storey, every other one half a pane aside; the last is the top.)
         rows = [[at(0, a) for a in (-90, -45, 0, 45, 90)], [at(32, a) for a in (-78, -26, 26, 78)], [at(60, a) for a in (-72, 0, 72)], [at(90, 0)]]
         faces = [[] for _ in range(3)]
@@ -266,4 +267,4 @@ BASIC = Element(
     tooth=gem, bit=brilliant, wheel=cut, own=own,
     called={"bolt": "star", "great": "lance", "breaks": "burst", "low": "points", "high": "shards", "run": "runes", "surge": "signs", "falls": "comet", "strong-help": "dome", "curtain": "stones", "fingers": "doorway"},
     # (The star is held by its middle, and is broader than Fire's dart: it needn't be as long. The lance is held by its tip, which comes to the chest.)
-    measures={"bolt": {"size": .8, "grown": 1.75, "held": -19, "begins": -.15}, "great": {"size": 1.15, "grown": 3.2, "held": -50, "begins": -.55, "slows": .9, "on": (-10, -2.4)}, "falls-down": {"size": 1.7, "held": -19}, "high": {"by": 1.06}, "out": {"ink": False}, "ring-beside": {"ink": False}, "tongues-beside": {"ink": False}})
+    measures={"bolt": {"size": .8, "grown": 1.75, "held": -19, "begins": -.15}, "great": {"size": 1.15, "grown": 3.2, "held": -50, "begins": -.55, "slows": .9, "on": (-10, -2.4)}, "falls-down": {"size": 1.7, "held": -19}, "high": {"by": 1.06}, "strong-help": {"by": 1.1, "place": (0, 0, -.35), "foot": 45}, "out": {"ink": False}, "ring-beside": {"ink": False}, "tongues-beside": {"ink": False}})
