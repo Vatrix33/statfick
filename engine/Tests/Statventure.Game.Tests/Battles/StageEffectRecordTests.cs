@@ -114,6 +114,14 @@ public partial class StageEffectRecordTests
         foreach (var colour in new[] { "", "ffffff0", "#fffff", "#fffffff", "#ggffff" })
             Assert.Equal([$"\"{colour}\" isn't a colour (at $.parts[0])"], Of(new StagePart.Tint { Colour = colour }));
         Assert.Empty(Of(new StagePart.Tint { Colour = "#0aF9bE" }));
+        // A light's two colours (the lower one may be left out), and no light so quick that it could flash.
+        Assert.Empty(Of(new StagePart.Light { Colour = "#0aF9bE" }));
+        Assert.Empty(Of(new StagePart.Light { Colour = "#0aF9bE", Horizon = "#f7b96a", Comes = .2, Goes = .2 }));
+        Assert.Equal(["\"warm\" isn't a colour (at $.parts[0])"], Of(new StagePart.Light { Colour = "warm" }));
+        Assert.Equal(["\"\" isn't a colour (at $.parts[0])"], Of(new StagePart.Light { Horizon = "" }));
+        foreach (var quick in new[] { new StagePart.Light { Comes = .19 }, new StagePart.Light { Goes = .19 } })
+            Assert.Contains("0.2", Assert.Single(Of(quick)));
+        Assert.Single(Of(new StagePart.Light { Share = 1.1f }));
         Assert.Equal(["it has no particles (at $.parts[0])"], Of(new StagePart.Sparks()));
         Assert.Empty(Of(new StagePart.Sparks { Effect = Dust }));
         Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));
@@ -181,6 +189,12 @@ public partial class StageEffectRecordTests
                 new StagePart.Hold { At = .12, Lasts = .1 },
             ],
         });
-        Assert.All(new[] { "battle.stage-drawing", "battle.stage-effect" }, type => Assert.Empty(Problems(LibraryRecords.Load(type, "every-field", ".rec"))));
+        // GM7 step D2's: the parts' union of version 2, with the light.
+        LibraryRecords.Ensure("light", new StageEffect
+        {
+            StillAt = .15, StillFor = .5,
+            Parts = [new StagePart.Light { At = .05, Lasts = 1.4, Colour = "#b4482c", Horizon = "#f7b96a", Share = .62f, Comes = .35, Goes = .45 }, new StagePart.Light { Lasts = 1 }, new StagePart.Shake { At = .04, Lasts = .16, Far = 4 }],
+        });
+        Assert.All(new[] { ("battle.stage-drawing", "every-field"), ("battle.stage-effect", "every-field"), ("battle.stage-effect", "light") }, one => Assert.Empty(Problems(LibraryRecords.Load(one.Item1, one.Item2, ".rec"))));
     }
 }

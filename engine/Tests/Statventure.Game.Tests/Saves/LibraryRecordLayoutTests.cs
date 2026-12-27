@@ -44,7 +44,8 @@ public class LibraryRecordLayoutTests
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
     /// that only spells have (259);
-    /// since GM7 step A23 a spell somebody knows.
+    /// since GM7 step A23 a spell somebody knows;
+    /// since GM7 step D2 the light a strong spell throws on the stage (the parts' union is of version 2 with it).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -55,7 +56,7 @@ public class LibraryRecordLayoutTests
              "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
              "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
-             "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
+             "battle.stage-part.hold", "battle.stage-part.light", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
              "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
              "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",

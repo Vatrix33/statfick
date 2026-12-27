@@ -62,6 +62,20 @@ public class SceneTintTests(GpuFixture gpu)
         Assert.True(scene.Refresh());
         Assert.Equal(plain.Select(item => (item.Color, item.Shadow)), view.Items.Select(item => (item.Color, item.Shadow)));
 
+        // A model placed by itself leans too (the ground under a spell's light), the figure doesn't with it.
+        beside.Tint = (red, .5f);
+        Assert.True(scene.Refresh());
+        for (var i = 0; i < plain.Count; i++)
+        {
+            var (before, now) = (plain[i], view.Items[i]);
+            var own = beside.Roots.Any(root => root == (object?)before.Group);
+            Assert.True(Vector4.Distance(own ? Half(before.Color, red) : before.Color, now.Color) < 1e-4f);
+            Assert.True(Vector4.Distance(own ? Half(before.Shadow, red) : before.Shadow, now.Shadow) < 1e-4f);
+        }
+        beside.Tint = default;
+        Assert.True(scene.Refresh());
+        Assert.Equal(plain.Select(item => (item.Color, item.Shadow)), view.Items.Select(item => (item.Color, item.Shadow)));
+
         // A model that casts no shadow, beside a figure that does.
         Assert.All(view.Items, item => Assert.True(item.CastsShadow));
         beside.CastsShadows = false;

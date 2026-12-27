@@ -4,3 +4,11 @@ battle.stage-part 1 union
   3 battle.stage-part.tint
   4 battle.stage-part.shake
   5 battle.stage-part.hold
+
+battle.stage-part 2 union
+  1 battle.stage-part.drawn
+  2 battle.stage-part.sparks
+  3 battle.stage-part.tint
+  4 battle.stage-part.shake
+  5 battle.stage-part.hold
+  6 battle.stage-part.light

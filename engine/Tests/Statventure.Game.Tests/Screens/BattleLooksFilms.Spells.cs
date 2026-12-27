@@ -88,7 +88,7 @@ public partial class BattleLooksFilms
 
     // The stage's own ways to show an effect and what an event says, which it goes when a beat of the battle asks for them.
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Play")]
-    static extern void PlayEffect(StageEffects effects, string[] names, string fighter, string? by, bool still, bool already, bool slopes, double? flies, bool thrown);
+    internal static extern void PlayEffect(StageEffects effects, string[] names, string fighter, string? by, bool still, bool already, bool slopes, double? flies, bool thrown);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Last")]
     static extern void LastEffect(StageEffects effects, string fighter, string name, bool still, bool already);
