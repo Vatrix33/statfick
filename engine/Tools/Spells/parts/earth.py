@@ -208,11 +208,13 @@ SPELLS = {
 
     "Taunting Stone": Whole(
         "For {turns} turns, every enemy's single-target attack has a {drawn}% chance to aim at them instead of its chosen target, and they take {less}% less damage (new: a taunt).",
-        # Less damage of every kind.
+        # Of every attack, a weapon's or a spell's, and of what spreads from one or comes back. The battle doesn't lower by it what a status takes at a turn's start, a Burning or a Bleeding.
         lambda turns, drawn, less: [lasting("ally", effect("taunt-chance", amount=drawn), turns), lasting("ally", effect("incoming-attack-damage-percent", amount=-less), turns)],
         "Mark yourself or an ally with a taunting stone for {turns} turns: enemies' attacks are drawn to them half of the time, and they take {2.amount} less damage.",
         # Ranks of Effect strength raise it, and "half" couldn't follow them.
-        changed={"half of the time": "{amount} of the time"}),
+        changed={"half of the time": "{amount} of the time"},
+        # The record is the same with each answer (a rule for A9).
+        open=("asked by step A5 (A5-Q4, with Water Prison): is it 15% less of what a status takes at a turn's start too (recommended: yes, of all damage, as the text says; today only of attacks)",)),
 
     "Boulder": Whole(
         "{status}, ready for Earth's Topple, and {status_2} (the knock-down's AP loss becomes the Off-Balance).",

@@ -245,7 +245,9 @@ SPELLS = {
         lambda turns, more, lost: [
             lasting("self", effect("spell-power-percent", amount=more), turns), lasting("self", effect("turn-start-max-hp-loss-percent", amount=lost, leavesLastHp=True), turns)],
         "Set yourself alight for {turns} turns: your spells gain {amount} power, but the fire takes {2.amount} of your maximum HP at the start of each of your turns. This spell costs {actionPoints} AP.",
-        changed={"at the start of each of your turns.": "at the start of each of your turns, never your last HP."}),
+        changed={"at the start of each of your turns.": "at the start of each of your turns, never your last HP."},
+        # The record is the same with each answer (Battle.Health.cs, Soak).
+        open=("asked by step A5 (A5-Q3): may an ally fall by the share of it that a Connected Balancer hands them (recommended and built: no, they keep their last HP too)",)),
 
     "Inferno Strike": Whole(
         "A heavy {spell.actionPoints} AP strike; it splashes every other enemy for {splash}% of [X], and has {status}.",

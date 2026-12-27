@@ -235,6 +235,47 @@ public class BattleClassTriggersTests
         Assert.Contains(From(15, leaves: false, beside: new LichManaBarrier()).Told, one => one is ManaLost);
     }
 
+    /// <summary>
+    /// Allies who share such a loss for a Connected Balancer's wearer keep their last HP too (GM7-65 says it of the caster; of the allies it is asked). Where it can take nothing, nobody shares it, and
+    /// nothing is used up against it.
+    /// </summary>
+    [Fact]
+    public void WhatLeavesTheLastHpLeavesItToThoseWhoShareItToo()
+    {
+        // The hero's HP and barrier and the friend's HP after a turn that begins with a loss of a tenth, from so many; what was told of it.
+        static (double Hp, double Barrier, double Friend, List<BattleEvent> Told, Fighter Hero) From(int hp, int friendHp, bool leaves, ActorEquipment worn, double barrier = 0)
+        {
+            var (hero, friend) = (Hero(Skills(Runs(0, 4, new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves })), worn), Friend());
+            var table = Begun(hero, Foe(), friend);
+            table.Use();
+            Hurt(hero, hp);
+            Hurt(friend, friendHp);
+            hero.Barrier = barrier;
+            var told = table.UntilTurnOf(hero).Where(one => one is HpLost or BurdenShared or DamageSoftened or Fell).ToList();
+            return (hero.Sheet.Hp, hero.Barrier, friend.Sheet.Hp, told, hero);
+        }
+        var balancer = new ActorEquipment { Armor = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1" };
+        // An ally takes half of it, which is more than it has left.
+        var (hp, _, friend, told, hero) = From(500, 20, leaves: true, balancer);
+        var share = Math.Floor(hero.MaxHp!.Value / 10);
+        var half = Math.Floor(share / 2);
+        Assert.True(half > 20, "it would defeat the ally");
+        Assert.Equal((500 - (share - half), 1), (hp, friend));
+        Assert.Equal((19, half), (Losses(told, "friend").Single().Amount, told.OfType<BurdenShared>().Single().Each));
+        Assert.DoesNotContain(told, one => one is Fell);
+        Assert.Contains(From(500, 20, leaves: false, balancer).Told, one => one is Fell { Fighter: "friend" });
+        // The wearer can lose nothing: neither does the ally, and nothing is told. With a barrier there is something to share.
+        (hp, _, friend, told, _) = From(1, 20, leaves: true, balancer);
+        Assert.Equal((1, 20), (hp, friend));
+        Assert.Empty(told);
+        (hp, var barrier, friend, _, _) = From(1, 200, leaves: true, balancer, barrier: 300);
+        Assert.Equal((1, 300 - (share - half), 200 - half), (hp, barrier, friend));
+        // A Warding Cord softens the first loss there is, not one of nothing.
+        var cord = new ActorEquipment { Artifact1 = "artifact-warding-cord-artifact" };
+        Assert.DoesNotContain(FighterTally.FirstHitSoftened, From(1, 20, leaves: true, cord).Hero.Tally.Once);
+        Assert.Contains(FighterTally.FirstHitSoftened, From(500, 20, leaves: true, cord).Hero.Tally.Once);
+    }
+
     // ---------- What the effects do ----------
 
     // What happens as the hero uses a skill that does this, and the battle.
