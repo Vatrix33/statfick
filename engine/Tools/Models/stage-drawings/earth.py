@@ -348,14 +348,16 @@ def wall(up):
 
 
 def portal(up, above=None, lands=False):
-    """The great gate: two standing stones behind whoever comes, and a third that comes down across them (`above`: how far it still is)."""
-    foot = 47
-    shapes = stones([([(px * wide, py * 71 * up) for px, py in ((-.5, 0), (-.52, -.94), (-.44, -1), (.46, -1), (.5, -.96), (.48, 0))], x, foot, lean, 4.4) for x, wide, lean in ((-33, 21, 1), (33, 23, -1))])
+    """The great gate: two standing stones behind whoever comes, and a third that comes down across them (`above`: how far it still is). The one toward the enemy is the lower: over it one sees the face
+    of whoever called, who mostly stands there. (Behind a level stone they were hidden.)"""
+    foot, posts = 47, ((-32, 23, 64), (32, 24, 46))
+    down = (posts[0][2] - posts[1][2]) / 64 * up                    # how steeply the third lies
+    shapes = stones([([(-.5 * wide, 0), (-.52 * wide, -high * up + .5 * wide * -down + 3), (-.44 * wide, -high * up - .44 * wide * down), (.46 * wide, -high * up + .46 * wide * down), (.5 * wide, -high * up + .5 * wide * down + 3), (.48 * wide, 0)], x, foot, 0, 4.4)
+                     for x, wide, high in posts])
     if above is not None:
-        y = foot - 71 * up - 8 - above
-        shapes += stones([([(-47, 8), (-48, -5), (-44, -8.5), (10, -9.5), (43, -7), (48, -2), (46, 8)], 0, y, -4 if above else 0, 4)])
+        shapes += stones([([(-46, 8), (-47.5, -5), (-43, -9), (10, -9.5), (43, -7), (48, -2), (46, 8)], 0, foot - (posts[0][2] + posts[1][2]) / 2 * up - 8 - above, math.degrees(math.atan(down)) - (5 if above else 0), 4)])
     if lands:
-        shapes.append(shape("dust", billow(-41, foot - 68, 9, 6, 1, -.4), billow(41, foot - 68, 9, 6, 2, .4)))
+        shapes.append(shape("dust", billow(-40, foot - 64, 9, 6, 1, -.4), billow(40, foot - 42, 9, 6, 2, .4)))
     return shapes
 
 
