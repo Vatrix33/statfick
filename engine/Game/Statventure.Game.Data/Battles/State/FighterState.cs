@@ -185,6 +185,7 @@ public sealed record FighterState
         Effect = timed.Effect is BattleEffect.SavedStatus status ? status with
         {
             Stacks = Math.Clamp(status.Stacks, 1, Math.Max(1, rules.Elements.Statuses[status.Id].MostStacks)), Strength = Math.Max(0, status.Strength), Amount = Math.Max(0, status.Amount),
+            Turns = Math.Clamp(status.Turns, 0, BattleState.Longest),
         } : timed.Effect,
         Aftermath = [.. timed.Aftermath.Where(after => after.Effect is not BattleEffect.SavedStatus).Select(after => after with { Turns = BattleState.Turn(after.Turns, 0) })],
     };

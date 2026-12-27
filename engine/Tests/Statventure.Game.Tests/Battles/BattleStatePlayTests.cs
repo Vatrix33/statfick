@@ -21,7 +21,7 @@ public class BattleStatePlayTests
     static readonly HashSet<string> Rare = [
         "artifact-artifact-banner-of-kings-artifact", "artifact-artifact-phoenix-plume-artifact", "masterwork-hellish-rebuke", "masterwork-seventh-cycle", "masterwork-rootbark", "masterwork-noble-hero",
         "effect-crits-harder", "class-knight", "alone-chronomancer", "alone-enlightened", "hero-flagbearer:raise-standard", "enemy-flagbearer:raise-standard", "behind-a-standard",
-        "hero-necromancer:raise-thrall", "enemy-necromancer:army-of-the-dead", "hero-beastmaster:call-the-pack", "hero-gladiator:duel", "enemy-gladiator:duel", "hero-death-paladin:final-rite",
+        "hero-necromancer:raise-thrall", "enemy-necromancer:army-of-the-dead", "hero-beastmaster:call-the-pack", "hero-bulwark:interpose", "enemy-bulwark:interpose", "guards", "fight-20", "hero-gladiator:duel", "enemy-gladiator:duel", "hero-death-paladin:final-rite",
         "foretell-skill", "foretell-defend", "masterwork-claw-of-beowulf", "uses-consumable-wraithstep-elixir", "run-from-120-6", "mixed-56", "mixed-32", "mixed-69", "mixed-78", "loses", "roster-11", "fight-36", "carries-2",
     ];
 

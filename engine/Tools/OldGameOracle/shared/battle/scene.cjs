@@ -34,7 +34,7 @@
      { "do": "notes" }: the Archivist's, after the battle;
      { "do": "until", "who": id, "times": n }: turns are ended until it is that fighter's (for the n-th time; "ok" says whether it came).
    Any action may have "next": the draws it begins with, and "marked": the target the page has chosen. "field" is laid on the battle as it begins (a season's index).
-   An enemy's "creature" is an old enemy's id: that enemy with its own sheet, phases and all, "spells" and "hp" aside if given; its gear is forged as in
+   An enemy's "creature" is an old enemy's id: that enemy with its own sheet, phases and all, "spells", "classes" and "hp" aside if given; its gear is forged as in
    asked.cjs. A scene "outside" has no battle and no enemies, only { "do": "use", "key" }, the spell book's button there, each time with the Mana and HP of the start
    and the skills in "active" just used ("skills" in the step: those of them still active then).
    Its steps also have "asked", what each draw was for (asked.cjs), "applied", each time a spell's effects were applied: [name, power, elements,
@@ -124,7 +124,7 @@ const enemy = (fighter, index) => fighter.creature ? creature(fighter) : ({
 });
 
 // An enemy as the old game's own file has it; its known spells may be others.
-const creature = ({ creature: id, spells }) => ({ ...data("enemies", id), ...(spells ? { knownSpells: spells } : {}) });
+const creature = ({ creature: id, spells, classes }) => ({ ...data("enemies", id), ...(spells ? { knownSpells: spells } : {}), ...(classes ? { classLevels: classes } : {}) });
 
 // Every fighter as it is now: HP, Mana and the fields that are set.
 function fighters() {

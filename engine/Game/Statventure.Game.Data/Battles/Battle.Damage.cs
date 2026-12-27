@@ -35,6 +35,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>The points of a resistance it doesn't meet, down to 0 (a spell's, and the ranks bought for it).</summary>
     public double Penetration { get; init; }
 
+    /// <summary>No barrier of the one it lands on soaks it (a spell's); what else softens damage does.</summary>
+    public bool PastBarriers { get; init; }
+
     /// <summary>The second element's percentage of the damage, a weapon with an elemental rune; 0: no share is told.</summary>
     public double SecondShare { get; init; }
 
@@ -185,7 +188,11 @@ public sealed partial class Battle
         var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null ? SplitLight(hit, target) : ExpectedLight(hit, target);
         if (saver is null)
             amount = Calmed(hit, target, amount);
+        // (Whose barriers don't count holds until they are asked, for this hit alone: what answers it meets them.)
+        var outer = _pastBarriersOf;
+        _pastBarriersOf = hit.PastBarriers ? target : null;
         var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
+        _pastBarriersOf = outer;
         if (lost > 0 && first)
         {
             hit.By.Tally = hit.By.Tally.Mark(FighterTally.FirstStrikeMade);
@@ -222,11 +229,13 @@ public sealed partial class Battle
         Drink(hit.By, lost);
     }
 
-    // The Bloodmoon Chalice: whatever its bearer's weapons and spells do heals them, a splash and a second strike too (GM5-18).
+    // The Bloodmoon Chalice: whatever its bearer's weapons and spells do heals them, a splash and a second strike too (GM5-18). Then what a spell has put on them for a while that does the same (Crimson Fury).
     void Drink(Fighter by, double lost)
     {
         if (ArtifactEffects<DamageLifestealPercent>(by).ToList() is [var first, ..] chalices)
             Heal(by, Math.Floor(lost * chalices.Sum(chalice => chalice.Effect.Amount) / 100), Of(first.Item), by);
+        foreach (var (thirst, cause, _) in ClassEffects<DamageLifestealPercent>(by).ToList())
+            Heal(by, Math.Floor(lost * thirst.Amount / 100), cause, by);
     }
 
     /// <summary>Whether the hit is Basic damage alone of one who holds the Golden Apex: it splits into four quarters.</summary>

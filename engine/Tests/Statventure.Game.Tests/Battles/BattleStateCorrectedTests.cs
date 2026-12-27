@@ -221,6 +221,8 @@ public class BattleStateCorrectedTests
         // Stacks no more than its kind can have, and its numbers no less than none.
         var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 99, -1, -1))] }).Effects[0].Effect;
         Assert.Equal(new BattleEffect.SavedStatus("chilled", ElementScenes.Rules.Elements.Statuses["chilled"].MostStacks, 0, 0), odd);
+        // How long it was put on for is none if nobody knows it, and no more than anything lasts.
+        Assert.Equal([0, 3, 1000], new[] { -1, 3, 5000 }.Select(turns => ((BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 1, 1, 1) { Turns = turns })] }).Effects[0].Effect).Turns));
         Assert.Equal(1, ((BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("burning", -1, 1, 1))] }).Effects[0].Effect).Stacks);
         // Without an end only what waits for the turn that pays for it (Shocked); a kind that did once and doesn't now has none (GM5-146).
         Assert.Equal(["shocked"], Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("shocked", 1, 1, 0), null), Lasting(status, null)] }).Effects.Select(timed => ((BattleEffect.SavedStatus)timed.Effect).Id));

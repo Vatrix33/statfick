@@ -47,6 +47,20 @@ static class SeededPlay
             CastScenes.Heals(SpellPart.MostWoundedOtherAlly, 30)),
         ["ward"] = Spelled("earth", Spell.Nobody, new SpellPart.Barrier { To = SpellPart.AllAllies, Percent = 30, Turns = 2 }, new SpellPart.EndStatuses { To = SpellPart.MostAfflictedAlly, Statuses = ["burning", "bleeding"] },
             CastScenes.Lasts(SpellPart.OtherAllies, new DefensePercent { Target = "armor", Amount = 10 }, 3)),
+        // Step A9: drains, what is taken and ended, a share of the damage, a surplus and a price, Mana, and an attack with the weapon.
+        ["leech"] = Spelled("blood", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 60) with { Element = SpellPart.Damage.LeastResisted, More = [CastScenes.More(20, new() { NoBuff = true })] },
+            CastScenes.Puts(SpellPart.Target, "bleeding") with { Status = null, OfElement = true, SharePercent = 20, Chance = 60 }, new SpellPart.Drain { Percent = 40, ManaPercent = 10 }, new SpellPart.ManaBurn { To = SpellPart.Target, Percent = 20, Steals = true },
+            new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true }, CastScenes.Lasts(SpellPart.Target, new HealingDisabled()) with { Chance = 30 }),
+        ["rend"] = Spelled("wind", Spell.Nobody, CastScenes.Strikes(SpellPart.AllEnemies, 40) with { Ignores = [SpellPart.Resistance, SpellPart.Barriers] }, new SpellPart.ChangeStatus { To = SpellPart.AllEnemies, Status = "burning", MoreTurns = 2, Strength = 1.5 },
+            new SpellPart.ChangeStatus { To = SpellPart.AllEnemies, Status = "chilled", Renews = true }, new SpellPart.SpendStatus { To = SpellPart.AllEnemies, Status = "burning", MorePercent = 50, Chance = 40 },
+            new SpellPart.Heal { To = SpellPart.MostWoundedAlly, DamagePercent = 30, Shared = true }, new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 20, Turns = 2 }),
+        ["charge"] = Spelled("fire", Spell.Enemy, new SpellPart.WeaponAttack { To = SpellPart.Target, WeaponPercent = 50 }, new SpellPart.WeaponAttack { To = SpellPart.AllEnemies, WeaponPercent = 25 }, CastScenes.Strikes(SpellPart.Target, 20),
+            new SpellPart.Damage { To = SpellPart.AnotherEnemy, DamagePercent = 50 }),
+        ["tide"] = Spelled("water", Spell.Ally, new SpellPart.Heal { To = SpellPart.Ally, Percent = 100, PaidPercent = 100 }, new SpellPart.Barrier { To = SpellPart.Ally, SurplusPercent = 100, Turns = 3 }, CastScenes.Heals(SpellPart.Ally, 50),
+            new SpellPart.Heal { To = SpellPart.MostWoundedOtherAlly, SurplusPercent = 100 }, new SpellPart.Mana { To = SpellPart.Ally, Percent = 10, MaxManaPercent = 5 }, new SpellPart.Mana { To = SpellPart.Self, CostPercent = 50 },
+            new SpellPart.GiveMana { To = SpellPart.Ally, Percent = 10, GainPercent = 120 }, CastScenes.Lasts(SpellPart.AllAllies, new HealingManaPercent { Amount = 10 }, 3)) with { HpPercent = 5 },
+        ["hunger"] = Spelled("blood", Spell.Nobody, CastScenes.Lasts(SpellPart.Self, new DamageLifestealPercent { Amount = 10 }, 3), CastScenes.Lasts(SpellPart.AllAllies, new WeaponLifestealPercent { Amount = 15 }, 3),
+            CastScenes.Lasts(SpellPart.Self, new TurnStartMaxHpLossPercent { Amount = 3 }, 3)),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

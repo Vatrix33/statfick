@@ -245,6 +245,7 @@ sealed class BattleStory
         EffectBegan began => Begun(began),
         EffectCured cured => Cured(cured),
         EffectDispelled dispelled => Note(Unravelled(dispelled)),
+        NothingToDispel(var id, var cause) => Note($"{cause.Name} finds no buff to end on {Named(id).Them}."),
         EffectRefused refused => Note(Refused(refused)),
         NothingToCure(var id, var cause) => Note($"{cause.Name} finds {(cause.Kind == CauseKind.Item ? "nothing to cure on" : "no debuff to remove from")} {Named(id).Them}."),
 
@@ -437,6 +438,13 @@ sealed class BattleStory
             Rest<ManaRestored>(mana => mana.Cause == cause);
             return $"{cause.Name} drains {Number(amount)} Mana from {who.Them} and shares it among {(by is null || OfParty(by) ? "the party" : "the enemies")}.";
         }
+        // A spell hands the caster's own on, or takes somebody else's for its caster.
+        if (by != id && cause.Kind == CauseKind.Spell && Next<ManaRestored>(mana => (by is null ? mana.Fighter != id : mana.Fighter == by) && mana.Cause == cause) is { } gained)
+        {
+            var to = Named(gained.Fighter);
+            return by is null ? $"{who.Subject} {who.Does("give")} {Mana(amount)} to {to.Them}, who {to.Does("gain")} {Number(gained.Amount)}."
+                : $"{cause.Name} siphons {Number(amount)} Mana from {who.Them}{(gained.Amount == amount ? "" : $", of which {to.Them} {to.Does("gain")} {Number(gained.Amount)}")}.";
+        }
         return by is null || by == id ? $"{who.Subject} {who.Does("lose")} {Mana(amount)} to {cause.Name}." : $"{cause.Name} burns {Number(amount)} Mana from {who.Them}.";
     }
 
@@ -477,6 +485,7 @@ sealed class BattleStory
         return timed.Effect switch
         {
             BattleEffect.Status status => Note($"{who.Subject} {who.Is} {name}{(status.Stacks > 1 ? $" ({status.Stacks}×)" : "")}{turns}."),
+            BattleEffect.Held { Effect: HealingDisabled } => Note($"{who.Subject} can't be healed{turns}."),
             BattleEffect.StatusWard => Note($"{who.Subject} {who.Is} {name}{turns}."),
             _ when source is [.. var worn, "aftermath"] => Note($"{string.Join(":", worn)} fades and takes its toll on {who.Them}."),
             BattleEffect.Trap => Note($"{by.Subject} {by.Does("place")} {name}{(by == who ? "" : $" around {who.Them}")}."),

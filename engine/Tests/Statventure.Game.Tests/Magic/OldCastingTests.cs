@@ -22,11 +22,6 @@ public class OldCastingTests
     /// </summary>
     static readonly (string Why, string Scenes)[] Known =
     [
-        ("A9 lifeSteal", "hemorrhage-lance-blood-damage* gear-plasma-blade/6 gear-hellish-rebuke/6 gear-staff-of-the-guild/6 gear-doctors-orders/6 gear-rootbark/6 "
-            + "r-9-ignoring-armor-does-nothing/0 r-30-the-caster-falls-and-is-healed/0 heal-by-doctors-orders/4 heal-with-menders-thimble-and-triage-pouch/4 "
-            + "drain-weakened-undead-and-an-enemys/0"),
-        ("A9 manaSiphonPercent", "mana-needle-basic-damage* siphon-more-than-there-is/0"),
-        ("A9 restore-mana", "ocean-without-shores-water-support* mana-spring-water-support* heal-whom-nothing-heals/2"),
         ("A10 melee-retaliation", "lightning-form-lightning-support* crimson-shroud-blood-support*"),
         ("A10 next-melee-attack", "crimson-pact-blood-support* knocked-earth-damage* electrocute-lightning-damage* r-16-a-knock-ends-a-longer-stun-too/0"),
         ("A10 unarmed-bonus-damage", "rock-body-earth-support*"),
@@ -50,6 +45,8 @@ public class OldCastingTests
             + "outside-with-a-skill-that-waits-for-a-fire-spell outside-with-two-skills outside-with-a-skill-and-too-little-mana"),
         ("C2: the spell book's button", "refused-from-the-book-on-anothers-turn/1 r-5-nobody-is-asked/0"),
         ("GM9: an enemy's file", "r-8-an-instant-death-on-a-boss r-8-an-instant-death-at-a-phases-floor"),
+        ("mended: a caster who falls does nothing more (GM5-7, R 30)", "r-30-the-caster-falls-and-is-healed/0"),
+        ("mended: less healing received is less from a drain too (GM5-6)", "drain-weakened-undead-and-an-enemys/0"),
         ("mended: a hit that is for nobody doesn't strike its caster (R 17)", "r-17-damage-without-a-recipient/0"),
         ("mended: a shorter stun ends no longer one (GM5-8, R 16)", "r-16-a-short-stun-ends-a-long-one/0"),
         ("mended: no miss goes by the element (R 1)", "r-1-an-area-spell-forgets-its-element r-1-and-misses-of-one-element-never-count"),
@@ -98,10 +95,10 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("113 scenes to their end, 790 steps, 335 spells cast, 33 refused, 53 looks at the numbers, 42 effects a turn longer (GM5-16)", told);
+        Assert.Equal("131 scenes to their end, 870 steps, 373 spells cast, 33 refused, 63 looks at the numbers, 42 effects a turn longer (GM5-16)", told);
     }
 
-    sealed class Tally
+    internal sealed class Tally
     {
         public int Whole, Steps, Cast, Refused, Numbers, Longer;
 
@@ -123,7 +120,7 @@ public class OldCastingTests
         {
             var (part, step) = PartOf(id, effect);
             if (part is not null)
-                parts.Add(part);
+                parts.AddRange([part, .. TakenBy(effect)]);
             waits ??= step ?? (part is null ? null : LaterSteps.Of(part) is { } later ? $"{later} {effect.GetProperty("type").GetString()}" : null);
         }
         double Of(string name) => old.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : 0;
@@ -142,6 +139,17 @@ public class OldCastingTests
             Casters = old.TryGetProperty("requiredCasterEnemyId", out var one) && one.ValueKind == JsonValueKind.String ? [one.GetString()!]
                 : Listed(old, "requiredCasterEnemyIds").Select(caster => caster.GetString()!).ToList() is { Count: > 0 } several ? several : null,
         }, waits);
+    }
+
+    // What the caster takes by a hit: a share of the damage as HP, and Mana from whoever is struck.
+    static IEnumerable<SpellPart> TakenBy(JsonElement effect)
+    {
+        if (effect.GetProperty("type").GetString() != "damage")
+            yield break;
+        if (Number(effect, "lifeSteal") is not 0 and var share)
+            yield return new SpellPart.Drain { Percent = Math.Round(share * 100, 6) };
+        if (Number(effect, "manaSiphonPercent") is not 0 and var percent)
+            yield return new SpellPart.ManaBurn { To = effect.GetProperty("recipient").GetString()!, Percent = percent, Steals = true };
     }
 
     // What an old effect is among the parts, and why it is none yet.
@@ -163,12 +171,11 @@ public class OldCastingTests
                 if (Number(effect, "raceDamagePercent") is not 0 and var against)
                     more.Add(new() { When = new() { Races = [.. Listed(effect, "raceIds").Select(race => race.GetString()!)] }, Percent = against });
                 // An Armor that is pierced never met a spell (R 9).
-                return (new SpellPart.Damage { To = to, Percent = power ? 100 : amount, More = more.Count > 0 ? more : null },
-                    Number(effect, "lifeSteal") != 0 ? "A9 lifeSteal" : Number(effect, "manaSiphonPercent") != 0 ? "A9 manaSiphonPercent" : null);
+                return (new SpellPart.Damage { To = to, Percent = power ? 100 : amount, More = more.Count > 0 ? more : null }, null);
             case "heal":
                 return (new SpellPart.Heal { To = to, Percent = power ? 100 : null, Amount = power ? null : amount, MaxHpPercent = Number(effect, "maxPercent") is not 0 and var most ? most : null }, null);
             case "restore-mana":
-                return (null, "A9 restore-mana");
+                return (new SpellPart.Mana { To = to, Percent = power ? 100 : amount == 0 ? null : throw new InvalidOperationException($"{id}: {effect}"), MaxManaPercent = Number(effect, "maxPercent") is not 0 and var filled ? filled : null }, null);
             case "remove-random-debuff":
                 return (new SpellPart.Cure { To = to, Amount = 1 }, null);
             case "instant-death-per-thousand":
@@ -176,7 +183,7 @@ public class OldCastingTests
             case "melee-retaliation" or "next-melee-attack" or "unarmed-bonus-damage":
                 return (null, $"A10 {type}");
             case "weapon-charge-all-enemies":
-                return (null, $"A9 {type}");
+                return (new SpellPart.WeaponAttack { To = to, WeaponPercent = amount }, null);
             case "seal-wound" or "storm-surge":
                 return (null, $"GM13 {type}");
             // Armor for the spell's power is a barrier in the new spells; the last is one no game has.
@@ -234,7 +241,8 @@ public class OldCastingTests
     // ---------- The scenes ----------
 
     // Plays a scene beside the old game's record; gives why the port parts from it, if it does.
-    static string? Follow(string name, JsonElement input, JsonElement output, List<string> wrong, Tally tally)
+    // The scenes of a test of its own name where they part (known), and may have classes.
+    internal static string? Follow(string name, JsonElement input, JsonElement output, List<string> wrong, Tally tally, IReadOnlyDictionary<string, string>? known = null)
     {
         if (input.TryGetProperty("outside", out _))
             return "B4: use outside a battle";
@@ -265,7 +273,7 @@ public class OldCastingTests
         {
             if (form.TryGetProperty("creature", out _))
                 return "GM9: an enemy's file";
-            if (form.TryGetProperty("classes", out _))
+            if (form.TryGetProperty("classes", out _) && known is null)
                 return "A20: classes";
             foreach (var effect in Listed(form, "effects"))
                 switch (effect.GetProperty("type").GetString())
@@ -360,7 +368,7 @@ public class OldCastingTests
             {
                 happened = what switch
                 {
-                    "attack" => battle.Attack(target!),
+                    "attack" => battle.Attack(target!), "guard" => battle.Guard(), "evade" => battle.Evade(),
                     "cast" => battle.Cast(spell!, target, second),
                     _ => Until(battle, Text("who")!, action.TryGetProperty("times", out var times) ? times.GetInt32() : 1),
                 };
@@ -386,8 +394,8 @@ public class OldCastingTests
         // What differs is wrong, unless it is known why.
         string? Told()
         {
-            if (WhyParted.TryGetValue($"{name}/{step}", out var known))
-                return known;
+            if ((known ?? WhyParted).TryGetValue($"{name}/{step}", out var why))
+                return why;
             wrong.AddRange(differ.Select(one => $"{name} {step}: {one}   [{string.Join(" / ", log)}]"));
             return null;
         }

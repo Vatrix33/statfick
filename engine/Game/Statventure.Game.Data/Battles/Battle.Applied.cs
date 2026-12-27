@@ -57,7 +57,7 @@ public sealed partial class Battle
         switch (applied.Effect)
         {
             case Heal heal:
-                Heal(fighter, CombatRules.Restored(source.Of(heal.Amount), MaximaOf(fighter).Hp, source.Of(heal.MaxPercent)), source.Cause, user);
+                HealAs(user, fighter, CombatRules.Restored(source.Of(heal.Amount), MaximaOf(fighter).Hp, source.Of(heal.MaxPercent)), source.Cause);
                 return;
             case RestoreMana mana:
                 RestoreMana(fighter, CombatRules.Restored(source.Of(mana.Amount), MaximaOf(fighter).Mana, source.Of(mana.MaxPercent)), source.Cause);
@@ -132,7 +132,11 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled => [new BattleEffect.Held(effect)],
+            HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            WeaponLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            TurnStartMaxHpLossPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             _ => [],
         };
     }
@@ -145,7 +149,6 @@ public sealed partial class Battle
     {
         IncomingElementDamagePercent e => e.Amount > 0,
         IncomingWeaponHitPercent e => e.Amount > 0,
-        TurnStartMaxHpLossPercent e => e.Amount > 0,
         IncomingDefeatChanceTimes e => e.Times > 1,
         DamageDealtPercent e => e.Amount < 0,
         MaxHpPercent e => e.Amount < 0,
@@ -155,11 +158,8 @@ public sealed partial class Battle
         InterceptAllyAttackChance e => e.Amount < 0,
         HealingGivenPercent e => e.Amount < 0,
         DrainHealingPercent e => e.Amount < 0,
-        HealingManaPercent e => e.Amount < 0,
-        DamageLifestealPercent e => e.Amount < 0,
-        WeaponLifestealPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
-        FleeDisabled or HealingDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        FleeDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
         // The immunities, whoever can't be chosen, a duel, an ally that is guarded, a barrier.
         _ => false,
     };

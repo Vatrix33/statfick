@@ -71,7 +71,7 @@ public class BattleCastingTests
             ["long"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { ActionPoints = 90, Mana = 100_000 }, ["theirs"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Casters = ["talos", "juila"] },
             ["bodies"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { UsesFallen = 2 }, ["thrall"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", FromFallen = true, MostActive = 1 }),
             ["wolf"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", MostActive = 2 }), ["ghost"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "ghost" }),
-            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Drain { Percent = 50 }), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
+            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new FleeDisabled())), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
         };
         var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 10).Sheet, new());
         var (hero, friend, fallen, foe, other) = (Hero(), Friend(), Friend(id: "fallen"), Foe(), Foe(id: "other"));
@@ -543,7 +543,7 @@ public class BattleCastingTests
     [Fact]
     public void ASpellWithAPartNoRuleKnowsIsRefusedAndTheTestsMayCastTheRest()
     {
-        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Drain { Percent = 50 }, Slows(SpellPart.Target)) };
+        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new FleeDisabled()), Slows(SpellPart.Target)) };
         var (hero, foe) = (Hero(), Foe());
         Assert.Equal(Refusal.SpellUnfinished, Begun(RulesWith(spells), hero, foe).Battle.WhyNotCast(Id, foe));
         (hero, foe) = (Hero(), Foe());

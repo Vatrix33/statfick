@@ -17,10 +17,13 @@ public sealed partial class Battle
     /// it for an enemy; no more than is missing, but what is too much may become a barrier by the healer's classes. Nothing for
     /// the fallen and for a race that can't be healed. A Connected Balancer's wearer shares it first. Gives what came back.
     /// </summary>
-    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer)
+    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer) => Healed(fighter, amount, cause, healer).Gain;
+
+    /// <summary>The same, with all that came of it.</summary>
+    Healing Healed(Fighter fighter, double amount, Cause cause, Fighter? healer)
     {
         if (!fighter.Alive || CantBeHealed(fighter))
-            return 0;
+            return default;
         var burden = TakeBurden(fighter, amount);
         amount = burden?.Kept ?? amount;
         var triage = healer is null || healer == fighter ? 0 : ClassTotal<LowHpHealingPercent>(healer, effect => IsWounded(healer, effect.ThresholdPercent) ? effect.Amount : 0);
@@ -35,9 +38,10 @@ public sealed partial class Battle
         }
         if (healer is not null && healed > gain)
             Ward(fighter, healed - gain, healer);
+        var all = gain;
         if (burden is not null)
-            Spread(fighter, burden, healing: true, ally => Heal(ally, burden.Each, cause, healer));
-        return gain;
+            Spread(fighter, burden, healing: true, ally => all += Heal(ally, burden.Each, cause, healer));
+        return new(gain, all, healed - gain, healed > gain ? amount * (healed - gain) / healed : 0);
     }
 
     // What a healing had too much joins the barrier, up to a share of the maximum HP; one that is bigger already stays (GM5-8, fault 11).
@@ -197,8 +201,13 @@ public sealed partial class Battle
         return new(Share(MaximaOf(fighter).Hp, Math.Max(0, tonic.Percent)), Of(phoenix), Rises: true);
     }
 
-    static double Absorb(Fighter fighter, double amount)
+    double Absorb(Fighter fighter, double amount)
     {
+        if (_pastBarriersOf == fighter)
+        {
+            _pastBarriersOf = null;
+            return 0;
+        }
         var left = amount;
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).OrderBy(timed => timed.Ends ?? int.MaxValue).ToList())
         {
@@ -221,7 +230,7 @@ public sealed partial class Battle
     // A share of a maximum in percent: whole, and 1 at the least.
     static double Share(double maximum, double percent) => Math.Max(1, Math.Floor(maximum * percent / 100));
 
-    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
+    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any() || ClassEffects<HealingDisabled>(fighter).Any();
 
     // What the two wear does to it; an inert one wears nothing.
     double HealingFactor(Fighter fighter, Fighter? healer)

@@ -63,6 +63,7 @@ public class BattleStoryTests
     static Cause Worn(string name) => Item(Artifact(name));
     static Cause Pack(string name) => Item($"consumable-{name}");
     static Cause Class(string id, string? name = null) => new(CauseKind.Class, id, name ?? Kit.Skill(id)?.Name ?? Kit.Passives.First(passive => passive.Id == id).Name);
+    static Cause Cast(string id, string name) => new(CauseKind.Spell, id, name);
     static Cause Lasting(string key, string name) => new(CauseKind.Effect, key, name);
 
     static readonly Cause Rally = Class("hero:rally"), Beast = new(CauseKind.Race, "undead", "Undead"), Own = new(CauseKind.Nature, Foe, "Bandit Captain");
@@ -233,6 +234,15 @@ public class BattleStoryTests
         Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from Bandit Captain and shares it among the party.",
             new ManaLost(Foe, 12, Sunder, You),
             new ManaRestored(You, 6, Sunder), new ManaRestored(Mira, 6, Sunder)),
+        // A spell's: burnt, taken, and the caster's own handed on.
+        Says(None, "Mana Fracture burns 12 Mana from Bandit Captain.", new ManaLost(Foe, 12, Cast("mana-fracture", "Mana Fracture"), You)),
+        Says("Dark Siphon siphons 12 Mana from Enemy 1.", "Dark Siphon siphons 12 Mana from Bandit Captain.", new ManaLost(Foe, 12, Cast("dark-siphon", "Dark Siphon"), You), new ManaRestored(You, 12, Cast("dark-siphon", "Dark Siphon"))),
+        Says("Dark Siphon siphons 12 Mana from You.", "Dark Siphon siphons 12 Mana from you, of which Bandit Captain gains 5.", new ManaLost(You, 12, Cast("dark-siphon", "Dark Siphon"), Foe), new ManaRestored(Foe, 5, Cast("dark-siphon", "Dark Siphon"))),
+        Says("Dark Siphon siphons 12 Mana from Enemy 1.", "Dark Siphon siphons 12 Mana from Bandit Captain, of which you gain 5.", new ManaLost(Foe, 12, Cast("dark-siphon", "Dark Siphon"), You), new ManaRestored(You, 5, Cast("dark-siphon", "Dark Siphon"))),
+        Says(None, "You cast Mana Transfer (10 Mana, 3 AP). / You give 39 Mana to Mira Fenwick, who gains 46.",
+            new SpellCast(You, Mira, Cast("mana-transfer", "Mana Transfer"), 3, 2), new ManaLost(You, 10, Cast("mana-transfer", "Mana Transfer"), You), new ManaLost(You, 39, Cast("mana-transfer", "Mana Transfer"), null),
+            new ManaRestored(Mira, 46, Cast("mana-transfer", "Mana Transfer"))),
+        Says(None, "Mira Fenwick gives 39 Mana to you, who gain 46.", new ManaLost(Mira, 39, Cast("mana-transfer", "Mana Transfer"), null), new ManaRestored(You, 46, Cast("mana-transfer", "Mana Transfer"))),
         Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from you and shares it among the enemies.", new ManaLost(You, 12, Sunder, Foe), new ManaRestored(Foe, 12, Sunder)),
         Says("You restores Ki (3/4).", "You restore Ki (3/4).", new KiRestored(You, 1, 3, Rally)),
         Says(None, "You gain 2 Blood Supplies (3 left).", new BloodSuppliesChanged(You, 2, 3, Rally)),
@@ -303,6 +313,8 @@ public class BattleStoryTests
             Began(You, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(You, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
             Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
             Began(Wolf, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 3, You)),
+        Says(None, "Bandit Captain can't be healed for 2 turns.", Began(Foe, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 2, You)),
+        Says(None, "You can't be healed for 1 turn.", Began(You, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 1, Foe)),
         Says(None, "You gain Watchtower for 2 turns.", Began(You, "watchtower", "Watchtower", new BattleEffect.DamagePercent(10), 2, You)),
         Says("You is stunned by Rally the Line.", "You are stunned by Rally the Line.", Began(You, "hero:rally:stun", "Stunned", new BattleEffect.Stun(), 1, Foe)),
         Says("You challenges Enemy 1 to a protected duel.", "You challenge Bandit Captain to a protected duel.", Began(You, "hero:x:duel", "Duel", new BattleEffect.Duel(Foe), 2, You), Began(Foe, "hero:x:duel", "Duel", new BattleEffect.Duel(You), 2, You)),
@@ -323,6 +335,9 @@ public class BattleStoryTests
         Says(None, "Panacea frees you: no AP lost on your next turn.", new LossesLifted(You, new(1), Pack("panacea"))),
         Says("You attacks Enemy 1 with Longsword: 0 damage. / You unravels Barkskin Tonic.", "You attack Bandit Captain with Longsword: 0 damage. / You unravel Bandit Captain's Barkskin Tonic.", Lands(You, Foe), new EffectDispelled(Foe, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
         Says(None, "Bandit Captain activates Unravel. / Bandit Captain unravels your Barkskin Tonic.", new SkillUsed(Foe, You, Class("x", "Unravel"), 2), new EffectDispelled(You, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
+        Says(None, "Dispel Magic finds no buff to end on Bandit Captain.", new NothingToDispel(Foe, Cast("dispel-magic", "Dispel Magic"))),
+        Says(None, "Dispel Magic finds no buff to end on you.", new NothingToDispel(You, Cast("dispel-magic", "Dispel Magic"))),
+        Says(None, "Oblivion Needle unravels Bandit Captain's Barkskin Tonic.", new EffectDispelled(Foe, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Cast("oblivion-needle", "Oblivion Needle"))),
         Says(None, "Unravel unravels your Barkskin Tonic.", new EffectDispelled(You, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
         Says("Enemy 1 resists the stun from Paralytic Toxin.", "Bandit Captain resists the stun from Paralytic Toxin.", new EffectRefused(Foe, new("x", "Stunned", new BattleEffect.Stun()), Pack("paralytic-toxin"))),
         Says(None, "Bandit Captain can't be Frozen.", new EffectRefused(Foe, new("x", "Frozen", Status("frozen")), Rally)),

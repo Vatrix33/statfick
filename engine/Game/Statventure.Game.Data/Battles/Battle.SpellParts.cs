@@ -4,8 +4,8 @@ using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
-// What the parts of a spell do (GM7 step A8; the old applyEffects as a spell's, combat.js 4070–4255; Docs/Game/Magic.md, "A cast, in order", 8 and 9): hits, healing,
-// barriers, statuses, their end, cures and what lasts. What the later steps bring is passed over (Magic/LaterSteps.cs).
+// What the parts of a spell do (GM7 steps A8 and A9; the old applyEffects as a spell's, combat.js 4070–4255; Docs/Game/Magic.md, "A cast, in order", 8 and 9): hits, healing,
+// barriers, statuses, their end, cures and what lasts; more of hits in Battle.SpellHits.cs, of what is given in Battle.SpellHelp.cs. What the later steps bring is passed over (Magic/LaterSteps.cs).
 public sealed partial class Battle
 {
     /// <summary>Whether a part can't be played yet.</summary>
@@ -14,13 +14,22 @@ public sealed partial class Battle
     // One part, for all it is for.
     void Play(Casting cast, int at)
     {
-        var (part, caster, cause) = (cast.Parts[at], cast.Caster, cast.Cause);
-        if (WaitsForAStep(part))
+        var (part, caster) = (cast.Parts[at], cast.Caster);
+        if (WaitsForAStep(part) || GivesNothing(cast, part))
             return;
         switch (part)
         {
             case SpellPart.Damage hit:
                 Strike(cast, hit, at);
+                return;
+            case SpellPart.WeaponAttack attack:
+                AttackWith(cast, attack);
+                return;
+            case SpellPart.Drain drain:
+                Drain(cast, drain);
+                return;
+            case SpellPart.Heal heal:
+                Heal(cast, heal, at);
                 return;
             // One that is drawn with the hit before it is whom that struck, not another.
             case SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } when cast.Parts.Take(at).Any(before => Brings(before, part)):
@@ -31,21 +40,15 @@ public sealed partial class Battle
                 StrikeEach(HitOf(cast, 0), [.. bearers.Where(one => one.Side != caster.Side)], foe => TouchOf(cast, at, foe));
                 foreach (var ally in bearers.Where(one => one.Side == caster.Side))
                     if (caster.Alive)
-                        HelpWith(cast.Numbers.Spell.Element, 0, caster, ally, TouchOf(cast, at, ally), cause);
+                        Help(cast, ally, TouchOf(cast, at, ally));
                 return;
         }
         foreach (var one in RecipientsOf(cast, part))
             if (caster.Alive && (part.Chance is not { } chance || Roll(chance)))
             {
-                if (part is SpellPart.Heal heal)
-                {
-                    cast.Done = HealingOf(cast, heal, one);
-                    HelpWith(cast.Numbers.Spell.Element, cast.Done, caster, one, TouchOf(cast, at, one), cause);
-                    continue;
-                }
                 // Whatever a spell does for an ally, its element does what it does to them (any Water spell puts out a fire).
                 if (one.Side == caster.Side)
-                    HelpWith(cast.Numbers.Spell.Element, 0, caster, one, new(), cause);
+                    Help(cast, one, new());
                 Give(cast, part, one);
             }
     }
@@ -58,7 +61,7 @@ public sealed partial class Battle
         switch (part)
         {
             case SpellPart.Barrier barrier:
-                Afflict(one, Lasting(one, source.Key, cause.Name, new BattleEffect.TimedBarrier(Math.Max(1, SpellNumbers.Down(PowerOf(cast, barrier.Percent)))), barrier.Turns ?? 1, caster), source);
+                Afflict(one, Lasting(one, source.Key, cause.Name, new BattleEffect.TimedBarrier(BarrierOf(cast, barrier)), barrier.Turns ?? 1, caster), source);
                 break;
             case SpellPart.EndStatuses ends:
                 // As with what an element ends on allies, one that nothing takes away stays.
@@ -66,8 +69,25 @@ public sealed partial class Battle
                     Wash(one, timed, cause);
                 break;
             case SpellPart.Cure cure:
-                CureUpTo(one, cure.Amount ?? Cure.Everything, cause, cure.First is { Count: > 0 } first ? timed => timed.Effect is BattleEffect.Status status && first.Contains(status.Id) : null,
-                    cure.Lowers is { } attribute ? timed => Lowers(timed.Effect, attribute) : null, cure.Newest is true);
+                CureOf(cast, cure, one);
+                break;
+            case SpellPart.Mana mana:
+                RestoreMana(one, ManaOf(cast, mana, one), cause);
+                break;
+            case SpellPart.GiveMana gift:
+                HandOn(cast, gift, one);
+                break;
+            case SpellPart.ManaBurn burn:
+                BurnMana(cast, burn, one);
+                break;
+            case SpellPart.ChangeStatus change:
+                Change(change, one);
+                break;
+            case SpellPart.SpendStatus spend:
+                Spend(cast, spend, one);
+                break;
+            case SpellPart.Dispel dispel:
+                Dispel(cast, dispel, one);
                 break;
             case SpellPart.Lasting lasting:
                 var more = MoreFor(lasting.More, one, cast);
@@ -83,26 +103,31 @@ public sealed partial class Battle
     // A hit, each strike of it on those it is for who still stand.
     void Strike(Casting cast, SpellPart.Damage part, int at)
     {
-        var hit = HitOf(cast, PowerOf(cast, part.Percent), part.Element) with { Penetration = part.Penetration ?? 0, Charge = LetGo(cast.Caster) };
+        // A share of the damage before it has the caster's bonuses in it (GM5-9); one of nothing strikes nobody.
+        if (part.DamagePercent is not null && cast.Dealt == 0)
+            return;
+        var hit = HitOf(cast, part.DamagePercent is null ? PowerOf(cast, part.Percent) : SpellNumbers.Exact(ShareOf(cast, part.DamagePercent, null))) with
+        {
+            Penetration = part.Ignores?.Contains(SpellPart.Resistance) == true ? double.PositiveInfinity : part.Penetration ?? 0, PastBarriers = part.Ignores?.Contains(SpellPart.Barriers) == true,
+            Settled = part.DamagePercent is not null, Charge = LetGo(cast.Caster),
+        };
         for (var strike = 0; strike < (part.Strikes ?? 1) && cast.Caster.Alive; strike++)
         {
             // Whose miss wasn't drawn yet it is drawn for now; one drawn for this strike may be missed each time.
             var struck = RecipientsOf(cast, part).Where(foe => !(foe.Side != cast.Caster.Side && (part.To == SpellPart.RandomEnemy ? MissedNow(cast, foe) : Misses(cast, foe)))
                 && (part.Chance is not { } chance || Roll(chance))).ToList();
             cast.Struck.UnionWith(struck);
-            cast.Dealt += StrikeEach(hit, struck, foe => TouchOf(cast, at, foe) with { DamagePercent = MoreFor(part.More, foe, cast), ReactionStrength = part.ReactionStrength ?? 1 }).Sum();
-            cast.Done = cast.Dealt;
+            Count(cast, struck, StrikeEach(hit, struck, foe => TouchOf(cast, at, foe) with
+            {
+                Element = ElementOf(cast, part, foe), DamagePercent = MoreFor(part.More, foe, cast), ReactionStrength = part.ReactionStrength ?? 1,
+            }));
         }
     }
 
-    static Hit HitOf(Casting cast, double power, string? element = null) => new(power, [element ?? cast.Numbers.Spell.Element], HitKind.Spell, cast.Caster, cast.Cause);
+    static Hit HitOf(Casting cast, double power) => new(power, [cast.Numbers.Spell.Element], HitKind.Spell, cast.Caster, cast.Cause);
 
     // A share of the power, or none.
     static double PowerOf(Casting cast, double? percent) => SpellNumbers.Exact(cast.Numbers.Power * (percent ?? 0) / 100);
-
-    // All of it one sum, rounded down once (GM7-52). Less than none heals nobody and is a share of nothing, as everywhere.
-    static double HealingOf(Casting cast, SpellPart.Heal heal, Fighter one) =>
-        SpellNumbers.Down((PowerOf(cast, heal.Percent) + (heal.Amount ?? 0) + MaximaOf(one).Hp * (heal.MaxHpPercent ?? 0) / 100) * (1 + MoreFor(heal.More, one, cast) / 100));
 
     // ---------- The statuses that come with a hit or a healing ----------
 
@@ -122,14 +147,14 @@ public sealed partial class Battle
     {
         var statuses = Enumerable.Range(at, cast.Parts.Count - at)
             .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
-            .Select(later => ChanceOf(cast, (SpellPart.PutStatus)cast.Parts[later], one));
+            .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
         return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null };
     }
 
-    static StatusChance ChanceOf(Casting cast, SpellPart.PutStatus status, Fighter one)
+    StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)
     {
         var more = 1 + MoreFor(status.More, one, cast) / 100;
-        return new(status.Status!, status.Chance ?? 100, status.Turns)
+        return new(StatusFor(cast, at, status, one), status.Chance ?? 100, status.Turns)
         {
             Stacks = status.Stacks ?? 1, SharePercent = (status.SharePercent ?? 0) * more, Strength = status.Strength ?? 1,
             Amount = SpellNumbers.Exact((PowerOf(cast, status.Percent) + MaximaOf(one).Hp * (status.MaxHpPercent ?? 0) / 100) * more),
