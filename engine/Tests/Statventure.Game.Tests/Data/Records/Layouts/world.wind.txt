@@ -1,0 +1,3 @@
+world.wind 1
+  1 from: float64 (required)
+  2 spread: float64 = 0

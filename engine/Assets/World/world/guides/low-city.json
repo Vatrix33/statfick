@@ -1,0 +1,85 @@
+{
+  "$types": {
+    "world.guide": 1,
+    "world.path": 1,
+    "world.point": 1,
+    "world.path-piece": 1,
+    "world.path-points": 1
+  },
+  "region": "low-city",
+  "settlements": {
+    "ebbgate": "Ebbgate stands on the roofs of the old capital and keeps its wine in the attics. On still days you can lean over the wall and read the street names.",
+    "saltstair": "Forty white steps go down from the market into the water, and nobody has counted how many follow. Pilgrims come to hear the bells; most of them leave before dark."
+  },
+  "ground": {
+    "the-sea-gate": "The harbour quarter, where the water deepens to the waist and the floor is silt. The great arch still stands, with eight bell towers round it.",
+    "the-long-avenue": "The palace road, raised and paved, a hand's breadth under water and dead straight from Ebbgate to the Sea Gate. Quicker than the roofs, and watched.",
+    "roof-shallows": "Knee-deep, very clear water over the old quarters. You walk on roof ridges and wall tops, and look down into the streets. It is ground to wade through, not a river: it needs no bridge.",
+    "salt-meadows": "Flat salt grass and reeds round the drowned part of the city. A line of milestones still marks the old king's road, and the numbers count down to a palace that is under water."
+  },
+  "openWays": [
+    {
+      "name": "",
+      "start": {
+        "x": 1735,
+        "y": 540
+      },
+      "pieces": [
+        {
+          "$type": "world.path-points",
+          "points": [
+            {
+              "x": 1500,
+              "y": 540
+            },
+            {
+              "x": 1270,
+              "y": 430
+            },
+            {
+              "x": 1080,
+              "y": 220
+            },
+            {
+              "x": 960,
+              "y": 90
+            },
+            {
+              "x": 768,
+              "y": 50
+            }
+          ]
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1270,
+        "y": 430
+      },
+      "pieces": [
+        {
+          "$type": "world.path-points",
+          "points": [
+            {
+              "x": 1120,
+              "y": 620
+            },
+            {
+              "x": 1010,
+              "y": 800
+            },
+            {
+              "x": 826,
+              "y": 905
+            }
+          ]
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "freePlaces": []
+}

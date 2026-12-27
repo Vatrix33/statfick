@@ -1,0 +1,9 @@
+world.place 1
+  1 id: string (required)
+  2 name: string (required)
+  3 kind: string = "town"
+  4 at: world.point (required)
+  5 radius: float64 = 32
+  6 access: world.place-access? = null
+  7 boat: world.boat? = null
+  8 model: string? = null

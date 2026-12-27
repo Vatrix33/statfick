@@ -218,7 +218,11 @@ public readonly record struct DrawItem(Mesh Mesh, Matrix4x4 Model, Vector4 Color
     public Vector3 Glow { get; init; }
     /// <summary>Posed on the GPU before drawing (a skinned mesh, one job for all its primitives; Docs/Renderer-3D.md, "GPU skinning").</summary>
     public SkinJob? Skin { get; init; }
-    /// <summary>A skinned item's bounds in its pose (its model's space); null: its mesh's own.</summary>
+    /// <summary>
+    /// Its bounds (its model's space) where they aren't its mesh's own: a skinned item's in its pose, a ground's whose heights
+    /// its vertex shader reads. What a view and the shadow maps draw, and what the maps are fitted to, goes by them, so nothing
+    /// of the item may lie outside. Null: its mesh's own.
+    /// </summary>
     public (Vector3 Min, Vector3 Max)? PosedBounds { get; init; }
     internal (Vector3 Min, Vector3 Max) Bounds => PosedBounds ?? (Mesh.BoundsMin, Mesh.BoundsMax);
     /// <summary>Its mesh's creases and open edges for the ink lines.</summary>
@@ -244,6 +248,20 @@ public readonly record struct DrawItem(Mesh Mesh, Matrix4x4 Model, Vector4 Color
     /// drawn into the view's own shadow map (<see cref="RenderTarget3D.OwnShadowMap"/>), from the sun's centre, sharp.
     /// </summary>
     public bool OwnShadows { get; init; }
+    /// <summary>
+    /// Drawn at each of these places instead of once, in one call (Docs/Renderer-3D.md, "Instances"): its vertices go through
+    /// <see cref="Model"/> and then to the place. To the ink they are one model, each a surface of its own.
+    /// </summary>
+    public InstanceBatch? Instances { get; init; }
+    /// <summary>The share of its instances that is drawn, 0 to 1: those whose rank (<see cref="Placement.Rank"/>) lies under it.</summary>
+    public float Shown { get; init; } = 1;
+    /// <summary>
+    /// How an instance comes and goes as <see cref="Shown"/> passes over its rank: grown from nothing to its size while the
+    /// share passes over this much of the ranks. 0: at once.
+    /// </summary>
+    public float Fade { get; init; }
+    /// <summary>The tones its instances wear, each by its number (<see cref="Placement.Tone"/>): lit and shadow (linear). None: all wear <see cref="Color"/> and <see cref="Shadow"/>.</summary>
+    public IReadOnlyList<(Vector4 Lit, Vector4 Shadow)>? Tones { get; init; }
 }
 
 /// <summary>
@@ -433,11 +451,23 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public Vector4 NewStyleInk;
     }
 
+    /// <summary>A feature edges' push for instances (feature_vertex.glsl): <see cref="FeaturePush"/>, then what they are and which.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    struct InstancedFeaturePush
+    {
+        public FeaturePush Edges;
+        public ulong Instances;
+        public ulong List;
+    }
+
     /// <summary>Tests: draw only the ink lines' coverage, white on black, in place of the view.</summary>
     internal bool InkCoverageOnly { get; set; }
 
     /// <summary>Tests: leave no caster out of a shadow map, though none of it falls there.</summary>
     internal bool EveryCasterInEveryMap { get; set; }
+
+    /// <summary>Tests: draw every item and every instance though the camera can't see it.</summary>
+    internal bool EverythingInView { get; set; }
 
     [StructLayout(LayoutKind.Sequential)]
     struct Push
@@ -445,6 +475,15 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public ulong Vertices;
         public ulong Draw;
         public ulong Scene;
+    }
+
+    /// <summary>A mesh's push for instances (mesh_common.glsl): <see cref="Push"/>, then what they are and which.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    struct InstancedPush
+    {
+        public Push Mesh;
+        public ulong Instances;
+        public ulong List;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -493,14 +532,17 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     }
 
     /// <summary>
-    /// What a render did before its 3D pass (the tests' look at it; Docs/Renderer-3D.md, "Skinned meshes and shadow maps, what
+    /// What a render did (the tests' look at it; Docs/Renderer-3D.md, "Skinned meshes and shadow maps, what
     /// they cost"): the meshes skinned (two dispatches each) with their vertices and the joint matrices uploaded for them, and
-    /// the draws and triangles of each of the sun's 16 maps and of the own shadow map.
+    /// the draws and triangles of each of the sun's 16 maps and of the own shadow map; and of the 3D pass itself, what is left
+    /// of the items once those out of view are left out ("What a view leaves out").
     /// </summary>
     internal sealed class RenderWork
     {
-        public int MeshesPosed, VerticesPosed, JointMatrices, OwnMapDraws, OwnMapTriangles;
-        public readonly int[] MapDraws = new int[SunDisc.Length], MapTriangles = new int[SunDisc.Length];
+        public int MeshesPosed, VerticesPosed, JointMatrices, OwnMapDraws, OwnMapTriangles, OwnMapInstances;
+        public readonly int[] MapDraws = new int[SunDisc.Length], MapTriangles = new int[SunDisc.Length], MapInstances = new int[SunDisc.Length];
+        /// <summary>What the 3D pass drew: its calls, their triangles and instances; and the calls of the feature edges.</summary>
+        public int ViewDraws, ViewTriangles, ViewInstances, FeatureDraws;
     }
 
     /// <summary>The last render's work.</summary>
@@ -702,6 +744,20 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     internal static (string Shader, bool PerSample) CelShading(GpuDevice device) =>
         device.SupportsSampleRateShading ? ("mesh_cel.frag", true) : ("mesh_cel_pixel.frag", false);
 
+    readonly Pipeline?[] _instanced = new Pipeline?[8];
+
+    /// <summary>A mesh pipeline for instances: <see cref="MeshPipeline"/>'s, its two stages' instanced forms.</summary>
+    Pipeline InstancedPipeline(Shading shading, bool doubleSided, bool mirrored) =>
+        _instanced[(shading == Shading.Cel ? 4 : 0) + (doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??=
+            device.Pipelines.Get(Instanced(MeshPipelineDesc(device, shading, doubleSided, mirrored)));
+
+    /// <summary>The same pipeline drawing instances (mesh_instances.glsl): <c>x_instanced.vert</c> for <c>x.vert</c>, and the fragment stage's where it reads an instance's tone.</summary>
+    static GraphicsPipelineDesc Instanced(GraphicsPipelineDesc desc) => desc with
+    {
+        VertexShader = desc.VertexShader.Replace(".vert", "_instanced.vert"),
+        FragmentShader = desc.FragmentShader.StartsWith("mesh_") ? desc.FragmentShader.Replace(".frag", "_instanced.frag") : desc.FragmentShader,
+    };
+
     Pipeline EdgesPipeline => _edges ??= device.Pipelines.Get(new GraphicsPipelineDesc
     {
         VertexShader = "fullscreen.vert",
@@ -718,7 +774,11 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         ColorFormats = [RenderTarget3D.ColorFormat],
     });
 
-    Pipeline ShadowPipeline => _shadow ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    Pipeline ShadowPipeline => _shadow ??= device.Pipelines.Get(ShadowPipelineDesc);
+
+    Pipeline InstancedShadowPipeline => _instancedShadow ??= device.Pipelines.Get(Instanced(ShadowPipelineDesc));
+
+    static GraphicsPipelineDesc ShadowPipelineDesc => new()
     {
         VertexShader = "mesh.vert",
         FragmentShader = "shadow.frag",
@@ -730,9 +790,13 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         DepthCompare = VkCompareOp.Greater,
         // Both sides cast: open and single-sided meshes block light too.
         Cull = VkCullModeFlags.None,
-    });
+    };
 
-    Pipeline FeaturePipeline => _feature ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    Pipeline FeaturePipeline => _feature ??= device.Pipelines.Get(FeaturePipelineDesc);
+
+    Pipeline InstancedFeaturePipeline => _instancedFeature ??= device.Pipelines.Get(Instanced(FeaturePipelineDesc));
+
+    static GraphicsPipelineDesc FeaturePipelineDesc => new()
     {
         VertexShader = "feature.vert",
         FragmentShader = "feature.frag",
@@ -742,7 +806,9 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         DepthTest = true,
         DepthWrite = true,
         DepthCompare = VkCompareOp.Greater,
-    });
+    };
+
+    Pipeline? _instancedShadow, _instancedFeature, _instancedGlowSource;
 
     Pipeline? _feature, _edges, _lines, _shadow, _glowSource, _particle, _particleGlow, _particleOwner, _particleComposite;
 
@@ -789,7 +855,11 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         ColorFormats = [RenderTarget3D.ColorFormat],
     });
 
-    Pipeline GlowSourcePipeline => _glowSource ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    Pipeline GlowSourcePipeline => _glowSource ??= device.Pipelines.Get(GlowSourcePipelineDesc);
+
+    Pipeline InstancedGlowSourcePipeline => _instancedGlowSource ??= device.Pipelines.Get(Instanced(GlowSourcePipelineDesc));
+
+    static GraphicsPipelineDesc GlowSourcePipelineDesc => new()
     {
         VertexShader = "mesh.vert",
         FragmentShader = "glow.frag",
@@ -799,12 +869,15 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         DepthTest = true,
         DepthWrite = true,
         DepthCompare = VkCompareOp.Greater,
-    });
+    };
 
-    readonly Pipeline?[] _newStyleGlow = new Pipeline?[4];
+    readonly Pipeline?[] _newStyleGlow = new Pipeline?[8];
 
     /// <summary>The new-style glow's source (glow_new_style.frag): every surface again at four samples, culled as the 3D pass culls it.</summary>
-    Pipeline NewStyleGlowPipeline(bool doubleSided, bool mirrored) => _newStyleGlow[(doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    Pipeline NewStyleGlowPipeline(bool doubleSided, bool mirrored, bool instanced) => _newStyleGlow[(instanced ? 4 : 0) + (doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??=
+        device.Pipelines.Get(instanced ? Instanced(NewStyleGlowPipelineDesc(doubleSided, mirrored)) : NewStyleGlowPipelineDesc(doubleSided, mirrored));
+
+    static GraphicsPipelineDesc NewStyleGlowPipelineDesc(bool doubleSided, bool mirrored) => new()
     {
         VertexShader = "mesh.vert",
         FragmentShader = "glow_new_style.frag",
@@ -817,7 +890,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         Cull = doubleSided ? VkCullModeFlags.None : VkCullModeFlags.BackBit,
         FrontFace = mirrored ? VkFrontFace.Clockwise : VkFrontFace.CounterClockwise,
         Samples = RenderTarget3D.Samples,
-    });
+    };
 
     /// <summary>The tight blur's radius over the wide one's in the new-style glow (step 9's compose.py: r and 0.3 r).</summary>
     internal const float NewStyleGlowTight = 0.3f;
@@ -832,7 +905,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// <see cref="CelStyle.NewStyleGlow"/> times the device scale) and tight (0.3 of it), Pillow's GaussianBlur as
     /// compose.py's, from the resolved colours as its 8-bit pixels over black (sRGB-encoded, times their coverage).
     /// </summary>
-    void NewStyleGlowSource(Frame frame, RenderTarget3D target, IReadOnlyList<DrawItem> items, ulong[] vertices, DrawData[] draws, ulong sceneAddress,
+    void NewStyleGlowSource(Frame frame, RenderTarget3D target, IReadOnlyList<DrawItem> items, SeenItems seen, ulong[] vertices, DrawData[] draws, ulong sceneAddress,
         CelStyle style, float scale, bool keepDepth)
     {
         var commands = frame.Commands;
@@ -843,13 +916,13 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         commands.SetScissor(0, 0, target.Width, target.Height);
         for (var i = 0; i < items.Count; i++)
         {
+            if (!seen.Any(i))
+                continue;
             var item = items[i];
-            commands.BindPipeline(NewStyleGlowPipeline(item.DoubleSided, item.Model.GetDeterminant() < 0));
+            commands.BindPipeline(NewStyleGlowPipeline(item.DoubleSided, item.Model.GetDeterminant() < 0, item.Instances is not null));
             // The glow colour (linear) rides in the shadow tone's place; black for everything that doesn't glow so.
             var draw = frame.Upload<DrawData>([draws[i] with { Shadow = new Vector4(item.NewStyle ? item.Glow : Vector3.Zero, 1) }]);
-            commands.BindIndexBuffer(item.Mesh.Indices);
-            commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
+            seen.Draw(commands, i, item.Mesh, new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
         }
         commands.EndRendering();
         var size = new Vector2(target.Width, target.Height);
@@ -917,7 +990,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// The lizardman's glow (Docs/Renderer-3D.md, "Glow"): the glowing parts drawn alone, blurred
     /// wide and tight as compose.py did, and laid over the view behind their models.
     /// </summary>
-    void RenderGlow(Frame frame, RenderTarget3D target, IReadOnlyList<DrawItem> items, ulong[] vertices, uint[] models, ulong sceneAddress, CelStyle style, float scale,
+    void RenderGlow(Frame frame, RenderTarget3D target, IReadOnlyList<DrawItem> items, SeenItems seen, ulong[] vertices, uint[] models, ulong sceneAddress, CelStyle style, float scale,
         (ulong Address, int Count, int Glowing) particles)
     {
         var commands = frame.Commands;
@@ -926,18 +999,16 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         commands.BeginRendering(
             [new ColorAttachment(glow.Source, LoadAction.Clear, Vector4.Zero), new ColorAttachment(glow.Owner, LoadAction.Clear, Vector4.Zero)],
             new DepthAttachment(glow.Depth, LoadAction.Clear, 0f, Store: particles.Glowing > 0));
-        commands.BindPipeline(GlowSourcePipeline);
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
             // New-style models glow by their own rule (NewStyleGlowSource, NewStyleGlowScreen).
-            if (item.Glow == Vector3.Zero || item.NewStyle)
+            if (item.Glow == Vector3.Zero || item.NewStyle || !seen.Any(i))
                 continue;
+            commands.BindPipeline(item.Instances is null ? GlowSourcePipeline : InstancedGlowSourcePipeline);
             // The glow colour rides in the shadow tone's place.
             var draw = frame.Upload<DrawData>([new DrawData { Model = item.Model, NormalMatrix = item.Model, Shadow = new Vector4(item.Glow, 1), Surface = models[i] }]);
-            commands.BindIndexBuffer(item.Mesh.Indices);
-            commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
+            seen.Draw(commands, i, item.Mesh, new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
         }
         commands.EndRendering();
         if (particles.Glowing > 0)
@@ -1000,11 +1071,12 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// <summary>
     /// The sun's view for the shadow map: orthographic along the light, fitted around the receivers
     /// the camera sees (widened by how far a shadow's soft edge can reach) and deep enough for every
-    /// caster. Null when nothing receives shadows in view. <paramref name="inLight"/> takes the bounds of each item that casts
-    /// or receives in the light's view (what the maps leave out goes by them).
+    /// caster. Null when nothing receives shadows in view. It goes by every item, in the camera's view or not, and by all of an
+    /// item's instances. <paramref name="inLight"/> takes the bounds of each item that casts or receives in the light's view
+    /// (what the maps leave out goes by them).
     /// </summary>
     static (Matrix4x4 View, Matrix4x4 Projection, Vector2 Min, Vector2 Size, float Depth, float Far)? FitShadow(IReadOnlyList<DrawItem> items, Camera camera, float aspect, Vector3 toward, float tanHalfAngle,
-        (Vector3 Min, Vector3 Max)[] inLight)
+        (Vector3 Min, Vector3 Max)[] inLight, InstancedItems? instances = null)
     {
         var up = MathF.Abs(toward.Y) < 0.99f ? Vector3.UnitY : Vector3.UnitZ;
         var view = Matrix4x4.CreateLookAt(Vector3.Zero, -toward, up);
@@ -1021,7 +1093,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             for (var corner = 0; corner < 8; corner++)
             {
                 var local = new Vector3((corner & 1) == 0 ? low.X : high.X, (corner & 2) == 0 ? low.Y : high.Y, (corner & 4) == 0 ? low.Z : high.Z);
-                var world = Vector3.Transform(local, item.Model);
+                // Instances by the box round all of them.
+                var world = item.Instances is null ? Vector3.Transform(local, item.Model) : instances!.BoxOf(i).Corner(corner);
                 var light = Vector3.Transform(world, view);
                 worldMin = Vector3.Min(worldMin, world);
                 worldMax = Vector3.Max(worldMax, world);
@@ -1089,13 +1162,19 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// What a shadow map draws in one call: a run of a mesh's triangles from its (posed) vertices, by its draw data's address,
     /// with its bounds in the light's view.
     /// </summary>
-    readonly record struct Cast(GpuBuffer Indices, int FirstIndex, int IndexCount, ulong Vertices, ulong Draw, Vector3 Min, Vector3 Max);
+    readonly record struct Cast(GpuBuffer Indices, int FirstIndex, int IndexCount, ulong Vertices, ulong Draw, Vector3 Min, Vector3 Max)
+    {
+        /// <summary>The (first) item it draws; and what its instances cast, or null when it has none.</summary>
+        public int Item { get; init; }
+        public InstancedItems.Casts? Instances { get; init; }
+    }
 
     /// <summary>
     /// The items at <paramref name="casters"/> as the shadow maps draw them: a shadow doesn't tell materials apart, so the
     /// primitives of one mesh, which lie one after another in its buffers, are one draw where they are drawn together.
     /// </summary>
-    static List<Cast> CastsOf(Frame frame, IReadOnlyList<DrawItem> items, ulong[] vertices, IEnumerable<int> casters, (Vector3 Min, Vector3 Max)[]? inLight)
+    static List<Cast> CastsOf(Frame frame, IReadOnlyList<DrawItem> items, ulong[] vertices, IEnumerable<int> casters, (Vector3 Min, Vector3 Max)[]? inLight,
+        InstancedItems? instances, Func<int, InstancedItems.Casts> castsOf)
     {
         var casts = new List<Cast>();
         var model = default(Matrix4x4);
@@ -1104,13 +1183,17 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             var (item, mesh) = (items[i], items[i].Mesh);
             var (min, max) = inLight?[i] ?? default;
             // The same vertices (so the same mesh in the same pose), and the triangles that follow.
-            if (casts.Count > 0 && casts[^1] is var last && last.Vertices == vertices[i] && last.FirstIndex + last.IndexCount == mesh.FirstIndex && model == item.Model)
+            if (casts.Count > 0 && casts[^1] is var last && last.Vertices == vertices[i] && last.FirstIndex + last.IndexCount == mesh.FirstIndex && model == item.Model
+                && (item.Instances is null ? last.Instances is null : last.Instances is not null && instances!.Alike(last.Item, i)))
             {
                 casts[^1] = last with { IndexCount = last.IndexCount + mesh.IndexCount, Min = Vector3.Min(last.Min, min), Max = Vector3.Max(last.Max, max) };
                 continue;
             }
             model = item.Model;
-            casts.Add(new Cast(mesh.Indices, mesh.FirstIndex, mesh.IndexCount, vertices[i], frame.Upload<DrawData>([new DrawData { Model = model, NormalMatrix = model }]), min, max));
+            casts.Add(new Cast(mesh.Indices, mesh.FirstIndex, mesh.IndexCount, vertices[i], frame.Upload<DrawData>([new DrawData { Model = model, NormalMatrix = model }]), min, max)
+            {
+                Item = i, Instances = item.Instances is null ? null : castsOf(i),
+            });
         }
         return casts;
     }
@@ -1124,16 +1207,89 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         triangles += cast.IndexCount / 3;
     }
 
+    /// <summary>The casts with instances into one map (the instanced pipeline bound): those that fall into every map, then those of this one.</summary>
+    static void DrawInstancedCasts(CommandList commands, List<Cast> casts, InstancedItems instances, int map, ulong scene, ref int draws, ref int triangles, ref int count)
+    {
+        foreach (var cast in casts)
+        {
+            for (var part = 0; part < 2; part++)
+            {
+                if ((part == 0 ? cast.Instances?.Everywhere : cast.Instances?.Beside?[map]) is not { Count: > 0 } list)
+                    continue;
+                commands.BindIndexBuffer(cast.Indices);
+                commands.Push(new InstancedPush
+                {
+                    Mesh = new Push { Vertices = cast.Vertices, Draw = cast.Draw, Scene = scene }, Instances = instances.DataOf(cast.Item), List = list.Address,
+                });
+                commands.DrawIndexed(cast.IndexCount, list.Count, cast.FirstIndex);
+                draws++;
+                triangles += cast.IndexCount / 3 * list.Count;
+                count += list.Count;
+            }
+        }
+    }
+
+    /// <summary>
+    /// What the camera sees of the items (Docs/Renderer-3D.md, "What a view leaves out"), for every pass that draws them for
+    /// the picture: an item by its bounds, instances by their buckets'.
+    /// </summary>
+    sealed class SeenItems
+    {
+        readonly InstancedItems? _instances;
+        readonly bool[] _seen;
+        readonly InstancedItems.List[] _lists;
+
+        public SeenItems(IReadOnlyList<DrawItem> items, InstancedItems? instances, ViewVolume? view)
+        {
+            _instances = instances;
+            _seen = new bool[items.Count];
+            _lists = instances is null ? [] : new InstancedItems.List[items.Count];
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i].Instances is not null)
+                {
+                    _lists[i] = view is { } seen ? instances!.Seen(i, seen) : instances!.Everything(i);
+                    _seen[i] = _lists[i].Count > 0;
+                }
+                else
+                {
+                    var (min, max) = items[i].Bounds;
+                    _seen[i] = view is not { } round || round.Through(items[i].Model).Holds(new Box(min, max)) != Within.None;
+                }
+            }
+        }
+
+        /// <summary>Whether anything of an item can show.</summary>
+        public bool Any(int item) => _seen[item];
+
+        /// <summary>An item's instances that can show; 1 for an item without.</summary>
+        public int Count(int item) => _lists.Length > 0 && _instances!.Has(item) ? _lists[item].Count : 1;
+
+        /// <summary>What an item's instances are and which are seen, by address; null: it has none.</summary>
+        public (ulong Instances, ulong List)? Of(int item) => _lists.Length > 0 && _instances!.Has(item) ? (_instances.DataOf(item), _lists[item].Address) : null;
+
+        /// <summary>Draws an item's mesh, or its instances that are seen, with the pipeline bound for it.</summary>
+        public void Draw(CommandList commands, int item, Mesh mesh, in Push push)
+        {
+            commands.BindIndexBuffer(mesh.Indices);
+            if (Of(item) is { } instances)
+                commands.Push(new InstancedPush { Mesh = push, Instances = instances.Instances, List = instances.List });
+            else
+                commands.Push(push);
+            commands.DrawIndexed(mesh.IndexCount, Count(item), mesh.FirstIndex);
+        }
+    }
+
     /// <summary>
     /// Whether a caster can fall into the map from the sun's point <paramref name="u"/> (its offset from the centre, as a
     /// tangent), which covers <paramref name="low"/> to <paramref name="high"/> of the light's view: its bounds there, moved
     /// as the map's shear moves their nearest and their farthest side.
     /// </summary>
-    static bool Reaches(in Cast cast, Vector2 u, Vector2 low, Vector2 high)
+    static bool Reaches(Vector3 castMin, Vector3 castMax, Vector2 u, Vector2 low, Vector2 high)
     {
-        Vector2 near = u * cast.Max.Z, far = u * cast.Min.Z;
-        var min = new Vector2(cast.Min.X, cast.Min.Y) - Vector2.Max(near, far);
-        var max = new Vector2(cast.Max.X, cast.Max.Y) - Vector2.Min(near, far);
+        Vector2 near = u * castMax.Z, far = u * castMin.Z;
+        var min = new Vector2(castMin.X, castMin.Y) - Vector2.Max(near, far);
+        var max = new Vector2(castMax.X, castMax.Y) - Vector2.Min(near, far);
         return min.X <= high.X && max.X >= low.X && min.Y <= high.Y && max.Y >= low.Y;
     }
 
@@ -1143,7 +1299,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// (an item without a group is a model of its own), deep enough for all of them; reversed depth, as the camera's. The
     /// casters' indices, and a texel's size in world units. Null when nothing receives its own shadows.
     /// </summary>
-    static (Matrix4x4 View, Matrix4x4 ViewProjection, float Texel, List<int> Casters)? FitOwnShadow(IReadOnlyList<DrawItem> items, Vector3 toward)
+    static (Matrix4x4 View, Matrix4x4 ViewProjection, float Texel, List<int> Casters)? FitOwnShadow(IReadOnlyList<DrawItem> items, Vector3 toward,
+        InstancedItems? instances = null)
     {
         var groups = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var receivers = false;
@@ -1170,7 +1327,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             for (var corner = 0; corner < 8; corner++)
             {
                 var local = new Vector3((corner & 1) == 0 ? low.X : high.X, (corner & 2) == 0 ? low.Y : high.Y, (corner & 4) == 0 ? low.Z : high.Z);
-                var light = Vector3.Transform(Vector3.Transform(local, item.Model), view);
+                var light = Vector3.Transform(item.Instances is null ? Vector3.Transform(local, item.Model) : instances!.BoxOf(i).Corner(corner), view);
                 (min, max) = (Vector3.Min(min, light), Vector3.Max(max, light));
             }
         }
@@ -1241,6 +1398,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         var particleAddress = quads.Length > 0 ? frame.Upload<ParticleData>(quads.Select(Data).ToArray()) : 0;
         var glowingAddress = glowingQuads.Length > 0 ? frame.Upload<ParticleData>(glowingQuads.Select(Data).ToArray()) : 0;
         var vertices = Skin(frame, items);
+        var instances = InstancedItems.Of(frame, items);
         var aspect = (float)target.Width / target.Height;
         var orthographic = camera.Projection == Projection.Orthographic;
         var direction = sun.Direction.LengthSquared() > 0 ? Vector3.Normalize(sun.Direction) : Vector3.Zero;
@@ -1263,7 +1421,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             Time = time,
             OwnShadowMap = uint.MaxValue,
         };
-        if (direction != Vector3.Zero && sun.Strength > 0 && FitOwnShadow(items, direction) is { } own)
+        if (direction != Vector3.Zero && sun.Strength > 0 && FitOwnShadow(items, direction, instances) is { } own)
         {
             // The models that receive their own shadows (Docs/Renderer-3D.md, "Own shadows"): their groups' casters seen
             // from the sun's centre into one sharp map.
@@ -1272,8 +1430,15 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             commands.SetViewport(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
             commands.SetScissor(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
             var ownAddress = frame.Upload<SceneData>([scene with { ViewProjection = own.ViewProjection, View = own.View }]);
-            foreach (var cast in CastsOf(frame, items, vertices, own.Casters, null))
-                DrawCast(commands, cast, ownAddress, ref Work.OwnMapDraws, ref Work.OwnMapTriangles);
+            var casts = CastsOf(frame, items, vertices, own.Casters, null, instances, i => new InstancedItems.Casts(instances!.Everything(i), null));
+            foreach (var cast in casts)
+                if (cast.Instances is null)
+                    DrawCast(commands, cast, ownAddress, ref Work.OwnMapDraws, ref Work.OwnMapTriangles);
+            if (instances is not null)
+            {
+                commands.BindPipeline(InstancedShadowPipeline);
+                DrawInstancedCasts(commands, casts, instances, 0, ownAddress, ref Work.OwnMapDraws, ref Work.OwnMapTriangles, ref Work.OwnMapInstances);
+            }
             commands.EndRendering();
             commands.Transition(target.OwnShadowMap, VkImageLayout.ShaderReadOnlyOptimal);
             scene.OwnLightViewProjection = own.ViewProjection;
@@ -1282,15 +1447,17 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             scene.OwnShadowRadius = BlenderShadowRadius(camera, aspect, direction);
         }
         var inLight = new (Vector3 Min, Vector3 Max)[items.Count];
-        if (direction != Vector3.Zero && sun.Strength > 0 && FitShadow(items, camera, aspect, direction, tanHalfAngle, inLight) is { } fit)
+        if (direction != Vector3.Zero && sun.Strength > 0 && FitShadow(items, camera, aspect, direction, tanHalfAngle, inLight, instances) is { } fit)
         {
             var lightViewProjection = fit.View * fit.Projection;
             commands.BeginRendering([], new DepthAttachment(target.ShadowMap, LoadAction.Clear, 0f));
             commands.BindPipeline(ShadowPipeline);
-            var casts = CastsOf(frame, items, vertices, Enumerable.Range(0, items.Count).Where(i => items[i].CastsShadow), inLight);
             // What the maps cover, and a texel round it for what a caster's place rounds to.
             var margin = fit.Size / RenderTarget3D.ShadowSize;
             Vector2 low = fit.Min - margin, high = fit.Min + fit.Size + margin;
+            var casts = CastsOf(frame, items, vertices, Enumerable.Range(0, items.Count).Where(i => items[i].CastsShadow), inLight, instances, i => EveryCasterInEveryMap
+                ? new InstancedItems.Casts(instances!.Everything(i), null)
+                : instances!.CastsOf(i, fit.View, new ShadowArea(low, high, tanHalfAngle), SunDisc.Length, (box, map) => Reaches(box.Min, box.Max, SunDisc[map] * tanHalfAngle, low, high)));
             for (var tile = 0; tile < SunDisc.Length; tile++)
             {
                 // Seen from a point of the sun's disc, the scene shifts by its distance times the
@@ -1303,9 +1470,16 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
                 int x = tile % RenderTarget3D.ShadowTiles * RenderTarget3D.ShadowSize, y = tile / RenderTarget3D.ShadowTiles * RenderTarget3D.ShadowSize;
                 commands.SetViewport(x, y, RenderTarget3D.ShadowSize, RenderTarget3D.ShadowSize);
                 commands.SetScissor(x, y, RenderTarget3D.ShadowSize, RenderTarget3D.ShadowSize);
+                if (instances is not null)
+                    commands.BindPipeline(ShadowPipeline);
                 foreach (var cast in casts)
-                    if (EveryCasterInEveryMap || Reaches(cast, u, low, high))
+                    if (cast.Instances is null && (EveryCasterInEveryMap || Reaches(cast.Min, cast.Max, u, low, high)))
                         DrawCast(commands, cast, shadowAddress, ref Work.MapDraws[tile], ref Work.MapTriangles[tile]);
+                if (instances is not null)
+                {
+                    commands.BindPipeline(InstancedShadowPipeline);
+                    DrawInstancedCasts(commands, casts, instances, tile, shadowAddress, ref Work.MapDraws[tile], ref Work.MapTriangles[tile], ref Work.MapInstances[tile]);
+                }
             }
             commands.EndRendering();
             commands.Transition(target.ShadowMap, VkImageLayout.ShaderReadOnlyOptimal);
@@ -1336,16 +1510,22 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         for (var index = 0; index < items.Count; index++)
             owners[models[index]] ??= items[index].Group ?? items[index];
         // Each mesh drawn (its model, its mesh and its node: the primitives of one mesh share it) a number of its own; with
-        // a vertex's island it makes the sample's sheet (mesh.vert).
-        var meshes = new Dictionary<(uint, SurfaceIslands, int), uint>();
+        // a vertex's island it makes the sample's sheet (mesh.vert). An instance's is the item's and the ones after it, one for
+        // each of the batch (mesh_instances.glsl), past all the items' own.
+        var meshes = new Dictionary<(uint, SurfaceIslands, int, InstanceBatch?), uint>();
         var sheets = new uint[items.Count];
+        var free = (uint)items.Count;
+        uint NewSheets(int index, InstanceBatch? batch) => batch is null ? (uint)index : (free += (uint)batch.Count) - (uint)batch.Count;
         for (var index = 0; index < items.Count; index++)
         {
             var item = items[index];
             sheets[index] = item.Islands is { } islands
-                ? meshes.TryGetValue((models[index], islands, item.Part), out var known) ? known : meshes[(models[index], islands, item.Part)] = (uint)index
-                : (uint)index;
+                ? meshes.TryGetValue((models[index], islands, item.Part, item.Instances), out var known) ? known
+                    : meshes[(models[index], islands, item.Part, item.Instances)] = NewSheets(index, item.Instances)
+                : NewSheets(index, item.Instances);
         }
+        // What of it all the camera can see; the rest is left out of the passes below, not of the numbers above.
+        var seen = new SeenItems(items, instances, EverythingInView ? null : ViewVolume.Of(scene.ViewProjection, target.Width, target.Height));
         var ink = false;
         var drawAddresses = new ulong[items.Count];
         var drawData = new DrawData[items.Count];
@@ -1354,7 +1534,10 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             var item = items[index];
             var model = models[index];
             ink |= item.Ink;
-            commands.BindPipeline(MeshPipeline(item.Shading, item.DoubleSided, item.Model.GetDeterminant() < 0));
+            if (!seen.Any(index))
+                continue;
+            var mirrored = item.Model.GetDeterminant() < 0;
+            commands.BindPipeline(item.Instances is null ? MeshPipeline(item.Shading, item.DoubleSided, mirrored) : InstancedPipeline(item.Shading, item.DoubleSided, mirrored));
             var normalMatrix = Matrix4x4.Invert(item.Model, out var inverse) ? Matrix4x4.Transpose(inverse) : item.Model;
             var draw = frame.Upload<DrawData>([drawData[index] = new DrawData
             {
@@ -1376,19 +1559,20 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
                 Flags = (item.Shine is null ? 0 : FlagShine) | (item.OwnShadows ? FlagOwnShadows : 0) | (item.NewStyle ? FlagNewStyle : 0),
             }]);
             drawAddresses[index] = draw;
-            commands.BindIndexBuffer(item.Mesh.Indices);
-            commands.Push(new Push { Vertices = vertices[index], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
+            seen.Draw(commands, index, item.Mesh, new Push { Vertices = vertices[index], Draw = draw, Scene = sceneAddress });
+            Work.ViewDraws++;
+            Work.ViewTriangles += item.Mesh.IndexCount / 3 * seen.Count(index);
+            Work.ViewInstances += item.Instances is null ? 0 : seen.Count(index);
         }
         commands.EndRendering();
 
         if (!InkCoverageOnly && (items.Any(i => i.Glow != Vector3.Zero && !i.NewStyle) || glowingQuads.Length > 0))
-            RenderGlow(frame, target, items, vertices, models, sceneAddress, style, scale, (glowingAddress, quads.Length, glowingQuads.Length));
+            RenderGlow(frame, target, items, seen, vertices, models, sceneAddress, style, scale, (glowingAddress, quads.Length, glowingQuads.Length));
         // The new-style glow (GM3-P60, the user's Q28): its source now, while the 3D pass's images are free; screened over
         // the view once the lines are drawn.
         var newStyleGlow = !InkCoverageOnly && items.Any(i => i.Glow != Vector3.Zero && i.NewStyle);
         if (newStyleGlow)
-            NewStyleGlowSource(frame, target, items, vertices, drawData, sceneAddress, style, scale, quads.Length > 0);
+            NewStyleGlowSource(frame, target, items, seen, vertices, drawData, sceneAddress, style, scale, quads.Length > 0);
 
         var outline = style.OutlineWidth * scale;
         var inner = style.InnerWidth * scale;
@@ -1398,7 +1582,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             commands.EndRendering();
         }
         if (ink && (outline > 0 || inner > 0))
-            RenderInk(frame, target, camera, items, vertices, drawAddresses, sceneAddress, style, outline, inner);
+            RenderInk(frame, target, camera, items, seen, vertices, drawAddresses, sceneAddress, style, outline, inner);
         if (newStyleGlow)
             NewStyleGlowScreen(frame, target);
         if (quads.Length == 0)
@@ -1424,7 +1608,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     }
 
     /// <summary>The ink lines (Docs/Renderer-3D.md, "Ink lines"): feature edges, the edges pass, the lines over the view.</summary>
-    void RenderInk(Frame frame, RenderTarget3D target, Camera camera, IReadOnlyList<DrawItem> items, ulong[] vertices, ulong[] drawAddresses, ulong sceneAddress,
+    void RenderInk(Frame frame, RenderTarget3D target, Camera camera, IReadOnlyList<DrawItem> items, SeenItems seen, ulong[] vertices, ulong[] drawAddresses, ulong sceneAddress,
         CelStyle style, float outline, float inner)
     {
         var commands = frame.Commands;
@@ -1433,12 +1617,22 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         // Feature edges: the meshes' creases, open edges and silhouettes, each pixel near one recording its nearest point.
         var creaseCos = MathF.Cos((180 - style.CreaseAngle) * MathF.PI / 180);
         commands.BeginRendering(new ColorAttachment(target.Features, LoadAction.Clear, Vector4.Zero), new DepthAttachment(target.FeatureDepth, LoadAction.Clear, 0f));
-        commands.BindPipeline(FeaturePipeline);
         for (var index = 0; index < items.Count; index++)
-            if (items[index] is { Ink: true, Features: { } features })
+            if (items[index] is { Ink: true, Features: { } features } && seen.Any(index))
             {
-                commands.Push(new FeaturePush { Vertices = vertices[index], Edges = features.Buffer.Address, Draw = drawAddresses[index], Scene = sceneAddress, CreaseCos = creaseCos });
-                commands.Draw(features.Count * 6);
+                var push = new FeaturePush { Vertices = vertices[index], Edges = features.Buffer.Address, Draw = drawAddresses[index], Scene = sceneAddress, CreaseCos = creaseCos };
+                if (seen.Of(index) is { } instances)
+                {
+                    commands.BindPipeline(InstancedFeaturePipeline);
+                    commands.Push(new InstancedFeaturePush { Edges = push, Instances = instances.Instances, List = instances.List });
+                }
+                else
+                {
+                    commands.BindPipeline(FeaturePipeline);
+                    commands.Push(push);
+                }
+                commands.Draw(features.Count * 6, seen.Count(index));
+                Work.FeatureDraws++;
             }
         commands.EndRendering();
         commands.Transition(target.Features, VkImageLayout.ShaderReadOnlyOptimal);

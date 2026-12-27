@@ -1,0 +1,5 @@
+world.season 1
+  1 name: string (required)
+  2 order: int32 = 0
+  3 days: int32 = 30
+  4 snowLine: float64 = 0

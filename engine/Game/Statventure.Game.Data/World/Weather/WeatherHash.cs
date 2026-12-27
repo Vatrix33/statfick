@@ -1,32 +1,22 @@
 namespace Statventure.Game.Data.World.Weather;
 
-/// <summary>
-/// The weather's draws (GM4-P8, GM4-P10): each front, spell, sky and standing strength hashes what it is, never where it
-/// stands in a list, so a region or a kind added later leaves every other one's weather alone.
-/// </summary>
-static class WeatherHash
+/// <summary>Keys and draws for what the weather brings, from the data library's <see cref="SplitMix64"/>: whole-number arithmetic, so the same everywhere (GM4-P8).</summary>
+public static class WeatherHash
 {
-    /// <summary>What a draw is for: fronts, spells, skies and standing strengths never share one.</summary>
-    public const ulong Fronts = 1, Spells = 2, Skies = 3, Standing = 4;
-
-    /// <summary>An id as a number (FNV-1a over its UTF-16 code units, the low byte first).</summary>
-    public static ulong Of(string id)
+    /// <summary>The generator's mixing alone: every bit of <paramref name="z"/> stirs every bit of the result.</summary>
+    public static ulong Mix(ulong z)
     {
-        var hash = 0xCBF29CE484222325;
-        foreach (var unit in id)
-        {
-            hash = (hash ^ (byte)unit) * 0x100000001B3;
-            hash = (hash ^ (byte)(unit >> 8)) * 0x100000001B3;
-        }
-        return hash;
+        // it adds the golden gamma first
+        z -= 0x9E3779B97F4A7C15;
+        return SplitMix64.Next(ref z);
     }
 
-    /// <summary>The state the draws of one thing start from.</summary>
-    public static ulong State(ulong seed, ulong what, ulong region, ulong kind, long stretch)
+    /// <summary>A key for a name: FNV-1a over its UTF-16 units after <paramref name="key"/>, then mixed. The same name gives the same key in every run.</summary>
+    public static ulong Key(ulong key, string name)
     {
-        var state = SplitMix64.Next(ref seed) ^ what;
-        state = SplitMix64.Next(ref state) ^ region;
-        state = SplitMix64.Next(ref state) ^ kind;
-        return SplitMix64.Next(ref state) ^ (ulong)stretch;
+        var hash = key ^ 0xCBF29CE484222325;
+        foreach (var unit in name)
+            hash = (hash ^ unit) * 0x100000001B3;
+        return Mix(hash);
     }
 }

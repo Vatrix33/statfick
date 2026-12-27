@@ -45,6 +45,99 @@ if (args.Contains("--effects"))
     }
     return;
 }
+if (args.Contains("--held"))
+{
+    // A theme with eight held sounds on top (Docs/Audio.md, "Held sounds"): noise in two bands and a tone each, as rain, wind or
+    // waves, each asked for another volume sixty times a second, as distances and strengths change; then the eight silent.
+    var id = args.FirstOrDefault(a => a != "--held") ?? "alder-vale";
+    foreach (var run in new[] { "warm-up", "theme alone", "with 8 held sounds", "with the 8 silent" })
+    {
+        var system = new AudioSystem(new AudioGraph(Rate, 2), music);
+        system.RoomsReady.Wait();
+        var sounds = new PlayingSound[8];
+        for (var i = 0; i < sounds.Length; i++)
+        {
+            system.Effects.Register($"held{i}", new EffectPatch
+            {
+                Held = true,
+                Layers = [
+                    new EffectLayer { Source = EffectSource.Noise, Filter = new EffectFilter { Type = EffectFilterType.Lowpass, Frequency = 400 + 100 * i }, Attack = 0.5, Level = 0.5, Length = 1 },
+                    new EffectLayer { Source = EffectSource.Noise, Filter = new EffectFilter { Type = EffectFilterType.Bandpass, Frequency = 2000 + 300 * i, Q = 2 }, Attack = 0.5, Level = 0.3, Length = 1 },
+                    new EffectLayer { Source = EffectSource.Sine, Frequency = 60 + 10 * i, Attack = 0.5, Level = 0.2, Length = 1 },
+                ],
+                Level = 0.05,
+            });
+            if (run != "theme alone")
+                sounds[i] = system.Effects.Start($"held{i}", run == "with the 8 silent" ? 0 : 0.5);
+        }
+        system.Music.Play(id);
+        var bus = new AudioBus(2, AudioGraph.RenderQuantumFrames);
+        var times = new List<double>();
+        var quanta = 60 * Rate / AudioGraph.RenderQuantumFrames;
+        for (var q = 0; q < quanta; q++)
+        {
+            var begin = Stopwatch.GetTimestamp();
+            if (run is "warm-up" or "with 8 held sounds" && q % 6 == 0)
+                for (var i = 0; i < sounds.Length; i++)
+                    sounds[i].FadeTo(0.5 + 0.4 * Math.Sin(q / 200.0 + i), 1 / 30.0);
+            system.BeforeQuantum();
+            system.Graph.RenderQuantum(bus);
+            times.Add((Stopwatch.GetTimestamp() - begin) * 1000.0 / Stopwatch.Frequency);
+        }
+        var sorted = times.Order().ToArray();
+        Console.WriteLine($"{id}, {run}: mean {times.Average():F3} ms, p99 {sorted[(int)(0.99 * sorted.Length)]:F3}, p99.9 {sorted[(int)(0.999 * sorted.Length)]:F3}, max {sorted[^1]:F3}, over budget {times.Count(t => t > budget)} of {times.Count}, voices {system.Effects.ActiveVoices}");
+    }
+    return;
+}
+if (args.Contains("--crossfade"))
+{
+    // A journey through the themes (the 17 regions' by default), a border crossed every 12 s, three times round, then one
+    // crossed every second: each quantum timed, by how many themes it plays at once (Docs/Audio.md, "The region crossfade").
+    string[] regions = [.. args.Where(a => a != "--crossfade")];
+    if (regions.Length == 0)
+        regions = [.. music.Themes.TakeWhile(t => t != "combat")];
+    Statventure.Core.Log.Level = Statventure.Core.LogLevel.Warning; // not a line for each border
+    Travel(1, 3, []);
+    foreach (var (every, rounds) in new[] { (12.0, 3), (1.0, 6) })
+    {
+        var byThemes = new SortedDictionary<int, List<double>>();
+        var behind = Travel(every, rounds, byThemes);
+        Console.WriteLine($"{regions.Length} themes, a crossfade of 4 s every {every:0} s (budget {budget:F2} ms a quantum); at most {behind:F1} ms behind real time (about 21 ms are queued):");
+        foreach (var (themesAtOnce, times) in byThemes)
+        {
+            var sorted = times.Order().ToArray();
+            double P(double q) => sorted[Math.Min(sorted.Length - 1, (int)(q * sorted.Length))];
+            Console.WriteLine($"  {themesAtOnce} at once: {times.Count,7} quanta, mean {times.Average():F3} ms, p99 {P(0.99):F3}, p99.9 {P(0.999):F3}, max {sorted[^1]:F3}, over budget {times.Count(t => t > budget)}");
+        }
+    }
+    return;
+
+    // Also how far the quanta over their budget put the thread behind real time at worst, each catching up on the ones before.
+    double Travel(double every, int rounds, SortedDictionary<int, List<double>> byThemes)
+    {
+        double behind = 0, worst = 0;
+        var system = new AudioSystem(new AudioGraph(Rate, 2), music);
+        system.RoomsReady.Wait();
+        var bus = new AudioBus(2, AudioGraph.RenderQuantumFrames);
+        var stay = (int)(every * Rate / AudioGraph.RenderQuantumFrames);
+        for (var q = 0; q < stay * rounds * regions.Length; q++)
+        {
+            if (q % stay == 0)
+                system.Music.Play(regions[q / stay % regions.Length], 4);
+            var begin = Stopwatch.GetTimestamp();
+            system.BeforeQuantum();
+            var atOnce = 1 + system.Music.Fading;
+            system.Graph.RenderQuantum(bus);
+            var time = (Stopwatch.GetTimestamp() - begin) * 1000.0 / Stopwatch.Frequency;
+            if (!byThemes.TryGetValue(atOnce, out var times))
+                byThemes[atOnce] = times = [];
+            times.Add(time);
+            behind = Math.Max(0, behind + time - budget);
+            worst = Math.Max(worst, behind);
+        }
+        return worst;
+    }
+}
 if (args.Contains("--live"))
 {
     // Plays through the real default device, silently (the master bus at 0), and counts underruns.

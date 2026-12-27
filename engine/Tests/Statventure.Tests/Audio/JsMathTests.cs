@@ -6,7 +6,7 @@ namespace Statventure.Tests.Audio;
 
 /// <summary>
 /// The engine's pow is this system's glibc pow (Reference/libm.json, from
-/// Tools/Scripts/make-native-references.sh), its exp and JavaScript <c>**</c> are Electron's V8's
+/// Tools/Scripts/make-native-references.sh), its exp, JavaScript <c>**</c> and <c>Math.hypot</c> are Electron's V8's
 /// (Reference/v8-math.json, from Tools/Scripts/make-v8-math-reference.sh): hashes of every result
 /// over argument families drawn from mulberry32 the same way in C, JavaScript and here
 /// (<see cref="MathArguments"/>), the first results of each listed for diagnosis.
@@ -53,6 +53,13 @@ public class JsMathTests
     public void ExpIsV8s(string family) =>
         Check(Reference("v8-math.json", "exp"), family, MathArguments.Exp(family).Select(JsMath.Exp));
 
+    public static TheoryData<string> HypotFamilies => new(MathArguments.HypotFamilies);
+
+    [Theory]
+    [MemberData(nameof(HypotFamilies))]
+    public void HypotIsV8s(string family) =>
+        Check(Reference("v8-math.json", "hypot"), family, MathArguments.Hypot(family).Select(a => JsMath.Hypot(a.X, a.Y)));
+
     /// <summary>
     /// The double-double and 128-bit passes, which the fast pass rarely leaves to them, round to the
     /// same (correctly rounded) result on their own wherever the result is normal and finite.
@@ -94,6 +101,7 @@ static class MathArguments
 
     public static readonly string[] PowFamilies = ["random", "nearOne", "negative", "special", "composer"];
     public static readonly string[] ExpFamilies = ["range", "bits", "small", "subnormal", "rooms"];
+    public static readonly string[] HypotFamilies = ["map", "bits", "special"];
 
     public static ulong Mix(ulong hash, double result)
     {
@@ -211,6 +219,18 @@ static class MathArguments
                 }
             }
             yield return (x, y);
+        }
+    }
+
+    /// <summary>Pairs for <c>Math.hypot</c>: distances as on the world's map, any two numbers, and the special ones.</summary>
+    public static IEnumerable<(double X, double Y)> Hypot(string family)
+    {
+        var random = new Mulberry32((uint)(Array.IndexOf(HypotFamilies, family) + 1) * 15485863);
+        for (var i = 0; i < Count; i++)
+        {
+            double Next() => family switch { "map" => (random.Uniform() * 2 - 1) * 16000, "bits" => random.Bits(), _ => 0 };
+            var x = family == "special" ? Special(random, SpecialX) : Next();
+            yield return (x, family == "special" ? Special(random, SpecialY) : Next());
         }
     }
 

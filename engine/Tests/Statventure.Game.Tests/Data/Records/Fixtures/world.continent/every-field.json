@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "world.continent": 1,
+    "world.keep": 1,
+    "world.borders": 1,
+    "world.wind": 1
+  },
+  "land": "continent",
+  "scale": 1.4,
+  "unitsPerKm": 13.333333333333334,
+  "reach": 600,
+  "keep": {
+    "road": 55,
+    "castleCity": 150,
+    "town": 110,
+    "site": 60,
+    "exit": 80,
+    "start": 80
+  },
+  "roadGap": 280,
+  "roadSpeed": 7,
+  "riverSpeed": 2,
+  "carriageRoad": 2,
+  "carriageOffRoad": 1.5,
+  "caravanSpeed": 21,
+  "caravanFare": 2,
+  "startRegion": "alder-vale",
+  "startMinute": 480,
+  "fallbackTheme": "alder-vale",
+  "fallbackBattleTheme": "combat",
+  "clear": "clear",
+  "borders": {
+    "blend": 70,
+    "bend": 480,
+    "inside": 340,
+    "corridor": 70
+  },
+  "wind": {
+    "from": 270,
+    "spread": 40
+  }
+}

@@ -70,5 +70,6 @@
     <InternalsVisibleTo Include="UiBenchmark" />
     <InternalsVisibleTo Include="AudioBenchmark" />
     <InternalsVisibleTo Include="FigureBenchmark" />
+    <InternalsVisibleTo Include="InstanceBenchmark" />
   </ItemGroup>
 </Project>

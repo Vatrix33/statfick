@@ -1,0 +1,595 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.climb": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.box": 1,
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 2,
+    "world.bank": 1
+  },
+  "name": "Stoneveil Summit",
+  "order": 40,
+  "uncharted": false,
+  "origin": {
+    "x": -406,
+    "y": -5100
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "At the roof of the world",
+  "titleEmphasis": "roof of the world",
+  "description": "The last road ends below a frozen crown of sheer rock and dragon eyries. Ancient dragons and giants alone endure this height; there are no settlements.",
+  "levels": {
+    "minimum": 85,
+    "maximum": 95
+  },
+  "start": {
+    "x": 820,
+    "y": 948
+  },
+  "retreat": "high-stoneveil",
+  "speed": 3,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "carriageBarred": "The carriage cannot climb the Stoneveil's steep mountain roads.",
+  "climb": {
+    "south": 0.7083333333333334,
+    "north": 1
+  },
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 820,
+        "y": 1020
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 900,
+            "y": 845
+          },
+          "second": {
+            "x": 635,
+            "y": 765
+          },
+          "to": {
+            "x": 760,
+            "y": 610
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 890,
+            "y": 485
+          },
+          "second": {
+            "x": 700,
+            "y": 385
+          },
+          "to": {
+            "x": 820,
+            "y": 285
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "windcut-ascent",
+      "name": "Windcut Ascent",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 735
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 85,
+        "maximum": 88
+      }
+    },
+    {
+      "id": "giant-steps",
+      "name": "Giant Steps",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 440
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 86,
+        "maximum": 90
+      }
+    },
+    {
+      "id": "dragon-eyries",
+      "name": "Dragon Eyries",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1160
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 90,
+        "maximum": 95
+      }
+    },
+    {
+      "id": "frozen-crown",
+      "name": "Frozen Crown",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 330
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 92,
+        "maximum": 95
+      }
+    },
+    {
+      "id": "cloudbreak-ridge",
+      "name": "Cloudbreak Ridge",
+      "shapes": [],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 88,
+        "maximum": 92
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "WINDCUT ASCENT",
+      "at": {
+        "x": 220,
+        "y": 895
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "GIANT STEPS",
+      "at": {
+        "x": 240,
+        "y": 555
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "CLOUDBREAK RIDGE",
+      "at": {
+        "x": 795,
+        "y": 610
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DRAGON EYRIES",
+      "at": {
+        "x": 1340,
+        "y": 555
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE FROZEN CROWN",
+      "at": {
+        "x": 800,
+        "y": 70
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "stoneveil-summit",
+  "battleTheme": "combat@stoneveil-summit",
+  "climate": "stoneveil-summit",
+  "terrain": "stoneveil-summit",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7873"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454e4e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#a69e87"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "ice.1",
+        "colour": "#dae4e6"
+      },
+      {
+        "name": "ice.2",
+        "colour": "#dde6e7"
+      },
+      {
+        "name": "ice.3",
+        "colour": "#e0e8e8"
+      },
+      {
+        "name": "ice.4",
+        "colour": "#e4eaea"
+      },
+      {
+        "name": "snow.1",
+        "colour": "#cfcdc6"
+      },
+      {
+        "name": "snow.2",
+        "colour": "#d3d2cb"
+      },
+      {
+        "name": "snow.3",
+        "colour": "#d8d8d1"
+      },
+      {
+        "name": "snow.4",
+        "colour": "#deddd8"
+      },
+      {
+        "name": "snow.5",
+        "colour": "#e3e3de"
+      },
+      {
+        "name": "snow.6",
+        "colour": "#e8e8e4"
+      },
+      {
+        "name": "snow.7",
+        "colour": "#e8eceb"
+      },
+      {
+        "name": "snow.8",
+        "colour": "#ecede9"
+      },
+      {
+        "name": "snow.9",
+        "colour": "#ebeeec"
+      },
+      {
+        "name": "snow.10",
+        "colour": "#eff0ed"
+      },
+      {
+        "name": "snow.11",
+        "colour": "#f1f2ee"
+      },
+      {
+        "name": "rock.1",
+        "colour": "#8a867f"
+      },
+      {
+        "name": "rock.2",
+        "colour": "#8e8a83"
+      },
+      {
+        "name": "rock.3",
+        "colour": "#928e86"
+      },
+      {
+        "name": "rock.4",
+        "colour": "#969189"
+      },
+      {
+        "name": "rock.5",
+        "colour": "#99958c"
+      },
+      {
+        "name": "rock.6",
+        "colour": "#9c978f"
+      },
+      {
+        "name": "rock.7",
+        "colour": "#a29e95"
+      },
+      {
+        "name": "rock.8",
+        "colour": "#a8a59c"
+      },
+      {
+        "name": "rock.9",
+        "colour": "#aeaaa2"
+      },
+      {
+        "name": "rock.10",
+        "colour": "#b3b0a7"
+      },
+      {
+        "name": "rock.11",
+        "colour": "#b8b5ac"
+      },
+      {
+        "name": "rock.12",
+        "colour": "#bcb9b1"
+      },
+      {
+        "name": "rock.13",
+        "colour": "#c0beb6"
+      },
+      {
+        "name": "rock.14",
+        "colour": "#c4c2ba"
+      },
+      {
+        "name": "rock.15",
+        "colour": "#c8c6bf"
+      },
+      {
+        "name": "rock.16",
+        "colour": "#cccbc3"
+      },
+      {
+        "name": "scree.1",
+        "colour": "#a9a494"
+      },
+      {
+        "name": "rock",
+        "colour": "#6f6962"
+      },
+      {
+        "name": "spire",
+        "colour": "#5d5752"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 4.5,
+          "high": 0.8,
+          "from": 900,
+          "to": 2300
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "snowdrift",
+      "density": {
+        "snow": 0.02518,
+        "ice": 0.02443
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "rock",
+      "density": {
+        "rock": 0.02063
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.4,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "crevasse",
+      "density": {
+        "snow": 0.0003838,
+        "ice": 0.0004578,
+        "rock": 0.0001226
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "cliff",
+      "density": {
+        "rock": 0.0008109,
+        "snow": 6.874E-05,
+        "ice": 3.214E-05
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.5,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "spire",
+      "density": {
+        "snow": 3.025E-05,
+        "ice": 3.3E-05,
+        "rock": 1.436E-05
+      },
+      "spacing": 0,
+      "smallest": 0.93,
+      "largest": 1.37,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "bones",
+      "density": {
+        "snow": 1.56E-05,
+        "ice": 2.043E-05,
+        "rock": 2.666E-05
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [],
+  "banks": [
+    {
+      "at": {
+        "x": 260,
+        "y": 900
+      },
+      "radius": 210,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 1320,
+        "y": 940
+      },
+      "radius": 230,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 760,
+        "y": 990
+      },
+      "radius": 170,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 1500,
+        "y": 760
+      },
+      "radius": 150,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 120,
+        "y": 720
+      },
+      "radius": 140,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    }
+  ]
+}

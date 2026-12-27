@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "world.tiling": 1
+  },
+  "heightBlend": 300,
+  "shore": 40,
+  "bank": 30,
+  "fall": 25,
+  "riverDepth": 8,
+  "underWater": 12,
+  "bareHeight": 60,
+  "dryRound": 50,
+  "dryRoad": 6
+}

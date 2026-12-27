@@ -1,0 +1,784 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 2,
+    "world.feature": 2,
+    "world.bank": 1
+  },
+  "name": "Gloamfen Marsh",
+  "order": 90,
+  "uncharted": false,
+  "origin": {
+    "x": -4296,
+    "y": 2134
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Across the drowned earth",
+  "titleEmphasis": "drowned earth",
+  "description": "A vast peat swamp threaded by two raised roads. Mirewatch guards the northern causeway; the southern one runs past Reedcross's hummocks on to the jungle, and a small rocky rise breaks the wetlands to the west.",
+  "levels": {
+    "minimum": 35,
+    "maximum": 55
+  },
+  "start": {
+    "x": 1532,
+    "y": 600
+  },
+  "speed": 3,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "mirewatch",
+      "name": "Mirewatch",
+      "kind": "castle-city",
+      "at": {
+        "x": 670,
+        "y": 355
+      },
+      "radius": 32
+    },
+    {
+      "id": "reedcross",
+      "name": "Reedcross",
+      "kind": "town",
+      "at": {
+        "x": 765,
+        "y": 770
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1620,
+        "y": 600
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1450,
+            "y": 625
+          },
+          "second": {
+            "x": 1250,
+            "y": 565
+          },
+          "to": {
+            "x": 1100,
+            "y": 570
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 920,
+            "y": 495
+          },
+          "second": {
+            "x": 820,
+            "y": 385
+          },
+          "to": {
+            "x": 670,
+            "y": 355
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1100,
+        "y": 570
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 965,
+            "y": 640
+          },
+          "second": {
+            "x": 865,
+            "y": 740
+          },
+          "to": {
+            "x": 765,
+            "y": 770
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 735,
+            "y": 880
+          },
+          "to": {
+            "x": 760,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "abyssal-rift",
+      "name": "Abyssal Rift",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 380,
+            "y": 885
+          },
+          "rx": 215,
+          "ry": 88
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 55
+      }
+    },
+    {
+      "id": "rocky-rise",
+      "name": "Rocky Rise",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 310,
+            "y": 555
+          },
+          "rx": 245,
+          "ry": 215
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 50
+      }
+    },
+    {
+      "id": "deep-mire",
+      "name": "Deep Mire",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 790,
+            "y": 580
+          },
+          "rx": 315,
+          "ry": 270
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 42,
+        "maximum": 48
+      }
+    },
+    {
+      "id": "reedwater",
+      "name": "Reedwater",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1310,
+            "y": 245
+          },
+          "rx": 250,
+          "ry": 175
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 38,
+        "maximum": 43
+      }
+    },
+    {
+      "id": "open-mire",
+      "name": "Open Mire",
+      "shapes": [],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 35,
+        "maximum": 39
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "STONEBACK RISE",
+      "at": {
+        "x": 300,
+        "y": 530
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE DEEP MIRE",
+      "at": {
+        "x": 820,
+        "y": 680
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "REEDWATER",
+      "at": {
+        "x": 1300,
+        "y": 235
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "EASTERN FEN",
+      "at": {
+        "x": 1315,
+        "y": 840
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "ABYSSAL RIFT",
+      "at": {
+        "x": 380,
+        "y": 880
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "gloamfen-marsh",
+  "battleTheme": "combat@gloamfen-marsh",
+  "climate": "gloamfen-marsh",
+  "terrain": "gloamfen-marsh",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#525348"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#34342e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#7c7867"
+      },
+      {
+        "name": "road",
+        "colour": "#6e6150"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#3f3328"
+      },
+      {
+        "name": "rift.1",
+        "colour": "#332735"
+      },
+      {
+        "name": "rift.2",
+        "colour": "#392e36"
+      },
+      {
+        "name": "rift.3",
+        "colour": "#51262f"
+      },
+      {
+        "name": "rift.4",
+        "colour": "#3f3939"
+      },
+      {
+        "name": "rift.5",
+        "colour": "#47433c"
+      },
+      {
+        "name": "rock.1",
+        "colour": "#6d6f55"
+      },
+      {
+        "name": "rock.2",
+        "colour": "#797961"
+      },
+      {
+        "name": "heath.1",
+        "colour": "#535042"
+      },
+      {
+        "name": "heath.2",
+        "colour": "#6c6151"
+      },
+      {
+        "name": "heath.3",
+        "colour": "#716956"
+      },
+      {
+        "name": "heath.4",
+        "colour": "#74715a"
+      },
+      {
+        "name": "heath.5",
+        "colour": "#797861"
+      },
+      {
+        "name": "reedbed.1",
+        "colour": "#74754d"
+      },
+      {
+        "name": "reedbed.2",
+        "colour": "#7b7b50"
+      },
+      {
+        "name": "mire.1",
+        "colour": "#51533e"
+      },
+      {
+        "name": "mire.2",
+        "colour": "#575b41"
+      },
+      {
+        "name": "mire.3",
+        "colour": "#606347"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#606645"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#6b7048"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#5d6244"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#636946"
+      },
+      {
+        "name": "open-woodland.3",
+        "colour": "#6b7049"
+      },
+      {
+        "name": "peat.1",
+        "colour": "#4d4c3e"
+      },
+      {
+        "name": "peat.2",
+        "colour": "#545541"
+      },
+      {
+        "name": "peat.3",
+        "colour": "#5b5e43"
+      },
+      {
+        "name": "peat.4",
+        "colour": "#5e6444"
+      },
+      {
+        "name": "peat.5",
+        "colour": "#616645"
+      },
+      {
+        "name": "peat.6",
+        "colour": "#636947"
+      },
+      {
+        "name": "peat.7",
+        "colour": "#666c47"
+      },
+      {
+        "name": "peat.8",
+        "colour": "#696e48"
+      },
+      {
+        "name": "peat.9",
+        "colour": "#6b704a"
+      },
+      {
+        "name": "peat.10",
+        "colour": "#70744b"
+      },
+      {
+        "name": "tuft",
+        "colour": "#6d6951"
+      },
+      {
+        "name": "reeds",
+        "colour": "#736c52"
+      },
+      {
+        "name": "reeds.peat",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "reeds.mire",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "reeds.rift",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "reeds.open-woodland",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "reeds.heath",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "reeds.woodland",
+        "colour": "#6d664d"
+      },
+      {
+        "name": "rock",
+        "colour": "#676259"
+      },
+      {
+        "name": "house",
+        "colour": "#483c34"
+      },
+      {
+        "name": "ruin",
+        "colour": "#5d594f"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 5,
+          "high": 5,
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.4,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tuft",
+      "density": {
+        "peat": 0.05935,
+        "mire": 0.05523,
+        "heath": 0.05994,
+        "open-woodland": 0.05905,
+        "woodland": 0.05671,
+        "rift": 0.03305
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "reeds",
+      "density": {
+        "reedbed": 0.2504,
+        "peat": 0.005364,
+        "mire": 0.01397,
+        "rift": 0.007776,
+        "open-woodland": 0.005594,
+        "heath": 0.004937,
+        "woodland": 0.007182
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-dead",
+      "density": {
+        "woodland": 0.1481,
+        "open-woodland": 0.08612,
+        "heath": 0.01398,
+        "mire": 0.009333,
+        "rock": 0.01654,
+        "rift": 0.001575
+      },
+      "spacing": 0,
+      "smallest": 0.97,
+      "largest": 1.42,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-scrub",
+      "density": {
+        "woodland": 0.07602,
+        "heath": 0.004126,
+        "open-woodland": 0.002718,
+        "rock": 0.004784
+      },
+      "spacing": 0,
+      "smallest": 1.11,
+      "largest": 1.42,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "rock",
+      "density": {
+        "rock": 0.05256,
+        "rift": 0.01904
+      },
+      "spacing": 0,
+      "smallest": 1.08,
+      "largest": 1.1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "standing-stones",
+      "density": {
+        "heath": 0.0004406,
+        "rock": 0.0002592
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "house-gloamfen-marsh",
+      "density": {
+        "mire": 0.0004818
+      },
+      "spacing": 0,
+      "smallest": 0.9,
+      "largest": 0.9,
+      "fromRoads": 4,
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "ruin",
+      "density": {
+        "water": 6.347E-05
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 0.8,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [
+    {
+      "feature": "watchtower",
+      "at": {
+        "x": 300,
+        "y": 520
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 1180,
+        "y": 600
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "abyssal-rift",
+      "at": {
+        "x": 380,
+        "y": 885
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    }
+  ],
+  "banks": [
+    {
+      "at": {
+        "x": 820,
+        "y": 600
+      },
+      "radius": 160,
+      "colour": "#b0b8a0",
+      "strength": 0.2
+    },
+    {
+      "at": {
+        "x": 1250,
+        "y": 820
+      },
+      "radius": 140,
+      "colour": "#b0b8a0",
+      "strength": 0.2
+    },
+    {
+      "at": {
+        "x": 420,
+        "y": 880
+      },
+      "radius": 120,
+      "colour": "#b0b8a0",
+      "strength": 0.2
+    },
+    {
+      "at": {
+        "x": 1360,
+        "y": 300
+      },
+      "radius": 110,
+      "colour": "#b0b8a0",
+      "strength": 0.2
+    }
+  ]
+}

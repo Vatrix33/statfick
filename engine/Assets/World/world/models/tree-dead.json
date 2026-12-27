@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Dead tree",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/dead-1-near",
+        "models/map/trees/dead-1-mid",
+        "models/map/trees/dead-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/dead-2-near",
+        "models/map/trees/dead-2-mid",
+        "models/map/trees/dead-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/dead-3-near",
+        "models/map/trees/dead-3-mid",
+        "models/map/trees/dead-3-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 0.9,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 3.8,
+    "covers": false
+  }
+}

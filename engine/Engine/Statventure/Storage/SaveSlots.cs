@@ -1,3 +1,4 @@
+using Statventure.Core;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -40,6 +41,11 @@ public sealed class SaveSlotReading<T>(string name, SaveReading<T> save, SaveRea
 /// it is kept as <c>&lt;file&gt;.damaged</c> (<c>-2</c>, <c>-3</c> … when taken) and the readable
 /// backup stays (Q39). Loading only reports.
 /// </para>
+/// <para>
+/// A readable save of an earlier version is kept once before the slot is written in this one (the user's GM4-90): a copy
+/// beside it, <c>&lt;name&gt;.dat.version-&lt;n&gt;</c>, never overwritten and never read; renamed to <c>&lt;name&gt;.dat</c> by hand it is
+/// the slot's save again, for this game and the earlier one.
+/// </para>
 /// </summary>
 public sealed class SaveSlots
 {
@@ -51,6 +57,9 @@ public sealed class SaveSlots
     const string TemporaryExtension = ".dat.tmp";
 
     readonly BackgroundWriter _writer;
+
+    /// <summary>Tests: called on the writer thread before an earlier version's file is copied, with the copy's name.</summary>
+    internal Action<string>? BeforeKeeping { get; set; }
 
     internal SaveSlots(string folder, BackgroundWriter writer)
     {
@@ -129,7 +138,8 @@ public sealed class SaveSlots
     }
 
     /// <summary>
-    /// Deletes the slot's save and backup (Q41), dropping its pending save; files kept aside stay.
+    /// Deletes the slot's save and backup (Q41), dropping its pending save; files kept aside (damaged ones and those of an
+    /// earlier version) stay.
     /// Done at once, on the caller's thread.
     /// </summary>
     public void Delete(string name)
@@ -152,22 +162,29 @@ public sealed class SaveSlots
     static string Checked(string name) =>
         NameProblem(name) is { } problem ? throw new ArgumentException($"'{name}' isn't a valid slot name: {problem}", nameof(name)) : name;
 
-    /// <summary>The background writer's work for one save: the new file beside the save, then put in place.</summary>
+    /// <summary>
+    /// The background writer's work for one save: what an earlier version wrote kept, the new file beside the save, then put
+    /// in place. Whatever fails before that leaves the save and its backup as they are.
+    /// </summary>
     void Write<T>(string name, byte[] file) where T : notnull
     {
         StorageFiles.CreateFolder(Folder);
         var save = SavePath(name);
         var backup = BackupPath(name);
         var temporary = Path.Combine(Folder, name + TemporaryExtension);
+        SaveReading<T> current = SaveFile.Read<T>(save), previous = SaveFile.Read<T>(backup);
+        KeepOlder(save, current, save, temporary);
+        // The backup too: the save may be missing or damaged, or be the first of this version with the backup never kept.
+        KeepOlder(backup, previous, save, temporary);
         StorageFiles.WriteFlushed(temporary, file);
-        switch (SaveFile.Read<T>(save).State)
+        switch (current.State)
         {
             case SaveState.Missing:
                 // A first save, or a slot left with only its backup: the backup stays.
                 File.Move(temporary, save);
                 break;
             case SaveState.Readable:
-                if (SaveFile.Read<T>(backup).State is SaveState.Damaged or SaveState.Unreadable)
+                if (previous.State is SaveState.Damaged or SaveState.Unreadable)
                     File.Move(backup, StorageFiles.KeptAsideName(backup));
                 File.Replace(temporary, save, backup, ignoreMetadataErrors: true);
                 break;
@@ -175,6 +192,47 @@ public sealed class SaveSlots
                 // The save can't be read: kept aside (the replaced file's "backup"), the backup left as it is.
                 File.Replace(temporary, save, StorageFiles.KeptAsideName(save), ignoreMetadataErrors: true);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Copies <paramref name="file"/> (a slot's save or backup, read as <paramref name="reading"/>) to its kept name when an earlier
+    /// version wrote it and no file of that version is kept yet: written whole beside it first, with its time of writing.
+    /// </summary>
+    void KeepOlder<T>(string file, SaveReading<T> reading, string save, string temporary) where T : notnull
+    {
+        if (!reading.IsOlder || KeptOlderName(save, reading) is not { } kept)
+            return;
+        BeforeKeeping?.Invoke(kept);
+        StorageFiles.WriteFlushed(temporary, File.ReadAllBytes(file));
+        try
+        {
+            File.SetLastWriteTimeUtc(temporary, File.GetLastWriteTimeUtc(file));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Only the date a folder window shows: no reason not to save.
+        }
+        File.Move(temporary, kept);
+        Log.Info("Storage", $"{file} is of an earlier version: kept as {kept}");
+    }
+
+    /// <summary>
+    /// Where a file of an earlier version is kept: <c>&lt;save&gt;.version-&lt;n&gt;</c> by the version of the save's own record, null when
+    /// one of the same version is there. A name something else has is passed over (<c>-2</c>, <c>-3</c> …): another file, or a save
+    /// whose own record has that version while one inside it has another.
+    /// </summary>
+    static string? KeptOlderName<T>(string save, SaveReading<T> reading) where T : notnull
+    {
+        var versions = reading.Versions.ToDictionary(v => v.Name, v => v.Version);
+        for (var n = 1; ; n++)
+        {
+            var name = $"{save}.version-{reading.Versions[0].Version}{(n == 1 ? "" : $"-{n}")}";
+            if (!Path.Exists(name))
+                return name;
+            // A file lists only the records it uses, so what both list is compared.
+            if (SaveFile.Read<T>(name) is { State: SaveState.Readable } there && there.Versions.All(v => versions.GetValueOrDefault(v.Name, v.Version) == v.Version))
+                return null;
         }
     }
 }

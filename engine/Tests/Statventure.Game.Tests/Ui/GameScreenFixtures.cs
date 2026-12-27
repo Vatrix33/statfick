@@ -22,9 +22,9 @@ namespace Statventure.Game.Tests;
 /// at the paint fixtures' limits (12 levels, 0.2 % of the pixels), the icons' boxes masked (step 7 tests the icons), and the
 /// boxes of the elements <see cref="Masks"/> names (selectors) masked too: a part compared on its own elsewhere (GM2 step 7:
 /// the sheet's race seal, the user's Q50; GM2-P12: the 3D views' <c>surface</c> boxes, GM2 step 5), each its ink as laid
-/// out (<see cref="GameScreenFixtures.MaskBoxes"/>).
+/// out (<see cref="GameScreenFixtures.MaskBoxes"/>). <see cref="World"/>: with <c>world.pak</c> too.
 /// </summary>
-sealed record GameScreenFixture(string Name, int Width, int Height, GameTheme Theme, Action<GameUiHarness> Setup, IReadOnlyList<string>? Masks = null);
+sealed record GameScreenFixture(string Name, int Width, int Height, GameTheme Theme, Action<GameUiHarness> Setup, IReadOnlyList<string>? Masks = null, bool World = false);
 
 /// <summary>A part's screen fixtures, in a file of its own beside its tests: every class of the test assembly implementing this is found (steps 9 and 10 add theirs).</summary>
 interface IGameScreenFixtures
@@ -53,7 +53,7 @@ static class GameScreenFixtures
     /// <summary>The game's document in the fixture's state, at <paramref name="scale"/>.</summary>
     public static GameUiHarness Build(GameScreenFixture fixture, float scale)
     {
-        var harness = new GameUiHarness(fixture.Width, fixture.Height, scale, fixture.Theme);
+        var harness = new GameUiHarness(fixture.Width, fixture.Height, scale, fixture.Theme, extra: fixture.World ? Path.Combine(TestPaths.Packs, "world.pak") : null);
         fixture.Setup(harness);
         harness.Frame();
         return harness;

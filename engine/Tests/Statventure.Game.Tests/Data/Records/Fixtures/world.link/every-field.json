@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.link": 1,
+    "world.link-end": 1,
+    "world.point": 1
+  },
+  "order": 7,
+  "from": {
+    "region": "alder-vale",
+    "id": "east-road",
+    "name": "East Road",
+    "at": {
+      "x": 1580,
+      "y": 500
+    },
+    "arrival": {
+      "x": 1532,
+      "y": 500
+    }
+  },
+  "to": {
+    "region": "sunward-coast",
+    "id": "west-road",
+    "name": "West Road",
+    "at": {
+      "x": 20,
+      "y": 500
+    }
+  }
+}

@@ -180,7 +180,7 @@ public abstract class Application : IDisposable
     /// <c>models</c> come the models packs of its own (<see cref="ModelsPackPrefix"/>, Q77). <c>rooms</c> holds the UI's large
     /// pictures (the shops' painted rooms, GM6 step C2), apart from <c>ui</c>, which changes with every stylesheet.
     /// </summary>
-    public static IReadOnlyList<string> AreaPacks { get; } = ["models", "audio", "ui", "rooms", "world", "data"];
+    public static IReadOnlyList<string> AreaPacks { get; } = ["models", "audio", "ui", "rooms", "world", "ground", "scatter", "data"];
 
     /// <summary>
     /// How a models pack beside <c>models.pak</c> is named (the user's Q77 of GM2, 2026-11-22: a pack per race):

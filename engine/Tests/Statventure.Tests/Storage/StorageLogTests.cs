@@ -41,6 +41,32 @@ public class StorageLogTests
     }
 
     [Fact]
+    public void AnEarlierVersionsSaveKeptIsLoggedWithItsName()
+    {
+        using var temp = new StorageFolder();
+        temp.Write("saves/hero.dat", StorageTestData.Read("Saves/creature-1.dat"));
+        using var storage = new GameStorage(temp.Root);
+        var lines = StorageTestData.CaptureLog(() =>
+        {
+            for (var n = 0; n < 3; n++)
+            {
+                storage.Saves.Save("hero", StorageTestData.Sample());
+                storage.Flush();
+            }
+        });
+        Assert.Equal([$"Info: {temp["saves/hero.dat"]} is of an earlier version: kept as {temp["saves/hero.dat.version-1"]}"], lines);
+        // One that can't be: the write's own error.
+        temp.Write("saves/other.dat", StorageTestData.Read("Saves/creature-1.dat"));
+        storage.Saves.BeforeKeeping = _ => throw new IOException("No space left on device");
+        lines = StorageTestData.CaptureLog(() =>
+        {
+            storage.Saves.Save("other", StorageTestData.Sample());
+            storage.Flush();
+        });
+        Assert.Equal([$"Error: writing {temp["saves/other.dat"]} failed: No space left on device"], lines);
+    }
+
+    [Fact]
     public void ASettingOfTheWrongTypeIsLoggedOnce()
     {
         using var temp = new StorageFolder();

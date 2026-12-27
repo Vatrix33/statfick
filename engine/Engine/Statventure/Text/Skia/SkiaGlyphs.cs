@@ -52,7 +52,12 @@ public static unsafe class SkiaGlyphs
         // useStrokeForFakeBold sets), after the subpixel offset.
         if (syntheticBold)
             path = SkiaStroke.FakeBold(path, size);
+        return Image(path, settings, lcd, luminanceKey);
+    }
 
+    /// <summary>The image of an outline placed on the pixels (SkScalerContext::GenerateImageFromPath).</summary>
+    static GlyphBitmap Image(SkiaPath path, FontRenderSettings settings, bool lcd, int luminanceKey)
+    {
         // SkScalerContext::GenerateMetricsFromPath: LCD masks get a pixel each side for the filter.
         var bounds = path.Bounds;
         var (left, top, right, bottom) = bounds.RoundOut();
@@ -63,7 +68,7 @@ public static unsafe class SkiaGlyphs
         }
         int width = right - left, height = bottom - top;
         if (width <= 0 || height <= 0)
-            return empty;
+            return new GlyphBitmap(0, 0, 0, 0, [], lcd, Preblended: true);
 
         var gamma = MaskGamma.Tables;
         if (!lcd)
@@ -84,6 +89,44 @@ public static unsafe class SkiaGlyphs
         var rgba = PackLcd(samples.Pixels, sampleWidth, width, height, bgr,
             gamma[(luminanceKey >> 6) & 7], gamma[(luminanceKey >> 3) & 7], gamma[luminanceKey & 7]);
         return new GlyphBitmap(width, height, left, -top, rgba, Lcd: true, Preblended: true);
+    }
+
+    /// <summary>
+    /// A glyph's image under a matrix that turns, slants or mirrors it (GM4 step C2: the names along the
+    /// map's rivers). As SkScalerContextRec::computeMatrices splits the matrix for Fontations (PreMatrixScale::kVertical):
+    /// the outline is made at the height the matrix gives the text, without hinting unless the text still runs along the
+    /// pixels (SkTypeface_Fontations::onFilterRec: "Rotated text looks bad with hinting"), then the rest of the matrix turns
+    /// it, then it moves by quarter pixels.
+    /// </summary>
+    /// <param name="textSize">The font's size, before the matrix.</param>
+    /// <param name="matrix">Where the matrix takes (1, 0), then (0, 1), y down, each entry as Skia relaxes it.</param>
+    /// <param name="subpixelX">Quarter pixels to the right.</param>
+    /// <param name="subpixelY">Quarter pixels down.</param>
+    public static GlyphBitmap RenderTurned(FontFace face, uint glyph, float textSize, Vector4 matrix, int subpixelX, int subpixelY, bool syntheticBold, bool syntheticOblique, FontRenderSettings settings, bool lcd, int luminanceKey)
+    {
+        if (face.IsIconFace)
+            throw new InvalidOperationException($"{face} is an icon face: the canvas fills its outlines as paths (Canvas.DrawGlyphs)");
+        lcd &= settings.IsSubpixel;
+        var empty = new GlyphBitmap(0, 0, 0, 0, [], lcd, Preblended: true);
+        // The matrix without its rotation is upright and slanted at the most (GA): its height is the area over the base's length.
+        var across = MathF.Sqrt(matrix.X * matrix.X + matrix.Y * matrix.Y);
+        var height = across == 0 ? 0 : MathF.Abs(matrix.X * matrix.W - matrix.Y * matrix.Z) / across;
+        if (height * textSize < 1 / 256f)
+            return empty;
+        var alongPixels = matrix is { X: 0, W: 0 } or { Y: 0, Z: 0 };
+        var path = Outline(face, glyph, textSize * height, alongPixels ? settings.Hinting : TextHinting.None);
+        if (path is null || path.IsEmpty)
+            return empty;
+        if (syntheticOblique)
+            path = path.Affine(1, -0.25f, 0, 0, 1, 0);
+        path = path.Affine(matrix.X / height, matrix.Z / height, Fixed.ToFloat(subpixelX << 14), matrix.Y / height, matrix.W / height, Fixed.ToFloat(subpixelY << 14));
+        if (syntheticBold)
+        {
+            // The stroke is the text's own, before the matrix (SkScalerContext::internalGetPath): back, and there again.
+            var area = matrix.X * matrix.W - matrix.Y * matrix.Z;
+            path = SkiaStroke.FakeBold(path.Affine(matrix.W / area, -matrix.Z / area, 0, -matrix.Y / area, matrix.X / area, 0), textSize).Affine(matrix.X, matrix.Z, 0, matrix.Y, matrix.W, 0);
+        }
+        return Image(path, settings, lcd, luminanceKey);
     }
 
     // Gaussian FIR taps (5 samples = 3 standard deviations, 0x110 "contrast"), one filter per

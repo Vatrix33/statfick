@@ -1,6 +1,6 @@
 {
   "$types": {
-    "audio.effect": 1,
+    "audio.effect": 2,
     "audio.effect-layer": 1,
     "audio.effect-filter": 1,
     "audio.effect-range": 1
@@ -119,5 +119,6 @@
   "volume": {
     "min": 0.9,
     "max": 1.1
-  }
+  },
+  "held": false
 }

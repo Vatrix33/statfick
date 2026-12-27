@@ -144,7 +144,7 @@ Withered does nothing to enemies as none heals; with enemy healers it takes 30 %
 
 - `SetWeather(by, weather, turns, cause)` (`Battle.Weather.cs` 57): for so many **of the setter's own whole turns**; over the place's own weather, which comes back. If the setter falls, the first of their side counts on (GM5-153). `WeatherTurnsLeft` 87. Events `WeatherSet`, `WeatherOver`, their sentences and the header's words exist (GM5-154, 155, 177).
 - What a weather does is `WeatherInBattle` (record `battle.weather`), one number each for damage by element, healing, costs, misses, attributes.
-- **The 23 kinds with their numbers are only in a test** (`T/Battles/TestWeatherInBattle.cs`). GM4's step B10 ships them as a field of `world.weather-kind`. So Control Weather can be written and tested now, with the test's kinds, but offers nothing in the game until then.
+- **The 23 kinds with their numbers are only in a test** (`T/Battles/TestWeatherInBattle.cs`). GM4's step B10 shipped the kinds as `world.weather`, without these numbers (`Combat.md`, step A7's seams). So Control Weather can be written and tested now, with the test's kinds, but offers nothing in the game until then.
 - Missing: the choice (one spell, 23 answers: a list in the picker as the old game's, and `Cast` needs a parameter for it), whether the called version is stronger than the sky's ("stays GM7's question", COMBAT 454–456; WX4 says one shared set, so the same numbers are the settled reading), its worth to the choosers (1.10).
 - **On the map:** the rule is written. `WeatherOverride(Kind, Place, FromMinute, ToMinute)` (`D/World/Weather/WeatherWorld.cs` 26) goes into `WeatherRules.WeatherAt(…, overrides)` (`WeatherRules.cs` 55), before fronts and climates, tested (`T/World/WeatherPlacesTests.cs` 577). Its place in the save is a nullable field of `world.state` (WORLD 671, "a Control Weather's overrides GM7").
   Reach and length: asked in RULES 21, question 5.
@@ -467,7 +467,7 @@ Once 1 is settled, 2, 7, the rules of 10, 12, 13 and 15 touch different files an
 
 | What | Waits for |
 | --- | --- |
-| Control Weather offers the 23 kinds in the game | GM4 **B10** (their records and numbers) |
+| Control Weather offers the 23 kinds in the game | their records are there since GM4's **B10**; their numbers in battle: nobody's step yet |
 | Control Weather on the map, its end, its place in the save | GM4 **B3** (`world.state`), **B10**, **C1** (the clock), **D1** (the map to cast it on) |
 | A battle left in the middle of its spells, kept in the save | GM4 **B3** |
 | The Tower's shelves kept in the save, new goods by the clock | GM4 **B3**, **C1** |

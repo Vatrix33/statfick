@@ -1,0 +1,7 @@
+world.free-place 1
+  1 id: string (required)
+  2 name: string (required)
+  3 at: world.point (required)
+  4 radius: float64 (required)
+  5 clearOfRoads: float64 = 0
+  6 clearOfPlaces: float64 = 0

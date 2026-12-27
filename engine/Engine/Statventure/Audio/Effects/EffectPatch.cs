@@ -2,8 +2,9 @@ using Statventure.Records;
 
 namespace Statventure.Audio;
 
-// Sound effects as data (Docs/Audio.md, step 8): one-shot patches, layers of tones and noise bursts
-// built from the same nodes as the music, the way the composer's percussion voices are. Records (M9
+// Sound effects as data (Docs/Audio.md, step 8, and "Held sounds"): patches, layers of tones and noise bursts
+// built from the same nodes as the music, the way the composer's percussion voices are; a patch sounds once and
+// dies away, or is held until the game lets it go. Records (M9
 // step 6): entries audio/effects/<name> of audio.pak, which the audio system registers under their
 // names when it starts (S6-4), or made in code and registered; M11 edits them. Marks for tools (M11
 // step 5; Docs/Audio.md, "Checks and marks"): help texts, units and the limits the patch's check already
@@ -64,15 +65,18 @@ public sealed record EffectLayer
     [Field(7)] [Help("How long after the effect starts the layer begins.")] [Unit("s")] [Limits(0, double.PositiveInfinity)] public double Delay { get; init; }
     [Field(8)] [Help("How long it takes to rise to its level.")] [Unit("s")] [Limits(0, double.PositiveInfinity)] public double Attack { get; init; } = 0.002;
     [Field(9)] [Help("How loud it is at its peak.")] public double Level { get; init; } = 1;
-    /// <summary>Seconds of the decay (a time constant of a quarter of it); the layer stops 50 ms after.</summary>
-    [Field(10)] [Help("How long it sounds: it fades away over about this time and stops 50 ms after.")] [Unit("s")] [Limits(0, double.PositiveInfinity, MinExclusive = true)]
+    /// <summary>Seconds of the decay (a time constant of a quarter of it); the layer stops 50 ms after. A held patch's decays once it is let go.</summary>
+    [Field(10)] [Help("How long it sounds: it fades away over about this time and stops 50 ms after. In a held sound effect it stays at its level first, and fades away like this once the sound is let go.")] [Unit("s")] [Limits(0, double.PositiveInfinity, MinExclusive = true)]
     public required double Length { get; init; }
 }
 
-/// <summary>A one-shot sound: its layers, level, how many voices of it may sound at once, and what varies per play.</summary>
-[Record("audio.effect", 1)]
+/// <summary>
+/// A sound: its layers, level, how many voices of it may sound at once, what varies per play, and whether it sounds once
+/// or is held (<see cref="Held"/>). Version 2 (GM4 step A8; Docs/Audio.md, "Held sounds") added the last.
+/// </summary>
+[Record("audio.effect", 2)]
 [Kind("Sound effect", MusicNames.Effects, Rule = typeof(MusicNameRule))]
-[Help("A one-shot sound the game and its cutscenes play by name: layers of tones and noise that sound together.")]
+[Help("A sound the game and its cutscenes play by name: layers of tones and noise that sound together, once, or held until the game lets it go.")]
 public sealed record EffectPatch
 {
     [Field(1)] [Help("The tones and noise bursts that sound together.")] public required EffectLayer[] Layers { get; init; }
@@ -84,6 +88,15 @@ public sealed record EffectPatch
     [Field(4)] [Help("If set, each play's pitch is multiplied by a value drawn between these two (1: as made), so repeats vary.")] public EffectRange? Pitch { get; init; }
     /// <summary>A level multiplier drawn per play, if given.</summary>
     [Field(5)] [Help("If set, each play's loudness is multiplied by a value drawn between these two, so repeats vary.")] public EffectRange? Volume { get; init; }
+    /// <summary>
+    /// Whether it goes on until it is let go or stopped (<see cref="SoundEffects.Start"/> gives the handle; <see cref="SoundEffects.Play"/>,
+    /// <see cref="SoundEffects.PlayAt"/> and a cutscene's cue refuse it, as nothing would ever end it).
+    /// </summary>
+    [Field(6)] [Help("If set, it goes on until the game stops it, as rain or wind does: each layer rises to its level, stays there, and fades away over its length once the sound is let go. A cutscene can't play it.")]
+    public bool Held { get; init; }
+
+    /// <summary>What a cutscene's checks say of a cue that names a held patch.</summary>
+    internal const string HeldInACutscene = "which is held: it would never end";
 
     /// <summary>
     /// What makes the patch unplayable ("has no layers", …), or null: checked when it is registered and when it is
@@ -119,5 +132,18 @@ public sealed record EffectPatch
             if (layer.Source == EffectSource.Harmonics && layer.Harmonics is not { Length: > 0 })
                 check.Report(at.Field(nameof(EffectLayer.Harmonics)), $"has a layer {i} with no harmonics");
         }
+    }
+
+    /// <summary>Version 1 (M9 step 6): every patch sounds once.</summary>
+    [Record("audio.effect", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required EffectLayer[] Layers { get; init; }
+        [Field(2)] public double Level { get; init; } = 1;
+        [Field(3)] public int MaxVoices { get; init; } = 4;
+        [Field(4)] public EffectRange? Pitch { get; init; }
+        [Field(5)] public EffectRange? Volume { get; init; }
+
+        public EffectPatch Upgrade() => new() { Layers = Layers, Level = Level, MaxVoices = MaxVoices, Pitch = Pitch, Volume = Volume };
     }
 }

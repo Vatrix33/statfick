@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Torn banner",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/banner-near",
+        "models/map/relics/banner-mid",
+        "models/map/relics/banner-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 1.6,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.3,
+    "allFrom": 0.6,
+    "shadow": true,
+    "lies": false,
+    "tall": 5.1,
+    "covers": false
+  }
+}

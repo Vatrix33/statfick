@@ -1,0 +1,3 @@
+world.source-place 1
+  1 at: world.point (required)
+  2 wind: world.wind? = null

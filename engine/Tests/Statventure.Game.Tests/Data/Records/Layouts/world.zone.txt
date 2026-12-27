@@ -1,0 +1,10 @@
+world.zone 1
+  1 id: string (required)
+  2 name: string (required)
+  3 shapes: list<world.shape> = []
+  4 speed: float64 = 5
+  5 carriage: bool = false
+  6 levels: world.levels? = null
+  7 nearTown: world.near-town? = null
+  8 land: string? = null
+  9 placeName: string? = null

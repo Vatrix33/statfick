@@ -1496,10 +1496,217 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     are run again (`DataReads.Touches`), so a lookup given to a check must note its questions (`ModCheck.KindLookup`).
   - Counting what is held: weak references and a collection inside the record's own check (`HeldRecords`); a record made
     before the counting began isn't seen, and an entry's draft is counted apart (it doesn't hold the record).
+- 2026-12-22 (the PC, GM4 step A4's worker on the branch `gm4-captures`, 110 new tests): **the old map
+  window's captures.** What they are and what later steps should know: `Docs/Game/World.md`, "How it works", A4. Gotchas
+  of capturing the old game in Chromium:
+  - Cage gives a managed window its whole output, so `setContentSize` alone does nothing under it; the output is resized
+    with it (`Tools/GameReference/main.cjs`, `fitOutput`). At 1.65 an output whose size isn't whole CSS px is rounded up:
+    2377 × 1570 gives the first set's page of 1441 × 952 (2378 × 1571 device px), 2378 × 1571 one of 1442 × 953.
+  - A window that comes up before the cage's window manager stays unmanaged: it keeps the size it was made with and has
+    no focus. Start an X11 program first and wait for `_NET_SUPPORTING_WM_CHECK`.
+  - The old map paints a region a slice per frame, and in the X11 harness frames are slow (a map state takes up to a
+    minute there, seconds offscreen): wait for the picture to stand still, not for a time.
+  - `transform: none !important` on everything also cancels the `transform` attributes inside inline SVG.
+  - Lanterns are drawn only for a region painted before the map opens: open it twice.
+  - Close up, a fourth entered region near the view keeps the old map charting for ever (`KEEP_WORLDS`): enter three.
+  - Something that moved inside an inline SVG leaves edges that differ by run, because Chromium paints only what changed into an
+    old tile, or paints the tile anew, as its threads meet: `--disable-partial-raster` paints every tile whole.
+  - `game-combat` can't be captured the same way twice (the battle's draws aren't seeded), and `?v=…` in the first
+    set's markup is the time the game started.
+- 2026-12-22 (the PC, a worker on the branch `gm4-oracle`): **GM4 step A1 done**, the old world's oracle
+  (`Docs/Game/World.md`, "How it works", "A1"; the full runs' counts stand in the joined steps' entry). Gotchas:
+  - An oracle module over code that keeps a cache has to empty it before every case, and that has to be proved.
+    `world-engine.js` keeps its edges' minutes for the last 12 travel bonuses; the first way of pushing them out in
+    `world-caravans` searched ways too short to touch the table at all. A copy of the old file with the table exposed
+    showed it.
+  - `NODE_V8_COVERAGE` over the oracle's Node runs shows which branches of an old file no case reaches (with it
+    `world-routes` takes minutes instead of 87 s).
+  - A reader that asks for a field by a wrong name with `TryGetProperty` reads "none" everywhere and no test of counts
+    notices: name at least one record that has the field (`requiresClass`, Nocturne Keep).
+
+- 2026-12-22 (the PC, a worker on the branch `gm4-records`): **GM4 step A5, the world as records** (`Docs/Assets.md`, "The
+  world's records"). Gotchas:
+  - A check that can't read what it asks for passes silently. The checks first kept the world by the bytes of its entries, and
+    `VirtualFileSystem.ReadAllBytes` refuses records, so every check saw an empty world and found nothing, in under a millisecond.
+    Break each check once before believing it, and look at its time.
+  - The editor changes the bytes under a file system without a Reload, so nothing a check reads may be kept per file system;
+    `WorldReach` keeps one answer by the digest of all it was asked of.
+  - A mod's numbers can be anything: a land at x -1e9 made the reach search's grid overflow. Measure before making room.
+  - A JSON file without `"$types"` is packed as a plain file, not a record; the packer says nothing.
+  - A new pack with a new top folder moves what the packs' note above lists, and since then also the last row of
+    `EntryListTests` (End goes to `world/continent`, an entry, not a folder).
+  - Unsetting `WAYLAND_DISPLAY` doesn't keep a test's window off a compositor: Wayland then takes `wayland-0`. Run in a cage
+    of your own.
+- 2026-12-23 (the PC, a worker on the branch `gm4-continent`): **GM4 step B1, the continent's rules**
+  (`Docs/Game/World.md`, "How it works", "B1"). Gotchas:
+  - `foreach` over an `IReadOnlyList<T>` and `Any` with a lambda take memory at every call; the rules asked thousands of times
+    a frame go by index. A test asks each question 1,600 times and expects 0 bytes.
+  - A sum of three doubles has an order: base, then the bonus for all ground, then the river's. Adding the two bonuses first
+    differs in the last bit for some.
+- 2026-12-22 (the PC, GM4 step A2's worker on the branch `gm4-crossfade`): **the region crossfade**
+  (`Docs/Audio.md`, "The region crossfade"; `Docs/Game/World.md`, "How it works", A2).
+  - The old music.js can be played whole on an OfflineAudioContext (`Tools/AudioReference/old-music.js`): its context made
+    to say "running", its timers run on the context's clock through the fixture's suspends, the page's objects it reads
+    passed in as parameters.
+  - Fact: a quantum's time is frame / rate, and frame / rate · rate rounds below the frame at 6 to 7 % of the quanta (none at
+    16 kHz). There Blink loses a value held "now". A finding from one quantum (M10 step 6's was such a one) isn't the rule.
+  - Gotcha: a `dotnet test --filter` with quotes and a space in it (`DisplayName~name: "x"`) is cut at the
+    quote and runs every theory with a `name`, 4.7 GB of them. Give fixtures names that a plain `DisplayName~` tells apart.
+  - The audio thread's own processor time (`clock_gettime`, clock 3) gave the same 99.9th percentile for one theme on a
+    busy PC as the time passed on a quiet one (step 7's), so a cost can be judged while other work runs.
+- 2026-12-22 (the PC, GM4 step A8's worker, the same branch): **the music always fades; sounds can be held, faded and
+  stopped** (`Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8).
+  - Gotcha: a Web Audio ramp starts at the event before it, not at the call, and `cancelAndHoldAtTime` adds no event after a
+    value already reached. A fade asked for a second after the last event is nearly done at its first sample. Anchor the value
+    first (`AudioParam.LineTo`). A Chromium fixture that states the same graph agrees with the fault: only a test of what the
+    sound should do (a straight line from where it is) finds it.
+  - Gotcha: two holds at one time inside a fade lose the value too, at twice as many quanta as one does. Two changes in a frame
+    are common in a game, rare in a test.
+  - A record's new version is shown harmless by rendering every patch before, after with the old sources and after with the new
+    ones, byte for byte, and by a pack made with the packer as it was before the change (`Data/Audio/sounds-of-version-1.pak`).
+  - `audio.pak` changed means `make-data-pack.sh` too: `data.pak` holds a check over every pack.
+- 2026-12-23 (the PC, a worker on the branch `gm4-weather`): **GM4 step A3 done, with B10** (`Docs/Game/World.md`, "How it
+  works", A3). Gotchas:
+  - "No step is ever skipped" has to be asked of worlds nobody drew: 200 made at random, each asked at pairs of moments
+    ever closer together. A hand-made world and the real one passed while Light Rain could stand directly beside
+    Snowfall.
+  - Another version of the same thing, written without knowing this one, is the best second reader: its tests through an
+    adapter found six faults. Run them before comparing the code.
+  - A winner chosen by a small margin jumps when a third thing pushes both. Let every contender be held down by every other.
+  - A value over a border must not depend on which side asks: the mean of all near regions, the asker's own among them by
+    the same rule, not "mine, moved towards theirs".
+  - What drifts needs a wind in the data: the fit had one, the continent's record none, and the climates came out plausible
+    all the same. Compare the fitted world and the game's field by field before believing the shares.
+- 2026-12-23 (the PC, a worker on the branch `gm4-routes`): **GM4 step B2, routes, the carriage's planner, caravans**
+  (`Docs/Game/World.md`, "How it works", "B2"). Gotchas:
+  - A line's minutes hang on the end it is walked from: it is cut into pieces of 5 C from there, each with the ground of its
+    middle. So there and back differ a little, and a line that just misses water one way can touch it the other way.
+  - Ways compared by sums of doubles need a hair's width (1e-7 minutes) before one counts as faster, or the answer hangs on
+    the order of the additions.
+  - On a PC other work runs on, wall time says little: `clock_gettime` with a thread's own clock (3) gave the same numbers
+    each time where the wall clock's had doubled.
+  - In the tests of `Statventure.Game.Tests` `Random` is a namespace: write `new System.Random(…)`.
+  - Code that isn't exported by the old game can still be asked in Node: `Module._extensions[".js"]` wrapped to add the name
+    to the file's exports in memory; no old file is changed.
+  - What only makes a search good, not right (pulling a way straight, moving its corners), no rule's test notices when it
+    breaks: the tests hold the sum of all ways' minutes to what it was.
+- 2026-12-23 (the PC, a worker on the branch `gm4-models`): **GM4 step C7, part 1, the map's models and their colours**
+  (`Docs/Game/World.md`, "How it works", "C7"). Gotchas:
+  - The approved pictures leaned the models for the camera with unequal scales. A model exported upright with Blender's own
+    normals is shaded otherwise once it is leaned again, and a bent face is cut into other triangles: `build.py` takes both
+    from the leaned mesh and turns them back (a normal by the lean's transpose). Compare against the builder's own picture,
+    not only against Blender's render of the exported file.
+  - A simpler level that keeps every second point of a line has another rim: the opening in the ground must follow it, or a gap
+    shows at that level alone.
+- 2026-12-24 (the PC, GM4 step B9a's worker, the branch `gm4-music`): **the old themes' chords in their own
+  key** (`Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a).
+  - Where the port is to differ from the old game, the old script is put right at that one place as the reference
+    harness loads it, with a stop if the place reads differently (`Tools/AudioReference/old-composer.cjs`). The port
+    stays held to a reference, and no tolerance has to give.
+  - Gotcha: a fault that the port reproduces faithfully passes every comparison with the old game. This one was found by
+    reading the notes back as chords; a test that states what the music should be needs no reference and would have
+    found it.
+  - Gotcha: rendering the audio fixtures again changes about 40 of the 166 files by up to 7e-6 with no change in the
+    code (Chromium's summing order). To show that a change touches none, render once more without it and compare how far
+    both runs are from the committed files.
+  - An unhandled rejection leaves Electron open until the script's timeout; `AudioReference/main.cjs` now ends with code
+    1.
+- 2026-12-24 (the PC, GM4 step B9's worker, the branch `gm4-music`): **the title theme and the three new regions'
+  music** (`Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9).
+  - Gotcha: a theme's small unevenness is drawn from its id, so giving an approved draft its final id changes how it sounds, a
+    little and everywhere. The record's `seed` undoes it: Hash(new id) ^ Hash(old id).
+  - What the user hears is a file. Keep it with its hash, and show that the committed records render that same file, byte
+    for byte: then nobody has to listen again.
+  - A new piece can be held to the old composer too: give it the record in its own form, and write that form back as a
+    record, which must give the file again, so that a misread field can't make both sides wrong alike.
+  - The music's limiter doesn't see the sound effects. How loud a piece may be is a question about the mix.
+- 2026-12-24 (the PC, GM4 step C9's worker, the branch `gm4-sounds`): **the map's and the weather's sounds**
+  (`Docs/Audio.md`, "The map's and the weather's sounds"; `Docs/Game/World.md`, "The sounds" and "How it works", C9).
+  - Let a sound be judged as the game will play it: over a region's music, at the first start's volumes, with its rhythm and its
+    gusts. A patch alone says little, and the scene's numbers are then the ones the game takes.
+  - A held noise started once is a point in the middle of a headset. Started twice, left and right at 0.71 each, it is wide and as
+    loud: each start draws its own place in the noise.
+  - A melodic sound over music is easily covered by it, at the same measured loudness as a noise that isn't.
+  - Gotcha: the highest sample of a noise patch depends on the place in the noise, by 3 dB for a thud and 10 for a drop. A limit on
+    it needs many draws.
+  - Gotcha: noise hardly compresses. A reference render of a long low sound at 22,050 Hz is less than half the size.
+- 2026-12-24 (the PC, a worker on the branch `gm4-save`): **GM4 step B3, the world in the save** (`Docs/Game/World.md`,
+  "How it works", "B3", with what a later part of the save has to do). Gotchas:
+  - `HeroFlowPlanTests` takes 5½ minutes in a Debug run by itself, so a filter with `HeroFlow` looks as if it hung.
+    `-- xUnit.DiagnosticMessages=true xUnit.LongRunningTestSeconds=10` names the test that is running.
+  - `Assert.Equal` on two tuples compares lists inside them by reference: compare the lists on their own.
+  - The end-to-end flow reads the session's log line by line (`end_to_end.py`): a new line there needs a look at every
+    `messages(log, "Session")`, and a new write at every `slot_times`. No suite notices.
+  - `PickerScreenTests` print file names that aren't UTF-8: a `grep` in a run's pipe takes the log for binary and stops
+    there without the summary, so failures after it are lost. Use `grep -a`.
+  - A test that opens a character with data but without `world.pak` has no world, one with it always has: compare
+    `Session.Current` with the world it was given.
+- 2026-12-24 (the PC, the same worker): **GM4 step B3b, an older character's file is kept once** (`Docs/Assets.md`,
+  "Save slots"; `Docs/Game/World.md`, "An older character's file"). Gotchas:
+  - `save.game`'s version doesn't tell two versions of the game apart: GM3 changed the hero's sheet inside it and not
+    the save's own number. What a file is of is its whole type table, and that lists only the records the file uses.
+  - A file name in `saves/` that ends in `.dat` or `.dat.bak` is a slot (`SaveSlots.List`), dots in the stem allowed:
+    what isn't one needs another ending.
+- 2026-12-24 (the PC, the same worker): **GM4 step C1, time, stepping, recovery and trips** (`Docs/Game/World.md`, "How
+  it works", "C1"). Gotchas:
+  - What is to be the same at any frame rate is worked out from all the time since it began. Sums made frame by frame
+    differ in the last bits, and rules asked at the hero's place each frame differ in more than that.
+  - `TimeSpan` counts whole ticks, so differences of its readings add up exactly; seconds as `double` don't.
+  - Once the clock runs, `GameSession.Saved` comes every idle minute. Whatever draws itself anew on it does so every 2
+    seconds.
+  - Results of a script in the old game's test client (`--script`, `--call`) come out by an error at its end: the report
+    has its message.
+  - In the game's tests `Random` is a namespace: `new System.Random(seed)`.
+- 2026-12-24 (the PC, GM4 step A4's worker): **GM4 step B8, the map's window** (`Docs/Game/World.md`, "How it works", "B8").
+  Gotchas:
+  - A screen's comparison with Chromium masks every `surface` whole, and with it all that lies over it. A plain box of
+    the same colour in its place, put in by the fixture, has everything compared (`MapScreenFixtures`).
+  - The engine draws no text inside an SVG (nor `image`, `marker`, `foreignObject`: `UiPainter.Svg.cs`, `SvgSkipped`). A
+    letter in a drawing becomes an element over it.
+  - A capture gives the focus by script, so Chromium draws its ring there. In the engine a fixture that opened something
+    by a click has none, as after a click in Chromium, and the two differ by the ring: open it by its key.
+  - A look written in the old sheet isn't always seen in the old game: `:root :is(…)` counts for as much as the
+    heaviest selector in its list, and its rules for all buttons come later. Look at the state, not at the rule.
+  - A flex column's child with a `min-height` of its own may shrink below its text (`flex: none` keeps it).
+  - `position: fixed` leaves the clipping of the boxes round it, in the engine as in Chromium: a list inside a clipped
+    view can lie over the whole window without another place in the document.
+  - A stage with the world takes 2 to 3 seconds to make: one for a class of tests, put back before each
+    (`MapStageOfAClass`, `Fresh`).
+- 2026-12-24 (the PC, step C7's worker on the branch `gm4-models`): **GM4 step C7, part 2, the map's small models** (`Docs/Game/World.md`, "How it
+  works", "C7"). Gotchas:
+  - A colour belongs to its slot's name across every model of the game. A builder's own preview hides a clash (its own table wins
+    there), and the look of a region then repaints an approved model: names are checked across all builders before the build.
+  - Blender splits a matrix set on an object into place, turn and size: a lean after a turn is a shear and is lost. Lean the
+    mesh, or compare unturned.
+  - Seen from above, a door between two windows is a face, and so are two pale flowers, a row of teeth-like slabs, two
+    cushions in a tent: look at each model at its true size on the map before showing it.
+  - Grass, a field, a rope and the light on water are drawn without ink lines: at true size a line is as wide as they are.
+- 2026-12-24 (the PC, the same worker and branch): **GM4 step C7, part 3, the regions' towns** (`Docs/Game/World.md`, "How it
+  works", "C7"). Gotchas:
+  - Before a season gets a tone for a slot, look for everything that has the slot: the fields' greens were also the herbs on two
+    approved houses, which would have turned brown in autumn. They have a slot of their own now.
+  - A house in a town is 25 pixels wide: a roof's shape and shade, a door and a lit window are all that is seen of it. Trees cut
+    from few triangles read as gems, dark boxes as coffins, a loose bush as a diamond.
+  - A triangle budget is met by leaving out what the map's camera never sees (the backs of rims, floors under cloth), not by
+    fewer houses.
+- 2026-12-24 and 25 (the PC, a worker on the branch `gm4-renderer`, 24 new tests): **GM4 step B6, part 1, instances and
+  culling** (`Docs/Renderer-3D.md`, "Instances"). Gotchas:
+  - To show that a renderer's change leaves every picture as it was, log a hash of each picture the tests read back
+    (`GpuImage.ReadPixels`), before and after, and compare the sorted lists: a reference within its limit doesn't tell. Take the
+    "before" first; its built tests refuse to run once a shader's source in the tree differs (the shaders' guard).
+  - Thousands of instances listed square by square cost the shadow maps 1.6 to 2 times what the same ones cost with one of
+    each square in turn.
+  - Where two surfaces lie at the very same depth, the one drawn first stays: a comparison of two ways to draw one scene has to
+    draw it in one order. A sheet's number is a hash of 16 bits, so among thousands two can share one.
+  - A test that two pictures are equal needs one that the thing it is about can be seen in them: a new-style model's own shadow
+    map fitted to the wrong place passed, as the camera from above saw none of its shadows.
 
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.
+- **`Golden/game-map@1.65.png` shows no land** (GM4 step A4, 2026-12-22): it was taken at "Charting The Alder Vale… 2%",
+  because `uiCapture`'s wait of 400 turns ends before the X11 harness has painted the region; and `game-map` at both
+  scales lacks the map's marks, whose transforms the freeze removes. The tests mask the land there, so nothing fails.
 - **`GameTesting.CaptureLog` races across tests** (GM3 step 18, 2026-12-14; the manager gave it to a worker of its
   own): it swaps the process-wide `Log.Sink` for one that also keeps the lines, and puts the old one back after, and 75
   of the game's tests use it while xUnit runs test classes side by side, so two captures that overlap can lose each

@@ -24,6 +24,8 @@
     <ProjectReference Include="../../Engine/Statventure/Statventure.csproj" />
     <ProjectReference Include="../../Game/Statventure.Game/Statventure.Game.csproj" />
     <ProjectReference Include="../../Game/Statventure.Game.Data/Statventure.Game.Data.csproj" />
+    <!-- The packer runs as a program of its own (World/GroundPackerTests, GM4 step B5): built with the tests, not referenced. -->
+    <ProjectReference Include="../../Tools/Packer/Packer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <!-- The tests' shared infrastructure, linked from the engine's tests where it is (not moved, so their steps aren't

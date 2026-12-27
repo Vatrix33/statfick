@@ -1,0 +1,237 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1,
+    "world.look-some": 1
+  },
+  "name": "Relics",
+  "regions": [],
+  "seasons": [],
+  "tones": {
+    "steel1": {
+      "lit": "#dbe3ec",
+      "shadow": "#8e98b0",
+      "strength": 1
+    },
+    "steel2": {
+      "lit": "#b4bfce",
+      "shadow": "#737d97",
+      "strength": 1
+    },
+    "rust": {
+      "lit": "#b9774f",
+      "shadow": "#7c4a3a",
+      "strength": 1
+    },
+    "guard": {
+      "lit": "#e0a94e",
+      "shadow": "#99652f",
+      "strength": 1
+    },
+    "grip": {
+      "lit": "#a8473f",
+      "shadow": "#6d2a34",
+      "strength": 1
+    },
+    "rag1": {
+      "lit": "#e2604f",
+      "shadow": "#a0333c",
+      "strength": 1
+    },
+    "earth1": {
+      "lit": "#a97a52",
+      "shadow": "#74503c",
+      "strength": 1
+    },
+    "blade1": {
+      "lit": "#a9b856",
+      "shadow": "#71813c",
+      "strength": 1
+    },
+    "blade2": {
+      "lit": "#c2bd62",
+      "shadow": "#8a8444",
+      "strength": 1
+    },
+    "slab1": {
+      "lit": "#d6d2c8",
+      "shadow": "#928d96",
+      "strength": 1
+    },
+    "slab2": {
+      "lit": "#c0bbb4",
+      "shadow": "#7e7985",
+      "strength": 1
+    },
+    "gravemoss": {
+      "lit": "#a9cb6c",
+      "shadow": "#6c9354",
+      "strength": 1
+    },
+    "poppy": {
+      "lit": "#e5533f",
+      "shadow": "#a32f39",
+      "strength": 1
+    },
+    "bone1": {
+      "lit": "#fbf3df",
+      "shadow": "#c3b29c",
+      "strength": 1
+    },
+    "bone2": {
+      "lit": "#eee0c2",
+      "shadow": "#ae9a84",
+      "strength": 1
+    },
+    "drift1": {
+      "lit": "#fae9bb",
+      "shadow": "#d8b87c",
+      "strength": 1
+    },
+    "pole": {
+      "lit": "#9c7150",
+      "shadow": "#643f33",
+      "strength": 1
+    },
+    "board1": {
+      "lit": "#a9825f",
+      "shadow": "#6c4b3c",
+      "strength": 1
+    },
+    "board2": {
+      "lit": "#94704f",
+      "shadow": "#5c4034",
+      "strength": 1
+    },
+    "rim": {
+      "lit": "#7b5942",
+      "shadow": "#4b332b",
+      "strength": 1
+    },
+    "iron2": {
+      "lit": "#7f8799",
+      "shadow": "#4d5266",
+      "strength": 1
+    },
+    "cord": {
+      "lit": "#e6cf95",
+      "shadow": "#a5875a",
+      "strength": 1
+    },
+    "rag2": {
+      "lit": "#5b86c4",
+      "shadow": "#38578f",
+      "strength": 1
+    },
+    "rag3": {
+      "lit": "#ece0c6",
+      "shadow": "#ab9b8e",
+      "strength": 1
+    },
+    "field": {
+      "lit": "#cf4a42",
+      "shadow": "#8a2c38",
+      "strength": 1
+    },
+    "flag1": {
+      "lit": "#d2493f",
+      "shadow": "#8c2b37",
+      "strength": 1
+    },
+    "carved1": {
+      "lit": "#ddd2b8",
+      "shadow": "#978c88",
+      "strength": 1
+    },
+    "carved2": {
+      "lit": "#c9bca2",
+      "shadow": "#83777a",
+      "strength": 1
+    },
+    "carved3": {
+      "lit": "#9d9088",
+      "shadow": "#6d6268",
+      "strength": 1
+    },
+    "growth1": {
+      "lit": "#7cbc4e",
+      "shadow": "#468a40",
+      "strength": 1
+    },
+    "growth2": {
+      "lit": "#9ad058",
+      "shadow": "#5fa045",
+      "strength": 1
+    },
+    "wild1": {
+      "lit": "#6fb548",
+      "shadow": "#3f803a",
+      "strength": 1
+    },
+    "wild2": {
+      "lit": "#8dc652",
+      "shadow": "#549440",
+      "strength": 1
+    },
+    "ring1": {
+      "lit": "#c9c6bf",
+      "shadow": "#87828d",
+      "strength": 1
+    },
+    "ring2": {
+      "lit": "#b5b0ab",
+      "shadow": "#746f7b",
+      "strength": 1
+    },
+    "ringmoss": {
+      "lit": "#9cc761",
+      "shadow": "#5f8c4c",
+      "strength": 1
+    },
+    "dry1": {
+      "lit": "#a9b856",
+      "shadow": "#71813c",
+      "strength": 1
+    },
+    "dry2": {
+      "lit": "#c2bd62",
+      "shadow": "#8a8444",
+      "strength": 1
+    },
+    "turf": {
+      "lit": "#b3b85f",
+      "shadow": "#7d8344",
+      "strength": 1
+    },
+    "barrow": {
+      "lit": "#a97a52",
+      "shadow": "#74503c",
+      "strength": 1
+    },
+    "greencopper": {
+      "lit": "#6fc3a4",
+      "shadow": "#3c8578",
+      "strength": 1
+    },
+    "leafy": {
+      "lit": "#8fce55",
+      "shadow": "#579a3d",
+      "strength": 1
+    }
+  },
+  "some": [
+    {
+      "oneIn": 2,
+      "models": [
+        "banner"
+      ],
+      "tones": {
+        "flag1": {
+          "lit": "#4f7bbd",
+          "shadow": "#31508a",
+          "strength": 1
+        }
+      }
+    }
+  ]
+}

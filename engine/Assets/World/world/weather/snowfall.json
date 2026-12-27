@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1
+  },
+  "name": "Snowfall",
+  "order": 90,
+  "rank": 55,
+  "easesTo": "overcast",
+  "elsewhere": "light-rain",
+  "front": {
+    "radiusLow": 40,
+    "radiusHigh": 120,
+    "speedHigh": 45
+  },
+  "lasts": {
+    "least": 1.5,
+    "usual": 6,
+    "most": 20
+  },
+  "roadSpeed": 0.85,
+  "offRoadSpeed": 0.75,
+  "heights": []
+}

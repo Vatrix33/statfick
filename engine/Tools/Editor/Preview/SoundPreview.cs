@@ -9,15 +9,25 @@ namespace Statventure.Editor.Preview;
 /// <summary>
 /// A sound effect's preview (P31): Play (and Space) plays it once at the play's own volume, pan and pitch on the effects
 /// bus, at the editor's volume; the patch is registered again under its name after each valid change (P35), so the next
-/// play is the new one (a voice already sounding plays on as it began). Stop stops a theme playing; a sounding effect
-/// isn't cut, it ends by itself (the engine's effects have no stop: the manager's decision Q2, 2026-11-07).
+/// play is the new one (a voice already sounding plays on as it began). A held one goes on until Stop (or Space again), a
+/// new one taking its place on Play and on each valid change, and stops when another entry is selected. Stop lets it go, so
+/// its layers' lengths are heard; what still sounds at the next Stop, and what sounds once, is cut with a short fade
+/// (GM4 step A8, which gave the engine the stop Q2 went without).
 /// </summary>
 sealed class EffectPreview(PreviewPart part, EditorEntry entry) : PreviewView(part, entry, PreviewKind.Effect)
 {
+    /// <summary>The fade of what Stop cuts and of a held sound a new one replaces.</summary>
+    const double Cut = 0.05;
+
     EffectPatch? _last;
     string? _name;
+    readonly List<PlayingSound> _sounding = [];
+    PlayingSound? _held;
 
     protected override bool HasLast => _last is not null;
+
+    /// <summary>Whether a held sound goes on until Stop.</summary>
+    public bool Holding => _held is { HasEnded: false };
 
     /// <summary>The patch played: the last valid (null before one).</summary>
     public EffectPatch? Patch => _last;
@@ -26,7 +36,7 @@ sealed class EffectPreview(PreviewPart part, EditorEntry entry) : PreviewView(pa
     {
         var buttons = Root.Append("div", "preview-buttons");
         Button(buttons, "play", "Play", Play).SetAttribute("title", "Play the sound effect (Space)");
-        Button(buttons, "stop", "Stop", Part.Sound.StopMusic).SetAttribute("title", "Stop the music (a sound effect ends by itself)");
+        Button(buttons, "stop", "Stop", Stop).SetAttribute("title", "Stop the sound effect");
         VolumeSlider(Root);
         Slider(Root, "play-volume", "Play volume", 0, 2, 0.05, Part.PlayVolume, Times, v => Part.PlayVolume = v, "This play's volume: 1 plays it as it is made.");
         Slider(Root, "pan", "Pan", -1, 1, 0.05, Part.PlayPan, Pan, v => Part.PlayPan = v, "Where it is heard, from −1 (left) to 1 (right).");
@@ -43,21 +53,59 @@ sealed class EffectPreview(PreviewPart part, EditorEntry entry) : PreviewView(pa
             return $"The sound effect isn't playable ({problem.Message})";
         var name = Entry.Name;
         Part.Audio?.Effects.Register(name, patch);
+        var changed = !ReferenceEquals(patch, _last);
         _last = patch;
         _name = name;
+        if (changed && Holding)
+            if (patch.Held)
+                Play();
+            else
+                LetGo();
         return null;
     }
 
-    /// <summary>Plays the last valid patch once (nothing before one, or without sound).</summary>
+    /// <summary>Plays the last valid patch: once, or held until <see cref="Stop"/> (nothing before one, or without sound).</summary>
     public void Play()
     {
-        if (_name is { } name && Part.Audio is { } audio)
-            audio.Effects.Play(name, Part.PlayVolume, Part.PlayPan, PreviewPart.PitchOf(Part.PlaySemitones));
+        if (_name is not { } name || Part.Audio is not { } audio)
+            return;
+        _held?.Stop(Cut);
+        _held = null;
+        _sounding.RemoveAll(s => s.HasEnded);
+        var sound = audio.Effects.Start(name, Part.PlayVolume, Part.PlayPan, PreviewPart.PitchOf(Part.PlaySemitones));
+        _sounding.Add(sound);
+        if (_last!.Held)
+            _held = sound;
+    }
+
+    /// <summary>Stops what sounds: a held sound is let go, the rest cut.</summary>
+    public void Stop()
+    {
+        foreach (var sound in _sounding)
+            if (sound != _held)
+                sound.Stop(Cut);
+        LetGo();
+    }
+
+    void LetGo()
+    {
+        _held?.Release();
+        _held = null;
+    }
+
+    /// <summary>Another entry is selected, or the editor closes: a held sound stops; one that sounds once ends by itself.</summary>
+    public override void Dispose()
+    {
+        _held?.Stop(Cut);
+        base.Dispose();
     }
 
     public override bool Space()
     {
-        Play();
+        if (Holding)
+            Stop();
+        else
+            Play();
         return true;
     }
 

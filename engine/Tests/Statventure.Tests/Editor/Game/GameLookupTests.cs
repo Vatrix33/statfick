@@ -112,7 +112,8 @@ public class GameLookupTests
         var kind = game.Types.Find(GameTesting.RaceKind)!;
         Assert.NotNull(game.Types.Find("audio.room"));
         Assert.Equal(Statventure.Packs.RecordTypes.Engine.ByName.Count + GameTesting.LibraryKinds, game.Types.ByName.Count);
-        Assert.Equal(Statventure.Packs.Importers.Engine.All.Select(i => i.Name), game.Importers.All.Select(i => i.Name));
+        // The library's importer beside the engine's: the land's (GM4 step A5).
+        Assert.Equal(Statventure.Packs.Importers.Engine.All.Select(i => i.Name).Append("land").Order(StringComparer.Ordinal), game.Importers.All.Select(i => i.Name).Order(StringComparer.Ordinal));
         // Its own load context, its engine the editor's: the kind's marks are the engine's attributes.
         Assert.NotSame(AssemblyLoadContext.Default, AssemblyLoadContext.GetLoadContext(kind.Assembly));
         var shape = RecordShape.Of(kind);

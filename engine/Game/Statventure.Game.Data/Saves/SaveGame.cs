@@ -2,6 +2,7 @@ using System.Globalization;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.World;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Saves;
@@ -12,14 +13,16 @@ namespace Statventure.Game.Data.Saves;
 /// a character file its JSON form. Version 1 (GM1) held the character's name (Q1); version 2 (GM2-P5; Docs/Game/Hero.md,
 /// "The save, version 2" and "How it works", step 6) adds the hero: its sheet (<see cref="ActorSheet"/>) and its look
 /// (<see cref="LookHero"/>, none until the maker confirms it: a hero without a race and a look opens on the new hero's
-/// flow, Q26). Version 1 is kept as <see cref="V1"/>, its <c>Upgrade()</c> giving the old game's new hero with no race and
-/// no look, so a GM1 character opens on that flow; each later milestone adds its part so. Not a kind of mods: no
+/// flow, Q26); version 3 (GM4-P1; Docs/Game/World.md, "The save (B3)") adds the hero's world (<see cref="WorldState"/>, none:
+/// a new one is made when the character opens). Version 1 is kept as <see cref="V1"/>, its <c>Upgrade()</c> giving the old
+/// game's new hero with no race and no look, so a GM1 character opens on that flow, and version 2 as <see cref="V2"/>, its
+/// <c>Upgrade()</c> giving no world; each later milestone adds its part so. Not a kind of mods: no
 /// <see cref="KindAttribute"/>, and marked <see cref="NotAPackKindAttribute"/> so the editor offers no New entry of it
 /// (the user's Q26 of GM1). The theme and Dev Mode are settings (GM1-4, GM1-13), the random state isn't saved (GM1-5),
 /// and the slot's last write time is its file's. A save the game opens is first <see cref="Corrected"/> (Q45).
 /// </summary>
 [NotAPackKind]
-[Record("save.game", 2)]
+[Record("save.game", 3)]
 public sealed record SaveGame
 {
     /// <summary>The longest name (Q1: the old companions' name field's <c>maxlength</c>, counted as it counts, in UTF-16 units).</summary>
@@ -34,6 +37,9 @@ public sealed record SaveGame
     /// <summary>The hero's look (GM2-P5, GM2-P6), or null until the maker confirms one (a hero of an enemy-only race chosen in Dev Mode has none, Q27).</summary>
     [Field(3)] [Help("The hero's look as the character maker made it (none: not made yet, or an enemy-only race chosen in Dev Mode).")] public LookHero? Look { get; init; }
 
+    /// <summary>The hero's world (GM4-P1), or null for one not made yet: a character of GM1 to GM3, until it is next opened.</summary>
+    [Field(4)] [Help("The character's world: the time, the place, the journey and what they have opened (none: made anew when the character is next opened).")] public WorldState? World { get; init; }
+
     /// <summary>Version 1 (GM1): the character's name only.</summary>
     [Record("save.game", 1)]
     public sealed record V1
@@ -41,7 +47,19 @@ public sealed record SaveGame
         [Field(1)] public string Name { get; init; } = "";
 
         /// <summary>The name kept; the old game's new hero (<see cref="ActorSheet"/>'s defaults: HP 31, Mana 20, 5 gold) with no race and no look.</summary>
-        public SaveGame Upgrade() => new() { Name = Name };
+        public V2 Upgrade() => new() { Name = Name };
+    }
+
+    /// <summary>Version 2 (GM2 and GM3): the name, the hero and the look.</summary>
+    [Record("save.game", 2)]
+    public sealed record V2
+    {
+        [Field(1)] public string Name { get; init; } = "";
+        [Field(2)] public ActorSheet Hero { get; init; } = new();
+        [Field(3)] public LookHero? Look { get; init; }
+
+        /// <summary>Everything kept; no world yet.</summary>
+        public SaveGame Upgrade() => new() { Name = Name, Hero = Hero, Look = Look };
     }
 
     /// <summary>
@@ -50,14 +68,15 @@ public sealed record SaveGame
     /// look as they are (the look's checks refuse what the maker couldn't make). With the game's item rules and races
     /// (<paramref name="items"/>, <paramref name="context"/>; GM3-P31) a slot holding an item the hero's race can't wear is
     /// emptied too, silently, as the old <c>enforceRaceEquipmentRestrictions</c> (<c>app.js</c> 3027) on the catalogue's
-    /// load; an id the data doesn't know stays (Q11).
+    /// load; an id the data doesn't know stays (Q11). With the <paramref name="continent"/> the world is corrected
+    /// (<see cref="WorldState.Corrected"/>); a world that is none stays none, for its seed is drawn by whoever opens the save.
     /// </summary>
-    public SaveGame Corrected(ItemRules? items = null, SheetContext? context = null)
+    public SaveGame Corrected(ItemRules? items = null, SheetContext? context = null, Continent? continent = null)
     {
         var hero = SheetCorrection.Correct(Hero);
         if (items is not null && context is not null && hero.Gear is not null)
             hero = items.EnforceRaceRestrictions(hero, context);
-        return this with { Hero = hero };
+        return this with { Hero = hero, World = continent is null ? World : World?.Corrected(continent) };
     }
 
     /// <summary>

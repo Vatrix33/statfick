@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Dunes",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/ground/dune-near",
+        "models/map/ground/dune-mid",
+        "models/map/ground/dune-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 5.5,
+    "turnWest": 15,
+    "turnEast": 15,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
+}

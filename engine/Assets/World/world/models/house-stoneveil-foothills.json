@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "House of the Stoneveil Foothills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/stoneveil-foothills-near",
+        "models/map/houses/stoneveil-foothills-mid",
+        "models/map/houses/stoneveil-foothills-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 2.6,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": false,
+    "tall": 3.1,
+    "covers": false
+  }
+}

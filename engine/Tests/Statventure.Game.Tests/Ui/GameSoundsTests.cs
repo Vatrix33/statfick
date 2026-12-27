@@ -357,4 +357,23 @@ public class GameSoundsTests
         Assert.Equal(["Warning [Ui] sound ui-missing: no patch at audio/effects/ui-missing in the data, skipped"], log.Where(l => l.Contains("[Ui] sound")));
         Assert.Null(h.Audio!.Music.Theme);
     }
+
+    /// <summary>A mod that makes one of the interface's sounds a held one: nothing here would end it, so it is skipped, said once.</summary>
+    [Fact]
+    public void AnInterfaceSoundAModMadeHeldIsSkipped()
+    {
+        using var h = new GameUiHarness(sound: true);
+        var effects = h.Audio!.Effects;
+        effects.Register(SoundNames.Toggle, h.Audio.Music.Library.Effects[SoundNames.Toggle] with { Held = true });
+        var log = GameTesting.CaptureLog(() =>
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                h.Ui.Sound(SoundNames.Toggle);
+                h.Frame();
+            }
+        });
+        Assert.Empty(h.Sounds);
+        Assert.Equal([$"Warning [Ui] sound {SoundNames.Toggle}: the effect '{SoundNames.Toggle}' is held: it goes on until it is stopped, so it can't be played once, skipped"], log.Where(l => l.Contains("[Ui] sound")));
+    }
 }

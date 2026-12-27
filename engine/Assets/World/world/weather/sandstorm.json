@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1
+  },
+  "name": "Sandstorm",
+  "order": 120,
+  "rank": 75,
+  "easesTo": "gale",
+  "front": {
+    "radiusLow": 40,
+    "radiusHigh": 130,
+    "speedHigh": 60
+  },
+  "lasts": {
+    "least": 1,
+    "usual": 5,
+    "most": 20
+  },
+  "roadSpeed": 0.75,
+  "offRoadSpeed": 0.65,
+  "heights": []
+}
