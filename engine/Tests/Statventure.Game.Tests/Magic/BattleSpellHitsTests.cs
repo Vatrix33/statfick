@@ -140,6 +140,8 @@ public class BattleSpellHitsTests
             return Healed(table.Cast(null, Hits, Hits, draw), "hero");
         }
         Assert.Equal((200, 0), (Of(0.49), Of(0.5)));
+        // Of no damage there is nothing to draw for.
+        Begun(Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies), new SpellPart.Drain { Percent = 10, Chance = 50 }) with { Element = "fire" }, Hero(), Foe(Resisting("fire", 100))).Cast(null, Hits);
     }
 
     // ---------- Mana burnt and taken ----------
@@ -209,6 +211,12 @@ public class BattleSpellHitsTests
         // Two left; none.
         Assert.Equal([1000, 300], Losses(Of(Bearing("burning", 100, ends: 2), out _, out _), "foe").Select(lost => lost.Amount));
         Assert.Equal([1000], Losses(Of(null, out _, out _), "foe").Select(lost => lost.Amount));
+        // It heals nobody but the bearer of a Bloodmoon Chalice, as a reaction that does so (GM5-18).
+        var drinker = Hero(worn: new() { Artifact1 = "artifact-bloodmoon-chalice-artifact" });
+        table = Begun(Known("combustion-fire-damage"), drinker, burnt = Foe());
+        Bear(burnt, Bearing("burning", 100));
+        Hurt(drinker, 100);
+        Assert.Equal(["Bloodmoon Chalice", "Bloodmoon Chalice"], table.Cast(burnt, Hits).OfType<HpRestored>().Select(healed => healed.Cause.Name));
         // Whoever it fells is felled, not cured.
         happened = Of(Bearing("burning", 100), out burnt, out _, Hits, NoArtifact);
         Assert.Equal((false, 0, 1), (burnt.Alive, happened.Count(one => one is EffectCured), happened.Count(one => one is Fell)));
@@ -256,6 +264,15 @@ public class BattleSpellHitsTests
         table.Lay(hero, foe, Sure("chilled", 3));
         table.Cast(foe, Hits);
         Assert.Equal((foe.Turns + 6, 5), (On(foe, "chilled")!.Ends, Status(foe, "chilled").Turns));
+        // Of two that become one the turns of the longer count.
+        foreach (var (first, then) in new[] { (5, 2), (2, 5) })
+        {
+            (hero, foe) = (Hero(), Foe());
+            table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target)), hero, foe);
+            table.Lay(hero, foe, Sure("chilled", first));
+            table.Lay(hero, foe, Sure("chilled", then));
+            Assert.Equal(("chilled x2", foe.Turns + 6, 5), (Borne(foe), On(foe, "chilled")!.Ends, Status(foe, "chilled").Turns));
+        }
         // Frozen has a turn by itself.
         (hero, foe) = (Hero(), Foe());
         table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Longer(SpellPart.Target, "frozen", 1)), hero, foe);
@@ -314,6 +331,9 @@ public class BattleSpellHitsTests
             table.Cast(foe, Hits, Comes);
             // The stronger one keeps its own turns.
             Assert.Equal((strength == 5 ? 3 : 5, Math.Max(1, strength), false), (On(foe, "bleeding")!.Ends, Status(foe, "bleeding").Strength, On(foe, "bleeding")!.Curable));
+            // So does a stronger one that comes to it.
+            table.Lay(hero, foe, Sure("bleeding", 2) with { Strength = 9 });
+            Assert.Equal((9, false), (Status(foe, "bleeding").Strength, On(foe, "bleeding")!.Curable));
         }
     }
 
@@ -431,9 +451,17 @@ public class BattleSpellHitsTests
         var (hero, foe, other) = (Hero(), Foe(But(("fire", 0), ("ice", 0))), Foe(But(("dark", 0)), id: "other"));
         var happened = Begun(Casts(Spell.Nobody, prism), hero, foe, other).Cast(null, Hits, Hits, 0.9, 0);
         Assert.Equal("ice ice, dark dark", string.Join(", ", new[] { "foe", "other" }.Select(id => string.Join(" ", Losses(happened, id).Select(lost => lost.Element)))));
+        // What makes somebody take more from spells of an element is less resistance to it.
+        (hero, foe) = (Hero(), Foe(But()));
+        Bear(foe, For(9, new BattleEffect.SpellDamageTakenPercent(20, "wind")));
+        Assert.Equal("wind", Losses(Begun(Casts(Spell.Enemy, prism with { To = SpellPart.Target, Strikes = null }), hero, foe).Cast(foe, Hits, 0), "foe").Single().Element);
         (hero, foe) = (Hero(), Foe());
         Begun(Casts(Spell.Enemy, new SpellPart.PutStatus { To = SpellPart.Target, OfElement = true, Turns = 2 }) with { Element = "earth" }, hero, foe).Cast(foe, Hits, Comes);
         Assert.Equal("cracked", Borne(foe));
+        // What is said of a hit before goes by its own element too.
+        (hero, foe) = (Hero(), Foe(Resisting("fire", 100)));
+        var battle = new Table(hero, foe).Battle;
+        Assert.Equal((0, 1000), (battle.OutlookOf(HitOf(hero, "fire"), foe, new SpellTouch()).Damage, battle.OutlookOf(HitOf(hero, "fire"), foe, new SpellTouch { Element = "ice" }).Damage));
     }
 
     // ---------- What a hit passes by ----------
@@ -466,6 +494,13 @@ public class BattleSpellHitsTests
         table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target) with { Ignores = [SpellPart.Resistance] }), hero, foe);
         foe.Barrier = 300;
         Assert.Equal((700, 0), (Damage(table.Cast(foe, Hits), foe), foe.Barrier));
+        // One that does nothing at all passes by nothing either: the burn after it meets the barrier.
+        (hero, foe) = (Hero(), Foe(Resisting("none", 100)));
+        table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target) with { Ignores = [SpellPart.Barriers] }), hero, foe);
+        foe.Barrier = 300;
+        Bear(foe, Bearing("burning", 100));
+        table.Cast(foe, Hits);
+        Assert.Equal((0, 200), (Losses(table.UntilNextTurnOf(foe), "foe").Single().Amount, foe.Barrier));
     }
 
     /// <summary>Damage by a share of what was done has the caster's bonuses in it already (GM5-9); a share of nothing strikes nobody.</summary>
@@ -481,6 +516,10 @@ public class BattleSpellHitsTests
         (hero, foe, other) = (Hero(), Foe(Resisting("none", 100)), Foe(id: "other"));
         table = Begun(spell, hero, foe, other);
         Assert.Empty(Losses(table.Cast(foe, Hits, Hits), "other"));
+        // Nor does what comes with it.
+        (hero, foe, other) = (Hero(), Foe(Resisting("none", 100)), Foe(id: "other"));
+        Begun(spell with { Parts = [.. spell.Parts, Puts(SpellPart.OtherEnemies, "chilled")] }, hero, foe, other).Cast(foe, Hits, Hits);
+        Assert.Equal("", Borne(other));
     }
 
     /// <summary>
@@ -502,6 +541,11 @@ public class BattleSpellHitsTests
         (hero, foe) = (Hero(), Foe(Resisting("fire", 100)));
         Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Puts(SpellPart.Target, "burning") with { SharePercent = 25 }) with { Element = "fire" }, hero, foe).Cast(foe, Hits, Comes);
         Assert.Equal("", Borne(foe));
+        // Nor has it beside one that has.
+        (hero, foe) = (Hero(), Foe(Resisting("fire", 100)));
+        Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), Puts(SpellPart.Target, "burning") with { SharePercent = 25, Ignores = [SpellPart.Immunity] },
+            Puts(SpellPart.Target, "blessed") with { SharePercent = 25 }) with { Element = "fire" }, hero, foe).Cast(foe, Hits, Comes, Comes);
+        Assert.Equal(("burning", 250), (Borne(foe), Status(foe, "burning").Amount));
         // What is said of it before goes by that too.
         var touch = new SpellTouch(new StatusChance("burning", 100, 3) { SharePercent = 25, Unpreventable = true });
         var said = table.Battle.OutlookOf(HitOf(hero, "fire"), foe, touch);
@@ -556,5 +600,63 @@ public class BattleSpellHitsTests
         Assert.Equal((0, 4), (Losses(happened, "foe").Count, Losses(happened, "other").Count));
         // The burns are the spell's; what the weapon did is the weapon's.
         Assert.Equal(Losses(happened, "other").Where(lost => lost.Element == "fire").Sum(lost => lost.Amount), Healed(happened, "hero"));
+        // Who takes the blow for the one it is meant for was settled as the cast began, once.
+        (hero, foe, other) = (Hero(worn: new() { PrimaryHand = ClassScenes.Sword }), Foe(), Foe(id: "other"));
+        table = Begun(Casts(Spell.Enemy, new SpellPart.WeaponAttack { To = SpellPart.Target, WeaponPercent = 50 }), hero, foe, other);
+        Bear(foe, For(9, new BattleEffect.Guarded()) with { By = "other" });
+        Bear(other, For(9, new BattleEffect.Guarded()) with { By = "foe" });
+        happened = table.Cast(foe, Hits, 0, 0.999);
+        Assert.Equal((0, 2), (Losses(happened, "foe").Count, Losses(happened, "other").Count));
+    }
+
+    /// <summary>It is an attack like any other: what makes one stronger does, also what burns; charges are let go once for all of it; it was the first attack of the battle.</summary>
+    [Fact]
+    public void AnAttackWithTheWeaponCountsAsOne()
+    {
+        const string Cycle = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", Stored = $"{Cycle}/damage-charge";
+        (double Blow, double Burn, int LetGo) Of(double focus, int charges, out double power)
+        {
+            var (hero, foe, other) = (Hero(worn: new() { PrimaryHand = ClassScenes.Sword, Armor = Cycle }), Foe(), Foe(id: "other"));
+            hero.Tally = hero.Tally with { Charges = new Dictionary<string, int> { [Stored] = charges } };
+            var table = Begun(Known("vulcanic-charge-fire-unique"), hero, foe, other);
+            foe.NaturalArmor = other.NaturalArmor = 0;
+            power = table.Battle.NumbersOf(hero, table.Battle.LoadoutOf(hero).Primary).Power;
+            if (focus > 0)
+                Bear(hero, For(9, new BattleEffect.Held(new OffensePowerPercent { Amount = focus })));
+            Assert.DoesNotContain(FighterTally.FirstAttackMade, hero.Tally.Once);
+            var happened = table.Cast(null, 0, 0.999, 0, 0.999);
+            Assert.Contains(FighterTally.FirstAttackMade, hero.Tally.Once);
+            Assert.Equal(Losses(happened, "foe").Select(lost => lost.Amount), Losses(happened, "other").Select(lost => lost.Amount));
+            return (Losses(happened, "foe")[0].Amount, Losses(happened, "foe")[1].Amount, happened.Count(one => one is PowerReleased));
+        }
+        var (blow, burn, released) = Of(0, 0, out var power);
+        Assert.Equal((Math.Floor(power / 2 * 100 / 110), 0), (burn, released));
+        var focused = Of(100, 0, out _);
+        Assert.InRange(focused.Blow, 2 * blow, 2 * blow + 1);
+        Assert.Equal(Math.Floor(power * 100 / 110), focused.Burn);
+        // Three wounds are 30 % more, for both blows and both burns.
+        Assert.Equal((Math.Floor(power * 1.3 / 2 * 100 / 110), 1), Of(0, 3, out _) is var charged ? (charged.Burn, charged.LetGo) : default);
+    }
+
+    /// <summary>A caster who falls by what answers the first blow burns nobody and strikes nobody else (GM5-7).</summary>
+    [Fact]
+    public void WhoeverFallsOnTheWayStrikesNobodyElse()
+    {
+        var (hero, foe, other) = (Hero(worn: new() { PrimaryHand = ClassScenes.Sword }), Foe(), Foe(id: "other"));
+        var table = Begun(Known("vulcanic-charge-fire-unique"), hero, Friend(), foe, other);
+        Hurt(hero, 1);
+        Bear(foe, For(9, new BattleEffect.MeleeRetaliation(5000, "physical")));
+        var happened = table.Cast(null, 0, 0.999);
+        Assert.Equal((false, "physical", 0), (hero.Alive, string.Join(" ", Losses(happened, "foe").Select(lost => lost.Element)), Losses(happened, "other").Count));
+        Assert.Single(happened.OfType<StrikeLanded>());
+    }
+
+    /// <summary>What comes after it in the spell knows whom it struck: only those it missed are told to have had nothing to lose.</summary>
+    [Fact]
+    public void WhomTheWeaponStruckIsStruck()
+    {
+        var charge = Known("vulcanic-charge-fire-unique");
+        var table = Begun(charge with { Parts = [.. charge.Parts, new SpellPart.Dispel { To = SpellPart.AllEnemies, Amount = 1 }] }, Hero(worn: new() { PrimaryHand = ClassScenes.Sword }), Foe(), Foe(id: "other"));
+        Assert.Equal("other", table.Cast(null, 0, 0.999, 0.9999).OfType<NothingToDispel>().Single().Fighter);
     }
 }

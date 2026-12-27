@@ -135,7 +135,7 @@ public sealed partial class Battle
             if (!Strike(caster, struck, weapon, false, factor, LetGo(caster)))
                 continue;
             cast.Struck.Add(struck);
-            if (caster.Alive && struck.Alive && attack.WeaponPercent > 0)
+            if (caster.Alive && attack.WeaponPercent > 0)
                 Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck)]);
         }
         AttackOver(caster, weapon, ranForIt);

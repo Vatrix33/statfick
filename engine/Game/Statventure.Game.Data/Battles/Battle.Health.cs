@@ -204,10 +204,7 @@ public sealed partial class Battle
     double Absorb(Fighter fighter, double amount)
     {
         if (_pastBarriersOf == fighter)
-        {
-            _pastBarriersOf = null;
             return 0;
-        }
         var left = amount;
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).OrderBy(timed => timed.Ends ?? int.MaxValue).ToList())
         {

@@ -46,6 +46,17 @@ public class BattleSpellHelpTests
         Assert.Equal("friend 420", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30) with { Percent = 5, More = [More(20)] }));
     }
 
+    /// <summary>A healing that may come is drawn for each it is for.</summary>
+    [Fact]
+    public void AHealingsChanceIsDrawnForEach()
+    {
+        var (hero, friend, second) = (Hero(), Friend(), Friend(id: "second"));
+        var table = Begun(Casts(Spell.Nobody, Heals(SpellPart.AllAllies, 10) with { Chance = 50 }), hero, friend, second, Foe());
+        foreach (var one in new[] { hero, friend, second })
+            Hurt(one, 100);
+        Assert.Equal(["friend"], table.Cast(null, 0.5, 0.49, 0.9).OfType<HpRestored>().Select(healed => healed.Fighter));
+    }
+
     /// <summary>A share of nothing is no healing: nobody is told of one, and no element touches them.</summary>
     [Fact]
     public void AShareOfNoDamageHealsNobody()
@@ -79,6 +90,14 @@ public class BattleSpellHelpTests
         var paid = Math.Floor(max * 0.05);
         Assert.Equal((Math.Floor(1000 + max / 10 + 2 * paid), 100 + 2 * paid), (healed, barrier));
         Assert.Equal((Math.Floor(1000 + max / 10 + 20), 120), (Of(11).Healed, Of(11).Barrier));
+        // Lament carries it on with what was paid once.
+        var (caster, one, two) = (Hero(worn: new() { PrimaryHand = "weapon-masterwork-lament-50-elaqu3-hfsta-elblu" }), Friend(), Friend(id: "second"));
+        var both = Begun(Casts(Spell.Ally, new SpellPart.Heal { To = SpellPart.Ally, PaidPercent = 200 }) with { HpPercent = 5 }, caster, one, two, Foe());
+        Hurt(one, 1);
+        Hurt(two, 1);
+        var happened = both.Do(battle => battle.Cast(Id, one, two));
+        var each = 2 * Math.Floor(caster.MaxHp!.Value * 0.05);
+        Assert.Equal((each, each), (Healed(happened, "friend"), Healed(happened, "second")));
     }
 
     /// <summary>Mending Spring: "What is too much goes to your most wounded other ally": as much of the healing as wasn't needed, before what makes either of them take more or less of it.</summary>
@@ -100,6 +119,12 @@ public class BattleSpellHelpTests
         // Of 2000 it takes 300: 85 % of the 1000 are left. Of 500 it takes 300: 40 %.
         Assert.Equal(("friend 300, second 850", "friend 300, second 400"), (Of(300, 100), Of(300, -50)));
         Assert.Equal("friend 300", Of(300, alone: true));
+        // Of a healing for several it is what all of them had too much.
+        var (hero, friend, second) = (Hero(), Friend(), Friend(id: "second"));
+        var table = Begun(Casts(Spell.Nobody, Heals(SpellPart.OtherAllies), new SpellPart.Heal { To = SpellPart.Self, SurplusPercent = 100 }), hero, friend, second, Foe());
+        Hurt(hero, 100);
+        Hurt(friend, friend.MaxHp!.Value - 300);
+        Assert.Equal(1700, Healed(table.Cast(), "hero"));
     }
 
     /// <summary>Ocean's Embrace: "Whatever is more than its maximum becomes a barrier for 3 turns."</summary>
@@ -111,6 +136,13 @@ public class BattleSpellHelpTests
         Hurt(friend, friend.MaxHp!.Value - 400);
         var happened = table.Cast(friend);
         Assert.Equal((400, 600 + Math.Floor(friend.MaxHp!.Value * 0.3), 4), (Healed(happened, "friend"), friend.BarrierTotal, friend.Effects.Single().Ends));
+        // What it takes more of a healing is too much as well.
+        (hero, friend) = (Hero(), Friend());
+        table = Begun(Known("oceans-embrace-water-support"), hero, friend, Foe());
+        Hurt(friend, friend.MaxHp!.Value - 400);
+        Bear(friend, For(9, new BattleEffect.HealingPercent(100)));
+        table.Cast(friend);
+        Assert.Equal(1600 + 2 * Math.Floor(friend.MaxHp!.Value * 0.3), friend.BarrierTotal);
         // None is too much: no barrier, and none is told.
         (hero, friend) = (Hero(), Friend());
         table = Begun(Known("oceans-embrace-water-support"), hero, friend, Foe());
@@ -239,6 +271,13 @@ public class BattleSpellHelpTests
         Assert.Equal("hexed / burning chilled", Of(TideWard, one, "burning", "chilled", "hexed"));
         // All of them: nothing is left, and nothing was amiss.
         Assert.Equal(" / burning", Of(TideWard, one with { Amount = null, First = ["burning"] }, "burning"));
+        // For each it is their own Burning that counts.
+        var (hero, friend) = (Hero(), Friend());
+        var both = Begun(Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.AllAllies, Percent = 10, Turns = 2 }, one with { To = SpellPart.AllAllies, First = ["burning"] }) with { Element = "water" }, hero, friend, Foe());
+        Bear(hero, Bearing("chilled"));
+        Bear(friend, Bearing("burning"), Bearing("hexed"));
+        both.Cast(null, 0);
+        Assert.Equal(("Test Spell", "hexed, Test Spell"), (Borne(hero), Borne(friend)));
     }
 
     // ---------- What lasts ----------
@@ -264,6 +303,9 @@ public class BattleSpellHelpTests
     [Fact]
     public void DamageHealsWhoeverDrinksOfIt()
     {
+        // A gift, unless it takes.
+        Assert.Equal([false, true, false, true], new Effect[] { new DamageLifestealPercent { Amount = 10 }, new DamageLifestealPercent { Amount = -10 }, new WeaponLifestealPercent { Amount = 10 }, new WeaponLifestealPercent { Amount = -10 } }
+            .Select(effect => new BattleEffect.Held(effect).Harmful));
         (double Spell, double Weapon, double Struck) Of(Effect drinks)
         {
             var (hero, foe) = (Hero(worn: new() { PrimaryHand = ClassScenes.Sword }), Foe());
@@ -336,6 +378,11 @@ public class BattleSpellHelpTests
         var heals = ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(AppliedEffect.FriendlyTarget, new SkillHeal { Power = new() { Base = 500 } })));
         var (table, _, friend, _) = Springing(sheet => heals);
         Assert.Equal(50, Regained(table.Do(battle => battle.UseSkill("test:skill", friend))));
+        // HP that a skill sets come as healing.
+        var sets = ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(AppliedEffect.Self, new SetResources { Hp = 600 })));
+        (table, var user, _, _) = Springing(sheet => sets);
+        Hurt(user, 100);
+        Assert.Equal(50, Regained(table.Do(battle => battle.UseSkill("test:skill", null))));
         const string Potion = "consumable-potion-of-superior-health";
         (table, var hero, friend, _) = Springing();
         hero.Sheet = hero.Sheet with { Gear = hero.Sheet.GearOrEmpty with { Items = [Potion] } };

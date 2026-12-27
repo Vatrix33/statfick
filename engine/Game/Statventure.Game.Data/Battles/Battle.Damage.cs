@@ -188,7 +188,7 @@ public sealed partial class Battle
         var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null ? SplitLight(hit, target) : ExpectedLight(hit, target);
         if (saver is null)
             amount = Calmed(hit, target, amount);
-        // (Whose barriers don't count holds until they are asked, for this hit alone: what answers it meets them.)
+        // (Whose barriers don't count holds for this hit alone: what answers it meets them.)
         var outer = _pastBarriersOf;
         _pastBarriersOf = hit.PastBarriers ? target : null;
         var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
