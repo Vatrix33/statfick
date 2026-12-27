@@ -70,7 +70,30 @@ the user and wait for their go-ahead before starting the next one.
   mod check's game side (the user's Q196; `Docs/Assets.md`, "The mod check's game side, shipped"):
   `make-data-pack.sh` writes `Assets/Data/data/mods/game-results.json` over every pack in `Assets/Packs` and packs again,
   so **run it after any pack changes** (the game's `GameCheckResultsTests` and `make-data-pack.sh --check` fail when it is
-  stale; about 11 s).
+  stale; about three minutes with all the packs).
+  `Tools/Scripts/make-world-pack.sh` makes `Assets/Packs/world.pak` afresh from `Assets/World/` (GM4 step A5: the world's
+  records as JSON and the land's picture; `Docs/Assets.md`, "The world's records"), then runs `make-data-pack.sh`. The
+  regions, links, continent and land are written by the converter (`STATVENTURE_WORLD_DATA=write` with the game's
+  `WorldDataTests`), which keeps the fields the old game has nothing for; the other files are kept by hand, but the
+  climates' numbers are never typed: change `Tools/ClimateFit/shares.json`, run `Tools/Scripts/make-climates.sh` (about two
+  minutes, the packs too), then `ClimateTests`; so too after a change of the weather's rules.
+  `Tools/Scripts/make-old-ground.sh [--check] [region …]` (step B4; Node, `old-game/` only read) exports the old game's 17
+  regions' ground into `Assets/Ground/`, sources that aren't packed. `Tools/Scripts/make-ground-pack.sh [--check]` (step B5)
+  bakes `Assets/Packs/ground.pak`, the continent's 246 tiles, out of `world.pak` and `Assets/Ground/`, then `data.pak`'s
+  game results: run it after `make-world-pack.sh` whenever the land, a region's place, roads, rivers, settlements or sites,
+  the borders, `world/tiling` or `Assets/Ground` change (`GroundPackTests` looks at seven tiles, `--check` at all).
+  `Tools/Scripts/grow-land.sh <region> <seed>` lays a new region's land into the sea; then both packs again.
+  The three new regions (step C8) are converted from the approved files in `Docs/Game/New-Regions/` by the game's tests'
+  `NewRegionConverter`, over the old game's world (`OldWorldConverter`), by the same write; then both packs again. A text,
+  road or zone of theirs is changed in the approved file (on the user's word), not in the record.
+  `Tools/Scripts/make-scatter-pack.sh [--check]` (step D4) works out where the map's trees, rocks, ruins and houses stand from
+  the regions' rules (`scatter`, `features`), the things' stances (`world.model`'s `stance`) and `ground.pak` into
+  `Assets/Packs/scatter.pak` (`world/placed/<region>`), then makes `data.pak` again (10 s, 0.8 GB). Run it after
+  `make-world-pack.sh` whenever a region's rules, single things, zones, roads or places or a stance changed, and after
+  `make-ground-pack.sh`. A change of the way things are placed (`ThingPlacer`) raises its `Way` by one, or packs and mods
+  keep the old places (`Docs/Assets.md`, "Where things stand"; `Docs/Game/World.md`, "How it works", "D4").
+  `Tools/Scripts/make-map-models.sh build | check | glb | sheets` (step C7) makes `Assets/Packs/models-map.pak` from the
+  user-approved builders in `Tools/Models/map/`: never change their shapes or colours.
 - The old game's oracle (GM2-P13, GM2 step 2; `Docs/Game/Hero.md`, "How it works", step 2):
   `Tools/Scripts/make-old-game-references.sh [module ...]` runs the old game's own code on each module's case list
   (`Tools/OldGameOracle/modules/<module>.cjs`: its pure modules in Node, the cache's; the rules inside `app.js` in its
@@ -87,10 +110,16 @@ the user and wait for their go-ahead before starting the next one.
   the inventory's texts (`inventory`, in the test client: the list, the details and the favourites as canonical texts of
   their markup; GM3 step 15), the paper doll's slots (`equipment-slots`, GM3 step 16) and Dev Mode's item catalogue
   (`item-catalogue`, in the test client: the list and Q5's form of it, the forges with the same draws, the Adds; GM3 step
-  17), and the towns' (GM6 step A1, Node over the old game's own page scripts, `shared/town/`, with the draws each result
+  17), the old world's rules (`world-regions`, `-land`, `-zones`, `-routes`, `-caravans`, `-clock`, `-steps`, `-correction`
+  and `-ground`, Node over `world-engine.js`, `continent-engine.js` and the map's painter; `world-hero-clock`,
+  `map-window` and `map-camera`, in the test client; the old regions frozen for the tests, `World/OldWorld.cs`; GM4 steps
+  A1, B4, B8 and C2, `Docs/Game/World.md`, "How it works"), and the towns' (GM6 step A1, Node over the old game's own page scripts, `shared/town/`, with the draws each result
   took: `town-wallet`, `town-stock`, `town-trade`, `town-reforge`, `town-anvil`, `town-apothecary`, `town-brewing`,
   `town-potions`, `town-rest`, `town-data`; a whole visit to a town as plain data in `shared/town/visit.cjs`). A later
   milestone adds a module (a case list and a small `run`) and its test.
+- The old map window's captures (GM4 step A4): `make-game-references.sh map`, `make-scaled-game-references.sh 1.65 map` and
+  `make-layer-references.sh <scale> map` (on the PC inside a headless cage; `--out <folder>` to compare), held by
+  `GameMapCaptureTests`.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's
@@ -244,6 +273,13 @@ the user and wait for their go-ahead before starting the next one.
 - 3D figures' cost (GM5 step B2, `Docs/Renderer-3D.md`, "Skinned meshes and shadow maps, what they cost"):
   `Tools/Scripts/figure-benchmark.sh [--runs N] [--frames N] [--figures N[,N ...]] [--picture <folder>]` times a battle's
   figures at 1080p (Release; on the GPU with nothing else busy).
+- Many of one thing in a 3D view (GM4 step B6, `Docs/Renderer-3D.md`, "Instances"): an `InstanceBatch` of placements and
+  `Model.Draw(items, batch, palettes, ...)`, one draw a material for thousands; never a model item each (a view has 1,022
+  model ids). What the camera can't see is left out by its bounds (`Renderer3D.SeenItems`), so an item whose vertices a
+  shader moves must be given bounds that hold them (`DrawItem.PosedBounds`), or it vanishes at the picture's edge and its
+  shadow is cut. A change to `mesh.vert`, `feature.vert` or `mesh_*.frag` goes into the shared `*_vertex.glsl` /
+  `*_fragment.glsl`, which the plain and the instanced stage both include. `Tools/Scripts/instance-benchmark.sh
+  [--rounds N] [--frames N] [--trees N] [--picture <folder>]` times 16,000 trees on the GPU.
 - What a number of the battle is worth (GM5 step E1, `Docs/Game/Combat.md`, "The balance study"):
   `Tools/Scripts/battle-study.sh [weathers|statuses|reactions ...] [name ...] [--seeds N] [--threads N] [--with <folder>]` plays the
   same battles with and without each weather, status and reaction and prints the difference (Linux only, needs Node; half an hour for everything).
@@ -252,13 +288,23 @@ the user and wait for their go-ahead before starting the next one.
   `Tools/Scripts/play-sounds.sh [name ...] [--volume 0-100] [--candidates <folder>]` plays the game's sound effects the
   same way (GM1 step 4, `Docs/Audio.md`, "The game's sound effects": every effect in `audio.pak` with no names; the
   effects volume, 60 by default as the game's first start; `--candidates` a folder of patches to have approved by ear).
+  The map's and the weather's 18 (GM4 step C9; "The map's and the weather's sounds" there) lie beside them, seven of them
+  held; the user approved them as they are: change a volume where the game plays one, not a patch. A held one is started
+  twice, left and right at 0.71 each, so that it is wide in a headset.
+  The game's own themes (GM4 step B9; "The game's own themes" there): their sources are the JSON forms in
+  `Assets/Audio/themes/`, copied into `audio.pak` after the old game's 55; `audio.theme`'s `seed` keeps an approved draft's
+  draws under its final id. After a change: `make-music-data.sh`, `make-data-pack.sh`, `make-music-references.sh`,
+  `make-theme-references.sh <theme>`. The old themes' background chords are corrected against the old game (GM4-78): the
+  references load the old composer through `Tools/AudioReference/old-composer.cjs`, which puts the one term right;
+  `old-game/` keeps the fault.
   `Tools/Scripts/audio-benchmark.sh [--split | --start [--warm] | --live | --effects] [theme ...]` times it (Release).
   References: `make-audio-references.sh [names]` (fixtures), `make-music-data.sh` (the music importer: the old
-  JavaScript's themes, instruments, percussion and rooms, and the game's sound effects from `Assets/Audio/effects/`,
+  JavaScript's themes, instruments, percussion and rooms, the game's sound effects and its own themes from `Assets/Audio/`,
   into `Assets/Packs/audio.pak`; on the PC from a script inside a headless compositor), `make-music-references.sh`,
   `make-native-references.sh`, `make-v8-math-reference.sh`. After changing the synthesizer also run `test-themes.sh`
-  (about 20 minutes; `make-theme-references.sh` once per machine first, 2.6 GB in the build cache, half an hour or
-  more); the normal suite doesn't need those.
+  (62 themes: 20 minutes, up to 50 beside other work; `make-theme-references.sh` once per machine first, 3.1 GB in the
+  build cache, one to two hours, then `combat@verdant-reach` with 28 renders by the command in `Docs/Audio.md`, "The old
+  themes' chords", GM4-98); the normal suite doesn't need those.
 - Tests must be able to fail: `Tools/Scripts/mutate.py <list.json>` breaks one rule at a time and reports what no test
   noticed (`Docs/Engine-Plan.md`, "How each step is finished"). Keep working files in
   `~/.cache/stat-fick-build/claude-work/`: a session's scratch folder is lost when the session restarts.
@@ -291,14 +337,49 @@ the user and wait for their go-ahead before starting the next one.
   its tools and what step 18 takes from it: `Docs/Game/Arms.md`, "How it works", "The manager's art in scratch").
   Where it stands: `Docs/Engine-Plan.md`, "Current task".
 - GM4 (The continent and travel), started 2026-12-22 on the user's go, beside GM3's last steps: its design doc
-  `Docs/Game/World.md` (the user's GM4-1–GM4-18 and GM4-48–GM4-53, the open questions GM4-19–GM4-47, the manager's
-  GM4-P1–GM4-P28; what exists, the old game's faults, the design, what GM4 makes with its counts, 44 steps in five
-  waves, how each works, the old checks). The three new regions, approved 2026-12-22 (step A6), are in
-  `Docs/Game/New-Regions/`: a document with its map and a data file each, for steps C8 and B10.
-  The weather's rules (step A3, done 2026-12-23): `Game/Statventure.Game.Data/World/Weather/` (`WeatherRules`: the kind at
-  a place and minute, the fronts, the slowdown, all from the seed and the clock; no sines, powers or logarithms, so a
-  save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
-  `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
+  `Docs/Game/World.md` (the user's answers GM4-1 to GM4-120, those of the last steps in their entries; the manager's
+  GM4-P1–GM4-P29; what exists, the old game's faults, the design, what GM4 makes with its counts, 44 steps in five waves,
+  how each works, the old checks): read a step's part of "How it works" before touching what it made. The three new regions,
+  approved 2026-12-22 (step A6), are in `Docs/Game/New-Regions/`: a document with its map and a data file each, for step C8.
+  The world is data (step A5): `Game/Statventure.Game.Data/World/` holds the records and their checks, `WorldTables.Load(data)`
+  reads them; the oracle's tests ask the old game's world (`ContinentOracleTests.World`, GM4-P28), tests of today's game
+  today's (`WorldDataTests.Continent`); no code names a region, a weather, a season or a model's slot (GM4-11, GM4-12, GM4-55).
+  What the ground is at a point (region, land, zone, levels, speed, the carriage, the nearest settlement, a beaten hero's
+  retreat) is asked of `Continent` (step B1; `GroundAt`), a way between two points, its minutes, where a hero is on it and a
+  caravan's trip of `WorldRoutes` (step B2, made off the game's thread; no journey may be slower than the old game's,
+  `WorldRoutesOracleTests`): never worked out again elsewhere. Distances in ported rules go through `JsMath.Hypot`, V8's to
+  the last bit; a plain square root differs.
+  The weather (step A3, `World/Weather/`): a pure library, the same on every machine, nothing saved but the seed.
+  Time and travel (step C1): `WorldTime` (date, clock, light), `WorldTravel` (a journey: everything follows from the time
+  since its start, never from the frame before), `WorldTrip` (boat, caravan), `WorldRecovery`, `WorldClock` (the running
+  clock's rules, driven by hand). A step that is due is saved by `step.Into(save, context)` in one `GameSession.Change`, its
+  events are told after that.
+  An open character always has a world (step B3; `Session.Current.World`, the record `world.state`); `save.game` is at
+  version 3, and whoever adds a part to the save follows the list in "B3" ("What a later milestone does"). The hero is put
+  somewhere only through `WorldState.At`; `GameSession.Continent` is the one `Continent`. What is paid and what is got for it
+  goes into one `GameSession.Change`.
+  The map's models (step C7): their colours are records, `Assets/World/world/looks/`, put together by
+  `WorldLooks.In(region, season)` and made a palette by `MapPalettes.Of`; what stands on the map and where the ground opens
+  under it is `Assets/World/world/models/`. Which regions winter turns white is the user's list (GM4-72). A slot's name is
+  its colour for every model there is, so a new builder's names must be nobody else's. After a change of these files: the
+  game's tests with `STATVENTURE_WORLD_DATA=write`, `make-world-pack.sh`, `STATVENTURE_MAP_SCENES=write` with
+  `MapModelReferenceTests`, then `make-map-models.sh sheets`.
+  Each region's town and castle city (part 3) is built of its own houses by `maptowns.py`, from the plans in `mapplaces.py`,
+  with parts of `mapbuildings.py`: a changed tone or shared part changes the towns too, so they are the user's to see again.
+  A region's own thing is `<thing>-<region>` in `Assets/World/world/models/` (`WorldTables.ModelIn`); the plain `town` and
+  `castle-city` are for a region that has none.
+  The map's window (step B8, `Game/Statventure.Game/Screens/Map/`, its sheet `Assets/UI/styles/map.css`), opened by
+  `--run open-map`; the sheet's Map button stays off until D1. It changes nothing itself: `IMapTravel` (D1, D2), `IMapCamera`
+  (C2) and `IMapView` (the 3D map) are set on `MapScreen` before `Attach`. Its fixtures put a plain box in the `surface`'s
+  place (`MapScreenFixtures`), since a comparison masks a `surface` whole.
+  The map's camera, mouse, names and marks (step C2, the same folder: `MapCamera` and `MapInput` without a document,
+  `MapOverlay` and `MapNames`, `MapScreen.Mouse.cs`). `MapLook` is all a mark's place and a click hang on. Names and marks
+  come from the data, so a new region needs no code. Names far out are placed once for each step of the zoom. The view may
+  lie past the continent's edge under the caravan's list (GM4-130). The gauntlets are `Assets/UI/cursors/`; after a change to
+  them or to `map.css` run `make-ui-pack.sh`, then `make-data-pack.sh`.
+  The new regions' music and the title theme (step B9) are `hollow-tors`, `starpit-plain`, `low-city`, `combat@<region>` and
+  `title`; which plays when is step D3's. The map's and the weather's sounds (step C9) are named in `MapSoundNames`; when
+  each plays is step E2's, with the numbers of "The sounds".
 - GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
   GM5-191, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
