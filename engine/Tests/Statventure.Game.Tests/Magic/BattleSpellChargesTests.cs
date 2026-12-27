@@ -801,6 +801,15 @@ public class BattleSpellChargesTests
         var missed = table.Do(battle => battle.Cast("bolt", hero), Hits);
         Assert.Equal("SpellCast ManaLost SpellMissed HpLost", Told(missed));
         Assert.Equal([1000], BySpells(missed, foe));
+        // One that is for some kinds of attack is for those alone.
+        foreach (var weapon in new[] { Sword, Bow })
+        {
+            (hero, foe) = (Hero(), Foe(worn: Holding(weapon)));
+            table = Begun(Casts(Spell.Nobody, Waits(At.Missed, 9, Strikes(SpellPart.Other)) with { AttackKinds = ["melee"] }), hero, foe);
+            table.Cast();
+            table.UntilNextTurnOf(foe);
+            Assert.Equal(weapon == Sword ? 1 : 0, BySpells(Swing(table, hero, Misses), foe).Length);
+        }
     }
 
     /// <summary>
