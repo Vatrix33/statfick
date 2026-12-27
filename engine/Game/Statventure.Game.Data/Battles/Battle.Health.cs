@@ -109,11 +109,11 @@ public sealed partial class Battle
     /// Damage of its own, no hit's: what is left of it hurts (<see cref="Soak"/>), and whoever is at 0 HP then falls
     /// (<see cref="Settle"/>). Gives the HP lost.
     /// </summary>
-    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
     {
         if (!fighter.Alive)
             return 0;
-        var lost = Soak(fighter, amount, elements, cause, by, pastGuards);
+        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves);
         Settle(fighter, elements, by);
         return lost;
     }
@@ -126,7 +126,8 @@ public sealed partial class Battle
     /// and with it what Mana took.
     /// </summary>
     /// <param name="pastGuards">Nothing shares, softens or soaks it (unreducible damage); what saves a life still does.</param>
-    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    /// <param name="leaves">The HP it can't take: with 1 it defeats nobody, so nothing has to save a life. A barrier is spent all the same.</param>
+    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
     {
         amount = Math.Max(0, Math.Floor(amount));
         if (amount == 0 || !fighter.Alive)
@@ -148,8 +149,10 @@ public sealed partial class Battle
         if (amount == 0)
             return 0;
         var absorbed = pastGuards ? 0 : Absorb(fighter, amount);
-        amount -= absorbed;
         var health = fighter.Sheet.Hp;
+        amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
+        if (amount + absorbed == 0)
+            return 0;
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
         var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
         var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));

@@ -276,7 +276,7 @@ static class SpellFindings
             case (IncomingWeaponHitPercent aim, []) when part.To == SpellPart.AllAllies:
                 return new("accuracy", $"every enemy, {Signed(aim.Amount)}, {part.Turns} t, weapon attacks against your side{And("amount")}");
             case (TurnStartMaxHpLossPercent loss, []) when part.To == SpellPart.Self:
-                return new("hp-price", $"{loss.Amount} % of max. HP, start of each of caster's turns, {turns}{And("amount")}");
+                return new("hp-price", $"{loss.Amount} % of max. HP, start of each of caster's turns, {turns}{(loss.LeavesLastHp ? ", never the last HP" : "")}{And("amount", "leavesLastHp")}");
             case (IncomingWeaponDamagePercent weapons, []):
                 return new("weapon-damage-taken", $"{Signed(weapons.Amount)}, {turns}{Comma(on)}{And("amount")}");
             case (IncomingAttackDamagePercent { AttackKinds: ["spell"], Hits: 1 } next, []):

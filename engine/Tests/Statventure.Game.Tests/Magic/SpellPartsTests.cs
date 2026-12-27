@@ -29,6 +29,8 @@ public partial class SpellPartsTests
         ["Combustion"] = "Make one enemy's fire combust for [X] Fire damage; if it is Burning, the rest of its burn is dealt at once, 50% again as much.",
         ["The First Flame"] = "Call down the first flame on all enemies for [X] Fire damage; they burn for 25% of that at the start of each of their next 3 turns, even those fire can't touch, and their healing received is reduced by 50% for 3 turns.",
         ["Wellspring"] = "Open a wellspring under the party: for 3 turns, every heal also returns 10% of its healing to the healer as Mana.",
+        // Its fire doesn't take the last HP (GM7-65, answered 2026-12-26).
+        ["Immolate"] = "Set yourself alight for 3 turns: your spells gain 20% power, but the fire takes 3% of your maximum HP at the start of each of your turns, never your last HP. This spell costs 2 AP.",
         // As Holy it leaves Exposed: Holy's own status would heal the enemy (GM7-48, answered 2026-12-26).
         ["Prismatic Bolt"] = "Split a bolt of Mana through a prism at one enemy for [X] damage of whichever element it resists least. It has a 30% chance to leave that element's status (Exposed for Holy) for 2 turns.",
         // They say what they cost, like every other spell that doesn't cost 3 (GM7-47, answered 2026-12-26).
@@ -372,8 +374,10 @@ public partial class SpellPartsTests
             ["Fireball: Burning: the target, 30 %, 2 t, 15 %"] = "Fireball: Burning: the target, 30 %, 2 t",
             ["Phoenix Ward: Burning: who attacks the bearer, 30 %, 2 t, 15 % of [X]"] = "Phoenix Ward: Burning: who attacks the bearer, 30 %, 2 t",
             ["Burning Ground: Burning: every enemy, 30 %, 2 t, 15 % of [X], as field"] = "Burning Ground: Burning: every enemy, 30 %, 2 t, as field",
-            // Its text says "no Burning", so one they have already ends too (asked by step A5).
+            // Its text says "no Burning", so one they have already ends too (GM7-61).
             ["Phoenix Mantle: end-statuses: burning, chilled, frozen, on an ally or the caster"] = "Phoenix Mantle: end-statuses: chilled, frozen, on an ally or the caster",
+            // Its fire leaves the caster 1 HP (GM7-65).
+            ["Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns, never the last HP"] = "Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns",
             // A creature of its own: N9.
             ["Summon - Greater Fire Spirit: summon: Greater Fire Spirit, Level 13"] = "Summon - Greater Fire Spirit: summon: Greater Fire Spirit, no level named",
         };

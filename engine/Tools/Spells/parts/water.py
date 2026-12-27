@@ -30,10 +30,9 @@ SPELLS = {
 
     "Tide Ward": Whole(
         "Removes one debuff (Burning first) and wards them for {turns} turns: the next debuff put on them is washed away at once.",
+        # Any Water spell puts out an ally's Burning, and here that is the one debuff (GM7-66; A9's rule).
         lambda turns: [part("cure", "ally", amount=said(1, "Removes one debuff"), first=["burning"]), part("debuff-guard", "ally", turns=turns)],
-        "Wrap yourself or an ally in a tide that washes away one debuff and, for {turns} turns, the next one that would take hold.",
-        # The record is the same with either answer. Any Water spell puts out an ally's Burning, and this one's rule counts it as the one debuff.
-        open=("asked by step A5: does it take another debuff off an ally who burns (recommended: no, the Burning is the one, as its rule says \"Burning first\")",)),
+        "Wrap yourself or an ally in a tide that washes away one debuff and, for {turns} turns, the next one that would take hold."),
 
     "Seablade": Whole(
         "A quick {spell.actionPoints} AP slice; {status}.",
@@ -250,12 +249,11 @@ SPELLS = {
 
     "Wellspring": Whole(
         "For {turns} turns, every heal your side gives also restores Mana to the healer equal to {mana}% of the healing.",
+        # The HP that came back by a spell, a skill or an item count; what was too much, drains and HP regained each turn don't (GM7-67; A9's rule).
         lambda turns, mana: [lasting("all-allies", effect("healing-mana-percent", amount=mana), turns)],
         "Open a wellspring under the party: for {turns} turns, every heal also returns a tenth of its healing to the healer as Mana.",
         # Ranks of Effect strength raise it, and "a tenth" couldn't follow them.
-        changed={"a tenth of its healing": "{amount} of its healing"},
-        # The record is the same with either answer.
-        open=("asked by step A5: which healing gives Mana (recommended: the HP that came back by a spell, a skill or an item; nothing for what was too much, for drains or for HP regained each turn)",)),
+        changed={"a tenth of its healing": "{amount} of its healing"}),
 
     "Tsunami": Whole(
         # Steam is what Water does to a Burning enemy anyway; nothing of it is this spell's own.

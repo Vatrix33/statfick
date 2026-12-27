@@ -663,13 +663,27 @@ public sealed record KiRegenTurns : Effect
     [Field(2)] [Help("The Ki that comes back.")] public double Amount { get; init; } = 1;
 }
 
-/// <summary><c>turn-start-max-hp-loss-percent</c>: HP lost at each turn's start, no damage of an enemy's (Lucid Change, combat.js 1015–1020).</summary>
-[Record("effect.turn-start-max-hp-loss-percent", 1)]
+/// <summary>
+/// <c>turn-start-max-hp-loss-percent</c>: HP lost at each turn's start, no damage of an enemy's (Lucid Change, combat.js 1015–1020). Version 2 (GM7 step
+/// A5) adds that the last HP may stay: Immolate doesn't defeat its own caster (GM7-65).
+/// </summary>
+[Record("effect.turn-start-max-hp-loss-percent", 2)]
 [Kind("HP lost each turn")]
 [Help("Each of its turns starts with a loss of HP.")]
 public sealed record TurnStartMaxHpLossPercent : Effect
 {
     [Field(1)] [Help("The share of maximum HP lost.")] [Unit("%")] public double Amount { get; init; }
+    [Field(2)] [Help("It leaves the last HP (else it can defeat its bearer).")] public bool LeavesLastHp { get; init; }
+
+    /// <summary>Version 1 (GM5 step A8): it takes the last HP too.</summary>
+    [Record("effect.turn-start-max-hp-loss-percent", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public double Amount { get; init; }
+
+        /// <summary>The share kept, of the last HP too.</summary>
+        public TurnStartMaxHpLossPercent Upgrade() => new() { Amount = Amount };
+    }
 }
 
 // ---------- Traps and items, and what is forbidden ----------

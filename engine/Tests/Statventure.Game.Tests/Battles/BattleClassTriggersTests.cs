@@ -189,6 +189,52 @@ public class BattleClassTriggersTests
         Assert.Equal([hp[0], hp[0] - share, hp[0] - 2 * share, hp[0] - 2 * share], hp);
     }
 
+    /// <summary>What costs its bearer HP every turn takes the last one too, unless it says that it leaves that (Immolate, GM7-65).</summary>
+    [Fact]
+    public void WhatCostsHpEveryTurnMayLeaveTheLast()
+    {
+        const int Share = 118;
+        // The hero's HP after each of three turns that begin with a loss of a tenth, from so many HP and with such a barrier; what is left of that; what was told of it.
+        static (List<double> Hp, double Barrier, List<BattleEvent> Told, Fighter Hero) From(int hp, bool leaves, double barrier = 0, ActorEquipment? worn = null, params Effect[] beside)
+        {
+            var hero = Hero(Skills(Runs(0, 4, [new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves }, .. beside])), worn);
+            var table = Begun(hero, Foe(), Friend());
+            table.Use();
+            Assert.Equal(Share, Math.Floor(hero.MaxHp!.Value / 10));
+            Hurt(hero, hp);
+            hero.Barrier = barrier;
+            var (after, told) = (new List<double>(), new List<BattleEvent>());
+            for (var turn = 0; turn < 3 && hero.Alive; turn++)
+            {
+                do
+                    told.AddRange(table.Do(battle => battle.EndTurn()).Where(one => one is HpLost or ManaLost or Saved or Fell));
+                while (hero.Alive && table.Battle.Current != hero);
+                after.Add(hero.Sheet.Hp);
+            }
+            return (after, hero.Barrier, told, hero);
+        }
+        Assert.Equal([25, 0], From(Share + 25, leaves: false).Hp);
+        // It takes all of its share as long as it can, then what there is but one HP, then nothing, and says nothing of that.
+        var (left, _, told, _) = From(Share + 25, leaves: true);
+        Assert.Equal([25, 1, 1], left);
+        Assert.Equal([Share, 24], told.Cast<HpLost>().Select(lost => lost.Amount));
+        // A barrier is spent on it as on every loss; only what gets past that stops at the last HP.
+        (left, var barrier, told, _) = From(100, leaves: true, barrier: Share + 60);
+        Assert.Equal([100, 42, 1], left);
+        Assert.Equal(0, barrier);
+        Assert.Equal([(0, Share), (58, 60), (41, 0)], told.Cast<HpLost>().Select(lost => (lost.Amount, lost.Absorbed)));
+        (left, barrier, _, _) = From(1, leaves: true, barrier: 3 * Share + 7);
+        Assert.Equal([1, 1, 1], left);
+        Assert.Equal(7, barrier);
+        // What saves a life isn't used up for it.
+        var locket = new ActorEquipment { Artifact1 = "artifact-second-chance-locket-artifact" };
+        Assert.DoesNotContain(FighterTally.DeathSaved, From(15, leaves: true, worn: locket).Hero.Tally.Once);
+        Assert.Contains(FighterTally.DeathSaved, From(15, leaves: false, worn: locket).Hero.Tally.Once);
+        // Nor does a Lich pay with its Mana.
+        Assert.DoesNotContain(From(15, leaves: true, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+        Assert.Contains(From(15, leaves: false, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+    }
+
     // ---------- What the effects do ----------
 
     // What happens as the hero uses a skill that does this, and the battle.

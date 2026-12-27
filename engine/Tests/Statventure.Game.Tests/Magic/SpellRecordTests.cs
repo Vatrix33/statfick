@@ -58,6 +58,7 @@ public class SpellRecordTests
                 new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true },
                 .. Version5Kinds.Select((effect, i) => new SpellPart.Lasting { To = i % 2 == 0 ? SpellPart.Self : SpellPart.OtherEnemies, Effect = effect, Turns = i % 3 + 1, More = i == 2 ? more : null, Weakening = i == 4 ? true : null }),
                 new SpellPart.Lasting { To = SpellPart.Self, Effect = new InterceptAllyAttackChance { Amount = 25, AttackKinds = ["melee", "ranged"], OnlySummoner = true }, Turns = 3 },
+                new SpellPart.Lasting { To = SpellPart.Self, Effect = new TurnStartMaxHpLossPercent { Amount = 3, LeavesLastHp = true }, Turns = 3 },
                 new SpellPart.Hold { To = SpellPart.Target, As = SpellPart.Hold.Ice, Turns = 1, BossResistsPercent = 50, RestTurns = 3, EndsWhenHit = true, Weakening = true, While = inside },
                 new SpellPart.ActionPoints { To = SpellPart.AllEnemies, Amount = -1 },
                 new SpellPart.TurnMeter { To = SpellPart.AllAllies, Percent = 25 },
@@ -141,6 +142,20 @@ public class SpellRecordTests
             Assert.NotEqual(0, guard.Amount);
             Assert.Empty(guard.AttackKinds);
             Assert.False(guard.OnlySummoner);
+        }
+    }
+
+    /// <summary>A loss at each turn's start, as the classes' fixture has it (version 1), still takes the last HP too.</summary>
+    [Fact]
+    public void AVersion1LossAtEachTurnTakesTheLastHp()
+    {
+        const string Kind = "effect.turn-start-max-hp-loss-percent";
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Contains((Kind, 1), LibraryRecords.Table("class.passive", "every-standing-effect", form));
+            Assert.Contains((Kind, 2), LibraryRecords.Table("spell", "every-part", form));
+            var passive = Assert.IsType<Data.Classes.ClassPassive>(LibraryRecords.Load("class.passive", "every-standing-effect", form));
+            Assert.Equal(new TurnStartMaxHpLossPercent { Amount = 10 }, Assert.Single(passive.Effects.Select(standing => standing.Effect).OfType<TurnStartMaxHpLossPercent>()));
         }
     }
 
