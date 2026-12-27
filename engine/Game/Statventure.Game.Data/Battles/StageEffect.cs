@@ -20,7 +20,7 @@ namespace Statventure.Game.Data.Battles;
 /// </summary>
 [Kind("Stage effect", Folder)]
 [Record("battle.stage-effect", 1)]
-[Help("What is seen on the battle's stage at one moment: drawings, particles, a figure's colours, the stage shaken or held.")]
+[Help("What is seen on the battle's stage at one moment: drawings, particles, a figure's colours, a light on the stage, the stage shaken or held.")]
 public sealed record StageEffect
 {
     /// <summary>Where they lie in the data.</summary>
@@ -61,17 +61,27 @@ public sealed record StageIcon(
     [property: Field(1), Help("The drawing's name.")] string Drawing,
     [property: Field(2), Help("The colours of its strokes by the names the drawing gives them (\"#rrggbb\").")] IReadOnlyDictionary<string, string> Colours);
 
-/// <summary>A part of a <see cref="StageEffect"/> (record union <c>battle.stage-part</c>).</summary>
-[Record("battle.stage-part", 1)]
+/// <summary>A part of a <see cref="StageEffect"/> (record union <c>battle.stage-part</c>; version 2 since GM7 step D2: the light).</summary>
+[Record("battle.stage-part", 2)]
 [Help("One thing of what is seen.")]
 [Subtype(1, typeof(Drawn))]
 [Subtype(2, typeof(Sparks))]
 [Subtype(3, typeof(Tint))]
 [Subtype(4, typeof(Shake))]
 [Subtype(5, typeof(Hold))]
+[Subtype(6, typeof(Light))]
 public abstract record StagePart
 {
     StagePart() { }
+
+    /// <summary>The union as GM5 step D1 had it: without the light.</summary>
+    [Record("battle.stage-part", 1)]
+    [Subtype(1, typeof(Drawn))]
+    [Subtype(2, typeof(Sparks))]
+    [Subtype(3, typeof(Tint))]
+    [Subtype(4, typeof(Shake))]
+    [Subtype(5, typeof(Hold))]
+    public abstract record V1;
 
     /// <summary>Seconds after the effect began.</summary>
     public abstract double At { get; init; }
@@ -186,6 +196,38 @@ public abstract record StagePart
         public override double Runs => 0;
 
         internal override IEnumerable<string> Problems() => [];
+    }
+
+    /// <summary>
+    /// Sky and ground lean toward a colour, as a strong spell lights them (GM7-56). The figures, the drawings and all that is written keep theirs. It swells and goes softly, and never
+    /// quicker than <see cref="Quickest"/>: it can't flash. Several at once are one light, no stronger and no quicker (<c>StageLight</c>).
+    /// </summary>
+    [Record("battle.stage-part.light", 1)]
+    [Help("Sky and ground turn toward a colour and back. The figures and the drawings keep theirs.")]
+    public sealed record Light : StagePart
+    {
+        /// <summary>The least time a light takes to come and to go, seconds: over and over it is still seen to change no more than two and a half times a second.</summary>
+        public const double Quickest = .2;
+
+        [Field(1)] [Help("When it begins.")] [Unit("s")] [Limits(0, 60)] public override double At { get; init; }
+        [Field(2)] [Help("For how long, its coming and going included.")] [Unit("s")] [Limits(0, 60)] public double Lasts { get; init; }
+        [Field(3)] [Help("The colour (\"#rrggbb\"): the sky's high above, and the ground's.")] [Colour] public string Colour { get; init; } = "#ffffff";
+        [Field(4)] [Help("The colour of the sky where it meets the ground (\"#rrggbb\"; not set: the same).")] [Colour] public string? Horizon { get; init; }
+        [Field(5)] [Help("How far the sky turns: 1 is that colour alone. The ground turns a little less.")] [Limits(0, 1)] public float Share { get; init; } = .6f;
+        [Field(6)] [Help("How long it takes to come.")] [Unit("s")] [Limits(Quickest, 60)] public double Comes { get; init; } = .3;
+        [Field(7)] [Help("How long it takes to go.")] [Unit("s")] [Limits(Quickest, 60)] public double Goes { get; init; } = .5;
+
+        public override double Runs => Lasts;
+
+        internal override IEnumerable<string> Problems()
+        {
+            foreach (var colour in new[] { Colour, Horizon ?? Colour }.Distinct())
+                if (!StageColour.Is(colour))
+                    yield return $"\"{colour}\" isn't a colour";
+            // (Cut short it would have to leap.)
+            if (Lasts < Comes + Goes - 1e-6)
+                yield return FormattableString.Invariant($"it lasts {Lasts} s, and it takes {Comes + Goes} s to come and to go");
+        }
     }
 }
 

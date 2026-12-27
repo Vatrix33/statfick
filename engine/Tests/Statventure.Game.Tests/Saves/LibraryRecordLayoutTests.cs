@@ -49,6 +49,7 @@ public class LibraryRecordLayoutTests
     /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
     /// and since its step B3 the save's own two (a hero's world and carriage), since its step C8 a region's guide with the places it keeps free,
     /// and since its step D4 how a thing stands and where a region's stand (3).
+    /// since GM7 step D2 the light a strong spell throws on the stage (the parts' union is of version 2 with it).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -59,7 +60,7 @@ public class LibraryRecordLayoutTests
              "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
              "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
-             "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
+             "battle.stage-part.hold", "battle.stage-part.light", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
              "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
              "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",

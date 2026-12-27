@@ -375,6 +375,9 @@ GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step 
   (c) it takes its part, but is never the most wounded.
 - **GM7-86. Summon - Storm Elemental:** may the bolt it is called with (25 % of the power on a random enemy) Shock whom it strikes too? (a) No, the text gives the 40 % to its own attacks alone (recommended; built so); (b) yes.
 - **GM7-87. The eleven changed texts** ("Step A5", "Changed texts"; those by GM7-47 are approved): (a) good as they are (recommended); (b) some otherwise, named by the user.
+- **GM7-78, GM7-79. The looks of Basic and of Water** ("Step D2"; a page with 34 films and pictures, 2026-12-27): (a) as shown (recommended); (b) with changes the user names; (c) another idea.
+- **GM7-88. What does a falling star of Basic (strong, at all) come apart into?** (a) Its own dark pieces and two panes with signs, which nobody takes for ice (recommended; drawn so); (b) bright white shards, near to Chilled and Frozen.
+- **GM7-89. Which light do strong Basic and Water spells throw?** GM7-68 says each in its element's own colour, and both are blue. (a) Basic a silver grey, Water a deep teal, which everybody tells apart (recommended; drawn so); (b) each in the exact blue of its drawings.
 
 
 ## What exists (checked against the code, 2026-12-25)
@@ -752,7 +755,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 â†’ A4 â†
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
-| D2 | the other eleven elements, in three parts of four, four and three | M each | D1 approved | here; then the user |
+| D2 | the other eleven elements, in three parts of four, four and three (Basic and Water drawn 2026-12-27, shown to the user) | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
 | D4 | the twelve circles, the three signs, the reinforced spots | M | | done and approved 2026-12-26 (GM7-27 to 37); they come into the game with C7 |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
@@ -2210,6 +2213,91 @@ For the first 0.3 s of the great hit there is more flame in each picture than in
 **Not checked:** a graphics card and Windows; the interface's other scales; larger and smaller bodies than a man's as the target of one spell (the sixteen have a hobbit and a goblin); a fight on narrower screens; "Reduce motion" (each entry says at which moment it stands; the test holds that something is drawn then, nobody has looked at
 it); what sixteen fighters cost a frame with a spell at all.
 
+### Step D2, first part: a strong spell's light, the pattern as functions, Basic (2026-12-27; shown to the user: GM7-78, GM7-88, GM7-89)
+
+**The light** (GM7-56, GM7-68). While a strong spell lasts, sky and ground turn toward its element's colour and back. The figures, the drawings, the names, bars and numbers keep theirs.
+
+- It is a sixth kind of part of a stage effect, `StagePart.Light` (record `battle.stage-part.light`; the parts' union is of version 2 with it): when it begins, how long it lasts, its colour (high above, and the ground's), the colour of the
+  sky where it meets the ground, how far the sky turns, how long it takes to come and to go. A mod uses it like any other part.
+- **It can't flash:** neither its coming nor its going can be set shorter than 0.2 s, both are soft at their ends, and it must last as long as the two together.
+- **Several at once are one light** (`StageLight.Together`), no stronger than one, and it comes and goes no quicker: there is one level for the whole stage. It rises while any light is there that hasn't let go, falls when the last one has, and is dark when that one is gone. So a spell
+  at eight looks as one at one does, only longer, and where one light goes while the next comes it stays. Between two colours it goes over from one to the other.
+- **A light that is cut off** (a status that ends, whoever bore it gone, a flight that arrives) still goes softly, in its own time. One in an effect that repeats goes on without a gap. With the page left or the battle over it is gone at once.
+- **"Reduce motion": there is none.** The whole sky would leap to it and back. If movement is allowed again in the middle, it doesn't come in late. What is skipped shows none either.
+- The sky is the page's own background, so a sheet in the light's colours lies over it, under the figures' picture, and is there only while there is a light. The ground is a model and leans itself (`ModelInstance.Tint`, as a figure's), its shadows with it: 0.8 as far as the
+  sky, so whoever stands on it is seen as before.
+- **By night** the light's colours are as much darker as the stage is (`StageLight.Daylight`). The plain stage is always by day; the regions' own set it (GM10). The films set it for theirs.
+- Every strong entry has one (`-high`: tiers 5 to 9), of the caster and of what arrives, but not the flight. The caster's stays until the longest flight ends, an arrival's until that of a next spell right behind it begins to come. So one spell is one light, and
+  two spells in a row are one light too.
+
+**The pattern** is `pattern.py`: the drawings made of an element's tooth and bit, and all 24 entries with Fire's times. An element is a file of its own (`fire.py`, `basic.py`, `water.py`): its three letters (tooth, bit, a round of teeth), its nine own drawings, its table. Fire's 56 files are byte
+for byte what they were, but for the light in its ten strong entries. The README beside the scripts says how to draw the next.
+
+**Basic,** in steel blue (GM7-27). Nothing of it is bent: cut gems, flat panes, and in them signs of stones joined by lines, as constellations are. Its light is silver grey.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | a ring with the points of cut stones; stones are drawn in to one that grows, seen from above | larger, with gems that stand on the ring; the day turns silver grey |
+| to one enemy | a star of seven points that turns, three straight streaks behind it | a lance, long and level, in its shaft a row of joined stones that light up one after another toward the head |
+| at one enemy | the star breaks on the chest; its points fly on past the body as shards | the lance bursts; behind the body dark shards of unlike length and its three signs, each on a pane of its own, stand up to the far side and fly apart |
+| at all | runes on dark panes run along the ground, the foremost lit; at each a great one rears up on the near side, falls on the body and breaks: its pieces, the sign in pieces with them, fly on past it | a star with a broad straight trail falls on each, cracks, and comes apart into its own dark points and two panes with signs, up and to both sides |
+| help | small stones light up round the feet, rise and go out | the same, and a dome of flat three-cornered panes that stands on the ground behind the body, then parts and rises |
+| a call | a gate with a rim of points; slabs with slanting heads stand up round it | larger, and a doorway of straight beams with a stone in its peak behind the newcomer |
+
+- **Its three signs are made up.** Strokes alone always were a letter of somebody's: of the first four, three were nearly signs of Unicode's (Old Hungarian, Old South Arabian, a Canadian syllable), and before them there had been a 7 beside whoever was struck, which looked like the damage. So they are small
+  stones joined by lines. The panes that run and those a star throws up are too small for them (nothing but ink lines): three stones in one outline stand there. The signs were laid beside every sign GNU Unifont draws (Unicode's basic plane but for Korea's syllables, and much of the rest), both ways round: none has the shape of one (the nearest 0.83 to 0.90 alike, the old ones 0.92 to 0.97). None turns like a hook or is a rune that was made a badge of hatred.
+- **What differs from Fire's sizes** (all times are Fire's): the star is broader than the dart, so it is less long and held by its middle. The lance grows out of the hand to nearly four times its length and is held by its tip; its end is never nearer than 0.7 m to the middle of the caster. Where it misses it goes on faster, for its head is farther ahead. The falling star is a third larger.
+- **Two drawings more than the nine:** the falling star (`falls`; Fire's sun falls as it flies) and how it breaks (`fallen`). Five shared ones are drawn anew: what gathers, the chips before the legs, the frame over the hand of a call, the gate, the doorway.
+
+**What keeps it apart** (set beside each other in one picture, also as small as on a phone, red-green blind and without colour). *Exposed* is wedges that point at the body from all sides; Basic's shards point away from it. A barrier (*Guard*) is one plate before the body; the dome
+stands behind it and is of many panes. *Hellish Rebuke* has its spikes all round the chest: the weak star breaks to the far side only. *Chilled* and *Frozen* are the nearest: crystals that stand in the ground, white and pale blue. So nothing of Basic's stands in it at whoever is struck (gems stand on the ring of a strong caster only), what breaks is dark outside and lies anyhow, and
+a sign is in every strong hit. What is left of a strong miss at all is a ring without an ink line and a few small stones. **For Ice this means** six-sided crystals that grow out of the ground, in *Frozen*'s paler, greener blue.
+
+**What was wrong and is mended.** The strong hit was a flower, then ice. The frame over a call's hand was a cogwheel. The dome's white panes made a help's number hard to read: behind the head none is white. It hung half a metre above the ground: now it stands there, its rounds higher in the middle, as they are seen from above. What a fallen star throws up was twelve narrow shards with dark rims, at
+sixteen fighters a black bush, then white shards with three more before the legs: ice again, at every size. The great rune at each stood whole behind the body, a shield that guarded it. The lance lay over the caster as it was thrown. White lay behind the number, a shard's face and a sign: what is over the head now is dull. What is left of a miss was
+a knot of ink, then *Chilled*'s ring of spikes.
+
+**No flash** (counted in the films' pictures, thirty a second, as the web's rules for flashing light do: a point's brightness goes up and down again by a tenth). A strong spell turns the whole sky once to its colour and once back, whatever happens meanwhile and at however many. More than three times in one second only the
+points change that an outline or a sign passes over: 5 % of the picture at most (Fire's approved films of step D1: 6 %; the rules' limit is a quarter of what one looks at).
+
+**Checked.** The light: tests of the sky's and the ground's colour through it, of one, two and eight lights, cut off, by night, without movement and with the page left; fifteen breaks of it noticed. The samples: `spells.py --check` is clean, and noticed 33 breaks of the pattern, of Basic and of the light on a copy; of the faults above it now names the lance over the caster, the white behind the number, the knots of ink and two elements' lights that are alike; a shield, ice or a flower only the eye sees. `SpellSampleRecordTests` go through every
+element, and failed for each of six files broken on purpose. Fire's 56 files compared with the approved ones: 46 byte for byte the same, ten differ by their light alone. The affected tests (stage, effects, light, drawings, figures, numbers, looks, records; 226) and `SceneTintTests` pass.
+The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (fifteen to thirty of each second around what happens): Basic weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, weak and strong at all among sixteen; Fire's strong ones at one and at all with
+their light.
+
+**Not made as films** (the entries are there, and the films' names): Basic's strong help for the whole party, its strong ones at all and its help by night, two strong ones in a row (a test holds that their light is one).
+**Not checked:** a graphics card and Windows; the whole test run; the light over a region's own scene (there is none yet, GM10: whatever stands there must lean as the ground does, or it keeps its colours); two lights of different elements at once have been tested, not looked at; and what "Not checked" of step D1 says.
+
+### Step D2, second part: Water (2026-12-27; shown to the user: GM7-79, GM7-89)
+
+Everything of it is a breaker: a back that rises, a crest that curls over, and white foam on its **outer** edge. Fire has its dark there and its light within. Its blue is the circles', a little fuller; help is clear water, toward green, with no dark in it. A strong spell's light is a deep teal. The file is `water.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | a ring with small crests that all run one way; water is drawn in from all sides to a ball that rolls | larger, with breakers that stand on the ring and run round it; the day turns a deep teal |
+| to one enemy | a jet: a long stream whose head curls over | a wave as high as it is long, its crest curled over what is before it |
+| at one enemy | the jet bursts on the chest; three crests of unlike length are thrown on past the body and fall as drops | the wave stands up on the side it came from, comes over the body in a high bow, strikes the ground behind it and is thrown up from there |
+| at all | a low wave runs along the ground to each, rises behind it as it goes through, and runs out | a column of water falls slanting on each, its head all foam; it breaks at the feet, and two crests go up, one to each side |
+| help | bubbles light up round the feet, rise and burst | the same, and a bell of clear water, a pale sheet within a dark edge, that springs up behind the body, curls over and runs down to the ground with a white hem; it falls into bubbles all at once |
+| a call | over the hand a whirl; a whirlpool opens in the ground and breakers stand up round it | larger, and two great breakers behind the newcomer, one much higher than the other, that close over it and fall away |
+
+- **What differs from Fire's sizes** (all times are Fire's): the jet is shorter than the dart and grows by more than twice on its way, for a long one lay over the caster's arm. The column is held near its middle, for its foam is broad. What is left of a miss is drops, and has no ink line.
+- **Its own drawings** are all but the seal's ring: a breaker's back and face are two lines, and no other element has such a shape.
+- **What keeps it apart** (one picture, `apart.png`: Fire, Basic and Water beside each other and beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Soaked* is a flat puddle and drops that hang on the body: Water never lies still, and its foam is white. *Steam* throws up a
+crown of smooth, pale fingers under a cloud: a fallen column throws up two crests with foam, dark blue. *Chilled*, *Frozen* and *Flash Freeze* are straight edges and points: Water has none. Basic's blue is grey and its shapes are cut.
+- **For Ice, Earth and Wind this means:** no curled crests with white lumps on them; Wind's curl needs another sign (thin lines, open, nothing filled).
+
+**What was wrong and is mended.** The first splash was thin arms with a drop on each: they looked like tadpoles. Crests thrown out evenly were a peacock's tail, evenly round a flower, and curling inward an artichoke. A whirl with crests all round was a cogwheel, the whirlpool's three arms a badge: both are one long turn now. The two breakers of the great gate, as high as each other, were a heart. The column had a point at its top and was a crystal. The drops of a miss, all of one size in two rows, were a sign for rain. A dark body
+before the dark wave was hard to see: the wave has two broad light streams behind it. Whoever was struck turned so dark a blue that by night one hardly saw them: a middle, greyer blue now. The bell had a streak behind the head, where the number is read; then its dark body with five white streams was a gate hung with icicles. The drops flew tail first: thrown, the round end goes ahead, and falling too. What washes about the feet, and what a miss leaves, was black hooks: they are larger, and what is left of a miss has no ink line.
+Its light and Basic's were the same blue, for whoever doesn't tell red from green most of all: hers is a deep teal now, Basic's a silver grey (at least 8 apart in Lab for everybody, on the ground and in the sky).
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving outline passes over: 8 % of the picture at most, where the great wave with its light streams flies past. A strong spell turns the sky once and back.
+
+**Checked.** `spells.py --check` is clean, and noticed 20 breaks of Water on a copy. `SpellSampleRecordTests` failed for each of six files of Water's broken on purpose, and pass with all put back. Fire's files are untouched.
+The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (fifteen to thirty of each second around what happens): weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, the strong help for the whole party, weak and strong at all among sixteen, two strong ones in a row (their light is one). At eight enemies the sky takes as long to its colour and back as at one (measured in the pictures of Basic and of Water: 0.25 s and 0.45 s, once).
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; and what the first part's "Not checked" says.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; approved the same day: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -2364,4 +2452,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-26, A5's first half done** (the same session): the Basic, Fire and Water spells are whole, 138 of the 549, each element read against its drafts by somebody else (2, 7 and 1 points, all held and mended). GM7-60 to GM7-68 came of it and of D1, and are answered the same day.
 - **2026-12-27, A9 done** (the same session, at night): what goes by the damage, healing, and what is taken or stolen; 100 of the 140 spells of Basic, Fire and Water can be cast whole. Read by somebody else (6 points: five held and mended, the sixth is a question). GM7-80 to GM7-85 are asked.
   **A5's second half done:** the Earth, Wind and Lightning spells are whole, 274 of the 549 now, each element read against its drafts by somebody else (all points held and mended). GM7-86 and GM7-87 are asked.
-  Being built: A10, A24, the samples of Water.
+  **D2's first two elements are drawn as samples:** the light of strong spells (in the game's player, GM7-56), Basic and Water; judged by somebody else (11 points, all held and mended). GM7-78, 79, 88 and 89 are asked.
+  Being built: A10, A24, the samples of Earth and Wind.

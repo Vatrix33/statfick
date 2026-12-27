@@ -1944,7 +1944,7 @@ Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Stea
 
 **Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
 *Sparks* (the engine's particles, their two colours written as `#rrggbb`), *Tint* (the figure's colours lean toward one: `Actor.Tint`, with everything it wears), *Shake*
-(the stage's camera, px), *Hold* (the stage's clock stands). What lasts goes through its parts again and again (`repeats`), after a beginning that is seen once
+(the stage's camera, px), *Hold* (the stage's clock stands), *Light* (sky and ground turn toward a colour and back, a strong spell's: `Magic.md`, "Step D2"). What lasts goes through its parts again and again (`repeats`), after a beginning that is seen once
 (`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). What was seen before it and goes on after it must be at the same place in its pictures at both ends, everything else is over by then, and `stillAt` lies after it: `StageEffectRecordTests.WhatRepeatsGoesOnWithoutAJumpAndItsBeginningIsSeenOnce` holds every entry to that. Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
 it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened (but for
 what a trap or a masterwork does to whoever struck: step D2).

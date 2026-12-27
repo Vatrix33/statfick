@@ -1,0 +1,8 @@
+battle.stage-part.light 1
+  1 at: float64 = 0
+  2 lasts: float64 = 0
+  3 colour: string = "#ffffff"
+  4 horizon: string? = null
+  5 share: float32 = 0.6
+  6 comes: float64 = 0.3
+  7 goes: float64 = 0.5

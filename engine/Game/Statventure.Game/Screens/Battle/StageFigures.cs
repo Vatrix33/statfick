@@ -55,6 +55,7 @@ sealed class StageFigures : IDisposable
     View3D? _view, _rest;
     SceneView? _scene;
     readonly List<Model> _own = [];
+    ModelInstance? _ground;
     (SceneNode Node, ModelInstance[] Rings)? _turn, _target;
     string? _turnOf, _targetOf;
     // Who has the turn, as it is shown, and what stuns them. They may act until it is over: only then are they dazed to see (GM5-200).
@@ -75,10 +76,14 @@ sealed class StageFigures : IDisposable
         Effects = new(device, this);
         _surface = document.QuerySelector("#battle-figures")!;
         _restSurface = document.QuerySelector("#battle-figures-rest")!;
+        Light = new(document, document.QuerySelector("#battle-scenery")!);
     }
 
     /// <summary>What is seen of blows, statuses, reactions and falls (step D1).</summary>
     public StageEffects Effects { get; }
+
+    /// <summary>What a strong spell throws on sky and ground (GM7 step D2).</summary>
+    public StageLight Light { get; }
 
     /// <summary>The data the figures come from; none before the first battle.</summary>
     internal VirtualFileSystem? Data => _library?.Data;
@@ -178,7 +183,7 @@ sealed class StageFigures : IDisposable
         }
         _view = new(_device) { Style = style.Cel, Sun = style.SunLight, Camera = BattleView.Camera() };
         _scene = new(_view);
-        _scene.Root.Add("ground").Instance(Own(StageGround.Plain()), scenery: true);
+        _ground = _scene.Root.Add("ground").Instance(Own(StageGround.Plain()), scenery: true);
         _turn = Rings("turn", Turn, AllysTurn, EnemysTurn);
         _target = Rings("target", Target, AllyTargeted, EnemyTargeted);
         _surfaces.Show(_surface, _view);
@@ -310,7 +315,7 @@ sealed class StageFigures : IDisposable
         foreach (var model in _own)
             model.Dispose();
         _own.Clear();
-        (_view, _rest, _scene, _turn, _target) = (null, null, null, null, null);
+        (_view, _rest, _scene, _ground, _turn, _target) = (null, null, null, null, null, null);
     }
 
     // ---------- What is shown ----------
@@ -593,6 +598,9 @@ sealed class StageFigures : IDisposable
             if (view is not null)
                 BattleView.Look(view.Camera, px, _size.Height);
     }
+
+    /// <summary>Sky and ground in this light (<see cref="StagePart.Light"/>); without a share: in their own.</summary>
+    internal void Shine(StageLight.Seen light) => Light.Show(light, _ground);
 
     void EndFade()
     {

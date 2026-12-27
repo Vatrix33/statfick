@@ -92,6 +92,9 @@ sealed class StageEffects : IDisposable
     readonly Dictionary<string, StageEffect?> _effects = [];
     readonly Dictionary<string, StageDrawing?> _drawings = [];
     readonly List<Playing> _playing = [], _leaving = [];
+    // The lights of what was stopped or begins anew, as they were then, and how long they have been going since: they go as softly as they would have.
+    readonly List<(StageLight.Shining Light, double Since)> _going = [];
+    readonly List<StageLight.Shining> _lit = [];
     readonly HashSet<string> _fading = [];
     // What was seen so far, over all battles: the log has each the first time (the end-to-end run reads it).
     readonly HashSet<string> _seen = new(StringComparer.Ordinal);
@@ -442,9 +445,16 @@ sealed class StageEffects : IDisposable
     // Its drawings go at once; the particles that fly already go on, and no more come.
     void Stop(Playing playing)
     {
+        LetGo(playing);
         playing.Stop();
         _playing.Remove(playing);
         _leaving.Add(playing);
+    }
+
+    void LetGo(Playing playing)
+    {
+        foreach (var light in playing.Lights)
+            _going.Add((light, 0));
     }
 
     // (Still, no particle ever comes to its end: they go at once as well.)
@@ -512,7 +522,7 @@ sealed class StageEffects : IDisposable
     public void Advance(double seconds, bool still)
     {
         Leave(still);
-        if (_playing.Count == 0 && !_changed)
+        if (_playing.Count == 0 && _going.Count == 0 && !_changed)
             return;
         for (var i = _playing.Count - 1; i >= 0; i--)
             if (!_playing[i].Advance(seconds, still))
@@ -522,6 +532,7 @@ sealed class StageEffects : IDisposable
             shaken += playing.Shaken;
         _figures.Shake(shaken);
         _changed = shaken != Vector2.Zero;
+        Shine(seconds, still);
         // Each figure leans toward the strongest colour that is on it.
         foreach (var figure in _figures.All)
         {
@@ -534,9 +545,40 @@ sealed class StageEffects : IDisposable
         }
     }
 
+    // Sky and ground in all the lights there are. (Nothing may move: there is none, for the whole sky would leap to it and back.)
+    void Shine(double seconds, bool still)
+    {
+        _lit.Clear();
+        foreach (var playing in _playing)
+            _lit.AddRange(playing.Lights);
+        if (still)
+            _going.Clear();
+        for (var i = _going.Count - 1; i >= 0; i--)
+        {
+            var (light, since) = _going[i];
+            if ((since += seconds) >= light.Light.Goes)
+                _going.RemoveAt(i);
+            else
+            {
+                _going[i] = (light, since);
+                _lit.Add(light.CutOff(since));
+            }
+        }
+        _figures.Shine(_figures.Light.Together(_lit, seconds));
+    }
+
+    // No light any more, at once.
+    void Dark()
+    {
+        _going.Clear();
+        _figures.Shine(_figures.Light.Together([], 0));
+    }
+
     /// <summary>A fighter is gone, its place with it, and all that hung there.</summary>
     public void Remove(string fighter)
     {
+        foreach (var playing in _playing.Where(playing => playing.Fighter == fighter && playing.Hangs))
+            LetGo(playing);
         foreach (var on in new[] { _playing, _leaving })
             on.RemoveAll(playing => playing.Fighter == fighter && playing.Hangs);
         _fading.Remove(fighter);
@@ -549,6 +591,7 @@ sealed class StageEffects : IDisposable
             over.Remove();
         _playing.RemoveAll(playing => !playing.Lasts);
         _leaving.Clear();
+        Dark();
         _held = 0;
     }
 
@@ -559,6 +602,7 @@ sealed class StageEffects : IDisposable
             playing.Remove();
         _playing.Clear();
         _leaving.Clear();
+        Dark();
         _fading.Clear();
         _held = 0;
         _changed = false;
@@ -636,6 +680,9 @@ sealed class StageEffects : IDisposable
         /// <summary>How far the stage is shaken now, px.</summary>
         public Vector2 Shaken { get; private set; }
 
+        /// <summary>The lights it throws on sky and ground now.</summary>
+        public List<StageLight.Shining> Lights { get; } = [];
+
         /// <summary>Its beginning is over: only what repeats is seen.</summary>
         public void Begun()
         {
@@ -659,6 +706,8 @@ sealed class StageEffects : IDisposable
                 if (Lasts && _time >= _effect.Repeats - 1e-6)
                 {
                     _time = _effect.RepeatsFrom + Math.Max(0, _time - _effect.Repeats) % (_effect.Repeats - _effect.RepeatsFrom);
+                    // (A light that is still there goes while it comes anew: together they are one that stays.)
+                    _owner.LetGo(this);
                     _begun.RemoveWhere(part => part.At >= _effect.RepeatsFrom);
                 }
             }
@@ -671,6 +720,7 @@ sealed class StageEffects : IDisposable
             }
             Tinted = default;
             Shaken = default;
+            Lights.Clear();
             foreach (var part in _effect.Parts)
                 if (_time >= part.At)
                     Show(part, _time - part.At, still);
@@ -725,6 +775,13 @@ sealed class StageEffects : IDisposable
                     var far = shake.Far * (float)(1 - since / shake.Lasts) * (turn % 2 == 0 ? 1 : -1);
                     Shaken += new Vector2(far, far * (turn % 4 < 2 ? .5f : -.5f));
                     break;
+                // (One that nobody saw begin, for nothing might move then, isn't seen later either: the sky would leap.)
+                case StagePart.Light light when since < light.Lasts:
+                    if (still)
+                        _begun.Add(part);
+                    else if (!_begun.Contains(part))
+                        Lights.Add(StageLight.Shining.Of(light, since));
+                    break;
                 case StagePart.Hold hold when _begun.Add(part) && !still:
                     _owner._held += hold.Lasts;
                     break;
@@ -762,6 +819,7 @@ sealed class StageEffects : IDisposable
         public void Stop()
         {
             Tinted = default;
+            Lights.Clear();
             foreach (var (emitter, _) in _emitters)
                 emitter.EndStream();
             foreach (var (_, node, _) in _drawn)
