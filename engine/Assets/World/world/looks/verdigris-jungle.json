@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "The Verdigris Jungle",
+  "regions": [
+    "verdigris-jungle"
+  ],
+  "seasons": [],
+  "tones": {
+    "grass1": {
+      "lit": "#4f9a45",
+      "shadow": "#33733a",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#6fb350",
+      "shadow": "#4a8840",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#4f9a45",
+      "shadow": "#33733a",
+      "strength": 1
+    },
+    "reed1": {
+      "lit": "#7fae50",
+      "shadow": "#54803e",
+      "strength": 1
+    }
+  },
+  "some": []
+}

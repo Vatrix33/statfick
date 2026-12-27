@@ -1,5 +1,7 @@
 using System.Text;
 using Statventure.Game.Data.Saves;
+using Statventure.Game.Data.World;
+using Statventure.Game.Data.World.Weather;
 using Statventure.Game.Session;
 using Statventure.Game.Settings;
 using Statventure.Records;
@@ -22,7 +24,7 @@ public class GameSessionTests
     sealed class Player : IDisposable
     {
         readonly ScratchFolder _scratch = new();
-        readonly Statventure.Packs.VirtualFileSystem? _data;
+        Statventure.Packs.VirtualFileSystem? _data;
 
         /// <summary>A player whose game's data is <paramref name="data"/> (none: the session checks a loaded file without it).</summary>
         public Player(Statventure.Packs.VirtualFileSystem? data = null)
@@ -41,6 +43,13 @@ public class GameSessionTests
         public string Saves => Storage.Saves.Folder;
 
         public string SaveFile(string slot, string extension = ".dat") => Path.Combine(Saves, slot + extension);
+
+        /// <summary>The game started again with other data (a mod put in or taken out).</summary>
+        public void Start(Statventure.Packs.VirtualFileSystem data)
+        {
+            _data = data;
+            Start();
+        }
 
         /// <summary>The game started (again) on the folder: what is pending written, the settings read, a new session.</summary>
         public void Start()
@@ -96,6 +105,9 @@ public class GameSessionTests
         }
     }
 
+    /// <summary>The version of <c>save.game</c> this game writes.</summary>
+    static readonly int Version = RecordShape.Of<SaveGame>().Version;
+
     static byte[] Good(string name) => Statventure.Storage.SaveFile.Write(new SaveGame { Name = name });
 
     /// <summary>A save file whose payload doesn't match its hash (Q38 of M9: damaged).</summary>
@@ -110,9 +122,9 @@ public class GameSessionTests
     static byte[] Newer(string name)
     {
         var payload = RecordSerializer.ToBinary(new SaveGame { Name = name });
-        // The type table: its count, "save.game" (length 9) first, then its version: 2 now (GM2), so 3 is one this game can't read.
-        Assert.Equal(("save.game", 2), (Encoding.UTF8.GetString(payload, 2, 9), (int)payload[11]));
-        payload[11] = 3;
+        // The type table: its count, "save.game" (length 9) first, then its version: the one after this game's can't be read.
+        Assert.Equal(("save.game", Version), (Encoding.UTF8.GetString(payload, 2, 9), (int)payload[11]));
+        payload[11]++;
         return Statventure.Storage.SaveFile.Wrap(payload);
     }
 
@@ -568,7 +580,7 @@ public class GameSessionTests
         player.Session.New("Ser Alrik");
         Assert.True(player.Session.Export(file));
         Assert.Equal(RecordSerializer.ToJson(new SaveGame { Name = "Ser Alrik" }), File.ReadAllText(file));
-        Assert.StartsWith("{\n  \"$types\": {\n    \"save.game\": 2,", File.ReadAllText(file));
+        Assert.StartsWith($"{{\n  \"$types\": {{\n    \"save.game\": {Version},", File.ReadAllText(file));
         // An existing file replaced.
         player.Session.Change(s => s with { Name = "Ser Alrik the Bold" });
         Assert.True(player.Session.Export(file));
@@ -630,7 +642,7 @@ public class GameSessionTests
             }
             """) },
         { "another kind", "{ \"$types\": { \"mod.info\": 1 }, \"name\": \"Ser Alrik\", \"author\": \"\", \"version\": \"\", \"description\": \"\" }"u8.ToArray() },
-        { "a newer save", "{ \"$types\": { \"save.game\": 3 }, \"name\": \"Ser Alrik\" }"u8.ToArray() },
+        { "a newer save", Encoding.UTF8.GetBytes($"{{ \"$types\": {{ \"save.game\": {Version + 1} }}, \"name\": \"Ser Alrik\" }}") },
         { "an unknown key", "{ \"$types\": { \"save.game\": 1 }, \"name\": \"Ser Alrik\", \"race\": \"elf\" }"u8.ToArray() },
         { "a wrong type", "{ \"$types\": { \"save.game\": 1 }, \"name\": 7 }"u8.ToArray() },
         { "a slot's binary save", Good("Ser Alrik") },
@@ -827,10 +839,10 @@ public class GameSessionTests
         File.WriteAllText(player["v1.json"], "{ \"$types\": { \"save.game\": 1 }, \"name\": \"Bram\" }");
         Assert.Equal(new ImportResult("bram", null), player.Session.Import(player["v1.json"]));
         Assert.Equal(new SaveGame { Name = "Bram" }, player.Session.Current);
-        // Saved again as version 2.
+        // Saved again as the version of today.
         player.Session.Leave();
         Assert.Equal(new SaveGame { Name = "Bram" }, player.Read("bram").Value);
-        Assert.Equal((byte)2, player.Bytes("bram")[Statventure.Storage.SaveFile.HeaderLength + 11]);
+        Assert.Equal((byte)Version, player.Bytes("bram")[Statventure.Storage.SaveFile.HeaderLength + 11]);
     }
 
     /// <summary>
@@ -865,5 +877,359 @@ public class GameSessionTests
         using var plain = new Player();
         CharacterFile.Export(plain["strong.json"], new SaveGame { Name = "Bram", Hero = hero, Look = TestLooks.WayfarerLook with { Body = TestLooks.HumanMaleStrong } });
         Assert.Equal(new ImportResult("bram", null), plain.Session.Import(plain["strong.json"]));
+    }
+
+    // ---------- GM4 step B3: the world in the save ----------
+
+    /// <summary>Every way a character comes to be open gives it a world, saved at once: Day 1, 08:00, in Alderkeep, its seed logged.</summary>
+    [Fact]
+    public void ANewCharacterHasAWorldFromTheStart()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var seed = 100UL;
+        player.Session.WorldSeed = () => ++seed;
+        WorldState New(ulong drawn) => WorldState.New(WorldDataTests.Continent, drawn);
+        var log = GameTesting.CaptureLog(() => player.Session.New("Ser Alrik"));
+        Assert.Equal(["slots", "opened", "saved"], player.Events);
+        Assert.Equal(new SaveGame { Name = "Ser Alrik", World = New(101) }, player.Session.Current);
+        Assert.Equal(player.Session.Current, player.Read("ser-alrik").Value);
+        Assert.Contains("Info [Session] ser-alrik: a new world, its weather's seed 101", log);
+        Assert.Equal((480.0, "alder-vale", new WorldPoint(420, 490)), (player.Session.Current!.World!.Minute, player.Session.Current.World.Region, player.Session.Current.World.Position));
+        // The two answers to the damaged save's question that write, and an older character's file.
+        player.Put("bram", ".dat", Damaged("Bram"));
+        player.Session.StartNew("bram");
+        Assert.Equal(new SaveGame { Name = "bram", World = New(102) }, player.Read("bram").Value);
+        player.Put("wren", ".dat", Damaged("Wren"));
+        player.Put("wren", ".dat.bak", Good("Wren"));
+        player.Session.UseBackup("wren");
+        Assert.Equal(new SaveGame { Name = "Wren", World = New(103) }, player.Read("wren").Value);
+        File.WriteAllText(player["odo.json"], "{ \"$types\": { \"save.game\": 1 }, \"name\": \"Odo\" }");
+        Assert.Equal(new ImportResult("odo", null), player.Session.Import(player["odo.json"]));
+        Assert.Equal(new SaveGame { Name = "Odo", World = New(104) }, player.Read("odo").Value);
+        // A character file with a world keeps it, seed and all.
+        player.Session.Change(s => s with { World = s.World!.At(player.Session.Continent!, new(588, 700)) with { Minute = 5000.5 } });
+        var odo = player.Session.Current;
+        Assert.True(player.Session.Export(player["travelled.json"]));
+        Assert.Equal(new ImportResult("odo-2", null), player.Session.Import(player["travelled.json"]));
+        Assert.Equal(odo, player.Session.Current);
+        Assert.Equal(104UL, seed);
+    }
+
+    /// <summary>The seed is the system's: two characters' differ.</summary>
+    [Fact]
+    public void EveryWorldDrawsItsOwnSeed()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        ulong SeedOf(string name)
+        {
+            player.Session.New(name);
+            return player.Session.Current!.World!.Seed;
+        }
+        Assert.Equal(3, new[] { SeedOf("Ser Alrik"), SeedOf("Bram"), SeedOf("Wren") }.Distinct().Count());
+    }
+
+    /// <summary>The characters GM1 to GM3 saved open as they were, with a world made then and there and written at once: a second opening keeps its seed.</summary>
+    [Theory]
+    [InlineData("ser-alrik")]
+    [InlineData("ser-alrik-new-hero")]
+    [InlineData("ser-alrik-played")]
+    [InlineData("ser-alrik-geared")]
+    public void AnOlderCharacterGetsAWorldOnceAndIsOtherwiseAsItWas(string fixture)
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var older = (SaveGame)LibraryRecords.Load("save.game", fixture, ".rec");
+        Assert.Null(older.World);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", fixture, ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        var opened = player.Session.Current!;
+        Assert.Equal(older with { World = opened.World }, opened);
+        Assert.Equal(WorldState.New(WorldDataTests.Continent, opened.World!.Seed), opened.World);
+        // Written before anything is done with it; no dot for it; the save as it was is the slot's backup.
+        Assert.Equal(["slots", "opened"], player.Events);
+        Assert.Equal(opened, player.Read("ser-alrik").Value);
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.bak"));
+        // (That backup lasts until the next write; the copy AnOlderCharactersFileIsKeptOnce looks at stays.)
+        // The game ends there and then (nothing is left, no more is saved) and is started again.
+        var written = player.Bytes("ser-alrik");
+        player.Start();
+        player.Events.Clear();
+        var log = GameTesting.CaptureLog(() => player.Session.Open("ser-alrik"));
+        Assert.Equal(opened, player.Session.Current);
+        Assert.Equal(["opened"], player.Events);
+        Assert.Equal(written, player.Bytes("ser-alrik"));
+        Assert.DoesNotContain(log, l => l.Contains("a new world", StringComparison.Ordinal) || l.Contains("corrected", StringComparison.Ordinal));
+        player.Session.Leave();
+        Assert.Equal(written, player.Bytes("ser-alrik"));
+        Assert.Equal(written, player.Bytes("ser-alrik", ".dat.bak"));
+    }
+
+    /// <summary>
+    /// The user's GM4-90: the file an earlier version of the game wrote is kept once, beside the slot under its own name, however often the
+    /// character is written; renamed back by hand it opens as before. Nothing that lists the slots takes it for one.
+    /// </summary>
+    [Theory]
+    [InlineData("ser-alrik", ".dat.version-1")]
+    [InlineData("ser-alrik-new-hero", ".dat.version-2")]
+    [InlineData("ser-alrik-played", ".dat.version-2")]
+    [InlineData("ser-alrik-geared", ".dat.version-2")]
+    public void AnOlderCharactersFileIsKeptOnce(string fixture, string extension)
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", fixture, ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        // The list of characters reads it and changes nothing.
+        Assert.False(player.Session.Slots().Single().Damaged);
+        Assert.Equal(["ser-alrik.dat"], player.Files());
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        var opened = player.Session.Current!;
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+        // Played on, left, the game started again: always the first file.
+        foreach (var gold in new[] { 11, 12, 13 })
+        {
+            player.Session.Change(s => s with { Hero = s.Hero with { Purse = s.Hero.Purse with { Gold = gold } } });
+            player.Written();
+        }
+        player.Session.Leave();
+        player.Start();
+        string[] files = ["ser-alrik.dat", "ser-alrik.dat.bak", "ser-alrik" + extension];
+        Assert.Equal(files, player.Files());
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+        Assert.NotEqual(file, player.Bytes("ser-alrik", ".dat.bak"));
+
+        // One character, not a damaged one; a second of the name is the second.
+        var slot = Assert.Single(player.Session.Slots());
+        Assert.Equal(("ser-alrik", false), (slot.Slot, slot.Damaged));
+        player.Session.New("Ser Alrik");
+        Assert.Equal("ser-alrik-2", player.Session.CurrentSlot);
+        player.Session.Delete("ser-alrik-2");
+
+        // By hand: the kept file renamed to the slot's.
+        player.Written();
+        File.Move(player.SaveFile("ser-alrik", extension), player.SaveFile("ser-alrik"), overwrite: true);
+        player.Start();
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Equal(opened with { World = player.Session.Current!.World }, player.Session.Current);
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+
+        // Deleting the character leaves it, as it leaves a damaged file; it takes no name from a new one.
+        player.Session.Delete("ser-alrik");
+        Assert.Equal(["ser-alrik" + extension], player.Files());
+        Assert.Empty(player.Session.Slots());
+        player.Session.New("Ser Alrik");
+        Assert.Equal("ser-alrik", player.Session.CurrentSlot);
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+    }
+
+    [Fact]
+    public void AnOlderBackupThatIsUsedIsKeptToo()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", "ser-alrik-played", ".rec"));
+        var damaged = Damaged("Ser Alrik");
+        player.Put("ser-alrik", ".dat", damaged);
+        player.Put("ser-alrik", ".dat.bak", file);
+        Assert.Equal(BackupState.Readable, player.Session.Open("ser-alrik").Backup);
+        player.Session.UseBackup("ser-alrik");
+        player.Session.Leave();
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.version-2"));
+        Assert.Equal(damaged, player.Bytes("ser-alrik", ".dat.damaged"));
+    }
+
+    /// <summary>
+    /// The copy can't be made (a full disk): the character's file stays as it was and the write is an error in the log, as every write that
+    /// fails; the game goes on with the character, and the next change tries again.
+    /// </summary>
+    [Fact]
+    public void AnOlderCharacterThatCantBeKeptIsntWrittenOver()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", "ser-alrik-played", ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        player.Storage.Saves.BeforeKeeping = _ => throw new IOException("No space left on device");
+        var log = GameTesting.CaptureLog(() =>
+        {
+            Assert.True(player.Session.Open("ser-alrik").Opened);
+            player.Written();
+        });
+        Assert.Contains($"Error [Storage] writing {player.SaveFile("ser-alrik")} failed: No space left on device", log);
+        Assert.Equal(["ser-alrik.dat"], player.Files());
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        Assert.NotNull(player.Session.Current!.World);
+        player.Storage.Saves.BeforeKeeping = null;
+        player.Session.Change(s => s with { Hero = s.Hero with { Purse = s.Hero.Purse with { Gold = 77 } } });
+        Assert.Equal(77, player.Read("ser-alrik").Value.Hero.Purse.Gold);
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.version-2"));
+    }
+
+    /// <summary>
+    /// What a game of an earlier version makes of a character a later one saved: it can't read it and says so, the save as it was before the
+    /// later version's first write is the backup it offers, and the later one's file is kept aside. Nothing is lost by looking.
+    /// </summary>
+    [Fact]
+    public void AnEarlierGameOffersTheBackupOfALaterOnesSave()
+    {
+        using var player = new Player();
+        var later = RecordSerializer.ToBinary(new SaveGame { Name = "Ser Alrik" });
+        // The version stands behind the record's name in the file's table of types.
+        var at = later.AsSpan().IndexOf("save.game"u8) + "save.game".Length;
+        Assert.Equal(Version, later[at]);
+        later[at]++;
+        var file = Statventure.Storage.SaveFile.Wrap(later);
+        var before = Good("Ser Alrik");
+        player.Put("ser-alrik", ".dat", file);
+        player.Put("ser-alrik", ".dat.bak", before);
+        var log = GameTesting.CaptureLog(() =>
+        {
+            var result = player.Session.Open("ser-alrik");
+            Assert.Equal((false, BackupState.Readable), (result.Opened, result.Backup));
+        });
+        Assert.Contains($"save.game version {Version + 1} is newer than this engine reads (version {Version})", Assert.Single(log), StringComparison.Ordinal);
+        Assert.True(player.Session.Slots().Single().Damaged);
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        Assert.Equal(before, player.Bytes("ser-alrik", ".dat.bak"));
+        player.Session.UseBackup("ser-alrik");
+        Assert.Equal("Ser Alrik", player.Read("ser-alrik").Value.Name);
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.damaged"));
+    }
+
+    /// <summary>
+    /// What the weather follows from, the seed and the minute, is the same after the game was left and started again, and with it the whole world, byte for byte;
+    /// and so is the weather itself, asked of rules made anew, for the 24 hours from the saved minute.
+    /// </summary>
+    [Fact]
+    public void AReloadHasTheSameSeedAndMinute()
+    {
+        static (string, double, WeatherCause)[] Day(WorldState world, Statventure.Packs.VirtualFileSystem data)
+        {
+            var (rules, at) = (WeatherRecords.Rules(WorldTables.Load(data)), world.Standing());
+            return [.. Enumerable.Range(0, 24 * 6 + 1).Select(n => rules.WeatherAt(world.Seed, new(at.X, at.Y), world.Minute + 10 * n)).Select(a => (a.Kind.Id, a.Intensity, a.Cause))];
+        }
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        player.Session.New("Ser Alrik");
+        player.Session.Change(s => s with { World = LibraryRecordLayoutTests.Travelling.World! with { Seed = s.World!.Seed } });
+        var weather = Day(player.Session.Current!.World!, world.Data);
+        player.Session.Leave();
+        var (saved, bytes) = (player.Read("ser-alrik").Value, player.Bytes("ser-alrik"));
+        player.Start();
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Equal((saved.World!.Seed, 43_205.25), (player.Session.Current!.World!.Seed, player.Session.Current.World.Minute));
+        Assert.Equal(weather, Day(player.Session.Current.World, world.Data));
+        // Another seed or another minute is another day.
+        Assert.NotEqual(weather, Day(player.Session.Current.World with { Seed = saved.World.Seed + 1 }, world.Data));
+        Assert.NotEqual(weather, Day(player.Session.Current.World with { Minute = 43_205.25 + 1440 }, world.Data));
+        player.Session.Leave();
+        Assert.Equal(bytes, player.Bytes("ser-alrik"));
+    }
+
+    /// <summary>A character left in a battle (GM5 step C2) is in none when it is opened again, for none is saved yet, and in the same world.</summary>
+    [Fact]
+    public void ACharacterLeftInABattleOpensInTheSameWorldWithoutIt()
+    {
+        using var scenes = new BattleScenes();
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        player.Session.New("Ser Alrik");
+        player.Session.Change(s => s with { Hero = scenes.Hero(), World = LibraryRecordLayoutTests.Travelling.World! with { Seed = s.World!.Seed } });
+        var before = player.Session.Current!;
+        player.Session.EnterBattle(new(scenes.Rules, [new(GameSession.HeroInBattle, "You", Data.Battles.BattleSide.Party, before.Hero), BattleScenes.Enemy(1, "Bandit")], () => 0.5));
+        player.Session.SaveBattle();
+        player.Session.Leave();
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Null(player.Session.Battle);
+        Assert.Equal(before.World, player.Session.Current!.World);
+    }
+
+    /// <summary>A world with something wrong opens corrected, silently, like the hero's numbers (Q45): a line in the log, nothing written until the next save.</summary>
+    [Fact]
+    public void ABrokenWorldOpensCorrected()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var sound = LibraryRecordLayoutTests.Travelling.World!;
+        var broken = new SaveGame { Name = "Ser Alrik", World = sound with { Minute = -3, TimeSpeed = 7, Entered = ["no-such-region", .. sound.Entered], Caravans = ["millhaven", .. sound.Caravans], Km = double.NaN } };
+        var file = Statventure.Storage.SaveFile.Write(broken);
+        player.Put("ser-alrik", ".dat", file);
+        var log = GameTesting.CaptureLog(() => Assert.True(player.Session.Open("ser-alrik").Opened));
+        Assert.Equal(broken with { World = sound with { Minute = 0, TimeSpeed = 1, Km = 0 } }, player.Session.Current);
+        Assert.Contains("Info [Session] ser-alrik: the world corrected as the old game did", log);
+        Assert.DoesNotContain(log, l => l.Contains("numbers out of range", StringComparison.Ordinal) || l.Contains("a new world", StringComparison.Ordinal));
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        // A character file: corrected before it is checked, so not refused.
+        CharacterFile.Export(player["alrik.json"], broken);
+        Assert.Equal(new ImportResult("ser-alrik-2", null), player.Session.Import(player["alrik.json"]));
+        Assert.Equal(player.Session.Current, player.Read("ser-alrik-2").Value);
+        Assert.Equal(0, player.Session.Current!.World!.Minute);
+        // Of another kind than the record's: not a character save.
+        File.WriteAllText(player["text.json"], RecordSerializer.ToJson(broken).Replace("\"timeSpeed\": 7", "\"timeSpeed\": \"7\"", StringComparison.Ordinal));
+        Assert.Equal(new ImportResult(null, GameSession.NotACharacterSave), player.Session.Import(player["text.json"]));
+        // What a rule can't have made is refused when it is saved.
+        Assert.StartsWith("time can't run at 3", Assert.Throws<ArgumentException>(() => player.Session.Change(s => s with { World = s.World! with { TimeSpeed = 3 } })).Message);
+    }
+
+    /// <summary>A hero saved in a mod's region opens without the mod, on the ground nearest to where they were; the save isn't lost, and with the mod back they go on from there.</summary>
+    [Fact]
+    public void AModTakenOutDoesntCostTheSave()
+    {
+        using TestWorld modded = new(), plain = new();
+        WorldModTests.PutOver(modded);
+        using var player = new Player(modded.Data);
+        player.Session.New("Ser Alrik");
+        var isles = player.Session.Continent!.Region("ember-isles");
+        player.Session.Change(s => s with { World = s.World!.At(player.Session.Continent, isles.ToContinent(new(400, 300))) with { Km = 12 } });
+        player.Session.Leave();
+        player.Start(plain.Data);
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        var ashore = player.Session.Current!.World!;
+        Assert.Equal(WorldState.New(WorldDataTests.Continent, ashore.Seed) with
+        {
+            Km = 12, Region = "bloodstone-coast", Position = WorldDataTests.Continent.Region("bloodstone-coast").Record.Start, OnContinent = ashore.OnContinent, Entered = ["alder-vale", "bloodstone-coast"],
+        }, ashore);
+        Assert.True(player.Session.Continent!.GroundAt(ashore.Standing()).Passable);
+        player.Session.Leave();
+        player.Start(modded.Data);
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Equal(ashore, player.Session.Current!.World);
+    }
+
+    /// <summary>Without a world in the game's data, or with one that can't be read, a character opens and none is made; one it has stays untouched.</summary>
+    [Fact]
+    public void WithoutAWorldToReadACharacterStillOpens()
+    {
+        using var broken = new TestWorld();
+        broken.Write("world/regions/alder-vale", WorldDataTests.Committed.Seasons["spring"]);
+        using var none = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+        var travelling = new SaveGame { Name = "Mira", World = LibraryRecordLayoutTests.Travelling.World! with { Region = "ember-isles" } };
+        foreach (var data in new[] { broken.Data, none, null })
+        {
+            using var player = new Player(data);
+            var log = GameTesting.CaptureLog(() => player.Session.New("Ser Alrik"));
+            Assert.Null(player.Session.Continent);
+            Assert.Equal(new SaveGame { Name = "Ser Alrik" }, player.Session.Current);
+            Assert.Equal(data == broken.Data, log.Any(l => l.StartsWith("Warning [Session] the world can't be read: ", StringComparison.Ordinal)));
+            player.Put("mira", ".dat", Statventure.Storage.SaveFile.Write(travelling));
+            Assert.True(player.Session.Open("mira").Opened);
+            Assert.Equal(travelling, player.Session.Current);
+        }
+    }
+
+    /// <summary>The continent is made once, also when it is asked for while another thread still makes it.</summary>
+    [Fact]
+    public void TheContinentIsMadeOnce()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        player.Session.PrepareWorld();
+        var continent = player.Session.Continent;
+        Assert.NotNull(continent);
+        Assert.Same(continent, player.Session.Continent);
     }
 }

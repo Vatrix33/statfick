@@ -1,0 +1,44 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "The Starpit Plain",
+  "regions": [
+    "starpit-plain"
+  ],
+  "seasons": [],
+  "tones": {
+    "glass1": {
+      "lit": "#5d6377",
+      "shadow": "#343849",
+      "strength": 1
+    },
+    "glass2": {
+      "lit": "#98a2b8",
+      "shadow": "#50566b",
+      "strength": 1
+    },
+    "spoil": {
+      "lit": "#b3694a",
+      "shadow": "#7a4038",
+      "strength": 1
+    },
+    "grass1": {
+      "lit": "#a3a84c",
+      "shadow": "#77793a",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#bfbb5c",
+      "shadow": "#8d8844",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#a3a84c",
+      "shadow": "#77793a",
+      "strength": 1
+    }
+  },
+  "some": []
+}

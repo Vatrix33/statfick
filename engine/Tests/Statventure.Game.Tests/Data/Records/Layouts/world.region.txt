@@ -1,0 +1,38 @@
+world.region 1
+  1 name: string (required)
+  2 order: int32 = 0
+  3 uncharted: bool = false
+  4 origin: world.point (required)
+  5 width: float64 = 1600
+  6 height: float64 = 1000
+  7 title: string = ""
+  8 titleEmphasis: string? = null
+  9 description: string = ""
+  10 levels: world.levels? = null
+  11 start: world.point (required)
+  12 retreat: string? = null
+  13 speed: float64 = 5
+  14 nearTown: float64 = 110
+  15 roadReach: float64 = 16
+  16 riverReach: float64 = 27
+  17 carriageBarred: string? = null
+  18 climb: world.climb? = null
+  19 waterName: string = "Open Sea"
+  20 waterRefusal: string? = null
+  21 lakes: list<world.lake> = []
+  22 places: list<world.place> = []
+  23 sites: list<world.site> = []
+  24 roads: list<world.path> = []
+  25 rivers: list<world.path> = []
+  26 zones: list<world.zone> = []
+  27 nameAt: world.point? = null
+  28 lettering: list<world.lettering> = []
+  29 theme: string? = null
+  30 battleTheme: string? = null
+  31 climate: string? = null
+  32 land: string? = null
+  33 terrain: string? = null
+  34 ground: world.ground? = null
+  35 scatter: list<world.scatter> = []
+  36 features: list<world.feature> = []
+  37 banks: list<world.bank> = []

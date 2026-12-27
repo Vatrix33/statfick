@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "world.guide": 1,
+    "world.path": 1,
+    "world.point": 1,
+    "world.path-piece": 1,
+    "world.path-line": 1,
+    "world.free-place": 1
+  },
+  "region": "alder-vale",
+  "settlements": {
+    "alderkeep": "Every field in words.",
+    "millhaven": "And a second."
+  },
+  "ground": {
+    "farmland": "Its ground."
+  },
+  "openWays": [
+    {
+      "name": "",
+      "start": {
+        "x": 1,
+        "y": 2
+      },
+      "pieces": [
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": 3,
+            "y": 4
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "freePlaces": [
+    {
+      "id": "head",
+      "name": "Head",
+      "at": {
+        "x": -5,
+        "y": 6.5
+      },
+      "radius": 60,
+      "clearOfRoads": 300,
+      "clearOfPlaces": 400
+    }
+  ]
+}

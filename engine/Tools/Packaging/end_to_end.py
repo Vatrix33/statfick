@@ -18,8 +18,8 @@ file system's [Data] mod line) and shown in the mod list. Then what a player's o
 game's test PlayerFolderTests through the game's real parts (a character in its slot, a setting changed, the
 character's file, a mod of a kind the game doesn't know): with that mod and one whose index has a byte flipped, both
 left out (named in the log, in the start screen's line and in the mod list) and the good mod still loaded, Continue
-enabled; Continue run (--run continue: the slot opened and written back on quit; its hero, with no race and no look, asks
-for the new hero's flow and gets no sheet, Q26); the character file loaded into a new slot (--run load-character=<file>,
+enabled; Continue run (--run continue: the slot opened, given a world (GM4 step B3) and written back on quit; its hero,
+with no race and no look, asks for the new hero's flow and gets no sheet, Q26); the character file loaded into a new slot (--run load-character=<file>,
 the same); the good mod switched off in settings.json (not checked, not mounted, shown as off).
 The editor (statventure-editor): its first start asking "Where is Stat Fick?", --game naming the unpacked game (its data
 library loaded, the versions the same), the remembered folder (editor/game.json), a game of another version refused on
@@ -183,6 +183,15 @@ def lines_of(log):
 def messages(log, category):
     """The messages of `category` in a log, in order."""
     return [message for _, c, message in lines_of(log) if c == category]
+
+
+NEW_WORLD = re.compile(r"^(.+): a new world, its weather's seed \d+$")
+
+
+def sessions(log):
+    """The session's messages in a log, in order, and apart from them for whom a new world was made (GM4 step B3)."""
+    lines = messages(log, "Session")
+    return [m for m in lines if not NEW_WORLD.match(m)], [m.group(1) for m in map(NEW_WORLD.match, lines) if m]
 
 
 class Programs:
@@ -811,7 +820,7 @@ def player_runs(flow, p, build, logs):
 
     saved = slot_times(p, SLOT)
     output, log, _ = p.start("game --run continue", "stat-fick", ["--run", "continue", "--capture", p.capture("game-continued")])
-    session = messages(log, "Session")
+    session, worlds = sessions(log)
     flow.check(f"game --run continue: Continue opened {SLOT} (the log)",
                session == [f"opened {SLOT}"] and log.find(f"Continue opens {SLOT}") < log.find(f"opened {SLOT}") and "continue: not possible" not in log,
                " | ".join(session) or "nothing opened")
@@ -821,12 +830,14 @@ def player_runs(flow, p, build, logs):
     flow.check(f"game --run continue: the race carousel shows for it, on the mod's race first (the log: {CAROUSEL_FOR_ALRIK})",
                messages(log, "Races") == [CAROUSEL_FOR_ALRIK] and log.find(NEW_HERO_FLOW) < log.find(CAROUSEL_FOR_ALRIK), " | ".join(messages(log, "Races")))
     judged(flow, "game --run continue", p.capture("game-continued"), "neither the start screen nor the character's page (Q26)", neither_start_nor_sheet)
+    # The character was made without the game's data, so without a world: it gets one, written as it is opened, then again on quit.
     now = slot_times(p, SLOT)
-    flow.check(f"game --run continue: the slot written back on quit ({SLOT}.dat newer, the save before kept as its backup)",
-               None not in now and now[0] > saved[0] and now[1] == saved[0], f"{saved} -> {now}")
+    flow.check(f"game --run continue: {SLOT} had no world and gets one (the log)", worlds == [SLOT], " | ".join(worlds) or "no world made")
+    flow.check(f"game --run continue: the slot written with its world and back on quit ({SLOT}.dat and its backup, the save with the world, both newer)",
+               None not in now and now[0] > now[1] > saved[0], f"{saved} -> {now}")
 
     output, log, _ = p.start("game --run load-character", "stat-fick", ["--run", f"load-character={character_file}", "--capture", p.capture("game-loaded")])
-    session = messages(log, "Session")
+    session, _ = sessions(log)
     flow.check(f"game --run load-character: the character file loaded into a new slot, {SLOT}-2 (the log)",
                session == [f"{character_file} loaded into {SLOT}-2"] and f"[Ui] status (Info): Loaded {CHARACTER_FILE}" in log, " | ".join(session) or "nothing loaded")
     settings = json.load(open(os.path.join(p.player, "settings.json"), encoding="utf-8"))
@@ -1014,10 +1025,10 @@ def hero_runs(flow, p, build, logs):
         h.settings(devMode=False)
         log = h.run(f"{label}: made", ["--run", "new-character"] + do(*steps))
         given(flow, f"{label}: made", log, steps)
-        session = messages(log, "Session")
+        session, worlds = sessions(log)
         slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
         flow.check(f"{label}: made: the empty name refused with the bubble's words, the name taken into a new slot (the log)",
-                   slot is not None and session == [f"a new character in {slot}"]
+                   slot is not None and session == [f"a new character in {slot}"] and worlds == [slot]
                    and messages(log, "Ui").count('"Name your character" refused "": Your character needs a name.') == 1
                    and f"a new character, {slot}" in messages(log, "Game"), " | ".join(session + messages(log, "Ui")))
         flow.check(f"{label}: made: the race carousel on the first playable race of {plan['playable']}, {race} chosen (the log)",
@@ -1192,7 +1203,7 @@ def gear_runs(flow, p):
     steps = name_steps("Gear Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
     log = h.run("the gear's hero: made", ["--run", "new-character"] + do(*steps))
     given(flow, "the gear's hero: made", log, steps)
-    session = messages(log, "Session")
+    session, _ = sessions(log)
     slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
     flow.check("the gear's hero: made: a human hero in a new slot, its sheet shown (the log)",
                slot is not None and len(messages(log, "Hero")) == 1 and messages(log, "Hero")[0].startswith(f"{slot}: the hero is a human, ")
@@ -1309,7 +1320,7 @@ def town_runs(flow, p):
     steps = name_steps("Town Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
     log = h.run(name, ["--run", "new-character"] + do(*steps))
     given(flow, name, log, steps)
-    session = messages(log, "Session")
+    session, _ = sessions(log)
     slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
     if not flow.check(f"{name}: a hero in a new slot (the log)", slot is not None, " | ".join(session)):
         return
@@ -1536,7 +1547,7 @@ def battle_shown(flow, h):
     """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
     the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
     made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (their claws are the same
-    each time; an enemy with a weapon comes with another one). First a trap laid, and the picture of it. Then all of a
+    each time; an enemy with a weapon comes with another one). First a trap laid, then Guard, and the picture. Then all of a
     battle: the hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the
     trap, the tonic raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here,
     since nothing in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a
@@ -1552,7 +1563,10 @@ def battle_shown(flow, h):
         prepare += [f"click=#stat-{stat}", "key=Control+a", f"type={value}", "key=Tab"]
     # (The setup's first enemy is the Adult Wolf.)
     against = ["click=#combat-open-button", "key=Tab", "key=Control+a", "type=4", "click=#combat-start"]
-    steps = prepare + against + used(trap, "player")
+    # The trap comes .38 s after the click and falls for .22 s, however long a frame takes: the hero takes Guard next, which is
+    # shown only when the trap lies there, and the picture waits for its line in the log (opened; a click on a line does nothing).
+    laid = ['click=[data-action="guard"]', "click=#battle-log-pin", "click=#battle-log-history .log-turn + .log-note + .log-note"]
+    steps = prepare + against + used(trap, "player") + laid
     log = h.run(name, ["--run", "continue"] + do(*steps))
     given(flow, name, log, steps)
     no_warnings(flow, name, log)

@@ -1,0 +1,113 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Dark lands",
+  "regions": [
+    "gloamfen-marsh",
+    "bloodstone-coast",
+    "ancient-battlefield",
+    "duskpine-forest",
+    "cinder-isle"
+  ],
+  "seasons": [],
+  "tones": {
+    "lawn": {
+      "lit": "#7f8268",
+      "shadow": "#585a50",
+      "strength": 1
+    },
+    "garden1": {
+      "lit": "#8b6a9c",
+      "shadow": "#584268",
+      "strength": 1
+    },
+    "garden2": {
+      "lit": "#7a5d8c",
+      "shadow": "#4c395c",
+      "strength": 1
+    },
+    "garden3": {
+      "lit": "#9c7aa9",
+      "shadow": "#665076",
+      "strength": 1
+    },
+    "roof1": {
+      "lit": "#5c4b78",
+      "shadow": "#382c50",
+      "strength": 1
+    },
+    "roof2": {
+      "lit": "#6c5a88",
+      "shadow": "#44365e",
+      "strength": 1
+    },
+    "roof3": {
+      "lit": "#7a3f56",
+      "shadow": "#4c2438",
+      "strength": 1
+    },
+    "wall1": {
+      "lit": "#cdc3cf",
+      "shadow": "#8d8296",
+      "strength": 1
+    },
+    "wall2": {
+      "lit": "#b3a8ba",
+      "shadow": "#776b84",
+      "strength": 1
+    },
+    "stone": {
+      "lit": "#a9a5b5",
+      "shadow": "#6e6a80",
+      "strength": 1
+    },
+    "stone2": {
+      "lit": "#8f8a9e",
+      "shadow": "#585369",
+      "strength": 1
+    },
+    "spire": {
+      "lit": "#7d2f45",
+      "shadow": "#4c1b2c",
+      "strength": 1
+    },
+    "spire2": {
+      "lit": "#8f3b50",
+      "shadow": "#5a2436",
+      "strength": 1
+    },
+    "court": {
+      "lit": "#bdb4be",
+      "shadow": "#857c8a",
+      "strength": 1
+    },
+    "floor": {
+      "lit": "#75835a",
+      "shadow": "#515e40",
+      "strength": 1
+    },
+    "log": {
+      "lit": "#6f5a5c",
+      "shadow": "#483a40",
+      "strength": 1
+    },
+    "log2": {
+      "lit": "#8a7274",
+      "shadow": "#5b4a50",
+      "strength": 1
+    },
+    "ruin1": {
+      "lit": "#a9a5b5",
+      "shadow": "#6e6a80",
+      "strength": 1
+    },
+    "ruin2": {
+      "lit": "#8f8a9e",
+      "shadow": "#585369",
+      "strength": 1
+    }
+  },
+  "some": []
+}

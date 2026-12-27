@@ -51,8 +51,8 @@ internal sealed class AudioPlayback : TrackPlayback
 
     /// <summary>
     /// The playback, its effects and themes checked against the audio system (S4-6, S6-A): an effect it
-    /// hasn't registered or a theme its music hasn't is an <see cref="ArgumentException"/>; without an
-    /// audio system the track plays nothing.
+    /// hasn't registered, a held one (no cue could end it) or a theme its music hasn't is an
+    /// <see cref="ArgumentException"/>; without an audio system the track plays nothing.
     /// </summary>
     public static TrackPlayback Create(PlaybackContext context, IReadOnlyList<AudioCue> cues)
     {
@@ -64,7 +64,11 @@ internal sealed class AudioPlayback : TrackPlayback
         {
             var cue = cues[i];
             if (cue.Kind == AudioCueKind.Effect)
+            {
                 effects[i] = audio.Effects.Find(cue.Name!) ?? throw context.Problem($"cue {i} plays the effect {cue.Name}, which the audio system hasn't registered");
+                if (effects[i]!.Patch.Held)
+                    throw context.Problem($"cue {i} plays the effect {cue.Name}, {EffectPatch.HeldInACutscene}");
+            }
             else if (cue.Kind == AudioCueKind.Music)
                 themes[i] = audio.Music.Library.Compiled(cue.Name!) ?? throw context.Problem($"cue {i} plays the theme {cue.Name}, which the audio system's music hasn't");
         }

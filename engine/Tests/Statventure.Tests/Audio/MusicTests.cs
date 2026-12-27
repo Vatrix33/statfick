@@ -10,7 +10,7 @@ namespace Statventure.Tests.Audio;
 /// music-logs.json, from Tools/Scripts/make-music-references.sh): every theme compiles to the same
 /// score (a digest of its timeline, sections, chords, notes and layers), lint finds the same, and
 /// performing it calls the same Web Audio operations with the same values in the same order, step
-/// by step (Docs/Audio.md, step 6).
+/// by step (Docs/Audio.md, step 6); the game's own themes too (NewThemes), which the old composer plays as it does its own.
 /// </summary>
 public class MusicTests
 {
@@ -172,5 +172,32 @@ public class MusicTests
         Assert.Equal(expectedSegments.Length, segments.Count);
         Assert.Equal(expected.GetProperty("lines"u8).GetInt32(), segments.Sum(s => s.Count));
         Assert.Equal(expected.GetProperty("hash"u8).GetString(), total.Hex);
+    }
+
+    /// <summary>
+    /// The pads play their chord in the theme's key (GM4-78), where the old composer's own play it on the C below: every note
+    /// is one of the chord's tones, for every pad of every theme and every chord it meets, wherever the one before it stood.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public void ThePadsPlayTheirChordsInTheThemesKey(string id)
+    {
+        var compiled = Score.Compile(TestMusic.Library.Theme(id)!);
+        var builder = new GraphBuilder(new AudioGraph(44100), TestMusic.Library);
+        var performance = new Performance(builder, compiled, builder.Graph.Destination);
+        var notes = 0;
+        foreach (var (section, _) in compiled.Timeline)
+            foreach (var layer in section.Layers.Where(l => l.Spec.Type == "pad"))
+                foreach (var entry in section.Chords.Where(e => e.Chord != null))
+                {
+                    var tones = entry.Chord!.Tones.Select(t => (compiled.Tonic + entry.Chord.Root + t) % 12).ToList();
+                    foreach (var note in performance.VoiceLead(layer, entry, layer.Spec.Octave ?? 0, layer.Spec.Voices is { } n and not 0 ? n : 3))
+                    {
+                        Assert.True(tones.Contains(note % 12), $"{id}, section {section.Name}: a pad plays {note} in {entry.Chord.Name}, whose tones are {string.Join(", ", tones)} (as semitones above C)");
+                        notes++;
+                    }
+                }
+        // One of the old themes has no pads at all, and none of the new ones has: their chords are written out as lines.
+        Assert.Equal(id != "gaian-severed" && NewThemes.All.All(t => t.Id != id), notes > 0);
     }
 }

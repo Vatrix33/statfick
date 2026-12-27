@@ -244,6 +244,9 @@ What each program loads, from the engine's `obj/project.assets.json` and the pac
   clothing's 42 `models-garments-clothing-<maker>-<body>.pak`: 112 packs in all, the models' 1,565 MB.
   *Since GM6 steps C3 to C6 (2026-12-25):* also `models-things.pak`; both listings name it. *Since GM6 step C2 is done
   (2026-12-26):* also `rooms.pak`.
+  *Since GM4 step C7 (2026-12-23):* also the world map's models, `models-map.pak` (3.1 MB). *Since GM4's steps A5, B5
+  and D4 (2026-12-22, 2026-12-24 and 2026-12-25):* also `world.pak`, `ground.pak` (the map's baked ground, 5.8 MB) and
+  `scatter.pak` (where the map's things stand, 4.6 MB), in the two listings and in `licenses.txt` as the game's own.
 - Record kinds: `RecordTypes.Of(assemblies)` and `Importers.Find(assemblies)` take any assemblies; the editor uses
   the engine's today. Nothing loads an assembly from a path yet.
 - Its file browser (M11 step 8) and dialogs exist; a screen asking for the game's folder would reuse them.
@@ -1222,6 +1225,9 @@ Filled in as the steps are done.
   there; and run: the stand-in drawing nothing, drawing one colour, failing, writing into the (here a scratch) real
   game folder; the editor ending with 0, or with 2 but no usage. On the four `2026.11.8.1` archives (rebased on step
   2): 118 breaks, all caught (about 2 minutes).
+  *Since 2026-12-26* it first holds `check_packages.py`'s `AREA_PACKS` to `Application.AreaPacks`, names and order, read
+  out of `Application.cs`: `ground` (GM4 step B5) and `scatter` (D4) were missing there, so the check refused both game
+  packages. Without an archive it does only that, in a second: **run `check-packages.sh --self-test` when a pack is added.**
 - **The publish's rules shown able to fail** (left to the steps: `mutate.py` runs `dotnet test` only, so a runner of
   this step's own, `claude-work/m12/step3-mutate.py`, applies each change, runs `publish.sh` with its check and undoes
   it; the list `claude-work/m12/step3-mutations.json`, made by `step3-make-mutations.py`): 45 changes to `Publish.cs`

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Statue of the bowl-bearer",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/statue-bowl-near",
+        "models/map/relics/statue-bowl-mid",
+        "models/map/relics/statue-bowl-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 1.9,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": false,
+    "tall": 4.3,
+    "covers": false
+  }
+}

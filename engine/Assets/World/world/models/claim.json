@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Claim stake",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/claim-near",
+        "models/map/buildings/claim-mid",
+        "models/map/buildings/claim-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 2.4,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.4,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": false,
+    "tall": 2.6,
+    "covers": false
+  }
+}

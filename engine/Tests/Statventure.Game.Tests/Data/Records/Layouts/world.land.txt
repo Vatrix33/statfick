@@ -1,0 +1,8 @@
+world.land 1
+  1 x0: float64 (required)
+  2 y0: float64 (required)
+  3 step: float64 (required)
+  4 columns: int32 (required)
+  5 rows: int32 (required)
+  6 unit: float64 (required)
+  7 cells: bytes (required)

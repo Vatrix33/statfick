@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Black Sand",
+  "patterns": [
+    "grains"
+  ],
+  "glow": 0,
+  "water": false
+}

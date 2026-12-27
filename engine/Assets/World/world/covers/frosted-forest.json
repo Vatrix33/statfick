@@ -1,0 +1,12 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Frosted Forest",
+  "patterns": [
+    "crowns",
+    "glints"
+  ],
+  "glow": 0,
+  "water": false
+}

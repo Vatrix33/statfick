@@ -1,0 +1,3 @@
+world.weather-height 1
+  1 above: float64 (required)
+  2 becomes: string (required)

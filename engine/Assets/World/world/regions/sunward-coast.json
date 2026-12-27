@@ -1,0 +1,852 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.boat": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.path-line": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 2,
+    "world.feature": 2
+  },
+  "name": "The Sunward Coast",
+  "order": 60,
+  "uncharted": false,
+  "origin": {
+    "x": 2484,
+    "y": -1700
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the grass meets the sea",
+  "titleEmphasis": "the sea",
+  "description": "Wind-brushed plains give way to salt marsh, dunes and a long beach. Seabridge's boats cross to Cinder Isle.",
+  "levels": {
+    "minimum": 15,
+    "maximum": 30
+  },
+  "start": {
+    "x": 68,
+    "y": 500
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "westport",
+      "name": "Westport",
+      "kind": "castle-city",
+      "at": {
+        "x": 560,
+        "y": 500
+      },
+      "radius": 32
+    },
+    {
+      "id": "dunehaven",
+      "name": "Dunehaven",
+      "kind": "town",
+      "at": {
+        "x": 850,
+        "y": 230
+      },
+      "radius": 32
+    },
+    {
+      "id": "seabridge",
+      "name": "Seabridge",
+      "kind": "town",
+      "at": {
+        "x": 1270,
+        "y": 690
+      },
+      "radius": 32,
+      "boat": {
+        "region": "cinder-isle",
+        "place": "emberhaven",
+        "minutes": 756
+      }
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": -20,
+        "y": 500
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 270,
+            "y": 465
+          },
+          "to": {
+            "x": 560,
+            "y": 500
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 780,
+            "y": 540
+          },
+          "second": {
+            "x": 1000,
+            "y": 675
+          },
+          "to": {
+            "x": 1270,
+            "y": 690
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 560,
+        "y": 500
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 675,
+            "y": 300
+          },
+          "to": {
+            "x": 850,
+            "y": 230
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 560,
+        "y": 500
+      },
+      "pieces": [
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": 600,
+            "y": 690
+          },
+          "steps": 1
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 634,
+            "y": 855
+          },
+          "to": {
+            "x": 600,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "salt-marsh",
+      "name": "Salt Marsh",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 930,
+            "y": 825
+          },
+          "rx": 235,
+          "ry": 145
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 22,
+        "maximum": 27
+      }
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1150
+        }
+      ],
+      "speed": 4,
+      "carriage": true,
+      "levels": {
+        "minimum": 26,
+        "maximum": 30
+      }
+    },
+    {
+      "id": "dunes",
+      "name": "Dunes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 950
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 24,
+        "maximum": 28
+      }
+    },
+    {
+      "id": "windswept-plains",
+      "name": "Windswept Plains",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 590
+        }
+      ],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 18,
+        "maximum": 24
+      }
+    },
+    {
+      "id": "coastal-plains",
+      "name": "Coastal Plains",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 15,
+        "maximum": 20
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "COASTAL PLAINS",
+      "at": {
+        "x": 270,
+        "y": 265
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "WINDWARD GRASSLAND",
+      "at": {
+        "x": 730,
+        "y": 410
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SALT MARSH",
+      "at": {
+        "x": 920,
+        "y": 915
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DUNE BELT",
+      "at": {
+        "x": 1080,
+        "y": 195
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Azure Sea",
+      "at": {
+        "x": 1450,
+        "y": 470
+      },
+      "angle": -90,
+      "water": true
+    }
+  ],
+  "theme": "sunward-coast",
+  "battleTheme": "combat@sunward-coast",
+  "climate": "sunward-coast",
+  "terrain": "sunward-coast",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7d7b"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#425054"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#b0a78f"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "crops.1",
+        "colour": "#c4b06a"
+      },
+      {
+        "name": "crops.2",
+        "colour": "#a3ad66"
+      },
+      {
+        "name": "crops.3",
+        "colour": "#b7b87c"
+      },
+      {
+        "name": "crops.4",
+        "colour": "#9c8658"
+      },
+      {
+        "name": "crops.5",
+        "colour": "#b0a272"
+      },
+      {
+        "name": "crops.hedge",
+        "colour": "#5f7448"
+      },
+      {
+        "name": "salt-marsh.1",
+        "colour": "#909266"
+      },
+      {
+        "name": "salt-marsh.2",
+        "colour": "#959f6b"
+      },
+      {
+        "name": "salt-marsh.3",
+        "colour": "#9aa26f"
+      },
+      {
+        "name": "salt-marsh.4",
+        "colour": "#a2a873"
+      },
+      {
+        "name": "salt-marsh.5",
+        "colour": "#b1b17d"
+      },
+      {
+        "name": "beach.1",
+        "colour": "#e1d3a4"
+      },
+      {
+        "name": "beach.2",
+        "colour": "#e6d8aa"
+      },
+      {
+        "name": "dunes.1",
+        "colour": "#afb17c"
+      },
+      {
+        "name": "dunes.2",
+        "colour": "#bcb983"
+      },
+      {
+        "name": "dunes.3",
+        "colour": "#c5bf88"
+      },
+      {
+        "name": "dunes.4",
+        "colour": "#ccc38d"
+      },
+      {
+        "name": "dunes.5",
+        "colour": "#d4c792"
+      },
+      {
+        "name": "dunes.6",
+        "colour": "#dccb96"
+      },
+      {
+        "name": "dunes.7",
+        "colour": "#dfd1a0"
+      },
+      {
+        "name": "farmland.1",
+        "colour": "#95a963"
+      },
+      {
+        "name": "farmland.2",
+        "colour": "#a3b36b"
+      },
+      {
+        "name": "farmland.3",
+        "colour": "#adb673"
+      },
+      {
+        "name": "farmland.4",
+        "colour": "#b7ba7d"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#96aa64"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#a4b36c"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#95a964"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#a9b470"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#93a862"
+      },
+      {
+        "name": "grass.2",
+        "colour": "#98ab65"
+      },
+      {
+        "name": "grass.3",
+        "colour": "#9daf68"
+      },
+      {
+        "name": "grass.4",
+        "colour": "#a3b36c"
+      },
+      {
+        "name": "grass.5",
+        "colour": "#a9ae76"
+      },
+      {
+        "name": "grass.6",
+        "colour": "#a8b56f"
+      },
+      {
+        "name": "grass.7",
+        "colour": "#aeb675"
+      },
+      {
+        "name": "grass.8",
+        "colour": "#b3b77a"
+      },
+      {
+        "name": "grass.9",
+        "colour": "#b8ba7e"
+      },
+      {
+        "name": "grass.10",
+        "colour": "#bfbd82"
+      },
+      {
+        "name": "tuft",
+        "colour": "#5f6048"
+      },
+      {
+        "name": "tuft.dunes",
+        "colour": "#706c52"
+      },
+      {
+        "name": "reeds",
+        "colour": "#6d6951"
+      },
+      {
+        "name": "flowers",
+        "colour": "#a1935e"
+      },
+      {
+        "name": "house",
+        "colour": "#483c34"
+      },
+      {
+        "name": "house.2",
+        "colour": "#5b3f33"
+      },
+      {
+        "name": "house.3",
+        "colour": "#514439"
+      },
+      {
+        "name": "farmfield",
+        "colour": "#8a7e59"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 10,
+          "high": 10,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "kind": "crops",
+        "tones": [
+          "crops.1",
+          "crops.2",
+          "crops.3",
+          "crops.4",
+          "crops.5",
+          "crops.hedge"
+        ],
+        "numbers": {
+          "block": 96,
+          "width": 12,
+          "depth": 7,
+          "strength": 0.7
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tuft",
+      "density": {
+        "grass": 0.02927,
+        "dunes": 0.04897,
+        "farmland": 0.02785
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "reeds",
+      "density": {
+        "salt-marsh": 0.1831
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "flowers",
+      "density": {
+        "grass": 0.01511,
+        "farmland": 0.01576
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "tree-broad",
+      "density": {
+        "woodland": 0.3057,
+        "open-woodland": 0.08866,
+        "farmland": 0.004881
+      },
+      "spacing": 0,
+      "smallest": 0.55,
+      "largest": 1.5,
+      "fromRoads": 3.2,
+      "fromPlaces": 23,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "house-sunward-coast",
+      "density": {
+        "grass": 0.0001146,
+        "farmland": 0.0009263
+      },
+      "spacing": 0,
+      "smallest": 0.7,
+      "largest": 1.19,
+      "fromRoads": 4,
+      "fromPlaces": 29,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "boat",
+      "density": {
+        "beach": 0.0077
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 5,
+      "round": [],
+      "withinRound": 0
+    },
+    {
+      "feature": "farmfield",
+      "density": {
+        "grass": 2.189E-05,
+        "farmland": 0.0001379
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 5,
+      "fromPlaces": 35,
+      "fromWater": 0,
+      "fromEdge": 0,
+      "withinEdge": 0,
+      "bare": 0,
+      "zones": [],
+      "pieces": 1,
+      "strays": 0,
+      "ragged": 0,
+      "withinWater": 0,
+      "round": [],
+      "withinRound": 0
+    }
+  ],
+  "features": [
+    {
+      "feature": "pier",
+      "at": {
+        "x": 1286,
+        "y": 684
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 8
+    },
+    {
+      "feature": "pier",
+      "at": {
+        "x": 1288,
+        "y": 700
+      },
+      "size": 1,
+      "turn": 8.59,
+      "pieces": 6
+    },
+    {
+      "feature": "boat",
+      "at": {
+        "x": 1326,
+        "y": 678
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "boat",
+      "at": {
+        "x": 1334,
+        "y": 700
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "boat",
+      "at": {
+        "x": 1342,
+        "y": 678
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "boat",
+      "at": {
+        "x": 1350,
+        "y": 700
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "lighthouse",
+      "at": {
+        "x": 1294,
+        "y": 372
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "wreck",
+      "at": {
+        "x": 1262,
+        "y": 905
+      },
+      "size": 1,
+      "turn": -28.65,
+      "pieces": 1
+    },
+    {
+      "feature": "wreck",
+      "at": {
+        "x": 1282,
+        "y": 140
+      },
+      "size": 0.8,
+      "turn": 17.19,
+      "pieces": 1
+    },
+    {
+      "feature": "windmill",
+      "at": {
+        "x": 330,
+        "y": 320
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "windmill",
+      "at": {
+        "x": 700,
+        "y": 640
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 1050,
+        "y": 90
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 1010,
+        "y": 470
+      },
+      "size": 1,
+      "turn": 0,
+      "pieces": 1
+    }
+  ],
+  "banks": []
+}

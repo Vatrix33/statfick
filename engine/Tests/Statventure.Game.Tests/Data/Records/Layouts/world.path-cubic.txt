@@ -1,0 +1,5 @@
+world.path-cubic 1
+  1 first: world.point (required)
+  2 second: world.point (required)
+  3 to: world.point (required)
+  4 steps: int32 = 42

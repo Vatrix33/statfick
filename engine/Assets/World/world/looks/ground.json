@@ -1,0 +1,122 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "What covers the ground",
+  "regions": [],
+  "seasons": [],
+  "tones": {
+    "grass1": {
+      "lit": "#6fae4a",
+      "shadow": "#4c8a3a",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#88c257",
+      "shadow": "#5f9c43",
+      "strength": 1
+    },
+    "seed": {
+      "lit": "#dcd58a",
+      "shadow": "#a89c56",
+      "strength": 1
+    },
+    "petal1": {
+      "lit": "#fffbe8",
+      "shadow": "#d9d2c8",
+      "strength": 1
+    },
+    "petal2": {
+      "lit": "#ffd84f",
+      "shadow": "#d79c35",
+      "strength": 1
+    },
+    "bloomheart": {
+      "lit": "#f5b638",
+      "shadow": "#bd7f2a",
+      "strength": 1
+    },
+    "spike1": {
+      "lit": "#f58aa8",
+      "shadow": "#c25c80",
+      "strength": 1
+    },
+    "spike2": {
+      "lit": "#ffb9ca",
+      "shadow": "#dd8aa4",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#6fae4a",
+      "shadow": "#4c8a3a",
+      "strength": 1
+    },
+    "reed1": {
+      "lit": "#a9b25a",
+      "shadow": "#76803f",
+      "strength": 1
+    },
+    "reed2": {
+      "lit": "#c6c670",
+      "shadow": "#8f8f4c",
+      "strength": 1
+    },
+    "cat": {
+      "lit": "#8a5a38",
+      "shadow": "#5a3826",
+      "strength": 1
+    },
+    "plume": {
+      "lit": "#ece2bd",
+      "shadow": "#b9a981",
+      "strength": 1
+    },
+    "drift": {
+      "lit": "#ffffff",
+      "shadow": "#b4c9e4",
+      "strength": 1
+    },
+    "dune": {
+      "lit": "#fbe9b8",
+      "shadow": "#d3a868",
+      "strength": 1
+    },
+    "pool1": {
+      "lit": "#3f8f8a",
+      "shadow": "#2c6b6c",
+      "strength": 1
+    },
+    "pool2": {
+      "lit": "#74bfae",
+      "shadow": "#4d9488",
+      "strength": 1
+    },
+    "glint": {
+      "lit": "#d8f3ea",
+      "shadow": "#a5d5ca",
+      "strength": 1
+    },
+    "bank": {
+      "lit": "#8fbb5a",
+      "shadow": "#648c44",
+      "strength": 1
+    },
+    "shore1": {
+      "lit": "#cdc5b6",
+      "shadow": "#8d8479",
+      "strength": 1
+    },
+    "shore2": {
+      "lit": "#b8b0a4",
+      "shadow": "#7c7470",
+      "strength": 1
+    },
+    "shoretop": {
+      "lit": "#d9d2c4",
+      "shadow": "#978e84",
+      "strength": 1
+    }
+  },
+  "some": []
+}

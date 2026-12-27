@@ -1,0 +1,599 @@
+{
+  "$types": {
+    "audio.theme": 2,
+    "audio.section": 1,
+    "audio.layer": 1,
+    "audio.doubling": 1
+  },
+  "id": "combat@hollow-tors",
+  "title": "Battle · Hollow Tors",
+  "tempo": 126,
+  "meter": [
+    4,
+    4
+  ],
+  "tonic": 56,
+  "mode": "aeolian",
+  "room": "cavern",
+  "gain": 1.42,
+  "sections": {
+    "intro": {
+      "chords": "1 | 1 | 1 | 5",
+      "dynamics": 0.9,
+      "dynamicsTo": 1,
+      "layers": [
+        {
+          "type": "hit",
+          "instrument": "boom",
+          "velocity": 0.9,
+          "bars": [
+            0
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 0.9,
+          "drums": {
+            "clack": "x..x..x..x..x.x."
+          }
+        },
+        {
+          "type": "drums",
+          "velocity": 0.85,
+          "drums": {
+            "frame": "X..x..x..x..x.x."
+          },
+          "bars": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "type": "pulse",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 0.8,
+          "pattern": "1.11.11.1.11.1.1",
+          "bars": [
+            1,
+            2,
+            3
+          ],
+          "role": "ost"
+        },
+        {
+          "type": "line",
+          "instrument": "lute",
+          "velocity": 1.2,
+          "bars": [
+            0,
+            1,
+            2
+          ],
+          "role": "echo",
+          "notes": "_/16 | _/16 | 5/4 1'/4 7/2 6/2 5/4 | _/16",
+          "doublings": [
+            {
+              "instrument": "guitar",
+              "octave": 0,
+              "velocity": 0.9
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 0.9,
+          "role": "echo",
+          "notes": "_/16 | _/16 | _/16 | 5/4 1'/4 7/2 6/2 _/4",
+          "pan": 0.6
+        },
+        {
+          "type": "hit",
+          "instrument": "swell",
+          "velocity": 0.7,
+          "bars": [
+            3
+          ],
+          "length": 16
+        }
+      ]
+    },
+    "A": {
+      "chords": "1 | 7 | 1 7 | 3 | 4 | 1 | 4 5 | 1",
+      "melody": "5/4 1'/4 7/2 6/2 5/4 | 4/4 7/4 6/2 5/2 4/4 | 5/4 1'/4 2'/4 3'/2 2'/2 | 7/4 5/4 6/2 5/2 3/4 | 4/4 6/4 1'/2 7/2 6/4 | 5/6 4/2 3/4 5/4 | 4/4 1'/4 7/4 5/2 4/2 | 1/8 _/8",
+      "dynamics": 1,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "lute",
+          "velocity": 1.7,
+          "doublings": [
+            {
+              "instrument": "guitar",
+              "octave": 0,
+              "velocity": 1.3
+            },
+            {
+              "instrument": "spiccato",
+              "octave": 0,
+              "velocity": 1.1
+            },
+            {
+              "instrument": "violins",
+              "octave": 0,
+              "velocity": 0.7
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "velocity": 1.25,
+          "role": "chase",
+          "notes": "_/4 1/1 _/1 1/1 1/1 4/1 _/1 4/1 4/1 3/1 3/1 2/1 2/1 | 1/1 _/1 1/1 1/1 7,/1 _/1 7,/1 7,/1 3/1 _/1 3/1 3/1 2/1 2/1 1/1 1/1 | 7,/1 _/1 7,/1 7,/1 1/1 _/1 1/1 1/1 4/1 _/1 4/1 4/1 5/1 _/1 5/1 5/1 | 6/1 6/1 5/1 5/1 3/1 _/1 3/1 3/1 1/1 _/1 1/1 1/1 2/1 2/1 1/1 1/1 | 6,/1 _/1 6,/1 6,/1 7,/1 _/1 7,/1 7,/1 2/1 _/1 2/1 2/1 4/1 4/1 3/1 3/1 | 2/1 _/1 2/1 2/1 1/1 _/1 1/1 1/1 _/1 1/1 7,/1 7,/1 6,/1 _/1 6,/1 6,/1 | 1/1 _/1 1/1 1/1 7,/1 _/1 7,/1 7,/1 4/1 _/1 4/1 4/1 3/1 _/1 3/1 3/1 | 7,/1 7,/1 1/1 1/1 _/12",
+          "pan": 0.35,
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": 0,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.52,
+          "role": "pad",
+          "notes": "3,/16 | 2,/16 | 3,/8 2,/8 | 3,/16 | 4,/16 | 3,/16 | 4,/8 2,/8 | 3,/16",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 0.458,
+          "role": "pad",
+          "notes": "5,/16 | 7,/16 | 5,/8 4,/8 | 5,/16 | 6,/16 | 5,/16 | 6,/8 7,/8 | 5,/16",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 0.95,
+          "role": "echo",
+          "notes": "_/16 | _/16 | _/16 | _/16 | _/16 | _/16 | _/16 | _/8 5/2 1'/2 7/1 6/1 5/2",
+          "pan": 0.6
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.05,
+          "role": "bass",
+          "notes": "1/3 1/3 1/2 1/3 1/3 1/2 | 2/3 2/3 2/2 7,/3 7,/3 7,/2 | 3,/3 3,/3 3,/2 7,/3 7,/3 7,/2 | 3,/3 3,/3 3,/2 3,/3 3,/3 3,/2 | 6,/3 6,/3 6,/2 4,/3 4,/3 4,/2 | 1/3 1/3 1/2 1/3 1/3 1/2 | 4,/3 4,/3 4,/2 5,/3 5,/3 5,/2 | 1/3 1/3 1/2 1/3 1/3 1/2",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.6
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1.05,
+          "drums": {
+            "frame": "X..x..x..x..x.x.",
+            "clack": "..x...x.x...x..x"
+          }
+        },
+        {
+          "type": "drums",
+          "velocity": 0.95,
+          "drums": {
+            "taiko": "X.....x.X.....x.",
+            "war": "X..............."
+          },
+          "role": "low"
+        }
+      ]
+    },
+    "B": {
+      "chords": "3 | 7 | 4 | 1 | 3 | 7 | 4 2 | 5sus4 5",
+      "melody": "5/6 5/2 7/8 | 2'/8 1'/4 7/4 | 1'/6 6/2 4/8 | 5/12 _/4 | 5/6 5/2 7/8 | 2'/6 3'/2 2'/8 | 1'/4 6/4 4/8 | 5/16",
+      "dynamics": 1.06,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "violins",
+          "velocity": 1.45,
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": -1,
+              "velocity": 1.35
+            }
+          ]
+        },
+        {
+          "type": "arp",
+          "instrument": "lute",
+          "octave": 0,
+          "velocity": 1,
+          "pattern": "1.5.8.5.1.5.8.5."
+        },
+        {
+          "type": "arp",
+          "instrument": "harp",
+          "octave": 0,
+          "velocity": 0.5,
+          "pattern": "1.5.8.5.1.5.8.5.",
+          "pan": -0.5
+        },
+        {
+          "type": "pulse",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.05,
+          "pattern": "1.11.11.1.11.1.1",
+          "role": "ost"
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.5,
+          "role": "pad",
+          "notes": "3,/16 | 2,/16 | 4,/16 | 3,/16 | 3,/16 | 2,/16 | 4,/8 4,/8 | 2,/8 2,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.44,
+          "role": "pad",
+          "notes": "5,/16 | 4,/16 | 6,/16 | 5,/16 | 5,/16 | 4,/16 | 6,/8 6,/8 | 5,/8 5,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.44,
+          "role": "pad",
+          "notes": "7,/16 | 7,/16 | 1/16 | 1/16 | 7,/16 | 7,/16 | 1/8 2/8 | 1/8 7,/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.1,
+          "role": "bass",
+          "notes": "3,/8 7,/8 | 7,/8 5,/8 | 4,/8 6,/8 | 1/8 1/8 | 3,/8 5,/8 | 7,/8 7,/8 | 4,/8 2,/8 | 5,/8 5,/8",
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.55
+            }
+          ]
+        },
+        {
+          "type": "hit",
+          "instrument": "taiko",
+          "velocity": 0.8,
+          "bars": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1,
+          "drums": {
+            "frame": "X..x..x.X..x..x.",
+            "clack": "..x...x...x...xx",
+            "timp": "x.......x.......",
+            "taiko": "x.....x.x.....x."
+          }
+        }
+      ]
+    },
+    "A2": {
+      "chords": "1 | 7 | 1 7 | 3 | 4 | 1 | 4 5 | 1",
+      "melody": "5/4 1'/4 7/2 6/2 5/4 | 4/4 7/4 6/2 5/2 4/4 | 5/4 1'/4 2'/4 3'/2 2'/2 | 7/4 5/4 6/2 5/2 3/4 | 4/4 6/4 1'/2 7/2 6/4 | 5/6 4/2 3/4 5/4 | 4/4 1'/4 7/4 5/2 4/2 | 1/8 _/8",
+      "dynamics": 1.1,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "violins",
+          "velocity": 1.15,
+          "doublings": [
+            {
+              "instrument": "lute",
+              "octave": 0,
+              "velocity": 1.6
+            },
+            {
+              "instrument": "flute",
+              "octave": 1,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "velocity": 1,
+          "role": "chase",
+          "notes": "_/4 1/1 _/1 1/1 1/1 4/1 _/1 4/1 4/1 3/1 3/1 2/1 2/1 | 1/1 _/1 1/1 1/1 7,/1 _/1 7,/1 7,/1 3/1 _/1 3/1 3/1 2/1 2/1 1/1 1/1 | 7,/1 _/1 7,/1 7,/1 1/1 _/1 1/1 1/1 4/1 _/1 4/1 4/1 5/1 _/1 5/1 5/1 | 6/1 6/1 5/1 5/1 3/1 _/1 3/1 3/1 1/1 _/1 1/1 1/1 2/1 2/1 1/1 1/1 | 6,/1 _/1 6,/1 6,/1 7,/1 _/1 7,/1 7,/1 2/1 _/1 2/1 2/1 4/1 4/1 3/1 3/1 | 2/1 _/1 2/1 2/1 1/1 _/1 1/1 1/1 _/1 1/1 7,/1 7,/1 6,/1 _/1 6,/1 6,/1 | 1/1 _/1 1/1 1/1 7,/1 _/1 7,/1 7,/1 4/1 _/1 4/1 4/1 3/1 _/1 3/1 3/1 | 7,/1 7,/1 1/1 1/1 _/12",
+          "pan": 0.35,
+          "doublings": [
+            {
+              "instrument": "trombones",
+              "octave": 0,
+              "velocity": 0.3
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 0.95,
+          "role": "echo",
+          "notes": "_/16 | _/16 | _/16 | _/16 | _/16 | _/16 | _/16 | _/8 5/2 1'/2 7/1 6/1 5/2",
+          "pan": 0.6
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.52,
+          "role": "pad",
+          "notes": "5,/16 | 7,/16 | 5,/8 4,/8 | 5,/16 | 6,/16 | 5,/16 | 6,/8 5,/8 | 5,/16",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.458,
+          "role": "pad",
+          "notes": "3/16 | 2/16 | 3/8 2/8 | 3/16 | 1/16 | 3/16 | 1/8 7,/8 | 3/16",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.05,
+          "role": "bass",
+          "notes": "1/3 1/3 1/2 1/3 1/3 1/2 | 2/3 2/3 2/2 7,/3 7,/3 7,/2 | 3,/3 3,/3 3,/2 7,/3 7,/3 7,/2 | 3,/3 3,/3 3,/2 3,/3 3,/3 3,/2 | 6,/3 6,/3 6,/2 4,/3 4,/3 4,/2 | 1/3 1/3 1/2 1/3 1/3 1/2 | 4,/3 4,/3 4,/2 5,/3 5,/3 5,/2 | 1/3 1/3 1/2 1/3 1/3 1/2",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.6
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1.05,
+          "drums": {
+            "frame": "X..x..x..x..x.x.",
+            "clack": "..x...x.x...x..x",
+            "war": "X.......x.....x.",
+            "taiko": "X.....x.X.....x."
+          }
+        }
+      ]
+    },
+    "C": {
+      "chords": "1 . . 4 | 1 | 7 . . 4 | 7 | 1 . . 7 | 3 . 4 3 | 4 5 | 1",
+      "melody": "5/6 1'/6 7/2 6/2 | 5/12 _/4 | 4/6 7/6 6/2 5/2 | 4/12 _/4 | 5/6 1'/6 2'/4 | 7/4 5/4 6/4 5/4 | 4/6 5/6 2/4 | 1/16",
+      "dynamics": 1.05,
+      "dynamicsTo": 1.16,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "horns",
+          "velocity": 1.4,
+          "doublings": [
+            {
+              "instrument": "trombones",
+              "octave": -1,
+              "velocity": 0.9
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 1,
+          "role": "echo",
+          "notes": "_/16 | _/4 5/4 1'/2 7/1 6/1 5/4 | _/16 | _/4 4/4 7/2 6/1 5/1 4/4 | _/16 | _/16 | _/16 | _/4 5/4 1'/2 7/1 6/1 5/4",
+          "pan": 0.6,
+          "doublings": [
+            {
+              "instrument": "lute",
+              "octave": 0,
+              "velocity": 0.8
+            }
+          ]
+        },
+        {
+          "type": "pulse",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 0.85,
+          "pattern": "1.115.115.115.11",
+          "role": "ost"
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.6,
+          "role": "pad",
+          "notes": "5,/12 6,/4 | 5,/16 | 7,/12 6,/4 | 7,/16 | 5,/12 7,/4 | 5,/8 6,/4 5,/4 | 6,/8 7,/8 | 5,/16",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.528,
+          "role": "pad",
+          "notes": "3/12 4/4 | 3/16 | 2/12 1/4 | 2/16 | 3/12 2/4 | 3/8 1/4 3/4 | 1/8 2/8 | 3/16",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.55,
+          "role": "pad",
+          "notes": "5,/12 6,/4 | 5,/16 | 7,/12 6,/4 | 7,/16 | 5,/12 7,/4 | 5,/8 6,/4 5,/4 | 6,/8 7,/8 | 5,/16",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.484,
+          "role": "pad",
+          "notes": "3/12 4/4 | 3/16 | 2/12 1/4 | 2/16 | 3/12 2/4 | 3/8 1/4 3/4 | 1/8 2/8 | 3/16",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.05,
+          "role": "bass",
+          "notes": "1/12 4,/4 | 1/16 | 7,/12 4,/4 | 7,/16 | 1/12 7,/4 | 3,/8 4,/4 3,/4 | 4,/8 7,/8 | 1/16",
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "hit",
+          "instrument": "taiko",
+          "velocity": 0.8,
+          "bars": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1.05,
+          "drums": {
+            "frame": "X..x..x..x..x.x.",
+            "clack": "..x...x.x...x..x",
+            "timp": "x.....x.....x..."
+          }
+        }
+      ]
+    },
+    "D": {
+      "chords": "1 | 7 | 1 | 5",
+      "dynamics": 0.9,
+      "dynamicsTo": 1.02,
+      "layers": [
+        {
+          "type": "line",
+          "instrument": "lute",
+          "velocity": 1.5,
+          "bars": [
+            0,
+            1,
+            2
+          ],
+          "role": "echo",
+          "notes": "5/4 1'/4 7/2 6/2 5/4 | _/16 | 5/4 1'/4 7/2 6/2 5/4 | _/16",
+          "doublings": [
+            {
+              "instrument": "guitar",
+              "octave": 0,
+              "velocity": 1
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "harp",
+          "velocity": 1.1,
+          "role": "echo2",
+          "notes": "_/16 | 4/4 7/4 6/2 5/2 4/4 | _/4 1/4 4/4 3/2 2/2 | 5/4 _/12",
+          "pan": 0.6
+        },
+        {
+          "type": "pulse",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 0.8,
+          "pattern": "1.11.11.1.11.1.1",
+          "role": "ost"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "bass",
+          "notes": "1/3 1/3 1/2 1/3 1/3 1/2 | 7,/3 7,/3 7,/2 7,/3 7,/3 7,/2 | 1/3 1/3 1/2 1/3 1/3 1/2 | 5,/3 5,/3 5,/2 5,/3 5,/3 5,/2",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.4
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1,
+          "drums": {
+            "frame": "X..x..x..x..x.x.",
+            "clack": "..x...x.x...x..x",
+            "taiko": "X.....x.X.....x."
+          }
+        },
+        {
+          "type": "hit",
+          "instrument": "swell",
+          "velocity": 0.6,
+          "bars": [
+            3
+          ],
+          "length": 16
+        }
+      ]
+    }
+  },
+  "form": [
+    "intro",
+    "A",
+    "B",
+    "A2",
+    "C",
+    "D"
+  ],
+  "loop": 1,
+  "seed": 1207677489
+}

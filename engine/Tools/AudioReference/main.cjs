@@ -7,18 +7,19 @@
 //
 // A fixture: { name, channels, length (frames), rate, script, quanta }; the script builds its graph on
 // `ctx`, the OfflineAudioContext, and may await (its body runs in an async function). With
-// --old-game the page has the old game's MusicComposer; --repeat=n renders each fixture n times
-// (<name>.<k>.f32.gz), to see how Chromium's own renders differ.
+// --old-game the page has the old game's MusicComposer (old-composer.cjs) and its music.js (`oldMusic`, old-music.js);
+// --repeat=n renders each fixture n times (<name>.<k>.f32.gz), to see how Chromium's own renders differ.
 //
 // Usage: electron . --fixtures=/abs/audio-fixtures.json --out=/abs/folder [--only=name,name]
 //        electron . --old-game=/abs/old-game/scripts --music-data=/abs/folder (music.cjs: the records' JSON forms)
-//        electron . --old-game=/abs/old-game/scripts --music-references=/abs/Reference (music.cjs)
-//        electron . --old-game=/abs/old-game/scripts --themes-out=/abs/cache/folder [--runs=4] [--only=id,id] (themes.cjs)
+//        electron . --old-game=/abs/old-game/scripts --music-references=/abs/Reference --new-themes=/abs/Assets/Audio/themes (music.cjs)
+//        electron . --old-game=/abs/old-game/scripts --themes-out=/abs/cache/folder --new-themes=/abs/Assets/Audio/themes [--runs=4] [--only=id,id] (themes.cjs)
 const { app, BrowserWindow } = require("electron");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
+const oldComposer = require("./old-composer.cjs");
 
 const argument = name => {
   const prefix = name + "=";
@@ -51,9 +52,14 @@ app.whenReady().then(async () => {
     app.exit(0);
     return;
   }
-  // The old game's composer, for the synthesizer's fixtures (they perform small themes on ctx).
-  if (argument("--old-game"))
-    await window.webContents.executeJavaScript(fs.readFileSync(path.join(argument("--old-game"), "music-composer.js"), "utf8") + "\n;0");
+  // The old game's composer, for the synthesizer's fixtures (they perform small themes on ctx), and its music.js, for the
+  // region crossfade's (old-music.js plays it on ctx).
+  if (argument("--old-game")) {
+    const script = file => fs.readFileSync(path.join(argument("--old-game"), file), "utf8");
+    await window.webContents.executeJavaScript(oldComposer.read(argument("--old-game")) + "\n;0");
+    await window.webContents.executeJavaScript("window.oldMusicSource = " + JSON.stringify(script("music.js")) + ";0");
+    await window.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname, "old-music.js"), "utf8") + "\n;0");
+  }
   const repeat = Number(argument("--repeat") || 1);
   let failed = false;
   for (const fixture of fixtures) for (let run = 0; run < repeat; run++) {
@@ -98,4 +104,8 @@ app.whenReady().then(async () => {
   }
   fs.rmSync(scratch, { recursive: true, force: true });
   app.exit(failed ? 1 : 0);
+}).catch(error => {
+  // Without this Electron would only warn and stay open.
+  console.error(error.message || error);
+  app.exit(1);
 });

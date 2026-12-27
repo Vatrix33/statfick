@@ -1,0 +1,20 @@
+world.continent 1
+  1 land: string (required)
+  2 scale: float64 (required)
+  3 unitsPerKm: float64 (required)
+  4 reach: float64 (required)
+  5 keep: world.keep (required)
+  6 roadGap: float64 (required)
+  7 roadSpeed: float64 (required)
+  8 riverSpeed: float64 (required)
+  9 carriageRoad: float64 (required)
+  10 carriageOffRoad: float64 (required)
+  11 caravanSpeed: float64 (required)
+  12 caravanFare: float64 (required)
+  13 startRegion: string (required)
+  14 startMinute: float64 (required)
+  15 fallbackTheme: string (required)
+  16 fallbackBattleTheme: string (required)
+  17 clear: string (required)
+  18 borders: world.borders? = null
+  19 wind: world.wind? = null

@@ -1,97 +1,107 @@
 namespace Statventure.Game.Data.World.Weather;
 
-/// <summary>What the weather needs to know of the world. The continent answers it (step B1, B10); the rules' tests a small made-up one.</summary>
-public interface IWeatherWorld
-{
-    /// <summary>Continent units in a kilometre.</summary>
-    double UnitsPerKilometre { get; }
-
-    /// <summary>The regions in the continent's order: a point belongs to the nearest rectangle, the first of equals (<c>ContinentRules.regionAt</c>).</summary>
-    IReadOnlyList<WeatherRegion> Regions { get; }
-
-    /// <summary>How high a point lies, in the measure of the snow line (GM4-P12: the region's height field, not the painted height).</summary>
-    double HeightAt(double x, double y);
-
-    /// <summary>Whether a point is land.</summary>
-    bool LandAt(double x, double y);
-}
-
-/// <summary>A region as the weather sees it: its id, its climate and its rectangle in continent units.</summary>
-public sealed record WeatherRegion(string Id, WeatherClimate Climate, double Left, double Top, double Right, double Bottom);
-
 /// <summary>
-/// Weather set by someone (GM7's Control Weather on the map, WX10): <paramref name="Kind"/> within
-/// <paramref name="Place"/> from one minute until another, whatever the climate, the ground or a fixed rule says.
+/// What the weather asks the world, from the regions' records alone: the straight borders between their maps' rectangles (GM4-P15), how
+/// high they climb and their zones. A place at sea counts to the nearest region and its zone there, as the land's own rules (GM4
+/// step B1) aren't asked.
 /// </summary>
-public sealed record WeatherOverride(string Kind, WeatherPlace Place, double FromMinute, double ToMinute);
-
-/// <summary>Where a place's weather comes from.</summary>
-public enum WeatherSource
+public sealed class WeatherWorld : IWeatherWorld
 {
-    /// <summary>Nothing: the clear sky.</summary>
-    None,
+    readonly WorldRegion[] _regions;
+    readonly WorldBox[] _boxes;
+    readonly WorldPoint[][][] _rivers;
+    readonly double _scale, _unitsPerKm;
 
-    /// <summary>The night's sky.</summary>
-    Sky,
+    public WeatherWorld(WorldTables world)
+    {
+        _scale = world.Continent!.Scale;
+        _unitsPerKm = world.Continent.UnitsPerKm;
+        _regions = [.. world.Regions.Values];
+        _boxes = [.. _regions.Select(region => WorldBox.Of(region, _scale))];
+        _rivers = [.. _regions.Select(region => region.Rivers.Select(river => river.Points().ToArray()).ToArray())];
+    }
 
-    /// <summary>The region's own spell.</summary>
-    Spell,
+    /// <summary>The nearest region, the first in their order where two are as near.</summary>
+    public int RegionAt(WeatherPoint place)
+    {
+        var (best, nearest) = (0, double.PositiveInfinity);
+        for (var i = 0; i < _boxes.Length; i++)
+            if (_boxes[i].DistanceTo(place.X, place.Y) is var distance && distance < nearest)
+                (best, nearest) = (i, distance);
+        return best;
+    }
 
-    /// <summary>The region's standing weather, or its fixed rule.</summary>
-    Standing,
+    /// <summary>
+    /// The way to the line halfway between two maps: half of how much farther the other's map is than the place's own, the depth inside a map
+    /// counted as negative. It goes to 0 at the common border without a jump.
+    /// </summary>
+    public double DistanceTo(int region, int home, WeatherPoint place)
+    {
+        double own = _boxes[home].DistanceTo(place.X, place.Y), its = _boxes[region].DistanceTo(place.X, place.Y);
+        return Math.Max(0, (its - Inside(_boxes[region], place) - own + Inside(_boxes[home], place)) / 2) / _unitsPerKm;
+    }
 
-    /// <summary>A front passing over.</summary>
-    Front,
+    /// <summary>How deep inside a map a place lies, 0 outside.</summary>
+    static double Inside(WorldBox box, WeatherPoint place) =>
+        Math.Max(0, Math.Min(Math.Min(place.X - box.X0, box.X1 - place.X), Math.Min(place.Y - box.Y0, box.Y1 - place.Y)));
 
-    /// <summary>Weather someone set.</summary>
-    Override,
+    /// <summary>The climb evenly from the region's southern edge to its northern one, eased at the foot and at the top of the whole climb (GM4-P12).</summary>
+    public double HeightAt(int region, WeatherPoint place)
+    {
+        if (_regions[region].Climb is not { } climb)
+            return 0;
+        var box = _boxes[region];
+        return WeatherRules.Smooth(climb.South + (climb.North - climb.South) * (box.Y1 - place.Y) / (box.Y1 - box.Y0));
+    }
+
+    /// <summary>The first of the region's zones that holds a place has it, as on the map; but on one of its lakes there is none.</summary>
+    public double InsideZone(int region, string zone, WeatherPoint place)
+    {
+        var record = _regions[region];
+        var local = new WorldPoint(Math.Clamp((place.X - record.Origin.X) / _scale, 0, record.Width), Math.Clamp((place.Y - record.Origin.Y) / _scale, 0, record.Height));
+        // how far it is from what others take: the water but for its islands, and every zone before
+        var free = double.PositiveInfinity;
+        foreach (var lake in record.Lakes)
+        {
+            var water = Inside(local, lake.At, lake.Rx, lake.Ry);
+            foreach (var island in lake.Islands)
+                water = Math.Min(water, -Inside(local, island.At, island.Rx, island.Ry));
+            free = Math.Min(free, -water);
+        }
+        foreach (var other in record.Zones)
+        {
+            var inside = other.Shapes.Count == 0 ? double.PositiveInfinity : double.NegativeInfinity;
+            foreach (var shape in other.Shapes)
+                inside = Math.Max(inside, Inside(region, shape, local));
+            if (other.Id == zone)
+                return Math.Min(inside, free) * _scale / _unitsPerKm;
+            free = Math.Min(free, -inside);
+        }
+        return double.NegativeInfinity;
+    }
+
+    /// <summary>How deep a point lies in a shape, negative outside it.</summary>
+    double Inside(int region, WorldShape shape, WorldPoint point)
+    {
+        switch (shape)
+        {
+            case WorldShape.Ellipse oval:
+                return Inside(point, oval.At, oval.Rx, oval.Ry);
+            case WorldShape.Box box:
+                return Math.Min(Math.Min(point.X - (box.Left ?? double.NegativeInfinity), (box.Right ?? double.PositiveInfinity) - point.X),
+                    Math.Min(point.Y - (box.Top ?? double.NegativeInfinity), (box.Bottom ?? double.PositiveInfinity) - point.Y));
+            default:
+                var way = double.PositiveInfinity;
+                foreach (var river in _rivers[region])
+                    way = Math.Min(way, WorldFooting.Distance(river, point));
+                return _regions[region].RiverReach - way;
+        }
+    }
+
+    /// <summary>How deep a point lies in an oval, measured on its shorter half: a little less than the way to its edge.</summary>
+    static double Inside(WorldPoint point, WorldPoint at, double rx, double ry)
+    {
+        double dx = (point.X - at.X) / rx, dy = (point.Y - at.Y) / ry;
+        return (1 - Math.Sqrt(dx * dx + dy * dy)) * Math.Min(rx, ry);
+    }
 }
-
-/// <summary>
-/// The weather at a place and minute: its kind, how strong it is (0 as it begins or is about to ease to the step below, 1
-/// from the middle of its step up; 0 for the clear sky) and where it comes from.
-/// </summary>
-public readonly record struct WeatherNow(WeatherKind Kind, double Intensity, WeatherSource Source);
-
-/// <summary>A front as it stands at a minute, for the map: before the ground and the climates change what falls from it.</summary>
-public sealed record WeatherFront
-{
-    /// <summary>A number of its own, the same for as long as it lives.</summary>
-    public required ulong Id { get; init; }
-
-    /// <summary>The kind at its middle at full strength.</summary>
-    public required WeatherKind Kind { get; init; }
-
-    /// <summary>The region it formed in.</summary>
-    public required string Region { get; init; }
-
-    /// <summary>Its middle, in continent units.</summary>
-    public required double X { get; init; }
-
-    /// <inheritdoc cref="X"/>
-    public required double Y { get; init; }
-
-    /// <summary>Its radius now, in continent units.</summary>
-    public required double Radius { get; init; }
-
-    /// <summary>Its strength, 0 to 1: it gathers over the first fifth of its life, holds, and dies away over the last two fifths.</summary>
-    public required double Strength { get; init; }
-
-    /// <summary>How it moves, in continent units a minute.</summary>
-    public required double VelocityX { get; init; }
-
-    /// <inheritdoc cref="VelocityX"/>
-    public required double VelocityY { get; init; }
-
-    /// <summary>The minute it was born.</summary>
-    public required double Born { get; init; }
-
-    /// <summary>The minutes it lives.</summary>
-    public required double Life { get; init; }
-
-    /// <summary>Its steps now, from the outermost in, each with the radius it reaches out to; a step its strength doesn't reach isn't there.</summary>
-    public required IReadOnlyList<WeatherRing> Rings { get; init; }
-}
-
-/// <summary>A step of a front and how far out it reaches, in continent units.</summary>
-public readonly record struct WeatherRing(WeatherKind Kind, double Radius);

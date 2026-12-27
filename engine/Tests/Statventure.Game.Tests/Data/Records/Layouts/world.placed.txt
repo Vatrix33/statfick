@@ -1,0 +1,5 @@
+world.placed 1
+  1 from: string (required)
+  2 things: list<world.placed-thing> (required)
+  3 buckets: bytes (required)
+  4 places: bytes (required)

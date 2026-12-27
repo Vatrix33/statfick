@@ -1,5 +1,5 @@
 "use strict";
-// V8's math reference (Docs/Audio.md, step 6): Math.exp and ** as Chromium 152's V8 15.2 computes them,
+// V8's math reference (Docs/Audio.md, step 6; Math.hypot: GM4 step B1): Math.exp, ** and Math.hypot as Chromium 152's V8 15.2 computes them,
 // run by Electron as Node (the same V8; ** reaches the system's glibc pow through std::pow), over the
 // argument families of the engine's Tests/.../Audio/JsMathTests.cs (MathArguments), drawn from
 // mulberry32 in the same order: each family's FNV-1a hash of the results' bits (NaN as one canonical
@@ -101,4 +101,19 @@ expFamilies.forEach((name, family) => {
   exp[name] = hash.json();
 });
 
-process.stdout.write(JSON.stringify({ v8: process.versions.v8, exp, pow }) + "\n");
+const hypotFamilies = ["map", "bits", "special"];
+const hypot = {};
+hypotFamilies.forEach((name, family) => {
+  state = ((family + 1) * 15485863) >>> 0;
+  const hash = new Hash();
+  for (let i = 0; i < COUNT; i++) {
+    let x, y;
+    if (family === 0) { x = (uniform() * 2 - 1) * 16000; y = (uniform() * 2 - 1) * 16000; }
+    else if (family === 1) { x = randomBits(); y = randomBits(); }
+    else { x = special(specialX); y = special(specialY); }
+    hash.add(Math.hypot(x, y));
+  }
+  hypot[name] = hash.json();
+});
+
+process.stdout.write(JSON.stringify({ v8: process.versions.v8, exp, pow, hypot }) + "\n");

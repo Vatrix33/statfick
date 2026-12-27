@@ -1,0 +1,5 @@
+world.path 1
+  1 name: string = ""
+  2 start: world.point (required)
+  3 pieces: list<world.path-piece> (required)
+  4 bridge: float64 = 0

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Lighthouse",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/lighthouse-near",
+        "models/map/landmarks/lighthouse-mid",
+        "models/map/landmarks/lighthouse-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 3.8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.15,
+    "allFrom": 0.15,
+    "shadow": true,
+    "lies": false,
+    "tall": 10.5,
+    "covers": false
+  }
+}

@@ -230,7 +230,7 @@ public class CustomMountTests
         {
             var library = MusicLibrary.Load(data);
             Assert.Equal(theme.Tempo + 7, library.Theme("alder-vale")!.Tempo);
-            Assert.Equal(55, library.Themes.Count);
+            Assert.Equal(62, library.Themes.Count);
         }
         edited.Record("audio/themes/alder-vale", theme with { Id = "elder-vale" });
         using (var data = new VirtualFileSystem([Mount.Pack(audio), Mount.Custom(Name, edited)]))
