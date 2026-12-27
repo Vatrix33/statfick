@@ -193,7 +193,7 @@ public class BattleSpellEffectsTests
         }
         table.UntilNextTurnOf(foe);
         Assert.Null(table.Battle.WhyNotRun);
-        // It is harmful: whoever nothing harmful takes hold of isn't held, and a cure frees them.
+        // It is harmful: whoever nothing harmful takes hold of isn't held.
         Bear(foe, For(9, new BattleEffect.DebuffImmune()));
         table.UntilNextTurnOf(hero);
         HasMana(hero, 100);
