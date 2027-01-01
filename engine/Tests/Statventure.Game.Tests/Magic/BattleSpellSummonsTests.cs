@@ -859,6 +859,29 @@ public class BattleSpellSummonsTests
         }
     }
 
+    /// <summary>
+    /// Whoever of the others has two stacks already freezes as it comes, by its caller (GM7-110), and loses their next turn; not with one stack, and not on its own side. Who can't be stunned
+    /// keeps the Chill and says so, but one with three has said so before.
+    /// </summary>
+    [Fact]
+    public void WhoeverHasTwoStacksFreezesAsItComes()
+    {
+        var (hero, friend, foe, other, steady, full, fallen) = (Hero(), Friend(), Foe(), Foe(id: "other"), Foe(id: "steady"), Foe(id: "full"), Foe(id: "fallen"));
+        var table = Begins(Summons(Holds(SpellPart.AllEnemies, new StatusFullAt { Status = "chilled", Stacks = 2 })), hero, friend, foe, other, steady, full, fallen);
+        Fells(table, hero, fallen, NoArtifact);
+        foreach (var (fighter, stacks) in new[] { (friend, 2), (foe, 2), (other, 1), (steady, 2), (full, 3), (fallen, 2) })
+            Bear(fighter, Stacked("chilled", stacks));
+        foreach (var fighter in new[] { steady, full })
+            Bear(fighter, For(99, new BattleEffect.Steadfast()));
+        var happened = table.Cast();
+        Assert.Equal((null, "hero"), (On(foe, "chilled"), On(foe, "frozen")!.By));
+        Assert.Equal("2 1 2 3 2", string.Join(" ", new[] { friend, other, steady, full, fallen }.Select(fighter => Status(fighter, "chilled").Stacks)));
+        Assert.Equal(["steady"], happened.OfType<EffectRefused>().Select(refused => refused.Fighter));
+        Assert.Contains(new TurnLost("foe"), table.UntilNextTurnOf(hero));
+    }
+
+    static TimedEffect Stacked(string status, int stacks) => Bearing(status) with { Effect = new BattleEffect.Status(status, Rules.Elements.Statuses[status], stacks, 1, 0, []) };
+
     /// <summary>The Undead Hulk takes a fifth less of weapons; the Adult Bear does 30 % more, its growth with it, once it has less than half of its HP.</summary>
     [Fact]
     public void WhatItIsItselfCountsForItAlone()
@@ -1100,6 +1123,11 @@ public class BattleSpellSummonsTests
         Assert.Equal((1, null), (Status(foe, "chilled").Stacks, On(foe, "frozen")));
         Casting(table, "chill", foe, Hits, Comes);
         Assert.NotNull(On(foe, "frozen"));
+        // With two stacks already they freeze at once (GM7-110); what is there of another status, or too little of it, stays.
+        Again();
+        foe.Effects = [Stacked("chilled", 2), Stacked("soaked", 1)];
+        Casting(table, "cold", foe, Hits);
+        Assert.Equal((true, null, true), (On(foe, "frozen") is not null, On(foe, "chilled"), On(foe, "soaked") is not null));
 
         Again();
         Casting(table, "guard");
