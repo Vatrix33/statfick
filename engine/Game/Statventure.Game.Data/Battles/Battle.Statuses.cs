@@ -129,7 +129,7 @@ public sealed partial class Battle
         if (status.Kind.MostStacks > 1)
             return laid with
             {
-                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns },
+                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns, Strengthened = old.Strengthened },
                 Ends = longer ? laid.Ends : there.Ends,
             };
         var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));
@@ -174,7 +174,7 @@ public sealed partial class Battle
     void TakeToll(Fighter fighter, TimedEffect timed)
     {
         var (kind, caster) = (((BattleEffect.Status)timed.Effect).Kind, timed.By is { } id ? Find(id) : null);
-        var lost = Lose(fighter, OfElements(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
+        var lost = Lose(fighter, OfNoHit(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
         if (caster is not null)
             Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
     }

@@ -160,9 +160,7 @@ public sealed partial class Battle
     // among those (ClassTrigger's check refuses it) isn't made: it would set itself off without an end.
     void ClassesStrike(Fighter attacker, Fighter target, Hit hit, bool offHand, double dealt, bool critical)
     {
-        if (dealt > 0)
-            foreach (var (leech, cause, _) in ClassEffects<WeaponLifestealPercent>(attacker).ToList())
-                Heal(attacker, Math.Floor(dealt * leech.Amount / 100), cause, attacker);
+        FeedByClasses(attacker, 0, dealt);
         var state = attacker.Classes;
         var fired = state.Running.Where(skill => !offHand && WeaponFit.Fits(skill.WeaponType, hit.Weapon?.Item)).Select(skill => (Cause: Of(skill), skill.Triggers))
             .Concat(state.Kit.Passives.Select(passive => (Cause: Of(passive), passive.Triggers)))
@@ -186,6 +184,13 @@ public sealed partial class Battle
         }
 
         static bool IsToxin(AppliedEffect applied) => applied is { Effect: ClassPoison, Recipient: AppliedEffect.Target };
+    }
+
+    // What a class, or a spell on them, heals one by of their weapon's damage.
+    void FeedByClasses(Fighter attacker, double before, double after)
+    {
+        foreach (var (leech, cause, _) in ClassEffects<WeaponLifestealPercent>(attacker).ToList())
+            Heal(attacker, Math.Floor(MoreOf(leech.Amount, before, after)), cause, attacker);
     }
 
     // A poison of a fighter's classes: nothing resists it, and it may take from its bearer's healing.

@@ -37,8 +37,12 @@ public sealed partial class Battle
         return each is [var first, var second] && secondShare > 0 ? first * (1 - secondShare / 100) + second * (secondShare / 100) : each.Max();
     }
 
-    // Damage that is no hit's (a burn's, a poison's, a status's), by what lasts on one against its elements; 1 at the least, if anything gets through at all.
-    double OfElements(Fighter fighter, double amount, params IReadOnlyList<string> elements) => ElementTakenPercent(fighter, elements) is var percent && (percent == 0 || amount < 1) ? amount
+    // What makes every damage one takes larger or smaller, whatever it comes from: what says so without a limit (GM7-77). What is for so many hits is for hits alone.
+    double AlwaysTakenPercent(Fighter target) => Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
+        + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect is { AttackKinds.Count: 0, Hits: <= 0 } ? effect.Amount : 0);
+
+    // Damage that is no hit's (a burn's, a poison's, a status's, an ally's share), by what lasts on one against all damage and against its elements; 1 at the least, if anything gets through at all.
+    double OfNoHit(Fighter fighter, double amount, params IReadOnlyList<string> elements) => AlwaysTakenPercent(fighter) + ElementTakenPercent(fighter, elements) is var percent && (percent == 0 || amount < 1) ? amount
         : percent <= -100 ? 0 : Math.Max(1, SpellNumbers.Down(amount * (1 + percent / 100)));
 
     // What lasts on the striker for its damage to one alone (whoever put it there), or for its next attacks and spells. A share of a hit has in it what counts against everybody (GM5-9), and

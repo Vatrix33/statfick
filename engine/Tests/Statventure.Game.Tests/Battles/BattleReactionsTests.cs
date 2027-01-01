@@ -253,14 +253,11 @@ public class BattleReactionsTests
         fallen.Lay(fallen.Target, "off-balance");
         Hurt(fallen.Target, 1300);
         Assert.DoesNotContain(fallen.Strike("earth", draws: hero ? [] : [NoArtifact]), told => told is LossAwaits or EffectCured);
-        // Of two staggers the larger counts.
-        foreach (var (before, after) in new[] { (3, 3), (1, 2) })
-        {
-            field.Target.Waiting = new(Stagger: before);
-            field.Lay(field.Target, "off-balance");
-            field.Strike("earth");
-            Assert.Equal(after, field.Target.Waiting.Stagger);
-        }
+        // Two staggers add up (GM7-98).
+        field.Target.Waiting = new(Stagger: 1);
+        field.Lay(field.Target, "off-balance");
+        field.Strike("earth");
+        Assert.Equal(3, field.Target.Waiting.Stagger);
         // One who stands fast, or whom nothing harmful holds on, only takes the damage.
         foreach (var guard in new BattleEffect[] { new BattleEffect.Steadfast(), new BattleEffect.DebuffImmune() })
         {

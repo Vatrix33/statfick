@@ -132,8 +132,8 @@ public sealed partial class Battle
     /// </summary>
     /// <param name="pastGuards">Nothing shares, softens or soaks it (unreducible damage); what saves a life still does.</param>
     /// <param name="leaves">
-    /// The HP it can't take, from this one or from an ally who shares it: with 1 it defeats nobody, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody
-    /// shares it and nothing is used up against it.
+    /// The HP it can't take from this one: with 1 it doesn't defeat them, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody shares it and nothing is
+    /// used up against it. An ally who shares it can fall by their part, as by any damage (GM7-76).
     /// </param>
     double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
     {
@@ -143,7 +143,7 @@ public sealed partial class Battle
         if (!pastGuards && TakeBurden(fighter, amount) is { } burden)
         {
             amount = burden.Kept;
-            Spread(fighter, burden, healing: false, ally => Lose(ally, burden.Each, elements, Of(burden.Item), by, leaves: leaves));
+            Spread(fighter, burden, healing: false, ally => Lose(ally, OfNoHit(ally, burden.Each, elements), elements, Of(burden.Item), by));
         }
         // Damage without anybody's doing counts as an enemy's.
         var hostile = by?.Side != fighter.Side;

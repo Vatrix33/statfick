@@ -81,7 +81,7 @@ public sealed record FighterTraits
     [Field(14)] public bool CastsDespiteRace { get; init; }
 }
 
-/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken; of what roots and what spells take only the larger counts.</summary>
+/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them; all of it adds up (GM7-98).</summary>
 [NotAPackKind]
 [Record("battle.waiting-losses", 1)]
 public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0,

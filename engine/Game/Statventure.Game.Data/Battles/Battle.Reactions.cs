@@ -19,6 +19,9 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
 
+    /// <summary>What the blow did that the hit was added to: the shares are of both (GM7-64).</summary>
+    public double Beside { get; init; }
+
     /// <summary>
     /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
     /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
@@ -71,9 +74,11 @@ public sealed partial class Battle
     internal IReadOnlyList<double> StrikeEach(Hit hit, IReadOnlyList<Fighter> targets, Func<Fighter, SpellTouch> touchOf)
     {
         var touches = targets.Select(touchOf).ToList();
-        var borne = targets.Select(target => target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet()).ToList();
+        var borne = targets.Select(StatusesOn).ToList();
         return [.. targets.Select((target, i) => StrikeOne(OfElement(hit, touches[i]), target, borne[i], touches[i]))];
     }
+
+    static HashSet<string> StatusesOn(Fighter fighter) => [.. fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id)];
 
     static Hit OfElement(Hit hit, SpellTouch touch) => touch.Element is { } its ? hit with { Elements = [its] } : hit;
 
@@ -95,7 +100,7 @@ public sealed partial class Battle
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
         var dealt = hit.Power <= 0 ? 0 : hit.Toll ? Lose(target, AmountOf(full, target), full.Elements, full.Cause, full.By) : Hurt(full, target);
-        double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt);
+        double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt) + touch.Beside;
         foreach (var meeting in atOnce)
             Follow(hit, target, meeting, touch, dealt);
         foreach (var status in Sure(touch.Statuses, met))
@@ -114,7 +119,8 @@ public sealed partial class Battle
             else
                 Lay(target, laid, hit.Cause);
         }
-        if (hit.Power > 0 && touch.Reacts)
+        // What a charge adds is a part of the blow, which is answered itself.
+        if (hit.Power > 0 && touch.Reacts && !hit.Charged)
             Answer(hit.By, target, hit.Kind, dealt);
         return dealt;
     }
@@ -167,7 +173,7 @@ public sealed partial class Battle
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
-                Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
+                Drink(caster, Lose(target, OfNoHit(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
@@ -221,7 +227,7 @@ public sealed partial class Battle
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
         hit = OfElement(hit, touch) with { Foreseen = true };
-        var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
+        var met = Meetings(hit.Elements[0], target, StatusesOn(target));
         var full = Strengthened(hit, met, touch);
         var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));
         double ChanceOf(StatusChance status) =>
