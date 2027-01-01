@@ -43,7 +43,7 @@ public sealed partial class Battle
     {
         foreach (var foe in FoesOf(cast.Caster).Where(foe => foe == cast.Target || cast.Parts.Any(part => IsForSeveral(part) && RecipientsOf(cast, part).Contains(foe))).ToList())
             if (cast.Caster.Alive && foe.Alive && KeepsOff(cast, foe))
-                Return(cast, foe, [.. cast.Parts.Where(part => IsForSeveral(part) ? RecipientsAtFirst(cast, part, foe) : part.To == SpellPart.Target && foe == cast.Target)]);
+                Return(cast, foe, [.. cast.Parts.Where(part => part.To == (foe == cast.Target ? SpellPart.Target : SpellPart.OtherEnemies) || part.To == SpellPart.AllEnemies)]);
         if (!cast.Caster.Alive)
             return;
         Happens(cast);
@@ -52,9 +52,6 @@ public sealed partial class Battle
     });
 
     static bool IsForSeveral(SpellPart part) => part.To is SpellPart.AllEnemies or SpellPart.OtherEnemies && !WaitsForAStep(part);
-
-    // Whether a part for several was for this one before its guard was asked.
-    static bool RecipientsAtFirst(Casting cast, SpellPart part, Fighter foe) => (part.To == SpellPart.AllEnemies || foe != cast.Target) && Holds(part.When, foe, cast);
 
     // All that a cast does as one: a ward against so many spells has met one, whatever the number of its hits (L3).
     void AsOne(Casting cast, Action plays)
@@ -74,12 +71,10 @@ public sealed partial class Battle
 
     /// <summary>
     /// Whether a cast does nothing to an enemy: a guard of theirs swallows it or turns it back, or it strikes an image of theirs if it is for them alone. Asked once in a cast,
-    /// and one guard is used; what else of the spell is for them passes them by as well. They are as one it missed, whose miss isn't drawn any more.
+    /// and one guard is used; what else of the spell is for them passes them by as well. They are as one it missed. (What comes back is played without asking: <see cref="Return"/>.)
     /// </summary>
     bool KeepsOff(Casting cast, Fighter foe)
     {
-        if (foe.Side == cast.Caster.Side || cast.Returned)
-            return false;
         if (cast.AskedGuard.Add(foe))
         {
             if (foe.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.SpellGuard) is { Effect: BattleEffect.SpellGuard guard } laid)
@@ -92,10 +87,7 @@ public sealed partial class Battle
             else if (foe == cast.Target && StrikesImage(cast.Caster, foe, cast.Cause))
                 cast.KeptOff[foe] = 0;
             if (cast.KeptOff.ContainsKey(foe))
-            {
-                cast.Asked.Add(foe);
                 cast.Missed.Add(foe);
-            }
         }
         return cast.KeptOff.ContainsKey(foe);
     }
@@ -118,7 +110,7 @@ public sealed partial class Battle
 
     /// <summary>
     /// What a spell would have done to one whose guard turns it back, it does to its caster, with a share of its power, as theirs: its hits and all they bring, not what it
-    /// gives its own caster. A weapon it strikes with stays in its bearer's hand.
+    /// gives its own caster. Its conditions are asked of its caster, whom it strikes now. A weapon it strikes with stays in its bearer's hand.
     /// </summary>
     void Return(Casting cast, Fighter bearer, IReadOnlyList<SpellPart> parts)
     {
@@ -137,7 +129,7 @@ public sealed partial class Battle
     // An attack or a spell aimed at one alone may strike an image of theirs instead: one draw, and one image fewer whatever it strikes.
     bool StrikesImage(Fighter attacker, Fighter target, Cause attack)
     {
-        if (attacker.Side == target.Side || target.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Images) is not { Effect: BattleEffect.Images images } laid)
+        if (target.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Images) is not { Effect: BattleEffect.Images images } laid)
             return false;
         var caught = Roll(images.CatchPercent);
         target.Effects = [.. target.Effects.SelectMany<TimedEffect, TimedEffect>(timed =>

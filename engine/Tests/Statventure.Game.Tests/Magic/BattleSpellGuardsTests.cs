@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Magic;
@@ -138,6 +139,40 @@ public class BattleSpellGuardsTests
         Assert.Null(Of<BattleEffect.SpellGuard>(hero));
     }
 
+    /// <summary>A spell at everybody that does nothing to its bearer, since its condition doesn't hold for them, leaves the guard; so does a strike that finds them and does nothing to them.</summary>
+    [Fact]
+    public void WhatDoesNothingToItsBearerLeavesTheGuard()
+    {
+        foreach (var (to, draws) in new (string, double[])[] { (SpellPart.AllEnemies, [Hits]), (SpellPart.RandomEnemy, [0]) })
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = Behind(Spellstop, Casts(Spell.Nobody, Strikes(to) with { When = new() { Status = "soaked" } }), null, hero, friend, foe);
+            Bear(friend, Bearing("soaked"));
+            var happened = Attacks(table, null, draws);
+            Assert.Equal((to == SpellPart.AllEnemies ? "friend 1000" : "", 0), (Whose(happened), happened.OfType<SpellStopped>().Count()));
+            Assert.NotNull(Of<BattleEffect.SpellGuard>(hero));
+        }
+    }
+
+    /// <summary>One spell uses up one guard, the older, however often it asks; where a guard stopped it no image is asked, so none is lost.</summary>
+    [Fact]
+    public void OneSpellUsesUpOneGuard()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Spellstop, Cheap(Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.RandomEnemy, 10, 2))), null, hero, friend, foe);
+        BattleEffect[] others = [new BattleEffect.SpellGuard(0, 1), new BattleEffect.Images(100, 2)];
+        Bear(hero, [.. others.Select((guard, at) => For(9, guard, $"own {at}"))]);
+        var happened = Attacks(table, hero, 0, 0);
+        Assert.Equal(("", "Spellstop"), (Whose(happened), happened.OfType<SpellStopped>().Single().By.Name));
+        Assert.Equal(others, hero.Effects.Select(timed => timed.Effect));
+        // The next spell takes the next one, and the one after that an image: struck once, for all that is aimed at one alone.
+        Attacks(table, hero, 0.9, Hits, 0.9, Hits);
+        Assert.Equal(others[1..], hero.Effects.Select(timed => timed.Effect));
+        Assert.Equal("friend 100 friend 100", Whose(Attacks(table, hero, 0, 0.9, Hits, 0.9, Hits)));
+        Assert.Equal(1, Of<BattleEffect.Images>(hero)!.Left);
+    }
+
+
     // ---------- One that is turned back ----------
 
     /// <summary>
@@ -185,11 +220,12 @@ public class BattleSpellGuardsTests
         Assert.Equal("foe 600 friend 1000 foe 120", Whose(Attacks(table, null, Hits, 0)));
         (hero, friend, foe) = (Hero(), Friend(), Foe());
         table = Behind(Known("arcane-reversal-basic-support"), storm, null, hero, friend, foe);
+        Bear(friend, For(9, new BattleEffect.SpellGuard(60, 0), "theirs"));
         Hurt(foe, 600);
         // (A foe's fall draws what it leaves.)
         var happened = Attacks(table, null, NoArtifact);
         Assert.Equal(("foe 600", BattleOutcome.Victory), (Whose(happened), table.Battle.Outcome));
-        Assert.Equal("hero", happened.OfType<Fell>().Single().By);
+        Assert.Equal(("hero", 1), (happened.OfType<Fell>().Single().By, happened.OfType<SpellStopped>().Count()));
     }
 
     /// <summary>Of several strikes at whoever they find each that finds the bearer comes back alone, with what the strike brings.</summary>
@@ -214,6 +250,70 @@ public class BattleSpellGuardsTests
         Assert.Equal(("foe 600", 0), (Whose(happened), happened.OfType<ElementsReacted>().Count()));
         Assert.Equal((true, true), (On(foe, "burning") is not null, On(foe, "chilled") is not null));
     }
+
+    /// <summary>
+    /// Only what was for its bearer comes back: of a spell for one and the others around them not the others' part, and the others have theirs. What asks something asks it of the caster, whom it
+    /// strikes now: one that isn't Soaked suffers no more.
+    /// </summary>
+    [Fact]
+    public void OnlyWhatWasForTheBearerComesBack()
+    {
+        var reversal = Known("arcane-reversal-basic-support");
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(reversal, Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.OtherEnemies, 50), Strikes(SpellPart.AllEnemies, 10)), null, hero, friend, foe);
+        Assert.Equal("foe 600 foe 60 friend 500 friend 100", Whose(Attacks(table, hero, Hits)));
+        // Aimed at the friend: the bearer is one of the others.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(reversal, Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.OtherEnemies, 50), Strikes(SpellPart.AllEnemies, 10)), null, hero, friend, foe);
+        Assert.Equal("foe 300 foe 60 friend 1000 friend 100", Whose(Attacks(table, friend, Hits)));
+        foreach (var (wet, struck) in new[] { ("hero", "foe 600"), ("foe", "foe 600 foe 300") })
+        {
+            (hero, foe) = (Hero(), Foe());
+            table = Behind(reversal, Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies), Strikes(SpellPart.AllEnemies, 50) with { When = new() { Status = "soaked" } }), null, hero, foe);
+            Bear(table.Battle.Find(wet)!, Bearing("soaked"));
+            Assert.Equal(struck, Whose(Attacks(table, null)));
+        }
+    }
+
+    /// <summary>The weapon a spell strikes with (Vulcanic Charge's way) stays in its bearer's hand: the spell's own parts come back alone.</summary>
+    [Fact]
+    public void AWeaponDoesNotComeBack()
+    {
+        var (hero, foe) = (Hero(worn: Holding(ClassScenes.Sword)), Foe(worn: Holding(ClassScenes.Sword)));
+        var table = Behind(Known("arcane-reversal-basic-support"), Casts(Spell.Enemy, new SpellPart.WeaponAttack { To = SpellPart.Target, WeaponPercent = 50 }, Strikes(SpellPart.Target, 50)), null, hero, foe);
+        var happened = Attacks(table, hero);
+        Assert.Equal(("foe 300", 0), (Whose(happened), happened.Count(one => one is StrikeLanded or StrikeMissed)));
+    }
+
+    /// <summary>A Hexbane Coat on the caster sends nothing on of what comes back; one on somebody else the same spell strikes does its work afterwards.</summary>
+    [Fact]
+    public void NoCoatSendsOnWhatComesBack()
+    {
+        const string coat = "armor-masterwork-hexbane-coat-50-bbmyt-hmvel-hmmoo-s1";
+        var (hero, foe) = (Hero(), Foe(worn: new() { Armor = coat }));
+        var table = Behind(Known("arcane-reversal-basic-support"), Casts(Spell.Enemy, Strikes(SpellPart.Target)), null, hero, foe);
+        var happened = Attacks(table, hero);
+        Assert.Equal((true, 0, 1), (Damage(happened, foe) > 0, Damage(happened, hero), happened.OfType<HpLost>().Count()));
+        (hero, var friend, foe) = (Hero(), Friend(worn: new() { Armor = coat }), Foe());
+        table = Behind(Known("arcane-reversal-basic-support"), Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies)), null, hero, friend, foe);
+        happened = Attacks(table, null, Hits);
+        Assert.Equal("foe friend foe", string.Join(" ", happened.OfType<HpLost>().Select(lost => lost.Fighter)));
+        Assert.Equal(CauseKind.Item, happened.OfType<HpLost>().Last().Cause.Kind);
+    }
+
+    /// <summary>What comes back is one spell for a ward against so many of them, its caster's too; and the spell goes on as one for the others' wards (L3).</summary>
+    [Fact]
+    public void WhatComesBackIsOneSpell()
+    {
+        static TimedEffect Warding() => For(9, new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = -50, AttackKinds = ["spell"], Hits = 1 }, 1), "ward");
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Known("arcane-reversal-basic-support"), Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies, times: 2)), null, hero, friend, foe);
+        Bear(friend, Warding());
+        Bear(foe, Warding());
+        Assert.Equal("foe 300 foe 300 friend 500 friend 500", Whose(Attacks(table, null, Hits)));
+        Assert.Equal((0, 0), (friend.Effects.Count, foe.Effects.Count));
+    }
+
 
     // ---------- Images ----------
 
@@ -259,6 +359,22 @@ public class BattleSpellGuardsTests
         Assert.Equal(CauseKind.Item, happened.OfType<ImageStruck>().Single().Attack.Kind);
         Assert.Equal(1, Of<BattleEffect.Images>(hero)!.Left);
     }
+
+    /// <summary>A skill's strike at one alone may be caught as an attack; a sweep over all enemies isn't aimed at one and leaves the images.</summary>
+    [Theory]
+    [InlineData(AppliedEffect.Target, 0, 1)]
+    [InlineData(AppliedEffect.AllEnemies, 1, 2)]
+    public void ASkillsStrikeAtOneMayBeCaught(string recipient, int struck, int left)
+    {
+        var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(recipient, new WeaponStrike())))), ClassScenes.Foe());
+        var table = ClassScenes.Begun(hero, foe);
+        foe.Effects = [For(9, new BattleEffect.Images(50, 2), "mirror")];
+        var happened = table.Use(recipient == AppliedEffect.Target ? foe : null, struck == 0 ? [0.49] : ClassScenes.Lands);
+        Assert.Equal((struck, 1 - struck), (ClassScenes.Losses(happened, "foe").Count, happened.OfType<ImageStruck>().Count()));
+        Assert.Equal(left, Of<BattleEffect.Images>(foe)!.Left);
+        Assert.Equal(struck == 0 ? CauseKind.Class : null, happened.OfType<ImageStruck>().SingleOrDefault()?.Attack.Kind);
+    }
+
 
     // ---------- The rod ----------
 
@@ -323,6 +439,49 @@ public class BattleSpellGuardsTests
         Assert.Equal("foe 1000", Whose(Attacks(table, foe, Hits)));
     }
 
+    /// <summary>Of two rods the one a spell is aimed at has it, else the first in the battle's order. Lament's second enemy is none then: all of it strikes the rod, once.</summary>
+    [Fact]
+    public void OneRodHasItAll()
+    {
+        const string Lament = "weapon-masterwork-lament-50-elaqu3-hfsta-elblu";
+        var bolt = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Element = "lightning" };
+        string Of(Func<Fighter, Fighter, Fighter, Fighter> aims, out int drawn)
+        {
+            var (hero, friend, third, foe) = (Hero(), Friend(), Friend(id: "third"), Foe());
+            var table = Behind(Casts(Spell.Nobody), bolt, null, hero, friend, third, foe);
+            foreach (var rod in new[] { friend, third })
+                Bear(rod, For(9, new BattleEffect.DrawSpells(["lightning"], -50, 0), "rod"));
+            var happened = Attacks(table, aims(hero, friend, third), Hits);
+            drawn = happened.OfType<SpellDrawn>().Count();
+            return Whose(happened);
+        }
+        Assert.Equal(("friend 500", 1), (Of((hero, _, _) => hero, out var drawn), drawn));
+        Assert.Equal(("third 500", 0), (Of((_, _, third) => third, out drawn), drawn));
+        var (hero, friend, third, foe) = (Hero(), Friend(), Friend(id: "third"), Foe(worn: Holding(Lament)));
+        var table = Behind(Known("lightning-rod-lightning-support"), bolt, friend, hero, friend, third, foe);
+        var happened = table.Do(battle => battle.Cast(Attack, hero, third), Hits);
+        Assert.Equal(("friend", 0, 1), (string.Join(" ", happened.OfType<HpLost>().Select(lost => lost.Fighter)), happened.OfType<SpellCarried>().Count(), happened.OfType<SpellDrawn>().Count()));
+    }
+
+    /// <summary>A rod that names no element draws every spell. What isn't the spell's own damage is as it was: the blow of a weapon the spell strikes with.</summary>
+    [Fact]
+    public void ARodLessensTheSpellAlone()
+    {
+        foreach (var element in new[] { "none", "fire" })
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = Behind(Casts(Spell.Ally, new SpellPart.DrawSpells { To = SpellPart.Ally, Turns = 3, Percent = -20 }), Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Element = element }, friend, hero, friend, foe);
+            Assert.Equal("friend 800", Whose(Attacks(table, hero, Hits)));
+        }
+        var (one, rod, striker) = (Hero(), Friend(), Foe(worn: Holding(ClassScenes.Sword)));
+        var charged = Behind(Known("lightning-rod-lightning-support"), Casts(Spell.Enemy, new SpellPart.WeaponAttack { To = SpellPart.Target, WeaponPercent = 100 }) with { Element = "lightning" }, rod, one, rod, striker);
+        Bare(rod);
+        var power = charged.Battle.NumbersOf(striker, charged.Battle.LoadoutOf(striker).Primary).Power;
+        double Dealt(double part) => CombatRules.Damage(power * part, charged.Battle.ValuesOf(rod).Armor);
+        Assert.Equal($"friend {Dealt(1)} friend {Dealt(0.5)}", Whose(Attacks(charged, one, Hits, 0, 0.999)));
+    }
+
+
     // ---------- One spell made weaker as a whole ----------
 
     /// <summary>
@@ -358,6 +517,29 @@ public class BattleSpellGuardsTests
         table = Behind(Casts(Spell.Nobody, Lasts(SpellPart.Self, new IncomingAttackDamagePercent { Amount = -50, AttackKinds = ["spell"], Hits = 2 }, 3)), Cheap(Casts(Spell.Enemy, Strikes(SpellPart.Target, times: 2))), null, hero, foe);
         Assert.Equal(["hero 500 hero 500", "hero 500 hero 500", "hero 1000 hero 1000"], Enumerable.Range(0, 3).Select(_ => Whose(Attacks(table, hero, Hits))));
     }
+
+    /// <summary>A hit of a spell that nobody casts now (what a coat or a worn thing throws) is a spell of its own; a spell that does no damage at all leaves the ward, and so does a weapon a spell strikes with.</summary>
+    [Fact]
+    public void WhatASpellWardCounts()
+    {
+        static TimedEffect Warding(int spells) => For(9, new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = -50, AttackKinds = ["spell"], Hits = spells }, spells), "ward");
+        static int? Left(Fighter fighter) => Of<BattleEffect.Held>(fighter)?.Hits;
+        var (hero, foe) = (Hero(), Foe());
+        var table = CastScenes.Begun(Casts(Spell.Enemy), hero, foe);
+        Bear(hero, Warding(2));
+        Assert.Equal(("hero 500", 1), (Whose(table.Strike(HitOf(foe, "none"), hero)), Left(hero)));
+        Assert.Equal(("hero 500", null), (Whose(table.Strike(HitOf(foe, "none"), hero)), Left(hero)));
+        // Somebody whom Fire can't hurt.
+        (hero, foe) = (Hero(Resisting("fire", 100)), Foe());
+        table = Behind(Casts(Spell.Nobody), Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Element = "fire" }, null, hero, foe);
+        Bear(hero, Warding(1));
+        Assert.Equal((0, 1), (Damage(Attacks(table, hero, Hits), hero), Left(hero)));
+        (hero, foe) = (Hero(), Foe(worn: Holding(ClassScenes.Sword)));
+        table = Behind(Casts(Spell.Nobody), Casts(Spell.Enemy, new SpellPart.WeaponAttack { To = SpellPart.Target, WeaponPercent = 50 }), null, hero, foe);
+        Bear(hero, Warding(1));
+        Assert.Equal((2, 1), (Attacks(table, hero, Hits, 0, 0.999).OfType<HpLost>().Count(), Left(hero)));
+    }
+
 
     // ---------- One hit, one debuff, one defeat ----------
 
@@ -400,6 +582,29 @@ public class BattleSpellGuardsTests
         Bear(hero, Bearing("burning", 500) with { By = "foe" });
         Assert.Equal(500, Damage(table.UntilNextTurnOf(hero), hero));
         Assert.NotNull(Of<BattleEffect.HitGuard>(hero));
+        Assert.Equal("hero 1000", Whose(table.Strike(HitOf(hero, "none"), hero)));
+        Assert.NotNull(Of<BattleEffect.HitGuard>(hero));
+    }
+
+    /// <summary>"Would deal": what the bearer itself would lose. A barrier counts only where the hit meets it, and what a Connected Balancer hands on isn't among it; as much as the share is no more.</summary>
+    [Fact]
+    public void WhatAHitWouldTakeIsTheBearersOwnLoss()
+    {
+        string Of(double most, double power = 1000, bool past = false, double barrier = 0, string? armor = null)
+        {
+            var (hero, friend, foe) = (Hero(worn: new() { Armor = armor }), Friend(), Foe());
+            var table = Behind(Casts(Spell.Nobody), Casts(Spell.Enemy, Strikes(SpellPart.Target, power / 10) with { Ignores = past ? [SpellPart.Barriers] : null }), null, hero, friend, foe);
+            Bear(hero, For(9, new BattleEffect.HitGuard(most * 100 / hero.MaxHp!.Value), "guard"));
+            if (barrier > 0)
+                Bear(hero, For(9, new BattleEffect.TimedBarrier(barrier), "barrier"));
+            return Whose(Attacks(table, hero, Hits));
+        }
+        Assert.Equal(("hero 600", ""), (Of(950, barrier: 400), Of(950, past: true, barrier: 400)));
+        const string Balancer = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1";
+        Assert.Equal(("friend 500 hero 500", ""), (Of(500, armor: Balancer), Of(499, armor: Balancer)));
+        // 101 are 0.26888…% of the maximum, which a computer makes 100.99999999999999 of.
+        Assert.Equal(FullHp * (101 * 100 / FullHp) / 100, 100.99999999999999);
+        Assert.Equal(("hero 101", ""), (Of(101, 101), Of(100.9, 101)));
     }
 
     /// <summary>Tide Ward: "Washes away one debuff and, for 3 turns, the next one that would take hold."</summary>
@@ -439,6 +644,18 @@ public class BattleSpellGuardsTests
         Assert.Equal(("Burning", true), Of(Burns(SpellPart.Target) with { Ignores = [SpellPart.Cures] }));
         Assert.Equal(("Test Spell", true), Of(Lasts(SpellPart.Target, new DefensePercent { Target = "armor", Amount = 5 }, 1)));
     }
+
+    /// <summary>A Chill that would be the third, which makes Frozen of them, is washed away as the Chill it is: the two that are there stay.</summary>
+    [Fact]
+    public void AStatusIsWashedAwayBeforeItBecomesAnother()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Behind(Known("tide-ward-water-support"), Casts(Spell.Enemy, Puts(SpellPart.Target, "chilled")), hero, hero, foe);
+        Bear(hero, new TimedEffect("status:chilled", "Chilled", new BattleEffect.Status("chilled", Rules.Elements.Statuses["chilled"], 2, 1, 0, [])) { Ends = 9 });
+        var happened = Attacks(table, hero, Hits, Comes);
+        Assert.Equal(("Chilled", "chilled x2"), (happened.OfType<EffectCured>().Single().Effect.Name, Borne(hero)));
+    }
+
 
     /// <summary>Dawn Shelter: "For 3 turns, the target cannot fall below 1 HP the next time it would; they are then healed for …", for its caster's doing.</summary>
     [Fact]
@@ -496,6 +713,47 @@ public class BattleSpellGuardsTests
         Assert.Equal([2000], Struck("none"));
         // The others' own losses go nowhere.
         Assert.Equal([2000], table.Strike(HitOf(hero, "fire"), other).OfType<HpLost>().Select(lost => lost.Amount));
+        // A share is whole, and of the HP that were there to lose: one who falls by it passes on no more.
+        foe.Effects = [.. foe.Effects.Where(timed => timed.Effect is BattleEffect.Link)];
+        Assert.Equal("foe 666 other 199 third 99", Whose(table.Strike(HitOf(hero, "fire", 333), foe)));
+        Hurt(foe, 500);
+        Assert.Equal("foe 500 other 150 third 75", Whose(table.Strike(HitOf(hero, "fire"), foe, NoArtifact)));
+    }
+
+    /// <summary>
+    /// A share of a blow meets the others' Armor, one of a spell their resistance; of a weapon's two elements each has its part, in what is shared as in what is resisted. The weather is in the
+    /// share already.
+    /// </summary>
+    [Fact]
+    public void AShareMeetsWhatTheWholeWouldMeet()
+    {
+        string Of(Hit hit, IReadOnlyList<string>? elements, FighterTraits? traits = null, double armor = 0, string? weather = null)
+        {
+            var (hero, foe, other) = (Hero(), Foe(new() { BaseArmor = 0 }), Foe((traits ?? new()) with { BaseArmor = 0 }, id: "other"));
+            var table = new Table(Rules, weather is null ? null : TestWeatherInBattle.Of(weather), hero, foe, other);
+            Bare(foe);
+            other.NaturalArmor = armor;
+            Bear(foe, For(9, new BattleEffect.Link(null, 30, elements, false)) with { By = "hero" });
+            return Whose(table.Strike(hit with { By = hero }, foe));
+        }
+        var (by, blade) = (Hero(), new Cause(CauseKind.Item, "x", "Blade"));
+        Hit Blow(double second = 0) => new(1000, second > 0 ? ["physical", "fire"] : ["physical"], HitKind.Melee, by, blade) { SecondShare = second };
+        Assert.Equal(("foe 1000 other 150", "foe 1000 other 300"), (Of(Blow(), null, armor: 50), Of(HitOf(by, "fire"), null, armor: 50)));
+        // 40% of it is Fire: of that alone a Fire link shares, and a half of that is resisted in a share of all.
+        Assert.Equal(("foe 1000 other 120", "foe 1000 other 240"), (Of(Blow(40), ["fire"]), Of(Blow(40), null, Resisting("fire", 50))));
+        Assert.Equal("foe 1150 other 345", Of(HitOf(by, "fire"), ["fire"], weather: "drought"));
+    }
+
+    /// <summary>One that an ally laid on an ally, or nobody who is known, goes to their own side.</summary>
+    [Theory]
+    [InlineData("hero")]
+    [InlineData(null)]
+    public void ALinkAmongAlliesStaysAmongThem(string? by)
+    {
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        var table = new Table(hero, friend, foe, other);
+        Bear(friend, For(9, new BattleEffect.Link(null, 30, null, false)) with { By = by });
+        Assert.Equal("friend 1000 hero 300", Whose(table.Strike(HitOf(foe, "none"), friend)));
     }
 
     /// <summary>
@@ -528,6 +786,9 @@ public class BattleSpellGuardsTests
         third.Effects = [];
         Assert.Equal("foe 1000 other 300", Whose(table.Strike(HitOf(hero, "lightning"), foe)));
         Assert.Equal("third 1000", Whose(table.Strike(HitOf(hero, "lightning"), third)));
+        // Nor is one whom another spell linked with somebody else.
+        Bear(third, For(9, new BattleEffect.Link(null, 30, null, false) { Linked = true }, "another"));
+        Assert.Equal("foe 1000 other 300", Whose(table.Strike(HitOf(hero, "lightning"), foe)));
         // (The fall draws what it leaves.)
         Hurt(other, 0);
         Assert.Equal("foe 1000", Whose(table.Strike(HitOf(hero, "lightning"), foe, NoArtifact)));
@@ -553,6 +814,55 @@ public class BattleSpellGuardsTests
         Bear(target, For(9, new BattleEffect.SpellsMissPercent(100), "hidden"));
         Begun(BloodLink, Casts(Spell.Enemy), caster, target).Do(battle => battle.Cast(Ward, target), Misses);
         Assert.Empty(caster.Effects);
+        // Nor does one a guard swallows.
+        (caster, target) = (Hero(), Foe());
+        Bear(target, For(9, new BattleEffect.SpellGuard(0, 0), "guard"));
+        Begun(BloodLink, Casts(Spell.Enemy), caster, target).Do(battle => battle.Cast(Ward, target));
+        Assert.Empty(caster.Effects);
+    }
+
+    /// <summary>One who has fallen takes no share and doesn't fall a second time.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NoShareGoesToTheFallen(bool moves)
+    {
+        var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = new Table(hero, foe, other);
+        Bear(hero, For(9, new BattleEffect.Link("foe", 30, null, moves)));
+        Hurt(foe, 1);
+        Assert.Single(table.Strike(HitOf(hero, "none"), foe, NoArtifact).OfType<Fell>());
+        var happened = table.Strike(HitOf(other, "none"), hero);
+        Assert.Equal(("hero 1000", 0), (Whose(happened), happened.OfType<Fell>().Count()));
+    }
+
+    /// <summary>A brand that comes back lies on its caster: one for a single enemy burns the others of their side, one that links all it reaches with each other reaches nobody else there.</summary>
+    [Theory]
+    [InlineData(Spell.Enemy, SpellPart.Target, "foe 1000 other 300")]
+    [InlineData(Spell.Nobody, SpellPart.AllEnemies, "foe 1000")]
+    public void ABrandThatComesBackLiesOnItsCaster(string target, string to, string struck)
+    {
+        var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = Behind(Known("arcane-reversal-basic-support"), Casts(target, new SpellPart.Link { To = to, Onto = SpellPart.OtherEnemies, Turns = 3, Percent = 30 }), null, hero, foe, other);
+        Attacks(table, target == Spell.Enemy ? hero : null);
+        Assert.Equal((0, "Test Spell"), (hero.Effects.Count, Borne(foe)));
+        Assert.Equal(struck, Whose(table.Strike(HitOf(hero, "none"), foe)));
+    }
+
+    /// <summary>A link onto somebody helps its bearer: no ward against debuffs washes it away. Two of one spell stand side by side if they go to others.</summary>
+    [Fact]
+    public void ALinkOntoSomebodyHelps()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Casts(Spell.Enemy, new SpellPart.Link { To = SpellPart.Self, Onto = SpellPart.Target, Turns = 3, Percent = 30 }, new SpellPart.Link { To = SpellPart.Self, Onto = SpellPart.OtherEnemies, Turns = 3, Percent = 10 }),
+            Casts(Spell.Enemy), hero, friend, foe);
+        Bear(hero, For(9, new BattleEffect.DebuffGuard(), "guard"));
+        // (The one that goes to the bearer's own side does harm, and is washed away.)
+        var washed = table.Do(battle => battle.Cast(Ward, foe), Hits).OfType<EffectCured>().Single();
+        Assert.Equal((null, "foe"), (((BattleEffect.Link)washed.Effect.Effect).Onto, Of<BattleEffect.Link>(hero)!.Onto));
+        table.UntilNextTurnOf(hero);
+        table.Do(battle => battle.Cast(Ward, foe), Hits);
+        Assert.Equal(["foe", null], hero.Effects.Select(timed => ((BattleEffect.Link)timed.Effect).Onto));
     }
 
     /// <summary>
@@ -628,12 +938,39 @@ public class BattleSpellGuardsTests
         Assert.Equal((1000, "burning"), (hero.BarrierTotal, string.Join(" ", hero.Effects.Select(timed => timed.Effect).OfType<BattleEffect.StatusWard>().SelectMany(ward => ward.Statuses))));
     }
 
+    /// <summary>
+    /// What it brings is laid by its own condition and chance, and for turns of its own where it says some, but never longer than the barrier stands. What the spell does beside it stands by itself.
+    /// </summary>
+    [Fact]
+    public void WhatABarrierBringsIsAPartLikeAnother()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        static SpellPart.Lasting Gives(string attribute, int? turns = null) => Lasts(SpellPart.Bearer, new StatPercent { Target = attribute, Amount = 10 }) with { Turns = turns };
+        static string Has(Fighter fighter) => string.Join(" ", fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.AttributePercent>().Select(its => its.Attribute));
+        var table = CastScenes.Begun(Casts(Spell.Nobody, new SpellPart.Barrier
+        {
+            To = SpellPart.AllAllies, Percent = 50, Turns = 2,
+            While = [Gives("strength", 9), Gives("dexterity", 1), Gives("mind") with { When = new() { Status = "soaked" } }, Gives("luck") with { Chance = 50 }],
+        }, Lasts(SpellPart.AllAllies, new DefensePercent { Target = "armor", Amount = 10 }, 9)), hero, friend, foe);
+        Bear(friend, Bearing("soaked"));
+        table.Cast(null, 0.49, 0.5);
+        Assert.Equal(("strength dexterity luck", "strength dexterity mind"), (Has(hero), Has(friend)));
+        Assert.Equal([null, null], new[] { hero, friend }.Select(one => one.Effects.Single(timed => timed.Effect is BattleEffect.DefensePercent).With));
+        // One barrier is used up, and the other's company stays.
+        table.Strike(HitOf(foe, "none", 500), friend);
+        Assert.Equal(("strength dexterity luck", ""), (Has(hero), Has(friend)));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal("strength luck", Has(hero));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal((0, "Test Spell"), (hero.BarrierTotal, Borne(hero)));
+    }
+
     /// <summary>What happens as a barrier ends is step A10's: until then the barrier is given with all the rest it brings.</summary>
     [Fact]
     public void WhatWaitsInABarrierIsPassedOver()
     {
         var (hero, foe) = (Hero(), Foe());
-        SpellPart[] inside = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
+        SpellPart[] inside = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] }, Lasts(SpellPart.Bearer, new HealingGivenPercent { Amount = 20 }), Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
         var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 50, Turns = 3, While = inside }) }, unfinished: true), hero, foe);
         table.Cast();
         Assert.Equal([new BattleEffect.TimedBarrier(500), hero.Effects[^1].Effect], hero.Effects.Select(timed => timed.Effect));
@@ -692,6 +1029,18 @@ public class BattleSpellGuardsTests
         Assert.Equal(status == "frozen" ? 1 : 0, table.UntilNextTurnOf(friend).OfType<TurnLost>().Count(lost => lost.Fighter == "friend"));
         friend.Effects = [.. friend.Effects.Where(timed => timed.Effect is not BattleEffect.Held)];
         Assert.InRange(SpeedOf(table.Battle, friend), 1, usual * 0.65);
+    }
+
+    /// <summary>Nor does what an enemy's presence lowers it by.</summary>
+    [Fact]
+    public void NoEnemysPresenceSlowsWhoKeepsTheirSpeed()
+    {
+        var hero = ClassScenes.Hero();
+        var table = ClassScenes.Begun(hero, ClassScenes.Foe(ClassScenes.Aura(StandingEffect.AllEnemies, new StatPercent { Target = "speed", Amount = -50 })));
+        double Speed() => table.Battle.ValuesOf(hero).Attributes.Speed;
+        var slowed = Speed();
+        hero.Effects = [For(9, new BattleEffect.Held(new SpeedLossImmune()), "gale")];
+        Assert.Equal((30, 60), (slowed, Speed()));
     }
 
     /// <summary>Phoenix Mantle: "cannot be Burning, Chilled or Frozen"; Cauterize, Grounding, Eternal Spring, Calm Within and Bubble Shield, each its own; every other status takes hold.</summary>
