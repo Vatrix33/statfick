@@ -260,7 +260,7 @@ public sealed partial class Battle
         }
     }
 
-    // Roots, an imbalance or a spell take Action Points off the next turn's start: of several of the same the strongest counts. Not of one who can't be bound.
+    // Roots, an imbalance or a spell take Action Points off the next turn's start: all that is taken from the same turn adds up (GM7-98), as the traps' does. Not of one who can't be bound.
     void TakeNext(Fighter fighter, double amount, ActionPointLoss loss, Cause cause)
     {
         if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
@@ -271,9 +271,9 @@ public sealed partial class Battle
         var waiting = fighter.Waiting;
         fighter.Waiting = loss switch
         {
-            ActionPointLoss.Roots => waiting with { Roots = Math.Max(waiting.Roots, amount) },
-            ActionPointLoss.Stagger => waiting with { Stagger = Math.Max(waiting.Stagger, amount) },
-            _ => waiting with { Spells = Math.Max(waiting.Spells, amount) },
+            ActionPointLoss.Roots => waiting with { Roots = waiting.Roots + amount },
+            ActionPointLoss.Stagger => waiting with { Stagger = waiting.Stagger + amount },
+            _ => waiting with { Spells = waiting.Spells + amount },
         };
         Tell(new LossAwaits(fighter.Id, amount, loss, cause));
     }

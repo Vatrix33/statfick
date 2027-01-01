@@ -42,6 +42,9 @@ public sealed partial class Battle
     // The charges that went off in the attack that is being made: they are used up as it is over, however many it struck.
     readonly HashSet<(string Bearer, string Key, object Slot)> _discharged = [];
 
+    // The statuses everybody bore as an attacker's first of them went off: what those of this attack react with, so that none meets what the same attack has just put there.
+    readonly Dictionary<string, Dictionary<Fighter, HashSet<string>>> _borne = [];
+
     static (string, string, object) NameOf(Fighter bearer, TimedEffect timed) => (bearer.Id, timed.Key, timed.Effect.Slot);
 
     // Whose doing a lasting effect is, whether they stand or not.
@@ -146,35 +149,60 @@ public sealed partial class Battle
 
     // ---------- Charges on the weapon ----------
 
-    // What charges a strike with this weapon, what came first first: the first hand's alone, for the off hand's is no attack of its own.
-    static List<TimedEffect> ChargesOn(Fighter fighter, Weapon weapon, bool offHand) => offHand ? []
-        : [.. fighter.Effects.Where(timed => timed.Effect is BattleEffect.Charge charge && WeaponFit.Fits(charge.Part.WeaponType ?? "", weapon.Item))];
+    // What charges a strike with this weapon, what came first first. The off hand's too, for its share (GM7-93): it is the same attack, which uses a charge once.
+    static List<TimedEffect> ChargesOn(Fighter fighter, Weapon weapon) =>
+        [.. fighter.Effects.Where(timed => timed.Effect is BattleEffect.Charge charge && WeaponFit.Fits(charge.Part.WeaponType ?? "", weapon.Item))];
 
     // The Armor a charged strike passes by.
     static double PierceOf(List<TimedEffect> charges) => charges.Sum(timed => ((BattleEffect.Charge)timed.Effect).Part.ArmorPiercePercent ?? 0);
 
-    // The damage a charge adds to a strike on this one: a blow's in all but Armor, which doesn't stop it, and resistances, which are those to spells. It is never critical.
-    (Hit Hit, Casting Cast) AddedBy(TimedEffect timed, Fighter attacker, Fighter target, Weapon weapon, double factor)
+    // The damage a charge adds to a strike on this one: a blow's in all but Armor, which doesn't stop it, and resistances, which are those to spells. It is never critical. The first part of its cast is that
+    // damage, so that what it leaves comes with it as with a spell's hit.
+    (Hit Hit, Casting Cast) AddedBy(TimedEffect timed, Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor)
     {
         var charge = (BattleEffect.Charge)timed.Effect;
-        var cast = Played(timed, charge.Cast, charge.Part.Then ?? [], attacker, target, new(attacker, target, KindOf(weapon), OwnerOf(timed), charge.Cast.Place));
+        var cast = Played(timed, offHand ? charge.Cast with { Power = charge.Cast.Power * OffHandShare } : charge.Cast, [new SpellPart.Damage { To = SpellPart.Other, Percent = charge.Part.Percent }, .. charge.Part.Then ?? []],
+            attacker, target, new(attacker, target, KindOf(weapon), OwnerOf(timed), charge.Cast.Place));
         var power = SpellNumbers.Exact(PowerOf(cast, charge.Part.Percent) * Math.Max(0, 1 + MoreFor(charge.Part.More, target, cast) / 100));
         return (HitOf(cast, power) with { Kind = KindOf(weapon), Charged = true, Charge = factor, Penetration = charge.Cast.Penetration }, cast);
     }
 
-    // A strike has landed: each charge adds its damage and does what else it brings. A status's share is of the whole attack (GM7-64), a drain goes by what the charge added.
+    // What the charges would add to a strike, each with the reactions it sets off; one that is over by one of them is met by none after it.
+    double ForeseenCharges(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor)
+    {
+        var (sum, borne) = (0.0, StatusesOn(target));
+        foreach (var timed in ChargesOn(attacker, weapon))
+        {
+            var hit = AddedBy(timed, attacker, target, weapon, offHand, factor).Hit with { Foreseen = true };
+            if (hit.Power <= 0)
+                continue;
+            var met = Meetings(hit.Elements[0], target, borne);
+            sum += Landing(Strengthened(hit, met, new()), target);
+            borne.ExceptWith(met.Where(meeting => meeting.Reaction.Ends).SelectMany(meeting => meeting.Statuses).Select(ended => ((BattleEffect.Status)ended.Effect).Id));
+        }
+        return sum;
+    }
+
+    // A strike has landed: each charge adds its damage, which reacts with what the one struck bore as a spell's would (GM7-90), and does what else it brings. A status's share is of the whole attack (GM7-64), as
+    // what the striker's weapon attacks heal them by is (GM7-100); a drain goes by what the charge added.
     void Discharge(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double blow, double factor)
     {
-        foreach (var timed in ChargesOn(attacker, weapon, offHand))
+        var (whole, borne) = (blow, _borne.GetValueOrDefault(attacker.Id));
+        foreach (var timed in ChargesOn(attacker, weapon))
         {
             if (!attacker.Alive)
                 return;
             _discharged.Add(NameOf(attacker, timed));
-            var (hit, cast) = AddedBy(timed, attacker, target, weapon, factor);
+            if (borne is null)
+                _borne[attacker.Id] = borne = _fighters.ToDictionary(fighter => fighter, StatusesOn);
+            var (hit, cast) = AddedBy(timed, attacker, target, weapon, offHand, factor);
             cast.Struck.Add(target);
-            Count(cast, [target], [Hurt(hit, target)]);
+            Count(cast, [target], [StrikeOne(hit, target, borne.GetValueOrDefault(target, []), TouchOf(cast, 0, target) with { Beside = blow, Reacts = hit.Power > 0 })]);
             cast.Done = blow + cast.Dealt;
-            Happens(cast);
+            FeedByGear(attacker, whole, whole + cast.Dealt);
+            FeedByClasses(attacker, whole, whole + cast.Dealt);
+            whole += cast.Dealt;
+            Happens(cast, part => !ReferenceEquals(part, cast.Parts[0]));
         }
     }
 
@@ -185,6 +213,7 @@ public sealed partial class Battle
             if (_discharged.Contains(NameOf(fighter, timed)) && timed.Effect is BattleEffect.Charge { Left: { } left } charge)
                 Swap(fighter, timed, left > 1 ? charge with { Left = left - 1 } : null);
         _discharged.RemoveWhere(one => one.Bearer == fighter.Id);
+        _borne.Remove(fighter.Id);
         AtMoment(fighter, SpellPart.Trigger.Attacks);
     }
 
@@ -220,7 +249,7 @@ public sealed partial class Battle
         SpellPart.Drain or SpellPart.ManaBurn or SpellPart.Damage { DamagePercent: not null } => false,
         SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
         SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
-        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => OpponentsOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
+        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => WithinReachOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
         SpellPart.PutStatus status => RecipientsOf(cast, status).Any(one => BringerOf(cast, at, one) == at),
         var part => RecipientsOf(cast, part).Count > 0,
     });

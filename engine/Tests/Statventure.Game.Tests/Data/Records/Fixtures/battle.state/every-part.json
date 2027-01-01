@@ -912,7 +912,8 @@
             "stacks": 103,
             "strength": 104.25,
             "amount": 101.25,
-            "turns": 105
+            "turns": 105,
+            "strengthened": true
           },
           "begins": 0,
           "unpreventable": false,

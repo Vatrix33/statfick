@@ -236,11 +236,11 @@ public class BattleClassTriggersTests
     }
 
     /// <summary>
-    /// Allies who share such a loss for a Connected Balancer's wearer keep their last HP too (GM7-65 says it of the caster; of the allies it is asked). Where it can take nothing, nobody shares it, and
-    /// nothing is used up against it.
+    /// Such a loss leaves its bearer's last HP (GM7-65), not that of the allies who share it for a Connected Balancer's wearer: they can fall by it (GM7-76). Where it can take nothing, nobody shares it,
+    /// and nothing is used up against it.
     /// </summary>
     [Fact]
-    public void WhatLeavesTheLastHpLeavesItToThoseWhoShareItToo()
+    public void WhatLeavesTheLastHpLeavesItToItsBearerAlone()
     {
         // The hero's HP and barrier and the friend's HP after a turn that begins with a loss of a tenth, from so many; what was told of it.
         static (double Hp, double Barrier, double Friend, List<BattleEvent> Told, Fighter Hero) From(int hp, int friendHp, bool leaves, ActorEquipment worn, double barrier = 0)
@@ -260,9 +260,9 @@ public class BattleClassTriggersTests
         var share = Math.Floor(hero.MaxHp!.Value / 10);
         var half = Math.Floor(share / 2);
         Assert.True(half > 20, "it would defeat the ally");
-        Assert.Equal((500 - (share - half), 1), (hp, friend));
-        Assert.Equal((19, half), (Losses(told, "friend").Single().Amount, told.OfType<BurdenShared>().Single().Each));
-        Assert.DoesNotContain(told, one => one is Fell);
+        Assert.Equal((500 - (share - half), 0), (hp, friend));
+        Assert.Equal((20, half), (Losses(told, "friend").Single().Amount, told.OfType<BurdenShared>().Single().Each));
+        Assert.Equal("friend", told.OfType<Fell>().Single().Fighter);
         Assert.Contains(From(500, 20, leaves: false, balancer).Told, one => one is Fell { Fighter: "friend" });
         // The wearer can lose nothing: neither does the ally, and nothing is told. With a barrier there is something to share.
         (hp, _, friend, told, _) = From(1, 20, leaves: true, balancer);
@@ -384,6 +384,13 @@ public class BattleClassTriggersTests
         (happened, _, _, foe) = Doing(Target(new ShiftTurnMeter { Amount = 2500 }), change: battle => battle.Find("foe")!.Meter = 600);
         Assert.Equal((999, 399), (foe.Meter, happened.OfType<MeterPushed>().Single().Amount));
         Assert.Empty(Doing(Target(new ShiftTurnMeter { Amount = -10 }), change: battle => battle.Find("foe")!.Meter = 0).Happened.OfType<MeterPushed>());
+        // Nobody who is immune to what harms, or steadfast, is pushed back; hurried they are (GM7-95).
+        foreach (var guards in new BattleEffect[] { new BattleEffect.DebuffImmune(), new BattleEffect.Steadfast() })
+            foreach (var amount in new[] { -250, 250 })
+            {
+                (happened, _, _, foe) = Doing(Target(new ShiftTurnMeter { Amount = amount }), change: battle => (battle.Find("foe")!.Meter, battle.Find("foe")!.Effects) = (600, [For(9, guards)]));
+                Assert.Equal((amount < 0 ? 600 : 850, amount < 0 ? 1 : 0, amount < 0 ? 0 : 1), (foe.Meter, happened.OfType<PushRefused>().Count(), happened.OfType<MeterPushed>().Count()));
+            }
     }
 
     [Fact]
@@ -397,6 +404,29 @@ public class BattleClassTriggersTests
         string Left(double amount) => string.Join(' ', Doing(Target(new Dispel { Amount = amount }), change: Bears).Foe.Effects.Select(timed => timed.Key));
         Assert.Equal(("test weak stone second third", "test weak stone third", "test weak stone"), (Left(1), Left(2), Left(9)));
         Assert.Equal(2, Doing(Target(new Dispel { Amount = 2 }), change: Bears).Happened.OfType<EffectDispelled>().Count());
+    }
+
+    /// <summary>A class's skill ends what a spell can (GM7-106): a barrier, HP each turn and a ward too, and more maximum HP with the HP above what is left; no harm, no taunt, no trap.</summary>
+    [Fact]
+    public void ASkillEndsEveryBuffASpellCan()
+    {
+        var (happened, foe) = (default(List<BattleEvent>), default(Fighter));
+        string Left(params BattleEffect[] borne)
+        {
+            var done = Doing(Target(new Dispel { Amount = 9 }), change: battle =>
+            {
+                var one = battle.Find("foe")!;
+                one.Effects = [.. borne.Select((effect, at) => For(9, effect, $"e{at}"))];
+                one.Sheet = one.Sheet with { Hp = (int)one.MaxHp!.Value };
+            });
+            (happened, foe) = ([.. done.Happened], done.Foe);
+            return string.Join(' ', done.Foe.Effects.Select(timed => timed.Key).Where(key => key != "test"));
+        }
+        Assert.Equal("", Left(new BattleEffect.TimedBarrier(50), new BattleEffect.Regeneration(5, 0), new BattleEffect.DamageTakenPercent(-5), new BattleEffect.DebuffImmune()));
+        Assert.Equal("e0 e1 e2 e3", Left(new BattleEffect.Poison(5), new BattleEffect.Held(new TauntChance { Amount = 50 }), new BattleEffect.Trap(TrapKind.Spring, 1, 1), new BattleEffect.DamageTakenPercent(5)));
+        Assert.Equal("", Left(new BattleEffect.Held(new MaxHpPercent { Amount = 20 })));
+        Assert.Equal(foe!.MaxHp!.Value, foe.Sheet.Hp);
+        Assert.Contains(happened!, one => one is HpLost { Fighter: "foe" });
     }
 
     [Fact]

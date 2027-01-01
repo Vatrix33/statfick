@@ -16,6 +16,9 @@ public sealed partial class Battle
 
     sealed partial class Casting
     {
+        /// <summary>To whom it was carried on, while what comes by both is given (<see cref="Gain"/>).</summary>
+        public Fighter? Second { get; init; }
+
         /// <summary>The HP its caster paid.</summary>
         public double Paid { get; init; }
 
@@ -44,10 +47,10 @@ public sealed partial class Battle
 
     void Help(Casting cast, Fighter one, SpellTouch touch) => Help(cast, one, 0, touch, out _);
 
-    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's. Shared out, a Battle Standard takes its part as anybody does (GM7-85).
+    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's. What is shared out passes by a Battle Standard, as a Connected Balancer's does (GM7-85).
     void Heal(Casting cast, SpellPart.Heal heal, int at)
     {
-        var (caster, unused, recipients) = (cast.Caster, cast.Unused, RecipientsOf(cast, heal));
+        var (caster, unused, recipients) = (cast.Caster, cast.Unused, RecipientsOf(cast, heal).Where(one => heal.Shared is not true || !one.Traits.Inert).ToList());
         (cast.Surplus, cast.Unused) = (0, 0);
         foreach (var one in recipients)
         {
@@ -86,10 +89,11 @@ public sealed partial class Battle
         _ => false,
     };
 
-    // The caster's own Mana, as much of it as there is; the other gains more or less than was given.
+    // The caster's own Mana, as much of it as there is and the other has room for (GM7-84); the other gains more or less than was given.
     void HandOn(Casting cast, SpellPart.GiveMana gift, Fighter one)
     {
-        var given = TakeMana(cast.Caster, SpellNumbers.Down(PowerOf(cast, gift.Percent)), cast.Cause, null);
+        var room = Math.Ceiling(SpellNumbers.Exact(Math.Max(0, MaximaOf(one).Mana - one.Sheet.Mana) * 100 / gift.GainPercent));
+        var given = TakeMana(cast.Caster, Math.Min(room, SpellNumbers.Down(PowerOf(cast, gift.Percent))), cast.Cause, null);
         RestoreMana(one, SpellNumbers.Down(given * gift.GainPercent / 100), cast.Cause);
     }
 

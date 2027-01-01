@@ -264,6 +264,7 @@ sealed class BattleStory
             : $"{Named(id).Subject} {Named(id).Does("recover")} {Number(amount)} AP with {cause.Name}."),
         FootingKept(var id) => Note($"{Named(id).Subject} {Named(id).Does("keep")} {Named(id).Their} footing: no AP lost."),
         MeterPushed(var id, var amount, var cause) => Note($"{cause.Name} brings {Named(id).Theirs} next turn {(amount > 0 ? "closer" : "further away")}."),
+        PushRefused(var id, var cause) => Note($"{Named(id).Subject} {Named(id).Does("shrug")} off {cause.Name}."),
 
         ReactionDeclined({ Fighter: var id, Item: var item }) => Note($"{Named(id).Subject} {Named(id).Does("decline")} {item.Name}."),
         Reacted({ Fighter: var id } answer) => Hit(Answered(Named(id), answer)),

@@ -281,6 +281,9 @@ public sealed record BloodSuppliesChanged(string Fighter, int Amount, int Left, 
 /// <summary>A turn meter is pushed on, or back (below 0).</summary>
 public sealed record MeterPushed(string Fighter, double Amount, Cause Cause) : BattleEvent;
 
+/// <summary>A turn meter isn't pushed back: the fighter can't be harmed so, or stands fast.</summary>
+public sealed record PushRefused(string Fighter, Cause Cause) : BattleEvent;
+
 /// <summary>A helpful effect is taken away before its time.</summary>
 public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent
 {

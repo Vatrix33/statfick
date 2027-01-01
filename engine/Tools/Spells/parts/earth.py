@@ -208,13 +208,11 @@ SPELLS = {
 
     "Taunting Stone": Whole(
         "For {turns} turns, every enemy's single-target attack has a {drawn}% chance to aim at them instead of its chosen target, and they take {less}% less damage (new: a taunt).",
-        # Of every attack, a weapon's or a spell's, and of what spreads from one or comes back. The battle doesn't lower by it what a status takes at a turn's start, a Burning or a Bleeding.
+        # Of all damage, a status's at a turn's start too (GM7-77).
         lambda turns, drawn, less: [lasting("ally", effect("taunt-chance", amount=drawn), turns), lasting("ally", effect("incoming-attack-damage-percent", amount=-less), turns)],
         "Mark yourself or an ally with a taunting stone for {turns} turns: enemies' attacks are drawn to them half of the time, and they take {2.amount} less damage.",
         # Ranks of Effect strength raise it, and "half" couldn't follow them.
-        changed={"half of the time": "{amount} of the time"},
-        # The record is the same with each answer (a rule for A9).
-        open=("asked by step A5 (GM7-77, with Water Prison): is it 15% less of what a status takes at a turn's start too (recommended: yes, of all damage, as the text says; today only of attacks)",)),
+        changed={"half of the time": "{amount} of the time"}),
 
     "Boulder": Whole(
         "{status}, ready for Earth's Topple, and {status_2} (the knock-down's AP loss becomes the Off-Balance).",
@@ -242,14 +240,10 @@ SPELLS = {
             hit(),
             part("hold", "target", as_="stone", turns=said(1, "its next turn"), bossResistsPercent=resists * 100, restTurns=rest, while_=[
                 trigger("bearer", "ends", [part("status", "bearer", status="cracked", stacks=stacks, turns=turns)])]),
-            # A boss that resists is Cracked at once (GM7-71).
+            # A boss that resists is Cracked at once (GM7-71). So is one that can't be petrified again yet (GM7-74), whose rule A13 brings; the turns count from turning to stone (GM7-75).
             part("status", "target", status="cracked", stacks=stacks, turns=turns, when={"resisted": True})],
         "Turn one enemy to stone for {power} Earth damage: it can't act on its next turn and wakes Cracked <twice|stacks> over. "
-        "It can't be petrified again for {restTurns} turns, and a boss resists <half|bossResists> the time.",
-        # The record is the same with each answer (A13's rules).
-        open=(
-            "asked by step A5 (GM7-74): what does it do to an enemy that can't be petrified again yet (recommended: only the damage, for it is Cracked as it wakes; not Cracked at once as a boss that resists)",
-            "asked by step A5 (GM7-75): from when do the 3 turns count (recommended: from the moment it turns to stone, so the lost turn is the first of them; not from its waking)")),
+        "It can't be petrified again for {restTurns} turns, and a boss resists <half|bossResists> the time."),
 
     "Seismic Charge": Whole(
         "For {turns} turns, the weapon attacks of yourself or an ally each deal [X] more Earth damage and have {status}.",

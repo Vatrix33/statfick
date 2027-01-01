@@ -128,11 +128,24 @@ public sealed partial class Battle
 
         void Once(SpellNumbers numbers, double paid, Battle before)
         {
-            Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
-            if (second is not { Alive: true } || !caster.Alive)
+            var first = new Casting(caster, numbers, parts, cause, target, before) { Paid = paid };
+            if (second is not { Alive: true })
+            {
+                Happens(first);
                 return;
-            Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
+            }
+            // Carried on to another, what comes by the damage, the fall or the surplus waits for both (GM7-82).
+            Happens(first, part => !IsGain(part));
+            var also = new Casting(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid };
+            var carried = second.Alive && caster.Alive;
+            if (carried)
+            {
+                Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
+                Happens(also);
+            }
+            // One that missed them both does nothing at all.
+            if (parts.Any(IsGain) && (first.Missed.Count == 0 || carried && also.Missed.Count == 0))
+                Gain(first, also, second);
         }
     });
 
@@ -169,11 +182,22 @@ public sealed partial class Battle
         return null;
     }
 
+    // What a spell that was carried on brings by what it did to both, each part once.
+    void Gain(Casting first, Casting also, Fighter second)
+    {
+        var both = new Casting(first.Caster, first.Numbers, first.Parts, first.Cause, first.Target, first.Before)
+        {
+            Paid = first.Paid, Second = second, Dealt = first.Dealt + also.Dealt, Done = first.Done + also.Done, Surplus = first.Surplus + also.Surplus, Unused = first.Unused + also.Unused,
+        };
+        both.Struck.UnionWith(first.Struck.Concat(also.Struck));
+        Happens(both, IsGain, drawn: true);
+    }
+
     // All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more.
-    void Happens(Casting cast)
+    void Happens(Casting cast, Func<SpellPart, bool>? only = null, bool drawn = false)
     {
         // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). The fallen, whom the first of two casts felled, no spell misses.
-        if (cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && Misses(cast, target))
+        if (!drawn && cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();
@@ -181,7 +205,8 @@ public sealed partial class Battle
             if (cast.GoesOn)
                 Misses(cast, foe);
         for (var at = 0; at < cast.Parts.Count && cast.GoesOn; at++)
-            Play(cast, at);
+            if (only?.Invoke(cast.Parts[at]) != false)
+                Play(cast, at);
     }
 
     // Whether the spell misses somebody its damage would strike: one draw for each in a cast.

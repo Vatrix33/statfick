@@ -143,6 +143,15 @@ public sealed class Augmentation(SpellCatalogue spells, MagicPlace place)
             $"{spell.Name}: {NameOf(attribute)} raised to rank {raised.RanksIn(attribute)} for {ShopRules.FormatPrice(price)}.");
     }
 
+    /// <summary>
+    /// The question before a rank that would change nothing: one in the chance of an effect that always comes already can be bought, but not unasked (GM7-72). None: the next rank
+    /// does something, or can't be bought at all.
+    /// </summary>
+    public string? QuestionBeforeRaise(string id, string attribute, Learner who, SpellCaster caster) =>
+        attribute == Spell.AugmentChance && WhyNot(id, attribute, who) is null && Find(id, who) is ({ } known, { } spell)
+            && Changes(spell, attribute, caster, known) is { Count: > 0 } changes && changes.All(change => change.Before == change.After && change.Before is "100%" or "1000")
+            ? $"{NameOf(attribute)} is at 100% already: this rank changes nothing. Buy it for {ShopRules.FormatPrice(PriceOf(spell, known.AllRanks + 1))} all the same?" : null;
+
     /// <summary>The question before a spell is reset, which is always asked and names what comes back; none where there is nothing to undo.</summary>
     public string? QuestionBeforeReset(string id, Learner who) =>
         Find(id, who) is ({ AllRanks: > 0 } known, { } spell) ? $"Reset {spell.Name}? {UndoneText(known)}" : null;

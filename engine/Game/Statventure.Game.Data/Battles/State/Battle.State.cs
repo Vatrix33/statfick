@@ -87,7 +87,7 @@ public sealed partial class Battle
         Meter = fighter.Meter,
         Turns = fighter.Turns,
         LastLostTurn = fighter.LastLostTurn,
-        Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.Status status ? timed with { Effect = new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) { Turns = status.Turns } } : timed)],
+        Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.Status status ? timed with { Effect = new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) { Turns = status.Turns, Strengthened = status.Strengthened } } : timed)],
         Barrier = fighter.Barrier,
         Waiting = fighter.Waiting,
         Classes = fighter.Classes,
@@ -119,5 +119,5 @@ public sealed partial class Battle
         DamageHistory = state.DamageHistory,
     };
 
-    BattleEffect.Status StatusOf(BattleEffect.SavedStatus saved, Fighter bearer) => StatusOf(saved.Id, Rules.Elements.Statuses[saved.Id], saved.Stacks, saved.Strength, saved.Amount, bearer) with { Turns = saved.Turns };
+    BattleEffect.Status StatusOf(BattleEffect.SavedStatus saved, Fighter bearer) => StatusOf(saved.Id, Rules.Elements.Statuses[saved.Id], saved.Stacks, saved.Strength, saved.Amount, bearer) with { Turns = saved.Turns, Strengthened = saved.Strengthened };
 }

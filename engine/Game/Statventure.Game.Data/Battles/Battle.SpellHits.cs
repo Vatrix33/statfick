@@ -82,7 +82,8 @@ public sealed partial class Battle
     {
         if (StatusOn(one, change.Status) is not { Effect: BattleEffect.Status status } there)
             return;
-        var (more, times) = (change.MoreTurns ?? 0, change.Strength ?? 1);
+        // Stronger only once, however often it is asked for (GM7-83); one put on anew is another.
+        var (more, times) = (change.MoreTurns ?? 0, status.Strengthened ? 1 : change.Strength ?? 1);
         // One that no turn ends has no turns to change.
         int? ends = there.Ends is not { } now ? null : TurnIn(one, (long)Math.Max(now, change.Renews is true ? EndsAfter(one, status, status.Turns) : now) - one.Turns + more);
         if (ends == there.Ends && times == 1)
@@ -90,7 +91,7 @@ public sealed partial class Battle
         var changed = there with
         {
             Ends = ends,
-            Effect = StatusOf(status.Id, status.Kind, status.Stacks, status.Strength * times, SpellNumbers.Down(status.Amount * times), one) with { Turns = status.Turns + more },
+            Effect = StatusOf(status.Id, status.Kind, status.Stacks, status.Strength * times, SpellNumbers.Down(status.Amount * times), one) with { Turns = status.Turns + more, Strengthened = status.Strengthened || times != 1 },
         };
         one.Effects = [.. one.Effects.Select(timed => ReferenceEquals(timed, there) ? changed : timed)];
         Tell(new EffectBegan(one.Id, changed) { Turns = ends is null ? null : TurnsLeft(one, changed) });
@@ -102,16 +103,21 @@ public sealed partial class Battle
         if (StatusOn(one, spend.Status) is not { Effect: BattleEffect.Status status } there)
             return;
         var rest = TollOf(one, there) * TurnsLeft(one, there) * (1 + (spend.MorePercent ?? 0) / 100);
-        Drink(cast.Caster, Lose(one, OfElements(one, SpellNumbers.Down(rest), status.Kind.Element), [status.Kind.Element], cast.Cause, cast.Caster));
+        Drink(cast.Caster, Lose(one, OfNoHit(one, SpellNumbers.Down(rest), status.Kind.Element), [status.Kind.Element], cast.Cause, cast.Caster));
         if (one.Alive && Bears(one, there))
             Wash(one, there, cast.Cause);
     }
 
-    // Good effects end, the newest first: those a class's skill can take too (GM5-65). Stolen, the caster has them for as many turns as were left.
+    // What a spell can end or steal (GM7-81), and a class's skill end (GM7-106): everything helpful that was put on somebody, a barrier, HP each turn, a ward, a charge and an answer too. Not what nothing takes away (a season's), a status
+    // (Blessed, or what a thawed one is spared), what a fighter does or is (a stance, a guard, a trap it laid, a duel, a foretelling), nor a taunt, which helps the others.
+    static bool IsBuff(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is not (BattleEffect.Status or BattleEffect.StatusWard { LostTurnsDontCount: true } or BattleEffect.Season
+        or BattleEffect.Stanced or BattleEffect.Guarded or BattleEffect.Trap or BattleEffect.Duel or BattleEffect.Foretold or BattleEffect.Held { Effect: TauntChance });
+
+    // Good effects end, the newest first. Stolen, the caster has them for as many turns as were left.
     void Dispel(Casting cast, SpellPart.Dispel dispel, Fighter one)
     {
         var caster = cast.Caster;
-        var good = one.Effects.Where(IsEnhancement).Reverse().Take(dispel.Amount ?? int.MaxValue).ToList();
+        var good = one.Effects.Where(IsBuff).Reverse().Take(dispel.Amount ?? int.MaxValue).ToList();
         // A hit has done something without it; what comes later says nothing of finding none.
         if (good.Count == 0 && !cast.Struck.Contains(one) && cast.At is null)
             Tell(new NothingToDispel(one.Id, cast.Cause));
@@ -122,6 +128,8 @@ public sealed partial class Battle
             Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = dispel.Steals ? caster.Id : null });
             if (dispel.Steals)
                 Afflict(caster, timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, left), By = caster.Id }, new Source(timed.Key, cast.Cause) { NeverWorse = true });
+            if (ChangesMaxHp(timed))
+                LoseSurplus(one, Of(timed));
         }
     }
 
