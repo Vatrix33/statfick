@@ -378,6 +378,12 @@ public class BattleSpellGuardsTests
         var happened = Attacks(table, null, NoArtifact);
         Assert.Equal(("foe 600", BattleOutcome.Victory), (Whose(happened), table.Battle.Outcome));
         Assert.Equal(("hero", 1), (happened.OfType<Fell>().Single().By, happened.OfType<SpellStopped>().Count()));
+        // Nor is its miss drawn any more for the one it was aimed at, if it came back from another.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Casts(Spell.Nobody), Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.OtherEnemies)), null, hero, friend, foe);
+        Bear(friend, Guarding(60));
+        Hurt(foe, 600);
+        Assert.Equal("foe 600", Whose(Attacks(table, hero, NoArtifact)));
     }
 
     /// <summary>Of several strikes at whoever they find each that finds the bearer comes back alone, with what the strike brings.</summary>
@@ -907,6 +913,21 @@ public class BattleSpellGuardsTests
         }
     }
 
+    /// <summary>A spell that is turned aside has struck at somebody all the same: they answer it, and nothing comes that waits for its caster's hits. Another strike of it comes, one with the weapon too.</summary>
+    [Theory]
+    [InlineData(false, "foe 1000 foe 50 hero 70 foe 5 foe 50 hero 70")]
+    [InlineData(true, "hero 70 foe 5 foe 50 hero 70")]
+    public void AStoppedHitIsAnswered(bool guarded, string lost)
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = CastScenes.Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.WeaponAttack { To = SpellPart.Target }), hero, foe);
+        Bear(hero, Laid(Waits(At.Hits, Strikes(SpellPart.Other, 5)), "hero"));
+        Bear(foe, Laid(Waits(At.Struck, Strikes(SpellPart.Other, 7)), "foe"));
+        if (guarded)
+            Bear(foe, For(9, new BattleEffect.HitGuard(1), "aegis"));
+        Assert.Equal(lost, Whose(table.Cast(foe, Hits, 0, 0.999)));
+    }
+
     /// <summary>What a reaction carries on is a hit of its own on each: Electrocute's share that is turned aside Shocks nobody, and the spell does to them what else it does.</summary>
     [Fact]
     public void AReactionsShareMayBeTurnedAside()
@@ -942,12 +963,14 @@ public class BattleSpellGuardsTests
             var (hero, foe) = (Hero(worn: Holding(Fletcher)), Foe());
             var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell>(), classes: sheet => sheet.GearOrEmpty.Equipment.PrimaryHand is null ? ClassKit.None : kit), hero, foe);
             Bear(hero, new TimedEffect("edge", "Edge", new BattleEffect.Charge(new() { To = SpellPart.Self, Percent = 100, Attacks = 1 }, new("none", 1000, 10, 0)) { Left = 1 }), Laid(Waits(At.Hits, Strikes(SpellPart.Other)), "hero") with { Key = "hits" });
-            Bear(foe, Laid(Waits(At.Struck, Strikes(SpellPart.Other, 7)), "foe"));
+            // It has struck, so nobody answers a miss.
+            Bear(foe, Laid(Waits(At.Struck, Strikes(SpellPart.Other, 7)), "foe"), Laid(Waits(At.Missed, Strikes(SpellPart.Other, 3)), "foe") with { Key = "missed" }, new TimedEffect("trap", "Gravity Well", new BattleEffect.Trap(TrapKind.GravityWell, 1)));
             if (guarded)
                 Bear(foe, For(9, new BattleEffect.HitGuard(0), "aegis"));
             var happened = table.Do(battle => battle.Attack(foe), 0, 0.999);
             Assert.Equal((guarded ? 1 : 0, guarded ? 0 : 1, guarded), (happened.OfType<HitStopped>().Count(), hero.Classes.BloodSupplies, Of<BattleEffect.Charge>(hero) is not null));
-            Assert.Equal(guarded ? "Waiting" : "Waiting, Exalted Fletcher, Venom", Borne(foe));
+            Assert.Single(happened.OfType<TrapSprung>());
+            Assert.Equal(guarded ? "Waiting, Waiting" : "Waiting, Waiting, Exalted Fletcher, Venom", Borne(foe));
             Assert.Equal(guarded ? ["hero 70"] : ["foe 1000", "foe 1000", "hero 70"], happened.OfType<HpLost>().Where(lost => lost.Cause.Kind == CauseKind.Spell).Select(lost => $"{lost.Fighter} {lost.Amount}"));
             if (guarded)
                 Assert.Equal(2, table.Do(battle => battle.Attack(foe), 0, 0.999).OfType<HpLost>().Count(lost => lost is { Fighter: "foe", Cause.Kind: CauseKind.Spell }));
@@ -1678,6 +1701,8 @@ public class BattleSpellGuardsTests
         Assert.Equal(("other 1.0", 0.5, "||"), Of(drinks, true, false, Hits));
         Assert.Equal(("foe 1.0", 0.5, "||"), Of(drinks, false, true, Hits));
         Assert.Equal(("", 0, "||"), Of(drinks, true, true));
+        // What it gives beside the share comes if only it hasn't missed them both.
+        Assert.Equal(("", 1, "||"), Of(Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Heal { To = SpellPart.Self, DamagePercent = 50, Percent = 100 }), true, true));
         // A share of it that everybody burns for, but the one it was kept from.
         var burns = Casts(Spell.Enemy, Strikes(SpellPart.Target), Puts(SpellPart.AllEnemies, "burning") with { SharePercent = 10 });
         Assert.Equal("|burning|burning", Of(burns, true, false, Hits, Comes, Comes).Borne);
@@ -1881,14 +1906,14 @@ public class BattleSpellGuardsTests
     public void WhatWaitsComesBackToo()
     {
         var (hero, foe) = (Hero(), Foe());
-        var spell = Casts(Spell.Enemy, Waits(At.TurnStart, Strikes(SpellPart.Target, 10)) with { To = SpellPart.Target }, Waits(At.TurnStart, Heals(SpellPart.Self, 5)));
+        var spell = Casts(Spell.Enemy, Waits(At.TurnStart, Heals(SpellPart.Self, 5)), Waits(At.TurnStart, Strikes(SpellPart.Target, 10)) with { To = SpellPart.Target });
         var table = Behind(Casts(Spell.Nobody), spell, null, hero, foe);
         Hurt(foe, 5000);
         Bear(hero, Guarding(60));
         Attacks(table, hero);
         Assert.Equal((0, 2), (hero.Effects.Count, foe.Effects.Count));
         var lies = foe.Effects.Select(timed => (timed.By, ((BattleEffect.Trigger)timed.Effect).Harms, ((BattleEffect.Trigger)timed.Effect).Cast.Place)).ToList();
-        Assert.Equal([("hero", true, 0), ("foe", false, 1)], lies);
+        Assert.Equal([("hero", true, 1), ("foe", false, 0)], lies);
         var happened = table.UntilNextTurnOf(foe);
         Assert.Equal(("foe 60", 10), (Whose(happened), Healed(happened, "foe")));
         Assert.Equal("hero", Losses(happened, "foe")[0].By);
@@ -1974,12 +1999,14 @@ public class BattleSpellGuardsTests
     {
         var (hero, friend, foe) = (Hero(), Friend(), Foe());
         var table = Behind(Known(Prism), Bolt(), friend, hero, friend, foe);
+        Bear(friend, For(friend.Effects[0].Ends!.Value, new BattleEffect.Undying(10), "draught"));
+        Hurt(friend, 5000);
         foreach (var _ in Enumerable.Range(0, 2))
             Assert.Equal("", Whose(table.UntilNextTurnOf(friend)));
         Assert.Equal(1000, friend.BarrierTotal);
         var happened = table.UntilNextTurnOf(friend, Hits);
         Assert.Equal(("foe 500", 0), (Whose(happened), friend.Effects.Count));
-        Assert.Equal([typeof(EffectEnded), typeof(EffectEnded), typeof(HpLost)], happened.Where(one => one is EffectEnded or HpLost).Select(one => one.GetType()));
+        Assert.Equal([typeof(EffectEnded), typeof(EffectEnded), typeof(EffectEnded), typeof(HpRestored), typeof(HpLost)], happened.Where(one => one is EffectEnded or HpRestored or HpLost).Select(one => one.GetType()));
         // On oneself the turn of the cast is the first.
         table = Begun(Known(Prism), Bolt(), hero = Hero(), foe = Foe());
         table.Do(battle => battle.Cast(Ward, hero));
@@ -1996,18 +2023,18 @@ public class BattleSpellGuardsTests
         ClassSkill unravels = new()
         {
             Id = "test:unravels", Name = "Unravel", Target = ClassSkill.Enemy, ActionPoints = 1,
-            Triggers = [new() { When = ClassTrigger.Use, Effects = [new() { Recipient = AppliedEffect.Target, Effect = new Dispel { Amount = 2 } }] }],
+            Triggers = [new() { When = ClassTrigger.Use, Effects = [new() { Recipient = AppliedEffect.Target, Effect = new Dispel { Amount = 3 } }] }],
         };
-        var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Ward] = Bursting, [Attack] = Cheap(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Amount = 2 }, Slows(SpellPart.Target))) },
+        var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Ward] = Bursting, [Attack] = Cheap(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Amount = 3 }, Slows(SpellPart.Target))) },
             classes: _ => new() { Skills = [unravels] }), hero, friend, foe, other);
-        // One before it and one after it in either order: the newest go first by a spell, the oldest by a skill.
+        // One before it and one after it, so that one goes later than the barrier, whichever go first: the newest by a spell, the oldest by a skill.
         Bear(friend, For(9, new BattleEffect.AttributePercent("luck", 10), "luck"));
         table.Do(battle => battle.Cast(Ward, friend));
         Bear(friend, For(9, new BattleEffect.AttributePercent("mind", 10), "mind"));
         table.UntilNextTurnOf(foe);
         var happened = skill ? table.Do(battle => battle.UseSkill(unravels.Id, friend), Hits, Hits) : Attacks(table, friend, Hits, Hits, Hits);
-        Assert.Equal((skill ? "Test" : "Test, Test Spell", "foe 500 other 500"), (Borne(friend), Whose(happened)));
-        Assert.Equal([typeof(EffectDispelled), typeof(EffectDispelled), typeof(HpLost), typeof(HpLost)], happened.Where(one => one is EffectDispelled or HpLost).Select(one => one.GetType()));
+        Assert.Equal((skill ? "" : "Test Spell", "foe 500 other 500"), (Borne(friend), Whose(happened)));
+        Assert.Equal([typeof(EffectDispelled), typeof(EffectDispelled), typeof(EffectDispelled), typeof(HpLost), typeof(HpLost)], happened.Where(one => one is EffectDispelled or HpLost).Select(one => one.GetType()));
         Assert.All(happened.OfType<HpLost>(), lost => Assert.Equal("hero", lost.By));
     }
 
