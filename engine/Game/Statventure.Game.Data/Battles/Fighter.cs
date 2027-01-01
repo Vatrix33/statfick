@@ -126,6 +126,9 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>The id of the file it is made from: the creature a summon was called as, or the enemy it is (a spell that only some cast asks for it: <see cref="Magic.Spell.Casters"/>).</summary>
     public string? CalledAs { get; init; }
 
+    /// <summary>The id of the spell that called it; none: something else did, or nobody. A spell can only have so many of its own stand at once (<see cref="Magic.SpellPart.Summon.MostActive"/>).</summary>
+    public string? CalledWith { get; init; }
+
     /// <summary>One of the hero's own: the hero or a companion, no summon.</summary>
     public bool IsHero => Side == BattleSide.Party && SummonedBy is null;
 

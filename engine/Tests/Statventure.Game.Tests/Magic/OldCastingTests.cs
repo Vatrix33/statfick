@@ -27,7 +27,6 @@ public class OldCastingTests
         ("A11: a guard for so many hits", "damage-a-shield-of-a-few-spells"),
         ("A12 instant-death-per-thousand", "silence-at-the-end-death-damage* sudden-heart-attack-death-damage* death-drawn/0 r-13-death-is-drawn-for-one-the-spell-has-killed/0 "
             + "death-an-undead-saves-itself/0"),
-        ("A14 summon-friendly", "summon-imp-retinue-dark-summon*"),
         ("A15: worn magic", "damage-one-element-taken-up impshield-a-dark-touch-is-enough damage-siren/0 gear-transformer/0 gear-golden-apex/0 lament-the-second-one-falls-first/0 "
             + "echo-bell-rings/0 impshield-drinks/0 impshield-from-an-area/0 impshield-full-of-mana/0 impshield-on-the-second-of-two/0 r-7-mana-nobody-paid/0 fork-to-another/0 "
             + "fork-after-an-area-spell-that-missed-one/0"),
@@ -90,7 +89,7 @@ public class OldCastingTests
         static IEnumerable<string> Lines(IReadOnlyDictionary<string, string> scenes) => scenes.Select(one => $"{one.Value}: {one.Key}").Order(StringComparer.Ordinal);
         Assert.Equal(Lines(WhyParted), Lines(parted));
         // What was held to the old game: were the play to change, this says what it no longer tries.
-        Assert.Equal("145 scenes to their end, 1012 steps, 422 spells cast, 33 refused, 79 looks at the numbers, 44 effects a turn longer (GM5-16)", told);
+        Assert.Equal("147 scenes to their end, 1028 steps, 428 spells cast, 33 refused, 81 looks at the numbers, 48 effects a turn longer (GM5-16)", told);
     }
 
     internal sealed class Tally
@@ -198,7 +197,19 @@ public class OldCastingTests
             case "incoming-ranged-hit-percent":
                 return (new SpellPart.Lasting { To = to, Effect = new IncomingWeaponHitPercent { Amount = amount, WeaponType = "ranged" }, Turns = (int)turns }, null);
             case "summon-friendly":
-                return (new SpellPart.Summon { Creature = effect.GetProperty("enemyId").GetString()!, MostActive = (int)Number(effect, "maxActive") }, null);
+                if (turns != 0)
+                    return (null, "never: a summon for some turns");
+                // What its creatures have more is theirs as long as they stand.
+                var (vigour, might) = (Number(effect, "summonMaxHpPercent"), Number(effect, "summonAttackDamagePercent"));
+                return (new SpellPart.Summon
+                {
+                    Creature = effect.GetProperty("enemyId").GetString()!, Count = Math.Max(1, (int)Number(effect, "count")), MostActive = (int)Number(effect, "maxActive"), FromFallen = effect.TryGetProperty("requiresDefeatedEnemy", out _),
+                    While =
+                    [
+                        .. vigour == 0 ? [] : new SpellPart[] { new SpellPart.Lasting { To = SpellPart.Summoned, Effect = new MaxHpPercent { Amount = vigour } } },
+                        .. might == 0 ? [] : new SpellPart[] { new SpellPart.Lasting { To = SpellPart.Summoned, Effect = new OutgoingAttackDamagePercent { Amount = might, AttackKinds = ["melee", "ranged"] } } },
+                    ],
+                }, null);
             case "stun":
                 return (new SpellPart.Lasting { To = to, Effect = new StunFor(), Turns = (int)turns }, null);
         }
@@ -298,7 +309,7 @@ public class OldCastingTests
         Expect(start);
         var old = new Dictionary<string, Dictionary<string, JsonElement>>();
         OldTurnsTests.Merge(old, start.GetProperty("fighters"));
-        var (battle, happened) = OldScenes.Start(input, Draw, OldScenes.RulesWith(input, [], OldScenes.OldItems, new SpellCatalogue(spells.ToDictionary(one => one.Key, one => one.Value.Spell))));
+        var (battle, happened) = OldScenes.Start(input, Draw, OldScenes.RulesWith(input, OldSummonsTests.Creatures, OldScenes.OldItems, new SpellCatalogue(spells.ToDictionary(one => one.Key, one => one.Value.Spell))));
         foreach (var (id, form) in forms)
         {
             var fighter = battle.Find(id)!;
@@ -323,6 +334,14 @@ public class OldCastingTests
                 if (differ.Count > 0)
                     return Told();
                 tally.Numbers++;
+                continue;
+            }
+            if (what == "forecast")
+            {
+                if (Listed(state, "forecast").Select(one => one.GetString()!).ToList() is var turns && !turns.SequenceEqual(battle.Forecast(turns.Count)))
+                    differ.Add($"forecast {string.Join(" ", turns)}, port {string.Join(" ", battle.Forecast(turns.Count))}");
+                if (differ.Count > 0)
+                    return Told();
                 continue;
             }
             switch (what)
@@ -472,9 +491,11 @@ public class OldCastingTests
             .Where(effect => effect.GetProperty("type").GetString() is not SpellMisses and not Season && !(effect.TryGetProperty("wearerSeason", out var season) && season.GetBoolean()))
             .Select(effect => (What: Waits(effect) ?? What(effect.GetProperty("name").GetString()!.Replace(" (Lament)", ""), OldScenes.Effect(effect)), Ends: effect.GetProperty("expiresTurn").GetDouble() is < 1e9 and var end ? (int?)end : null)).ToList();
         var left = new List<TimedEffect>();
-        foreach (var timed in fighter.Effects.Where(timed => timed.Key != SpellMisses && !timed.Key.StartsWith($"{Season}:", StringComparison.Ordinal)))
+        // (A creature's own maximum HP had what its spell adds to them in it.)
+        foreach (var timed in fighter.Effects.Where(timed => timed.Effect is not BattleEffect.Held { Effect: MaxHpPercent } && timed.Key != SpellMisses && !timed.Key.StartsWith($"{Season}:", StringComparison.Ordinal)))
         {
-            var what = What(timed.Name, timed.Effect);
+            // (A masterwork's name says how fine it is.)
+            var what = What(timed.Name.Replace("Greater Staff of the Guild", "Staff of the Guild"), timed.Effect);
             var at = theirs.FindIndex(one => one.What == what && (one.Ends == timed.Ends || one.Ends + 1 == timed.Ends && timed.By != fighter.Id));
             if (at >= 0)
                 theirs.RemoveAt(at);

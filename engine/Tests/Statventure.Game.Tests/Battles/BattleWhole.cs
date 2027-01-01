@@ -39,6 +39,8 @@ static class BattleWhole
         ["Battle._reacting"] = "holds only within an action",
         ["Battle._playing"] = "holds only within an action",
         ["Battle._discharged"] = "holds only within an action",
+        ["Battle._arrived"] = "holds only within an action",
+        ["Battle._heldCounts"] = "false only while somebody's maxima are fixed",
         ["Battle._air"] = "worked out of the weather's kind as it comes",
         ["Fighter._timed"] = "worked out of its effects when asked",
     };

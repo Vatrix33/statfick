@@ -31,6 +31,9 @@ public sealed partial class Battle
             case SpellPart.Heal heal:
                 Heal(cast, heal, at);
                 return;
+            case SpellPart.Summon call:
+                CallIn(cast, call, at);
+                return;
             // One that is drawn with the hit before it is whom that struck, not another.
             case SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } when cast.Parts.Take(at).Any(before => Brings(before, part)):
                 return;
@@ -39,7 +42,7 @@ public sealed partial class Battle
                 var bearers = RecipientsOf(cast, part).Where(one => BringerOf(cast, at, one) == at).ToList();
                 StrikeEach(HitOf(cast, 0), [.. bearers.Where(one => one.Side != caster.Side)], foe => TouchOf(cast, at, foe));
                 foreach (var ally in bearers.Where(one => one.Side == caster.Side))
-                    if (caster.Alive)
+                    if (cast.GoesOn)
                         Help(cast, ally, TouchOf(cast, at, ally));
                 return;
         }
@@ -122,7 +125,7 @@ public sealed partial class Battle
         // A share of the damage before it has the caster's bonuses in it (GM5-9); one of nothing strikes nobody.
         if (part.DamagePercent is not null && cast.Dealt == 0)
             return;
-        var hit = HitOf(cast, part.DamagePercent is null ? PowerOf(cast, part.Percent) : SpellNumbers.Exact(ShareOf(cast, part.DamagePercent, null))) with
+        var hit = HitOf(cast, part.DamagePercent is null ? GrownBy(cast, PowerOf(cast, part.Percent)) : SpellNumbers.Exact(ShareOf(cast, part.DamagePercent, null))) with
         {
             Penetration = part.Ignores?.Contains(SpellPart.Resistance) == true ? double.PositiveInfinity : part.Penetration ?? 0, PastBarriers = part.Ignores?.Contains(SpellPart.Barriers) == true,
             Settled = part.DamagePercent is not null, Struck = part.DamagePercent is null ? [] : [.. cast.Struck], Charge = cast.At is null ? LetGo(cast.Caster) : 1,

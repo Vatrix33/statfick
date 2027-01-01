@@ -237,11 +237,12 @@ public sealed partial class Battle
 
     internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any() || ClassEffects<HealingDisabled>(fighter).Any();
 
-    // What the two wear does to it; an inert one wears nothing.
+    // What the two wear does to it, an inert one wears nothing; and what lasts on the one who gives it.
     double HealingFactor(Fighter fighter, Fighter? healer)
     {
         static ActorSheet? Wearer(Fighter? of) => of is { Traits.Inert: false } ? of.Sheet : null;
-        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter));
+        var given = healer is null ? 0 : ClassTotal<HealingGivenPercent>(healer, effect => effect.Amount);
+        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter)) * Math.Max(0, 1 + given / 100);
     }
 
     /// <summary>The effects of a kind on the artifacts the fighter wears, the first slot's first, each with its artifact.</summary>

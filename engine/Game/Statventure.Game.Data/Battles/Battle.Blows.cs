@@ -258,7 +258,8 @@ public sealed partial class Battle
     {
         var (own, theirs) = (ValuesOf(attacker), ValuesOf(target));
         var race = target.Sheet.Race ?? "";
-        var percent = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount)
+        var taken = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount);
+        var percent = taken
             + (own.Attributes.Speed > theirs.Attributes.Speed ? EffectsOf<DamagePercentVsSlower>(weapon).Sum(effect => effect.Amount) : 0)
             + EffectsOf<DamagePercentVsRace>(weapon).Where(effect => effect.RaceIds.Contains(race)).Sum(effect => effect.Amount)
             + EffectsOf<DamagePercentVsWounded>(weapon).Where(effect => target.Sheet.Hp <= theirs.MaxHp * effect.HpPercent / 100)
@@ -285,7 +286,7 @@ public sealed partial class Battle
         var twice = !offHand && EffectsOf<SecondStrike>(weapon).FirstOrDefault() is { } second ? 1 - second.Amount / 100 : 1;
         var share = weapon.Item?.ElementShare;
         var element = attacker.Traits.AttackElement ?? weapon.Item?.Element ?? Physical;
-        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice), share is null ? [element] : [element, share.Element],
+        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice) + EachHitMore(attacker) * Math.Max(0, 1 + taken / 100), share is null ? [element] : [element, share.Element],
             KindOf(weapon), attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),

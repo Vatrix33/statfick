@@ -32,6 +32,7 @@ public sealed partial class Battle
         + ClassTotal<OutgoingAttackDamagePercent>(hit.By, effect => Counts(effect.AttackKinds, hit.Kind) ? effect.Amount : 0)
         + ClassTotal<OutgoingDamagePercentPerEnemy>(hit.By, effect => effect.Amount * Math.Min(FoesOf(hit.By).Count(), effect.MaximumEnemies))
         + ClassTotal<DamagePercentByUntouched>(hit.By, effect => Untouched(hit.By, effect.Amount, effect.CutoffPercent))
+        + ClassTotal<LowHpFury>(hit.By, fury => IsWounded(hit.By, fury.ThresholdPercent) ? fury.Amount : 0)
         + ClassTotal<DamagePercentVsLowHp>(hit.By, effect => IsWounded(target, effect.ThresholdPercent) ? effect.Amount : 0)
         + ClassTotal<DamagePercentVsStunned>(hit.By, effect => target.Bears<BattleEffect.Stun>() || target.Turns > 0 && target.LastLostTurn == target.Turns ? effect.Amount : 0);
 

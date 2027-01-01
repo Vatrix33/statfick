@@ -144,6 +144,10 @@ public sealed partial class Battle
             IncomingWeaponHitPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageDealtPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
             MaxHpPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            StatusFullAt => [new BattleEffect.Held(effect)],
+            HealingGivenPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            InterceptAllyAttackChance e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            LowHpFury e => [new BattleEffect.Held(e with { Amount = Of(e.Amount), Evasion = e.Evasion is { } evasion ? Of(evasion) : null })],
             _ => [],
         };
     }
@@ -156,12 +160,9 @@ public sealed partial class Battle
     {
         IncomingDefeatChanceTimes e => e.Times > 1,
         AllStatsPercentPerBloodSupply e => e.Amount < 0,
-        LowHpFury e => e.Amount < 0 || e.Evasion < 0,
-        InterceptAllyAttackChance e => e.Amount < 0,
-        HealingGivenPercent e => e.Amount < 0,
         DrainHealingPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
-        StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        StunChance or StunFor or ClassPoison => true,
         // The immunities, a duel, an ally that is guarded, a barrier.
         _ => false,
     };

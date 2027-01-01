@@ -55,10 +55,10 @@ public sealed partial class Battle
             SpellPart.MostWoundedOtherAlly => MostWounded(AlliesOf(caster).Where(ally => ally != picked)),
             SpellPart.MostAfflictedAlly => AlliesOf(caster).OrderByDescending(ally => ally.Effects.Count(timed => timed.Effect.Harmful)).Take(1),
             SpellPart.AllFallenAllies => FallenOf(caster),
-            // The bearer and the other one of a moment are only there where a part has waited for one (Battle.SpellCharges.cs), what a spell summoned only inside that part.
+            // The bearer and the other one of a moment are only there where a part has waited for one (Battle.SpellCharges.cs), what a spell summoned only where it does something itself (Battle.Summons.cs).
             SpellPart.Bearer => Standing(cast.At?.Bearer),
             SpellPart.Other => Standing(cast.At?.Other),
-            SpellPart.Summoned => [],
+            SpellPart.Summoned => cast.Caster.CalledWith is not null ? Standing(caster) : [],
             _ => cast.At is { } moment ? Standing(moment.Owner) : [caster],
         };
         return [.. All().Where(one => Holds(part.When, one, cast))];

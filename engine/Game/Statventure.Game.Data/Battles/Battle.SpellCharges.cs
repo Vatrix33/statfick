@@ -20,7 +20,7 @@ public sealed partial class Battle
         /// <summary>It is a strike of the spell's own, only later (Ball Lightning): it may miss, set off reactions and be answered as the cast's own (GM7-23).</summary>
         public bool Strikes { get; init; }
 
-        /// <summary>It lies on an enemy: what it takes is a toll as Burning's is, which goes on when its caster has fallen (GM5-7).</summary>
+        /// <summary>It lies on an enemy, or its bearer has fallen: what it takes is a toll as Burning's is, which goes on when its caster has fallen (GM5-7).</summary>
         public bool Toll { get; init; }
     }
 
@@ -47,7 +47,7 @@ public sealed partial class Battle
     // Whose doing a lasting effect is, whether they stand or not.
     Fighter? OwnerOf(TimedEffect timed) => timed.By is { } id ? Find(id) : null;
 
-    static Cause SpellOf(TimedEffect timed) => new(CauseKind.Spell, timed.Key.StartsWith(OfSpell, StringComparison.Ordinal) ? timed.Key[OfSpell.Length..] : timed.Key, timed.Name);
+    static Cause SpellOf(TimedEffect timed) => new(CauseKind.Spell, new[] { OfSpell, OfSummon }.FirstOrDefault(begins => timed.Key.StartsWith(begins, StringComparison.Ordinal)) is { } begins ? timed.Key[begins.Length..] : timed.Key, timed.Name);
 
     const string OfSpell = "spell:";
 
@@ -83,43 +83,51 @@ public sealed partial class Battle
     // ---------- Moments ----------
 
     /// <summary>
-    /// A moment comes for somebody: what waits on them for it plays, what came first first. The fallen do nothing (GM5-7), and nobody answers one who has fallen.
+    /// A moment comes for somebody: what waits on them for it plays, what came first first, then what one who was called holds for them. The fallen do nothing (GM5-7) but what
+    /// they do as they fall, and nobody answers one who has fallen.
     /// </summary>
     /// <param name="amount">What the blow or the spell took, or what was healed: what a share of it is a share of.</param>
     /// <param name="only">Which of those that wait for such a moment it is one for (a status, an element); none: all.</param>
     void AtMoment(Fighter bearer, string moment, Fighter? other = null, HitKind? kind = null, double amount = 0, Func<SpellPart.Trigger, bool>? only = null)
     {
+        var (answers, falls) = (moment is SpellPart.Trigger.Struck or SpellPart.Trigger.Missed, moment == SpellPart.Trigger.Falls);
         foreach (var name in bearer.Effects.Where(timed => timed.Effect is BattleEffect.Trigger waits && waits.Part.At == moment).Select(timed => NameOf(bearer, timed)).ToList())
         {
-            var answers = moment is SpellPart.Trigger.Struck or SpellPart.Trigger.Missed;
-            if (!bearer.Alive || answers && other is not { Alive: true })
-                return;
+            if (!bearer.Alive && !falls || answers && other is not { Alive: true })
+                break;
             // As it is by now: one before it may have ended it.
             if (bearer.Effects.FirstOrDefault(timed => NameOf(bearer, timed).Equals(name)) is not { Effect: BattleEffect.Trigger waits } timed
                 || kind is { } its && !Counts(waits.Part.AttackKinds ?? [], its) || only?.Invoke(waits.Part) == false
                 || waits.Part.UsesEachTurn is { } most && waits.LastIn == bearer.Turns && waits.TimesThen >= most)
                 continue;
             // A blow is answered by whoever bore it, as thorns and traps are theirs; what somebody is given is its caster's, as a Blessing's healing is, or its bearer's own once
-            // that one has fallen. What lies on an enemy is its caster's always.
+            // that one has fallen. What lies on an enemy is its caster's always, what one who was called has by its spell its own.
             var owner = OwnerOf(timed);
-            var caster = waits.Harms ? owner : owner is not { Alive: true } || answers || moment is SpellPart.Trigger.Hits or SpellPart.Trigger.Attacks ? bearer : owner;
+            var caster = waits.Harms ? owner : waits.Part.To == SpellPart.Summoned || owner is not { Alive: true } || answers || moment is SpellPart.Trigger.Hits or SpellPart.Trigger.Attacks ? bearer : owner;
             if (caster is null || !_playing.Add(name))
                 continue;
             if (waits is not { Left: null, Part.UsesEachTurn: null })
                 Swap(bearer, timed, waits.Left <= 1 ? null : waits with { Left = waits.Left - 1, LastIn = bearer.Turns, TimesThen = waits.LastIn == bearer.Turns ? waits.TimesThen + 1 : 1 });
             var cast = Played(timed, waits.Cast, waits.Part.Then, caster, waits.Harms ? bearer : other,
-                new(bearer, other, kind, owner, waits.Cast.Place) { Strikes = moment == SpellPart.Trigger.TurnStart && !waits.Harms, Toll = waits.Harms });
-            if (amount > 0 && moment != SpellPart.Trigger.Heals)
-            {
-                var struck = moment == SpellPart.Trigger.Hits ? other! : bearer;
-                Count(cast, [struck], [amount]);
-                cast.OfTheBlow = true;
-                cast.Struck.Add(struck);
-            }
-            cast.Done = amount;
-            Happens(cast);
+                new(bearer, other, kind, owner, waits.Cast.Place) { Strikes = moment == SpellPart.Trigger.TurnStart && !waits.Harms, Toll = waits.Harms || falls });
+            PlayAt(cast, moment, amount);
             _playing.Remove(name);
         }
+        AtMomentOfOthers(bearer, moment, other, kind, amount, only);
+    }
+
+    // What waited plays, with what the blow or the healing it waited for has done.
+    void PlayAt(Casting cast, string moment, double amount)
+    {
+        if (amount > 0 && moment != SpellPart.Trigger.Heals)
+        {
+            var struck = moment == SpellPart.Trigger.Hits ? cast.At!.Other! : cast.At!.Bearer;
+            Count(cast, [struck], [amount]);
+            cast.OfTheBlow = true;
+            cast.Struck.Add(struck);
+        }
+        cast.Done = amount;
+        Happens(cast);
     }
 
     // A blow or a spell has struck an enemy: what waits on the striker for that, then what the one struck answers.
@@ -218,6 +226,7 @@ public sealed partial class Battle
     {
         var part when WaitsForAStep(part) || GivesNothing(cast, part) => false,
         SpellPart.Drain or SpellPart.ManaBurn or SpellPart.Damage { DamagePercent: not null } => false,
+        SpellPart.Summon call => !IsCrowded(cast.Caster, cast.Cause.Id, call),
         SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
         SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
         { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => OpponentsOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
