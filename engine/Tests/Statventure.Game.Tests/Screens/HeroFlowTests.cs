@@ -71,7 +71,7 @@ public class HeroFlowTests
         Assert.True(s.Races.Showing);
         Assert.False(s.Sheet!.Showing || s.Start.Showing);
         // A GM1 character (save.game version 1, a name only) upgrades to a hero with no race and no look: it needs the flow.
-        var v1 = new SaveGame.V1 { Name = "Ser Alrik" }.Upgrade();
+        var v1 = (SaveGame)LibraryRecords.Load("save.game", "ser-alrik", ".rec");
         Assert.True(HeroFlow.Needs(v1, Data(s)));
     }
 

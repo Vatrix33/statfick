@@ -1,0 +1,75 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Snowfields",
+  "regions": [
+    "high-stoneveil",
+    "stoneveil-summit"
+  ],
+  "seasons": [],
+  "tones": {
+    "boulder1": {
+      "lit": "#c4c6cf",
+      "shadow": "#858a9c",
+      "strength": 1
+    },
+    "boulder2": {
+      "lit": "#afb2be",
+      "shadow": "#757a8e",
+      "strength": 1
+    },
+    "boulder3": {
+      "lit": "#8f93a4",
+      "shadow": "#5f6379",
+      "strength": 1
+    },
+    "bouldertop": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "ledge": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "stem": {
+      "lit": "#8d9a7c",
+      "shadow": "#626f62",
+      "strength": 1
+    },
+    "stem2": {
+      "lit": "#a0ab8a",
+      "shadow": "#6f7b6b",
+      "strength": 1
+    },
+    "swell": {
+      "lit": "#f5f9fd",
+      "shadow": "#c9d9ea",
+      "strength": 1
+    },
+    "gap": {
+      "lit": "#3f6f9c",
+      "shadow": "#2f527c",
+      "strength": 1
+    },
+    "crackfern1": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "crackfern2": {
+      "lit": "#e3edf6",
+      "shadow": "#a9bdd4",
+      "strength": 1
+    },
+    "drift1": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    }
+  },
+  "some": []
+}

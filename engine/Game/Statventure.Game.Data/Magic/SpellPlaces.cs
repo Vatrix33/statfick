@@ -10,8 +10,8 @@ namespace Statventure.Game.Data.Magic;
 /// <c>…Percent</c> without that word (<c>{share}</c> is <c>sharePercent</c>; <c>{percent}</c> alone stays). A place names the first part that
 /// has such a number, those inside a part after the part itself; numbers before it lead to one part: <c>{2.turns}</c> the second part's,
 /// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
-/// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what its condition asks of the HP
-/// <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
+/// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what the part's condition asks of the
+/// HP, or else that "more"'s, <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
 /// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>. What a status takes or heals each
 /// turn is shown times its strength, as the battle takes it.
 /// </summary>
@@ -23,15 +23,28 @@ static partial class SpellPlaces
     /// <summary>A number a place stands for: the field that holds it, with its unit, and what stands there.</summary>
     internal readonly record struct Found(FieldShape Field, double Value);
 
-    [GeneratedRegex(@"\{([^{}]*)\}(?<turns> turns?\b)?", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:\b(?<article>[Aa])n? )?\{([^{}]*)\}(?<turns> turns?\b)?", RegexOptions.CultureInvariant)]
     private static partial Regex Places();
 
     /// <summary>The places of a text, as written between the braces.</summary>
     public static IEnumerable<string> In(string text) => Places().Matches(text).Select(match => match.Groups[1].Value);
 
-    /// <summary>The text with each place filled; "turn" or "turns" right after one goes by the number that stands there.</summary>
+    /// <summary>
+    /// The text with each place filled; "turn" or "turns" right after one, and "a" or "an" right before it, go by the number that stands there.
+    /// </summary>
     public static string Fill(string text, Func<string, string> with) => Places().Replace(text, match =>
-        with(match.Groups[1].Value) is var number && match.Groups["turns"].Success ? number + (number == "1" ? " turn" : " turns") : number);
+    {
+        var number = with(match.Groups[1].Value);
+        var article = match.Groups["article"] is { Success: true } a ? a.Value + (BeginsWithAVowel(number) ? "n " : " ") : "";
+        return article + number + (!match.Groups["turns"].Success ? "" : number == "1" ? " turn" : " turns");
+    });
+
+    // Whether a number read aloud begins with a vowel: eight, eighty, eight hundred, eleven, eighteen, eleven thousand. With no comma for the thousands, as Shown writes it.
+    static bool BeginsWithAVowel(string number)
+    {
+        var whole = number.TakeWhile(char.IsAsciiDigit).Count();
+        return number.StartsWith('8') || whole % 3 == 2 && (number.StartsWith("11", StringComparison.Ordinal) || number.StartsWith("18", StringComparison.Ordinal));
+    }
 
     /// <summary>A number as a text shows it: without its sign, which the words say (<c>loses 10%</c>), and with "%" where the field is a percentage.</summary>
     public static string Shown(double value, FieldShape field) => JsValues.ToJsString(Math.Abs(value)) + (field.Unit == "%" ? "%" : "");
@@ -89,9 +102,9 @@ static partial class SpellPlaces
 
     static Found? InMore(SpellPart part, string name)
     {
-        if (name is not ("more" or "most") || SpellRules.MoreOf(part) is not { Count: > 0 } more)
+        if (SpellRules.MoreOf(part) is not [var more, ..])
             return null;
-        return InFields(more[0], name == "more" ? "percent" : "most");
+        return name is "more" or "most" ? InFields(more, name == "more" ? "percent" : "most") : more.When is { } when ? InFields(when, name) : null;
     }
 
     static Found? InFields(object record, string name)

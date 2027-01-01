@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.status": 1
+  },
+  "name": "Lesser Cascade",
+  "element": "water",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 20,
+  "repeatManaPercent": 10,
+  "priceSilver": 1400,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.46,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 15,
+          "per": "casts-in-a-row"
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 25,
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "A building torrent of water that deals {power} Water damage, with a {chance} chance to Soak the target. Each cast in a row deals {more} more and costs {repeatMana} more Mana.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 600
+}

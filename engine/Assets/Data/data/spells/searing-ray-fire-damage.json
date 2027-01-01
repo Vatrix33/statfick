@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.change-status": 1,
+    "spell.status": 1,
+    "spell.condition": 1
+  },
+  "name": "Searing Ray",
+  "element": "fire",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.46,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.change-status",
+      "to": "target",
+      "status": "burning",
+      "renews": true
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "without": "burning"
+      },
+      "chance": 30,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Sear one enemy with a ray of fire for {power} Fire damage; if it is Burning, its fire is renewed, otherwise it has a {chance} chance to catch fire.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 571
+}

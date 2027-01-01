@@ -1,0 +1,242 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1,
+    "world.look-some": 1
+  },
+  "name": "Trees",
+  "regions": [],
+  "seasons": [],
+  "tones": {
+    "leaf1": {
+      "lit": "#8fce55",
+      "shadow": "#579a3d",
+      "strength": 1
+    },
+    "leaf2": {
+      "lit": "#7abf4c",
+      "shadow": "#468a3a",
+      "strength": 1
+    },
+    "leaf3": {
+      "lit": "#a6d65c",
+      "shadow": "#6ba842",
+      "strength": 1
+    },
+    "pine1": {
+      "lit": "#3fa06b",
+      "shadow": "#226a4b",
+      "strength": 1
+    },
+    "pine2": {
+      "lit": "#35905f",
+      "shadow": "#1d5d44",
+      "strength": 1
+    },
+    "pine3": {
+      "lit": "#4fae72",
+      "shadow": "#2b7550",
+      "strength": 1
+    },
+    "jungle1": {
+      "lit": "#3fa845",
+      "shadow": "#1f7238",
+      "strength": 1
+    },
+    "jungle2": {
+      "lit": "#5cbb45",
+      "shadow": "#2f8438",
+      "strength": 1
+    },
+    "jungle3": {
+      "lit": "#2f9650",
+      "shadow": "#186340",
+      "strength": 1
+    },
+    "palm1": {
+      "lit": "#86c94a",
+      "shadow": "#4c9238",
+      "strength": 1
+    },
+    "palm2": {
+      "lit": "#a4d455",
+      "shadow": "#639f3c",
+      "strength": 1
+    },
+    "frost1": {
+      "lit": "#6fb7a8",
+      "shadow": "#3f7f84",
+      "strength": 1
+    },
+    "frost2": {
+      "lit": "#82c4b6",
+      "shadow": "#4b8d92",
+      "strength": 1
+    },
+    "dusk1": {
+      "lit": "#3d6c78",
+      "shadow": "#1f3f55",
+      "strength": 1
+    },
+    "dusk2": {
+      "lit": "#4a7a80",
+      "shadow": "#28495c",
+      "strength": 1
+    },
+    "dusk3": {
+      "lit": "#55688e",
+      "shadow": "#303f66",
+      "strength": 1
+    },
+    "scrub1": {
+      "lit": "#b9b254",
+      "shadow": "#848039",
+      "strength": 1
+    },
+    "scrub2": {
+      "lit": "#cfb75a",
+      "shadow": "#97803a",
+      "strength": 1
+    },
+    "scrub3": {
+      "lit": "#97a852",
+      "shadow": "#66783a",
+      "strength": 1
+    },
+    "snow": {
+      "lit": "#ffffff",
+      "shadow": "#b9cfe6",
+      "strength": 1
+    },
+    "trunk": {
+      "lit": "#8a5c3c",
+      "shadow": "#583722",
+      "strength": 1
+    },
+    "bark": {
+      "lit": "#a9835c",
+      "shadow": "#73523a",
+      "strength": 1
+    },
+    "dead1": {
+      "lit": "#b3a08c",
+      "shadow": "#776556",
+      "strength": 1
+    },
+    "dead2": {
+      "lit": "#9a8675",
+      "shadow": "#645447",
+      "strength": 1
+    },
+    "char": {
+      "lit": "#5a4c55",
+      "shadow": "#30282f",
+      "strength": 1
+    },
+    "nut": {
+      "lit": "#7a4a2c",
+      "shadow": "#4e2c1a",
+      "strength": 1
+    },
+    "ember": {
+      "lit": "#ffb13b",
+      "shadow": "#ff6a1f",
+      "glow": "#ff7a20",
+      "strength": 1.6
+    }
+  },
+  "some": [
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-broad-deep"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#66ad49",
+          "shadow": "#3e8134",
+          "strength": 1
+        },
+        "leaf2": {
+          "lit": "#57a041",
+          "shadow": "#327331",
+          "strength": 1
+        },
+        "leaf3": {
+          "lit": "#77b34f",
+          "shadow": "#4d8d38",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-pine-deep"
+      ],
+      "tones": {
+        "pine1": {
+          "lit": "#2d865c",
+          "shadow": "#185940",
+          "strength": 1
+        },
+        "pine2": {
+          "lit": "#267851",
+          "shadow": "#144e3a",
+          "strength": 1
+        },
+        "pine3": {
+          "lit": "#389262",
+          "shadow": "#1e6244",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-dusk-deep"
+      ],
+      "tones": {
+        "dusk1": {
+          "lit": "#2b5a67",
+          "shadow": "#163449",
+          "strength": 1
+        },
+        "dusk2": {
+          "lit": "#35666e",
+          "shadow": "#1c3d4f",
+          "strength": 1
+        },
+        "dusk3": {
+          "lit": "#3d577a",
+          "shadow": "#223457",
+          "strength": 1
+        }
+      }
+    },
+    {
+      "oneIn": 1,
+      "models": [
+        "crown-jungle-deep"
+      ],
+      "tones": {
+        "jungle1": {
+          "lit": "#2d8d3b",
+          "shadow": "#165f30",
+          "strength": 1
+        },
+        "jungle2": {
+          "lit": "#429d3b",
+          "shadow": "#216e30",
+          "strength": 1
+        },
+        "jungle3": {
+          "lit": "#217e44",
+          "shadow": "#115337",
+          "strength": 1
+        }
+      }
+    }
+  ]
+}

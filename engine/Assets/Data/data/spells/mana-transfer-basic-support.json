@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.give-mana": 1
+  },
+  "name": "Mana Transfer",
+  "element": "basic",
+  "tier": 3,
+  "kind": "support",
+  "target": "other-ally",
+  "actionPoints": 3,
+  "mana": 10,
+  "priceSilver": 3300,
+  "power": {
+    "base": 8,
+    "primary": "mind",
+    "primaryRatio": 0.46,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.13
+  },
+  "parts": [
+    {
+      "$type": "spell.give-mana",
+      "to": "ally",
+      "percent": 100,
+      "gainPercent": 120
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Pour your own Mana into an ally: you give up to {power} Mana, and they gain it plus a fifth more.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1012
+}

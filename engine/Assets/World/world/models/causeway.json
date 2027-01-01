@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.model-tile": 1,
+    "world.stance": 1
+  },
+  "name": "Causeway",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/causeway-near",
+        "models/map/landmarks/causeway-mid",
+        "models/map/landmarks/causeway-far"
+      ]
+    }
+  ],
+  "tile": {
+    "across": 16
+  },
+  "stance": {
+    "room": 8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.1,
+    "allFrom": 0.1,
+    "shadow": true,
+    "lies": false,
+    "tall": 5.3,
+    "covers": false
+  }
+}

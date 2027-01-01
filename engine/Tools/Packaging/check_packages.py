@@ -3,7 +3,8 @@
 Tools/Scripts/check-packages.sh, which says how; Linux only (Q15: the Windows archives are checked here too).
 
 Each archive is unpacked into a scratch folder and held to the rules below; every broken rule is reported, and the
-check fails if any is. --self-test breaks each archive one rule at a time and shows that each break is caught.
+check fails if any is. --self-test holds the area packs' names to the engine's, then breaks each archive one rule at a
+time and shows that each break is caught.
 """
 import fnmatch
 import hashlib
@@ -50,9 +51,10 @@ SOURCE_LINK = bytes.fromhex("560511cc91a0384d9fec25ab9a351a6a")
 CAPTURE_FRAMES = "30"
 RUN_SECONDS = 180
 # The game's packs as the engine mounts them (S3-4 as the user's Q77 of GM2 changed it; Application.AreaPacks and
-# IsModelsPackName): the six area packs by name and the models packs beside models.pak, models-<name>.pak (lower case,
-# a name after the dash). A file in packs/ that is neither is never read by the game.
-AREA_PACKS = ("models", "audio", "ui", "rooms", "world", "data")
+# IsModelsPackName): the eight area packs by name and the models packs beside models.pak, models-<name>.pak (lower case,
+# a name after the dash). A file in packs/ that is neither is never read by the game. (The self-test holds the list to
+# the engine's.)
+AREA_PACKS = ("models", "audio", "ui", "rooms", "world", "ground", "scatter", "data")
 MODELS_PACK_PREFIX = "models-"
 # GitHub refuses a pushed file larger than 100 MiB (the reason for Q77's pack per race): a committed pack is at most that.
 PACK_MOST = 100 * 1024 * 1024
@@ -790,7 +792,7 @@ def main(argv):
             listing = True
         else:
             archives.append(os.path.abspath(argument))
-    if not archives:
+    if not archives and not self_test:
         sys.exit("usage: check_packages.py [--no-run | --self-test | --listing] <archive>...")
     work = tempfile.mkdtemp(prefix="check-packages.", dir=os.environ.get("CHECK_PACKAGES_WORK"))
     try:

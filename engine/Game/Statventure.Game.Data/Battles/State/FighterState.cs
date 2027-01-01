@@ -31,14 +31,14 @@ public sealed record FighterState
     [Field(6)] [Help("The id of who called it into the battle (none: it came by itself).")]
     public string? SummonedBy { get; init; }
 
-    [Field(7)] [Help("The creature it was called as.")]
+    [Field(7)] [Help("The file it is made from: the creature it was called as, or the enemy it is.")]
     public string? CalledAs { get; init; }
 
     /// <summary>Its sheet as it is now; none: the save has it elsewhere (the hero's), and it is handed in as the battle is opened.</summary>
     [Field(8)] [Help("Its sheet as it is now (none: the save has it elsewhere, as the hero's).")]
     public ActorSheet? Sheet { get; init; }
 
-    /// <summary>The battle's fixed maximum of HP; none: worked out as the battle is opened.</summary>
+    /// <summary>The battle's fixed maximum of HP, without what lasts on it and raises it (<see cref="Fighter.FixedMaxHp"/>); none: worked out as the battle is opened.</summary>
     [Field(9)] [Help("Its maximum HP, fixed for the battle.")]
     public double? MaxHp { get; init; }
 
@@ -87,6 +87,9 @@ public sealed record FighterState
     [Field(23)] [Help("The last damage it took, the latest last.")]
     public IReadOnlyList<DamageTaken> DamageHistory { get; init; } = [];
 
+    [Field(44)] [Help("The id of the spell that called it (none: something else did, or it came by itself).")]
+    public string? CalledWith { get; init; }
+
     /// <summary>
     /// With every number in its range, its sheet's too, and without effects that are broken or that the data no longer has
     /// (<see cref="BattleState.Corrected(BattleRules, IReadOnlyDictionary{string, ActorSheet})"/>).
@@ -96,11 +99,12 @@ public sealed record FighterState
         var turns = BattleState.Turns(Turns);
         // Without one the battle fixes it anew.
         double? maxHp = MaxHp >= 1 ? Math.Floor(MaxHp.Value) : null, maxMana = MaxMana >= 0 ? Math.Floor(MaxMana.Value) : null;
+        List<TimedEffect> effects = [.. Effects.Where(timed => IsWhole(timed, rules) && IsAllowed(timed)).Select(timed => Corrected(timed, turns, rules))];
         return this with
         {
             Number = Number is > 0 ? Number : null,
             Traits = Traits with { Bounty = BattleState.Corrected(Traits.Bounty) },
-            Sheet = Sheet is { } sheet ? Corrected(sheet, maxHp, maxMana, rules) : null,
+            Sheet = Sheet is { } sheet ? Corrected(sheet, maxHp is { } hp ? Fighter.MaxHpWith(hp, TimedTotals.Of(effects).MaxHpPercent) : null, maxMana, rules) : null,
             MaxHp = maxHp,
             MaxMana = maxMana,
             NaturalArmor = Math.Max(0, NaturalArmor),
@@ -108,9 +112,9 @@ public sealed record FighterState
             Meter = Math.Clamp(Meter, 0, TurnMeter.Full + 1),
             Turns = turns,
             LastLostTurn = Math.Clamp(LastLostTurn, 0, turns),
-            Effects = [.. Effects.Where(timed => IsWhole(timed, rules) && IsAllowed(timed)).Select(timed => Corrected(timed, turns, rules))],
+            Effects = effects,
             Barrier = Math.Max(0, Barrier),
-            Waiting = new(Math.Max(0, Waiting.Roots), Math.Max(0, Waiting.Stagger), Math.Max(0, Waiting.Traps)),
+            Waiting = new(Math.Max(0, Waiting.Roots), Math.Max(0, Waiting.Stagger), Math.Max(0, Waiting.Traps), Math.Max(0, Waiting.Spells)),
             Classes = Classes with
             {
                 Skills = new Dictionary<string, SkillState>(Classes.Skills.Select(used => KeyValuePair.Create(used.Key,
@@ -124,13 +128,17 @@ public sealed record FighterState
                 // One more than the largest number there is would be the least.
                 HitsWithoutCrit = BattleState.Turns(Tally.HitsWithoutCrit), CritsInARow = BattleState.Turns(Tally.CritsInARow), CountedAttacks = BattleState.Turns(Tally.CountedAttacks),
                 EvadedPercent = Math.Max(0, Tally.EvadedPercent), Kills = BattleState.Turns(Tally.Kills),
-                Charges = new Dictionary<string, int>(Tally.Charges.Where(charge => charge.Value > 0).Select(charge => KeyValuePair.Create(charge.Key, BattleState.Turns(charge.Value)))),
+                Charges = Above0(Tally.Charges),
+                CastsInARow = Tally.LastSpell is null ? 0 : BattleState.Turns(Tally.CastsInARow), CastsByElement = Above0(Tally.CastsByElement),
             },
             Memory = Memory with { History = [.. Memory.History.TakeLast(MindMemory.Remembered)] },
             DamageSum = Math.Max(0, DamageSum),
             DamageHistory = [.. DamageHistory.TakeLast(Battle.DamageRemembered)],
         };
     }
+
+    static Dictionary<string, int> Above0(IReadOnlyDictionary<string, int> counts) =>
+        new(counts.Where(count => count.Value > 0).Select(count => KeyValuePair.Create(count.Key, BattleState.Turns(count.Value))));
 
     // As the old game: an enemy's level may be above a hero's (Limitless). A race the data doesn't have is none, as it is for every rule.
     static ActorSheet Corrected(ActorSheet sheet, double? maxHp, double? maxMana, BattleRules rules)
@@ -172,6 +180,8 @@ public sealed record FighterState
         BattleEffect.TimedBarrier barrier => barrier.Amount > 0,
         BattleEffect.Held held => held.Hits is null or > 0,
         BattleEffect.Trap trap => trap.Left > 0,
+        BattleEffect.Trigger waits => waits.Left is null or > 0,
+        BattleEffect.Charge charge => charge.Left is null or > 0,
         _ => true,
     };
 
@@ -181,6 +191,7 @@ public sealed record FighterState
         Effect = timed.Effect is BattleEffect.SavedStatus status ? status with
         {
             Stacks = Math.Clamp(status.Stacks, 1, Math.Max(1, rules.Elements.Statuses[status.Id].MostStacks)), Strength = Math.Max(0, status.Strength), Amount = Math.Max(0, status.Amount),
+            Turns = Math.Clamp(status.Turns, 0, BattleState.Longest),
         } : timed.Effect,
         Aftermath = [.. timed.Aftermath.Where(after => after.Effect is not BattleEffect.SavedStatus).Select(after => after with { Turns = BattleState.Turn(after.Turns, 0) })],
     };

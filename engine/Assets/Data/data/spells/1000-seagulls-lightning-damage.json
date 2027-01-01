@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.charge": 1,
+    "spell.status": 1
+  },
+  "name": "1000 Seagulls",
+  "element": "lightning",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1425,
+  "power": {
+    "base": 3,
+    "primary": "intelligence",
+    "primaryRatio": 0.19,
+    "secondary": "speed",
+    "secondaryRatio": 0.06
+  },
+  "parts": [
+    {
+      "$type": "spell.charge",
+      "to": "self",
+      "percent": 100,
+      "attacks": 3,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 15,
+          "status": "shocked"
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "A thousand seagulls of lightning follow your weapon: your next three attacks each deal {power} more Lightning damage, with a {chance} chance to Shock.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 760
+}

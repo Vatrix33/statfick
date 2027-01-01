@@ -1,3 +1,4 @@
+using Statventure.Audio;
 using Statventure.Game.Sounds;
 using Statventure.Packs;
 using Statventure.Tests.Infrastructure;
@@ -91,13 +92,32 @@ public class SoundNamesTests
         Assert.Empty(SoundNames.BattleSilent);
     }
 
-    /// <summary>The committed <c>audio.pak</c> (GM1 step 4's, GM2 step 12's and GM3 step 17's patches) holds a record at each name's patch path, and no other effect.</summary>
+    /// <summary>
+    /// The map's and the weather's eighteen (GM4 step C9; Docs/Game/World.md, "How it works", C9), in the order the user was asked;
+    /// none of them an action's sound, and the held ones those the data holds.
+    /// </summary>
+    [Fact]
+    public void TheMapsEighteenNames()
+    {
+        Assert.Equal(
+            ["travel-step", "travel-hoof", "boat-waves", "boat-swell", "boat-creak", "caravan-wheels", "caravan-goods", "rain", "rain-heavy", "rain-drop", "thunder",
+             "wind", "wind-gale", "hail", "hail-grain", "destination-set", "arrival", "region-entered"],
+            MapSoundNames.All);
+        Assert.Equal(18, MapSoundNames.All.Except(SoundNames.All, StringComparer.Ordinal).Count());
+        using var data = new VirtualFileSystem([Mount.Pack(Path.Combine(TestPaths.Packs, "audio.pak"))]);
+        Assert.Equal(MapSoundNames.Held, MapSoundNames.All.Where(name => data.Load<EffectPatch>(SoundNames.PatchPath(name)).Held));
+    }
+
+    /// <summary>
+    /// The committed <c>audio.pak</c> (GM1 step 4's, GM2 step 12's, GM3 step 17's, GM5 step D5's, GM6 step C7's and GM4 step C9's patches) holds
+    /// a record at each name's patch path, and no other effect.
+    /// </summary>
     [Fact]
     public void TheCommittedSoundPackHasAPatchForEachName()
     {
         using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, "audio.pak"));
         var effects = pack.Entries.Where(e => e.Path.StartsWith("audio/effects/", StringComparison.Ordinal)).ToList();
-        Assert.Equal(SoundNames.All.Select(SoundNames.PatchPath).Order(StringComparer.Ordinal), effects.Select(e => e.Path).Order(StringComparer.Ordinal));
+        Assert.Equal(SoundNames.All.Concat(MapSoundNames.All).Select(SoundNames.PatchPath).Order(StringComparer.Ordinal), effects.Select(e => e.Path).Order(StringComparer.Ordinal));
         Assert.All(effects, e => Assert.True(e.IsRecord, e.Path));
     }
 }

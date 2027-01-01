@@ -102,6 +102,32 @@ public class MusicLibraryTests
         RecordFixtures.Ensure("two-themes", new ThemeOrder { Themes = ["alder-vale", "combat@alder-vale"] });
         RecordFixtures.Ensure("every-field", SampleEffect);
         RecordFixtures.Ensure("defaults", new EffectPatch { Layers = [new() { Source = EffectSource.Sine, Length = 0.1 }] });
+        // Version 2 (GM4 step A8): held.
+        RecordFixtures.Ensure("held", SampleEffect with { Held = true });
+        // Version 2 (GM4 step B9): the seed.
+        RecordFixtures.Ensure("seeded", SampleTheme() with { Seed = 4151950114 });
+    }
+
+    /// <summary>A version 1 theme reads as one without a seed; the rest as it was.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void AThemeOfVersionOneHasNoSeed(string extension)
+    {
+        var (value, table) = RecordFixtures.Load("audio.theme", "every-field", extension);
+        Assert.Contains(("audio.theme", 1, true), table);
+        RecordAssert.Equal(SampleTheme() with { Seed = null }, value);
+    }
+
+    /// <summary>A version 1 patch reads as one that sounds once; the rest as it was.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void APatchOfVersionOneSoundsOnce(string extension)
+    {
+        var (value, table) = RecordFixtures.Load("audio.effect", "every-field", extension);
+        Assert.Contains(("audio.effect", 1, true), table);
+        RecordAssert.Equal(SampleEffect with { Held = false }, value);
     }
 
     /// <summary>The JSON names are the records' own (Q22), and a patch left on its defaults reads them back (the effect fixtures' JavaScript states the same defaults).</summary>
@@ -626,7 +652,7 @@ public class MusicLibraryTests
             new Dictionary<string, RoomSpec> { ["hall"] = new(1.2, 0.5, 0.3) }, new Dictionary<string, EffectPatch>());
         var a = new AudioSystem(new AudioGraph(22050, 2), game);
         var b = new AudioSystem(new AudioGraph(22050, 2), small);
-        Assert.Equal(55, a.Music.Themes.Count);
+        Assert.Equal(62, a.Music.Themes.Count);
         Assert.Equal(["alder-vale"], b.Music.Themes);
         b.Music.Play("alder-vale");
         Assert.Throws<ArgumentException>(() => b.Music.Play("combat"));
@@ -651,25 +677,27 @@ public class MusicLibraryTests
     // ---------------- The committed audio.pak ----------------
 
     /// <summary>
-    /// The committed pack: the old game's 55 themes in MusicThemes.all()'s order, 34 instruments, 21 percussion voices,
-    /// 7 rooms (Q1, Q21), and the game's 65 sound effects (GM1 step 4's 8, GM2 step 12's 7, GM3 step 17's 5, GM6 step C7's 8, GM5 step D5's 37; GameSoundsTests).
+    /// The committed pack: the old game's 55 themes in MusicThemes.all()'s order, then the seven of GM4 step B9, 34 instruments,
+    /// 21 percussion voices, 7 rooms (Q1, Q21), the game's 65 sound effects (GM1 step 4's 8, GM2 step 12's 7, GM3 step 17's 5, GM6 step C7's 8,
+    /// GM5 step D5's 37; GameSoundsTests) and the map's 18 (GM4 step C9; MapSoundsTests).
     /// </summary>
     [Fact]
     public void TheCommittedPackHoldsTheGamesMusic()
     {
         var library = TestMusic.Library;
-        Assert.Equal(55, library.Themes.Count);
+        Assert.Equal(55 + 7, library.Themes.Count);
         Assert.Equal(["alder-vale", "stoneveil-foothills"], library.Themes.Take(2));
         Assert.Equal(["combat", "combat@alder-vale"], library.Themes.Skip(17).Take(2));
-        Assert.Equal("nygheir-the-scarred", library.Themes[^1]);
+        Assert.Equal("nygheir-the-scarred", library.Themes[54]);
+        Assert.Equal(NewThemes.All.Select(t => t.Id), library.Themes.Skip(55));
         Assert.Equal(34, library.Instruments.Count);
         Assert.Contains("lowSpiccato", library.Instruments.Keys);
         Assert.Equal(21, library.Percussion.Count);
         Assert.Equal(["cathedral", "cavern", "chamber", "forest", "hall", "mountain", "open"], library.Rooms.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(GameSounds.Names.Order(StringComparer.Ordinal), library.Effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(GameSounds.Names.Concat(MapSounds.Names).Order(StringComparer.Ordinal), library.Effects.Keys.Order(StringComparer.Ordinal));
         using var pack = PackFile.Open(TestMusic.Pack);
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(55 + 34 + 21 + 7 + 1 + 65, pack.Entries.Count);
+        Assert.Equal(55 + 7 + 34 + 21 + 7 + 1 + 65 + 18, pack.Entries.Count);
         Assert.Contains(pack.Entries, e => e.Path == "audio/themes/combat.alder-vale");
         Assert.Contains(pack.Entries, e => e.Path == "audio/instruments/low_spiccato");
     }

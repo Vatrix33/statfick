@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -32,6 +33,12 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 
     /// <summary>The elements' statuses and reactions.</summary>
     public BattleElements Elements { get; init; } = BattleElements.None;
+
+    /// <summary>The spells there are (GM7 step A8; none until step C3 hands the game's to its battles).</summary>
+    public SpellCatalogue Spells { get; init; } = SpellCatalogue.None;
+
+    /// <summary>For the tests alone: a spell with parts that no rule knows yet can be cast, and does the rest (<see cref="LaterSteps"/>).</summary>
+    internal bool PlaysUnfinishedSpells { get; init; }
 }
 
 /// <summary>
@@ -113,14 +120,14 @@ public sealed partial class Battle
             fighter.NaturalArmor = Rules.Items.WornDefenseItems(fighter.Sheet).Count > 0 ? 0 : CombatRules.NaturalArmor(fighter.Sheet.Level);
     }
 
-    // As they are without any weather: a summon's too, which comes in the middle of one.
+    // As they are without any weather: a summon's too, which comes in the middle of one, and one which others hold something for. And without what raises them for a while, which counts on top of what is fixed.
     void FixMaxima(Fighter fighter)
     {
-        var air = _air;
-        _air = Air.Still;
+        var (air, lasting) = (_air, fighter.Effects);
+        (_air, _heldCounts, fighter.Effects) = (Air.Still, false, [.. lasting.Where(timed => !ChangesMaxHp(timed))]);
         var values = ValuesOf(fighter);
         (fighter.MaxHp, fighter.MaxMana) = (values.MaxHp, values.MaxMana);
-        _air = air;
+        (_air, _heldCounts, fighter.Effects) = (air, true, lasting);
     }
 
     static void Fill(Fighter fighter) =>

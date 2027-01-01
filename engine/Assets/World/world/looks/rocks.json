@@ -1,0 +1,107 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Rocks",
+  "regions": [],
+  "seasons": [],
+  "tones": {
+    "boulder1": {
+      "lit": "#cdc5b6",
+      "shadow": "#8d8479",
+      "strength": 1
+    },
+    "boulder2": {
+      "lit": "#b8b0a4",
+      "shadow": "#7c7470",
+      "strength": 1
+    },
+    "boulder3": {
+      "lit": "#968d86",
+      "shadow": "#655d5f",
+      "strength": 1
+    },
+    "bouldertop": {
+      "lit": "#d9d2c4",
+      "shadow": "#978e84",
+      "strength": 1
+    },
+    "spoil": {
+      "lit": "#b6cf74",
+      "shadow": "#87a254",
+      "strength": 1
+    },
+    "gap": {
+      "lit": "#5b5663",
+      "shadow": "#454050",
+      "strength": 1
+    },
+    "glass1": {
+      "lit": "#5a4f6b",
+      "shadow": "#2f2839",
+      "strength": 1
+    },
+    "glass2": {
+      "lit": "#8a7ca6",
+      "shadow": "#4a4059",
+      "strength": 1
+    },
+    "salt1": {
+      "lit": "#f3faf3",
+      "shadow": "#a9c4c2",
+      "strength": 1
+    },
+    "salt2": {
+      "lit": "#dcebe4",
+      "shadow": "#90adb0",
+      "strength": 1
+    },
+    "ledge": {
+      "lit": "#a5c763",
+      "shadow": "#6f9148",
+      "strength": 1
+    },
+    "stem": {
+      "lit": "#8fb552",
+      "shadow": "#5c8240",
+      "strength": 1
+    },
+    "stem2": {
+      "lit": "#a6c65e",
+      "shadow": "#6f9148",
+      "strength": 1
+    },
+    "crackfern1": {
+      "lit": "#8fb552",
+      "shadow": "#5c8240",
+      "strength": 1
+    },
+    "crackfern2": {
+      "lit": "#a6c65e",
+      "shadow": "#6f9148",
+      "strength": 1
+    },
+    "swell": {
+      "lit": "#a9d468",
+      "shadow": "#83b552",
+      "strength": 1
+    },
+    "pit1": {
+      "lit": "#a98a63",
+      "shadow": "#75594a",
+      "strength": 1
+    },
+    "pit2": {
+      "lit": "#8d6f55",
+      "shadow": "#604a43",
+      "strength": 1
+    },
+    "pit3": {
+      "lit": "#75604f",
+      "shadow": "#54433f",
+      "strength": 1
+    }
+  },
+  "some": []
+}

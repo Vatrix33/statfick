@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Shops;
 
 namespace Statventure.Game.Tests;
@@ -113,7 +114,7 @@ public class OldStockTests
     [Fact]
     public void ARegionsIngredientsDontWaitForABattle()
     {
-        var table = ShopGoods.Of(ItemRulesTests.Rules.Catalogue).RegionIngredients;
+        var table = ShopGoods.Of(ItemRulesTests.Rules.Catalogue, SpellCatalogue.None).RegionIngredients;
         var known = OldTowns.Goods.RegionIngredients;
         Assert.Equal(18, known.Count);
         foreach (var (region, ingredients) in known)

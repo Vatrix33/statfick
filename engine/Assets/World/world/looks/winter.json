@@ -1,0 +1,349 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Winter",
+  "regions": [],
+  "seasons": [
+    "winter"
+  ],
+  "tones": {
+    "leaf1": {
+      "lit": "#ffffff",
+      "shadow": "#bcd0e8",
+      "strength": 1
+    },
+    "leaf2": {
+      "lit": "#f4f9ff",
+      "shadow": "#aec5e0",
+      "strength": 1
+    },
+    "leaf3": {
+      "lit": "#ffffff",
+      "shadow": "#c4d6ea",
+      "strength": 1
+    },
+    "pine1": {
+      "lit": "#7fb6a6",
+      "shadow": "#4a7f80",
+      "strength": 1
+    },
+    "pine2": {
+      "lit": "#73ab9d",
+      "shadow": "#427577",
+      "strength": 1
+    },
+    "pine3": {
+      "lit": "#8cc0ae",
+      "shadow": "#54898a",
+      "strength": 1
+    },
+    "dusk1": {
+      "lit": "#7f9fae",
+      "shadow": "#4c6a80",
+      "strength": 1
+    },
+    "dusk2": {
+      "lit": "#8babb4",
+      "shadow": "#547485",
+      "strength": 1
+    },
+    "dusk3": {
+      "lit": "#929fc0",
+      "shadow": "#5b6a90",
+      "strength": 1
+    },
+    "scrub1": {
+      "lit": "#e9eef2",
+      "shadow": "#aebccb",
+      "strength": 1
+    },
+    "scrub2": {
+      "lit": "#f2f5f8",
+      "shadow": "#b9c7d4",
+      "strength": 1
+    },
+    "scrub3": {
+      "lit": "#dfe7ec",
+      "shadow": "#a5b4c3",
+      "strength": 1
+    },
+    "roof1": {
+      "lit": "#ffffff",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    },
+    "roof2": {
+      "lit": "#f6faff",
+      "shadow": "#aec2dc",
+      "strength": 1
+    },
+    "roof3": {
+      "lit": "#ffffff",
+      "shadow": "#c2d2e6",
+      "strength": 1
+    },
+    "court": {
+      "lit": "#e6e9ee",
+      "shadow": "#b3bfd0",
+      "strength": 1
+    },
+    "green": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    },
+    "slate": {
+      "lit": "#f6faff",
+      "shadow": "#aec2dc",
+      "strength": 1
+    },
+    "talos": {
+      "lit": "#ffffff",
+      "shadow": "#bccde4",
+      "strength": 1
+    },
+    "dome": {
+      "lit": "#a99be0",
+      "shadow": "#6f63ae",
+      "strength": 1
+    },
+    "garden1": {
+      "lit": "#ffffff",
+      "shadow": "#bcd0e8",
+      "strength": 1
+    },
+    "garden2": {
+      "lit": "#f4f9ff",
+      "shadow": "#aec5e0",
+      "strength": 1
+    },
+    "garden3": {
+      "lit": "#ffffff",
+      "shadow": "#c4d6ea",
+      "strength": 1
+    },
+    "lawn": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    },
+    "shingle1": {
+      "lit": "#ffffff",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    },
+    "shingle2": {
+      "lit": "#ffffff",
+      "shadow": "#c2d2e6",
+      "strength": 1
+    },
+    "hutroof": {
+      "lit": "#ffffff",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    },
+    "hut2": {
+      "lit": "#c3cad6",
+      "shadow": "#8691a6",
+      "strength": 1
+    },
+    "stariron": {
+      "lit": "#f4f8fd",
+      "shadow": "#b4c6dd",
+      "strength": 1
+    },
+    "belldome": {
+      "lit": "#f6faff",
+      "shadow": "#aec2dc",
+      "strength": 1
+    },
+    "sodbank": {
+      "lit": "#eef3f8",
+      "shadow": "#b6c5d8",
+      "strength": 1
+    },
+    "floor": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    },
+    "ruintop": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "wheat": {
+      "lit": "#f8fbff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "wheat2": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "sheaf": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "stubble": {
+      "lit": "#edf4fb",
+      "shadow": "#bfd0e2",
+      "strength": 1
+    },
+    "crop": {
+      "lit": "#edf4fb",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    },
+    "crop2": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    },
+    "soil": {
+      "lit": "#dfe9f4",
+      "shadow": "#b3c4d8",
+      "strength": 1
+    },
+    "bouldertop": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "ledge": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "spoil": {
+      "lit": "#fbfdff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "stem": {
+      "lit": "#8d9a7c",
+      "shadow": "#626f62",
+      "strength": 1
+    },
+    "stem2": {
+      "lit": "#a0ab8a",
+      "shadow": "#6f7b6b",
+      "strength": 1
+    },
+    "grass1": {
+      "lit": "#b9c3cf",
+      "shadow": "#8d9aab",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#ccd5de",
+      "shadow": "#9eabba",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#b9c3cf",
+      "shadow": "#8d9aab",
+      "strength": 1
+    },
+    "bank": {
+      "lit": "#f5f9fd",
+      "shadow": "#c9d9ea",
+      "strength": 1
+    },
+    "shoretop": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "drift1": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "turf": {
+      "lit": "#fbfdff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "blade1": {
+      "lit": "#8d9a7c",
+      "shadow": "#626f62",
+      "strength": 1
+    },
+    "blade2": {
+      "lit": "#a0ab8a",
+      "shadow": "#6f7b6b",
+      "strength": 1
+    },
+    "wild1": {
+      "lit": "#8d9a7c",
+      "shadow": "#626f62",
+      "strength": 1
+    },
+    "wild2": {
+      "lit": "#a0ab8a",
+      "shadow": "#6f7b6b",
+      "strength": 1
+    },
+    "dry1": {
+      "lit": "#8d9a7c",
+      "shadow": "#626f62",
+      "strength": 1
+    },
+    "dry2": {
+      "lit": "#a0ab8a",
+      "shadow": "#6f7b6b",
+      "strength": 1
+    },
+    "patina": {
+      "lit": "#fbfdff",
+      "shadow": "#b4c7df",
+      "strength": 1
+    },
+    "patina2": {
+      "lit": "#ffffff",
+      "shadow": "#bacbe1",
+      "strength": 1
+    },
+    "terrace": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "shingle3": {
+      "lit": "#fbfdff",
+      "shadow": "#bfcfe4",
+      "strength": 1
+    },
+    "hutroof2": {
+      "lit": "#fbfdff",
+      "shadow": "#b4c6de",
+      "strength": 1
+    },
+    "hutroof3": {
+      "lit": "#ffffff",
+      "shadow": "#bccbe0",
+      "strength": 1
+    },
+    "stariron2": {
+      "lit": "#fbfdff",
+      "shadow": "#bccbe0",
+      "strength": 1
+    },
+    "stariron3": {
+      "lit": "#eef4fb",
+      "shadow": "#adc0da",
+      "strength": 1
+    },
+    "herbs": {
+      "lit": "#edf4fb",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    }
+  },
+  "some": []
+}

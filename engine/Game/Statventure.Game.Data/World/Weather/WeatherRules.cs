@@ -1,104 +1,143 @@
 namespace Statventure.Game.Data.World.Weather;
 
 /// <summary>
-/// The weather of a world (GM4 step A3; Docs/Game/World.md, "The weather" and "How it works", A3): what it is at any place
-/// and minute, where the fronts are and how it slows travel, each a function of the save's seed and the clock alone
-/// (WX2, GM4-P10). Fronts form from the regions' climates, drift with the wind and ease as they age and pass (WX8, WX9).
-/// <para>
-/// Only sums, products, quotients, square roots and whole-number hashes: the same bits on every machine. The fronts of the
-/// last stretches asked for are kept, which changes no answer; every member can be used from any thread.
-/// </para>
+/// The weather's rules (GM4 step A3; Docs/Game/World.md, "The weather"): the weather at a place and minute is worked out from the save's
+/// seed alone, never stepped, so it is the same after a reload, in any order of questions and for any minute ahead. Fronts drift with the
+/// wind and ease; standing weather wanders; spells come and go; borders blend. What the seasons change follows the minute a front or a
+/// spell begins at, and stays with it for its life. No kind of weather, no region and no season is named here.
+/// Safe to ask from several threads; a question makes no garbage once the fronts of its stretch of time are known.
+/// Only arithmetic every machine does alike: sums, products, quotients, square roots, rounding to whole numbers and hashes.
 /// </summary>
 public sealed partial class WeatherRules
 {
-    /// <summary>Climates blend this far over a border, in kilometres (GM4-P26).</summary>
-    public const double DefaultBlend = 30;
+    /// <summary>How far to either side of a border the two climates blend, in km (GM4-P26).</summary>
+    public const double BorderReach = 30;
 
-    const double MinutesPerHour = 60;
-    const double MinutesPerDay = 1440;
+    const double MinutesPerDay = 1440, MinutesPer30Days = 30 * MinutesPerDay;
 
-    readonly IWeatherWorld _world;
-    readonly WeatherKind[] _kinds;
-    readonly Dictionary<string, int> _index;
+    /// <summary>The parts of its life a front or a spell gathers in, and from which on it fades.</summary>
+    const double Gathered = 0.2, Fading = 0.4;
+
+    /// <summary>The longest the clock runs, with room: past it a double no longer holds a minute's small parts.</summary>
+    const double LastMinute = 1e10;
+
     readonly WeatherSteps _steps;
-    readonly Region[] _regions;
-    readonly double[] _heights;
-    readonly double _blend;
+    readonly IWeatherWorld _world;
+    readonly double[] _snowLines;
+    readonly WeatherRegion[] _regions;
+    readonly Climate[] _climates;
+    readonly int[] _byId;
+    readonly double _unitsPerKm;
+    readonly int _mostSpells;
 
-    /// <summary>The rules for <paramref name="kinds"/> over <paramref name="world"/>, climates blending <paramref name="blendKilometres"/> over a border (0: not at all).</summary>
-    /// <exception cref="ArgumentException">The kinds or a climate can't be used; the message says each reason (<see cref="WeatherChecks.Problems"/>).</exception>
-    public WeatherRules(IWeatherWorld world, IReadOnlyList<WeatherKind> kinds, double blendKilometres = DefaultBlend)
+    /// <param name="kinds">Every kind of weather there is, the clear sky among them.</param>
+    /// <param name="clear">The clear sky's id.</param>
+    /// <param name="seasons">The year's seasons in their order.</param>
+    /// <param name="regions">The regions, in the order the world numbers them.</param>
+    /// <param name="wind">The continent's wind, for the climates without one; null: their fronts stay where they are born.</param>
+    /// <param name="unitsPerKm">The continent's units in a kilometre.</param>
+    /// <exception cref="ArgumentException">A name stands for nothing, a front or a spell lacks a number it needs, or a climate's standing weather or rule isn't on one chain.</exception>
+    public WeatherRules(IReadOnlyList<WeatherKind> kinds, string clear, IReadOnlyList<WeatherSeason> seasons, IReadOnlyList<WeatherRegion> regions, WeatherWind? wind, double unitsPerKm, IWeatherWorld world)
     {
-        var problems = WeatherChecks.Problems(world, kinds);
-        if (problems.Count > 0)
-            throw new ArgumentException(string.Join("\n", problems));
-        if (!(blendKilometres >= 0) || !double.IsFinite(blendKilometres))
-            throw new ArgumentOutOfRangeException(nameof(blendKilometres));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(unitsPerKm);
+        _steps = new(kinds, clear);
+        Year = new(seasons);
+        _snowLines = [.. seasons.Select(season => season.SnowLine)];
         _world = world;
-        _kinds = [.. kinds];
-        _index = _kinds.Index().ToDictionary(kind => kind.Item.Id, kind => kind.Index);
-        _steps = new(_kinds, _index);
-        _heights = [.. _kinds.SelectMany(kind => kind.Freezes).Select(freeze => freeze.FromHeight).Distinct().Order()];
-        _blend = blendKilometres * world.UnitsPerKilometre;
-        _regions = [.. world.Regions.Select(region => new Region(this, region))];
-        _longestLife = _regions.SelectMany(region => region.Fronts).Select(front => front.Shape.MaxHours * MinutesPerHour).DefaultIfEmpty(0).Max();
+        _unitsPerKm = unitsPerKm;
+        _regions = [.. regions];
+        _climates = [.. _regions.Select(region => new Climate(_steps, Year, region))];
+        _byId = [.. Enumerable.Range(0, _regions.Length).OrderBy(i => _regions[i].Id, StringComparer.Ordinal)];
+        _mostSpells = _climates.Select(climate => climate.Spells.Length).DefaultIfEmpty(0).Max();
+        _heights = [.. kinds.Select(kind => kind.Heights.Select(height => (height.Above, _steps.Find(height.Becomes, $"what \"{kind.Id}\" becomes"))).ToArray())];
+        _births = Births(wind);
+        _longestLife = _births.Select(birth => birth.Span + birth.Form.LongestLife).DefaultIfEmpty(0).Max();
+        _born = new Stretch<Front>?[Math.Max(64, 4 * ((int)Math.Min(_longestLife / StretchMinutes, 1e6) + 2))];
+        _alive = new Stretch<Passing>?[64];
     }
 
-    /// <summary>The clear sky's kind.</summary>
-    public WeatherKind Clear => _kinds[_steps.Root];
+    /// <summary>The year its climates follow: the date of a minute.</summary>
+    public WeatherYear Year { get; }
 
-    /// <summary>
-    /// The weather at a place (continent units) and minute: what someone set there (the last one given holds), else the
-    /// region's, blended with its neighbours' near a border. Something set of a kind that isn't there (its mod is gone from
-    /// the save's game) counts for nothing.
-    /// </summary>
-    public WeatherNow WeatherAt(ulong seed, double x, double y, double minute, IReadOnlyList<WeatherOverride>? overrides = null)
+    /// <summary>The clear sky.</summary>
+    public WeatherKind Clear => _steps[_steps.Clear];
+
+    /// <summary>The kinds a kind eases through, the lightest first and itself last.</summary>
+    public IEnumerable<WeatherKind> Chain(WeatherKind kind)
     {
-        Known(minute);
-        if (overrides is not null)
-            for (var i = overrides.Count - 1; i >= 0; i--)
-            {
-                var set = overrides[i];
-                if (_index.TryGetValue(set.Kind, out var kind) && minute >= set.FromMinute && minute < set.ToMinute && Reach(set.Place, x, y) <= 1)
-                    return new(_kinds[kind], kind == _steps.Root ? 0 : 1, WeatherSource.Override);
-            }
-        var point = PointAt(seed, x, y, minute, out var source);
-        return new(_kinds[_steps.Shown(point)], _steps.Intensity(point), source);
+        var index = _steps.Find(kind.Id, "a chain");
+        return Enumerable.Range(1, _steps.Depth(index)).Select(n => _steps[_steps.Step(index, n)]);
     }
 
-    /// <summary>The speed under a kind of weather as a share of the usual one (WX5, WX14).</summary>
+    /// <summary>The factor on travel speed under a weather (GM4-P11).</summary>
     public static double Slowdown(WeatherKind kind, bool onRoad) => onRoad ? kind.RoadSpeed : kind.OffRoadSpeed;
 
-    /// <summary>The speed the weather leaves a traveller at a place and minute, as a share of the usual one (GM4-P11).</summary>
-    public double SlowdownAt(ulong seed, double x, double y, double minute, bool onRoad, IReadOnlyList<WeatherOverride>? overrides = null)
-        => Slowdown(WeatherAt(seed, x, y, minute, overrides).Kind, onRoad);
-
-    /// <summary>A place's distance from a circle's middle as a share of its radius.</summary>
-    double Reach(WeatherPlace place, double x, double y)
-    {
-        var dx = x - place.X;
-        var dy = y - place.Y;
-        return Math.Sqrt(dx * dx + dy * dy) / (place.Radius * _world.UnitsPerKilometre);
-    }
-
-    static void Known(double minute)
-    {
-        // Past 10⁹ minutes the save holds the clock (World.md, "The save"); the hashes take any minute a double holds exactly.
-        if (!(Math.Abs(minute) <= 1L << 40))
-            throw new ArgumentOutOfRangeException(nameof(minute), minute, "the minute isn't on the clock");
-    }
-
-    static double Clamp01(double value) => Math.Max(0, Math.Min(1, value));
-
     /// <summary>
-    /// How far into the hours from <paramref name="from"/> to <paramref name="to"/> (past midnight when they end earlier
-    /// than they begin) a minute lies, in minutes; negative outside them.
+    /// The weather at a place and minute of a save: the last override that covers it, else the region's own answer (<see cref="Sky"/>)
+    /// blended over the borders near it, its fixed rule last.
     /// </summary>
-    static double Into(double minute, double from, double to)
+    /// <param name="overrides">Weather laid over places (Control Weather, GM7); a later one covers an earlier one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The minute isn't a number the clock can show.</exception>
+    public WeatherAnswer WeatherAt(ulong seed, WeatherPoint place, double minute, ReadOnlySpan<WeatherOverride> overrides = default)
     {
-        var into = Wrap(minute - from * MinutesPerHour);
-        return into < Wrap((to - from) * MinutesPerHour) ? into : -1;
+        CheckMinute(minute);
+        for (var i = overrides.Length - 1; i >= 0; i--)
+        {
+            ref readonly var laid = ref overrides[i];
+            var reach = laid.Radius * _unitsPerKm;
+            if (minute >= laid.FromMinute && minute < laid.UntilMinute && Square(place, laid.Middle) <= reach * reach)
+                return new(laid.Kind, laid.Kind.Id == Clear.Id ? 0 : 1, WeatherCause.Override);
+        }
+
+        Span<Over> room = stackalloc Over[24];
+        var over = new OverPlace(room);
+        Collect(seed, place, minute, ref over);
+        var most = over.Count + 1 + _mostSpells;
+        Span<WeatherSpot> contenders = most <= 32 ? stackalloc WeatherSpot[most] : new WeatherSpot[most];
+
+        var asked = new Question(seed, place, minute, _world.RegionAt(place));
+        var spot = Blend(asked, over.Fronts, contenders);
+        var number = WeatherSteps.NumberAt(spot);
+        return number == 0
+            ? new(Clear, 0, WeatherCause.None)
+            : new(_steps[_steps.Step(spot.Kind, number)], WeatherSteps.IntensityAt(spot, number), spot.Cause);
     }
 
-    static double Wrap(double minutes) => minutes - Math.Floor(minutes / MinutesPerDay) * MinutesPerDay;
+    static void CheckMinute(double minute)
+    {
+        if (!(Math.Abs(minute) <= LastMinute))
+            throw new ArgumentOutOfRangeException(nameof(minute), minute, "the clock can't show this minute");
+    }
+
+    static double Square(WeatherPoint a, WeatherPoint b)
+    {
+        double x = a.X - b.X, y = a.Y - b.Y;
+        return x * x + y * y;
+    }
+
+    /// <summary>From 0 to 1 without a corner at either end.</summary>
+    internal static double Smooth(double part)
+    {
+        var t = Math.Clamp(part, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /// <summary>How strong a front or a spell is at a part of its life: it gathers over the first fifth, holds, then fades to nothing.</summary>
+    static double StrengthAt(double part) => Smooth(part / Gathered) * (1 - Smooth((part - Fading) / (1 - Fading)));
+
+    /// <summary>The day a minute lies in, counted from <paramref name="start"/> minutes after midnight, and the minutes since.</summary>
+    static double DayOf(double minute, double start, out double since)
+    {
+        var day = Math.Floor((minute - start) / MinutesPerDay);
+        since = minute - start - day * MinutesPerDay;
+        if (since < 0)
+        {
+            day--;
+            since += MinutesPerDay;
+        }
+        return day;
+    }
+
+    /// <summary>What a question asks, and the region the place belongs to.</summary>
+    readonly record struct Question(ulong Seed, WeatherPoint Place, double Minute, int Home);
 }

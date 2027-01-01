@@ -17,6 +17,9 @@ public sealed class StateMachine
     readonly Func<string, ClipBinding> _clips;
     readonly Dictionary<string, ClipBinding> _bindings = [];
 
+    /// <summary>More transitions than this one after another are a machine going round in circles.</summary>
+    const int Steps = 64;
+
     sealed class Layer(LayerDefinition definition, FadeLayer fades)
     {
         public LayerDefinition Definition { get; } = definition;
@@ -107,39 +110,92 @@ public sealed class StateMachine
         {
             Reanchor(layer, from);
             var cursor = from;
-            for (var step = 0; step < 64; step++)
+            for (var step = 0; step < Steps; step++)
             {
-                TransitionDefinition? best = null;
-                var bestTime = double.PositiveInfinity;
-                foreach (var transition in Candidates(layer))
-                {
-                    if (!transition.Conditions.All(Holds))
-                        continue;
-                    var moment = to;
-                    if (transition.ExitTime is { } exitTime && layer.CurrentEntry.Strip is { } strip)
-                    {
-                        var exit = strip.Start + exitTime * Period(strip);
-                        if (exit > from + AnimationStrip.Epsilon && exit >= cursor - AnimationStrip.Epsilon)
-                            moment = Math.Max(exit, cursor);
-                    }
-                    // Never before the transition just taken (an exit can land a few 10⁻⁸ s after the update's time).
-                    moment = Math.Max(moment, cursor);
-                    if (moment > to + AnimationStrip.Epsilon || moment >= bestTime - AnimationStrip.Epsilon)
-                        continue;
-                    best = transition;
-                    bestTime = moment;
-                }
-                if (best == null)
+                if (Due(layer.Definition, layer.Current, layer.CurrentEntry.Strip, _parameters, from, to, cursor, to) is not var (best, bestTime))
                     break;
-                foreach (var c in best.Conditions)
-                    if (_parameters[c.Parameter].Kind == ParameterKind.Trigger)
-                        _parameters[c.Parameter] = (ParameterKind.Trigger, 0);
+                Use(best, _parameters);
                 var state = layer.Definition.States.Single(s => s.Name == best.To);
                 Enter(layer, state, bestTime, bestTime, best.Duration);
                 notices.Add(new StateNotice(layer.Definition.Name, state.Name, true, bestTime));
                 cursor = bestTime;
             }
         }
+    }
+
+    /// <summary>
+    /// The transition a layer takes next out of <paramref name="state"/>, playing <paramref name="strip"/>, and when; none by
+    /// <paramref name="until"/>: null. An exit at or before <paramref name="from"/> has passed; what waits for none is taken at
+    /// <paramref name="seen"/>, and nothing before <paramref name="cursor"/>.
+    /// </summary>
+    static (TransitionDefinition Transition, double At)? Due(LayerDefinition layer, StateDefinition state, AnimationStrip? strip,
+        Dictionary<string, (ParameterKind Kind, double Value)> parameters, double from, double seen, double cursor, double until)
+    {
+        TransitionDefinition? best = null;
+        var bestTime = double.PositiveInfinity;
+        foreach (var transition in Candidates(layer, state))
+        {
+            if (!transition.Conditions.All(c => Holds(c, parameters)))
+                continue;
+            var moment = seen;
+            if (transition.ExitTime is { } exitTime && strip is not null)
+            {
+                var exit = strip.Start + exitTime * Period(strip);
+                if (exit > from + AnimationStrip.Epsilon && exit >= cursor - AnimationStrip.Epsilon)
+                    moment = Math.Max(exit, cursor);
+            }
+            // Never before the transition just taken (an exit can land a few 10⁻⁸ s after the update's time).
+            moment = Math.Max(moment, cursor);
+            if (moment > until + AnimationStrip.Epsilon || moment >= bestTime - AnimationStrip.Epsilon)
+                continue;
+            best = transition;
+            bestTime = moment;
+        }
+        return best is null ? null : (best, bestTime);
+    }
+
+    // The triggers a transition was taken by are used up.
+    static void Use(TransitionDefinition transition, Dictionary<string, (ParameterKind Kind, double Value)> parameters)
+    {
+        foreach (var c in transition.Conditions)
+            if (parameters[c.Parameter].Kind == ParameterKind.Trigger)
+                parameters[c.Parameter] = (ParameterKind.Trigger, 0);
+    }
+
+    /// <summary>
+    /// How long a layer goes on from <paramref name="now"/>, the time of its last update, as it does anyway, were the parameters
+    /// <paramref name="told"/> set so now: seconds until the first transition it takes only then, or no longer takes, through as
+    /// many clips as have to be over first. 0: it answers with the next update; null: never. Infinite: it answers later, but
+    /// what it was told since its last update comes first, and when that begins isn't known before. Nothing is changed; the
+    /// clips go as fast as now.
+    /// </summary>
+    public double? AnswersIn(string layer, double now, params (string Parameter, double Value)[] told)
+    {
+        var (of, anyway, then) = (LayerNamed(layer), new Dictionary<string, (ParameterKind Kind, double Value)>(_parameters), new Dictionary<string, (ParameterKind Kind, double Value)>(_parameters));
+        foreach (var (name, value) in told)
+            then[name] = (_parameters[name].Kind, value);
+        var (state, strip, cursor, first) = (of.Current, of.CurrentEntry.Strip, now, false);
+        for (var step = 0; step < Steps; step++)
+        {
+            var goes = Due(of.Definition, state, strip, anyway, now, cursor, cursor, double.PositiveInfinity);
+            var would = Due(of.Definition, state, strip, then, now, cursor, cursor, double.PositiveInfinity);
+            if (goes?.Transition != would?.Transition)
+            {
+                if (Math.Min(goes?.At ?? double.PositiveInfinity, would?.At ?? double.PositiveInfinity) - now is > AnimationStrip.Epsilon and var wait)
+                    return first ? double.PositiveInfinity : wait;
+                // (What it was told before and wouldn't do now it does all the same, and does it first.)
+                if (would?.At <= now + AnimationStrip.Epsilon)
+                    return 0;
+            }
+            first |= goes?.At <= now + AnimationStrip.Epsilon;
+            if (goes is not var (taken, at))
+                return null;
+            Use(taken, anyway);
+            Use(taken, then);
+            (state, cursor) = (of.Definition.States.Single(s => s.Name == taken.To), at);
+            strip = StripOf(of.Definition, state, at);
+        }
+        return null;
     }
 
     /// <summary>
@@ -174,19 +230,19 @@ public sealed class StateMachine
     }
 
     /// <summary>Any-state transitions (not into the current state unless they may restart it), then the current state's.</summary>
-    IEnumerable<TransitionDefinition> Candidates(Layer layer)
+    static IEnumerable<TransitionDefinition> Candidates(LayerDefinition layer, StateDefinition state)
     {
-        foreach (var t in layer.Definition.Transitions)
-            if (t.From == null && (t.To != layer.Current.Name || t.MayRestart))
+        foreach (var t in layer.Transitions)
+            if (t.From == null && (t.To != state.Name || t.MayRestart))
                 yield return t;
-        foreach (var t in layer.Definition.Transitions)
-            if (t.From == layer.Current.Name)
+        foreach (var t in layer.Transitions)
+            if (t.From == state.Name)
                 yield return t;
     }
 
-    bool Holds(ConditionDefinition c)
+    static bool Holds(ConditionDefinition c, Dictionary<string, (ParameterKind Kind, double Value)> parameters)
     {
-        var value = _parameters[c.Parameter].Value;
+        var value = parameters[c.Parameter].Value;
         return c.Compare switch
         {
             Compare.Equal => value == c.Value,
@@ -203,21 +259,19 @@ public sealed class StateMachine
 
     double SpeedOf(StateDefinition state) => Math.Max(state.SpeedParameter is { } p ? _parameters[p].Value : state.Speed, 1e-9);
 
+    // A state's clip, played from start on; none without a clip.
+    AnimationStrip? StripOf(LayerDefinition layer, StateDefinition state, double start) => state.Clip is not { } clip ? null : new(Bound(clip))
+    {
+        Start = start,
+        Scale = 1 / SpeedOf(state),
+        Repeat = state.Loop ? double.PositiveInfinity : 1,
+        Mode = layer.Mode,
+        Extrapolation = Extrapolation.Hold,
+    };
+
     void Enter(Layer layer, StateDefinition state, double start, double fadeStart, double duration)
     {
-        AnimationStrip? strip = null;
-        if (state.Clip is { } clip)
-        {
-            strip = new AnimationStrip(Bound(clip))
-            {
-                Start = start,
-                Scale = 1 / SpeedOf(state),
-                Repeat = state.Loop ? double.PositiveInfinity : 1,
-                Mode = layer.Definition.Mode,
-                Extrapolation = Extrapolation.Hold,
-            };
-        }
-        var entry = new FadeEntry(strip, fadeStart, duration);
+        var entry = new FadeEntry(StripOf(layer.Definition, state, start), fadeStart, duration);
         layer.Fades.Entries.Add(entry);
         layer.StateOf[entry] = state;
         layer.Current = state;

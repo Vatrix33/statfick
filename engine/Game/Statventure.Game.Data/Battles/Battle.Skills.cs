@@ -88,7 +88,7 @@ public sealed partial class Battle
         }
         if (used.Item.Length > 0)
             UseUp(user, used.Item);
-        BleedFor(user, used, cause);
+        BleedFor(user, used.HpPercent, cause);
         var turns = used.Turns == 0 ? 0 : TurnsOf(user, used);
         user.Classes = user.Classes.With(skill, state with { Running = used.Runs, Ends = turns > 0 ? user.Turns + turns : null, AttacksLeft = used.Attacks > 0 ? used.Attacks : null, Uses = state.Uses + 1 });
         if (used.RestDays > 0)
@@ -106,15 +106,16 @@ public sealed partial class Battle
     public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : (int)Math.Min(BattleState.Longest, (long)skill.Turns
         + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0));
 
-    // HP paid for a skill: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
-    void BleedFor(Fighter user, ClassSkill skill, Cause cause)
+    // A share of the maximum HP paid for a skill or a spell: never the last one. No barrier pays it, and it counts as damage taken (4762–4768). Gives what was paid.
+    double BleedFor(Fighter user, double percent, Cause cause)
     {
-        var paid = Math.Min(user.Sheet.Hp - 1, Math.Floor(MaximaOf(user).Hp * Math.Max(0, skill.HpPercent) / 100));
+        var paid = Math.Min(user.Sheet.Hp - 1, Math.Floor(MaximaOf(user).Hp * Math.Max(0, percent) / 100));
         if (paid <= 0)
-            return;
+            return 0;
         SetHp(user, user.Sheet.Hp - paid);
         user.DamageSum += paid;
         Tell(new HpLost(user.Id, paid, 0, null, cause, user.Id));
+        return paid;
     }
 
     // An item a skill uses up leaves the pack; of what is worn no more stays than there are copies, the first slots first.
@@ -137,6 +138,10 @@ public sealed partial class Battle
             target = Redirected(user, target, KindOf(weapon));
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
         var landed = Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
+        if (!landed)
+            Missed(user, target, weapon);
+        if (!sweep)
+            AttackMade(user);
         if (landed)
             GiveBack(user, strike.RefundAp, cause);
         else if (strike.MissEndsTurn && _current == user.Id && ActionPoints > 0)
@@ -168,6 +173,7 @@ public sealed partial class Battle
     void AttackOver(Fighter fighter, Weapon weapon, List<ClassSkill> ranForIt)
     {
         SpendAttack(fighter, weapon);
+        AttackMade(fighter);
         Aftermath(fighter, ranForIt);
     }
 

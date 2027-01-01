@@ -9,10 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="../../Game/Statventure.Game.Data/Statventure.Game.Data.csproj" />
   </ItemGroup>
-  <!-- The 23 kinds of weather with their numbers in a battle, the tests' until the kinds' own records ship (GM4's step B10):
-       then StudyRules reads them from the data, as it does the statuses, and these two go. -->
+  <!-- The 23 kinds of weather with their numbers in a battle, the tests' until those numbers are data beside the kinds'
+       world.weather: then StudyRules reads them, as it does the statuses, and this one goes. -->
   <ItemGroup>
     <Compile Include="../../Tests/Statventure.Game.Tests/Battles/TestWeatherInBattle.cs" Link="TestWeatherInBattle.cs" />
-    <Compile Include="../../Tests/Statventure.Game.Tests/World/TestWeather.cs" Link="TestWeather.cs" />
   </ItemGroup>
 </Project>

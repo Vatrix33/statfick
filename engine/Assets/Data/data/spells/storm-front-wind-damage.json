@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Storm Front",
+  "element": "wind",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 5,
+  "mana": 350,
+  "priceSilver": 35000,
+  "power": {
+    "base": 54,
+    "primary": "wisdom",
+    "primaryRatio": 3.14,
+    "secondary": "speed",
+    "secondaryRatio": 0.9
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "off-balance",
+      "turns": 2
+    },
+    {
+      "$type": "spell.turn-meter",
+      "to": "all-enemies",
+      "percent": -30
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Pour your whole turn into a storm front over all enemies for {power} Wind damage: every one is put Off-Balance and its next turn comes {3.percent} later. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3561
+}

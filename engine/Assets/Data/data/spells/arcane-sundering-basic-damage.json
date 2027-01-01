@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.dispel": 1
+  },
+  "name": "Arcane Sundering",
+  "element": "basic",
+  "tier": 7,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 134,
+  "priceSilver": 17000,
+  "power": {
+    "base": 20,
+    "primary": "intelligence",
+    "primaryRatio": 1.18,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.dispel",
+      "to": "all-enemies",
+      "amount": 1,
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Rend all enemies for {power} Basic damage and tear away each one's newest buff.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2870
+}

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Tent of the Deep Desert",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/tent-deep-desert-near",
+        "models/map/houses/tent-deep-desert-mid",
+        "models/map/houses/tent-deep-desert-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 3.2,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.25,
+    "allFrom": 0.4,
+    "shadow": true,
+    "lies": false,
+    "tall": 1.8,
+    "covers": false
+  }
+}

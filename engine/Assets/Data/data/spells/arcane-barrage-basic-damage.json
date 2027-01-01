@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Arcane Barrage",
+  "element": "basic",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 48,
+  "priceSilver": 5500,
+  "power": {
+    "base": 4,
+    "primary": "intelligence",
+    "primaryRatio": 0.21,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.06
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "random-enemy",
+      "percent": 100,
+      "strikes": 5
+    },
+    {
+      "$type": "spell.status",
+      "to": "random-enemy",
+      "chance": 20,
+      "status": "exposed",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Rain five bolts of Mana on random enemies, each dealing {power} Basic damage with a {chance} chance to Expose its target for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1480
+}

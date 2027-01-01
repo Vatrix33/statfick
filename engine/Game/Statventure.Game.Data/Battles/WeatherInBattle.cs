@@ -5,7 +5,7 @@ using Statventure.Records;
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>
-/// What a kind of weather does in a battle (record <c>battle.weather</c>, the battle's part of <c>world.weather-kind</c>; GM5 step
+/// What a kind of weather does in a battle (record <c>battle.weather</c>, the battle's part of a <c>world.weather</c>; GM5 step
 /// A7, GM5-P11, GM5-13; Docs/Game/Combat.md): every number is for everybody in it, friend and enemy alike. A spell's damage has a
 /// factor of its own (GM5-P10); everything else is as if each of them bore it, though nobody does (GM5-P9; Battle.Weather.cs).
 /// </summary>

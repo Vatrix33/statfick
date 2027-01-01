@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Screens.Sheet;
 
 namespace Statventure.Game.Screens.Battle;
@@ -72,7 +73,7 @@ static class BattleTexts
         Refusal.TooFewActionPoints => $"You need {Number(cost)} AP, you have {Number(battle.ActionPoints)}",
         Refusal.NoTarget => ChooseEnemy,
         Refusal.AnswerFirst => "Answer the question first",
-        Refusal.HeldFast => $"You can't flee while {battle.Current!.Effects.First(effect => effect.Effect is BattleEffect.Status { Kind.HoldsFast: true }).Name}",
+        Refusal.HeldFast when Battle.HeldBy(battle.Current!) is { } held => held.Effect is BattleEffect.Status ? $"You can't flee while {held.Name}" : $"{held.Name} keeps you from fleeing",
         Refusal.Forbidden => battle.ForbiddenBy(action) is { Name.Length: > 0 } cause ? $"{cause.Name} forbids it" : "A class or a skill forbids it",
         // What only a skill is refused for gets its words with the skills' row (GM8).
         _ => battle.Outcome is not null ? "The battle is over" : NotYourTurn,
@@ -93,6 +94,32 @@ static class BattleTexts
         _ => Why(refusal.Value, battle, Battle.ItemCost, ActionRestriction.Item),
     };
 
+    /// <summary>What a spell's button says: that pressing it casts it, or why it can't be cast (the old picker's <c>reason</c>).</summary>
+    public static string Cast(Spell spell, Refusal? refusal, Battle battle) => refusal switch
+    {
+        null => "Cast",
+        Refusal.NotItsSpell => "You don't know this spell",
+        Refusal.OthersSpell => "Only others can cast it",
+        Refusal.RaceCannotCast => "Your race can't cast spells",
+        Refusal.NoTarget => spell.Target switch
+        {
+            Spell.Enemy => ChooseEnemy,
+            Spell.OtherAlly => "Choose an ally",
+            Spell.FallenAlly => "Choose a fallen ally",
+            Spell.EnemyOrAlly => "Choose an enemy, yourself or an ally",
+            _ => ChooseFriend,
+        },
+        Refusal.NoSecondTarget => "No second target",
+        Refusal.NoFallenEnemy => "No defeated enemy",
+        Refusal.NoSuchCreature => "Its creature isn't in the game yet",
+        Refusal.TooManySummons => "Summon already active",
+        Refusal.SpellUnfinished => "It can't be cast yet",
+        Refusal.TooFewActionPoints => "Not enough AP",
+        Refusal.TooLittleMana => "Not enough Mana",
+        Refusal.TooFewHp => "Not enough HP",
+        _ => Why(refusal.Value, battle, 0, ActionRestriction.Spell),
+    };
+
     /// <summary>
     /// The pickers' line: "4 AP remaining · 94 Mana · Traps 1/1 · Bandit targeted" (the traps with the items only);
     /// <paramref name="notNow"/> stands in place of the Action Points: why the player can't do anything now.
@@ -109,11 +136,11 @@ static class BattleTexts
     public static int? TurnsLeft(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Ends is { } ends && ends - bearer.Turns - (acting ? 0 : 1) is > 0 and var left ? left : null;
 
-    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
+    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Arcane Infusion · 2 attacks", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
     public static string Effect(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Effect is BattleEffect.Trap ? $"{effect.Name} · Armed"
-        : effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $"{effect.Name} · {(turns == 1 ? "1 turn" : $"{turns} turns")}"
-        : effect.Name;
+        : (effect.Effect is BattleEffect.Charge { Left: { } left } ? $"{effect.Name} · {(left == 1 ? "1 attack" : $"{left} attacks")}" : effect.Name)
+            + (effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $" · {(turns == 1 ? "1 turn" : $"{turns} turns")}" : "");
 
     /// <summary>
     /// What a weather does, in plain words, a line each (GM5-154): what each element's spells deal more or less (those with the same

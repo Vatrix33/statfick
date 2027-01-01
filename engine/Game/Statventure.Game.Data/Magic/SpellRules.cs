@@ -46,6 +46,9 @@ static class SpellRules
         return spell.PartLists.SelectMany(list => Of(list.Parts, list.At, default));
     }
 
+    /// <summary>The creatures the spell calls, each once.</summary>
+    public static IEnumerable<string> CreaturesOf(Spell spell) => Walk(spell).Select(found => found.Part).OfType<SpellPart.Summon>().Select(summon => summon.Creature).Distinct(StringComparer.Ordinal);
+
     /// <summary>The JSON name of the field a part holds others in.</summary>
     internal static string InsideOf(SpellPart part) => part.HoldsWhileItStands ? "while" : "then";
 
@@ -126,7 +129,7 @@ static class SpellRules
         SpellPart.Bearer when place.Holder is SpellPart.SpellField => "a field lies on nobody: say whom it is for (all-allies, all-enemies …)",
         SpellPart.Bearer when place.Holder is SpellPart.Summon => "nobody bears what a summon holds: say the creature (summon) or the caster (self)",
         SpellPart.Other when place.Holder is not (SpellPart.Charge or SpellPart.Trigger { At: SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits
-            or SpellPart.Trigger.Heals or SpellPart.Trigger.PutsStatus or SpellPart.Trigger.EnemyFalls }) => "there is no other one: it isn't inside a part that waits for a blow, a healing or a status",
+            or SpellPart.Trigger.Heals or SpellPart.Trigger.PutsStatus or SpellPart.Trigger.SidePutsStatus or SpellPart.Trigger.EnemyFalls }) => "there is no other one: it isn't inside a part that waits for a blow, a healing or a status",
         SpellPart.Summoned when !place.Summoning => "it isn't inside a part that summons",
         _ => null,
     };

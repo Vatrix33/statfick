@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.mana-burn": 1
+  },
+  "name": "Aether Cascade",
+  "element": "basic",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 74,
+  "priceSilver": 8400,
+  "power": {
+    "base": 15,
+    "primary": "intelligence",
+    "primaryRatio": 0.85,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.mana-burn",
+      "to": "all-enemies",
+      "percent": 30,
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Flood the enemy line with unstable Mana for {power} Basic damage; each enemy loses Mana equal to {2.percent} of the damage it took.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1970
+}

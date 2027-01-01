@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1,
+    "world.weather-height": 1
+  },
+  "name": "Every Field",
+  "order": 7,
+  "rank": 3,
+  "easesTo": "overcast",
+  "elsewhere": "snowfall",
+  "front": {
+    "radiusLow": 40,
+    "radiusHigh": 90,
+    "speedLow": 8,
+    "speedHigh": 16,
+    "lifeLow": 24,
+    "lifeHigh": 60
+  },
+  "lasts": {
+    "least": 0.5,
+    "usual": 1,
+    "most": 3
+  },
+  "roadSpeed": 0.95,
+  "offRoadSpeed": 0.8,
+  "heights": [
+    {
+      "above": 0.6,
+      "becomes": "snowfall"
+    }
+  ],
+  "look": "rain",
+  "sound": "rain"
+}

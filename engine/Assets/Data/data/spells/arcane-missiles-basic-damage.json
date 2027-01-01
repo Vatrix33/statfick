@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Arcane Missiles",
+  "element": "basic",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.31,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.09
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "strikes": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 25,
+      "status": "exposed",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Loose three missiles of raw Mana at one enemy, each dealing {power} Basic damage with a {chance} chance to Expose it for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1512
+}

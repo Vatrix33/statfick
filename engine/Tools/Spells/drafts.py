@@ -3,9 +3,9 @@ with the new ones), a Draft for each spell.
 
 A heading, a line of the table "At a glance" and the attributes are used to the last word, and a rule line up to its power's bracket: a number
 there that nothing uses stops the reading, with the file, the line and what is wrong (Stop). What a rule line says from there on is about the
-parts and is not understood here: it waits word by word in `reference` (the bracket) and `rule`, whatever numbers it has. Only what else
-belongs to the head is looked for in it: a price in HP, the Mana of casts in a row, a fallen enemy that is used up, the Action Points named
-again. A share of the caster's maximum HP, or casts in a row, in words that aren't known here stop it too.
+parts and is not understood here: it waits word by word in `reference` (the bracket) and `rule`, whatever numbers it has, for the files in
+parts/ (whole.py). Only what else belongs to the head is looked for in it: a price in HP, the Mana of casts in a row, a fallen enemy that is
+used up, the Action Points named again. A share of the caster's maximum HP, or casts in a row, in words that aren't known here stop it too.
 
 Not read: the parts of a file beside "At a glance" and "The spells", which sum up what the spells say themselves; the last column of the table, a
 remark (but what a Dragonbreath weakens is compared); a spell's lines "Now", the old game's numbers, and "Why". Its line "[X]", the power's
@@ -86,7 +86,9 @@ class Draft:
     reference: str | None  # the bracket behind its power
     rule: str  # its rule line from there on
     description: str
+    description_line: int
     changed: str | None  # a later decision, which overrules the rule line and the text where they differ
+    changed_line: int | None
 
 
 def whole(text):
@@ -226,7 +228,7 @@ def read_spell(file, element, number, heading, labels, curve):
     for again in re.finditer(r"This spell costs (\d) AP|whole turn \((\d) AP\)|\b[Aa] (?:\w+ )?(\d) AP \w", f"{rule.left} {description}"):
         if int(again[1] or again[2] or again[3]) != action_points:
             raise rule.stop(f"\"{again[0]}\", but it costs {action_points} AP")
-    changed = None
+    changed = at = None
     if CHANGED in labels:
         at, decision = labels[CHANGED]
         if found := re.search(r"\d (AP|Mana|silver)\b|×", decision):
@@ -242,7 +244,7 @@ def read_spell(file, element, number, heading, labels, curve):
         dragonbreath=dragonbreath, action_points=action_points, mana=mana, silver=silver, power=power,
         hp_percent=read_hp_price(rule, mana), repeat_mana_percent=read_repeat(rule), uses_fallen=read_fallen(rule, words),
         augments=[AUGMENTS[one] for one in offered], weakening=read_weakening(rule) if dragonbreath else None,
-        reference=reference, rule=rule.left, description=description, changed=changed)
+        reference=reference, rule=rule.left, description=description, description_line=labels["Description"][0], changed=changed, changed_line=at)
     return draft, whom
 
 

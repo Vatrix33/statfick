@@ -74,4 +74,22 @@ public class SpellTextTests
         // Only the word right behind the number, and only that word.
         Assert.Equal("1 of its turns, 1 turnstiles", Read(For(1, "{turns} of its turns, {turns} turnstiles")));
     }
+
+    /// <summary>40 of the first 92 spells have "a" or "an" before a chance, and a rank takes many of them to 84 % or past it (Cinder Flood, Minor Firewall).</summary>
+    [Fact]
+    public void AnArticleGoesByTheNumberBehindIt()
+    {
+        Spell Chance(double chance, string text) => new() { Description = text, Parts = [new SpellPart.PutStatus { Status = "burning", Chance = chance }] };
+        Assert.Equal(("a 70% chance", "an 84% chance"), (Read(Chance(70, "a {chance} chance")), Read(Chance(70, "a {chance} chance"), (Spell.AugmentChance, 1))));
+        Assert.Equal(("an 80% chance", "a 96% chance"), (Read(Chance(80, "an {chance} chance")), Read(Chance(80, "an {chance} chance"), (Spell.AugmentChance, 1))));
+        Assert.Equal("An 8% chance", Read(Chance(8, "A {chance} chance")));
+        Spell Power(int power) => new() { Description = "a {1.power} an {1.power}", Parts = [new SpellPart.NextSpell { PowerPercent = power }] };
+        foreach (var an in (int[])[8, 11, 18, 81, 800, 8000, 11000, 18500, 80000])
+            Assert.Equal($"an {an}% an {an}%", Read(Power(an)));
+        foreach (var a in (int[])[1, 7, 10, 12, 17, 19, 28, 98, 100, 110, 118, 180, 1100, 1800, 110000])
+            Assert.Equal($"a {a}% a {a}%", Read(Power(a)));
+        // Only the article right before the number, and only a word of its own.
+        Assert.Equal("a plan 80% a", Read(Chance(80, "a plan {chance} a")));
+        Assert.Equal("Alpha 80%", Read(Chance(80, "Alpha {chance}")));
+    }
 }

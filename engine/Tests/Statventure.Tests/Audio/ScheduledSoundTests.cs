@@ -425,7 +425,8 @@ public class ScheduledSoundTests
     /// music.js's sync stated again by hand on a soundtrack's master chain (Docs/Audio.md, step 6): the old
     /// bus held at the switch's time and ramped to 0 over 0.55 s, let go at the first quantum 1.8 s later;
     /// the new performance's bus from 0 to 1 over 0.8 s, its steps from 60 ms after the switch, each
-    /// scheduled once it starts within 0.2 s.
+    /// scheduled once it starts within 0.2 s. With a crossfade's length (its `fadeOut`), both fades over that
+    /// time, the old performance's steps going on until its end, its bus let go 1.8 s after that.
     /// </summary>
     sealed class MusicTwin(Soundtrack chain, AudioGraph graph)
     {
@@ -434,14 +435,17 @@ public class ScheduledSoundTests
         double _next;
         double _step;
         readonly List<(double Time, GainNode Bus)> _retired = [];
+        readonly List<(Performance Performance, double Next, double Step, double Until)> _crossed = [];
 
-        public void Switch(CompiledTheme? theme, double at)
+        public void Switch(CompiledTheme? theme, double at, double crossfade = 0)
         {
             if (_bus is { } old)
             {
                 old.Gain.CancelAndHoldAtTime(at);
-                old.Gain.LinearRampToValueAtTime(0, at + 0.55);
-                _retired.Add((at + 1.8, old));
+                old.Gain.LinearRampToValueAtTime(0, at + (crossfade > 0 ? crossfade : 0.55));
+                _retired.Add((at + crossfade + 1.8, old));
+                if (crossfade > 0)
+                    _crossed.Add((_performance!, _next, _step, at + crossfade));
             }
             _performance = null;
             _bus = null;
@@ -450,7 +454,7 @@ public class ScheduledSoundTests
             _performance = chain.Perform(theme);
             _bus = _performance.Output;
             _bus.Gain.SetValueAtTime(0, at);
-            _bus.Gain.LinearRampToValueAtTime(1, at + 0.8);
+            _bus.Gain.LinearRampToValueAtTime(1, at + (crossfade > 0 ? crossfade : 0.8));
             _next = at + 0.06;
             _step = 0;
             Steps();
@@ -466,6 +470,13 @@ public class ScheduledSoundTests
                 }
                 else
                     i++;
+            for (var i = 0; i < _crossed.Count; i++)
+            {
+                var (performance, next, step, until) = _crossed[i];
+                for (; next < graph.CurrentTime + 0.2 && next < until; next += performance.StepSeconds)
+                    performance.Step(step++, next);
+                _crossed[i] = (performance, next, step, until);
+            }
             if (_performance is null)
                 return;
             while (_next < graph.CurrentTime + 0.2)
@@ -512,6 +523,40 @@ public class ScheduledSoundTests
                 twin.Switch(ThemeB, SwitchAt);
             else if (InQuantum(StopAt, frame))
                 twin.Switch(null, StopAt);
+            twin.Steps();
+        });
+        Equal(hand, actual);
+    }
+
+    /// <summary>
+    /// Crossfades at times inside quanta, the second while the first still runs, then a plain switch while both do:
+    /// music.js's `fadeOut` from those times, sample for sample as made by hand there, both older themes playing on under it.
+    /// </summary>
+    [Fact]
+    public void ACrossfadeAtATimeIsMusicJsByHandAtThatTime()
+    {
+        const double First = 0.3123, Second = 0.9077, Plain = 1.4051;
+        var graph = new AudioGraph(Rate, 2);
+        var music = new Soundtrack(graph, graph.Destination, TestMusic.Library);
+        music.Play("a", ThemeA);
+        music.Schedule(music.NewSound(First), "b", ThemeB, 1.7);
+        music.Schedule(music.NewSound(Second), "a", ThemeA, 1.2);
+        music.Schedule(music.NewSound(Plain), "b", ThemeB);
+        var actual = RenderMusic(music, graph, 400);
+
+        var handGraph = new AudioGraph(Rate, 2);
+        var twin = new MusicTwin(new Soundtrack(handGraph, handGraph.Destination, TestMusic.Library), handGraph);
+        twin.Switch(ThemeA, 0);
+        var hand = RenderHand(handGraph, 400, frame =>
+        {
+            if (frame == 0)
+                return;
+            if (InQuantum(First, frame))
+                twin.Switch(ThemeB, First, 1.7);
+            else if (InQuantum(Second, frame))
+                twin.Switch(ThemeA, Second, 1.2);
+            else if (InQuantum(Plain, frame))
+                twin.Switch(ThemeB, Plain);
             twin.Steps();
         });
         Equal(hand, actual);

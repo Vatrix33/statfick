@@ -432,6 +432,8 @@ public class BattleStageNumbersTests
         Assert.Equal(["Attack player>enemy-1: StrikeLanded Fell | StrikeMissed", "Loose >: RoseAgain"], Told(battle, true, Landed("player", "enemy-1"), new Fell("player", null), new StrikeMissed("player", "enemy-1", sword, true), new RoseAgain("player", 5, item)));
         // Whatever follows a turn's end in the same breath, though the action before was open.
         Assert.Equal(["Attack player>enemy-1: AttackBegan", "Loose >: HpLost"], Told(battle, new AttackBegan("player", "enemy-1", 3), new TurnEnded("player"), Hit("enemy-1", "player")));
+        // The first beat after it says so, whatever it is.
+        Assert.Equal([false, true, false, true], BattleBeat.Of(battle, [new AttackBegan("player", "enemy-1", 3), new TurnEnded("player"), new TurnLost("enemy-1"), new TurnBegan("enemy-2", 5), new TurnEnded("enemy-2"), new BattleEnded(BattleOutcome.Defeat, 0, 0)]).Select(beat => beat.TurnOver));
     }
 
     [Fact]

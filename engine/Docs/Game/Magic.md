@@ -205,6 +205,70 @@ comes back with the mod.
 | GM7-58 | From which tier a spell looks strong (tier 10 has its own scene) | **6** · 7 · 4 | **changed:** "Tier 5 onward" | D1, D2, C4 |
 | GM7-59 | The other elements | **the next four (Basic, Water, Earth, Wind) drawn from the table in "Step D1" and shown as films** · the table gone through with the user first | as recommended | D2 |
 
+### The user's answers (2026-12-26 in the evening, the question tool, on what reading the Fire and Water spells brought up)
+
+| | Question | Recommended · the others | The user, 2026-12-26 | For |
+| --- | --- | --- | --- | --- |
+| GM7-60 | Combustion: what does a rank in "Effect strength" raise? | **only the extra 50 %, at most to 75 %** · the whole 150 %, up to 225 % | as recommended | A5, A7 |
+| GM7-61 | Phoenix Mantle's "no Burning": does a burn end that is there already? | **yes, as Chill and Freeze** · only new ones are kept off | as recommended | A5 |
+| GM7-62 | Sunfire Brand: do the other enemies take 30 % of its own first hit too? | **no, only of the Fire damage after it** · yes | as recommended | A5, A9 |
+| GM7-63 | The First Flame: for how much does somebody burn whom the hit costs nothing (they resist Fire wholly)? | **25 % of what it would have cost without the resistance** · of the real hit, so nothing · of the spell's power | as recommended | A9 |
+| GM7-64 | Flame Blade: 15 % of what does its Burning take? | **the whole attack** · only the added Fire damage | as recommended | A10 |
+| GM7-65 | Immolate: can the 3 % of maximum HP at each turn's start defeat its caster? | **yes, as every other loss at a turn's start** · no, the last HP stays, and the text says so | **changed:** "No, 1 HP stays" | A5 |
+| GM7-66 | Tide Ward on an ally who burns and has another debuff | **the Burning is the one it takes** · the Burning goes as with any Water spell, and one more | as recommended | A9 |
+| GM7-67 | Wellspring: which healing gives Mana? | **the HP that came back by a spell, a skill or an item** · what was too much as well · only healing spells · everything, drains and HP each turn too | as recommended | A9 |
+| GM7-68 | From which tier do sky and ground change their light (GM7-56)? | **5, with the strong look; other elements tint the scene in their own colour** · 8 | as recommended | D1, D2, C4 |
+| GM7-69 | Superconductor links all enemies: what if a later Lightning spell strikes them all? | **the 30 % once a spell** · every hit spreads, with 4 enemies 90 % more, with 8 210 % · only spells at one enemy spread | **changed:** "Every hit spreads" | A5, A9 |
+| GM7-70 | Static Field: when does it strike an enemy that casts? | **after the spell** · before it, so whoever falls doesn't cast | as recommended | A13 |
+| GM7-71 | Turn to Stone: what becomes of a boss that resists? | **damage, and Cracked with 2 stacks at once** · only the damage | as recommended | A5, A13 |
+
+### The user's answers (2027-01-01, one page with all 36 open questions of GM5, GM6 and GM7)
+
+"All as recommended, except: GM7-73 c; GM7-76 b; GM7-74 b; GM7-90 b; GM7-93 b; GM7-94 b; GM7-98 c; GM7-103 b; GM7-72 c." The first of the options, in bold, is the recommended one.
+
+| | Question | Recommended · the others | The user, 2027-01-01 | For |
+| --- | --- | --- | --- | --- |
+| GM7-72 | May a rank in "Effect chance" still be bought when the chance is at 100 % already? Every chance of 56 % and more gets there before its fifth rank | **no, with the reason "Effect chance is at 100% already."** · yes, and the circle shows "100%" before and after · yes, and the window warns before it is bought | **c:** yes, with a warning | A17 |
+| GM7-73 | Lament, when a taunt draws both of its targets to the same enemy | **one strike, and only the normal price** · one strike, and the extra Mana is lost · two strikes on the same enemy, as in the old game | **c:** two strikes | A8 (built so), A15 |
+| GM7-74 | Turn to Stone on an enemy that can't be petrified again yet | **only the damage: nobody wakes, so nobody is Cracked** · the damage, and Cracked with 2 stacks for 3 turns at once, as a boss that resists (GM7-71) | **b:** Cracked too | A13 |
+| GM7-75 | Turn to Stone: from when do the 3 turns count in which the same enemy can't be petrified again? | **from turning to stone: it loses one turn in three at most** · from its waking: one in four, as Frozen counts its own | as recommended | A13 |
+| GM7-76 | Immolate beside an ally's Connected Balancer, who takes half of what the fire costs each turn: may the ally fall by that? | **no, the fire takes nobody's last HP** · yes, a share is damage like any other the Balancer hands on · the Balancer doesn't share the spell's price | **b:** they can fall | A9 |
+| GM7-77 | "Takes 15% less damage" without a limit (Taunting Stone, Water Prison, Tomb Ward, Hallowed Refuge; the other way round Cursed Mark, Crimson Fury): also of what a Burning, a Bleeding or a poison takes at a turn's start? | **yes, of all damage, for spells, classes and gear; a Burning laid by a lowered hit is lowered once more** · yes for spells, classes and gear stay · no, of attacks alone, and the texts get other words | as recommended | A9 |
+| GM7-78 | The looks of Basic (the page with 34 films and pictures, 2026-12-27) | **as shown** · with changes · another idea | as recommended | D2 |
+| GM7-79 | The looks of Water | **as shown** · with changes · another idea | as recommended | D2 |
+| GM7-80 | Aerial Riposte, "every attack that misses you is answered": also an enemy's spell that misses? | **yes, as the text says** · a weapon's attacks alone, and the text gets a word for it | as recommended | A10 (built so) |
+| GM7-81 | What is a buff that a spell can end or steal (Oblivion Needle, Umbral Hook, Dispel Magic)? | **everything helpful put on for some turns: barriers, HP each turn, life-steal, less damage taken and wards too; no stance, season, trap, duel or Blessed** · only what a class's Dispel takes (GM5-65) · as the first, without barriers | as recommended | A9 |
+| GM7-82 | Lament carries a spell to a second target: what the caster or another ally gets by the damage, the fall or the surplus and isn't a drain (Obsidian Pillar's barrier, Phoenix Spear's Mana, Mending Spring's surplus) | **counts for both targets together, once** · goes by the first target alone | as recommended | A9 |
+| GM7-83 | Hemorrhage Halo cast twice on the same Bleeding | **doubled once at most** · doubled each time | as recommended | A9 |
+| GM7-84 | Mana Transfer to an ally with less room than is given | **only as much is given as the ally can take** · all of it, and the rest is lost | as recommended | A9 |
+| GM7-85 | A Battle Standard: a part of a healing that is shared out, and "your most wounded ally"? | **neither, as a Connected Balancer passes by it** · both, like any ally · its part, but never the most wounded | as recommended | A9 |
+| GM7-86 | Summon - Storm Elemental: may the bolt it is called with Shock too? | **no, the text gives the 40 % to its own attacks alone** · yes | as recommended | A14 |
+| GM7-87 | The eleven changed texts ("Step A5", "Changed texts") | **good as they are** · some otherwise | as recommended | A5 |
+| GM7-88 | What a falling star of Basic comes apart into | **its own dark pieces and two panes with signs, which nobody takes for ice** · bright white shards | as recommended | D2 |
+| GM7-89 | The light strong Basic and Water spells throw: both elements are blue | **Basic a silver grey, Water a deep teal** · each in the exact blue of its drawings | as recommended | D2 |
+| GM7-90 | A weapon charged by a spell strikes somebody with a status the element reacts with (Static Surge on somebody Soaked) | **no reaction: what is added is a part of the blow** · the added damage reacts as a spell's hit does | **b:** it reacts | A10 |
+| GM7-91 | A charged attack misses | **the charge is kept** · it is gone, as in the old game | as recommended | A10 (built so) |
+| GM7-92 | One attack strikes several with a charge for so many attacks | **each takes the added damage, one attack is used** · only the first takes it · each one struck uses one | as recommended | A10 (built so) |
+| GM7-93 | A second weapon in the off hand | **only the first hand's blow is charged, as in the old game** · the off hand's too, for its share, with one attack used for both | **b:** the off hand's too | A10 |
+| GM7-94 | What strikes a random or another enemy (a spell's bolt, the Starfall Orb's star; the Forked Lightning Rod's second strike): does it reach somebody in a Shadow Step? | **no, it takes one of the others** · yes: nobody aims it · it can take them and is lost then · a bolt can't, a star can | **b:** yes | A24, A15 |
+| GM7-95 | Is a turn meter pushed back a harm that the immune are spared? | **yes: whoever is immune to harmful effects, or Steadfast, isn't pushed back, and it is told as refused** · no, everybody is pushed · the immune aren't, the Steadfast are | as recommended | A24 |
+| GM7-96 | Do weapons that never miss miss somebody with a chance to be missed (Tempest Veil)? | **no** · yes, the chance is a draw of its own | as recommended | A24 (built so) |
+| GM7-97 | What is "its next attack or spell" (Reprimand)? | **the next one that would do damage, hit or miss** · the next thing cast or struck, a healing too · the next one that hits | as recommended | A24 (built so) |
+| GM7-98 | Do Action Points that several spells take from the same next turn add up? | **no: the most counts, together with roots** · spells' add up among themselves · everything adds up, roots too | **c:** everything adds up | A24 |
+| GM7-99 | A blow at whoever "takes 15% less damage" from the striker (Contempt) also spreads: how much do the others take? | **the stated share of what the blow did, so less too (GM5-9)** · as much as without Contempt | as recommended | A24 (built so) |
+| GM7-100 | What heals somebody by their weapon attacks' damage (Bloodbrand, Crimson Pact, classes, armour, artifacts), with a charge on the weapon | **by the whole attack, what the charge added with it, whatever heals** · only what spells give goes by the whole attack · by the blow alone | as recommended | A10 |
+| GM7-101 | Aerial Riposte and an attack with two weapons | **one answer, if neither hand hit** · one for each hand that misses | as recommended | A10 (built so) |
+| GM7-102 | Arcane Reversal turns a spell back "with 60% of its power": what comes back? | **everything it would have done: the damage at 60 %, a Burning of the smaller damage, a slow or a stun in full** · only the damage · the damage, and a debuff with a 60 % chance | as recommended | A11 |
+| GM7-103 | Aegis of Faith stops the next great hit: what of the Burning or the stun that comes with it? | **it still takes hold, only the damage is stopped** · nothing of the hit takes hold (one of the spell's two sentences gets clearer words) | **b:** nothing of it takes hold | A11 |
+| GM7-104 | Which strikes that creatures make on their own set off reactions: the Greater Fire Spirit's burst as it falls, the Storm Elemental's bolt at a Lightning spell, the Lightning Elemental's arc? | **only the burst: the other two are answers, and answers never react** · none · all three | as recommended | A14 |
+| GM7-105 | What stands over the head of a creature that a spell called? Six icons have room, its spell can give it seven effects | **one icon with the spell's name for all of them** · none, only its card says it | as recommended | A14 |
+| GM7-106 | Does the Nullblade's Unraveling Edge ("weapon hits remove one magical buff") take the same buffs as a spell (GM7-81)? | **yes, one meaning of "buff"; still the oldest first, one a hit** · the same without barriers · as in the old game: raised attributes, defences and damage only | as recommended | A9 |
+| GM7-107 | Table L7 lets every hit and spell of a called creature grow with the power of the spell that called it. Also what hurts later without a strike of its own: the answer of its Burning Cloak, damage at an enemy's turns (Volt Pike, Suffocate), what a weapon charge adds to its blow? | **no, only its strikes** · the answers and the damage at an enemy's turns, no charge · all of them | as recommended | A14 |
+| GM7-108 | A Lightning spell meant for somebody else leaps by Electrocute to one with a guard against spells (Spellstop, Arcane Reversal). What does the guard do? | **it waits for a spell that is meant for them, and the leap strikes** · it keeps the leap off or turns it back, and is used up (where the spell was meant for both, it does so anyway) | as recommended | A11 |
+| GM7-109 | Dawn Shelter: "the first blow that would defeat them leaves them at 1 HP instead and heals them". What is such a blow? | **any damage, a Burning or a poison too** · only an attack or a spell | as recommended | A11 |
+| GM7-110 | While the Ice Elemental stands, enemies freeze at two stacks of Chill. One has two already as it is summoned? | **freezes at once** · only at their next Chill | as recommended | A14 |
+| GM7-111 | Rime Spike "always Chills the target, and a Frozen target shatters". Is one who has just been shattered Chilled too? | **no, as with Glacial Lance: nobody Frozen takes a Chill** · yes, one stack, as the ice is gone by then | as recommended | A6 |
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -281,7 +345,7 @@ Internal: no player, modder or save can notice them, or an earlier decision alre
   percentage is each target's own, so `StrikeWith` and `OutlookOf` take a function of the target, not one number (A8).*
 - **GM7-P9** What a reaction itself spreads, a status's toll and any other loss at the target's own turns, an answer to a blow and what a worn thing casts set off no reaction. *GM5's rule (the comment in
   `Battle.Reactions.cs`, 24); otherwise they never end.* Each strike of a spell that strikes several times reacts (the drafts of Razor Squall and Tornado), and so do Chain Resonance's arcs (its approved sample).
-  Whether the other spells' shares and later strikes do too is GM7-23.
+  The other spells' shares and later strikes do too (GM7-23).
 - **GM7-P10** "Newest" is the order of laying, which `Fighter.Effects` keeps. *No new field.*
 - **GM7-P11** The strikes of a spell at random enemies are drawn one by one, and one may be struck twice. *The plain reading of "random".*
 - **GM7-P12** `effect` becomes version 5 once for the whole milestone, `actor.sheet` version 3 once. `battle.effect`, `battle.fighter` and `battle.state` stay at 1 as long as no save holds a
@@ -330,7 +394,10 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-59 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here.
+GM7-1 to GM7-111 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. Open since 2027-01-01, on a page with 34 films:
+
+- **GM7-112, GM7-113:** the looks of Earth and of Wind: as shown (recommended), or with changes.
+- **GM7-114:** how the last seven elements go on: drawn from the table in "Step D1" and shown as films, Lightning, Ice and Holy first, then Dark, Nature, Death and Blood (recommended), or their shapes gone through with the user first.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -440,7 +507,7 @@ GM7-1 to GM7-59 are answered ("Decisions", the last on 2026-12-26). What a step 
 | Classes | the kinds of effect a cast reads or sets off (27 old ones) | the classes themselves: GM8 |
 | Enemies | two casters in Dev Mode's combat test; the others' choices with spells | enemies' lists and ranks, their models: GM9; bosses' own magic, the Church's 10 and 40 %: GM13, GM14 |
 | Summons | their rules, with made-up creatures; the 34 spells' records (GM7-10) | the creatures' files, the spells in play, models, faces, sizes, loot: GM9 |
-| Weather | Control Weather in battle; its rule on the map | the kinds' records (GM4's B10), clock and map (GM4's C1, D1); rain on the stage: GM10 |
+| Weather | Control Weather in battle; its rule on the map | the kinds are records since GM4's B10 (`world.weather`), without their numbers in battle (nobody's step yet: `Combat.md`, step A7's seams); clock and map (GM4's C1, D1); rain on the stage: GM10 |
 | Towers | Tower and Institute, opened in Dev Mode's made-up city | their buttons on the map (GM4's D1, its new regions); the Storm Reliquary: GM13 |
 | Companions | every rule takes any sheet; the second list of the circle is there, empty | learning, casting, their runes at the circle: GM11 |
 | Save | known spells and ranks on the hero; shelves in `town.state` | the battle, the shelves and the map's weather in the file: GM4's B3 |
@@ -485,8 +552,8 @@ The order in which old modifiers round is held to the old game by A1's module; w
 | --- | --- | --- |
 | 1 | May it happen? The turn, a class's or an Undead's ban, known, its casters, the target, a body, the creature (there, under its limit), AP, Mana, HP | none |
 | 2 | Whom does it strike? Taunts, guards, whoever steps in, a rod that draws lightning | as for a blow, for each target |
-| 3 | AP and HP are paid; if the Mana cost is above 0, the Echo Bells one after another until one rings; else the Mana | one for each bell asked |
-| 4 | `SpellCast` is told: spell, target, what was paid | none |
+| 3 | `SpellCast` is told: spell, target, what is paid | none |
+| 4 | AP and HP are paid; if the Mana cost is above 0, the Echo Bells one after another until one rings; else the Mana | one for each bell asked |
 | 5 | A class that interrupts (GM8's; the seam is A22) | one if somebody can |
 | 6 | Impshield, once for the whole cast: each one it would strike who wears one may drink it, and is passed over every time | one for each wearer |
 | 7 | Each time: who else is passed over, for all targets before the first part: swallowed, turned back, caught by an image, missed. Prismatic Bolt's element is picked here, by its target | one each where it is asked |
@@ -586,26 +653,26 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A2 | the old game's results: runes; Tower and Institute | M | | done 2026-12-26 |
 | A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | done 2026-12-26 |
 | A4 | the script that reads the drafts; the 549 spells' heads, without their parts | M | A3 | done 2026-12-26 |
-| A5 | parts and descriptions: Basic, Fire, Water; then Earth, Wind, Lightning | M each | A4 | here |
+| A5 | parts and descriptions: Basic, Fire, Water (done 2026-12-26); then Earth, Wind, Lightning (done 2026-12-27) | M each | A4 | done |
 | A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
-| A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | here |
-| A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | here |
-| A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | here |
+| A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | done 2026-12-27 |
+| A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | done 2026-12-27 |
+| A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | done 2026-12-27 |
 | A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
 | A12 | effects 4: falling and rising: defeats, revival, bodies, what a death brings | M | A9 | here |
 | A13 | effects 5: fields, sleep and stone, changed sides, the bear, the clone | M | A9 | here |
-| A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | here |
+| A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | done 2027-01-01 |
 | A15 | what is worn and waits for a cast: masterworks, artifacts, races, casters' percentages | M | A8 | here |
 | A16 | the others' choices with spells, and their time | M | A9, A14, A21, A24 | here |
-| A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | here |
+| A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | done 2026-12-27 |
 | A18 | the runes' rules: what fits, fitting, taking out, buying, selling | M | A2 | done 2026-12-26 |
-| A19 | the Tower's and the Institute's goods and prices | M | A2, A17 | here |
+| A19 | the Tower's and the Institute's goods and prices | M | A2, A17 | done 2026-12-27 |
 | A20 | the 16 class kinds that change a cast: cost, power, elements, AP, the next spell, how many summons | M | A8, A14 | here |
 | A21 | Control Weather in a battle, with the tests' 23 kinds | S | A8 | here |
 | A22 | the 11 class kinds a cast sets off: repeated, copied, interrupted, paid back, points; "a spell was cast" as a trigger | M | A9, A20 | here |
 | A23 | the known spells on the sheet, with ranks and money paid | S | A3 | done 2026-12-26 |
-| A24 | effects 6: numbers of a fighter for some turns, turns and Action Points, who may act on whom | M | A8 | here |
+| A24 | effects 6: numbers of a fighter for some turns, turns and Action Points, who may act on whom | M | A8 | done 2026-12-27 |
 
 - **A1.** `Tools/OldGameOracle/modules/magic-numbers.cjs` and `magic-casting.cjs`, over `shared/battle/kit.cjs`: power, Mana, AP and elements of the 388 old spells on heroes with races, artifacts and
   gear; every old kind of effect cast by a hero and by an enemy with scripted draws, refusals, misses, streaks, summons, Lament, the fork, Echo Bell, the Impshield; the seven unchanged spells whole.
@@ -618,7 +685,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 - **A4.** `Tools/Spells/` (Python): the drafts' rule lines into name, element, tier, kind, AP, Mana, price, power, offered attributes, order, ids; `Tools/Scripts/make-spells.sh`. It stops at a line with a
   number it didn't use. *Checked:* a C# test reads the 24 drafts itself and compares all 549; the 904 powers by the formula alone (halves to the even number).
 - **A5, A6.** A table of parts per element (`Tools/Spells/parts/<element>.py`) beside the lines a pattern covers; the approved descriptions with places for their numbers. What the answers settle (GM7-7 to GM7-9, GM7-20 to
-  GM7-22) is written as answered, each row by its number; what GM7-23 and GM7-24 leave open and the summons' rows of tables N and L stand marked in the table. *Checked:* every number of a rule line is in the record and in the text; status, chance and turns against the survey's 318.
+  GM7-22) is written as answered, each row by its number; the rows of GM7-23 and GM7-24 (answered since) and the summons' rows of tables N and L stand marked in the table. *Checked:* every number of a rule line is in the record and in the text; status, chance and turns against the survey's 318.
 - **A7.** `D/Magic/SpellNumbers.cs`, `SpellCaster.cs`, `SpellText.cs`; the worn weapon's and garment's percentages. *Checked:* A1's numbers; the 904 powers through the
   whole function, over A4's files; each rank's worth from AUG's table.
 - **A8.** `Battle.Casting.cs`, `Battle.SpellTargets.cs`; events, `CauseKind.Spell`, refusals with their sentences; recipients the drafts need (random enemies, the others, the most wounded, a fallen ally);
@@ -707,7 +774,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
-| D2 | the other eleven elements, in three parts of four, four and three | M each | D1 approved | here; then the user |
+| D2 | the other eleven elements, in three parts of four, four and three (Basic and Water drawn 2026-12-27, approved 2027-01-01; Earth and Wind drawn 2027-01-01, shown to the user) | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
 | D4 | the twelve circles, the three signs, the reinforced spots | M | | done and approved 2026-12-26 (GM7-27 to 37); they come into the game with C7 |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
@@ -739,7 +806,7 @@ two parties of casters still fight without an end now that they can Meditate. Wh
 
 | What | For |
 | --- | --- |
-| Control Weather's 23 kinds in the game; until then only the tests have them | GM4's B10 |
+| Control Weather's 23 kinds in the game: `world.weather` has them since GM4's B10, but their numbers in battle only the tests | nobody's step yet (`Combat.md`, step A7's seams) |
 | Control Weather cast on the map, its end by the clock, its place in the save | GM4's B3, B10, C1, D1 |
 | the Tower's and Institute's buttons on the map; Towers in the new regions' castle cities | GM4's D1 and its regions |
 | shelves, and a battle in the middle of a spell, in the save; the order of the two is settled first (GM7-P12) | GM4's B3 |
@@ -1106,7 +1173,7 @@ seven files. Nothing casts them yet (A8). In `Game/Statventure.Game.Data/Magic/`
   what it is (`damagePercent`, `maxHpPercent`, `paidPercent`). What grows by something is `spell.more`: a percentage, once, for each stack,
   enemy defeated, cast in a row and so on, or if a condition holds.
 - **Parts lie inside parts.** A barrier, a hold, a field, a shape and a summon hold others *while* they stand; those need no turns of their own. A trigger
-  and a weapon charge do theirs (`then`) at each of their moments, twelve in all. There `bearer` is whoever has the part around, `other` the
+  and a weapon charge do theirs (`then`) at each of their moments, thirteen in all. There `bearer` is whoever has the part around, `other` the
   other one of the moment; a field and a summon have no bearer. A status holds others too (`while`): Plague spreads while its bearer is Withered, and whoever thaws out of
   Frozen Tomb takes its last damage then. What happens once is never held: it needs a trigger that says when. So Bloodbrand and Static Field need no kind of their own.
 - **What a part goes by.** A share of a hit (`damagePercent`, a drain) means the hits before it in the same list; without one inside a part that waits for a blow it means
@@ -1255,6 +1322,320 @@ natural one); its new text is on the list the user approves. Seven reworked spel
 Intercept, Fire Whip, Seablade, Knocked, Electrocute, Wounded Claw. The parts go beside the heads (for instance `parts/<element>.py`) and are joined in `make.py`, `files`; every number of `reference`, `rule` and `weakening` is to be used up by a part or named as left out. Numbers
 written as words ("half", "twice", "two enemies") no script finds: look at them by eye.
 
+### Step A5: the spells' parts and texts, Basic, Fire, Water, Earth, Wind and Lightning (2026-12-26 and 12-27)
+
+- **`Tools/Spells/parts/<element>.py`** makes a head a whole spell. Each entry has three things side by side: the draft's rule line quoted to the letter with a name for each number, the parts made of those
+  numbers, and the approved text with places. So no number is copied by hand; it goes from the draft through its name into the part. `words.py` has what the entries are written with (`hit`, `lasting`, `trigger` …),
+  `patterns.py` the phrases many rule lines share: a status with its chance, stacks, turns and share (`{status}`), a summon's growth (`{grows}`). To whom a status goes stands in the parts, never in the phrase.
+- **`whole.py`** joins them, **`records.py`** writes a record as the engine does (field order, usual values, `$types`), from the layouts the engine's tests keep. `make.py` writes the whole spells into
+  `Assets/Data/data/spells/`, takes them out of the heads, and removes a spell of its own that lost its parts. A file there that is nobody's it only names.
+- **Nothing gets lost, nothing is added.** It stops with file and line when
+  - the quoted rule, the bracket behind the power or the text isn't the draft's to the letter (left out only: "(was …)", "(new)", "(kept)");
+  - a number of the rule or the bracket, in digits or as a word (half, a quarter, twice, three …), gets into no part and neither follows from others (`follows`, worked out) nor is left out with a reason (`left_out`);
+  - a number of a part is from nowhere: it must be the rule's, or be said in words of the draft ("your next attack" is one), or be an answer's with its row;
+  - a number of the text stands where the part has another; or a word like "half" would stay where a rank the spell offers raises it.
+  "One" and "second" are not counted among the number words: they say whom and which.
+- **Basic is whole:** 47 spells; `heads/basic.json` is gone, 502 wait. The Mana Golem is called `mana-golem-level-18`, in the pattern of the old ids (nobody sees it); its HP and Level are GM9's.
+- **Left out** in Basic, each with its reason in the file: "never below 0" (Arcane Lance: so it is with every penetration), "about 200 HP" (the golem's own).
+- **Number words** stay in the texts ("five bolts", "twice over", "half of [X]") where no rank changes them (GM7-49): 11 of the 47. Two had to become digits ("Changed texts", below).
+- **From answers:** Glyph of Exposure's Exposed lasts 2 turns (N7); Prismatic Bolt's Burning takes 15% of the hit (GM7-46); "This spell costs … AP." stands at the end of Overcharge Cannon, Manastrike and Arcane Intercept
+  (GM7-47; `added` in the parts file).
+- **Prismatic Bolt as Holy** leaves Exposed (GM7-48), since Holy's own status would heal the enemy. `ofElement` means that: `SpellPart.PutStatus.StatusOfElement` has the status of each of the twelve elements, for A9 to use, and its text says
+  "(Exposed for Holy)". `AHitOfEachElementLeavesAStatusThatHarms` holds it.
+
+**What a part means** no script can see: a wave that strikes one enemy instead of all has the same numbers. A critic broke 15 of the 47 so, and only the comparison with `data.pak` failed. So the tests now hold it against the survey of the
+drafts (`Survey/magic-content.md`, 6.1 to 6.5 and 7), which other scripts and hands made:
+- `SpellSurvey` reads the tables whole (968 lines for the 549 spells, counted as the tables count themselves), `SpellFindings` says what a record does in the same words: "damage-later: 50 % of [X], start of caster's next turn,
+  1 ×, on every enemy". `ItDoesWhatTheSurveyFound` compares them line by line and names every line that is only on one side. Two lines differ by later answers (Glyph's 2 turns, Burning's 15%) and are named in the test.
+- What a part has and its line doesn't tell stands behind the line by the field's name; a part without words, or a known one in a new place, says "nobody here knows". `NothingInARecordGoesUnseen` changes each field of each part, set or
+  not, leaves out each part, puts the hit behind the rest (1,334 changes for the 47 spells) and fails if the words stay the same.
+
+**Checked** (`SpellPartsTests`, 11 tests, with a reading of the drafts of their own): each number of a rule line is one of the record's, each its own, and in the text, there too each its own; each number of a record is in the rule line; what isn't so stands in
+three short lists with reasons, and the lists are exact. The text filled for the drafts' caster at both levels is the approved text with the approved values, or one of the changed ones. A cost other than 3 AP is told, always in
+the same words and by its own place. A place whose number the spell has elsewhere too (a weakening's 2 turns, a Burning's 2 turns) leads to what its words are about: `APlaceLeadsToWhatItsWordsAreAbout` names the 36 such places by
+their clause and what they lead to, since the text would read right with the other one as well, until a rank or Dragon's Breath raises one of the two. The first part is for whom the heading names. What each part does, to whom, when, how likely, for how long, of which element, against which attacks and on which condition is the survey's.
+Shown able to fail: the critic's 15 spells and 12 more (a buff stolen instead of ended, a trigger at another moment, a status before its hit, a guard against arrows …), each lot written with `make-spells.sh`, which found nothing wrong,
+and one line of the survey: every one is named by `ItDoesWhatTheSurveyFound`, and no other spell is. Four rules of the comparison itself (what a stolen Mana is called, the hit's place, one entry of the survey, one field that isn't
+tried): each noticed by the test for it. Earlier, 16 single breaks of numbers, words, costs and marks.
+The breaks of the 37 stops of `whole.py`, `make.py` and `records.py` and of 9 of their rules, and of the list of what is asked, are noticed too (`--self-test`: 114 cases).
+
+**Not checked:** no rule plays these parts yet (A8 to A16), so nothing shows how they feel or whether a rule reads them as meant. Where the survey itself misread a draft, the tests would hold the record to the mistake; I read each of the
+47 records against its draft by hand and found none. Of the order of the parts only that the hit comes first. `make-spells.sh --check` and `--self-test` are run by hand, nothing in `test.sh` starts Python. The packs aren't made anew (once, at
+the end of the last element): until then `TheGameHasTheSpellsFromDataPak` and `DataPakIsWhatThePackerMakesOfAssetsData` fail, as expected.
+
+**Fire is whole too:** its 45 drafts (31 and 14); `heads/fire.json` is gone, 457 spells wait. Vulcanic Charge is one of the seven kept as they were and had its record already.
+- **How some are written:**
+  - Phoenix Renewal heals and cures the ally first and raises the fallen one last, so whoever has just risen isn't healed as well.
+  - Sunfire Brand's link comes after its hit, as a spell's statuses do (Combat.md, "A spell strikes"), so the others take nothing of that one, but do of its Burning (GM7-62).
+  - Phoenix Mantle ends a Burning they have already, beside the Chill and the Freeze: its rule line only says "can't be set Burning", its text "no Burning" (GM7-61).
+  - Smoke Screen lies on the party (enemy weapons hit each ally 15% less often), not on the enemies: whoever comes later is no more accurate.
+  - Phoenix Mantle's 40% is of all Fire damage (spells, weapons, Burning), as its text says; the survey had it among the damage of spells and names it with eight more of that kind in 10.3. `SpellSurvey` reads that list.
+  - Burning Cloak and Phoenix Ward burn whoever strikes the bearer in melee.
+  - Combustion's record says what it adds to the rest of the burn, 50% (`morePercent` of `spell.spend-status`, which had 150 as a whole until now; the record is in no release, so its first version changed in place, layout and fixture made anew).
+    So a rank raises just that, and the text keeps the approved words but for "half".
+  - In the record and not in the approved text: Hellfire Pillar's 20%, for how long Hellfire Wave's Hex lasts, and for how long the Burning of Flame Blade, Fireball, Burning Ground, Searing Ray, Inferno Strike and the three summons.
+    The exact list in `ATextHasTheNumbersOfItsRule` names every such number. It counts them off one by one now, so a number that stands twice in the rule line must be there twice in the text.
+- **From answers:** what Burning takes is 15% of the hit for the Greater Fire Spirit, the Fire Elemental, Flame Blade and Fireball (N1), 15% of [X] for Phoenix Ward and Burning Ground (N2); the Greater Fire Spirit is a creature
+  of its own, `greater-fire-spirit-level-13` (N9); Fire Whip says its 2 AP (GM7-47).
+- **Changed texts:** Combustion, The First Flame and Immolate ("Changed texts", below).
+- **New in the scripts:** "halved"; a last sentence "Was …." is what the old game had (Flame Rebirth); a status without its stars or with "borrowed" and stacks in one bracket; a share the rule leaves open is given in the parts,
+  `status.on("other", sharePercent=…)`. The scripts no longer ask about number words (GM7-49).
+- **New in the tests:** words for what Fire does for the first time (retaliation, fields, links, splashes, second hits, rising, reviving, refunds, wards, renewed and spent statuses …), each from the survey's row. The three exact
+  lists tell every line that is only on one side.
+- **Answered** (2026-12-26): GM7-60 Combustion (a rank raises the extra 50% alone), GM7-61 Phoenix Mantle (it ends a Burning they have), GM7-62 Sunfire Brand (its own first hit isn't shared): as built.
+  GM7-63 The First Flame (whoever resists Fire wholly burns for 25% of what the hit would have cost without it: A9), GM7-64 Flame Blade (its Burning takes 15% of the whole attack: A10).
+- **Immolate leaves its caster 1 HP** (GM7-65, 2026-12-27; a commit of its own):
+  - `effect.turn-start-max-hp-loss-percent` is version 2 with `leavesLastHp`. Version 1 becomes one without it, so whoever's race or class costs them HP can still fall by it, as before.
+  - The battle's rule stands where the loss is taken (`Battle.ClassTriggers`, `ClassesTurnStart`; the limit is in `Battle.Health`, `Soak`): a barrier is spent first, as before; the HP go down to 1 and no further. So nothing has
+    to save a life for it: a Second Chance Locket or a Phoenix Tonic isn't used up, and a Lich's Mana takes none of it.
+  - It defeats no ally either: one who takes a share of it for a Connected Balancer's wearer keeps the last HP too. At 1 HP without a barrier it costs nobody anything: no share is taken, a Warding Cord isn't used up, and nothing is
+    told. (A critic found both: until then an ally could fall by the share, also when the bearer itself lost nothing.)
+  - An ally who takes a share of it for a Connected Balancer's wearer can fall by it (GM7-76): only the wearer keeps the last HP.
+  - Its text says "at the start of each of your turns, never your last HP" ("Changed texts", below). No rank raises the 3% (GM7-50).
+  - The battle knows it only from races and classes so far; that a spell puts it on somebody for some turns is A9's (`LaterSteps`).
+  - Held by `BattleClassTriggersTests.WhatCostsHpEveryTurnMayLeaveTheLast` (with and without the field, barriers, a locket, a Lich) and `WhatLeavesTheLastHpLeavesItToThoseWhoShareItToo` (a Balancer, a Warding Cord), `SpellRecordTests.AVersion1LossAtEachTurnTakesTheLastHp`, the layouts, and
+    `SpellPartsTests` (the survey's words, the changed text). Shown able to fail: nine breaks (the field not handed on, version 1
+    leaving the last HP, a record or a text without it, the last HP kept for everybody, the limit before the barrier, a loss of nothing told, a life saved for it): each noticed.
+    Of the allies and of a loss of nothing, seven more: the share without its limit, with it for every loss, taken though the bearer loses nothing (three ways), the barrier forgotten, the Warding Cord used up for nothing: each noticed.
+- **Shown able to fail:** 29 spells with another meaning and the same numbers (a cloak against arrows instead of blades, a link onto the caster, a splash on one instead of all, a cure of the wrong status …). `make-spells.sh` finds nothing wrong
+  with them; `ItDoesWhatTheSurveyFound` names all 29 and no other. (A Flame Blade for its caster alone is refused by the record's own check: the caster picks an ally, and no part is for one.) One number changed in each of the 45 records, twice with other numbers: all 45 named
+  each time, no other. After the critic: 14 Fire spells and 2 of Basic with a place led to another number that is as large (the Dragonbreaths' turns swapped, a Cinder Flick that "costs {turns} AP" …):
+  `make-spells.sh` finds nothing wrong, `APlaceLeadsToWhatItsWordsAreAbout` names 15 and `AnUnusualCostIsInTheText` the sixteenth, no other spell, and no other test fails. Sunfire Brand's link before its hit, a Combustion that
+  spends a Bleeding, a Mantle that leaves the Burning: `ItDoesWhatTheSurveyFound` names each. The counting off named six spells
+  whose lines the old test had let pass: Hellfire Wave, Flame Blade, Sunfire Brand, the Greater Fire Spirit, Null Star and Axiom Unbound.
+  Seven rules of the tests and the engine (Holy leaves Blessed, a share nobody says, the list of 10.3 not read, "Was …" not read, an entry less in a list, a changed text not named, the creature's id): each noticed by
+  a test. In the scripts: a "Was …" sentence that says more, "halved" left in the text, what is asked and that nothing is.
+- **Run** (2026-12-26, CPU Vulkan, Debug), after the critic's points: the spells' five classes, the records' layouts, the known spells, the races' data, the battle's elements: 88 tests, 86 pass, the two that compare `data.pak` don't.
+  `make-spells.sh --check` finds nothing, `--self-test`: 117 of 117. Not run: anything else of `test.sh`.
+- **Not checked:** as for Basic: no rule plays the parts yet. I read each of the 45 records against its draft by hand and found none wrong; a critic then found the Mantle's Burning. The order of the parts is held only for the hit (first); Phoenix Renewal's order isn't. That "a" and "an" are right
+  before a number a rank has raised (A7, below) is held by nothing yet.
+
+**Water is whole too:** its 46 drafts (32 and 14); `heads/water.json` is gone, 411 spells wait, 138 are whole.
+- **How some are written:**
+  - Any Water spell ends an ally's Burning by itself (the element's reaction Steam, Element-Statuses.md). A spell has a part for it only where its rule line names it (Soothing Rain, Tidal Sanctuary, Reservoir Blessing).
+    Tsunami's "Burning ones are Steamed (the reaction)" is the ordinary reaction: no part, and the test names it (`ordinary`).
+  - Mending Spring heals, then the most wounded other ally gets all of what was too much (`surplusPercent`); Ocean's Embrace makes a barrier of that.
+  - The order of the parts is the rule line's: Purifying Spring cures, then heals; Ocean's Mercy the other way round.
+  - Water Prison: the hit, then `spell.hold` "held" for one turn with 50% less damage inside (of all damage: GM7-77), then Soaked for 3 turns.
+  - Lesser Cascade: 15% more damage for each cast in a row before (`per: casts-in-a-row`); the 10% Mana were in its head already.
+  - Tidal Lash strikes the target and every other enemy that is Soaked. That is asked as it was before the spell, as for Undertow Spear, Drowning Depths, Pressure Wave and Abyssal Compression.
+  - In the record and not in the approved text: for how long Lesser Cascade, Abyssal Spear, Tsunami and the three summons Soak, and for how long Riptide and Tsunami put Off-Balance.
+- **From answers:** Seablade says its 2 AP (GM7-47); Undertow Spear and Drowning Depths take 1 AP (GM7-7).
+- **Changed text:** Wellspring, "10%" for "a tenth" ("Changed texts", below).
+- **New in the engine and the scripts:** the place `{hpBelow}` also finds what the condition of a part's first "more" asks of the HP (Surging Cure: "if they are below 30% HP"), after the part's own condition (`SpellPlaces`, `whole.py`).
+  `ThePlacesInTheTextAreNumbersOfTheParts` holds it.
+- **New in the tests:** words for what Water does for the first time (holds, lost Action Points, no fleeing, healing that flows on, Mana, wards against debuffs, cures at each turn's start, casts in a row …), each from the survey's row.
+  `AnUnusualCostIsInTheText` now also refuses `{actionPoints}` anywhere else: "for {actionPoints} turns" read right in Splash (2 AP, 2 turns), and no test saw it.
+- **Answered** (2026-12-26; rules for A9, the records stay): GM7-66 Tide Ward (the Burning is the one debuff it takes), GM7-67 Wellspring (Mana for the HP that came back by a spell, a skill or an item; nothing for what was too much,
+  for drains or for HP regained each turn).
+- **Shown able to fail:** 46 spells with another meaning and the same numbers (one each: another target, moment, order, status, element …). `make-spells.sh` finds nothing wrong with them; `ItDoesWhatTheSurveyFound` names all 46 and no other.
+  One number changed in each of the 46, twice with other numbers, and Lesser Cascade's 10% Mana: all named each time, no other. Seven places led to another number that is as large: `APlaceLeadsToWhatItsWordsAreAbout` names six, `AnUnusualCostIsInTheText` the seventh
+  (Splash; not seen before the test was widened). `{hpBelow}` not found in a "more": `ThePlacesInTheTextAreNumbersOfTheParts` and the catalogue notice it. Twelve rules of the tests: eleven are noticed. The twelfth, a hold told as "held" whatever its record says,
+  isn't, since the line of what lies inside the hold says the same word again. In the scripts: another limit of HP in the rule than in the text.
+- **Run** (2026-12-26, CPU Vulkan, Debug, built at the commit of the packs): the spells' five classes, the known spells, the magic reference, the records' layouts and rules, the races' data, the battle's elements, the check of input and of
+  mods' faults: 255 tests, all pass, those that compare `data.pak` too. And 34 more, all pass, over the committed packs: `GameCheckResultsTests` and `GameModsTests`.
+  `make-spells.sh --check` finds nothing, `--self-test`: 118 of 118. Not run: anything else of `test.sh`, the engine's own tests.
+- **Packs** made anew at the end: `data.pak` has all 138 spells beside the seven old ones, `game-results.json` goes with it. No other pack changed.
+- **Not checked:** as for Basic and Fire: no rule plays the parts yet. I read each of the 46 records against its draft by hand and found none wrong. The order of the parts is held only for the hit (first).
+- **A critic read Water:** the list had one point, in these notes only, none on a record or a text: the Water Elemental's old +25% HP does stand in its draft, in the "Now" line (mended below, "GM9, B3"). No data changed, so the packs are those
+  of the commit before. Run after it (2026-12-26, CPU Vulkan, Debug): the spells' five classes, the known spells and `GameCheckResultsTests`: 65 tests, all pass; `make-spells.sh --check` finds nothing.
+
+**Earth is whole too:** its 45 drafts (31 and 14); `heads/earth.json` is gone, 366 spells wait, 183 are whole. Stonecrust is one of the seven kept as they were.
+- **How some are written:**
+  - The order is the hit, its statuses, then stuns, lost Action Points and what lasts. The places in the texts lead across it (`{3.chance}`).
+  - Mudslide: who is Soaked loses 1 AP for certain, who isn't by 30%; both ask how it was before the spell, so its own Soaked (last) makes nobody's loss certain. Two parts, one with `without`, one with `status`.
+  - Seismic Crown: a sure Cracked, then a second one with a draw of its own (40%). "Crack it twice" says the sum of the two.
+  - Turn to Stone: the hit, then `spell.hold` "stone" for one turn; as that ends, Cracked with 2 stacks for 3 turns (a trigger inside the hold). A boss resists 50%; if it does, a second part Cracks it at once (GM7-71, `resisted`).
+  - The Greater Earth Spirit steps in for its summoner alone, only before weapons (`intercept-ally-attack-chance`, `onlySummoner`). The Earth Elemental's Armor is for its whole side, itself too.
+  - Earthen Wall lies on the party (ranged attacks on each ally deal 30% less), not on the enemies, like Smoke Screen.
+  - Taunting Stone's 15% is of every attack, a weapon's or a spell's, and of what spreads from one or comes back, and of what a status takes at a turn's start (GM7-77). Stoneskin's and Mountain Shelter's
+    are of weapons' only.
+  - Obsidian Pillar's barrier is 30% of the damage dealt; Granite Bulwark's Armor stays its 3 turns whether the barrier breaks or not.
+  - Mountain Crusher's 15% a stack goes by the Cracks before the spell. The survey says "after the damage" of its own Cracks: all statuses come there.
+  - In the record and not in the approved text: how much more Mountain Crusher (45%) and Faultline Burst (30%) can deal at most, World's Weight's "1% for every 2 Armor" (only "half again"), that the stuns of Quake Hammer, Meteor Spire
+    and World's Weight last one turn (Knocked's too, whose rule line doesn't say it either; only Obsidian Spire's text does), that Meteor Spire's Burning takes 15% of the hit, and for how long 15 spells Crack, Chill, Soak, make Bleed or
+    put Off-Balance (the exact list in `ATextHasTheNumbersOfItsRule`).
+- **From answers:** Knocked says its 2 AP (GM7-47); Mudslide offers a duration (N10); the AP of Avalanche, Seismic Cathedral, Mudslide and Earthquake stay at 1 (GM7-7); Turn to Stone's boss (GM7-71).
+- **Changed text:** Taunting Stone, "50%" for "half" ("Changed texts", below).
+- **New in the scripts:** `stun(…)`; a number word may stand for the sum of several places, `<twice|2.stacks+3.stacks>`, where a status without stacks counts one (`whole.py`, `worded`); "task 10" is a name, no number; a summon's growth
+  is read without its "(SP29 …)" too (the Stone Giant's row).
+- **New in the tests:** words for stuns, stone, a second stack, a taunt, a charge for one kind of weapon, a barrier of the damage, what a summon does while it stands, more damage for each stack or for Armor, a loss of AP that is certain for some;
+  each from the survey's row. The boss that is Cracked at once is the one line only the record has, and the test names it.
+- **Asked** (marked in the parts files; the records are the same with each answer; Q1 and Q2 are rules for A13, Q4 one for A9, Q3 is Immolate's, above):
+  - *GM7-74, Turn to Stone* on an enemy that can't be turned to stone again yet: the damage, and Cracked with 2 stacks for 3 turns at once, as a boss that resists (the user, 2027-01-01; only the damage was recommended). A13 builds it; its record needs the
+    second case beside `resisted`.
+  - *GM7-75, Turn to Stone:* the 3 turns in which it can't be petrified again count from the moment it is turned to stone, so the turn it loses is the first of them: one turn in three at most.
+  - *GM7-77, "less damage" without a limit* (Taunting Stone, Water Prison; later Tomb Ward and Hallowed Refuge; more damage: Cursed Mark, Crimson Fury): of all damage, a Burning, a Bleeding and a poison at a turn's start too, for spells, classes and gear
+    alike. Built on 2027-01-01 ("The answers of 2027-01-01, built").
+- **Shown able to fail:** 45 spells with another meaning and the same numbers (one each: another target, moment, status, kind of attack, condition …). `make-spells.sh` finds nothing wrong with them; `ItDoesWhatTheSurveyFound` names all 45 and
+  no other. One number changed in each of the 45, three times with other numbers: all named each time, no other. Ten places led to another number that is as large (Mudslide's two 30%, Turn to Stone's two 3 turns …): `APlaceLeadsToWhatItsWordsAreAbout`
+  names all ten, and no other test fails. 21 rules of the tests, 20 noticed; the last one, that a stone Cracks "when it wakes" and at no other moment, is held by a second place that says for whom, so breaking the one alone changes nothing that is
+  seen. Seven rules of the scripts: each stops the script or fails a case of `--self-test`, which has four more (122).
+- **Run** (2026-12-27, CPU Vulkan, Debug). Over the new packs: the spells' classes, casting, augmentation, learning, the magic shops, the known spells, the magic reference, the records' layouts, races, items, the battle's elements and class
+  triggers, the check of input and of mods' faults, `GameModsTests` (334 tests), and `GameCheckResultsTests` with the spells' parts in the battle (61): all pass. Before the packs, for Immolate's rule, every class with "Battle", "Spell",
+  "Record" or "Old" in its name was begun: 1,614 passed and the one that compares `data.pak` didn't; I stopped it there (the rest were screens). `OldClassesTests` ran after that and pass. `make-spells.sh --check` finds nothing, `--self-test`: 122 of 122.
+  `CommittedPackTests` of the engine (3) pass. Not run: the whole `test.sh`, anything on a GPU.
+- **Packs** made anew at the end, in a commit of their own: `data.pak` has 183 spells beside the seven old ones, `game-results.json` goes with it. No other pack changed.
+- **In the battle:** 29 of the 45 are cast whole already (step A8's rules; `GameSpellsCastTests` casts each, and only asks that something came of it). 16 wait and are refused: Obsidian Pillar (A9), Knocked, Rock Body and Seismic Charge
+  (A10), Quake Hammer, Obsidian Spire, Meteor Spire, World's Weight and Turn to Stone (A13), the three summons (A14), Avalanche, Seismic Cathedral, Mudslide and Earthquake (A24).
+- **Not checked:** what each of the 29 does in the battle was not compared with its text one by one (B2), nor how it feels. I read each of the 45 records against its draft by hand, twice, and found none wrong. Of the order of the parts only
+  that the hit comes first is held.
+- **A critic read Earth and Immolate's rule:** three points, all held. A Connected Balancer could let an ally fall by Immolate's loss, and share it when the bearer lost nothing: mended in the battle's rule, with a test (Fire, above). "Less
+  damage of every kind" in the notes on Taunting Stone and Water Prison said more than the battle does: they said it as it was, and it was asked: since GM7-77 the battle does it. The list of what is in the record and not in the text lacked World's Weight's one
+  turn and Meteor Spire's 15%; it lacked Knocked's one turn too. No record and no text changed, so the packs are those of the commit before.
+- **Run after it** (2026-12-27, CPU Vulkan, Debug): the battle's classes, blows, items, weather, statuses, reactions, turns, skills, guards and minds, the old game's scenes, casting, all of the spells' classes, augmentation, the known spells and
+  `DataPakIsWhatThePackerMakesOfAssetsData`: 646 tests, all pass. `make-spells.sh --check` finds nothing wrong and lists the open questions, `--self-test`: 122 of 122. Not run: the rest of `test.sh`, anything on a GPU.
+
+**Wind is whole too:** its 46 drafts (32 and 14); `heads/wind.json` is gone, 320 spells wait, 229 are whole.
+- **How some are written:**
+  - The turn gauge is `spell.turn-meter`: a share of the whole gauge, up for "sooner", down for "later" (Backwind +40, Tempest −20). It comes after the hit and its statuses.
+  - Deflect Missiles lies on the party (ranged attacks on each ally with 30% less Accuracy), not on the enemies, like Smoke Screen.
+  - Razor Squall and Twister are one hit part with `strikes`; each strike draws the chance of their statuses anew. Tornado's four pick their enemy one by one.
+  - Eye of the Gale and Calm Within let nothing lower the Speed (`speed-loss-immune`); Soaked and Chilled take hold without it (GM7-24). Calm Within also keeps Off-Balance out (`status-immune`), and ends none that is there already: its text
+    says "nothing can unbalance", not "no Off-Balance" (compare Phoenix Mantle, GM7-61).
+  - Fresh Breeze ends Soaked and Chilled, then everything that lowers the Speed (`cure` with `lowers`), then raises it.
+  - Razor Gale's weakening is its stun (`hold` with `weakening`), Sky Rupture's its Evasion −30%.
+  - Aerial Riposte answers each miss, not one a turn (Magic.md, "Told, not asked"), of whatever kind of attack (GM7-80).
+  - The Storm Roc's "it flies" (Evasion +30%) is a part of the spell, as is what its hits do, so GM9 must not give them to the creature again.
+  - In the record and not in the approved text: how much the Storm Roc evades (30%) and pushes back (15%), and for how long Sky Rupture, Twister, Tornado, Whirlwind, Gale Spear, Storm Front and
+    the two summons put Off-Balance, Sky Scythe makes Bleed, Razor Squall does both, and Skyglass Spear stuns (the exact list in `ATextHasTheNumbersOfItsRule`).
+- **Control Weather:** the note under it in its draft (WX4, WX10) overrules its rule line and its text. Its entry quotes that whole note in `later`, in the rule's place, with a name for each number; the text is new. The part is
+  `spell.weather` with 15 turns; which weather the caster picks is no field, and all there are can be picked. The 4 hours and 30 km (GM7-13) stand in the text as numbers with their answer (`answers`), since no field has them.
+- **From answers:** GM7-13 (above), GM7-24, GM7-10 (the two summons can't be learned before GM9). None of the eight spells of GM7-47 is Wind's; Quick Gust, Tempest Needle, Windwalk, Gale Spear and Storm Front say their cost in the approved text.
+- **Changed texts:** Deflect Missiles, Control Weather ("Changed texts", below).
+- **New in the scripts:** `later` and `answers` in `words.py`, read in `whole.py`. It stops when a spell with a later decision doesn't quote it to the letter, or also has a rule, `changed` or `added`; when one without has `later` or `answers`; when a number of
+  the decision or of the new text is from nowhere, a place of the text fills nothing, or an answer isn't used. A stop names the decision's line in the draft. The name of a file between backticks is no number.
+- **New in the tests:** words for the turn gauge, Accuracy, misses of spells and arrows, answers to a miss, a stun that is a breath's weakening ("(D)" in the survey), a summon's Evasion, no Speed loss, the weather …, each from the survey's row.
+  `GameSpellsCastTests` draws 0 throughout, so whatever may happen does: Whistling Wind is nothing but a 30% chance, and the seed of before let it do nothing.
+- **Asked and answered as built:** *GM7-80, Aerial Riposte* answers an enemy's spell that misses its caster too: "every attack that misses you" (a spell misses only through what makes spells miss, as Tempest Veil).
+- **A number of the draft that doesn't fit:** Razor Squall's bracket says "33% per gust; two gusts, 70% in all"; twice 33 is 66. The power is the 33%, as approved; the 70 is left out with that reason.
+- **Shown able to fail:** 46 spells with another meaning and the same numbers (one each: another target, moment, attribute, kind of attack, condition, sooner for later, a stun that isn't the weakening …). `make-spells.sh` finds nothing wrong with them;
+  `ItDoesWhatTheSurveyFound` names all 46 and no other. One number changed in each of the 46, three times with other numbers: all named each time, no other. Six places led to another number that is as large: `APlaceLeadsToWhatItsWordsAreAbout`
+  names all six, no other test fails. 26 rules of the tests broken in two lots (15 of the new words that no longer tell all, 11 others: the survey's "(D)", the headings, the lists, the creature's id, the draws of 0): each is noticed. Twelve rules of the
+  scripts, one at a time: each fails a case of `--self-test` or stops it (136 cases now, all pass unbroken).
+- **In the battle:** 22 of the 46 are cast whole already (step A8's rules). 24 wait and are refused: Suffocate and Aerial Riposte (A10), Eye of the Gale (A11), Calm Within (A11, A24), Razor Gale and Skyglass Spear (A13), the two summons (A14; what
+  their hits do A10, the Storm Roc's push A24), Control Weather (A21), and for A24 Backwind, Deflect Missiles, Gale Step, Tempest, Skyward Rush, Pressure Vortex, Zephyr Execution, Skyfall Chorus, Tempest Veil, Crown of the Open Sky, Gale Rush,
+  Whirlwind, Windwalk, Gale Spear and Storm Front.
+- **Run** (2026-12-27, CPU Vulkan, Debug, over the new packs): the spells' classes, casting, augmentation, learning, the magic shops, the known spells, the magic reference, the records' layouts, races, items, the stock, the battle's elements, statuses, reactions,
+  weather and class triggers, the check of input and of mods' faults, `GameModsTests` and `GameCheckResultsTests`: 540 tests, all pass, those that compare `data.pak` too. `make-spells.sh --check` finds nothing wrong and lists the open
+  questions, `--self-test`: 136 of 136. `CommittedPackTests` of the engine (3) pass. Not run: the whole `test.sh`, anything on a GPU.
+- **Packs** made anew at the end, in a commit of their own: `data.pak` has 229 spells beside the seven old ones, `game-results.json` goes with it. No other pack changed.
+- **Not checked:** what each of the 22 does in the battle was not compared with its text one by one (B2), nor how it feels. I read each of the 46 records against its draft by hand, twice, and found none wrong. Of the order of the parts only that the
+  hit comes first is held. That Control Weather's text agrees with what the map does can only be held once the map's cast is there (B4).
+- **A critic read Wind:** one point, held. The comment on `speed-loss-immune` (`SpellEffects.cs`) still called GM7-24 a question to be asked. It says now what was answered: a status that lowers the Speed takes hold all the same, without the
+  loss of Speed. No other comment that names a question of GM7 in the game, its tests or the scripts calls an answered one open. A comment has no test; the rule gets its test with the rule (A11). No record and no text changed, so the packs are those of the commit before.
+  In `Docs/Game/Magic.md` three lines are older than the answers to GM7-23 and GM7-24: "Whether the other spells' shares and later strikes do too is GM7-23" (GM7-P9), "what GM7-23 and GM7-24 leave open" (A5, A6 in the steps' text) and the
+  status line of 2026-12-25 and 26, "are still to be asked" (a record of that day; the line of 2026-12-26, "everything open answered", stands below it).
+- **Run after it** (2026-12-27, CPU Vulkan, Debug): the spells' records, parts (also in the battle), kinds and drafts, each spell cast, and `DataPakIsWhatThePackerMakesOfAssetsData`: 89 tests, all pass. Nothing else was run again, since only a comment changed.
+
+**Lightning is whole too:** its 45 drafts (31 and 14); `heads/lightning.json` is gone, 275 spells wait, 274 are whole. Call the Storm and Thunderbolt of Talos are two of the seven kept as they were.
+- **How some are written:**
+  - Shocked has no turns: it takes 2 Action Points of its bearer's next turn and ends with that (`battle/statuses/shocked.json`), so no part says how long.
+  - Chain Lightning is three hits: on the target, then twice on one the spell hasn't struck yet (`another-enemy`, 70% and 50%), each with a Shocked of its own right behind it for whomever that hit struck. Chain Resonance is two: the target, then all others.
+  - Static Cage lays Shocked on its bearer at the start of each of its next 2 turns. The 2 AP in its text are no number of the spell: they are read out of Shocked's own record (`status_record`), and the script stops when the two differ.
+  - Storm Dominion stuns whoever was Shocked before the spell and ends that Shock; both parts ask the same. A Shock that its own hit has just caused (the reaction Electrocute) stays.
+  - Capacitor waits on its caster alone, for the caster's turns, whoever of the side does the Shocking. That moment is new (`side-puts-status`, below).
+  - Lightning Form's "20% less Mana" is +20 in the record (`spell-cost-percent` counts what is taken off).
+  - Superconductor's link comes after its hit, which isn't shared (GM7-62); Static Field strikes after the enemy's spell (GM7-70): both are the order of the parts and the moment `casts`.
+  - Grounding keeps a new Shock out and ends none that is there: "no Shock can take hold" (as Calm Within; compare Phoenix Mantle, GM7-61).
+  - The Lightning Elemental's arc goes with every hit, of its spells too, as L7 (GM7-9) reads "every attack" for all summons; "each enemy it strikes" may be Shocked, so the second one too.
+  - Thunder Maw's weakening is its stun (`hold` with `weakening`), Thunder Crown's and Storm of Ages' the Mind −20%.
+  - In the record and not in the approved text: for how long Thunder Maw, Storm Burst, Thunder Judgment, Thunderclap, Thunderhead Verdict, the Storm King and Wrath Bolt stun (one turn), Thunderclap puts Off-Balance and Raging Storm Soaks (2 turns).
+- **New in the engine:** the moment `side-puts-status` of `spell.trigger`: "its bearer or an ally of its, whoever that is by then, puts a status on somebody". With `puts-status` on every ally the Capacitor would lie on all of them, count each one's turns, and miss whoever is
+  summoned later. It asks for a status, has an `other`, and goes by that status's good or harm for the ranks, all as `puts-status`. The record is in no release, so its first version changed in place. No rule plays it yet (A10). Thirteen moments now.
+- **New in the scripts:** `status_record(…)` in `words.py`, a status as the game has it, beside `reaction(…)`. No rule of theirs changed.
+- **New in the tests:** words for chains, Shocks turned into stuns, a field that answers spells, spells drawn, linked enemies, what a side's spells or Shocks set off, the cost of one element's spells, more damage for each spell of the element …, each from the survey's row.
+  The survey has two things in one line three times ("70 % … / 50 % …"); `SpellSurvey` reads them as two.
+- **From answers:** Electrocute says its 2 AP (GM7-47); GM7-62, GM7-69, GM7-70, L6 and L7 as above.
+- **Changed text:** Lightning Rod, "50% less damage" and "20% of it" ("Changed texts", below).
+- **Asked and answered as built:** *GM7-86, the Storm Elemental:* the bolt it is called for Shocks nobody; the approved text gives the 40% to its own attacks.
+- **Shown able to fail:** 45 spells with another meaning and the same numbers (one each: another target, moment, attribute, kind of attack, condition, element, less for more, a stun that isn't the weakening …). `make-spells.sh` finds nothing wrong with them;
+  `ItDoesWhatTheSurveyFound` names all 45 and no other. Two of the 45 had to be broken another way than first tried: Static Surge for all allies is refused by the engine itself, and the Storm Elemental's bolt was drawn onto all enemies.
+  One number changed in each of the 45, three times with other numbers: all named each time, no other. Nine places led to another number of the spell: `APlaceLeadsToWhatItsWordsAreAbout` names eight, `AnUnusualCostIsInTheText` the ninth (Supercharge).
+  31 rules broken in an overlay (14 of the new words that no longer tell all, 14 other rules of the tests, three of the engine for `side-puts-status`): each is noticed. Shocked with 3 AP: `make-spells.sh` stops at Static Cage.
+- **In the battle:** 19 of the 45 are cast whole already (step A8's rules). 26 wait and are refused: Voltage Spike (A9), Capacitor (A9, A10), Electrocute, 1000 Seagulls, Static Veil, Static Surge, Volt Pike, Static Charge, Ball Lightning and Supercharge (A10), Static Cage (A10,
+  A24), Static Field (A10, A13), Superconductor and Lightning Rod (A11), Grounding (A11, A24), Conduit Pulse, Thunder Maw, Storm Burst, Thunder Judgment, Storm Dominion, Thunderhead Verdict, the Storm King, Thunderclap and Wrath Bolt (A13), the two summons (A14; what
+  their hits do A10).
+- **Not checked:** what each of the 19 does in the battle was not compared with its text one by one (B2), nor how it feels. I read each of the 45 records against its draft by hand, twice, and found none wrong. Of the order of the parts only that the hit comes first is held.
+- **Run** (2026-12-27, CPU Vulkan, Debug, over the new packs): the same classes as for Wind: 540 tests, all pass, those that compare `data.pak` and `OverTheCommittedPacks…` too. `make-spells.sh --check` finds nothing wrong and lists the open questions (GM7-74 to GM7-86), `--self-test`:
+  136 of 136. `CommittedPackTests` of the engine (3) pass. Not run: the whole `test.sh`, anything on a GPU.
+- **Packs** made anew at the end, in a commit of their own: `data.pak` has 274 spells beside the seven old ones, `game-results.json` goes with it. No other pack changed.
+- **A critic read Lightning:** two small points, both held. No record and no text changed, so the packs are those of the commit before.
+  - *Digits that hang on the game's data.* The "2 AP" in Static Cage's text are Shocked's own and no place follows them; only `make-spells.sh`, run by hand, held the two together. Two Basic spells have such digits too: Aether Verdict's 20% and 60% and
+    Grand Resonance's 30% and 90% are Resonance's, times the spell's own factor. Those a change of Resonance did show already, by way of the survey, but no test said that the text is wrong then. Now one holds all three texts to the records (`SpellPartsTests.DigitsThatNoPlaceFillsAreTheGamesOwn`), so `test.sh` notices. It names every whole spell whose text has digits
+    outside its places: the three and Control Weather (4 hours, 30 km, B4's). The README and the head of `make-spells.sh` name `battle/statuses/` beside `battle/reactions/`, and say to run `--check` after a change there too.
+    Thunderbolt of Talos ("4 AP and 32 Mana") needs no line: as one of the seven it is held to the old game's record, text and numbers.
+  - *`another-enemy` inside a summon's hits.* Its comment (`SpellPart.cs`) only spoke of whom "this cast" has struck; the Lightning Elemental's arc could have been drawn onto the one it had just hit. It says now: inside a part that waits for its bearer's hits, neither
+    the one just struck (`other`) nor one that the parts in there have struck since. A comment has no test; the rule gets its test with the rule (A14). No other spell uses the word inside a part that waits (Plague will, at a turn's start).
+  - *Shown able to fail* (in overlays, `SpellPartsTests`' 43 tests alone): Shocked with 3 AP fails only the new test, at Static Cage; Resonance with 12% or at most 40%, and Grand Resonance with the factor 4, fail it at just the spells they are about (and older tests of the class); four texts with digits of their own (Static Cage 1 AP, Spark
+    "2 AP" for its place, Stormchain "at 50%", Control Weather 5 hours) are named all four.
+  - *Run* (2026-12-27, CPU Vulkan, Debug): the spells' classes, each spell cast, the battle's elements, the records' layouts and `DataPakIsWhatThePackerMakesOfAssetsData`: 123 tests, all pass. `make-spells.sh --check` finds nothing wrong, `--self-test`: 136 of 136. Nothing else was run again, since beside
+    the test only comments and the README changed.
+
+**Changed texts** (asked as one list and approved, GM7-87). The approved words stay but where they would be untrue: seven by GM7-49 (digits where a rank changes the number), one each by GM7-48, GM7-65, GM6-64 and GM7-13 with GM7-19, seven by GM7-47.
+
+| Spell | Approved | Now |
+| --- | --- | --- |
+| Mana Fracture | "it loses Mana equal to half of the damage" | "… 50% of the damage" |
+| Spellward Dome | "the next enemy spell aimed at each of them deals half damage" | "… deals 50% less damage" |
+| Prismatic Bolt | "a 30% chance to leave that element's status" | "… that element's status (Exposed for Holy)" |
+| Combustion | "the rest of its burn is dealt at once, half again as much" | "… 50% again as much" |
+| The First Flame | "their healing received is halved" | "… reduced by 50%" |
+| Wellspring | "returns a tenth of its healing" | "returns 10% of its healing" |
+| Taunting Stone | "drawn to them half of the time" | "… 50% of the time" |
+| Lightning Rod | "for half damage, and a fifth of it returns as Mana" | "for 50% less damage, and 20% of it returns as Mana" |
+| Immolate | "takes 3% of your maximum HP at the start of each of your turns" | "… of each of your turns, never your last HP" |
+| Deflect Missiles | "enemy ranged attacks have 30% less chance to hit" | "… 30% less Accuracy" |
+| Control Weather | "Choose Torrential Rain, Blizzard, Drought, Sunny Day, or Thunderstorm. The chosen weather lasts 15 turns or until replaced." | "Choose any weather. In battle it lasts 15 turns or until replaced; on the map it holds for 4 hours, 30 km around the place where you cast it." |
+| Overcharge Cannon; Manastrike, Arcane Intercept, Fire Whip, Seablade, Knocked, Electrocute | | at the end: "This spell costs 5 AP."; "This spell costs 2 AP." |
+
+**As the step was joined with A7:** Combustion's ranks raise only what it adds (`SpellRanks`, GM7-60), and "a" or "an" right before a place goes by the number that stands there, as "turn" and "turns" do (`SpellPlaces.Fill`): Cinder Flood reads "a 70% chance" and with a
+rank "an 84% chance", Minor Firewall "an 80% chance" and "a 96% chance". 56 of the 138 texts have such a word. `AnArticleGoesByTheNumberBehindIt` holds it.
+
+**Run** on the joined state with A9 (2026-12-27, CPU Vulkan, Debug; before the last mend, which changed a test, a comment and the README): the classes of battle, magic, saves, mods, items, forge, sessions, characters, classes and records' layouts, 1,283 tests, all pass. The last mend in the step's own tree: 123 of 123.
+
+**For later steps**
+
+- A11: `hits: 1` on `incoming-attack-damage-percent` (Arcane Intercept, Spellward Dome) means the whole next enemy spell; three missiles are one spell.
+- A12: bosses can't be unmade (Axiom Lance): the record has no field for it.
+- GM9, B3: the golem's Level 18 and about 200 HP; the Fire Spirit's Level 8 and 68 HP, the Fire Elemental's 25 and 225, the Greater Fire Spirit's Level (about 13) and HP; the Water Spirit's 3 and 50, the Greater Water
+  Spirit's 13 and 133, the Water Elemental's 25 and 228. These HP are without what the old game's spells gave on top, and that falls away (Magic.md, "Told, not asked"): the Greater Water Spirit's +40% HP and +25% damage, and the Water Elemental's +25% HP,
+  which stands only in its draft's "Now" line; the reworked line doesn't mention it.
+- A9: whatever else hands on or shares a loss that leaves the last HP must hand on `leaves` with it, as `Soak` does for a Connected Balancer.
+- A9: Tomb Ward and Hallowed Refuge need no mark: "less damage" without a limit is of all damage (GM7-77).
+- A13: Water Prison's hold ends with the turn it takes, and the 50% with it. No rank lengthens it (Effect duration: "not stuns"), only its Soaked.
+- A13: Turn to Stone's Cracked for a boss that resisted (`resisted`) comes after the hold in the list and asks for its draw. Today a status that follows a hit on the same target comes with that hit (`Battle.SpellParts.cs`), before any hold: the
+  rule for `resisted` must take it out of that. `LaterSteps` holds the spell back until then. Its text doesn't tell that such a boss is Cracked.
+- A24: Mudslide has two parts that take the AP, one for who was Soaked and one for who wasn't; only one of them can come for the same enemy.
+- GM9, B3: the Greater Earth Spirit's Level 18 and 195 HP, the Earth Elemental's 25 and 300, the Stone Giant's 48 (its HP and Strength: GM7-25). The old +30% HP of the first two and the first one's +20% damage fall away.
+- A10: Aerial Riposte's trigger (`missed`) has no `attackKinds`, so whatever misses counts (GM7-80). Every miss is answered, not one a turn.
+- A11: `speed-loss-immune` keeps the Speed's loss away and lets the status itself take hold (GM7-24). A slow that lies there already when Eye of the Gale or Calm Within is cast must count for nothing while they last ("nothing can slow them").
+  Three statuses lower the Speed: Chilled, Soaked and Frozen (−30%), which GM7-24 doesn't name. By the same rule Frozen stuns and Thaws as ever, without its loss of Speed. A test for A11: each of the three with the effect, laid before and after it.
+- A13: Razor Gale's stun has `weakening`: what makes a Dragonkin's breath last longer counts for it, as for the lasting ones.
+- A21: Control Weather's record says only its 15 turns. Which weather is the caster's pick, all of `world.weather`, as strong as the natural one (GM7-19).
+- A24: the turn gauge's shares are of the whole gauge; Tempest, Whirlwind and Storm Front lower those the hit struck. Zephyr Execution's 2 AP come at once, up to what a turn starts with (Magic.md, "Told, not asked"). Tempest Veil has two parts, for spells and for ranged
+  attacks, with one number in the text: ranks in Effect strength raise both alike.
+- B4: the 4 hours and 30 km of Control Weather stand as digits in its text, not as places (GM7-13). The map's rule must hold to them (a test that compares the two), or give `spell.weather` two fields and the text two places.
+- GM9, B3: the Wind Elemental's Level 25 and 190 HP, the Storm Roc's Level 50 and about 600 HP. The Roc's Evasion +30% and the push of its hits are parts of the spell: the creature must not have them again.
+- A10 (Lightning): a Shock that Static Cage lays at a turn's start must take that same turn's 2 AP; one that is there already isn't added (one stack). Ball Lightning's strikes react like any hit (GM7-23); whether it strikes at the start of a turn the caster loses is that step's to look at.
+  `side-puts-status` counts each enemy on whom Shocked takes hold, by whomever of the side and by the reaction Electrocute; not one who is Shocked already or immune. Allies who come later count.
+- A11: a Lightning spell at all enemies strikes a Lightning Rod once, for half (L6). Superconductor: GM7-62, GM7-69.
+- A13: Static Field after the spell (GM7-70). Thunder Maw's stun has `weakening`. Storm Dominion's stun and the end of the Shock both go by the Shock from before the spell; one that the reaction Electrocute lays with its hit stays. Who can't be stunned should keep the Shock, as with
+  `Becomes` (nobody in the data is immune to stuns today; the record can't say it).
+- A14: inside a summon's `hits`, `another-enemy` is neither the one just struck (`other`) nor one that the same parts have struck since (`SpellPart.AnotherEnemy`), its status goes to whom the arc struck, and an arc sets off no further arc. To test: with two enemies the arc always
+  strikes the other one, with one enemy nobody. This line belongs into `Docs/Game/Magic.md` with the step. The Storm Elemental's bolt comes from it; the spell that summons it calls none, its own Lightning spells do. GM7-86: the bolt Shocks nobody.
+- A24: Static Cage's no flight, Grounding's less Lightning damage.
+- GM9, B3: the Lightning Elemental's Level 25 and 207 HP, the Storm Elemental's 50 and 409. The old +20% and +10% damage fall away.
+- Magic.md counts twelve moments; they are thirteen with `side-puts-status`.
+- The next elements: a spell whose rule a later decision overrules quotes that in `later` (Control Weather; no other draft has one today). New headings go into the lists of `SpellPartsTests`, and so does each place whose number the spell has twice (read its clause and what it leads to first).
+  A kind of part that Basic and Fire don't have (holds, stuns, images …) needs its words in `SpellFindings`: take them from the survey's row, not from the record, or the test holds nothing. Creatures with old ids
+  ("fire-spirit-mage-level-8") need their names there. The `{status}`
+  phrase already reads 287 of the 288 status clauses of all drafts; Mudslide's "a Soaked one for certain" isn't one.
+
+**Run after the critic's points** (2026-12-26, on the CPU Vulkan, Debug): the spells' five classes, the known spells, the races' data and the battle's elements: 78 tests, 76 pass, the two that compare `data.pak` don't.
+**Run before them:** the spells' tests, the known spells, the magic reference, races, looks, mods, stock, towns, gear saves, minds, actor sheets: all pass but the two that compare `data.pak`. Not run: the whole
+`test.sh`, the engine's own tests, and `GameCheckResultsTests.OverTheCommittedPacks…`, stopped after 13 minutes to free the machine (it reads only the committed packs, which A5 doesn't touch).
+
 ### Step A7: a spell's numbers and its text (2026-12-26)
 
 One function works out what a spell costs and does for whoever casts it, and one fills its text from the same numbers. Nothing asks for them yet: the cast (A8), the book, the tower, the
@@ -1279,7 +1660,7 @@ circle and the picker will. In `Game/Statventure.Game.Data/Magic/`:
   what comes again and again: healing by the maximum and a share of [X] at the start of each turn, what comes back at whoever struck. Not: a share of [X] otherwise (that is the power's), healing by the maximum at once, a drain, more damage
   on a condition, anything counted (stacks, uses, Action Points), a status's strength in a reaction.
 - A number is raised without rounding (15 % by one rank: 16.5 %) and held to its field's limits. **Ranks in what a spell doesn't offer do nothing.** The user's answer GM7-45 has them taken off as the character opens, without a refund.
-  A17 does that: with them goes their part of what was paid, which only the ranks' prices give (`PaidSilver` is one sum, GM7-P15). Until then `SpellNumbers` passes over them.
+  A17 does that: with them goes their part of what was paid, each rank standing for the same part of it (`PaidSilver` is one sum, GM7-P15).
 
 **The text.** "turn" or "turns" right behind a place goes by the number ("for 1 turn", with a rank "for 2 turns"), whatever the file says. What a status takes or heals each turn is shown times its strength. Sudden Heart Attack's
 `{perThousand}` is a tenth of the caster's Luck with its ranks, a whole number as [X] was.
@@ -1336,6 +1717,590 @@ Tomb's 2 turns still give way to Frozen's own (A3's note). `EffectWords` says on
 
 **Answered since:** ranks in "Effect strength" leave what harms the spell's own caster or side as it is (GM7-50) and Mana is exact (GM7-52), both against what is built here: mended at the start of A8; the seven kept spells are told by `inCatalogue: false` (GM7-51).
 Bloodbath's and Arterial Ruin's "6%" gets a place of its own in A6, a status's own share times its strength: the approved words stay, the number follows the ranks (as GM7-49 has it).
+
+### GM7-50: only what is good grows (2026-12-26)
+
+"Effect strength" raises a number only if that is good for the caster's side: what helps on its own side, what harms on an enemy. What a spell takes from its own caster or their allies stays as its record says, and so does what it would give an
+enemy. `SpellRanks.Strength.cs` goes by what a part does and for whom it is, number by number, never by a spell's name: `Battle.Harms(effect)` (`Battle.Applied.cs`) says whether an effect harms its bearer (what the battle itself says of it where it
+puts it on somebody, a short list for the kinds that have no rule yet), `BattleStatus.Helps` whether a status does good, and `SpellPart` whose side a part's recipients are on, inside a trigger too.
+
+- **Of the 549 approved drafts five offer "Effect strength" and take something from their own side:** Fortress of Stone, Stone Bastion, Crimson Fury, Immolate, Supercharge. Beside them Sanguine Bond's share grows: it is what the ally is spared, though the caster
+  bears it. A test holds these.
+- A caster has to know the statuses (`SpellCaster.Statuses`), or one that harms its own side would be taken for one that helps. `Battle.CasterOf` hands them over. **Whoever asks for a spell's numbers outside a battle (the book, the Tower, the circle: A17,
+  C1, C2) must hand `BattleElements.Statuses` over too.**
+
+### GM7-52: exact Mana costs (2026-12-26)
+
+The machine's binary fractions made some of the old game's costs 1 too low (a Dragon paid 4 for Erode and pays 5 now). `SpellNumbers` rounds down only after nine places are kept (`Down`, `Exact`), the battle's share of a cost too, and everything a
+cast works out goes by the same (powers, shares, "more damage if"). A healing is one sum, its share of the power, its HP, its share of the maximum and what it does more, rounded down once at the end. The 28 casters of the old cases where a cost differs stand by name in `SpellNumbersTests`, each with how many of the 388 old spells differ; each by 1 Mana.
+
+### Step A8: casting (2026-12-26)
+
+A fighter casts a spell it knows. In the game's own screens nobody can yet: the spells are handed to its battles with the picker (C3); until then `BattleRules.Spells` is empty there. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.Casting.cs`**: `WhyNotCast(spell, target, second)`, `Cast(…)` in the order of "A cast, in order", and `NumbersFor(fighter, spell)`, which is what the picker shows, what the refusals go by and what a cast pays and does.
+- **`Battle.SpellTargets.cs`**: whom a caster can pick, whom each part reaches, whether a condition holds, what "more if" counts. New beside what skills had: random enemies (one draw for each strike), another enemy, the others, the most wounded (by their
+  share of HP; of several alike the first), the most afflicted, a fallen ally or all of them.
+- **`Battle.SpellParts.cs`**: hits, healing, barriers, statuses, their end, cures and lasting effects. A hit and its statuses go together in one `SpellTouch`, as the design says, for each target its own (`StrikeEach`).
+- **`Magic/LaterSteps.cs` is the one place that says what is missing.** It lists each kind of part, each effect of a `spell.lasting` and each field or condition that no rule knows yet, with the step that brings it (A9 to A14, A21, A24; GM13 for two bosses' own parts). A cast passes such a
+  part over, and `WhyNotCast` refuses a spell that has one (`SpellUnfinished`), so nobody can cast half a spell for the whole. Only the tests can (`BattleRules.PlaysUnfinishedSpells`, internal). A step that brings a rule takes its lines off; with the last line the
+  file, the refusal and the switch go. `SpellKindsTests` holds that every kind is either played or listed.
+
+**The refusals**, in this order; the first that holds counts, and nothing is drawn, paid or changed: the turn and a class's ban; the race's (Undead); not known; only for others; the target; the second target; no fallen enemy to use; no file for the creature
+it calls (GM7-10); as many of that creature as may stand (the side's, whoever called them); unfinished; AP; Mana; HP. `BattleTexts.Cast` has a sentence for each.
+
+**How a cast goes, where the table left it open:**
+
+- **Misses** (the old rule: GM7-4 is B1's). First the one it is meant for: missed, nothing at all happens. Then everybody a hit for all or for the other enemies would reach, one draw each, before the first part. A strike at random draws its miss anew. Whoever is missed gets nothing else of the
+  spell. One for many that does no damage asks nobody; one that is meant for one enemy asks for that one whatever it does.
+- **Conditions and counts** are as they were before the spell (all of one spell's parts see the same battle); only "if it defeats" is asked as it is now.
+- **A status** comes with the last hit or healing before it that is for the same one; several without a hit come together with the first, so they set off reactions once. A status for the caster after a hit is a share of all the damage so far.
+- **"More damage if" adds up with the reactions'** (GM7-P8), also in the outlook (`SpellTouch.DamagePercent`), which knows too when a status is a share of an earlier hit (`ShareOf`).
+- **Whatever a spell does for an ally**, its element does to them what it does (any Water spell puts out their fire).
+- **What lasts** goes by the spell (`spell:<id>`), so the same spell cast again takes its own place and no more, and one that is less (another caster's, or with fewer ranks) leaves what is there (GM5-8). `IsWorse` (`Battle.Applied.cs`) decides it: of two the larger, with its own
+  turns, also where the other would last longer; of two alike the longer. Every number of the effect counts, whatever it is called (the HP and the Mana of each turn, a chance to taunt, the share an Undying one heals), and the hits it has left count as its turns do. Of several numbers it is
+  less if one is and none is more; with one more and the other less the newer one comes (ranks raise both, so only a mod's spell can do that). A duel and a guard keep the rule they have from GM5: the newest holds.
+- **HP as a price**: refused at 1 HP, else at most down to 1. It is no hit: no barrier pays it.
+- **Lament**: what is for the one target goes to the second too, with a miss of its own. What the caster gets from the spell itself comes once.
+- **The row** (Lesser Cascade) goes on over attacks and turns; only another spell ends it. A missed cast counts.
+- **Wheel of the Year** is cast in its first season, as in the old game, until a boss turns them (GM13).
+
+**What is told:** `SpellCast` ("You cast Fire Bolt (12 Mana, 3 AP)."; an enemy "casts a spell."), `SpellMissed`, `SpellCarried` ("Lament carries Fire Bolt to …"), `SeasonTurned` for the Wheel. The stage plays a cast as a skill until C4.
+
+**Changed against the design:** `SpellCast` is told before its price (steps 3 and 4 the other way round), as a skill's use is, so the story has cast and price in one sentence. `WhyNotCast` asks for no weather yet (A21). Barriers and named statuses ended came from A9 to here.
+
+**Changed in what was there:**
+
+- **Frozen Tomb's two turns win over Frozen's own one:** a spell that says its turns has them, also for a status with `fixedTurns`; without any the status's own hold (reactions, the third Chilled).
+- `CureUpTo` can take the newest first, some statuses before others, or only what lowers an attribute.
+- `FighterTraits.CastsDespiteRace` (the old "unliving caster") and the file an enemy is made from (`calledAs`, until now a summon's only) are there for spells that only some cast.
+- **A saved battle with somebody who knows a spell could not be opened** (A23's): the check of the numbers of a saved battle didn't know the kind of number of the Silver paid. Found by the test of a row in a saved battle, mended.
+- **Numbers given out:** `battle.traits` 14, `battle.tally` 10, 11 and 12. None in `battle.effect` (next free 47), `battle.fighter` (24) and `battle.state` (13). All stay at version 1 (GM7-P12); four layouts and the fixture `every-part` were recorded anew.
+
+**Of the old mistakes** these are mended: R 1 (no miss goes by a spell's element), R 2 (whoever is missed gets nothing of it), R 12, R 13, R 16, R 17, R 30.
+
+**Checked:**
+
+- **The 250 old scenes of A1 (`magic-casting`), draw by draw** (`OldCastingTests`): refusals, prices, misses, damage, healing, cures, what lasts, the row, Lament, turns and the numbers of everybody after each step. **113 go to their end, 790 steps, 335 casts, 33 refusals.** The other 137 are followed to where
+  the port parts from them and stand by name and step in the test, by why: A9 (20), A10 (13), A11 (7), A12 (7), A14 (2), A15 (14), A16 (1), A20 (7), A21 (12), A24 (4), B4 (7), C2 (2), GM9 (2); mended on purpose 11 (R 1, R 2, R 16, R 17, GM5-16, GM7-P8); and 28 with what no spell of the port does any more. A step that brings a rule has to take its lines out, or the test fails.
+- `BattleCastingTests`, `BattleSpellPartsTests`: every rule above by itself with small spells made for it; a refused cast leaves the battle the same in every field and takes no draw.
+- **What lasts** (`NothingASpellPutsOnSomebodyIsMadeWorseByTheSameSpell`): each kind of effect that has a rule, by each of its numbers and both signs, 61 in all: the weaker after the stronger, the stronger but shorter after the weaker, the shorter after the longer. A kind a later step
+  brings is tried by itself as its line leaves `LaterSteps`; one without a number has to be named there.
+- **The game's own spells** (`GameSpellsCastTests`): of the seven kept only Thunderbolt of Talos and Wheel of the Year are whole today; Vulcanic Charge waits for A9, War Horn and Imp Retinue for A14 (Imp Retinue for A24 too), Call the Storm and Stonecrust for GM13. Every spell of the catalogue, also one that is added, is cast whole or refused with
+  the step it waits for. What waits is passed over as if it weren't there: every spell, with its own such parts and with six others put before and behind each of its parts, tells the same events as the rest of it alone.
+- **A5's spells tried** (145 files as they stood, copied, nothing kept of it): both tests of `GameSpellsCastTests` hold for all 144 that can be read. 79 are whole and were cast and read beside their texts; the 65 others wait for A9 (24), A10 (21), A14 (9), A11 (8), A24 (8), A12 (4), A13 (2) and GM13 (2), some for two or three
+  of them. One can't be read here yet (Combustion: a new field of A5's).
+- `magic-casting-uniques` (41 cases) isn't followed: its casters are made from the old enemies' files, which are GM9's. That only those a spell names can cast it is held by `BattleCastingTests`.
+- A battle saved in the middle of a row goes on alike (`ARowGoesOnInABattleThatWasSaved`), and the random play of the battle's rules (`BattleStatePlayTests`) casts six spells with every part that has a rule, saved and opened before every action, under every weather too.
+- **166 rules were broken one at a time** (26 of the ranks and the costs, 140 of casting): 165 are noticed. The one that isn't can't be (see below). Most were built once behind a switch and tried in one run, which took 7 s where a
+  build for each took a minute.
+- **A critic's four findings** are mended and in the texts above: a weaker cast made HP and Mana each turn, the damage taken from attacks and a taunt weaker, and a stronger but shorter one did nothing; a healing with "so much more if" was rounded down twice; the outlook didn't know
+  a status that is a share of an earlier hit; and the test of what waits couldn't fail.
+- **Run:** `Statventure.Game.Tests` in parts, with the model packs beside the data. On the final code: every test of the battle, the classes, the spells, the items, the old scenes and the random play (1,470), the 28 classes that a restart of the machine had cut
+  off (775) and `GarmentReferenceTests` (138): all passed but two pixels of its `shield-buckler-roundtable`, known on this machine. The others on the code before the critic's mending, which they don't touch: one failed,
+  `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`, known too (it makes a folder that can't be written to, which doesn't hold for root).
+
+**Not checked, not there:**
+
+- `Statventure.Tests` (no file of `Engine/` has changed), a GPU and Windows.
+- Nobody has cast a spell in the game's own window (C3), so how a cast looks and sounds is C4's. The tests' random player of the screens presses what is there and can't cast before C3; the random play of the rules does.
+- **Lament and a taunt:** when both targets are drawn to the same enemy, it is struck twice, as in the old game. A15's "never the same target twice" changes that; what becomes of the Mana paid for the second is open there.
+- **For A9:** any Water spell ends an ally's Burning already, also where only a barrier or a lasting part lies on them (`Battle.SpellParts.cs`, `Play`). Tide Ward's cure doesn't count that Burning as its one debuff yet (GM7-66): the element ends it first, then
+  the cure takes another. Nobody can cast it before A11.
+- `SpendStatus` has `MorePercent` since the merge with A5, and only what is added grows (GM7-60).
+- `SpellRanks.Amounts` asks for a second number of an effect apart from its first; no effect there is gives another answer for the two, so no test can tell (one mutation for that survives).
+- What makes a Dragonkin's breath last longer (`weakening`) is a class's (GM8): a Dragonbreath weakens for the turns its record says.
+- Echo Bell, Impshield, the Forked Rod, Siren, Transformer and Golden Apex on spells are A15's (Lament and the Harpy's luck are in); interrupts A22's; use outside a battle B4's.
+
+### Step A9: what goes by the damage, healing and what is taken (2026-12-27)
+
+Every kind of part and every effect that waited for A9 has its rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellHits.cs`**: what a hit has beyond its size and what comes of it. The element its target resists least; statuses of the hit's element; drains; Mana burnt or stolen; a status that lasts longer, starts its turns again or is stronger; a status
+  spent; good effects ended or stolen; an attack with the weapon in hand (Vulcanic Charge).
+- **`Battle.SpellHelp.cs`**: what a spell gives. Healing, barriers and Mana by its power, by a maximum, by the damage it did, by the HP its caster paid and by what a healing had too much; Mana handed on; what a cure counts as done (Tide Ward); the Mana
+  healing brings back (Wellspring).
+- **What lasts** (`HealingManaPercent`, `HealingDisabled`, `DamageLifestealPercent`, `WeaponLifestealPercent`, `TurnStartMaxHpLossPercent`) is a `BattleEffect.Held` as A8's other ones and is asked where a class's or an artifact's own is (`ClassEffects<T>`).
+- **A status remembers the turns it came with** (`BattleEffect.Status.Turns`), so that Quick Spark's and the others' "starts again" knows them. Of two joined those of the longer count.
+
+**How it goes, where the drafts left it open:**
+
+- **Everything of a spell goes by the hits before it in its list**, all of them, on everybody: a healing of a share, a barrier, a drain, a hit that is a share of a hit. A drain's condition and burnt Mana ask each one struck for what they themselves lost. What barriers
+  took is no damage done, as everywhere.
+- **A share of nothing is nothing**: no healing, no barrier, no hit, and the element does nothing to them either (a hit that missed washes nobody). A barrier by the spell's power is 1 at the least.
+- **A hit that is a share of a hit** has the caster's bonuses in it already, so it gets none again (GM5-9); the target's resistance and what it takes more or less still count.
+- **The least resisted element** is found once for each target as the first hit asks for it, among the twelve, one draw always (also when only one is the least). All of the spell that goes by the hit's element uses the same: the hit, its reaction, its status.
+- **A status of the hit's element** is the one the element is known by (Holy: Exposed, GM7-48); of an element without one, none.
+- **The First Flame's Burning** on somebody who resists Fire wholly is a quarter of what the hit would have done without that resistance, everything else of it as it is (GM7-63).
+- **"Ignores barriers"** passes by them for that one hit; they stay as they are. What saves a life and what spreads damage counts as before.
+- **A drain** heals as any healing does: an enemy regains a fifth, what lessens healing lessens it (GM5-6). One sum for all it struck, rounded down once. The caster's element does nothing to the caster by it.
+- **Vulcanic Charge**: one attack on every enemy, each with its own draw for hit and critical hit and its own guard who steps in, as a skill's sweep; whom it hits also takes half of the weapon's power as Fire, through Armor and resistance. A drain in such a spell would count
+  the Fire alone (no spell has both).
+- **A spent Burning** takes all the HP it had left to take, half as much more (GM7-60), with no resistance between, as a reaction that does so; barriers soak it, as they do a burn's. It heals nobody but the bearer of a Bloodmoon Chalice (GM5-18).
+- **A lengthened or doubled status** is the same status: whoever put it there stays its owner. "Starts again" never makes one shorter; one that nothing would change isn't told.
+- **A buff that a spell ends or steals** is what a class's skill can take today (GM5-65), the newest first (GM7-P10). Stolen, the caster has it for as many turns as were left, what comes after it goes along (an elixir's hangover), and it never makes a better one worse (GM5-8).
+  Since GM7-81 a spell takes everything helpful ("The answers of 2027-01-01, built").
+- **What a healing had too much** (Mending Spring) goes on by its own size, before anything made it larger or smaller for the first one, so that the second one's own bonuses count once: 1000 on somebody who needs 300 and takes twice of any healing leaves 850. A barrier of the
+  surplus (Ocean's Embrace) takes what really was too much.
+- **Wellspring** counts the HP that came back by a spell, a skill or an item (GM7-67), also those a Connected Balancer handed on. Not: what was too much, drains and life-steal, Blessed, HP of each turn, and what a class's passive heals by itself.
+- **Tide Ward** (GM7-66): the Burning its Water puts out is the one debuff it takes, if there was one; else another goes. A cure that doesn't name the Burning first takes its own beside it.
+- **A cure says that it found no debuff** only of somebody the same spell hasn't rid of one already: not under Purifying Spring of an ally whose Burning the water has just put out, nor after a part that ends named statuses (Fresh Breeze).
+- **Who can't be healed "for 2 turns"** isn't for two whole turns of theirs, and what heals them as a turn starts comes before anything ends: the start of the third gives them no HP yet.
+- **A Battle Standard** takes no part of a healing that is shared out and is never the most wounded ally (GM7-85), as a Connected Balancer passes over it. What heals every ally heals it too.
+- **Immolate**: the HP go at the start of the caster's next three turns, and the debuff can be cured; the spell's power stays. That it never takes the last HP is commit 22af89b5's, and both merge without a conflict.
+- **Lament** carries what was carried before: the hits and what they put on the target, and since GM7-82 what the caster or another ally gets by it, once for both targets together.
+
+**What is told:** new is `NothingToDispel` ("Oblivion Needle finds no buff to end on Bandit Captain."), only where no hit went with it. Burnt Mana: "Mana Burn burns 40 Mana from Bandit Captain."; stolen: "Dark Siphon siphons 12 Mana from Bandit Captain.", with ", of which you gain 5"
+where the caster had no room for all; handed on: "You give 39 Mana to Mira Fenwick, who gains 46."; who can't be healed: "Bandit Captain can't be healed for 2 turns."; a buff ended: "Oblivion Needle unravels Bandit Captain's Battle Cry.";
+one stolen: "Umbral Hook steals Bandit Captain's Battle Cry: you have it for 2 turns.", or "… you have it now." where no number of turns ends it. The event is `EffectDispelled` with `StolenBy`, and the story takes the thief's `EffectBegan` right after it into the
+same sentence, so that what the effect's first source says (a Rallying Banner Pin's "… and every ally gain …") isn't said of the thief, and a source that says nothing (a smoke trap's, a weapon's) is told too. Several effects of one source are one sentence, stolen or ended. A
+thief who has a better one already is told nothing of having it: "Umbral Hook unravels …".
+
+Their rows are in `Combat-Log.md`, "Spells".
+
+**Changed against the design:** barriers and `EndStatuses` were A8's already. The table "Files that take turns" needs nothing more: no field of `battle.fighter`, `battle.state`, `battle.traits` or `battle.tally` was needed.
+
+**Changed in what was there:**
+
+- `Heal` is `Healed` with what came of it (what came back, what the Balancer's allies got, what was too much); `HealAs` is the way of a spell, a skill and an item, on which Wellspring counts.
+- `BleedFor` gives what was paid. `HelpWith` gives what came of the healing.
+- `CureUpTo` can be told that something is gone already (`relieved`), and an `EffectDispelled` whose doing takes it for itself (`StolenBy`).
+- `EndsAfter` of HP lost each turn: they go at the start of each of the turns it says, as a burn's.
+- `OldScenes` reads an old guard's owner and spikes.
+- The oracle's scenes can give a creature other classes (`scene.cjs`).
+
+**Numbers given out:** `battle.effect.status` 5 (`turns`), the layout and the fixture `every-part` recorded anew, version 1. Of A9's numbers in `battle.fighter` (24 to 27), `battle.state` (13), `battle.traits` (15, 16) and `battle.tally` (13, 14) **none is used**: they are free.
+
+**Checked:**
+
+- `BattleSpellHitsTests` and `BattleSpellHelpTests`: by hand from each draft's sentence, the spells of Basic, Fire and Water by their own records with a power of 1000, a sentence of another element's draft (Scarlet Surge, Permafrost Torrent, Hemorrhage Halo, Hemalock,
+  Crimson Renewal, Eventide Absolute...) by a spell made in the test.
+- `OldVulcanicChargeTests`: the old game's Vulcanic Charge draw by draw, 7 scenes, 26 steps, 10 casts, by a new module of the oracle, `magic-casting-charge` (reference `magic-casting-charge.json`). It is magic-casting-uniques' seven scenes with the Ram as a Soldier and a Great Beast of
+  a level without Battle-Hardened and Beast Claws: the first goes by another rule in the port (GM5-5), the second isn't in the tests' translation of the old classes. One scene, in which the Ram falls on the way, parts there: a caster who falls does nothing more (GM5-7, R 30).
+- `OldCastingTests`: 131 scenes go to their end (113 before), 870 steps, 373 casts. The old life-steal, healing and cure scenes that waited for A9 are among them, or part for a reason that has a name.
+- `BattleStatePlayTests`: the random play casts five more spells, which have every part of A9, saved and opened before every action.
+- Every spell of the game with a part of A9's was cast once and what the story tells read beside its text.
+- 132 rules broken, each noticed (111 as the step was built, 21 as a critic's points were mended). 26 of the first 111 weren't at first: the tests for them were written then (a weapon's attack as an attack like any other, a caster who falls on the way, whom it struck, an element that hurts more, a joined status's turns, Lament with a price in HP and others).
+  Two lines that nothing could notice were dead and went.
+- The tree merges with `22af89b5` and with `1e7165ff` (the Earth and Wind spells) without a conflict, builds, and passes these tests but the one that compares `data.pak` with the records, whose pack isn't made anew yet. The mends after that merge with `d97f2b70` (Lightning's spells too) without a conflict; that wasn't built.
+
+**Run:** all test classes of `Battles/` and `Magic/` with `BattleStoryTests`, `MagicReferenceTests`, `OldGameReferenceTests` and `LibraryRecordLayoutTests`, on the CPU Vulkan, Debug: 888 of 888; with the figures' packs `StageEffectsTests`, `BattleLogTests`, `BattleTextsTests` and `BattleShowTests`: 97 of 97. Not `Statventure.Tests` nor the rest of the suite.
+
+**Asked and answered on 2027-01-01:** GM7-81 to GM7-85, built then ("The answers of 2027-01-01, built").
+
+**Not checked:** on a GPU, on Windows, in the battle's screen but for the story's sentences; how the numbers balance; Link's share of a hit (A11's; GM7-62 needs nothing of A9).
+
+**For later steps:**
+
+- A10: what goes by the damage reads `Casting.Dealt` and `DealtTo`, what goes by a price `Casting.Paid`: a charge or an answer that plays parts gives them a `Casting` of its own.
+- A11: Tide Ward's cure is whole; its ward against the next debuffs isn't.
+- A14: `Mana` by the bearer's maximum HP (`BearerMaxHpPercent`) waits for summons, now said in `LaterSteps`.
+- A24: Crimson Fury's 20 % more damage; its drink works.
+
+**What Basic, Fire and Water still wait for** (100 of 140 are whole):
+
+| Step | Spells |
+|---|---|
+| A10 (12) | Mana Focus, Flame Blade, Power Shot, Manastrike, Burning Cloak, Arcane Infusion, Glyph of Exposure, Life Current, Arcane Cataclysm, Phoenix Ward, Null Star, Recursion |
+| A10 and A11 | Prism Aegis |
+| A10 and A13 | Burning Ground |
+| A10 and A14 (7) | the summons: Water, Fire, Greater Fire and Greater Water Spirit, Mana Golem, Fire and Water Elemental |
+| A11 (6) | Tide Ward, Bubble Shield, Cauterize, Arcane Reversal, Sunfire Brand, Eternal Spring |
+| A11 and A24 | Phoenix Mantle |
+| A12 (4) | Flame Rebirth, Wings of the Phoenix, Phoenix Renewal, Axiom Lance |
+| A13 | Water Prison |
+| A14 | War Horn |
+| A24 (6) | Elemental Screen, Smoke Screen, Swirling Eddy, Undertow Spear, Aether Severance, Drowning Depths |
+
+### Step A10: what waits for a blow, a turn or a spell (2026-12-27)
+
+A spell can leave three things waiting now: a charge on a weapon, what the next spell gets, and parts that wait for a moment. All kinds that waited for A10 have their rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellCharges.cs`**: all of it. What waited plays its parts by the same way a cast does (`Battle.SpellParts.cs`), with a `Casting` of its own that knows its `Moment`: whom it waited on, the other one, the kind of blow, whose spell it was.
+- **`BattleEffect.Magic.cs`**: the three kinds `Trigger`, `Charge` and `NextSpell`. Each has the spell's own part, its numbers raised by the ranks, and the numbers of the cast (`battle.cast`: element, power, Mana, penetration), so that what comes later goes by the cast and not by what became of its caster.
+- **The moments** (`AtMoment`), each called at one place: a turn's start (`Battle.Turns.cs`), an attack or a spell that strikes (`Answer`: the striker's hit, then the answer of the one struck), an attack or a spell that misses, HP lost (`Battle.Health.cs`), a status put on somebody (one's own, and one of the
+  whole side; `Battle.Statuses.cs`), a spell cast, somebody healed, an attack made. That somebody falls is A12's, and refused with that name.
+
+**How it goes, where the drafts left it open:**
+
+- **A charge** is with each attack of the bearer's that hits, the off hand's for its share (GM7-93), for the weapons it names ("unarmed" is a quarterstaff too, as with all that is for the unarmed). What it adds is a spell's damage of the spell's element, resisted as that and not stopped by Armor, never critical; the
+  "ignores 35 % of the Armor" is the blow's. It reacts as a spell's hit does (GM7-90), but sets off no trap, and nothing that waits for a hit answers it: it is a part of the blow. What the one struck wears against spells does what it does, as in the old game: a Hexbane Coat sends a quarter of it back, a Stormcatcher Coil feeds on it.
+- **What is meant for one hit is the blow's alone** (told, not asked: the old game's way, where the blow had used it up by then): World Ender's and World Saver's next attack, a Spell Rune Trap on a shot, "half of the next hit" and any ward for so many hits. What the charge adds neither gets nor uses it. So what is shown before an attack is what strikes.
+- **A hit uses it, a miss keeps it.** An attack on several is one attack: each of them takes what it adds, and it is used once. A blow that fells its target has used it. Attacks a skill makes count like any other, whether it makes them as it is used or as it ends.
+- **"Of the attack"**: a status's share is of the blow and what was added (Flame Blade, GM7-64). A drain in a charge goes by what the charge added (Wounded Claw's "a quarter of it"). What heals by "their weapon attacks' damage" (Bloodbrand, Crimson Pact, a class, armour, a Vampire's Fang) goes by the whole attack (GM7-100).
+- **An answer** is given by whoever was struck, in their name, also when its caster has fallen: a ward on the whole party is everybody's own. What heals or feeds somebody at a moment is its caster's doing, its bearer's own once that one has fallen. What lies on an enemy is its caster's always.
+- **An answer always arrives**: it has no miss and no reaction, and nothing that waits for a hit answers it (GM7-23, GM7-P9). To the attacker it is an enemy's spell that strikes them, as in the old game (and as Rootbark's autumn): the traps they have laid go off, their Hexbane Coat sends a quarter back, their Stormcatcher Coil feeds on it. A toll
+  is a loss and sets off none of that. None sets itself off again while it plays, so two who both answer end after one round each.
+- **A miss is answered once for an attack**, after both hands: only if neither hit (Aerial Riposte's "every enemy attack that misses you"; GM7-101). In a sweep whoever was missed answers. (The Fencer's own riposte is as before: at each blow that misses, once a turn.)
+- **Who falls by an answer to a miss** does nothing more (GM5-7): a spell on several draws and tells no miss for those after, neither as it begins nor at a later strike.
+- **A later strike of the spell's own** (Arcane Cataclysm, Null Star, Ball Lightning: at the start of the caster's turns) is a strike as the cast's: it can miss, sets off reactions and is answered.
+- **At an enemy's turns** (Suffocate, Volt Pike) it is a toll as Burning's: as large as the spell's hit would be by then, resisted, soaked by barriers, no strike, and it goes on when its caster has fallen (GM5-7). A cure takes it.
+- **A status already there** as strong and as long isn't put on somebody once more, so a Capacitor gets nothing of it.
+- **"So many times"**: of all (`uses`) or in one of the bearer's turns (`usesEachTurn`).
+- **The next spell** is the next one its bearer casts, also one that misses or is for nobody; one for an element waits for a spell of that. Its better power and price are in what the caster is shown. Several that wait all go with it.
+- **Recursion** casts the spell a second time at once: for the same one, for nothing, with draws of its own, asking how everybody is anew; for all that counts casts it is one cast with the first. Nobody casts it who fell by the first. Whom the first felled the second doesn't miss, and where nobody is left for it to do anything to (the others, somebody drawn, the caster, whom Lament carried it on to) it isn't cast and nothing is told; what waited is gone all the same.
+  A share of the damage of a cast that strikes nobody is nothing, so a drain or a splash alone is no reason for it. That it then strikes another enemy is B1's (GM7-5).
+- **The same spell again** renews what waits and never makes it worse (GM5-8): what is less in a number and more in none, its own numbers or those of a part inside it, stays off, whatever time, attacks or times it would bring; of two alike the one that lasts longer stays. (On the caster itself what the next spell gets is gone with the second cast already.)
+- **How long** is counted as everywhere (GM5-16): cast in one's own turn, that turn is the first. "Your next spell within 2 turns" is this turn and the next.
+
+**What is told:** new is `SpellRepeated`. A charge's damage is told as before ("additional"), what an answer does as any spell's.
+
+The card and the icons say how many attacks a charge still has: "Arcane Infusion · 2 attacks" (`BattleTexts.Effect`). That a charge is used up is said by nothing but its last blow.
+What comes at a moment says nothing of having found no debuff or no buff to take (Life Current would say it each turn).
+
+**Changed against the design:**
+
+- **"As the old next-melee-attack" isn't so for a miss.** The step says a charge is used by a hit and kept by a miss, as the old one. The old game uses it up with a miss too (`combat.js` 2740: it is taken off after a hit and a miss alike). It is built as the step says, and the user wants it so (GM7-91).
+- Of the numbers kept for A10 only `battle.effect` 47 to 49 are used. What a trigger has done is a part of its own effect (`Left`, `LastIn`, `TimesThen`), so no field of a fighter, the battle, the traits or the tally was needed.
+- Retaliation by an amount isn't a kind of its own: it is a trigger with a hit in it.
+
+**Changed in what was there:**
+
+- **A look ahead draws nothing** (`Index`, `Draw`, the split light): the order of turns that is shown, and the minds' look at the next turn, now play what comes at a turn's start. Whom a random part takes isn't foretold; where a draw decides anything else, the first or the middle one is taken.
+- **What is worse** (`IsWorse`, GM5-8) compared the numbers of an effect with those that weren't given left out, so one number could be compared with another. Now each meets its own. No effect before A10 showed the difference.
+- **A battle isn't opened with a charge or an answer that is used up**: it is left out, as an effect that is broken.
+- **`Strike` no longer tells the moment of a miss itself**: whoever makes the attack does once it is over (`Missed`: `Attack`, `StrikeBySkill`, `AttackWith`), since only they know whether another hand hit.
+- **`Fire`** (`Battle.ClassTriggers.cs`): a sweep over all enemies at another moment than a skill's use is an attack made (`AttackMade`). It is still none of those a running skill waits for (`SpendAttack`), as before; no class has one (the Berserker's is at its use).
+- `OverloadOf`, `UnreducibleBy`, `RuneAgainst` and the wards for so many hits (`IsWardFor`) pass over what a charge adds (`Hit.Charged`).
+- `Casting.GoesOn` takes the place of `Caster.Alive` where a part or a strike goes on: a toll does after its caster's fall.
+
+**Numbers given out:** `battle.effect` 47 (`Trigger`), 48 (`Charge`), 49 (`NextSpell`), and the new record `battle.cast` with the fields 1 to 5, all in version 1 (GM7-P12). The layouts and the fixture `battle.state/every-part` are recorded anew. 50 to 56 are free, and so are A10's in `battle.fighter` (28 to 31), `battle.state` (14), `battle.traits` (17, 18) and `battle.tally` (15, 16).
+
+**Checked:**
+
+- `BattleSpellChargesTests`: by hand from each draft's sentence, the spells of all six elements by their own records with a power of 1000 (the nine with a charge, the five of the next spell, the thirteen that wait for a moment), and what no record says yet by a spell made in the test (a charge that pierces Armor or does more to some, an answer so many times a turn,
+  whoever puts a status, somebody healed, two who answer each other, a charge in an answer, a Golden Apex's split light later).
+- `OldCastingTests`: 141 scenes go to their end (131 before), 976 steps, 410 casts. Each of the 13 that waited for A10 goes on; three of them part later for a reason that has a name: a knock that would end a longer stun (GM5-8, R 16), and Electrocute's slowness, which lasts whole turns (GM5-16).
+- `BattleStatePlayTests`: the random play casts five more spells with every part of A10, saved and opened before every action.
+- Every spell of the game with a part of A10's that can be cast was cast once and what the story tells read beside its text. All as the texts say.
+- 182 rules broken, each noticed, and the unbroken code passes the same tests. 24 of the first 134 weren't noticed at first. The tests for 23 were written then: a part inside another beside one outside, the ranks of a charge's penetration, what the armour gathered, a Noble Hero's second strike, who acts once a caster has fallen, a status that turns into another, a Golden Apex's light and others. The 24th was a line that nothing could notice; it went. Of the 49 for what a second look changed one wasn't: that an answer to a miss is for the kinds of attack it names; its test is written.
+- A second look at the finished step found nine things, each checked by a scene that failed before it was mended or read in the text: what was meant for one hit, Recursion on a felled target, a caster felled by an answer, a trap that went off twice for one shot, two answers to one attack, a sweep at a skill's end; and three places where the words weren't what is built (an answer and traps, "worse", what weapon
+  attacks heal).
+
+**Run:** on the final code (`30c9b856`), CPU Vulkan, Debug: all test classes of `Battles/` and `Magic/` with `BattleStoryTests`, `BattleTextsTests`, `BattleLogTests`, `BattleShowTests`, `StageEffectsTests`, `BattleReopenTests`, `MagicReferenceTests`, `OldGameReferenceTests` and `LibraryRecordLayoutTests`: 1,077 of 1,077. Not `Statventure.Tests` nor the rest of the suite.
+
+**Asked and answered on 2027-01-01:** GM7-80, GM7-90 to GM7-93, GM7-100 and GM7-101. As built: GM7-80, 91, 92 and 101; the others are built since ("The answers of 2027-01-01, built"). A charge, what waits for the next spell and an answer are buffs a spell can end or steal (GM7-81).
+
+**Not checked:** on a GPU, on Windows, in the battle's screen but for the story's sentences and the icon's words; how the numbers balance; the enemies' and companions' use of these spells (A22).
+
+**For later steps:**
+
+- A11: Prism Aegis's "when the barrier ends" is a trigger at `ends`; the barrier's own condition is what waits.
+- A12: `Falls` and `EnemyFalls` have their moment in the records and no call yet: `AtMoment(…)` where somebody falls, and the line in `LaterSteps`. The fallen do nothing at any other moment, so the one who falls needs an exception.
+- A13: Turn to Stone's "as it ends" is one more moment (`ends`).
+- A14: a summon's `hits`, `casts` and `turn-start` are played as anybody's once it bears them; whose doing they are is decided in `AtMoment` (`Harms`, the bearer or the owner).
+- A15: a Siren's or a Golden Apex's later strikes go by the caster's weapon of that moment, not by that of the cast.
+- A22: a mind counts a charge as if each blow of its time had it, whatever attacks are left; it gives an answer and what waits for the next spell no worth.
+- B1, for Recursion: its second cast strikes another enemy, drawn, where the first felled the target (GM7-5: `Cast`, where `Finds` leaves it out now), and a spell that leaves something counts twice (GM7-6: today Flame Blade or Burning Cloak cast twice gets nothing of the second, which is weaker and so stays off, and its line stands alone).
+- `Tools/Spells` and the records need nothing: no fault was found in a record.
+
+**Joined with A24 (2026-12-27):** what the two decided together, held by `BattleSpellsTogetherTests` (6 tests; each of seven rules broken was noticed):
+
+- "The next attack" (GM7-97) is the blow and what a charge adds to it, both less or more, and one attack is used; what is shown before the attack has both in it. What counts against one alone (Contempt) counts for a charge's damage to that one too.
+- Recursion's second cast belongs to the same next spell as the first and uses no second one.
+- What lies on an enemy and takes HP whenever it is struck is a toll: never "the next spell", also when it comes in its caster's own action.
+- An answer arrives through a chance to miss spells (Tempest Veil's kind); a later strike of the spell's own can miss by it, as the cast.
+- A Battle Standard is left out of lost Action Points by what waits as well.
+- `SpendNext` was called `TakeNext` before, which is A24's name for the points off the next turn.
+- The random play has the Hunter's mark among its rare scenes now: with nine more spells to cast none of the others came by one.
+
+**What the six elements still wait for:** 224 of their 279 spells are whole. Of the 45 spells with a part of A10's 26 are.
+
+| Step | Spells |
+|---|---|
+| A11 (13) | Basic: Arcane Reversal, Prism Aegis; Fire: Cauterize, Phoenix Mantle, Sunfire Brand; Water: Bubble Shield, Eternal Spring, Tide Ward; Wind: Calm Within, Eye of the Gale; Lightning: Grounding, Lightning Rod, Superconductor |
+| A12 (4) | Basic: Axiom Lance; Fire: Flame Rebirth, Phoenix Renewal, Wings of the Phoenix |
+| A12 and A14 (3) | Basic: Summon Mana Golem; Fire: Summon Greater Fire Spirit; Water: Summon Greater Water Spirit |
+| A13 (20) | Fire: Burning Ground; Water: Water Prison; Earth: Knocked, Meteor Spire, Obsidian Spire, Quake Hammer, Turn to Stone, World's Weight; Wind: Dragonbreath - Razor Gale, Skyglass Spear; Lightning: Conduit Pulse, Dragonbreath - Thunder Maw, Judgment of the Storm King, Static Field, Storm Burst, Storm Dominion, Thunder Judgment, Thunderclap, Thunderhead Verdict, Wrath Bolt |
+| A14 (12) | Basic: War Horn; Fire: Summon Fire Elemental, Summon Fire Spirit; Water: Summon Water Elemental, Summon Water Spirit; Earth: Summon Earth Elemental, Summon Greater Earth Spirit, Summon Stone Giant; Wind: Summon Storm Roc, Summon Wind Elemental; Lightning: Summon Lightning Elemental, Summon Storm Elemental |
+| A21 (1) | Wind: Control Weather |
+| GM13 (2) | Earth: Stonecrust; Lightning: Call the Storm |
+
+### Step A24: turns and Action Points, damage of an element, misses, who may act on whom (2026-12-27)
+
+Every kind of part and every effect that waited for A24 has its rule. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellEffects.cs`** has them all in one place, with one function for each question, which the older files ask where such a thing is asked already: Action Points at once or off somebody's next turn; damage of an element taken; damage dealt to one alone, or
+  by the next attacks and spells; a chance to miss; a maximum of HP that changes for a while; who can't flee, who can't cast, who can't be chosen.
+- **What lasts is a `BattleEffect.Held`**, the data's own effect as it is (`FleeDisabled`, `IncomingElementDamagePercent`, `IncomingAttackMissChance`, `DamageDealtPercent`, `Untargetable`, `MaxHpPercent`, `SpellcastingDisabled`, `IncomingWeaponHitPercent`), as A8's and A9's are. So a race's or a class's
+  own would count as well where such an effect may stand there, a save needs nothing new for them, and `BattleEffect.Magic.cs` wasn't needed.
+- **A maximum of HP** is the battle's fixed one (`Fighter.FixedMaxHp`, what is saved) and what lasts on the fighter (`TimedTotals.MaxHpPercent`); everything that asks `Fighter.MaxHp` gets both.
+- **`LaterSteps`** has no line of A24 any more.
+
+**How it goes, where the drafts left it open:**
+
+- **Lost Action Points** go off the next turn, as those roots take do, and all that is taken from the same turn adds up, whatever takes it (GM7-98). Whoever can't get harmful effects or is Steadfast loses none (as with roots); one who becomes Steadfast before its turn neither; a
+  cure of everything gives them back (GM5-22). `TakeNext` (`Battle.Applied.cs`) is the one place for the three: roots, an imbalance, a spell; each keeps its own field and its own words.
+- **A Battle Standard** never has a turn: a spell takes no Action Points off its next one and doesn't push its turn meter, says nothing of it and draws no chance for it, as a thrown poison and the Gravity Well leave it out. (That an imbalance, a class's roots or a class's push reach one, and that one "can't flee" or
+  is stunned, is as it was.)
+- **"You regain 2 AP"** (Zephyr Execution): at once, up to what the turn started with. Nothing is told if there was no room.
+- **The turn meter's shares** are of the whole meter. Pushed back it can't fall below 0, and whoever wears what locks Speed isn't pushed back, as with a class's push. Whoever is immune to harmful effects, or Steadfast, isn't pushed back either, and it is told (GM7-95).
+- **Damage of an element** counts for whatever it comes from if the effect names no kind of attack: a spell, a blow (each of its two elements for its share, as with resistances), a burn, a poison, a status, the rest of one that a reaction or a spell deals at once, thorns, a trap, what is thrown back. If it names kinds, for hits of these
+  kinds alone. It is no resistance: penetration doesn't touch it, and it adds up with the other shares of the damage taken. Of a spell's two elements the one that is lowered least counts. What isn't a hit keeps 1 at the least, unless all of it is held off.
+- **"Less damage to you"** (Contempt) is for whoever put it there; two casters' stand side by side. It goes by who is struck, so it isn't in a blow at somebody else: what reaches its caster as a share of one (a cleave, a splash, an Arrowtip Rain, a spell's share for the others, Electrocute's for the other Soaked ones) is lessened, and so is what
+  comes back to them (thorns, a trap, a spell thrown back). A share on somebody the hit itself struck (an echo) has it in it and isn't lessened twice. A blow at the caster is smaller, so what spreads from it to the others is a share of less, as when the caster's Armor or a barrier holds some of it off (GM5-9, GM7-99). A Keening's
+  cleave, which nothing lowers, isn't lowered; a burn or a poison is as large as it was laid.
+- **"Its next attack or spell"** (Reprimand) is one action whole, however many it strikes and however often, off hand and splash too. One that misses was the next one all the same; one that does no damage isn't; nor what answers somebody else's (a riposte, thorns, a bomb). What a spell puts on its own caster is for the next one. What the
+  battle foretells (the numbers beside an attack, the enemies' choice) knows it.
+- **Less Accuracy against somebody** (Deflect Missiles, Smoke Screen) is asked where a class's own is, by the kind of weapon.
+- **A chance to miss** (Tempest Veil) is a second draw, only for a blow that would hit. A spell has one draw with the chances it had already added up. It counts for the kinds it names; one that names none is for attacks, not for spells. A weapon that never misses isn't asked (GM7-96).
+- **Maximum HP:** the HP don't grow with it. What is above it as it falls back is lost; that is no damage, so nothing keeps it off, nothing answers it and nobody has struck. A maximum can fall for a while as well (nothing of the game does it yet), to 1 at the least. After the battle nobody has more than their own.
+- **Who can't flee** can't try; another one of the party still can for all. **Who can't cast** can do everything else.
+- **Who can't be chosen** (Shadow Step): no attack, no spell for one, no taunt that draws them, no step before an ally, and the enemies' choice doesn't see them. What strikes everybody strikes them too: a spell or a skill for all, "every other enemy", a splash, a bomb. They still count for whoever faces them and for who flees. A bolt that
+  strikes "a random enemy" or "another enemy" can take them too, and so can a Starfall Orb's star: nobody aims it (GM7-94). Their own side can help them.
+- **HP each turn "unless damaged by an element"** put on somebody for some turns stops now (the note of step A3); until now that half of the effect was passed over.
+- **Speed losses ended** (Fresh Breeze) are A8's cure of what lowers one attribute; nothing was missing.
+
+**What is told:** `LossAwaits` and `ActionPointsLost` have a cause of their own, `ActionPointLoss.Spell`: "Avalanche staggers Bandit Captain: 1 AP lost on their next turn.", then "Bandit Captain still reels from a spell and loses 1 AP." Refused: "You shrug off Earthquake.". "You recover 2 AP with Zephyr Execution."; "Gale Spear brings
+Bandit Captain's next turn further away."; "Bandit Captain can't flee for 2 turns."; "Bandit Captain can't cast spells for 1 turn."; "No single-target attack or spell can reach you for 1 turn."; "You lose 100 HP as Verdant Renewal ends."; a lowered maximum "Bandit Captain loses 40 HP to …". The rest as every effect: "You gain
+Elemental Screen for 3 turns.". On the buttons: "Pressure Vortex keeps you from fleeing", "Aether Severance forbids it". No event is new.
+
+**Changed against the design:**
+
+- No number of `battle.effect` (119 to 130) or `effect` (295 to 304) is used, nor of `battle.fighter` (32 to 35), `battle.state` (15), `battle.traits` (19, 20) and `battle.tally` (17, 18): they are free. **One number is new: `battle.waiting-losses` 4 (`spells`)**, version 1; its layout, that of `battle.fighter`, and the fixture
+  `every-part` were recorded anew.
+- `BattleEffect.Magic.cs` isn't there.
+
+**Changed in what was there:**
+
+- `Battle.OpponentsOf` is who can be chosen; who is reached is `WithinReachOf` (its old body), for whatever strikes all.
+- `Hit.Foreseen` says that a hit is only looked at. `Hit.Struck` whom the hit struck that a share is of. `ShareOf` (thorns, traps, what is handed on) knows the damage's element, whose it is, and whether that one's bonuses are in it (`settled`; before: nobody's name); Burning, poisons and statuses go through `OfElements`.
+- `HeldFast` is `HeldBy`: the effect that keeps somebody from fleeing, for its name on the button.
+- `Battle.Harms` lost the lines that stood in for the rules of A24.
+- `Root` and `Stagger` are `TakeNext`.
+- `CallStars` (the Starfall Orb) passes by who can't be chosen.
+
+**Checked:**
+
+- `BattleSpellEffectsTests` (36 tests), by hand from the drafts' sentences with a spell's power of 1000: a test for each different sentence, the game's own records where they are there (Seismic Cathedral, Avalanche, Earthquake, Mudslide, Undertow Spear, Drowning Depths, Zephyr Execution, Gale Spear, Pressure Vortex, Aether Severance, Deflect Missiles,
+  Tempest Veil, Elemental Screen, Phoenix Mantle ...), a spell made in the test for those of elements still to come (Contempt, Reprimand, Verdant Renewal, Shadow Step). `BattleStoryTests` has every new sentence.
+- `OldCastingTests`: 135 scenes to their end (131 before), 906 steps, 385 spells cast; no scene waits for A24 any more. The four are the old game's fleeing under "flee-disabled" and its misses of ranged attacks; `OldScenes` reads both.
+- `BattleStatePlayTests`: the random play casts four more spells with every part of A24, saved and opened before every action, under every weather too. It found that an enemy could leave a battle with HP above its own maximum; mended.
+- `GameSpellsCastTests`, `SpellKindsTests`: 25 spells more are whole and are cast.
+- **121 rules broken one at a time, each noticed**: 119 of them built once behind switches, two by `mutate.py`. 19 of the first 114 weren't noticed at first; the tests for them were written then (the shares of two elements, a riposte and a skill
+  beside "the next attack", what a splash, a bomb, a skill for all, a class's condition and an escape do with somebody who can't be chosen, two effects of one spell side by side, a stronger reaction's, an enemy's maximum at the battle's end, the points in a saved battle). One line that nothing could notice was dead and went.
+- **A critic's six points** were mended after it: Contempt in what is a share of a blow at somebody else and in what comes back; a Battle Standard and its turns; the Starfall Orb's star; one place for the points off the next turn; the comment above `WhyNotAct`; Calm Within, which a test named and didn't cast. 39 rules more were broken behind
+  switches, each noticed; five weren't at first (a smaller root after a larger one, an effect on all somebody's damage and its thorns, whose artifacts count in thorns and in a spell thrown back, a star and a Standard), and the tests hold them now.
+- **Each of the 25 spells that are whole by this step was cast once and what the story tells read beside its text**, with two rounds of turns after it: no difference.
+- The enemies' choice isn't changed (`Mind`); that it never picks somebody who can't be chosen is held by a test.
+
+**Run:** on the CPU Vulkan, Debug: 937 of 937: every class of `Battles/` and `Magic/` of the battle's rules (`BattleStatePlayTests` too), the old scenes, `MindTests`, `JudgementTests`, `BattleStoryTests`, `BattleTextsTests`, `BattleScreenTests`, `BattleShowTests`, `BattleLogTests` and `LibraryRecordLayoutTests`. After it, with the last tests in, 268 of 268: `BattleSpellEffectsTests`, the reactions, items and blows once more, and `OldClassesTests`, the old screens of the battle, sounds, learning, ranks and drafts.
+
+**Asked and answered on 2027-01-01:** GM7-94 to GM7-99. As built: GM7-96, 97 and 99; the others are built since ("The answers of 2027-01-01, built").
+
+**Not checked:** a GPU and Windows; `Statventure.Tests` (no file of `Engine/` has changed) and the rest of the suite; the battle's screen but for the story's sentences and the buttons' words; how the numbers balance; Lightning's and the later elements' spells beyond those that are there.
+
+**For later steps:**
+
+- A10: a glyph, an answer or a charge that does damage in somebody else's action isn't "the next attack or spell" (`_acting` is the other's). In `Battle.SpellParts.cs` its `cast.GoesOn` and `cast.At is null ? LetGo(…) : 1` stand in the same lines as the Standard's exception and `Struck`: both stay.
+- A11: a share of a hit that is taken for somebody else (GM7-62) meets a ward against its element only if it goes through `ShareOf` or `OfNoHit` (until 2027-01-01: `OfElements`).
+- GM7-77: a Burning that comes from a hit a ward has lowered is lowered once more as it burns, if the ward names no kind of attack.
+- `weapon-hit-percent` still only tells ranged weapons from others: the check takes no other type and no spell needs one.
+
+**What waits for others yet** among the spells with a part of A24's: Calm Within, Grounding and Phoenix Mantle (A11), Static Cage (A10), Imp Retinue and the Storm Roc (A14), Wheel of the Year's winter (GM13).
+
+### Step A14: summons (2027-01-01)
+
+Whom a spell calls fights with its power now: the kind `Summon` and the four effects that waited for it. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.Summons.cs`**: all of it, with what GM5 had of summons in `Battle.Falls.cs`. **`BattleEffect.Summons.cs`**: the two kinds only such a creature bears (`battle.effect` 89 `Stands`, what it holds for others; 90 `EachHitFlat`, its growth of each hit).
+- **Growth** is given once, as it comes: its maximum HP are its own + twice the power of that cast, all of it larger by Vitality's ranks, then by the staff; each hit and each healing of its own has a quarter of the power more (any share the record says), all it does is larger by Might's ranks, its Speed by Speed's. Its caster's later power changes nothing. Nothing takes it (no cure, no dispel, no turn).
+- **What a creature has by its spell** lies on it as effects with one key, `summon:<spell>`, so that nothing the same spell lays on somebody takes its place. What waits on itself is a `Trigger` as any (A10). What it holds **for others** (`Stands`) lies on nobody but it: `HeldFor` is asked where effects are asked for (`Lasting`, `TimedOf`, `ClassEffects`), as the weather's are (GM5-P9). So whoever comes later has it too, no immunity keeps it off, no dispel takes it, and it is gone the moment the creature falls.
+- **Which spell called it** is in `battle.fighter` 44 (`CalledWith`): the limit asks it.
+
+**How it goes, where the drafts left it open:**
+
+- **Every hit and every healing of its own** (table L7): blows with any weapon and share, skills' and spells' hits, each strike of several, healing of its power. A spell of its own that strikes or heals at the start of its later turns (Ball Lightning, Null Star, Arcane Cataclysm) does so as the cast does (GM7-23), each time. Not what is only a share of a hit (a drain, an arc), nor a barrier, nor what the spell that called it says it does
+  at a moment (a burst, a bolt, a healing at its turn's start), which has its own share of that spell's power. Nor, by GM7-107, what else its own spells do later: an answer (Burning Cloak), a toll at an enemy's turns (Volt Pike), what a charge adds to a blow.
+  A blow's growth is part of the blow: a critical one strikes more with it, and whoever takes less of weapons takes less of it; only what the weapon itself adds by race, wounds and the like goes by the weapon's part alone.
+- **The limit** counts those of this spell and this creature that stand on the caster's side, whoever called them (R 26, L9): another spell's wolf doesn't count. At it the cast is refused before anything is paid. Of several that come at once as many come as there is room for. In a battle of a hundred nobody comes, and the cast is paid all the same (the old rule); a chance to come is drawn for nobody then.
+- **The same spell cast twice at once** (Recursion) calls a second one only where there is room, of the spell's own and in the battle, and is not told where there is none.
+- **As it falls**, what it does then is the last of its fall. A burst is a toll: it always arrives, and nothing answers it. It sets off reactions as the burst of Prism Aegis does, with all they do beside the damage, though whoever burst has fallen (a chill ends, Electrocute's share goes on as a toll too; `Follow`, `Battle.Reactions.cs`); the Storm Elemental's bolt and the Lightning Elemental's arc don't, for they answer somebody's spell or blow (GM7-104; `TouchOf`, `Battle.SpellParts.cs`). It is as large as a hit of that power would be: what raises all the damage of the fallen raises it too (Might's ranks, the staff, a class of its own), their growth of each hit doesn't.
+  It may win the battle. One whose turns are over and who goes home hasn't fallen, and does nothing.
+- **"Self" in what a creature does** is whoever called it: the Mana Golem's Mana and a Hemoghost's healing are theirs, and nobody's once they have fallen. The creature itself is "the summon". Whose doing it is: always the creature's.
+- **The Storm Elemental** answers every Lightning spell of its side, its own too, but not the cast that called it. Its bolt Shocks nobody (GM7-86).
+- **The arc of a blow** (Lightning Elemental): "another enemy" is neither the one just struck nor one the same parts have struck since; its status goes to whom the arc struck; an arc sets off no further arc. With two enemies it is always the other one, with one enemy nobody (noted by A5).
+- **The Greater Earth Spirit** steps in by A8's rule for classes' guards, for its caller alone and before weapons alone.
+- **The Staff of the Guild** counts for whatever its holder calls: 40 % more HP and Mana on all of them, 30 % more damage of all. It is given as the creature comes and stays, whatever the holder holds later.
+- **Armed**: everybody who is called in has gear of its level forged as it comes, as the old game's `summonFriendly` does; that draws as an enemy's gear does.
+- **The four effects on anybody else**: `HealingGivenPercent` on top of what is worn, `LowHpFury` as the Tide-turner Compass and added to it, `InterceptAllyAttackChance` as a class's, `StatusFullAt` turns the status at the smaller of its number and the status's own.
+
+**Told:** nothing new: `Summoned`, `SteppedIn`, `HpLost`, `HpRestored`, `ManaRestored`, `EffectCured`, `MeterPushed` and the statuses' events were there, each with the spell's name as its cause. What holds while a creature stands is told by nobody, as the weather's is not; the card names the spell among what the creature has. Over the creature's head all that its spell gave it is **one icon** of the six (`BattleMarkup.Statuses`): it may be seven, and would hide every status (GM7-105).
+
+**Left to other steps, each named in `LaterSteps`:** a creature out of a fallen enemy (`FromFallen`: Raise Dead, Call of the Dead, Danse Macabre) and "whenever an enemy falls" are A12's; of the moment "falls" the creature's own is here, anybody else's is A12's. Casting of its own accord is A16's, what classes do with their summons A20's. What a creature would have to lay on others to hold it (an immunity, a barrier, a maximum HP, a stun) waits for the step that has a creature with it ("GM9"), and so does what somebody only lays on somebody else, also on the creature itself (a duel, a guard, a class's poison); `Battle.CanHold` says what can be held. What
+  waits for a step of its own is named by that step alone. None of the 16 summoning spells there are needs any of that: all are cast whole. What the drafts say of the creatures of Ice, Holy, Nature and Dark was tried with made-up ones and can be held too, where it is no matter of A12. The Undead who cast by a mark (GM7-11) have the mark since A7.
+
+**Found:** no fault in the 16 records. The draft's table for the Stone Giant reckons with a power of 500.5 in its first line (2,519 HP); a cast's power is whole (`SpellNumbers.PowerOf`), so there are 2,518.
+
+**Asked and answered on 2027-01-01:** GM7-104, GM7-105 and GM7-107 ("Decisions").
+
+**Changed against the design:**
+
+- Of the numbers kept for A14 only `battle.effect` 89 and 90 and `battle.fighter` 44 are used. What a creature holds needs no record of its own (`effect` 260 to 264 are free): it is the spell's own part, kept with the numbers of its cast (`Stands`).
+- The limit no longer counts every creature of the same kind on the side (the old rule, which A1's kind quoted) but those this spell called (table L9). One scene of the old game parts from it by that.
+- A creature falls **before** what it does then: its fall is told and reckoned first, then it bursts or heals. In the old game no summon did anything as it fell.
+
+**Changed in what was there:**
+
+- `Battle.Summon` and what belongs to it moved from `Battle.Falls.cs` to `Battle.Summons.cs`. Whoever is called is **armed** now, whatever calls it, Titanfall and the classes' own summons too: so these draw as they come (GM5 left it out; the old game did it).
+- `HealingOf` adds what the healer's hits and healings are larger by; `BlowOf`, the spells' strikes and the classes' skills the same.
+- `AtMoment` goes on to what the others hold for its bearer, and plays "falls" for one that has fallen.
+- `HealingFactor` takes what lasts on the healer (`HealingGivenPercent`) beside what they wear.
+- A status turns into the next at the smallest number of stacks anything on its bearer says (`StatusFullAt`). Whoever has as many already as the creature comes, or as such an effect is laid on them, turns at once, by whoever brought it (GM7-110; `FillUp`, `Battle.Statuses.cs`).
+
+**Numbers given out:** `battle.effect` 89 (`Stands`), 90 (`EachHitFlat`), `battle.fighter` 44 (`CalledWith`), all in version 1 (GM7-P12). The layouts of `battle.effect`, `battle.fighter` and the two new kinds and the fixture `battle.state/every-part` are recorded anew. The rest of A14's are free: `battle.effect` 91 to 95, `effect` 260 to 264, `battle.fighter` 45 to 47, `battle.state` 18, `battle.traits` 25 and 26, `battle.tally` 23 and 24.
+
+**Checked by:**
+
+- `BattleSpellSummonsTests`, with creatures made up there: growth by hand for ranks 0 and 5, each rank by itself, the Stone Giant of SP29's table at its three powers; every kind of hit and healing, and what is none; the limits by spell, by creature, by side and for several at once; a hundred fighters; Recursion; each status of the spells' creatures at its chance, its turns and its amount; each spell's own rule on the creature, for its side, for its caller and as it falls; the staff; the gear; that nothing takes the growth; the foretold blow; a battle saved as JSON and as bytes that goes on alike; the four effects on anybody; what can be held, each kind of effect there is asked for (the creature has it, those it is held for have it, or it is refused by the right step); one that goes home; that each spell of the game that calls somebody is cast whole.
+- `OldSummonsTests`: the 63 scenes of `magic-casting-summons.json` with the old game's own creatures, armed: 127 steps and 52 casts alike, 12 scenes to their end. 31 more are followed until a creature has a turn of its own, where the old one chose a spell (A16). 20 don't get so far: 13 need what classes add (A20), 3 the fallen (A12), 1 an enemy's file (GM9), 3 part by a decision (the limit, no summon for some turns, no archived item). Each stands in the test's list by its reason.
+- The random play of the rules (`SeededPlay`, `BattleStatePlayTests`) casts three spells that call: a pack of three with a limit, an elemental that holds and bursts, and one with the four effects; the battle is written and opened at every action.
+- `OldCastingTests`, `SpellKindsTests`, `GameSpellsCastTests`, `BattleTextsTests` (the one icon).
+- **91 rules broken one by one** (`work-gm7-a14/m.py`, all behind a switch in one build): 80 were noticed at once, 11 only after tests were added for them (that a dispel takes neither what its spell says of it nor the staff's gift; "other allies"; that nobody answers one who has fallen; that one answer may bring another; what of the four effects is harmful, and that two of a kind lie side by side). Now every one is noticed.
+- **A second look** at the finished step found eight things, each checked and mended: a creature's own spell didn't grow where it strikes later; Recursion repeated a spell that calls somebody, and a chance to come was drawn, where a hundred stood already; a duel, a guard or a class's poison "on the summon" was
+  passed over without a word; a barrier of its own was a share of the HP of its file; the test for one who goes home couldn't fail; this text said that nothing of the fallen adds to a burst, and its classes do; what the Pale Monarch holds was refused as GM9's, not A12's alone. 18 rules more broken for it (`m2.py`), each noticed.
+- **Run** (Debug, CPU Vulkan, with the model packs beside the data, GM7's other steps as of A10; not the whole suite): every `Battle*` test, `Spell*`, `GameSpells*`, `OldSummons`, `OldCasting`, `OldClasses`, `OldTurns`, `OldVulcanicCharge`, `StageEffects`, `Judgement`, `MagicReference`, `OldGameReference`, `LibraryRecordLayout`: 1,400 tests, all pass.
+  After the last tests were added: these of the spells and of the battle's state again with every other test class that has to do with a battle (`Mind`, `OldMind`, `OldBlows`, `OldRewards`, `RandomPlay`, `GameSession*` and others): 615 tests, 614 pass; `PickerScreenTests.ASaveThatCantBeWrittenSaysSo` fails, as known, where the tests run as root.
+  After the second look (`9a5c5f67`): every `Battle*`, `Spell*` and `Old*` test class, `GameSpellsCast`, `StageEffects`, `Judgement`, `Mind`, `RandomPlay`, `MagicReference`, `LibraryRecordLayout`: 1,507 tests, all pass.
+- **Joined with the answers of 2027-01-01**, and GM7-104 built: two tests of a burst that reacts (`ABurstReacts`, `WhatABurstSetsOffFollows`), and that the arc and the bolt don't, in theirs. The first of them found that a reaction's rest was left out where whoever struck had fallen.
+  Five rules broken one by one, each noticed. Run again (Debug, CPU Vulkan): every `Battle*` class but those that draw the stage, and everything of spells, the old games' battles, classes, minds, mods, saves and records: 1,454 tests, all pass.
+
+**Not checked:** how it looks on the screen (nobody looked at a picture; the card's and the icons' words are tested as text). The creatures of the game aren't there (GM9): what 16 spells' creatures do was played with one creature made up for all. No battle was timed: what is held is asked for with every number of every fighter while somebody who was called stands (nothing is asked where nobody was).
+
+**For later steps:**
+
+- *The merge with A11*: a cast of a creature that waits on a moment goes through `Happens`, not `Comes`: like every answer it meets no guard. `CanHold` allows `IncomingAttackDamagePercent` only with no `hits`. A11's and A10's trees part in 23 files by themselves; A14 adds two to them (`BattleSpellPartsTests`, `SpellKindsTests`: lists). `BattleSpellSummonsTests.EveryEffectIsHeldOrRefused` then wants `status-immune` and `speed-loss-immune` among what isn't held for others (`lies`): A11 takes them off `LaterSteps`, and the creature itself can have them by `LastingIn`. In the other lists (`SeededPlay`, `BattleStatePlayTests`, `BattleWhole.Passing`, `LibraryRecordLayoutTests`) all sides' lines stay, the counts are to be read anew, and the fixture `battle.state/every-part` and the layout `battle.effect.txt` are to be recorded again.
+- *A12*: `SpellPart.Summon { FromFallen: true }` is refused with its name; `CallIn` has one place where a body has to be taken. `Falls` is called for everybody who falls (`Fell`, last), so only its line in `LaterSteps` is missing for anybody else; `EnemyFalls` has no call. Three old scenes of `summon-friendly` go on then.
+  The Pale Monarch ("every chance its side has to defeat an enemy outright is doubled") holds `DefeatChanceTimes` for all allies: it is refused as "A12". As A12 takes that effect off `LaterSteps` it has to let a creature hold it too (`Battle.CanHold`, the list for others; `LastingIn`) and ask for it with `ClassEffects` where the chance is rolled; else the spell would be refused as "GM9"
+  (`BattleSpellSummonsTests.WhatWaitsForItsStepIsNamedByThatAlone` fails then, and says so).
+- *A15*: no dispel takes what a creature has by its spell: all of it is `Incurable`.
+- *A16*: the minds of those who were called, and 31 old scenes that end where the old one casts.
+- *A20*: what classes add to spells' summons and how many they let stand (`IsCrowded` is the one place); thirteen old scenes wait for it.
+- *B3 and GM9*: a creature's hits have the spell's status by `while`, its own file mustn't say it again. Whatever a file makes a creature hold that `CanHold` doesn't know stays refused as "GM9".
+
+### The answers of 2027-01-01, built (GM7-72, 76, 77, 81 to 85, 90, 93 to 95, 98, 100, 106)
+
+What the user's answers to the 36 open questions changed in the rules. (GM7-103 and GM7-104 are in the steps A11 and A14, GM7-105 and GM7-107 in A14; GM7-73 comes with A15, GM7-74 and GM7-75 with A13. The rest was built as answered.)
+
+- **"Less damage" without a limit** (GM7-77) is of all damage: `OfNoHit` (`Battle.SpellEffects.cs`) lowers what is no hit, a burn, a poison, a status's toll, the rest of one that a reaction or a spell deals at once, by the bearer's wards against its element and by what they always take less
+  (`DamageTakenPercent`, and `IncomingAttackDamagePercent` that names no kind of attack and no number of hits), for spells, classes and gear. HP given as a price, and those above a maximum that falls, are no damage.
+- **A Connected Balancer's part** of a loss can defeat the ally who takes it, also of Immolate's fire, which leaves its caster the last HP (GM7-76). It is a loss like any other to them: what they take less of counts on their part.
+- **What a spell can end or steal** (GM7-81; `IsBuff`, `Battle.SpellHits.cs`): everything helpful that was put on somebody: barriers, HP each turn, life-steal, less damage taken, wards, charges on the weapon, what the next spell gets and what waits for a blow. Not: what nothing takes away, a status (Blessed),
+  what somebody does or is (a stance, a guard over another, a season, a trap, a duel, a foretelling) and a taunt. "If the target has no buff" asks the same. A stolen maximum takes the HP above the old one with it (`LoseSurplus`). A class's skill (the Nullblade's Unraveling Edge) ends the same ones since GM7-106, the oldest first.
+- **Lament** (GM7-82): what the caster or another ally gets by the damage, by the target's fall or by a healing's surplus (`IsGain`, `Battle.SpellTargets.cs`) comes once, after both targets, and goes by both together; "your most wounded other ally" is neither of the two. Missed at one it goes by the other; missed
+  at both there is nothing of it, also not of a part beside the share ("5 % of the power and 30 % of the damage"). A drain is carried with each hit, as before.
+- **Hemorrhage Halo** (GM7-83) doubles the same Bleeding once at most: a status remembers it (`BattleEffect.Status.Strengthened`, in the save field 6 of its record).
+- **Mana Transfer** (GM7-84) gives no more than the ally has room for. **A Battle Standard** (GM7-85) gets no part of a healing that is shared out and is nobody's "most wounded ally".
+- **A charge reacts** (GM7-90): what it adds to a blow meets what the one struck bore before the attack as a spell's hit does, with the reaction's damage, statuses and Action Points; what the same attack has put there is met by none of its own charges, whichever hand or target. What somebody wears or has
+  laid against hits still answers the blow alone, once. The numbers shown before an attack have the reactions in them.
+- **The off hand** (GM7-93): its blow is charged for its share, a quarter of the power, by which all that goes by the power is a quarter too; a status comes by its whole chance, and Armor is passed by for both hands. One attack is used for both, also where only the off hand hits.
+- **What heals by a weapon's damage** (GM7-100), a spell, a class, an armour or an artifact, goes by the whole attack: the blow's share as ever, and with each charge as much more as makes the whole right.
+- **Nobody aims it** (GM7-94): a bolt at "a random enemy" or "another enemy", a later strike of that kind and the Starfall Orb's star can take somebody in a Shadow Step.
+- **A turn meter isn't pushed back** on whoever is immune to harmful effects or Steadfast (GM7-95), by a spell or a class; new is the event `PushRefused`: "Bandit Captain shrugs off Gale Spear."
+- **Action Points taken from the same next turn add up** (GM7-98), roots and imbalances too: two Paralytic Toxins on the same enemy take 4. In the old game the larger counted; the comparison with its battles names the one scene where that shows.
+- **The Augmentation Circle** (GM7-72): `QuestionBeforeRaise` gives the window's question before a rank in a chance that is at 100 % already: "Effect chance is at 100% already: this rank changes nothing. Buy it for … all the same?"
+
+**Checked:** each rule has a test that breaks with it: 49 rules broken one by one in one build, by a switch. 42 were noticed at once, six only after tests were added for them (a later bolt at one in a Shadow Step, both targets' surplus, the second target left out of "your most wounded other ally", an answer to a charge, the blow's rest in a healing, stacks that come to
+a doubled status); the last, a question before a rank that does change a chance at 100 %, can't come up. The layout of `battle.effect.status` and the fixture `battle.state/every-part` are recorded anew, version 1 (GM7-P12).
+
+**Run** (Debug, CPU Vulkan; not the whole suite): every `Battle*` class but those that draw the stage, and everything of spells, the old games' battles, Augmentation, classes, minds, mods, saves and records: 1,215 tests, all pass. **Not checked:** how any of it looks on the stage; nobody else has read it yet.
+
+### Steps A17 and A19: learning, the Augmentation Circle, the shops of the Tower and the Institute (2026-12-26)
+
+Rules only: a hero in, the hero after it out. The windows are C5 to C8. In `Game/Statventure.Game.Data/`:
+
+- **`Magic/SpellLearning.cs`.** A `Learner` is whoever learns: the hero, or the hero and a companion. The spells and the level are the learner's own (SP13), the money is
+  always the hero's.
+  - `WhyNot`, `Learn`, `QuestionBeforeUnlearning`, `Unlearn`. Refused, in this order: no tower teaches it, its creature isn't there yet (GM7-10), known already, the level, the
+    coins. Who is refused gets the very same sheets back.
+  - A tier's spells are meant for level 1, 10, 20, … 90 and can be learned up to ten levels early, as before (`LevelOf`, `EarlyLevels`; the stock's draws ask the same two now). Who is too young
+    even for that is told the first level at which it goes: a spell of tier 4 "is learned from level 20".
+  - The price is the spell's own less the classes' percents, which are added up and handed in (GM8), a part of a Silver dropped. A tenth off 650 is 585; a whole Silver isn't
+    lost to a double's rounding any more (GM6-31).
+  - Unlearning gives nothing back for the spell and half of what its ranks cost. The question says so when there are ranks.
+- **`Magic/Augmentation.cs`**, made for a place (`MagicPlace`, as `RuneTrade`).
+  - `Spots(spell, who, caster)` is the circle's list: each thing the spell offers in the approved order, its ranks and their most, what the next rank changes, what it costs, why it
+    can't be bought. `WhyNot`, `Raise`, `QuestionBeforeReset`, `Reset`.
+  - **What a rank changes comes from `SpellNumbers`**, with the ranks as they are and with one more: the power, the Mana, a summon's three percentages, else each place of the spell's
+    text whose number changes ("2" → "3", "10%" → "12%"; GM7-49). So menu, book and cast can't differ.
+  - **Where the text has no number for it** (Fireball says neither its Burning's 15 % nor its turns), the numbers come from the spell's parts, as a text would show them (`SpellPlaces.Numbers.cs`):
+    the draft wants every spot to say what the next rank adds (3.3). A status that takes or heals what the spell says has that times its strength ("15%" → "16.5%"); one whose numbers are its
+    own (Exposed) has the share of them ("100%" → "110%"). How the window words that is C7's.
+  - **Where a rank adds nothing, before and after are the same:** a small number that is rounded (9 Mana, a power of 8), and a chance that is at 100 % already ("100%" → "100%"). Such a rank
+    is still on sale, at its full price; before one in a chance that is at 100 % already the window asks (GM7-72: `Augmentation.QuestionBeforeRaise`, which C7's window shows as it does the question before a reset).
+  - **The price:** the k-th rank of a *spell* costs k tenths of its price at the Tower, whatever it raises (AUG 6). At the Institute a quarter less. To the nearest Silver, a half up,
+    as the Institute's other prices. The approved table comes out whole (a price of 600: 60, 600, 3,300 and, at the Institute, 2,475). For a spell of 650: 65 … 650, together 3,575; at the Institute 2,683, as each
+    rank is rounded by itself.
+  - `DiscountOf` is the one place where a discount of the circle is said. The Church of Talos (10 %, 40 % for Lightning and Wind; GM13) and the Spellweaver (GM8) come in there;
+    nothing of them is built.
+- **Ranks in what a spell no longer offers** (GM7-45): `KnownSpell.OnlyOffered(spell)`, called by `SheetCorrection.Correct` after the limits when it is given the spells, as
+  `SaveGame.Corrected(…, spells)` and `GameSession` do. A line in the log says it happened.
+  - **Their part of the money:** which rank was bought when, and at which discount, isn't kept (one sum, GM7-P15). So each rank stands for the same part of the sum: with 2 of 5 ranks two
+    fifths go, a part of a Silver with them. It is fair on the whole, not to the Silver: the first ranks of a spell are its cheapest.
+  - The limits come first: ranks above them take no money along, as in A23. A spell the data doesn't have stays as it is (GM7-P14). Without the game's data no rank goes.
+- **`Shops/MagicShops.cs`**, for a Tower (with its settlement) or the Institute: `Goods`, `PriceOf` (a piece, a spell), `Buy`, `WhyNotLearn`, `Learn`.
+  - The Institute takes 85 % for staffs, wands and clothing (`TradeRules.InstituteFactor`, as before) and 80 % for spells, both to the nearest Silver. Runes stay
+    `RuneTrade`'s, selling stays `TradeRules`'.
+  - **Doctor's Orders is forged at the buyer's level** (R11): shown and sold at it, with the parts and slots of the one on the shelf. 30 Platinum at every level; the
+    classes' discount is taken off as off every price.
+  - A spell whose mod is gone isn't on the list. It stays on the saved shelf.
+- **`shop.institute`** (`Shops/InstituteStock.cs`, version 1; GM7-P16): window, staffs and wands, clothing with Doctor's Orders at its end, spells. `StockMaker.StockUpInstitute` makes it, for twelve
+  hours as every shop's (GM6-3), draw for draw as the old one. `Corrected` keeps what can lie there and Doctor's Orders alone of all masterworks (W 23: the old Institute sold what it found).
+  - It is **field 7 of `town.state`, which stays at version 1**: nothing stores a `town.state` yet, it comes into `save.game` with GM4's B3 (Towns.md: a new field is a new version once saves
+    have it). Its layout and its fixture were recorded anew. Keen Harvest's count (GM8) is field 8 (`Towns.md`).
+- **`ShopGoods.Of(items, spells)`**: the spells for sale are the catalogue's that a tower teaches and whose creatures are there (`SpellCatalogue.HasCreaturesOf`, GM7-10: a creature is there when
+  `data/creatures/<id>` is a record). When GM9 brings the files the summons come on by themselves. The 32 of the 549 aren't offered until then. The
+  game itself teaches the spells whose files are there: A5's, then A6's.
+
+**Otherwise than in the old game**, each named in `OldMagicShopTests` with its place and what the port says there:
+
+| | Old | Now |
+| --- | --- | --- |
+| W 2 | every loading made the goods anew | they stay for their window |
+| W 23 | an opened Institute kept a sword among the staffs, a staff or a seventh robe among the clothes; a Tower's shelf with one odd thing was made anew whole | what can't lie there goes, the rest stays |
+| W 23 | a spell far too high, or a creature's, had a "Learn" button that did nothing | the reason |
+| R11 | Doctor's Orders had the level the hero had as the shelves were filled | the buyer's |
+| W 4, GM6-5 | bought at the Institute, sold dearer elsewhere by a Treasure Seeker | no shop pays more than it costs there |
+| GM6-31 | a third or an eighth off could lose a whole Silver | it doesn't (166 of 7,048 prices are a Silver dearer) |
+| W 19 | a companion learned a spell of any level, at a Tower only | as the hero, by the companion's own level; the rules teach one at the Institute too (whether its window does is GM11's) |
+| GM7-P14 | a spell whose mod was gone was dropped at the next start; the question before was "Unlearn Nothing?" | it stays and isn't shown |
+| | an open Tower's window went on teaching its spells in another city | who goes away leaves it |
+
+**New sentences** (the old ones stay as they were): "That spell is no longer on offer.", "Summon - Wolf can't be learned yet: what it calls isn't there.", "Fire Bolt is known already.", "Comet is learned from
+level 20.", "That spell isn't known.", "… Its 3 ranks are undone, and half of what they cost comes back: 1 Gold · 95 Silver." (of one: "Its rank is undone, and half of what it cost …"), "Fire Bolt unlearned.
+1 Gold · 95 Silver paid back for its ranks.", "This spell holds 10 ranks.", "Power is at its highest rank.", "This rank costs 65 Silver.", "Fire Bolt has no Summon Might to raise.", "Fire Bolt: Power raised to rank 1
+for 65 Silver.", "Reset Fire Bolt? Its 3 ranks …", "Fire Bolt has no ranks.", "Fire Bolt reset. … paid back for its ranks."
+
+- **Checked:**
+  - `OldMagicShopTests`: A2's 61 price lists (7,048 prices: all 388 old spells and every class that lowers them, at the Tower, the Institute and for a companion) and its 193 visits,
+    with the old 388 spells (GM7-P17) and goods for six hours: goods draw by draw, after each click the purse, the pack, the spells, the shelves, the question and the status line, at each look the list with its
+    prices and buttons. 52 visits differ, each named with the reason and the port's exact words: another wrong answer at such a place fails too. The anvil's clicks are taken over from the old results (GM6 holds it), the
+    circle's are `OldRuneTests`'; "Use" (B4), the book's and the map's words (C2, C4, C8) aren't compared here.
+  - `AugmentationTests`: the approved price table whole; all ten ranks of all 549 spells at both places; both limits; a reset after two different discounts; a full purse; each new spell's spots beside
+    `SpellNumbers` with the rank bought. What the circle says where the text has no number (a status that takes something, one that doesn't, two numbers in one part), and where a rank adds nothing any more
+    (a chance of 80 %: "80% → 96%", "96% → 100%", then three times "100% → 100%"). **No spot is silent:** each kind of part and each of the 62 lasting effects alone, as a season's too, with ranks in strength, duration
+    and chance: whenever a rank changes the spell, the circle says a number that changes, and only then (`NoPartIsPassedOver`). `NoSpotOfTheGamesSpellsIsSilent` asks the same of every spell in `data/spells/`, so A5's and A6's
+    are held to it as they are merged.
+    `SpellLearningTests`: each of the 517 learned at a Tower at the first level it is offered from and with exactly its price, a level less (with the level it named) and a Silver less refused; the 32 with
+    creatures; what both places draw at levels 1 to 100 can be learned there; unlearned and learned again; a summon with none, one and all of its creatures. `MagicShopsTests`: the Institute's goods at every level, their window, a save, Doctor's Orders at five levels,
+    no piece sold dearer than it costs there (480 pieces, both classes' bonuses), and 4,800 clicks at random in which the money is right to the Silver, never below 0 nor above the most.
+    `KnownSpellTests`: GM7-45 by hand and through the real session, with a mod, without the mod, without data. `OldStockTests` still draws from the old 388.
+  - 87 rules were broken one at a time (levels, prices, discounts, both limits, whose coins and whose level, the money back, GM7-45's share, what lies on the Institute's shelves, its hours and draws, Doctor's Orders, the summons, how two states
+    are compared). The tests noticed 84 at once; the other three (one creature of two is enough, the creatures' files aren't asked, any file of that name will do) have a test of their own now (`ASummonComesWithItsCreatures`)
+    and are noticed. For what the circle says of effects, a rank at its end and the refusal's level another 28: 26 were noticed at once, the other two
+    (a part inside another, the parts' numbers beside the text's) after a line more in the tests.
+- **Run**, with the model packs beside the data: 3,846 tests of the game passed, in three runs of one build, since the machine was started anew twice. One didn't, `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`: it locks
+  a folder, which root can open all the same. Not run to their end: the tests that draw figures, pictures and live views (`ItemPicturesTests`, `GarmentReferenceTests`, `LiveViewsTests` and their like).
+  After the mends (what the circle says, the refusal's level) the 287 tests round spells, stocks, shops, saves and mods passed again.
+  Of `Statventure.Tests` the classes that load the game's library, the end-to-end tests, the packs' and the records' (597): all pass with the model packs beside them but three of `EntryListTests`, which don't know the
+  shops' pictures in this step's older base and were mended in the joined state already (e9546e45). The rest of that project was not run. No asset, data file or pack was changed, so no pack was made anew.
+- **Not checked:** the packs' game with spells to learn: there are none in its data yet, so the shops' own draws were tried with the drafts' 549. An effect's strength, duration and chance in the
+  circle were tried on parts made for the tests and on A5's first 138 spells, in a copy joined with A5's first half and A8 (280 tests round spells and the magic shops:
+  all of this step's passed). Once they are merged, `NoSpotOfTheGamesSpellsIsSilent` asks each new file by itself.
+- **Left out:** the windows with their notes, circle and sounds; that nothing goes on in a battle, on the way or with an encounter waiting (the caller's); the discounts of the classes
+  (GM8 hands them in), of the Church and its place (GM13); what a companion's window says (GM11).
+
+`Battles/State/FighterState.cs` corrects a battle's sheets without the spells, as before: a hero comes there corrected, and a rank in what isn't offered does nothing there (A7).
 
 ### Step C1: captures of the old windows of magic (2026-12-26)
 
@@ -1553,6 +2518,163 @@ For the first 0.3 s of the great hit there is more flame in each picture than in
 **Not checked:** a graphics card and Windows; the interface's other scales; larger and smaller bodies than a man's as the target of one spell (the sixteen have a hobbit and a goblin); a fight on narrower screens; "Reduce motion" (each entry says at which moment it stands; the test holds that something is drawn then, nobody has looked at
 it); what sixteen fighters cost a frame with a spell at all.
 
+### Step D2, first part: a strong spell's light, the pattern as functions, Basic (2026-12-27; shown to the user: GM7-78, GM7-88, GM7-89)
+
+**The light** (GM7-56, GM7-68). While a strong spell lasts, sky and ground turn toward its element's colour and back. The figures, the drawings, the names, bars and numbers keep theirs.
+
+- It is a sixth kind of part of a stage effect, `StagePart.Light` (record `battle.stage-part.light`; the parts' union is of version 2 with it): when it begins, how long it lasts, its colour (high above, and the ground's), the colour of the
+  sky where it meets the ground, how far the sky turns, how long it takes to come and to go. A mod uses it like any other part.
+- **It can't flash:** neither its coming nor its going can be set shorter than 0.2 s, both are soft at their ends, and it must last as long as the two together.
+- **Several at once are one light** (`StageLight.Together`), no stronger than one, and it comes and goes no quicker: there is one level for the whole stage. It rises while any light is there that hasn't let go, falls when the last one has, and is dark when that one is gone. So a spell
+  at eight looks as one at one does, only longer, and where one light goes while the next comes it stays. Between two colours it goes over from one to the other.
+- **A light that is cut off** (a status that ends, whoever bore it gone, a flight that arrives) still goes softly, in its own time. One in an effect that repeats goes on without a gap. With the page left or the battle over it is gone at once.
+- **"Reduce motion": there is none.** The whole sky would leap to it and back. If movement is allowed again in the middle, it doesn't come in late. What is skipped shows none either.
+- The sky is the page's own background, so a sheet in the light's colours lies over it, under the figures' picture, and is there only while there is a light. The ground is a model and leans itself (`ModelInstance.Tint`, as a figure's), its shadows with it: 0.8 as far as the
+  sky, so whoever stands on it is seen as before.
+- **By night** the light's colours are as much darker as the stage is (`StageLight.Daylight`). The plain stage is always by day; the regions' own set it (GM10). The films set it for theirs.
+- Every strong entry has one (`-high`: tiers 5 to 9), of the caster and of what arrives, but not the flight. The caster's stays until the longest flight ends, an arrival's until that of a next spell right behind it begins to come. So one spell is one light, and
+  two spells in a row are one light too.
+
+**The pattern** is `pattern.py`: the drawings made of an element's tooth and bit, and all 24 entries with Fire's times. An element is a file of its own (`fire.py`, `basic.py`, `water.py`): its three letters (tooth, bit, a round of teeth), its nine own drawings, its table. Fire's 56 files are byte
+for byte what they were, but for the light in its ten strong entries. The README beside the scripts says how to draw the next.
+
+**Basic,** in steel blue (GM7-27). Nothing of it is bent: cut gems, flat panes, and in them signs of stones joined by lines, as constellations are. Its light is silver grey.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | a ring with the points of cut stones; stones are drawn in to one that grows, seen from above | larger, with gems that stand on the ring; the day turns silver grey |
+| to one enemy | a star of seven points that turns, three straight streaks behind it | a lance, long and level, in its shaft a row of joined stones that light up one after another toward the head |
+| at one enemy | the star breaks on the chest; its points fly on past the body as shards | the lance bursts; behind the body dark shards of unlike length and its three signs, each on a pane of its own, stand up to the far side and fly apart |
+| at all | runes on dark panes run along the ground, the foremost lit; at each a great one rears up on the near side, falls on the body and breaks: its pieces, the sign in pieces with them, fly on past it | a star with a broad straight trail falls on each, cracks, and comes apart into its own dark points and two panes with signs, up and to both sides |
+| help | small stones light up round the feet, rise and go out | the same, and a dome of flat three-cornered panes that stands on the ground behind the body, then parts and rises |
+| a call | a gate with a rim of points; slabs with slanting heads stand up round it | larger, and a doorway of straight beams with a stone in its peak behind the newcomer |
+
+- **Its three signs are made up.** Strokes alone always were a letter of somebody's: of the first four, three were nearly signs of Unicode's (Old Hungarian, Old South Arabian, a Canadian syllable), and before them there had been a 7 beside whoever was struck, which looked like the damage. So they are small
+  stones joined by lines. The panes that run and those a star throws up are too small for them (nothing but ink lines): three stones in one outline stand there. The signs were laid beside every sign GNU Unifont draws (Unicode's basic plane but for Korea's syllables, and much of the rest), both ways round: none has the shape of one (the nearest 0.83 to 0.90 alike, the old ones 0.92 to 0.97). None turns like a hook or is a rune that was made a badge of hatred.
+- **What differs from Fire's sizes** (all times are Fire's): the star is broader than the dart, so it is less long and held by its middle. The lance grows out of the hand to nearly four times its length and is held by its tip; its end is never nearer than 0.7 m to the middle of the caster. Where it misses it goes on faster, for its head is farther ahead. The falling star is a third larger.
+- **Two drawings more than the nine:** the falling star (`falls`; Fire's sun falls as it flies) and how it breaks (`fallen`). Five shared ones are drawn anew: what gathers, the chips before the legs, the frame over the hand of a call, the gate, the doorway.
+
+**What keeps it apart** (set beside each other in one picture, also as small as on a phone, red-green blind and without colour). *Exposed* is wedges that point at the body from all sides; Basic's shards point away from it. A barrier (*Guard*) is one plate before the body; the dome
+stands behind it and is of many panes. *Hellish Rebuke* has its spikes all round the chest: the weak star breaks to the far side only. *Chilled* and *Frozen* are the nearest: crystals that stand in the ground, white and pale blue. So nothing of Basic's stands in it at whoever is struck (gems stand on the ring of a strong caster only), what breaks is dark outside and lies anyhow, and
+a sign is in every strong hit. What is left of a strong miss at all is a ring without an ink line and a few small stones. **For Ice this means** six-sided crystals that grow out of the ground, in *Frozen*'s paler, greener blue.
+
+**What was wrong and is mended.** The strong hit was a flower, then ice. The frame over a call's hand was a cogwheel. The dome's white panes made a help's number hard to read: behind the head none is white. It hung half a metre above the ground: now it stands there, its rounds higher in the middle, as they are seen from above. What a fallen star throws up was twelve narrow shards with dark rims, at
+sixteen fighters a black bush, then white shards with three more before the legs: ice again, at every size. The great rune at each stood whole behind the body, a shield that guarded it. The lance lay over the caster as it was thrown. White lay behind the number, a shard's face and a sign: what is over the head now is dull. What is left of a miss was
+a knot of ink, then *Chilled*'s ring of spikes.
+
+**No flash** (counted in the films' pictures, thirty a second, as the web's rules for flashing light do: a point's brightness goes up and down again by a tenth). A strong spell turns the whole sky once to its colour and once back, whatever happens meanwhile and at however many. More than three times in one second only the
+points change that an outline or a sign passes over: 5 % of the picture at most (Fire's approved films of step D1: 6 %; the rules' limit is a quarter of what one looks at).
+
+**Checked.** The light: tests of the sky's and the ground's colour through it, of one, two and eight lights, cut off, by night, without movement and with the page left; fifteen breaks of it noticed. The samples: `spells.py --check` is clean, and noticed 33 breaks of the pattern, of Basic and of the light on a copy; of the faults above it now names the lance over the caster, the white behind the number, the knots of ink and two elements' lights that are alike; a shield, ice or a flower only the eye sees. `SpellSampleRecordTests` go through every
+element, and failed for each of six files broken on purpose. Fire's 56 files compared with the approved ones: 46 byte for byte the same, ten differ by their light alone. The affected tests (stage, effects, light, drawings, figures, numbers, looks, records; 226) and `SceneTintTests` pass.
+The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (fifteen to thirty of each second around what happens): Basic weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, weak and strong at all among sixteen; Fire's strong ones at one and at all with
+their light.
+
+**Not made as films** (the entries are there, and the films' names): Basic's strong help for the whole party, its strong ones at all and its help by night, two strong ones in a row (a test holds that their light is one).
+**Not checked:** a graphics card and Windows; the whole test run; the light over a region's own scene (there is none yet, GM10: whatever stands there must lean as the ground does, or it keeps its colours); two lights of different elements at once have been tested, not looked at; and what "Not checked" of step D1 says.
+
+### Step D2, second part: Water (2026-12-27; shown to the user: GM7-79, GM7-89)
+
+Everything of it is a breaker: a back that rises, a crest that curls over, and white foam on its **outer** edge. Fire has its dark there and its light within. Its blue is the circles', a little fuller; help is clear water, toward green, with no dark in it. A strong spell's light is a deep teal. The file is `water.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | a ring with small crests that all run one way; water is drawn in from all sides to a ball that rolls | larger, with breakers that stand on the ring and run round it; the day turns a deep teal |
+| to one enemy | a jet: a long stream whose head curls over | a wave as high as it is long, its crest curled over what is before it |
+| at one enemy | the jet bursts on the chest; three crests of unlike length are thrown on past the body and fall as drops | the wave stands up on the side it came from, comes over the body in a high bow, strikes the ground behind it and is thrown up from there |
+| at all | a low wave runs along the ground to each, rises behind it as it goes through, and runs out | a column of water falls slanting on each, its head all foam; it breaks at the feet, and two crests go up, one to each side |
+| help | bubbles light up round the feet, rise and burst | the same, and a bell of clear water, a pale sheet within a dark edge, that springs up behind the body, curls over and runs down to the ground with a white hem; it falls into bubbles all at once |
+| a call | over the hand a whirl; a whirlpool opens in the ground and breakers stand up round it | larger, and two great breakers behind the newcomer, one much higher than the other, that close over it and fall away |
+
+- **What differs from Fire's sizes** (all times are Fire's): the jet is shorter than the dart and grows by more than twice on its way, for a long one lay over the caster's arm. The column is held near its middle, for its foam is broad. What is left of a miss is drops, and has no ink line.
+- **Its own drawings** are all but the seal's ring: a breaker's back and face are two lines, and no other element has such a shape.
+- **What keeps it apart** (one picture, `apart.png`: Fire, Basic and Water beside each other and beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Soaked* is a flat puddle and drops that hang on the body: Water never lies still, and its foam is white. *Steam* throws up a
+crown of smooth, pale fingers under a cloud: a fallen column throws up two crests with foam, dark blue. *Chilled*, *Frozen* and *Flash Freeze* are straight edges and points: Water has none. Basic's blue is grey and its shapes are cut.
+- **For Ice, Earth and Wind this means:** no curled crests with white lumps on them; Wind's curl needs another sign (thin lines, open, nothing filled).
+
+**What was wrong and is mended.** The first splash was thin arms with a drop on each: they looked like tadpoles. Crests thrown out evenly were a peacock's tail, evenly round a flower, and curling inward an artichoke. A whirl with crests all round was a cogwheel, the whirlpool's three arms a badge: both are one long turn now. The two breakers of the great gate, as high as each other, were a heart. The column had a point at its top and was a crystal. The drops of a miss, all of one size in two rows, were a sign for rain. A dark body
+before the dark wave was hard to see: the wave has two broad light streams behind it. Whoever was struck turned so dark a blue that by night one hardly saw them: a middle, greyer blue now. The bell had a streak behind the head, where the number is read; then its dark body with five white streams was a gate hung with icicles. The drops flew tail first: thrown, the round end goes ahead, and falling too. What washes about the feet, and what a miss leaves, was black hooks: they are larger, and what is left of a miss has no ink line.
+Its light and Basic's were the same blue, for whoever doesn't tell red from green most of all: hers is a deep teal now, Basic's a silver grey (at least 8 apart in Lab for everybody, on the ground and in the sky).
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving outline passes over: 8 % of the picture at most, where the great wave with its light streams flies past. A strong spell turns the sky once and back.
+
+**Checked.** `spells.py --check` is clean, and noticed 20 breaks of Water on a copy. `SpellSampleRecordTests` failed for each of six files of Water's broken on purpose, and pass with all put back. Fire's files are untouched.
+The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (fifteen to thirty of each second around what happens): weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, the strong help for the whole party, weak and strong at all among sixteen, two strong ones in a row (their light is one). At eight enemies the sky takes as long to its colour and back as at one (measured in the pictures of Basic and of Water: 0.25 s and 0.45 s, once).
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; and what the first part's "Not checked" says.
+
+### Step D2, third part: Earth (2026-12-27, mended 2027-01-01; shown to the user: GM7-112)
+
+All of it is hewn stone, thick and heavy, no two alike: a lit edge above, a dark one below, a corner broken off. What is thrown falls down, what falls lands, and dust goes out along the ground from there. Its brown is the circles', a little brighter; help is sandstone in the sun. A strong spell's light is a dark brown under a dusty sky, darker where it meets the ground than Fire's. The file is `earth.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | flat stones are laid in a round, one after another; small ones are drawn in from all sides to a rock that grows | larger, with squared stones that stand on the round; the day turns brown |
+| to one enemy | the rock is thrown: it turns over and over, dust behind it | the rock is thrown to the ground, and a slab as high as a man breaks out there and comes on along the ground, leaning over what is before it |
+| at one enemy | it breaks on the chest; three great pieces are thrown on past the body, fall, lie and sink | the slab falls over the body behind it, cracks from edge to edge as it lands, breaks in three, the pieces jump, lie and sink, clods go up and come down |
+| at all | slabs tilt up one after another along the ground to each; there two short ones break out, no higher than the hip, lean away, fall flat and sink | a boulder falls on each and breaks in two: its halves stand beside the body as high as the chest, lean away, break on the ground, lie and sink |
+| help | small squared stones come up in a round about the feet, stand, and sink; others are lifted past the body | the same, and a low wall behind the legs from one side to the other: three courses, gaps in the uppermost |
+| a call | over the hand a round of flat stones turns; in the ground a square shaft opens, kerbstones about it, and squared stones pile up round it | larger, and two standing stones behind the newcomer, the one toward the enemy lower, across which a third comes down and lands aslant; as the newcomer stands it breaks in the middle, and its halves go down with the two |
+| a miss | the rock goes on behind the target, falls, lands, breaks there, its dust at that moment, lies and sinks | the slab goes on past the heels, falls over behind the target and breaks; a boulder at all breaks beside it |
+
+- **What differs from Fire's pattern.** A moment is seen as long as Fire's, but its pictures change faster where something falls: every 0.04 to 0.06 s in the place of 0.06 to 0.08, and there are more of them, so that what falls moves in every picture and what lies has the time to sink. The great one is the first that comes **along the ground**: `stands` in an element's table. It grows from its foot, whoever casts it throws to the ground first (as at all), and it must stay upright: **C4 must not tilt it to its way**
+  (the stage tilts all that flies; the films set it right for this one as they do for what runs at all). The rock grows by nearly three times on its way, held at its middle. **What misses** has drawings of its own (`bolt-past`, `great-past`, `run-past`): what flew is taken over after 0.04 s, as large and where it was, and all of its way on is in the pictures; no smoke of the pattern's comes with it (`dust: None`).
+- **Its own drawings** are all of them, the caster's round too. It has a fourth colour, its dust. Its light turns sky and ground a little farther than the others' do (.74 of the way, theirs .62): blue sky and brown earth halfway between each other are grey, which is Basic's.
+- **What keeps it apart** (one picture, `apart.png`: all five elements beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Cracked* is lines on the body and *Topple* small reddish rubble before it: Earth's stones are large, square and lit, and stand behind the body or lie at its feet. *Guard* is one plate before the body: a slab never stands still and whole behind somebody: in the hit's second picture it falls,
+  and one that misses leans and moves on. The help's wall is of courses and reaches the hips. Basic's gems and panes are blue, thin and pointed; *Frozen*'s crystals stand upright: Earth's slabs are thick and lean. *Turn to Stone* has no look yet: whoever draws it has grey for it.
+- **For Wind this means:** no lumps of dust that lie on the ground; what it lifts may fly, for it is light.
+
+**What was wrong and is mended.** The gate was a square frame; it is a shaft now, with uneven kerbstones. Dust was a loaf of bread; it is lumps of unlike size. A puff with chips in it was a face: no dust where the rock breaks on the chest. A slab with both corners off was a coffin. The small stones' lit edges were notched: they have two clean faces. The last pieces of a hit went out in the air: they are heavier now, land first and lie, and the heap sinks
+instead of ending at once. The help's wall was as high as a rampart, of small bricks: it is lower, of fewer, larger stones. The great gate's third stone lay level, just before the caster's head: it lies aslant. Whoever was struck turned nearly black. The strong spells' day was a grey umber; it is brown and gold now.
+
+**Read by a critic, and mended.** Strong at all was no stronger than weak at all (1.1 times as much of the picture at its largest; Fire's 2.3): the weak slabs are fewer and lower, the boulder's halves larger; now it is 2.8 times as much (Wind's 2.5). A jagged crack stood in the middle of the slab and the boulder as they came, the sign for high voltage and Lightning's: a stone is whole until it breaks, and then the crack runs from edge to edge.
+Stones were gone as they stood (the great gate's third one was a bench over the newcomer's hips): every one sinks until nearly nothing is left, the struck slab's pieces in three pictures. What missed shrank in the air and burst against nothing. The stones round the weak gate stayed as its kerb drew together: both go down at once. Its light was Fire's where sky and ground meet (8 apart in Lab, 7.3 for whoever doesn't see green; 14.4 now), and by night wherever one looked (3.9; 6.3 now).
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving stone passes over: 6.6 % of the picture at most (the strong one at all; two strong ones in a row 5.6, a strong call 5.1, a strong one at one enemy 4.9). A strong spell turns the sky once and back, two in a row once together.
+
+**Checked.** `spells.py --check` is clean, and noticed 33 breaks of Earth, of its files and of what the pattern learned for it, on a copy. New in it: a stone that is gone while it still stands or much of it lies there, that shrinks on its way, hangs in the air or has a crack that begins at none of its edges; what missed and doesn't go on where the flight ends; a strong one at all that covers no more than the weak one; lights that are alike where sky and ground meet or by night.
+`SpellSampleRecordTests` failed for each of eight breaks of Earth's files and four of Wind's, and pass with all put back; the affected tests (stage, effects, drawings, figures, numbers, looks, records; 236) and `SceneTintTests` pass. Fire's, Basic's and Water's files are untouched.
+The films (CPU Vulkan, thirty pictures a second), all seventeen made anew and looked at in single pictures (every one around what happens, every second one of the two among sixteen): weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, the strong help for the whole party, weak and strong at all among sixteen, two strong ones in a row (their light is one).
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; Earth beside Turn to Stone, which has no look yet; and what the first part's "Not checked" says.
+
+### Step D2, fourth part: Wind (2027-01-01; shown to the user: GM7-113)
+
+All of it is lines: long, thin, open, nearly level; nothing is filled, and no ink line goes round them. Each is a light line on a dark one that is broader below, so it is seen before a bright sky, on the grass and by night. Its green is the circles', the dark one darker; help is paler, down in the morning sun. A strong spell's light is a dark green under a pale, yellowish sky. The file is `wind.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | gusts run round the feet and leave the round; before the hand long ones are drawn in and wind themselves up, empty within | larger, and gusts lift off the ground as they run round; the day turns green |
+| to one enemy | a thin crescent, its belly ahead, two level lines drawn out behind it, longer than it is high | a line with a wound head is thrown to the ground, and a whirl as high as a man rises there and comes on along the ground |
+| at one enemy | the crescent parts as it reaches the body, its halves go on above and below and grow; its lines run on past it, two of them with heads that turn up | the whirl stands round the body and turns, wide at the feet; over the chest it bends away from whoever sent it, as a storm's does, so face and number stay free; then it lets go of the ground and winds itself off upward |
+| at all | long level lines run along the ground to each, and through them, and on | a whirl comes down aslant on each, its wide end ahead, stands over it, turns, and lifts again |
+| help | feathers come up about the feet one after another, go round, and rise; others drift up past the body | three great feathers, slim, climb round the body on two long gusts from the ankles to the belt |
+| a call | over the hand gusts turn about an empty middle; in the ground the eye of a storm opens, a dark hole into which long gusts run, and others stand round it | larger, and behind the newcomer a whirl that opens upward, as a storm's does, bends away from the enemy, and winds itself off from the ground up |
+| a miss | the crescent goes past, and its lines run on, shorter and shorter | the whirl comes apart as it passes, and its rounds run on behind the target as level lines |
+
+- **What differs from Fire's pattern.** All times are Fire's, but the weak hit has nine pictures of 0.04 s in the place of six of 0.06, so that the crescent grows before one's eyes. It has no ink line (`ink=False` in an element's table) and throws no sparks (`glints=None`). The great one comes **along the ground** as Earth's does, and like it must stay upright: **C4 must not tilt it to its way**. The strong help has no small feathers beside the great ones. What is thrown to the ground is a drawing of its own (`thrown`), and so is the whirl that missed (`great-past`, as Earth's).
+  Nothing bursts before the chest, at one enemy or at all, no smoke comes with a miss, and before the legs run lines instead of what stands there with Fire.
+- **Its lines run from behind the body to before it.** So a round is two drawings that lie in the same place, as large and at the same time (`…-before`, and `joined` for the caster's round and the gate's). In the strong hit only the rounds no higher than the hips pass before the body.
+- **Its own drawings** are all of them; it has none of the three letters the others are made of.
+- **What keeps it apart** (one picture, `apart.png`: all five elements beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Off balance*'s gust is the nearest: two or three short bands with an ink line that stay about the legs. Wind's whirl reaches over the head, and sky and ground are green with it; its weak lines go through the body and never round it. A miss's swish is two arcs as high as a man, a weapon's cut a broad filled one on the body: Wind's crescent is slim and trails lines longer than it is high.
+  *Wildfire*'s two rings are closed and belong to flames: none of Wind's closes, and a whirl's rounds climb. Water is filled and has round ends; its foam's white lies on blue.
+- **For Dark this means:** its crescent with a trail must be filled and dark: a thin light one with level lines behind it is Wind's.
+
+**What was wrong and is mended.** The weak crescent had horns as long as the lines behind it and was a magnet; it is slim, its horns are short, and the lines are longer than it is high. The whirl's rounds lay level over each other, thin, and over the head they were loose clips: they are broader, climb as they run, and each begins where another ends. The lines at all were as thin as a hair on a phone. What was thrown to the ground, two lines behind a ring, was a
+hare's ears; it is one line with a wound head. The strong help's feathers went round on one level and heaped up on either side; they climb. A feather light to its tip was a leaf; it has a bare quill and a dark tip. The near half of the caster's round and of the gate's hung lower than the far half, so each line broke off at the side; and before the struck one's legs turned rounds of another size than behind: both go on now where the other half ends. The whirl stood straight, and green, slim above and with a yellow arrow over it, it was a fir hung with garlands, by night most of all: its middle sways, and now it bends over as well. At all, what was left at the end was a hook with a dot under it, a question mark: the dot is gone.
+
+**Read by a critic, and mended.** The strong help's feathers lay behind its green number, before the arm and the chest: three are left, slimmer, and below the belt's height. The whirl's near rounds crossed face and throat as it came and struck, and white bands lay behind the number: it bends away above the chest, its slim end trails on the way, and what closed round the chest is gone. The call's uppermost round lay about the caster's head: the whirl is lower and hangs to the other side.
+What missed at one enemy looked like the hit for five pictures: it comes apart as it passes. The crescent was twice as high in one picture, one arc as high as a man, like a miss's swish: it is parted from the first one and grows over three. The whirl's first pictures were still a fir: it leans, its rounds are of unlike width, and one is fewer above the head. Left as it is: at all, where one stands behind another, the rounds about the hips of the one behind lie behind the other's number for about five thirtieths of a second, as Water's foam and Earth's stones do there; the number has its dark edge and can be read. By night Wind's ground was too near Fire's for whoever doesn't see red (4.4; 5.3 now). By night all lights are nearer each other than by day, for the night is dark: the check asks for 8 by day and 5 by night (the nearest two are 10.1 and 5.3 apart; the nearest helps, held to ground and sky by day, 8 at least).
+
+**The game filled three outlines otherwise than they are drawn.** In the strong hit as the whirl winds itself off, and in the strong call, a dark triangle stood within a round for two pictures. Where a round is cut into its near and its far half, the strip's edge went a hair past the cut and straight back, and the game's filling stuck there. 281 of Wind's 1,796 outlines had such a corner, three were filled wrongly; none of the
+other four elements' has one. They are gone (`onward()` in `wind.py`). `spells.py --check` names such a corner, and `StageDrawingsTests` holds the samples of all five elements, not only the game's own drawings, to being filled as they are drawn.
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving line passes over: 4.9 % of the picture at most (the strong one at all; two in a row 4.5, a strong one at one enemy 4.3, a strong call 4.2).
+
+**Checked.** `spells.py --check` is clean, and noticed 31 breaks of Wind and of what the pattern learned for it, on a copy. New in it: something bright with nothing dark of its own round it, a round torn in two, a line before the face, a weak one that is at once much higher than it came, something as bright as the number behind it (a help's green one too), a corner the game would fill otherwise. The tests are Earth's; `StageDrawingsTests` failed with the three outlines as they were. The films are the same seventeen as Earth's, made anew after the last change and looked at in the same way.
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; Wind beside Dark, whose crescent isn't drawn yet; and what the first part's "Not checked" says.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; approved the same day: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -1704,3 +2826,13 @@ Each step that shows or sounds something adds its part here.
   **A7 done:** a spell's numbers and its text, read by somebody else (8 points, all held and mended). GM7-48 to GM7-51 came of A5 and A7 and are answered.
   **GM7-26 and GM7-38 built:** a favourite rune is asked about in every shop's words; the engine's lines with symbols are laid out as Chromium's (`Engine-Plan.md`, "User decisions" and the known gaps). Being built: A5 (Basic and Fire are done, Water), A8, A17 with A19.
 - **2026-12-26, D1's samples of Fire are drawn and approved** (GM7-53 to GM7-59) with two changes: strong from tier 5 on, and a warm light then. Being drawn next, as samples: that light, Basic, Water, Earth and Wind.
+- **2026-12-26, A5's first half done** (the same session): the Basic, Fire and Water spells are whole, 138 of the 549, each element read against its drafts by somebody else (2, 7 and 1 points, all held and mended). GM7-60 to GM7-68 came of it and of D1, and are answered the same day.
+- **2026-12-27, A9 done** (the same session, at night): what goes by the damage, healing, and what is taken or stolen; 100 of the 140 spells of Basic, Fire and Water can be cast whole. Read by somebody else (6 points: five held and mended, the sixth is a question). GM7-80 to GM7-85 are asked.
+  **A5's second half done:** the Earth, Wind and Lightning spells are whole, 274 of the 549 now, each element read against its drafts by somebody else (all points held and mended). GM7-86 and GM7-87 are asked.
+  **D2's first two elements are drawn as samples:** the light of strong spells (in the game's player, GM7-56), Basic and Water; judged by somebody else (11 points, all held and mended). GM7-78, 79, 88 and 89 are asked.
+  **A24 done:** Action Points and the turn meter by spells, damage of an element, misses, maximum HP for some turns, who can't flee, cast or be chosen; 25 spells more are whole. Read by somebody else (6 points, all held and mended). GM7-94 to GM7-99 are asked.
+  **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
+- **2027-01-01, the 36 open questions are answered** (GM7-72 to GM7-105; nine not the recommendation), and GM7-106 and GM7-107 asked and answered after them. What they change in the rules that stand is built ("The answers of 2027-01-01, built"; the same session). Basic's and Water's looks are approved.
+  **A14 done:** whom a spell calls fights with its power: growth, limits, what holds while they stand and what they do as they fall, gear of their level, the Staff of the Guild; all 16 summoning spells of six elements can be cast whole, with creatures made up in the tests (the real ones are GM9's). Read by somebody else (8 points, all held and mended).
+  **D2, Earth and Wind** are drawn as samples in the same way; judged by somebody else (12 points, all held and mended); shown to the user (GM7-112 to GM7-114).
+  Being built: A11, A6 (Ice, Holy, Dark).

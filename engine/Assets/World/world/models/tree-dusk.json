@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Duskpine",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/dusk-1-near",
+        "models/map/trees/dusk-1-mid",
+        "models/map/trees/dusk-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/dusk-2-near",
+        "models/map/trees/dusk-2-mid",
+        "models/map/trees/dusk-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/dusk-3-near",
+        "models/map/trees/dusk-3-mid",
+        "models/map/trees/dusk-3-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 1,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.9,
+    "shadow": true,
+    "lies": false,
+    "tall": 5.6,
+    "covers": false
+  }
+}

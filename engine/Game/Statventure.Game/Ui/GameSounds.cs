@@ -95,6 +95,13 @@ sealed class GameSounds(UiDocument document, SoundEffects? effects)
                 Log.Warning("Ui", $"sound {name}: no patch at {SoundNames.PatchPath(name)} in the data, skipped");
                 return;
             }
+            catch (InvalidOperationException problem)
+            {
+                // A mod made it a held one, which nothing here would end.
+                _missing.Add(name);
+                Log.Warning("Ui", $"sound {name}: {problem.Message}, skipped");
+                return;
+            }
         }
         Played?.Invoke(name);
     }

@@ -52,12 +52,13 @@ public class SpellRecordTests
                 new SpellPart.Barrier { To = SpellPart.Ally, Percent = 100, DamagePercent = 30, PaidPercent = 200, SurplusPercent = 100, Turns = 3, While = inside },
                 new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "burning", Stacks = 2, Turns = 3, SharePercent = 15, Percent = 20, MaxHpPercent = 4, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures], BossResistsPercent = 50, More = more, OfElement = true, While = inside },
                 new SpellPart.ChangeStatus { To = SpellPart.Target, Status = "chilled", MoreTurns = 2, Renews = true, Strength = 2 },
-                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", Percent = 150 },
+                new SpellPart.SpendStatus { To = SpellPart.Target, Status = "burning", MorePercent = 50 },
                 new SpellPart.EndStatuses { To = SpellPart.Ally, Statuses = ["bleeding"] },
                 new SpellPart.Cure { To = SpellPart.MostAfflictedAlly, Amount = 2, Newest = true, First = ["hexed", "withered"], Lowers = "speed" },
                 new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true },
                 .. Version5Kinds.Select((effect, i) => new SpellPart.Lasting { To = i % 2 == 0 ? SpellPart.Self : SpellPart.OtherEnemies, Effect = effect, Turns = i % 3 + 1, More = i == 2 ? more : null, Weakening = i == 4 ? true : null }),
                 new SpellPart.Lasting { To = SpellPart.Self, Effect = new InterceptAllyAttackChance { Amount = 25, AttackKinds = ["melee", "ranged"], OnlySummoner = true }, Turns = 3 },
+                new SpellPart.Lasting { To = SpellPart.Self, Effect = new TurnStartMaxHpLossPercent { Amount = 3, LeavesLastHp = true }, Turns = 3 },
                 new SpellPart.Hold { To = SpellPart.Target, As = SpellPart.Hold.Ice, Turns = 1, BossResistsPercent = 50, RestTurns = 3, EndsWhenHit = true, Weakening = true, While = inside },
                 new SpellPart.ActionPoints { To = SpellPart.AllEnemies, Amount = -1 },
                 new SpellPart.TurnMeter { To = SpellPart.AllAllies, Percent = 25 },
@@ -141,6 +142,20 @@ public class SpellRecordTests
             Assert.NotEqual(0, guard.Amount);
             Assert.Empty(guard.AttackKinds);
             Assert.False(guard.OnlySummoner);
+        }
+    }
+
+    /// <summary>A loss at each turn's start, as the classes' fixture has it (version 1), still takes the last HP too.</summary>
+    [Fact]
+    public void AVersion1LossAtEachTurnTakesTheLastHp()
+    {
+        const string Kind = "effect.turn-start-max-hp-loss-percent";
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Contains((Kind, 1), LibraryRecords.Table("class.passive", "every-standing-effect", form));
+            Assert.Contains((Kind, 2), LibraryRecords.Table("spell", "every-part", form));
+            var passive = Assert.IsType<Data.Classes.ClassPassive>(LibraryRecords.Load("class.passive", "every-standing-effect", form));
+            Assert.Equal(new TurnStartMaxHpLossPercent { Amount = 10 }, Assert.Single(passive.Effects.Select(standing => standing.Effect).OfType<TurnStartMaxHpLossPercent>()));
         }
     }
 
@@ -255,8 +270,9 @@ public class SpellRecordTests
         Refused(new SpellPart.Heal { To = SpellPart.Bearer, Percent = 50 }, "it isn't inside a part that somebody bears (at $.parts[0].to)");
         Refused(hit, "there is no other one: it isn't inside a part that waits for a blow, a healing or a status (at $.parts[0].to)");
         Refused(new SpellPart.Heal { To = SpellPart.Summoned, Percent = 50 }, "it isn't inside a part that summons (at $.parts[0].to)");
-        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = moment == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = then };
-        string[] withOther = [SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.Heals, SpellPart.Trigger.PutsStatus, SpellPart.Trigger.EnemyFalls];
+        SpellPart.Trigger At(string moment, params SpellPart[] then) => new() { To = SpellPart.Self, At = moment, Turns = 2, Status = AsksForAStatus(moment) ? "shocked" : null, Then = then };
+        string[] withOther = [SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits, SpellPart.Trigger.Heals, SpellPart.Trigger.PutsStatus, SpellPart.Trigger.SidePutsStatus,
+            SpellPart.Trigger.EnemyFalls];
         foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             if (withOther.Contains(moment))
                 Assert.Empty(Problems(With(At(moment, hit))));
@@ -355,6 +371,19 @@ public class SpellRecordTests
         Refused(new SpellPart.Cure { To = SpellPart.Self, When = new() { Status = "damp" } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].when.status)");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune { Statuses = ["damp"] } }, "no status \"damp\" (data/battle/statuses/damp) (at $.parts[0].effect.statuses[0])");
         Refused(new SpellPart.Lasting { To = SpellPart.Self, Turns = 2, Effect = new StatusImmune() }, "it keeps no status off: name one (at $.parts[0].effect.statuses)");
+    }
+
+    /// <summary>The status "of the element it strikes as" is the first one of that element, and does harm. Only Holy has none that does: Exposed instead (GM7-48).</summary>
+    [Fact]
+    public void AHitOfEachElementLeavesAStatusThatHarms()
+    {
+        var statuses = BattleElementsRecordTests.Game.Statuses;
+        Assert.Equal(ForgeNames.Elements.Order(StringComparer.Ordinal), SpellPart.PutStatus.StatusOfElement.Keys.Order(StringComparer.Ordinal));
+        foreach (var (element, status) in SpellPart.PutStatus.StatusOfElement)
+            Assert.Equal((element, element == "holy" ? "exposed" : statuses.First(one => one.Value.Element == element && !one.Value.Helps).Key, false), (element, status, statuses[status].Helps));
+        Assert.DoesNotContain(statuses.Values, one => one.Element == "holy" && !one.Helps);
+        // What it takes each turn is only Burning's: of the others none takes or heals anything.
+        Assert.Equal(["burning"], SpellPart.PutStatus.StatusOfElement.Values.Where(status => statuses[status].EachTurn != BattleStatus.Nothing));
     }
 
     /// <summary>Burning and Blessed are told how much they take or heal each turn, no other status can be, and only what takes HP has some left to spend.</summary>
@@ -523,12 +552,14 @@ public class SpellRecordTests
             // Inside what waits for a blow or a healing; a hit before the part around it isn't its own.
             foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
             {
-                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [part] };
+                var trigger = new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [part] };
                 Assert.Equal(at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? afterHit : at == SpellPart.Trigger.Heals && afterHealing, Problems(With(hit, heal, trigger)).Length == 0);
             }
             Assert.Equal(afterHit, Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [part] })).Length == 0);
         }
     }
+
+    static bool AsksForAStatus(string moment) => moment is SpellPart.Trigger.PutsStatus or SpellPart.Trigger.SidePutsStatus;
 
     [Fact]
     public void AMomentAsksWhatItHas()
@@ -536,8 +567,11 @@ public class SpellRecordTests
         SpellPart[] then = [new SpellPart.Cure { To = SpellPart.Bearer, Amount = 1 }];
         SpellPart.Trigger trigger = new() { To = SpellPart.AllEnemies, Turns = 2, Then = then };
         Assert.Empty(Problems(With(trigger)));
-        Refused(trigger with { At = SpellPart.Trigger.PutsStatus }, "puts-status: which status? Name it (at $.parts[0].status)");
-        Assert.Empty(Problems(With(trigger with { At = SpellPart.Trigger.PutsStatus, Status = "frozen" })));
+        foreach (var moment in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Where(AsksForAStatus))
+        {
+            Refused(trigger with { At = moment }, $"{moment}: which status? Name it (at $.parts[0].status)");
+            Assert.Empty(Problems(With(trigger with { At = moment, Status = "frozen" })));
+        }
         Refused(trigger with { Status = "frozen" }, "turn-start has to do with no status (at $.parts[0].status)");
         Refused(trigger with { AttackKinds = ["melee"] }, "turn-start has to do with no kind of attack (at $.parts[0].attackKinds)");
         foreach (var moment in new[] { SpellPart.Trigger.Struck, SpellPart.Trigger.Missed, SpellPart.Trigger.Hits })
@@ -709,7 +743,7 @@ public class SpellRecordTests
             }
             // Inside what waits for a blow it is that blow's doing; a hit before the part around it isn't one of its own.
             foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
-                Refused(With(hit, new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [gain] }),
+                Refused(With(hit, new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [gain] }),
                     at is SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits ? [] : [$"{Nobody} (at $.parts[1].then[0].when.defeated)"]);
             Assert.Empty(Problems(With(new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = [gain] })));
         }
@@ -741,7 +775,7 @@ public class SpellRecordTests
         SpellPart hit = new SpellPart.Damage { To = SpellPart.AllEnemies, Percent = 100, When = melee };
         Refused(hit, $"{None} (at $.parts[0].when.attackKinds)");
         foreach (var at in RecordShape.Of(typeof(SpellPart.Trigger)).Field("at")!.Choices!.Except([SpellPart.Trigger.Ends]))
-            Refused(new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = at == SpellPart.Trigger.PutsStatus ? "shocked" : null, Then = [hit] },
+            Refused(new SpellPart.Trigger { To = SpellPart.Self, At = at, Turns = 2, Status = AsksForAStatus(at) ? "shocked" : null, Then = [hit] },
                 at is SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits ? [] : [$"{None} (at $.parts[0].then[0].when.attackKinds)"]);
         // A charge has one, for what follows and for what it adds.
         SpellMore more = new() { Percent = 20, When = melee };
@@ -787,6 +821,10 @@ public class SpellRecordTests
         };
         // The first part that has it, by its field without "Percent"; what is less loses its sign.
         Assert.Equal("80% 3 15% 45% 20% 2 12.5% 30% 50% 2%", Filled(spell, "{percent} {strikes} {more} {most} {chance} {turns} {share} {amount} {hpBelow} {maxHp}"));
+        // The HP the part asks for go before those its "more" does.
+        SpellPart cure = new SpellPart.Heal { To = SpellPart.Ally, MaxHpPercent = 5, More = [new() { Percent = 50, When = new() { HpBelowPercent = 30 } }, new() { Percent = 9, When = new() { HpBelowPercent = 8 } }] };
+        Assert.Equal("50% 30%", Filled(With(cure), "{more} {hpBelow}"));
+        Assert.Equal("40% 30%", Filled(With(cure with { When = new() { HpBelowPercent = 40 } }, cure), "{hpBelow} {2.hpBelow}"));
         // One part, its own number before those inside it, and a part inside one.
         Assert.Equal("2 3 4 30% 6% 2% 9 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.2.turns} {4.1.amount}"));
         // The spell's own.

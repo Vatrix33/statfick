@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Lava",
+  "patterns": [
+    "lava-crust"
+  ],
+  "glow": 0.7,
+  "water": false
+}

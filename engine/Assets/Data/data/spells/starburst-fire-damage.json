@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Starburst",
+  "element": "fire",
+  "tier": 8,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 5,
+  "mana": 252,
+  "priceSilver": 25000,
+  "power": {
+    "base": 43,
+    "primary": "intelligence",
+    "primaryRatio": 2.52,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.72
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Pour your whole turn into a starburst over all enemies for {power} Fire damage, setting every one of them Burning for {turns} turns. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3261
+}

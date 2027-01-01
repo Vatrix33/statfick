@@ -1,0 +1,18 @@
+{
+  "$types": {
+    "world.look": 1
+  },
+  "name": "The same all year",
+  "regions": [
+    "saffron-expanse",
+    "deep-desert",
+    "crimson-divide",
+    "bloodstone-coast",
+    "verdigris-jungle",
+    "cinder-isle"
+  ],
+  "seasons": [],
+  "follows": [],
+  "tones": {},
+  "some": []
+}

@@ -1,0 +1,44 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "The Duskpine Forest",
+  "regions": [
+    "duskpine-forest"
+  ],
+  "seasons": [],
+  "tones": {
+    "drift1": {
+      "lit": "#7c8e7d",
+      "shadow": "#55665a",
+      "strength": 1
+    },
+    "wild1": {
+      "lit": "#5f9455",
+      "shadow": "#3c6643",
+      "strength": 1
+    },
+    "wild2": {
+      "lit": "#76a35c",
+      "shadow": "#4c7449",
+      "strength": 1
+    },
+    "grass1": {
+      "lit": "#5f9455",
+      "shadow": "#3c6643",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#76a35c",
+      "shadow": "#4c7449",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#5f9455",
+      "shadow": "#3c6643",
+      "strength": 1
+    }
+  },
+  "some": []
+}

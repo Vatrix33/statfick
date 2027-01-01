@@ -28,6 +28,12 @@ public abstract partial record BattleEffect
         /// <summary>The HP it takes or gives at each of the bearer's turns' starts, if the spell handed that in (<see cref="BattleStatus.EachTurn"/>).</summary>
         public double Amount { get; }
 
+        /// <summary>How many turns it was put on for, with those a spell added since: what it starts again with (Searing Ray). What it has left is <see cref="TimedEffect.Ends"/>'s.</summary>
+        public int Turns { get; init; }
+
+        /// <summary>A spell has made it stronger already: no second one does (Hemorrhage Halo, GM7-83).</summary>
+        public bool Strengthened { get; init; }
+
         /// <summary>What it changes, all its stacks together.</summary>
         public IReadOnlyList<BattleEffect> Parts { get; }
 
@@ -44,6 +50,12 @@ public abstract partial record BattleEffect
     [NotAPackKind] [Record("battle.effect.status", 1)]
     public sealed record SavedStatus([property: Field(1)] string Id, [property: Field(2)] int Stacks, [property: Field(3)] double Strength, [property: Field(4)] double Amount) : BattleEffect
     {
+        /// <summary><see cref="Status.Turns"/>.</summary>
+        [Field(5)] public int Turns { get; init; }
+
+        /// <summary><see cref="Status.Strengthened"/>.</summary>
+        [Field(6)] public bool Strengthened { get; init; }
+
         public override bool Harmful => throw new InvalidOperationException($"the status {Id} is only in a saved battle's record");
     }
 

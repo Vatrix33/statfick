@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Tidal Spear",
+  "element": "water",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3150,
+  "power": {
+    "base": 12,
+    "primary": "wisdom",
+    "primaryRatio": 0.69,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.2
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 50,
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Launch a pressurized spear of water for {power} Water damage, with a {chance} chance to Soak the target for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1060
+}

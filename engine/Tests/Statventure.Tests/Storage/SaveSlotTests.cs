@@ -8,7 +8,7 @@ namespace Statventure.Tests.Storage;
 /// The save slots (Docs/Assets.md, "Save slots", "When a save is written", "A damaged or unreadable
 /// save"; Q15–Q17, Q39–Q41): names, saving and loading through the background writer (the latest state
 /// wins, flushed on request), the backup, damage reported and kept aside on the next write, interrupted
-/// writes, and deleting.
+/// writes, deleting, and a save of an earlier version kept once (GM4-90).
 /// </summary>
 public class SaveSlotTests
 {
@@ -140,7 +140,7 @@ public class SaveSlotTests
         storage.Flush();
         // A slot left with only its backup is a slot; other files aren't.
         File.Move(temp["saves/zed.dat"], temp["saves/only-backup.dat.bak"]);
-        foreach (var other in new[] { "Upper.dat", "con.dat", "x.dat.tmp", "y.dat.damaged", "y.dat.bak.damaged", "notes.txt", "dat", ".dat", "z.DAT" })
+        foreach (var other in new[] { "Upper.dat", "con.dat", "x.dat.tmp", "y.dat.damaged", "y.dat.bak.damaged", "v.dat.version-2", "v.dat.version-2-2", "notes.txt", "dat", ".dat", "z.DAT" })
             temp.Write("saves/" + other, [1, 2, 3]);
         Directory.CreateDirectory(temp["saves/folder.dat.d"]);
         temp.Write("saves/inner/deep.dat", SaveFile.Write(Named("deep")));
@@ -444,9 +444,10 @@ public class SaveSlotTests
         SaveNow(storage, "other", Named("o"));
         storage.Flush();
         temp.Write("saves/hero.dat.damaged", [1]);
+        temp.Write("saves/hero.dat.version-1", [3]);
         temp.Write("saves/hero.dat.tmp", [2]);
         storage.Saves.Delete("hero");
-        Assert.Equal(["saves/hero.dat.damaged", "saves/other.dat"], temp.Files());
+        Assert.Equal(["saves/hero.dat.damaged", "saves/hero.dat.version-1", "saves/other.dat"], temp.Files());
         Assert.False(storage.Saves.Exists("hero"));
         Assert.Equal(["other"], storage.Saves.List().Select(s => s.Name));
         storage.Saves.Delete("hero");
@@ -485,5 +486,185 @@ public class SaveSlotTests
         storage.Flush();
         Assert.Equal(old, Bytes(temp, "saves/hero.dat.bak"));
         Assert.Equal(SaveFile.Write(reading.Value), Bytes(temp, "saves/hero.dat"));
+    }
+
+    /// <summary>A save written in the given versions of the test records (the others current): <c>test.creature</c> 3, <c>test.limb</c> 2 now.</summary>
+    static byte[] Older(int creature, int limb, Creature? value = null) =>
+        SaveFile.Wrap(StorageTestData.Binary(new() { ["test.creature"] = creature, ["test.limb"] = limb }, value));
+
+    [Theory]
+    [InlineData("Saves/creature-1.dat", "saves/hero.dat.version-1")]
+    [InlineData("Saves/creature-2.dat", "saves/hero.dat.version-2")]
+    public void AnEarlierVersionsSaveIsKeptOnceBeforeItIsWrittenOver(string fixture, string kept)
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        var old = StorageTestData.Read(fixture);
+        File.SetLastWriteTimeUtc(temp.Write("saves/hero.dat", old), new DateTime(2026, 11, 13, 14, 3, 0, DateTimeKind.Utc));
+        var read = storage.Saves.Load<Creature>("hero").Value;
+        // Listing and loading keep nothing: only a write would lose the file.
+        Assert.Single(storage.Saves.List());
+        Assert.Equal(["saves/hero.dat"], temp.Files());
+        var keeping = new List<string>();
+        storage.Saves.BeforeKeeping = file =>
+        {
+            keeping.Add(file);
+            // The save is still the old one when the copy is made.
+            Assert.Equal(old, Bytes(temp, "saves/hero.dat"));
+        };
+        foreach (var name in new[] { "first", "second", "third" })
+        {
+            SaveNow(storage, "hero", Named(name));
+            Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak", kept], temp.Files());
+            Assert.Equal(old, Bytes(temp, kept));
+            Assert.Equal(name, storage.Saves.Load<Creature>("hero").Value.Name);
+        }
+        Assert.Equal([temp[kept]], keeping);
+        // It says when that character was last played.
+        Assert.Equal(new DateTime(2026, 11, 13, 14, 3, 0, DateTimeKind.Utc), File.GetLastWriteTimeUtc(temp[kept]));
+
+        // Renamed by hand to the save's name, it opens as before, and is kept again by the next write.
+        File.Move(temp[kept], temp["saves/hero.dat"], overwrite: true);
+        RecordAssert.Equal(read, storage.Saves.Load<Creature>("hero").Value);
+        SaveNow(storage, "hero", Named("fourth"));
+        Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak", kept], temp.Files());
+        Assert.Equal(old, Bytes(temp, kept));
+    }
+
+    [Fact]
+    public void EachEarlierVersionHasOneKeptFileThatIsNeverOverwritten()
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        byte[] one = StorageTestData.Read("Saves/creature-1.dat"), two = StorageTestData.Read("Saves/creature-2.dat");
+        foreach (var file in new[] { one, two })
+        {
+            temp.Write("saves/hero.dat", file);
+            SaveNow(storage, "hero", Named("new"));
+        }
+        // Another save of version 1 in the slot (an earlier game played again beside the kept file): the first one stays.
+        var again = Older(1, 1, Named("again"));
+        Assert.Equal("again", SaveFile.Read<Creature>(again).Value.Name);
+        temp.Write("saves/hero.dat", again);
+        SaveNow(storage, "hero", Named("newer"));
+        Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak", "saves/hero.dat.version-1", "saves/hero.dat.version-2"], temp.Files());
+        Assert.Equal(one, Bytes(temp, "saves/hero.dat.version-1"));
+        Assert.Equal(two, Bytes(temp, "saves/hero.dat.version-2"));
+        // Each slot has its own.
+        temp.Write("saves/other.dat", one);
+        SaveNow(storage, "other", Named("o"));
+        Assert.Equal(one, Bytes(temp, "saves/other.dat.version-1"));
+    }
+
+    [Fact]
+    public void AnEarlierVersionOfARecordInsideTheSaveCountsToo()
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        // The save's own record is current, one inside it isn't: an earlier game couldn't read the new file either.
+        var inner = Older(3, 1);
+        temp.Write("saves/hero.dat", inner);
+        SaveNow(storage, "hero", Named("new"));
+        Assert.Equal(inner, Bytes(temp, "saves/hero.dat.version-3"));
+        // Two saves whose own record has the same version and whose inner ones differ are of two versions of the game.
+        byte[] both = Older(2, 1), outer = Older(2, 2);
+        foreach (var file in new[] { both, outer, both, outer })
+        {
+            temp.Write("saves/hero.dat", file);
+            SaveNow(storage, "hero", Named("new"));
+        }
+        Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak", "saves/hero.dat.version-2", "saves/hero.dat.version-2-2", "saves/hero.dat.version-3"], temp.Files());
+        Assert.Equal(both, Bytes(temp, "saves/hero.dat.version-2"));
+        Assert.Equal(outer, Bytes(temp, "saves/hero.dat.version-2-2"));
+    }
+
+    [Fact]
+    public void AKeptFilesNameThatSomethingElseHasIsPassedOver()
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        var old = StorageTestData.Read("Saves/creature-1.dat");
+        temp.Write("saves/hero.dat", old);
+        temp.Write("saves/hero.dat.version-1", old[..^1]);
+        Directory.CreateDirectory(temp["saves/hero.dat.version-1-2"]);
+        SaveNow(storage, "hero", Named("new"));
+        Assert.Equal(old[..^1], Bytes(temp, "saves/hero.dat.version-1"));
+        Assert.Equal(old, Bytes(temp, "saves/hero.dat.version-1-3"));
+    }
+
+    [Fact]
+    public void AnEarlierVersionsBackupIsKeptLikeTheSave()
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        var old = StorageTestData.Read("Saves/creature-1.dat");
+        // The save missing (the backup used), damaged, and already of this version (written before files were kept).
+        foreach (var (slot, save) in new (string, byte[]?)[] { ("missing", null), ("damaged", [1, 2, 3]), ("current", SaveFile.Write(Named("now"))) })
+        {
+            temp.Write($"saves/{slot}.dat.bak", old);
+            if (save != null)
+                temp.Write($"saves/{slot}.dat", save);
+            for (var n = 0; n < 3; n++)
+                SaveNow(storage, slot, Named("new"));
+            Assert.Equal(old, Bytes(temp, $"saves/{slot}.dat.version-1"));
+            Assert.Equal("new", storage.Saves.Load<Creature>(slot).Value.Name);
+        }
+        Assert.Equal(["current", "damaged", "missing"], storage.Saves.List().Select(s => s.Name));
+        // Both of one version: the save, the later of the two.
+        temp.Write("saves/hero.dat", old);
+        temp.Write("saves/hero.dat.bak", Older(1, 1, Named("before")));
+        SaveNow(storage, "hero", Named("new"));
+        Assert.Equal(old, Bytes(temp, "saves/hero.dat.version-1"));
+        Assert.Equal(3, temp.Files().Count(f => f.StartsWith("saves/hero.", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhatCantBeKeptIsntWrittenOver(bool save)
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        var failures = new List<(string, Exception)>();
+        storage.WriteFailed += (file, error) =>
+        {
+            lock (failures)
+                failures.Add((file, error));
+        };
+        byte[] old = StorageTestData.Read("Saves/creature-1.dat"), now = SaveFile.Write(Named("now"));
+        temp.Write("saves/hero.dat", save ? old : now);
+        temp.Write("saves/hero.dat.bak", save ? now : old);
+        storage.Saves.BeforeKeeping = _ => throw new IOException("No space left on device");
+        for (var n = 1; n <= 2; n++)
+        {
+            SaveNow(storage, "hero", Named("lost"));
+            Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak"], temp.Files());
+            Assert.Equal(save ? old : now, Bytes(temp, "saves/hero.dat"));
+            Assert.Equal(save ? now : old, Bytes(temp, "saves/hero.dat.bak"));
+            // Reported as any write that fails.
+            Assert.Equal(n, failures.Count);
+            Assert.Equal((temp["saves/hero.dat"], "No space left on device"), (failures[^1].Item1, failures[^1].Item2.Message));
+        }
+        // The next request tries again.
+        storage.Saves.BeforeKeeping = null;
+        SaveNow(storage, "hero", Named("kept"));
+        Assert.Equal(2, failures.Count);
+        Assert.Equal(old, Bytes(temp, "saves/hero.dat.version-1"));
+        Assert.Equal("kept", storage.Saves.Load<Creature>("hero").Value.Name);
+    }
+
+    [Fact]
+    public void AnInterruptedCopyLeavesNoKeptFile()
+    {
+        using var temp = new StorageFolder();
+        using var storage = new GameStorage(temp.Root);
+        var old = StorageTestData.Read("Saves/creature-1.dat");
+        temp.Write("saves/hero.dat", old);
+        // The copy is written under the temporary name first, so what a crash leaves of it is never taken for a kept file.
+        temp.Write("saves/hero.dat.tmp", old[..30]);
+        SaveNow(storage, "hero", Named("new"));
+        Assert.Equal(["saves/hero.dat", "saves/hero.dat.bak", "saves/hero.dat.version-1"], temp.Files());
+        Assert.Equal(old, Bytes(temp, "saves/hero.dat.version-1"));
+        Assert.Equal("new", storage.Saves.Load<Creature>("hero").Value.Name);
     }
 }

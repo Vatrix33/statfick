@@ -45,3 +45,8 @@ battle.effect 1 union
   44 battle.effect.trap
   45 battle.effect.status-ward
   46 battle.effect.status
+  47 battle.effect.trigger
+  48 battle.effect.charge
+  49 battle.effect.next-spell
+  89 battle.effect.stands
+  90 battle.effect.each-hit-flat

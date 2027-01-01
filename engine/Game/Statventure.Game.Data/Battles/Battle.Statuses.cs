@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -8,8 +9,8 @@ namespace Statventure.Game.Data.Battles;
 /// </summary>
 /// <param name="Status">The status's id.</param>
 /// <param name="Chance">In percent; one draw, at 0 and 100 too.</param>
-/// <param name="Turns">The bearer's whole turns (GM5-16); a status with a time of its own passes them by.</param>
-sealed record StatusChance(string Status, double Chance, double Turns)
+/// <param name="Turns">The bearer's whole turns (GM5-16), also for a status with a time of its own (Frozen Tomb's two); none: that time.</param>
+sealed record StatusChance(string Status, double Chance, double? Turns)
 {
     /// <summary>How many stacks at once.</summary>
     public int Stacks { get; init; } = 1;
@@ -44,17 +45,19 @@ public sealed partial class Battle
     TimedEffect Made(Fighter bearer, StatusChance status, double of, Fighter? by)
     {
         var share = of > 0 && status.SharePercent > 0 ? Share(of, status.SharePercent * status.Strength) : 0;
-        return Made(bearer, status.Status, status.Stacks, status.Turns, status.Strength, Math.Floor(status.Amount * status.Strength) + share, by) with
+        return Made(bearer, status.Status, status.Stacks, status.Turns, 1, status.Strength, Math.Floor(status.Amount * status.Strength) + share, by) with
         {
             Unpreventable = status.Unpreventable, Incurable = status.Incurable,
         };
     }
 
-    TimedEffect Made(Fighter bearer, string id, int stacks, double turns, double strength, double amount, Fighter? by)
+    // What a spell says of the turns holds; else a status with a time of its own has that, and any other the turns of what brings it (a reaction).
+    TimedEffect Made(Fighter bearer, string id, int stacks, double? said, double turns, double strength, double amount, Fighter? by)
     {
         var kind = Rules.Elements.Statuses[id];
         var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, kind.EachTurn == BattleStatus.Nothing ? 0 : amount, bearer);
-        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, kind.FixedTurns ?? turns, by);
+        var lasts = said ?? kind.FixedTurns ?? turns;
+        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect with { Turns = Math.Max(1, JsNumbers.ToInt(JsValues.ToInteger(lasts))) }, lasts, by);
         if (kind.Respite is { } respite)
             timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses) { LostTurnsDontCount = true }, respite.Turns) { Name = respite.Name }] };
         // It waits for the turn that pays for it, a lost one doesn't.
@@ -95,6 +98,7 @@ public sealed partial class Battle
     {
         if (!fighter.Alive)
             return;
+        var by = laid.By;
         if (!TakesHold(fighter, laid))
         {
             if (Refuses(fighter, laid))
@@ -109,41 +113,55 @@ public sealed partial class Battle
         }
         if (!Becomes(fighter, laid, cause))
             Put(fighter, laid);
+        HasPut(by, fighter, ((BattleEffect.Status)laid.Effect).Id);
     }
 
     /// <summary>
     /// Two of the same status on one fighter, the one there and a new one; none: the one there stays as it is. Stacks add up, with
     /// the greater strength and the later end (a new one never makes it worse, GM5-8). Of what doesn't stack the larger stays,
-    /// with its own turns; of two alike the one that lasts longer.
+    /// with its own turns; of two alike the one that lasts longer. Whichever stays, what no cure takes away stays so (Hemalock).
     /// </summary>
     static TimedEffect? Joined(Fighter fighter, TimedEffect there, TimedEffect laid)
     {
         var (old, status) = ((BattleEffect.Status)there.Effect, (BattleEffect.Status)laid.Effect);
         var longer = there.Ends is { } ends && !(laid.Ends <= ends);
+        laid = laid with { Incurable = there.Incurable || laid.Incurable };
         if (status.Kind.MostStacks > 1)
             return laid with
             {
-                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter),
+                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns, Strengthened = old.Strengthened },
                 Ends = longer ? laid.Ends : there.Ends,
             };
         var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));
-        return larger > 0 || larger == 0 && longer ? laid : null;
+        return larger > 0 || larger == 0 && longer ? laid : laid.Incurable && !there.Incurable ? there with { Incurable = true } : null;
     }
 
     // The last stack of a status that turns into another: that one comes in its place, unless the fighter can't have it.
     bool Becomes(Fighter fighter, TimedEffect laid, Cause cause)
     {
         var status = (BattleEffect.Status)laid.Effect;
-        if (status.Kind.Becomes is not { } next || status.Stacks < status.Kind.MostStacks)
+        // On some it takes fewer.
+        if (status.Kind.Becomes is not { } next || status.Stacks < ClassEffects<StatusFullAt>(fighter).Where(sooner => sooner.Effect.Status == status.Id).Select(sooner => sooner.Effect.Stacks).Append(status.Kind.MostStacks).Min())
             return false;
-        var turned = Made(fighter, next, 1, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
+        var turned = Made(fighter, next, 1, null, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
         if (Refuses(fighter, turned))
         {
             Tell(new EffectRefused(fighter.Id, turned, cause));
             return false;
         }
         End(fighter, timed => timed.Effect is BattleEffect.Status other && other.Id == status.Id);
-        return Put(fighter, turned);
+        Put(fighter, turned);
+        HasPut(turned.By, fighter, next);
+        return true;
+    }
+
+    /// <summary>What lets a status be full sooner has come over a fighter (GM7-110): one that has as many stacks by now turns at once, not at its next. Who did it is whose effect that is.</summary>
+    void FillUp(Fighter fighter, string? by, Cause cause)
+    {
+        // Who has them all and didn't turn can't, and has said so.
+        foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.Status status && status.Stacks < status.Kind.MostStacks).ToList())
+            if (fighter.Alive)
+                Becomes(fighter, timed with { By = by }, cause);
     }
 
     // A turn starts: first what takes HP, then what gives it.
@@ -166,7 +184,7 @@ public sealed partial class Battle
     void TakeToll(Fighter fighter, TimedEffect timed)
     {
         var (kind, caster) = (((BattleEffect.Status)timed.Effect).Kind, timed.By is { } id ? Find(id) : null);
-        var lost = Lose(fighter, TollOf(fighter, timed), [kind.Element], Of(timed), caster);
+        var lost = Lose(fighter, OfNoHit(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
         if (caster is not null)
             Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
     }
@@ -182,6 +200,4 @@ public sealed partial class Battle
     double EndShocks(Fighter fighter) => End(fighter, timed => timed.Effect is BattleEffect.Status { Kind.ActionPoints: > 0 })
         .Sum(timed => timed.Effect is BattleEffect.Status shock ? Math.Max(1, Math.Floor(shock.Kind.ActionPoints * shock.Stacks * shock.Strength)) : 0);
 
-    /// <summary>Whether a status keeps the fighter from fleeing. It holds nobody else: another of the side can still try for all.</summary>
-    static bool HeldFast(Fighter fighter) => fighter.Effects.Any(timed => timed.Effect is BattleEffect.Status { Kind.HoldsFast: true });
 }

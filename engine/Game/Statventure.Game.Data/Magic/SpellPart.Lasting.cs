@@ -31,8 +31,15 @@ public abstract partial record SpellPart
         [Field(11)] [Help("What doesn't help against it: no immunity and no respite keeps it off (immunity), no cure takes it away (cures).")] [Choices(Immunity, Cures)] public IReadOnlyList<string>? Ignores { get; init; }
         [Field(12)] [Help("How likely a boss resists it (not set: as anybody).")] [Unit("%")] [Limits(0, 100, MinExclusive = true)] public double? BossResistsPercent { get; init; }
         [Field(13)] [Help("What is added to what it takes or heals each turn, in percent of it.")] public IReadOnlyList<SpellMore>? More { get; init; }
-        [Field(14)] [Help("Instead of a named one the status of the element that the hit before it had: Exposed for Basic, Burning for Fire … (for a hit of the element its target resists least). What it takes each turn is then only Burning's.")] public bool? OfElement { get; init; }
+        [Field(14)] [Help("Instead of a named one the status of the element that the hit before it had: Exposed for Basic, Burning for Fire … (Exposed for Holy too, whose own would heal the one struck; for a hit of the element its target resists least). What it takes each turn is then only Burning's.")] public bool? OfElement { get; init; }
         [Field(15)] [Help("What holds as long as the status is on its bearer, and what happens as it ends (a trigger at \"ends\").")] public IReadOnlyList<SpellPart>? While { get; init; }
+
+        /// <summary>The status that <see cref="OfElement"/> means, by the element of the hit. Holy's own, Blessed, would heal the one struck: a Holy hit leaves Basic's (GM7-48).</summary>
+        public static IReadOnlyDictionary<string, string> StatusOfElement { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["basic"] = "exposed", ["fire"] = "burning", ["water"] = "soaked", ["earth"] = "cracked", ["wind"] = "off-balance", ["lightning"] = "shocked",
+            ["ice"] = "chilled", ["holy"] = "exposed", ["dark"] = "hexed", ["nature"] = "rooted", ["death"] = "withered", ["blood"] = "bleeding",
+        };
 
         /// <summary>Whether it says what the status takes or heals each turn.</summary>
         internal bool HasAnAmount => SharePercent is not null || Percent is not null || MaxHpPercent is not null;
@@ -78,7 +85,7 @@ public abstract partial record SpellPart
     public sealed record SpendStatus : SpellPart
     {
         [Field(4)] [Help("The status, by id (burning).")] [References(typeof(BattleStatus))] public string Status { get; init; } = "";
-        [Field(5)] [Help("How much of what it has left it deals (150: half as much again).")] [Unit("%")] [Limits(0, 1_000_000, MinExclusive = true)] public double Percent { get; init; } = 100;
+        [Field(5)] [Help("What is added to what it has left, in percent of it (50: half as much again; not set: nothing).")] [Unit("%")] [Limits(-100, 1_000_000, MinExclusive = true)] public double? MorePercent { get; init; }
     }
 
     /// <summary>Some statuses end, whoever put them on; no cure (what counts cures doesn't count it).</summary>

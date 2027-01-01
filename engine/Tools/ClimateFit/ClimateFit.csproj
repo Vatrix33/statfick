@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Finds the climates' numbers for the shares of time in shares.json (Tools/Scripts/make-climates.sh). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Statventure.Tools.ClimateFit</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Game/Statventure.Game.Data/Statventure.Game.Data.csproj" />
+  </ItemGroup>
+</Project>

@@ -172,7 +172,7 @@ public class BattleShowTests
     public void ABeatWaitsUntilItMayBegin(bool slow)
     {
         _pace.Slow = slow;
-        // As the clip of whoever comes home, on the show's clock: it goes on once the show has.
+        // As the clip that holds somebody up, on the show's clock: it goes on once the show has.
         var home = 1.0;
         _show.Waits = beat => beat.Fighter == "b" ? home : 0;
         void Frame(double seconds)

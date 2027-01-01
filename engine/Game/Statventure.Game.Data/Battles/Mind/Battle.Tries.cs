@@ -42,11 +42,11 @@ public sealed partial class Battle
         return known;
     }
 
-    // Which of so many a draw picks, from 0.
-    internal int Index(int count) => _ways?.Pick(count) ?? (int)(_random() * count);
+    // Which of so many a draw picks, from 0; the first where only what is sure is looked at.
+    internal int Index(int count) => _ways?.Pick(count) ?? (_foretelling ? 0 : (int)(_random() * count));
 
-    // A draw for how much of something there is, 0 to 1: the middle where every way is tried.
-    double Draw() => _ways is null ? _random() : 0.5;
+    // A draw for how much of something there is, 0 to 1: the middle where every way is tried or nothing is drawn.
+    double Draw() => _ways is null && !_foretelling ? _random() : 0.5;
 
     /// <summary>One way through an action's draws: the turns taken so far are given, at every later draw the likeliest is taken and the others are left open.</summary>
     /// <param name="given">Which of a draw's results it takes, for its first draws.</param>

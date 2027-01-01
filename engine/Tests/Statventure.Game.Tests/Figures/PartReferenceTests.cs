@@ -75,6 +75,9 @@ public class PartReferenceTests(GpuFixture gpu)
     /// <summary>A sheet: its scene's name, its size, its orthographic camera (from +Z), its models.</summary>
     internal sealed record Sheet(string Name, int Width, int Height, Vector3 Target, float OrthographicHeight, IReadOnlyList<Placed> Models)
     {
+        /// <summary>The colour behind the items, in both renders.</summary>
+        public string Ground { get; init; } = Background;
+
         public Camera Camera => new()
         {
             Projection = Projection.Orthographic, Position = Target + new Vector3(0, 0, 10), Target = Target, Up = Vector3.UnitY,
@@ -335,7 +338,7 @@ public class PartReferenceTests(GpuFixture gpu)
                 name = sheet.Name,
                 width = sheet.Width,
                 height = sheet.Height,
-                background = Background,
+                background = sheet.Ground,
                 camera = new
                 {
                     projection = "orthographic", position = V(camera.Position), target = V(camera.Target), up = V(camera.Up), fieldOfViewDegrees = camera.VerticalFieldOfView * 180 / MathF.PI,
@@ -424,7 +427,7 @@ public class PartReferenceTests(GpuFixture gpu)
             using var target = new RenderTarget3D(device, sheet.Width, sheet.Height);
             using var renderer = new Renderer3D(device) { InkCoverageOnly = inkOnly };
             var frame = device.BeginFrame();
-            renderer.Render(frame, target, sheet.Camera, items, Colors.LinearFromHex(Background), style.SunLight, cel, 1, 0, null);
+            renderer.Render(frame, target, sheet.Camera, items, Colors.LinearFromHex(sheet.Ground), style.SunLight, cel, 1, 0, null);
             device.EndFrame(frame);
             device.WaitIdle();
             return new RgbaImage(sheet.Width, sheet.Height, target.Resolved.ReadPixels());

@@ -1,0 +1,5 @@
+world.borders 1
+  1 blend: float64 (required)
+  2 bend: float64 (required)
+  3 inside: float64 (required)
+  4 corridor: float64 (required)

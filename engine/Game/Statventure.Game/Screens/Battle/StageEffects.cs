@@ -228,9 +228,9 @@ sealed class StageEffects : IDisposable
                 case HpRestored { Amount: > 0, Cause.Kind: CauseKind.Effect } got when StatusOf(got.Cause.Id) is { } id && !part.Events.Any(other => other is HpLost lost && lost.Cause == got.Cause):
                     Once(got.Fighter, null, Moments.Acts(id));
                     break;
-                case EffectBegan { Effect.Effect: BattleEffect.Status status } began:
-                    foreach (var name in Stacks(status))
-                        Last(began.Fighter, name, stage.Unmoved);
+                // (What dazes whoever has the turn isn't seen on them yet: GM5-200.)
+                case EffectBegan began when Names(began.Effect).Any() && !_figures.DazesLater(began.Fighter, began.Effect.Effect):
+                    Bear(began.Fighter, began.Effect, stage.Unmoved);
                     break;
                 case EffectEnded { Effect.Effect: BattleEffect.Status status } ended:
                     End(ended.Fighter, status);
@@ -239,9 +239,6 @@ sealed class StageEffects : IDisposable
                     break;
                 case EffectCured { Effect.Effect: BattleEffect.Status status } cured:
                     End(cured.Fighter, status);
-                    break;
-                case EffectBegan began when Lasting(began.Effect) is { } name:
-                    Last(began.Fighter, name, stage.Unmoved);
                     break;
                 // What a masterwork puts on somebody ("equipment:<item>:mark").
                 case EffectBegan began when began.Effect.Key.Split(':') is ["equipment", var item, ..] && KeyOf(new(CauseKind.Item, item, "")) is { } key:
@@ -290,6 +287,9 @@ sealed class StageEffects : IDisposable
     // What is seen of a status: its first stack's entry and each further one's beside it.
     static IEnumerable<string> Stacks(BattleEffect.Status status) => Enumerable.Range(1, Math.Max(1, status.Stacks)).Select(stack => Moments.Status(status.Id, stack));
 
+    // All that is seen of an effect for as long as it is there.
+    static IEnumerable<string> Names(TimedEffect timed) => timed.Effect is BattleEffect.Status status ? Stacks(status) : Lasting(timed) is { } name ? [name] : [];
+
     // Whether a status went with what it costs: the Action Points of a shock, the turn of a stun. (A steadfast fighter loses neither.)
     static bool Paid(BattleEffect.Status status, string fighter, List<BattleEvent> events) => events.Any(e =>
         status.Kind.ActionPoints > 0 && e is ActionPointsLost { Loss: ActionPointLoss.Shock } lost && lost.Fighter == fighter || status.Kind.Stuns && e is TurnLost turn && turn.Fighter == fighter);
@@ -300,10 +300,8 @@ sealed class StageEffects : IDisposable
         foreach (var figure in _figures.All)
         {
             var fighter = figure.Fighter;
-            var lasting = fighter.Alive ? fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().SelectMany(Stacks).ToHashSet()
+            var lasting = fighter.Alive ? fighter.Effects.Where(timed => !_figures.DazesLater(fighter.Id, timed.Effect)).SelectMany(Names).ToHashSet()
                 : fighter.IsHero ? [Moments.Lies] : [];
-            if (fighter.Alive)
-                lasting.UnionWith(fighter.Effects.Select(Lasting).OfType<string>());
             if (fighter is { Alive: true, Traits.Sparkling: true })
                 lasting.Add(Moments.Sparkling);
             foreach (var over in _playing.Where(playing => playing.Fighter == fighter.Id && playing.Lasts && !lasting.Contains(playing.Name)).ToList())
@@ -332,6 +330,13 @@ sealed class StageEffects : IDisposable
     }
 
     // ---------- Beginning and ending ----------
+
+    /// <summary>What is seen of <paramref name="effect"/> on <paramref name="fighter"/> begins, for as long as it is there.</summary>
+    public void Bear(string fighter, TimedEffect effect, bool still = false)
+    {
+        foreach (var name in Names(effect))
+            Last(fighter, name, still);
+    }
 
     // (already: it began before anybody looked, so its beginning isn't seen, nor one that is seen once.)
     void Last(string fighter, string name, bool still, bool already = false)

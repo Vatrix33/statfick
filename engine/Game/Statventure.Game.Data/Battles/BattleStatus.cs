@@ -39,7 +39,7 @@ public sealed record BattleStatus
     [Field(9)] [Help("The Action Points the bearer's next turn starts without; with that the status is over, and nothing else ends it but a cure.")] [Unit("AP")] public double ActionPoints { get; init; }
     [Field(10)] [Help("The bearer is stunned while it lasts.")] public bool Stuns { get; init; }
     [Field(11)] [Help("The bearer can't try to flee.")] public bool HoldsFast { get; init; }
-    [Field(12)] [Help("How many turns it lasts whatever the spell says (not set: the spell's).")] [Unit("turns")] public int? FixedTurns { get; init; }
+    [Field(12)] [Help("How many turns it lasts, unless a spell says how many (not set: the spell always says it).")] [Unit("turns")] public int? FixedTurns { get; init; }
     [Field(13)] [Help("What it turns into at its last stack (not set: nothing). It isn't put on one who has that.")] [References(typeof(BattleStatus))] public string? Becomes { get; init; }
     [Field(14)] [Help("What can't be put on the bearer for a while once this has run its time (not set: nothing).")] public BattleStatusRespite? Respite { get; init; }
     [Field(15)] [Help("Where it comes among the statuses: lower first, the same number by id. The game's are 10, 20, … in the elements' order.")] public int Order { get; init; }

@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Flowers",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/ground/flowers-1-near",
+        "models/map/ground/flowers-1-mid",
+        "models/map/ground/flowers-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/ground/flowers-2-near",
+        "models/map/ground/flowers-2-mid",
+        "models/map/ground/flowers-2-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 0.8,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "seenFrom": 0.7,
+    "allFrom": 1,
+    "shadow": false,
+    "lies": false,
+    "tall": 2,
+    "covers": false
+  }
+}

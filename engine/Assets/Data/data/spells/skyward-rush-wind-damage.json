@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Skyward Rush",
+  "element": "wind",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 49,
+  "priceSilver": 5800,
+  "power": {
+    "base": 14,
+    "primary": "wisdom",
+    "primaryRatio": 0.8,
+    "secondary": "speed",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.turn-meter",
+      "to": "self",
+      "percent": 30
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Ride a violent updraft into one enemy for {power} Wind damage; your next turn comes {2.percent} sooner.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1650
+}

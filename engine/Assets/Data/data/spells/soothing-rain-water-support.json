@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.end-statuses": 1,
+    "spell.cure": 1,
+    "spell.status": 1
+  },
+  "name": "Soothing Rain",
+  "element": "water",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 25,
+  "priceSilver": 1500,
+  "parts": [
+    {
+      "$type": "spell.end-statuses",
+      "to": "all-allies",
+      "statuses": [
+        "burning"
+      ]
+    },
+    {
+      "$type": "spell.cure",
+      "to": "all-allies",
+      "amount": 1
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 40,
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Bring a soothing rain over the field: every ally is cleansed of one debuff and any Burning, and each enemy has a {chance} chance to be Soaked for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 590
+}

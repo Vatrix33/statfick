@@ -1,0 +1,790 @@
+{
+  "$types": {
+    "audio.theme": 2,
+    "audio.section": 1,
+    "audio.layer": 1,
+    "audio.doubling": 1
+  },
+  "id": "combat@low-city",
+  "title": "Battle · Low City",
+  "tempo": 122,
+  "meter": [
+    4,
+    4
+  ],
+  "tonic": 54,
+  "mode": "hungarian",
+  "room": "cathedral",
+  "gain": 1.32,
+  "sections": {
+    "intro": {
+      "chords": "1 | 1 | 1 | b2",
+      "dynamics": 0.9,
+      "dynamicsTo": 1,
+      "layers": [
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.7,
+          "bars": [
+            0,
+            1,
+            2
+          ],
+          "role": "bells",
+          "notes": "1/16 | 1/16 | 1/16 | _/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.3,
+          "degree": "b2",
+          "bars": [
+            2
+          ],
+          "at": 6,
+          "role": "ninth"
+        },
+        {
+          "type": "drums",
+          "velocity": 0.9,
+          "drums": {
+            "war": "X...x...x...x...",
+            "timp": "x.......x......."
+          }
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.04,
+          "bars": [
+            1,
+            2,
+            3
+          ],
+          "role": "race",
+          "notes": "1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | b2/1 b2/1 b2'/1 b2/1 6/1 b2/1 b4/1 6/1 b2/1 6/1 b4/1 b2/1 b2'/1 b2/1 6/1 b4/1"
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "octave": -1,
+          "velocity": 0.8,
+          "bars": [
+            1,
+            2,
+            3
+          ],
+          "role": "race",
+          "notes": "1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | b2/2 _/2 6/2 _/2 b2/2 _/2 b2'/2 _/2",
+          "legato": 0.85
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.9,
+          "role": "below",
+          "notes": "_/16 | _/16 | 5/4 _/4 5/4 _/4 | 6/8 _/8",
+          "doublings": [
+            {
+              "instrument": "organ",
+              "octave": 0,
+              "velocity": 0.4
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "trombones",
+          "octave": -1,
+          "velocity": 1,
+          "role": "bones",
+          "notes": "_/16 | _/16 | _/16 | b2/12 _/4"
+        },
+        {
+          "type": "hit",
+          "instrument": "swell",
+          "velocity": 0.7,
+          "bars": [
+            3
+          ],
+          "length": 16
+        }
+      ]
+    },
+    "A": {
+      "chords": "1 | 6 1 b4m . | 6 | b2 | 3M | b4m 6 | b4m . . 5 | 1",
+      "melody": "5/4 _/4 5/4 _/4 | 6/4 5/4 b4/4 _/4 | 3/8 _/8 | _/16 | b7/4 _/4 b7/4 _/4 | 1'/4 b7/4 6/4 _/4 | b4/4 6/4 b4/4 _/4 | 5/8 _/8",
+      "dynamics": 1,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "choir",
+          "velocity": 2,
+          "doublings": [
+            {
+              "instrument": "sopranos",
+              "octave": 1,
+              "velocity": 0.8
+            },
+            {
+              "instrument": "organ",
+              "octave": 0,
+              "velocity": 1.6
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.17,
+          "role": "race",
+          "notes": "1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 6/1 5/1 6/1 1'/1 1/1 2/1 1/1 5/1 b4/1 1'/1 6/1 b4/1 b4'/1 b4/1 1'/1 6/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b2/1 b2/1 b2'/1 b2/1 6/1 b2/1 b4/1 6/1 b2/1 6/1 b4/1 b2/1 b2'/1 b2/1 6/1 b4/1 | 3/1 3/1 3'/1 3/1 b7/1 3/1 5/1 b7/1 3/1 b7/1 5/1 3/1 3'/1 3/1 b7/1 5/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 b4/1 1'/1 6/1 b4/1 5/1 4/1 5/1 6/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1"
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "octave": -1,
+          "velocity": 0.9,
+          "role": "race",
+          "notes": "1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 6/2 _/2 1/2 _/2 b4/2 _/2 b4'/2 _/2 | 6/2 _/2 6/2 _/2 6/2 _/2 6/2 _/2 | b2/2 _/2 6/2 _/2 b2/2 _/2 b2'/2 _/2 | 3/2 _/2 b7/2 _/2 3/2 _/2 3'/2 _/2 | b4/2 _/2 1'/2 _/2 6/2 _/2 6/2 _/2 | b4/2 _/2 1'/2 _/2 b4/2 _/2 5/2 _/2 | 1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2",
+          "legato": 0.85
+        },
+        {
+          "type": "line",
+          "instrument": "trombones",
+          "octave": -1,
+          "velocity": 1.15,
+          "role": "bones",
+          "notes": "_/16 | _/16 | _/16 | b2/6 b4/2 b2/8 | _/16 | _/16 | _/16 | _/8 b2'/3 1'/5"
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.6,
+          "role": "bells",
+          "notes": "1/16 | 6/16 | 1/16 | b2/16 | 3/16 | b4/16 | b4/16 | 1/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.3,
+          "degree": "b2",
+          "bars": [
+            7
+          ],
+          "at": 6,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.3,
+          "degree": "b2",
+          "bars": [
+            2
+          ],
+          "at": 11,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.5,
+          "role": "pad",
+          "notes": "3,/16 | 3,/4 3,/4 6,/8 | 6,/16 | b4,/16 | 3,/16 | 6,/8 6,/8 | 6,/12 5,/4 | 5,/16",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.44,
+          "role": "pad",
+          "notes": "1/16 | 1/4 1/4 1/8 | 1/16 | 6,/16 | 5,/16 | 1/8 1/8 | 1/12 7,/4 | 3/16",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.1,
+          "role": "bass",
+          "notes": "1/3 _/1 1/3 _/1 1/3 _/1 1/3 _/1 | 6,/3 _/1 3,/3 _/1 b4,/3 _/1 b4,/3 _/1 | 6,/3 _/1 6,/3 _/1 6,/3 _/1 6,/3 _/1 | b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 | 3,/3 _/1 3,/3 _/1 3,/3 _/1 3,/3 _/1 | b4,/3 _/1 b4,/3 _/1 6,/3 _/1 6,/3 _/1 | b4,/3 _/1 b4,/3 _/1 b4,/3 _/1 5,/3 _/1 | 1/3 _/1 1/3 _/1 1/3 _/1 1/3 _/1",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1,
+          "drums": {
+            "war": "X...x...x...x...",
+            "timp": "x.......x......."
+          }
+        }
+      ]
+    },
+    "B": {
+      "chords": "3M . 6 3M | b7M | 1 | 5m | 3M . 6 3M | 6 . b7M 6 | b4m | 5m 5",
+      "melody": "5/8 6/4 b7/4 | 2'/12 b7/4 | 1'/8 b7/4 6/2 5/2 | 5/12 2/4 | 5/8 6/4 b7/4 | 1'/8 2'/4 3'/4 | 2'/4 1'/4 6/8 | b7/4 5/12",
+      "dynamics": 1.06,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "violins",
+          "octave": 1,
+          "velocity": 0.95,
+          "doublings": [
+            {
+              "instrument": "horns",
+              "octave": -1,
+              "velocity": 0.85
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.17,
+          "role": "race",
+          "notes": "3/1 3/1 3'/1 3/1 b7/1 3/1 5/1 b7/1 6/1 1'/1 6/1 7/1 3'/1 3/1 b7/1 5/1 | b7/1 b7/1 b7'/1 b7/1 b4'/1 b7/1 2'/1 b4'/1 b7/1 b4'/1 2'/1 b7/1 b7'/1 b7/1 b4'/1 2'/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 5/1 5/1 5'/1 5/1 2'/1 5/1 b7/1 2'/1 5/1 2'/1 b7/1 5/1 5'/1 5/1 2'/1 b7/1 | 3/1 3/1 3'/1 3/1 b7/1 3/1 5/1 b7/1 6/1 1'/1 6/1 7/1 3'/1 3/1 b7/1 5/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 b7/1 b4'/1 2'/1 b7/1 6/1 5/1 6/1 7/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 b4/1 1'/1 6/1 b4/1 b4'/1 b4/1 1'/1 6/1 | 5/1 5/1 5'/1 5/1 2'/1 5/1 b7/1 2'/1 5/1 7/1 5/1 6/1 5/1 4/1 5/1 6/1"
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.75,
+          "role": "pad",
+          "notes": "b7,/8 1/4 b7,/4 | b7,/16 | 5,/16 | b7,/16 | 5,/8 1/4 5,/4 | 1/8 b7,/4 6,/4 | 6,/16 | 5,/8 5,/8",
+          "pan": -0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "choir",
+          "velocity": 0.66,
+          "role": "pad",
+          "notes": "5/8 3/4 5/4 | 2/16 | 3/16 | 2/16 | 3/8 3/4 3/4 | 3/8 2/4 1/4 | 1/16 | b7,/8 7,/8",
+          "pan": 0.17,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.5,
+          "role": "bells",
+          "notes": "3/16 | b7/16 | 1/16 | 5/16 | 3/16 | 6/16 | b4/16 | 5/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.2,
+          "degree": "b2",
+          "bars": [
+            3
+          ],
+          "at": 13,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1,
+          "role": "bass",
+          "notes": "3,/8 6,/4 5,/4 | b7,/8 2,/8 | 1/8 3,/8 | 5,/16 | 3,/8 6,/4 5,/4 | 6,/8 b7,/4 6,/4 | b4,/8 6,/8 | 5,/16",
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.45
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1.05,
+          "drums": {
+            "war": "X...x...x...x...",
+            "snare": "....o..o....o.oo",
+            "timp": "x.......x......."
+          }
+        }
+      ]
+    },
+    "A2": {
+      "chords": "1 | 6 1 b4m . | 6 | b2 | 3M | b4m 6 | b4m . . 5 | 1",
+      "melody": "5/4 _/4 5/4 _/4 | 6/4 5/4 b4/4 _/4 | 3/8 _/8 | _/16 | b7/4 _/4 b7/4 _/4 | 1'/4 b7/4 6/4 _/4 | b4/4 6/4 b4/4 _/4 | 5/8 _/8",
+      "dynamics": 1.1,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "choir",
+          "velocity": 1.9,
+          "doublings": [
+            {
+              "instrument": "sopranos",
+              "octave": 1,
+              "velocity": 1
+            },
+            {
+              "instrument": "horns",
+              "octave": 0,
+              "velocity": 1.1
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.23,
+          "role": "race",
+          "notes": "1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 6/1 5/1 6/1 1'/1 1/1 2/1 1/1 5/1 b4/1 1'/1 6/1 b4/1 b4'/1 b4/1 1'/1 6/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b2/1 b2/1 b2'/1 b2/1 6/1 b2/1 b4/1 6/1 b2/1 6/1 b4/1 b2/1 b2'/1 b2/1 6/1 b4/1 | 3/1 3/1 3'/1 3/1 b7/1 3/1 5/1 b7/1 3/1 b7/1 5/1 3/1 3'/1 3/1 b7/1 5/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 b4/1 1'/1 6/1 b4/1 5/1 4/1 5/1 6/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1"
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "race",
+          "notes": "1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 6/2 _/2 1/2 _/2 b4/2 _/2 b4'/2 _/2 | 6/2 _/2 6/2 _/2 6/2 _/2 6/2 _/2 | b2/2 _/2 6/2 _/2 b2/2 _/2 b2'/2 _/2 | 3/2 _/2 b7/2 _/2 3/2 _/2 3'/2 _/2 | b4/2 _/2 1'/2 _/2 6/2 _/2 6/2 _/2 | b4/2 _/2 1'/2 _/2 b4/2 _/2 5/2 _/2 | 1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2",
+          "legato": 0.85
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.7,
+          "bars": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "role": "pad",
+          "notes": "5,/16 | 6,/4 5,/4 6,/8 | 6,/16 | 6,/16 | 5,/16 | 6,/8 6,/8 | 6,/12 5,/4 | 5,/16",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.616,
+          "bars": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "role": "pad",
+          "notes": "1/16 | 1/4 1/4 1/8 | 1/16 | b2/16 | b7,/16 | 1/8 1/8 | 1/12 7,/4 | 1/16",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.616,
+          "bars": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "role": "pad",
+          "notes": "3/16 | 3/4 3/4 b4/8 | 3/16 | b4/16 | 3/16 | b4/8 3/8 | b4/12 2/4 | 3/16",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "trombones",
+          "octave": -1,
+          "velocity": 1.25,
+          "role": "bones",
+          "notes": "_/16 | _/16 | _/16 | b2/6 b4/2 b2/8 | _/16 | _/16 | _/16 | _/8 b2'/3 1'/5",
+          "doublings": [
+            {
+              "instrument": "horns",
+              "octave": 0,
+              "velocity": 0.6
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.6,
+          "role": "bells",
+          "notes": "1/16 | 6/16 | 1/16 | b2/16 | 3/16 | b4/16 | b4/16 | 1/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.4,
+          "degree": "b2",
+          "bars": [
+            4
+          ],
+          "at": 3,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.4,
+          "degree": "b2",
+          "bars": [
+            7
+          ],
+          "at": 6,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.4,
+          "degree": "b2",
+          "bars": [
+            2
+          ],
+          "at": 11,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1.1,
+          "role": "bass",
+          "notes": "1/3 _/1 1/3 _/1 1/3 _/1 1/3 _/1 | 6,/3 _/1 3,/3 _/1 b4,/3 _/1 b4,/3 _/1 | 6,/3 _/1 6,/3 _/1 6,/3 _/1 6,/3 _/1 | b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 | 3,/3 _/1 3,/3 _/1 3,/3 _/1 3,/3 _/1 | b4,/3 _/1 b4,/3 _/1 6,/3 _/1 6,/3 _/1 | b4,/3 _/1 b4,/3 _/1 b4,/3 _/1 5,/3 _/1 | 1/3 _/1 1/3 _/1 1/3 _/1 1/3 _/1",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 0.88,
+          "drums": {
+            "war": "X...x...x...x...",
+            "timp": "x.......x.......",
+            "taiko": "x..x..x.x..x..x."
+          }
+        }
+      ]
+    },
+    "C": {
+      "chords": "1 | 6 . 1 b4m | 6 | b2 | 3M | b4m . 3M 6 | b4m . 6 b4m | 1 5",
+      "melody": "5/16 | 6/8 5/4 b4/4 | 3/12 _/4 | _/16 | b7/16 | 1'/8 b7/4 6/4 | b4/8 6/4 b4/4 | 5/16",
+      "dynamics": 1.06,
+      "dynamicsTo": 1.14,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "choir",
+          "velocity": 1.5,
+          "doublings": [
+            {
+              "instrument": "sopranos",
+              "octave": 1,
+              "velocity": 1.05
+            },
+            {
+              "instrument": "horns",
+              "octave": 0,
+              "velocity": 0.75
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 1.1,
+          "bars": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "role": "below",
+          "notes": "_/16 | _/16 | _/16 | 6,/10 5,/2 b4,/4 | _/16 | _/16 | _/16 | _/16",
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": 0,
+              "velocity": 0.6
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.17,
+          "role": "race",
+          "notes": "1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 1/1 3/1 1/1 2/1 b4'/1 b4/1 1'/1 6/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b2/1 b2/1 b2'/1 b2/1 6/1 b2/1 b4/1 6/1 b2/1 6/1 b4/1 b2/1 b2'/1 b2/1 6/1 b4/1 | 3/1 3/1 3'/1 3/1 b7/1 3/1 5/1 b7/1 3/1 b7/1 5/1 3/1 3'/1 3/1 b7/1 5/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 3/1 b7/1 5/1 3/1 6/1 5/1 6/1 7/1 | b4/1 b4/1 b4'/1 b4/1 1'/1 b4/1 6/1 1'/1 6/1 1'/1 6/1 7/1 b4'/1 b4/1 1'/1 6/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 5/1 7/1 5/1 6/1 5/1 4/1 5/1 6/1"
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "octave": -1,
+          "velocity": 0.9,
+          "bars": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "role": "race",
+          "notes": "1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 6/2 _/2 6/2 _/2 1/2 _/2 b4'/2 _/2 | 6/2 _/2 6/2 _/2 6/2 _/2 6/2 _/2 | b2/2 _/2 6/2 _/2 b2/2 _/2 b2'/2 _/2 | 3/2 _/2 b7/2 _/2 3/2 _/2 3'/2 _/2 | b4/2 _/2 1'/2 _/2 3/2 _/2 6/2 _/2 | b4/2 _/2 1'/2 _/2 6/2 _/2 b4'/2 _/2 | 1/2 _/2 1/2 _/2 5/2 _/2 5/2 _/2",
+          "legato": 0.85
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.6,
+          "role": "pad",
+          "notes": "5,/16 | 6,/8 5,/4 6,/4 | 6,/16 | 6,/16 | 5,/16 | b4,/8 5,/4 6,/4 | 6,/8 6,/4 6,/4 | 5,/8 5,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.528,
+          "role": "pad",
+          "notes": "1/16 | 1/8 1/4 1/4 | 1/16 | b2/16 | b7,/16 | 6,/8 b7,/4 1/4 | 1/8 1/4 1/4 | 1/8 7,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "organ",
+          "velocity": 0.528,
+          "role": "pad",
+          "notes": "3/16 | 3/8 3/4 b4/4 | 3/16 | b4/16 | 3/16 | 1/8 3/4 3/4 | b4/8 3/4 b4/4 | 3/8 2/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "trombones",
+          "octave": -1,
+          "velocity": 1.2,
+          "bars": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "role": "bones",
+          "notes": "_/16 | _/16 | _/16 | b2/6 b4/2 b2/8 | _/16 | _/16 | _/16 | _/16"
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.6,
+          "role": "bells",
+          "notes": "1/16 | 6/16 | 1/16 | b2/16 | 3/16 | b4/16 | b4/16 | 1/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.4,
+          "degree": "b2",
+          "bars": [
+            4
+          ],
+          "at": 6,
+          "role": "ninth"
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.4,
+          "degree": "b2",
+          "bars": [
+            2
+          ],
+          "at": 11,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "bass",
+          "notes": "1/16 | 6,/8 3,/4 b4,/4 | 6,/16 | b2,/16 | 3,/8 1/8 | b4,/8 5,/4 6,/4 | 1/8 3,/4 b4,/4 | 1/8 5,/8",
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.5
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1,
+          "drums": {
+            "war": "X...x...x...x...",
+            "timp": "x.......x.......",
+            "taiko": "x.....x.x.....x."
+          }
+        }
+      ]
+    },
+    "D": {
+      "chords": "1 | 6 | b2 | 1 5",
+      "dynamics": 0.92,
+      "dynamicsTo": 1,
+      "layers": [
+        {
+          "type": "line",
+          "instrument": "choirOo",
+          "velocity": 1.2,
+          "role": "below",
+          "notes": "5,/12 _/4 | 6,/8 5,/4 b4,/4 | b2/12 _/4 | 1/8 7,/8"
+        },
+        {
+          "type": "line",
+          "instrument": "lowSpiccato",
+          "octave": -1,
+          "velocity": 1.04,
+          "role": "race",
+          "notes": "1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 1/1 3/1 1/1 2/1 1/1 7,/1 1/1 2/1 | 6/1 5/1 6/1 1'/1 6/1 7/1 6/1 3'/1 6/1 1'/1 6/1 7/1 6/1 5/1 6/1 7/1 | b2/1 b2/1 b2'/1 b2/1 6/1 b2/1 b4/1 6/1 b2/1 6/1 b4/1 b2/1 b2'/1 b2/1 6/1 b4/1 | 1/1 7,/1 1/1 3/1 1/1 2/1 1/1 5/1 5/1 7/1 5/1 6/1 5/1 4/1 5/1 6/1"
+        },
+        {
+          "type": "line",
+          "instrument": "cellos",
+          "octave": -1,
+          "velocity": 0.8,
+          "role": "race",
+          "notes": "1/2 _/2 1/2 _/2 1/2 _/2 1/2 _/2 | 6/2 _/2 6/2 _/2 6/2 _/2 6/2 _/2 | b2/2 _/2 6/2 _/2 b2/2 _/2 b2'/2 _/2 | 1/2 _/2 1/2 _/2 5/2 _/2 5/2 _/2",
+          "legato": 0.85
+        },
+        {
+          "type": "line",
+          "instrument": "bell",
+          "octave": 0,
+          "velocity": 1.6,
+          "role": "bells",
+          "notes": "1/16 | 6/16 | b2/16 | 1/16",
+          "legato": 1
+        },
+        {
+          "type": "hit",
+          "instrument": "toll",
+          "octave": 0,
+          "velocity": 1.3,
+          "degree": "b2",
+          "bars": [
+            1
+          ],
+          "at": 11,
+          "role": "ninth"
+        },
+        {
+          "type": "line",
+          "instrument": "trombones",
+          "octave": -1,
+          "velocity": 0.95,
+          "bars": [
+            0,
+            1,
+            2
+          ],
+          "role": "bones",
+          "notes": "_/16 | _/16 | b2/6 b4/2 b2/8 | _/16"
+        },
+        {
+          "type": "line",
+          "instrument": "contrabass",
+          "octave": -1,
+          "velocity": 1,
+          "role": "bass",
+          "notes": "1/3 _/1 1/3 _/1 1/3 _/1 1/3 _/1 | 6,/3 _/1 6,/3 _/1 3,/3 _/1 3,/3 _/1 | b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 b2,/3 _/1 | 1/3 _/1 1/3 _/1 5,/3 _/1 5,/3 _/1",
+          "legato": 0.9,
+          "doublings": [
+            {
+              "instrument": "sub",
+              "octave": 0,
+              "velocity": 0.45
+            }
+          ]
+        },
+        {
+          "type": "drums",
+          "velocity": 1.05,
+          "drums": {
+            "war": "X...x...x...x...",
+            "timp": "x.......x......."
+          }
+        },
+        {
+          "type": "hit",
+          "instrument": "swell",
+          "velocity": 0.6,
+          "bars": [
+            3
+          ],
+          "length": 16
+        }
+      ]
+    }
+  },
+  "form": [
+    "intro",
+    "A",
+    "B",
+    "A2",
+    "C",
+    "D"
+  ],
+  "loop": 1,
+  "seed": 4151950114
+}

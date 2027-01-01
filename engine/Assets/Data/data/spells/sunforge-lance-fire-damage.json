@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Sunforge Lance",
+  "element": "fire",
+  "tier": 7,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 146,
+  "priceSilver": 18000,
+  "power": {
+    "base": 26,
+    "primary": "intelligence",
+    "primaryRatio": 1.55,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.44
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": -20
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Strike one enemy with a sunforged lance for {power} Fire damage and melt its Armor by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2910
+}

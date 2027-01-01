@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.model-tile": 1,
+    "world.stance": 1
+  },
+  "name": "Dry-stone wall",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/stone-wall-near",
+        "models/map/buildings/stone-wall-mid",
+        "models/map/buildings/stone-wall-far"
+      ]
+    }
+  ],
+  "tile": {
+    "across": 8
+  },
+  "stance": {
+    "room": 4,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.3,
+    "allFrom": 0.5,
+    "shadow": true,
+    "lies": true,
+    "tall": 0,
+    "covers": false
+  }
+}

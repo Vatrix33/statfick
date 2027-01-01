@@ -1,0 +1,60 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-weapon-hit-percent": 1,
+    "effect.status-immune": 1,
+    "effect.speed-loss-immune": 1
+  },
+  "name": "Calm Within",
+  "element": "wind",
+  "tier": 6,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11700,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-weapon-hit-percent",
+        "amount": -30,
+        "weaponType": ""
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "off-balance"
+        ]
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.speed-loss-immune"
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Give yourself or an ally the calm within the storm for {turns} turns: enemy attacks against them lose {amount} Accuracy, and nothing can unbalance or slow them.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2651
+}

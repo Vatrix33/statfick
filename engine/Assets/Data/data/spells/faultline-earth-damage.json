@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Faultline",
+  "element": "earth",
+  "tier": 3,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 36,
+  "priceSilver": 3300,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.5,
+    "secondary": "strength",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 40,
+      "status": "cracked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Split the ground beneath all enemies for {power} Earth damage; each has a {chance} chance to be Cracked for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1100
+}

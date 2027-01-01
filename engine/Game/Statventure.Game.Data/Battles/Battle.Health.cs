@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -17,10 +18,13 @@ public sealed partial class Battle
     /// it for an enemy; no more than is missing, but what is too much may become a barrier by the healer's classes. Nothing for
     /// the fallen and for a race that can't be healed. A Connected Balancer's wearer shares it first. Gives what came back.
     /// </summary>
-    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer)
+    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer) => Healed(fighter, amount, cause, healer).Gain;
+
+    /// <summary>The same, with all that came of it.</summary>
+    Healing Healed(Fighter fighter, double amount, Cause cause, Fighter? healer)
     {
         if (!fighter.Alive || CantBeHealed(fighter))
-            return 0;
+            return default;
         var burden = TakeBurden(fighter, amount);
         amount = burden?.Kept ?? amount;
         var triage = healer is null || healer == fighter ? 0 : ClassTotal<LowHpHealingPercent>(healer, effect => IsWounded(healer, effect.ThresholdPercent) ? effect.Amount : 0);
@@ -35,9 +39,10 @@ public sealed partial class Battle
         }
         if (healer is not null && healed > gain)
             Ward(fighter, healed - gain, healer);
+        var all = gain;
         if (burden is not null)
-            Spread(fighter, burden, healing: true, ally => Heal(ally, burden.Each, cause, healer));
-        return gain;
+            Spread(fighter, burden, healing: true, ally => all += Heal(ally, burden.Each, cause, healer));
+        return new(gain, all, healed - gain, healed > gain ? amount * (healed - gain) / healed : 0);
     }
 
     // What a healing had too much joins the barrier, up to a share of the maximum HP; one that is bigger already stays (GM5-8, fault 11).
@@ -109,11 +114,11 @@ public sealed partial class Battle
     /// Damage of its own, no hit's: what is left of it hurts (<see cref="Soak"/>), and whoever is at 0 HP then falls
     /// (<see cref="Settle"/>). Gives the HP lost.
     /// </summary>
-    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
     {
         if (!fighter.Alive)
             return 0;
-        var lost = Soak(fighter, amount, elements, cause, by, pastGuards);
+        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves);
         Settle(fighter, elements, by);
         return lost;
     }
@@ -126,15 +131,19 @@ public sealed partial class Battle
     /// and with it what Mana took.
     /// </summary>
     /// <param name="pastGuards">Nothing shares, softens or soaks it (unreducible damage); what saves a life still does.</param>
-    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    /// <param name="leaves">
+    /// The HP it can't take from this one: with 1 it doesn't defeat them, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody shares it and nothing is
+    /// used up against it. An ally who shares it can fall by their part, as by any damage (GM7-76).
+    /// </param>
+    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
     {
         amount = Math.Max(0, Math.Floor(amount));
-        if (amount == 0 || !fighter.Alive)
+        if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0)
             return 0;
         if (!pastGuards && TakeBurden(fighter, amount) is { } burden)
         {
             amount = burden.Kept;
-            Spread(fighter, burden, healing: false, ally => Lose(ally, burden.Each, elements, Of(burden.Item), by));
+            Spread(fighter, burden, healing: false, ally => Lose(ally, OfNoHit(ally, burden.Each, elements), elements, Of(burden.Item), by));
         }
         // Damage without anybody's doing counts as an enemy's.
         var hostile = by?.Side != fighter.Side;
@@ -148,8 +157,8 @@ public sealed partial class Battle
         if (amount == 0)
             return 0;
         var absorbed = pastGuards ? 0 : Absorb(fighter, amount);
-        amount -= absorbed;
         var health = fighter.Sheet.Hp;
+        amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
         var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
         var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));
@@ -169,7 +178,10 @@ public sealed partial class Battle
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
         }
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
+        {
             AnswerDamage(fighter, lost + diverted, elements, by);
+            AtMoment(fighter, SpellPart.Trigger.Hurt, amount: lost + diverted);
+        }
         return lost + diverted;
     }
 
@@ -197,8 +209,10 @@ public sealed partial class Battle
         return new(Share(MaximaOf(fighter).Hp, Math.Max(0, tonic.Percent)), Of(phoenix), Rises: true);
     }
 
-    static double Absorb(Fighter fighter, double amount)
+    double Absorb(Fighter fighter, double amount)
     {
+        if (_pastBarriersOf == fighter)
+            return 0;
         var left = amount;
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).OrderBy(timed => timed.Ends ?? int.MaxValue).ToList())
         {
@@ -221,13 +235,14 @@ public sealed partial class Battle
     // A share of a maximum in percent: whole, and 1 at the least.
     static double Share(double maximum, double percent) => Math.Max(1, Math.Floor(maximum * percent / 100));
 
-    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
+    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any() || ClassEffects<HealingDisabled>(fighter).Any();
 
-    // What the two wear does to it; an inert one wears nothing.
+    // What the two wear does to it, an inert one wears nothing; and what lasts on the one who gives it.
     double HealingFactor(Fighter fighter, Fighter? healer)
     {
         static ActorSheet? Wearer(Fighter? of) => of is { Traits.Inert: false } ? of.Sheet : null;
-        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter));
+        var given = healer is null ? 0 : ClassTotal<HealingGivenPercent>(healer, effect => effect.Amount);
+        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter)) * Math.Max(0, 1 + given / 100);
     }
 
     /// <summary>The effects of a kind on the artifacts the fighter wears, the first slot's first, each with its artifact.</summary>

@@ -9,7 +9,7 @@ namespace Statventure.Game.Tests;
 /// <c>RecordLayoutTests</c>): every record type of the library has each version's layout signature recorded in
 /// Data/Records/Layouts, a changed layout without a new version fails, every version has a fixture in both forms, and a
 /// fixture of the current versions is written back to the same bytes. GM1 has one such type, the save (<c>save.game</c>
-/// version 1, GM1-P5); each later milestone's part comes as a new version of it with a fixture of each past one.
+/// version 1, GM1-P5; version 3 since GM4 step B3); each later milestone's part comes as a new version of it with a fixture of each past one.
 /// </summary>
 public class LibraryRecordLayoutTests
 {
@@ -44,7 +44,12 @@ public class LibraryRecordLayoutTests
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
     /// that only spells have (259);
-    /// since GM7 step A23 a spell somebody knows;
+    /// since GM7 step A23 a spell somebody knows, and since its step A19 what the Institute of Magic has, and since its step A10 three kinds more of what lasts on
+    /// a fighter (49) with the numbers of the cast that left them;
+    /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts),
+    /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
+    /// and since its step B3 the save's own two (a hero's world and carriage), since its step C8 a region's guide with the places it keeps free,
+    /// and since its step D4 how a thing stands and where a region's stand (3).
     /// since GM7 step D2 the light a strong spell throws on the stage (the parts' union is of version 2 with it).
     /// </summary>
     [Fact]
@@ -52,7 +57,7 @@ public class LibraryRecordLayoutTests
     {
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.known-spell", "actor.purse", "actor.sheet", "alchemy.recipe",
-             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cause",
+             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cast", "battle.cause",
              "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
              "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
@@ -68,14 +73,21 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "shop.apothecary", "shop.entry", "shop.institute", "shop.settlement", "shop.stocks",
              "spell", .. SpellParts.Concat(["spell.condition", "spell.more", "spell.part", "spell.season"]).Order(StringComparer.Ordinal),
              "thing.look", "thing.tone",
-             "town.state"],
+             "town.state",
+             "world.bank", "world.boat", "world.borders", "world.box", "world.carriage", "world.chasm-point", "world.climate", "world.climate-rule", "world.climate-season", "world.climb", "world.continent", "world.cover", "world.ellipse",
+             "world.feature", "world.free-place", "world.front", "world.ground", "world.guide", "world.keep", "world.lake", "world.land", "world.lasts", "world.lettering", "world.levels", "world.link",
+             "world.link-end", "world.look", "world.look-some", "world.look-tone", "world.model", "world.model-shape", "world.model-tile", "world.near-town", "world.on-river",
+             "world.opening", "world.opening-chasm", "world.opening-round", "world.oval", "world.path", "world.path-cubic", "world.path-line", "world.path-piece",
+             "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.placed", "world.placed-thing", "world.point", "world.region", "world.scatter",
+             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.stance", "world.standing", "world.state", "world.tile", "world.tile-ground", "world.tiling", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
+             "world.wind", "world.zone"],
             LibraryRecords.Types.Keys);
         Assert.Equal(259, Data.Effects.Effect.Types.Count);
         Assert.Equal(40, SpellParts.Count());
-        Assert.Equal(46, LastingEffects.Count());
+        Assert.Equal(51, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);
@@ -115,16 +127,20 @@ public class LibraryRecordLayoutTests
         Assert.True(problems.Count == 0, string.Join("\n\n", problems));
     }
 
-    /// <summary>The save's versions (GM2-P5): 1 its name (GM1, frozen as <see cref="SaveGame.V1"/>), 2 the hero's sheet and look added after it.</summary>
+    /// <summary>
+    /// The save's versions: 1 its name (GM1, frozen as <see cref="SaveGame.V1"/>), 2 the hero's sheet and look added after it (GM2-P5,
+    /// <see cref="SaveGame.V2"/>), 3 their world (GM4-P1). A later part is a version more, with one line more than the last.
+    /// </summary>
     [Fact]
-    public void TheSavesLayoutsAreItsNameThenTheHerosSheetAndLook()
+    public void TheSavesLayoutsAreItsNameThenTheHerosSheetAndLookThenTheWorld()
     {
         var blocks = Blocks(RecordSerializer.LayoutText(typeof(SaveGame)));
-        Assert.Equal(2, blocks.Count);
+        Assert.Equal(3, blocks.Count);
         Assert.Equal("save.game 1\n  1 name: string = \"\"", blocks[0]);
         Assert.Equal(3, blocks[1].Split('\n').Length - 1);
         Assert.StartsWith("save.game 2\n  1 name: string = \"\"\n  2 hero: actor.sheet = {\"level\":1,", blocks[1]);
         Assert.EndsWith("\n  3 look: look.hero? = null", blocks[1]);
+        Assert.Equal(blocks[1].Replace("save.game 2", "save.game 3", StringComparison.Ordinal) + "\n  4 world: world.state? = null", blocks[2]);
         Assert.Equal(RecordSerializer.LayoutText(typeof(SaveGame)), File.ReadAllText(Path.Combine(LibraryRecords.LayoutFolder, "save.game.txt")));
     }
 
@@ -136,10 +152,23 @@ public class LibraryRecordLayoutTests
         Look = TestLooks.WayfarerLook with { Preset = "human-male-1" },
     };
 
+    /// <summary>GM4's save (the version-3 fixture): a hero with gear on a journey, every field of their world set.</summary>
+    internal static SaveGame Travelling => Played with
+    {
+        Hero = ActorSheetTests.Geared with { Race = "human" },
+        World = new()
+        {
+            Seed = 0xFEDC_BA98_7654_3210, Minute = 43_205.25, TimeSpeed = 1.5, Region = "verdant-reach", Position = new(1300.5, 520), OnContinent = new(-2484 + 1300.5 * 1.4, 1218),
+            Destination = new(588, 686), Route = [new(-500, 1100.25), new(588, 686)], Entered = ["alder-vale", "verdant-reach"], Caravans = ["alderkeep", "greenwatch"],
+            Carriage = new() { On = true }, Km = 321.5, CaravanTrips = 3, BoatTrips = 2,
+        },
+    };
+
     [Fact]
     public void EveryVersionOfEveryTypeHasAFixtureInBothForms()
     {
-        // The save's version-1 fixture (the design's example character file), and version 2's: a new hero and a played one.
+        // The save's version-1 fixture (the design's example character file), and version 2's: a new hero and a played one
+        // (each written while its version was the current one).
         LibraryRecords.Ensure("ser-alrik", new SaveGame { Name = "Ser Alrik" });
         LibraryRecords.Ensure("ser-alrik-new-hero", new SaveGame { Name = "Ser Alrik" });
         LibraryRecords.Ensure("ser-alrik-played", Played);
@@ -153,6 +182,9 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("two-settlements-visited", TownStateTests.Visited);
         // GM5 step A11's: a battle with something in every field, and every kind of what lasts on a fighter.
         LibraryRecords.Ensure("every-part", BattleStateTests.Every);
+        // And GM4 step B3's: that hero in the world (save.game 3 holding world.state 1), the carriage driven, and waiting at a port.
+        LibraryRecords.Ensure("ser-alrik-travelling", Travelling);
+        LibraryRecords.Ensure("ser-alrik-carriage-waiting", Travelling with { World = Travelling.World! with { Carriage = new() { ParkedAt = "seabridge" } } });
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {
@@ -213,7 +245,7 @@ public class LibraryRecordLayoutTests
         Assert.Equal(new SaveGame { Name = "Ser Alrik" }, LibraryRecords.Load("save.game", "ser-alrik", ".json"));
     }
 
-    /// <summary>GM1's character file read today is GM2's new hero with no race and no look (version 1's upgrade), the same as version 2's fixture of it; the played one keeps every choice.</summary>
+    /// <summary>GM1's character file read today is GM2's new hero with no race and no look (version 1's upgrade), the same as version 2's fixture of it; the played one keeps every choice, and version 3's the world.</summary>
     [Fact]
     public void TheVersion1FixtureUpgradesToVersion2s()
     {
@@ -223,6 +255,8 @@ public class LibraryRecordLayoutTests
             Assert.Equal(Played, LibraryRecords.Load("save.game", "ser-alrik-played", form));
             Assert.Equal(("save.game", 1), LibraryRecords.Table("save.game", "ser-alrik", form)[0]);
             Assert.Equal(("save.game", 2), LibraryRecords.Table("save.game", "ser-alrik-new-hero", form)[0]);
+            Assert.Equal(("save.game", 3), LibraryRecords.Table("save.game", "ser-alrik-travelling", form)[0]);
+            Assert.Equal(Travelling, LibraryRecords.Load("save.game", "ser-alrik-travelling", form));
         }
         var file = System.Text.Encoding.UTF8.GetString(LibraryRecords.Read("save.game", "ser-alrik-played", ".json"));
         Assert.Contains("\"look.hero\": 1", file);

@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1,
+    "world.look-some": 1
+  },
+  "name": "Every Field",
+  "regions": [
+    "alder-vale",
+    "duskpine-forest"
+  ],
+  "seasons": [
+    "winter"
+  ],
+  "like": "lowlands",
+  "follows": [
+    "winter",
+    "spring"
+  ],
+  "tones": {
+    "roof1": {
+      "lit": "#ab4636",
+      "shadow": "#6f2a33",
+      "strength": 1
+    },
+    "lamp": {
+      "lit": "#ffe9a0",
+      "shadow": "#ffc860",
+      "glow": "#ffb84a",
+      "strength": 1.5
+    }
+  },
+  "some": [
+    {
+      "oneIn": 7,
+      "models": [
+        "tree-broad"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#f6c3d0",
+          "strength": 1
+        }
+      }
+    }
+  ]
+}

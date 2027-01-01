@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Windmill",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/windmill-near",
+        "models/map/buildings/windmill-mid",
+        "models/map/buildings/windmill-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 3.3,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0.2,
+    "allFrom": 0.2,
+    "shadow": true,
+    "lies": false,
+    "tall": 8.3,
+    "covers": false
+  }
+}

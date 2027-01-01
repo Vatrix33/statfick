@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-weapon-hit-percent": 1
+  },
+  "name": "Deflect Missiles",
+  "element": "wind",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 27,
+  "priceSilver": 1500,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-weapon-hit-percent",
+        "amount": -30,
+        "weaponType": "ranged"
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a wall of wind around the party: for {turns} turns, enemy ranged attacks have {amount} less Accuracy.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 680
+}

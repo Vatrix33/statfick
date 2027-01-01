@@ -13,8 +13,9 @@ public sealed partial class Battle
     public SpellCaster CasterOf(Fighter fighter) =>
         SpellCaster.Of(fighter.Sheet, ContextOf(fighter), Rules.Items, AttributesOf(fighter)) with
         {
-            BattlePower = [.. Lasting<BattleEffect.SpellPowerPercent>(fighter).Select(more => new SpellPercent(more.Amount, more.Spells))],
-            BattleCost = [.. Lasting<BattleEffect.SpellCostPercent>(fighter).Select(less => new SpellPercent(less.Amount, less.Spells))],
+            BattlePower = [.. Lasting<BattleEffect.SpellPowerPercent>(fighter).Select(more => new SpellPercent(more.Amount, more.Spells)), .. OfTheNext(fighter, next => next.PowerPercent)],
+            BattleCost = [.. Lasting<BattleEffect.SpellCostPercent>(fighter).Select(less => new SpellPercent(less.Amount, less.Spells)), .. OfTheNext(fighter, next => -next.ManaPercent)],
             BattleFactor = FocusOf(fighter),
+            Statuses = Rules.Elements.Statuses,
         };
 }

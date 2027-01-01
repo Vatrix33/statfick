@@ -13,7 +13,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class MagicReferenceTests
 {
-    static readonly string[] Casting = ["magic-casting", "magic-casting-classes", "magic-casting-fights", "magic-casting-summons", "magic-casting-uniques"];
+    static readonly string[] Casting = ["magic-casting", "magic-casting-charge", "magic-casting-classes", "magic-casting-fights", "magic-casting-summons", "magic-casting-uniques"];
 
     static readonly IReadOnlyList<JsonElement> Spells = Read();
 

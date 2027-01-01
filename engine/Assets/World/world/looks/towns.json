@@ -1,0 +1,117 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "The regions' towns",
+  "regions": [],
+  "seasons": [],
+  "tones": {
+    "terrace": {
+      "lit": "#fbf8f0",
+      "shadow": "#c9cfd6",
+      "strength": 1
+    },
+    "goat3": {
+      "lit": "#6b4c40",
+      "shadow": "#432e2b",
+      "strength": 1
+    },
+    "thatch2": {
+      "lit": "#b99c62",
+      "shadow": "#836a42",
+      "strength": 1
+    },
+    "thatch3": {
+      "lit": "#a9a468",
+      "shadow": "#767348",
+      "strength": 1
+    },
+    "shingle3": {
+      "lit": "#5d8f3e",
+      "shadow": "#3c632c",
+      "strength": 1
+    },
+    "reedroof2": {
+      "lit": "#c0a868",
+      "shadow": "#877246",
+      "strength": 1
+    },
+    "reedroof3": {
+      "lit": "#8f8a62",
+      "shadow": "#625e44",
+      "strength": 1
+    },
+    "paint2": {
+      "lit": "#efc667",
+      "shadow": "#b98f43",
+      "strength": 1
+    },
+    "paint3": {
+      "lit": "#e9ede6",
+      "shadow": "#a9b5b8",
+      "strength": 1
+    },
+    "night4": {
+      "lit": "#5a3350",
+      "shadow": "#351e34",
+      "strength": 1
+    },
+    "night5": {
+      "lit": "#6e2a36",
+      "shadow": "#431823",
+      "strength": 1
+    },
+    "hutroof2": {
+      "lit": "#cdd4de",
+      "shadow": "#929cac",
+      "strength": 1
+    },
+    "hutroof3": {
+      "lit": "#d9d3c6",
+      "shadow": "#9d978e",
+      "strength": 1
+    },
+    "sod2": {
+      "lit": "#b3c35e",
+      "shadow": "#808c44",
+      "strength": 1
+    },
+    "sod3": {
+      "lit": "#83b06a",
+      "shadow": "#5a7f4b",
+      "strength": 1
+    },
+    "stariron2": {
+      "lit": "#a9b6c2",
+      "shadow": "#6c7a89",
+      "strength": 1
+    },
+    "stariron3": {
+      "lit": "#77879d",
+      "shadow": "#48566a",
+      "strength": 1
+    },
+    "patina3": {
+      "lit": "#3f9b8c",
+      "shadow": "#26685f",
+      "strength": 1
+    },
+    "tent3": {
+      "lit": "#d9683f",
+      "shadow": "#97432f",
+      "strength": 1
+    },
+    "tent4": {
+      "lit": "#4f9fa6",
+      "shadow": "#336c76",
+      "strength": 1
+    },
+    "hide3": {
+      "lit": "#b95a40",
+      "shadow": "#7d382f",
+      "strength": 1
+    }
+  },
+  "some": []
+}

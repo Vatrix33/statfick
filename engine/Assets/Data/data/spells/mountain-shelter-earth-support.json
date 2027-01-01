@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-weapon-damage-percent": 1
+  },
+  "name": "Mountain Shelter",
+  "element": "earth",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 71,
+  "priceSilver": 8500,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-weapon-damage-percent",
+        "amount": -25
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise the mountain around all allies: for {turns} turns they take {amount} less weapon damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2130
+}

@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Shops;
 
@@ -20,7 +21,7 @@ public sealed record ShopResourcePotion(string Id, string Rarity, bool Mana) : S
 /// <summary>An ingredient; its name orders the shelf.</summary>
 public sealed record ShopIngredient(string Id, string Rarity, string Name) : ShopGood(Id, Rarity);
 
-/// <summary>A spell a Magic Tower can teach.</summary>
+/// <summary>A spell a Magic Tower and the Institute can teach.</summary>
 public sealed record ShopSpell(string Id, int Tier);
 
 /// <summary>
@@ -47,14 +48,14 @@ public sealed record ShopGoods
     /// <summary>Every recipe, by its own id, with its product's rarity.</summary>
     public IReadOnlyList<ShopGood> Recipes { get; init; } = [];
 
-    /// <summary>Every spell that is for sale (GM6-P13: the old game's until GM7 has the spells).</summary>
+    /// <summary>Every spell that is for sale (the old game's 388 in the tests that hold the draws to it: GM7-P17).</summary>
     public IReadOnlyList<ShopSpell> Spells { get; init; } = [];
 
     /// <summary>
-    /// The lists as the items' records have them, a mod's among them. The regions' ingredients aren't in those records yet:
-    /// <see cref="IngredientSources"/> stands in (GM6-P9). The spells (GM7) are to be added.
+    /// The lists as the items' and the spells' records have them, a mod's among them. The regions' ingredients aren't in those records yet:
+    /// <see cref="IngredientSources"/> stands in (GM6-P9). A spell that calls a creature the game doesn't have isn't on offer (GM7-10).
     /// </summary>
-    public static ShopGoods Of(ItemCatalogue items) => new()
+    public static ShopGoods Of(ItemCatalogue items, SpellCatalogue spells) => new()
     {
         General = [.. items.GeneralGoods.Select(good => new ShopGood(good.Key, good.Value.Rarity))],
         Potions = [.. items.AlchemyGoods.Select(potion => new ShopPotion(potion.Key, potion.Value.Rarity, potion.Value.Use == ItemConsumable.Poison))],
@@ -63,6 +64,7 @@ public sealed record ShopGoods
         Ingredients = [.. items.Ingredients.Select(ingredient => new ShopIngredient(ingredient.Key, ingredient.Value.Rarity, ingredient.Value.Name))],
         RegionIngredients = IngredientSources.ByRegion,
         Recipes = [.. items.Recipes.Select(recipe => new ShopGood(recipe.Key, items.Consumables[recipe.Value.Product].Rarity))],
+        Spells = [.. spells.Spells.Where(spell => spell.Value.InShops && spells.HasCreaturesOf(spell.Value)).Select(spell => new ShopSpell(spell.Key, spell.Value.Tier))],
     };
 }
 

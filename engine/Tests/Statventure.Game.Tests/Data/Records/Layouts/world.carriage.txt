@@ -1,0 +1,3 @@
+world.carriage 1
+  1 on: bool = false
+  2 parkedAt: string? = null

@@ -228,14 +228,16 @@ public class StockMakerTests
     [Fact]
     public void TheItemsRecordsGiveTheOldGamesLists()
     {
-        var goods = ShopGoods.Of(ItemRulesTests.Rules.Catalogue);
+        var goods = ShopGoods.Of(ItemRulesTests.Rules.Catalogue, SpellDataTests.Committed());
         Assert.Equal(OldTowns.Goods.General, goods.General);
         Assert.Equal(OldTowns.Goods.Potions, goods.Potions);
         Assert.Equal(OldTowns.Goods.ResourcePotions, goods.ResourcePotions);
         Assert.Equal(OldTowns.Goods.Ingredients, goods.Ingredients);
         Assert.Equal(OldTowns.Goods.Recipes, goods.Recipes);
         Assert.Equal((9, 52, 10, 56, 62), (goods.General.Count, goods.Potions.Count, goods.ResourcePotions.Count, goods.Ingredients.Count, goods.Recipes.Count));
-        Assert.Empty(goods.Spells);
+        // The spells are the new ones (GM7-P17), each as the game has it: until their parts are made there is none (GM7 steps A5 and A6). The seven kept ones are creatures' own.
+        Assert.Equal(SpellDataTests.Committed().Spells.Where(spell => spell.Value.InShops && SpellDataTests.Committed().HasCreaturesOf(spell.Value)).Select(spell => new ShopSpell(spell.Key, spell.Value.Tier)), goods.Spells);
+        Assert.DoesNotContain(goods.Spells, spell => OldSpells.Kept.Contains(spell.Id));
     }
 
     // ---- In a save ----

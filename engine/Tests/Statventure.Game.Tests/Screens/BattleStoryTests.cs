@@ -4,6 +4,7 @@ using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Screens.Battle;
 using static Statventure.Game.Tests.ClassScenes;
+using Spell = Statventure.Game.Data.Magic.Spell;
 
 namespace Statventure.Game.Tests;
 
@@ -62,6 +63,7 @@ public class BattleStoryTests
     static Cause Worn(string name) => Item(Artifact(name));
     static Cause Pack(string name) => Item($"consumable-{name}");
     static Cause Class(string id, string? name = null) => new(CauseKind.Class, id, name ?? Kit.Skill(id)?.Name ?? Kit.Passives.First(passive => passive.Id == id).Name);
+    static Cause Cast(string id, string name) => new(CauseKind.Spell, id, name);
     static Cause Lasting(string key, string name) => new(CauseKind.Effect, key, name);
 
     static readonly Cause Rally = Class("hero:rally"), Beast = new(CauseKind.Race, "undead", "Undead"), Own = new(CauseKind.Nature, Foe, "Bandit Captain");
@@ -70,6 +72,7 @@ public class BattleStoryTests
     static readonly Cause Moneyshot = Item("weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1") with { Name = "Moneyshot" }, Keening = Item("weapon-masterwork-keening-40-elmyt-abrei-hmbir-s1") with { Name = "Keening" },
         AnvilHammer = Item("weapon-masterwork-anvil-hammer-40-hfmyt-abrei-rtrei-s1") with { Name = "Anvil Hammer" }, Vampiric = Item("armor-forged-brigandine-1-vpiro-vplin-vpiro-s0"), Rootbark = Item("armor-masterwork-rootbark-100-elmyt-hmwma-elhel-s2");
     static Weapon Of(Cause weapon) => new(weapon.Name, "x", 1, Rules.Items.Get(weapon.Id));
+    static readonly Cause FireBolt = new(CauseKind.Spell, "fire-bolt-fire-damage", "Fire Bolt");
     static readonly Cause Balancer = Item("armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1"), Sunder = Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" };
     static readonly Cause Spikes = Item("armor-forged-scale-armor-30-hmbor-abraw-abraw-s0");
 
@@ -79,9 +82,16 @@ public class BattleStoryTests
     static HpRestored Healed(string id, double amount, Cause cause) => new(id, amount, cause, id);
     static EffectBegan Began(string id, string key, string name, BattleEffect effect, int? turns = null, string? by = null) => new(id, new(key, name, effect) { By = by }) { Turns = turns };
 
+    // A good effect that a spell takes from somebody, for another if there is one, and that one having it.
+    static EffectDispelled Taken(string from, string? thief, string key) => new(from, new(key, "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Cast("umbral-hook", "Umbral Hook")) { StolenBy = thief };
+    static EffectBegan Has(string id, string key, int? turns) => Began(id, key, "Barkskin Tonic", new BattleEffect.DamagePercent(5), turns, id);
+
     static EffectBegan Marked(string id) => Began(id, "equipment:x:spell-cost-mark", "Kugelblitz", new BattleEffect.SpellCostPercent(-20), 1, You);
 
     static readonly EffectBegan Burns = Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You);
+
+    // The numbers of a cast that left something waiting: the story tells none of them.
+    static readonly CastNumbers Waiting = new("fire", 30, 10, 0);
 
     // ---------- The table ----------
 
@@ -108,6 +118,12 @@ public class BattleStoryTests
         Says("Enemy 1 reels and loses 2 AP.", "Bandit Captain reels and loses 2 AP.", new ActionPointsLost(Foe, 2, ActionPointLoss.Stagger)),
         Says("You is caught in the traps and loses 1 AP.", "You are caught in the traps and lose 1 AP.", new ActionPointsLost(You, 1, ActionPointLoss.Traps)),
         Says(None, "Bandit Captain is shocked and loses 2 AP.", new ActionPointsLost(Foe, 2, ActionPointLoss.Shock)),
+        Says(None, "Bandit Captain still reels from a spell and loses 1 AP.", new ActionPointsLost(Foe, 1, ActionPointLoss.Spell)),
+        Says(None, "You still reel from a spell and lose 2 AP.", new ActionPointsLost(You, 2, ActionPointLoss.Spell)),
+        Says(None, "You recover 2 AP with Zephyr Execution.", new ActionPointsGained(You, 2, Cast("zephyr-execution", "Zephyr Execution"))),
+        Says(None, "Gale Spear brings Bandit Captain's next turn further away.", new MeterPushed(Foe, -200, Cast("gale-spear", "Gale Spear"))),
+        Says(None, "Bandit Captain shrugs off Gale Spear.", new PushRefused(Foe, Cast("gale-spear", "Gale Spear"))),
+        Says(None, "You shrug off Gale Spear.", new PushRefused(You, Cast("gale-spear", "Gale Spear"))),
         Says("You gains 1 AP from the Hourglass of Haste.", "You gain 1 AP from the Hourglass of Haste.", new ActionPointsGained(You, 1, Worn("hourglass-of-haste"))),
         Says(None, "You gain 1 AP from Warden's Bell.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "Warden's Bell"))),
         Says(None, "You gain 1 AP from The Last Word.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "The Last Word"))),
@@ -115,6 +131,31 @@ public class BattleStoryTests
         Says("You keeps their footing: no AP lost.", "You keep your footing: no AP lost.", new FootingKept(You)),
         Says(None, "Rally the Line brings your next turn closer.", new MeterPushed(You, 100, Rally)),
         Says(None, "Rally the Line brings Bandit Captain's next turn further away.", new MeterPushed(Foe, -100, Rally)),
+
+        // Spells, with their price; of an enemy's only that it casts one.
+        Says("You casts Fire Bolt (12 Mana, 3 AP).", "You cast Fire Bolt (12 Mana, 3 AP).", new SpellCast(You, Foe, FireBolt, 3, 2), new ManaLost(You, 12, FireBolt, You)),
+        Says("Mira Fenwick casts Fire Bolt (12 Mana, 3 AP).", "Mira Fenwick casts Fire Bolt (12 Mana, 40 HP, 3 AP).",
+            new SpellCast(Mira, Foe, FireBolt, 3, 2), new ManaLost(Mira, 12, FireBolt, Mira), Lost(Mira, 40, FireBolt, Mira)),
+        Says("You casts Fire Bolt (0 Mana, 3 AP).", "You cast Fire Bolt (3 AP).", new SpellCast(You, null, FireBolt, 3, 2)),
+        Says("Enemy 1 casts a spell.", "Bandit Captain casts a spell.", new SpellCast(Foe, You, FireBolt, 3, 2), new ManaLost(Foe, 12, FireBolt, Foe), Lost(Foe, 40, FireBolt, Foe)),
+        Says("Fire Bolt misses Enemy 1.", "Fire Bolt misses Bandit Captain.", new SpellMissed(You, Foe, FireBolt)),
+        Says("Fire Bolt misses You.", "Fire Bolt misses you.", new SpellMissed(Foe, You, FireBolt)),
+        // What a spell has charged the weapon with, of its own strike on the one struck alone; and what answers a blow.
+        Says("You attacks Enemy 1 with Longsword: 23 damage. / Flame Blade deals 30 additional fire damage to Enemy 1.", "You attack Bandit Captain with Longsword: 23 damage. / Flame Blade deals 30 additional Fire damage to Bandit Captain.",
+            new AttackBegan(You, Foe, 3), Lands(You, Foe), Cut(Foe, 23, You), Lost(Foe, 30, Cast("flame-blade", "Flame Blade"), You, element: "fire")),
+        Says(None, "You attack Bandit Captain with Longsword: 23 damage. / Thorn Dominion deals 5 Nature damage to Highway Bandit 1.",
+            new AttackBegan(You, Foe, 3), Lands(You, Foe), Cut(Foe, 23, You), Lost(Other, 5, Cast("thorn-dominion", "Thorn Dominion"), You, element: "nature")),
+        Says("Enemy 1 attacks You: 23 damage. / Burning Cloak retaliates for 12 fire damage.", "Bandit Captain attacks you: 23 damage. / Burning Cloak deals 12 Fire damage to Bandit Captain.",
+            new AttackBegan(Foe, You, 3), Lands(Foe, You), Cut(You, 23, Foe), Lost(Foe, 12, Cast("burning-cloak", "Burning Cloak"), You, element: "fire")),
+        // A spell that attacks with the weapon deals its own damage, no charge's.
+        Says(None, "You cast Vulcanic Charge (12 Mana, 3 AP). / You attack Bandit Captain with Longsword: 23 damage. / Vulcanic Charge deals 30 Fire damage to Bandit Captain.",
+            new SpellCast(You, null, Cast("vulcanic-charge", "Vulcanic Charge"), 3, 2), new ManaLost(You, 12, Cast("vulcanic-charge", "Vulcanic Charge"), You), Lands(You, Foe), Cut(Foe, 23, You), Lost(Foe, 30, Cast("vulcanic-charge", "Vulcanic Charge"), You, element: "fire")),
+        Says("Lament carries Fire Bolt to Enemy 2.", "Lament carries Fire Bolt to Highway Bandit 1.", new SpellCarried(You, Other, FireBolt, new(CauseKind.Item, "x", "Lament"))),
+        Says(None, "Recursion casts Fire Bolt a second time.", new SpellRepeated(You, Foe, FireBolt, new(CauseKind.Spell, "recursion", "Recursion"))),
+        // A hit of the caster's own spell on itself is none of the price.
+        Says("Fire Bolt deals 5 fire damage to You.", "You cast Fire Bolt (12 Mana, 3 AP). / Fire Bolt deals 5 Fire damage to you.",
+            new SpellCast(You, null, FireBolt, 3, 2), new ManaLost(You, 12, FireBolt, You), Lost(You, 5, FireBolt, You, element: "fire")),
+        Says("You turns Wheel of the Year: Bloom!", "You turn the Wheel of the Year: Bloom!", new SeasonTurned(You, "Bloom", FireBolt with { Name = "Wheel of the Year: Bloom" })),
 
         // Blows.
         Says("You attacks Enemy 1 with Longsword: 23 damage (critical).", "You attack Bandit Captain with Longsword: 23 damage (critical).", new AttackBegan(You, Foe, 3), Lands(You, Foe, critical: true), Cut(Foe, 23, You)),
@@ -217,6 +258,15 @@ public class BattleStoryTests
         Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from Bandit Captain and shares it among the party.",
             new ManaLost(Foe, 12, Sunder, You),
             new ManaRestored(You, 6, Sunder), new ManaRestored(Mira, 6, Sunder)),
+        // A spell's: burnt, taken, and the caster's own handed on.
+        Says(None, "Mana Fracture burns 12 Mana from Bandit Captain.", new ManaLost(Foe, 12, Cast("mana-fracture", "Mana Fracture"), You)),
+        Says("Dark Siphon siphons 12 Mana from Enemy 1.", "Dark Siphon siphons 12 Mana from Bandit Captain.", new ManaLost(Foe, 12, Cast("dark-siphon", "Dark Siphon"), You), new ManaRestored(You, 12, Cast("dark-siphon", "Dark Siphon"))),
+        Says("Dark Siphon siphons 12 Mana from You.", "Dark Siphon siphons 12 Mana from you, of which Bandit Captain gains 5.", new ManaLost(You, 12, Cast("dark-siphon", "Dark Siphon"), Foe), new ManaRestored(Foe, 5, Cast("dark-siphon", "Dark Siphon"))),
+        Says("Dark Siphon siphons 12 Mana from Enemy 1.", "Dark Siphon siphons 12 Mana from Bandit Captain, of which you gain 5.", new ManaLost(Foe, 12, Cast("dark-siphon", "Dark Siphon"), You), new ManaRestored(You, 5, Cast("dark-siphon", "Dark Siphon"))),
+        Says(None, "You cast Mana Transfer (10 Mana, 3 AP). / You give 39 Mana to Mira Fenwick, who gains 46.",
+            new SpellCast(You, Mira, Cast("mana-transfer", "Mana Transfer"), 3, 2), new ManaLost(You, 10, Cast("mana-transfer", "Mana Transfer"), You), new ManaLost(You, 39, Cast("mana-transfer", "Mana Transfer"), null),
+            new ManaRestored(Mira, 46, Cast("mana-transfer", "Mana Transfer"))),
+        Says(None, "Mira Fenwick gives 39 Mana to you, who gain 46.", new ManaLost(Mira, 39, Cast("mana-transfer", "Mana Transfer"), null), new ManaRestored(You, 46, Cast("mana-transfer", "Mana Transfer"))),
         Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from you and shares it among the enemies.", new ManaLost(You, 12, Sunder, Foe), new ManaRestored(Foe, 12, Sunder)),
         Says("You restores Ki (3/4).", "You restore Ki (3/4).", new KiRestored(You, 1, 3, Rally)),
         Says(None, "You gain 2 Blood Supplies (3 left).", new BloodSuppliesChanged(You, 2, 3, Rally)),
@@ -253,6 +303,10 @@ public class BattleStoryTests
             Lost(You, 40, Lasting("item:b", "Berserker's Brew")), new EffectEnded(You, new("item:b", "Berserker's Brew", new BattleEffect.DelayedLoss(20)))),
         Says("Enemy 1 loses HP as Berserker's Brew ends.", "Bandit Captain loses 40 HP as Berserker's Brew ends (3 absorbed).",
             Lost(Foe, 40, Lasting("item:b", "Berserker's Brew"), absorbed: 3), new EffectEnded(Foe, new("item:b", "Berserker's Brew", new BattleEffect.DelayedLoss(20)))),
+        // HP above a raised maximum that falls back, and above one that is lowered.
+        Says(None, "You lose 40 HP as Verdant Renewal ends.", new EffectEnded(You, new("spell:verdant-renewal", "Verdant Renewal", new BattleEffect.Held(new MaxHpPercent { Amount = 10 }))), Lost(You, 40, Lasting("spell:verdant-renewal", "Verdant Renewal"))),
+        Says(None, "Bandit Captain gains Withering Touch for 2 turns. / Bandit Captain loses 40 HP to Withering Touch.",
+            Began(Foe, "spell:withering-touch", "Withering Touch", new BattleEffect.Held(new MaxHpPercent { Amount = -10 }), 2, You), Lost(Foe, 40, Lasting("spell:withering-touch", "Withering Touch"))),
         Says("Burning Brand sets Enemy 1 burning.", "Burning Brand sets Bandit Captain burning.", Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You)),
         Says("Frostbound Ring slows You.", "Frostbound Ring slows you.", Began(You, "artifact-slow:enemy-1", "Frostbound Ring", new BattleEffect.AttributePercent(AttributeKeys.Speed, -10), 2, Foe)),
         Says("Venomglass Vial poisons Enemy 1.", "Venomglass Vial poisons Bandit Captain.", Began(Foe, "artifact-poison:player", "Venomglass Vial", new BattleEffect.Poison(0, 3), 3, You)),
@@ -287,6 +341,19 @@ public class BattleStoryTests
             Began(You, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(You, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
             Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
             Began(Wolf, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 3, You)),
+        Says(None, "Bandit Captain can't be healed for 2 turns.", Began(Foe, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 2, You)),
+        // What a spell leaves waiting: a charge on a weapon, what the next spell gets, an answer, what comes at each of an enemy's turns.
+        Says("You enchants their next melee attack with Knocked.", "Knocked charges your weapon for 1 attack.", Began(You, "spell:knocked", "Knocked", new BattleEffect.Charge(new(), Waiting) { Left = 1 }, null, You)),
+        Says(None, "Flame Blade charges Mira Fenwick's weapon for 2 turns.", Began(Mira, "spell:flame-blade", "Flame Blade", new BattleEffect.Charge(new(), Waiting), 2, You)),
+        Says(None, "Pierce In charges Bandit Captain's weapon for 3 attacks within 1 turn.", Began(Foe, "spell:pierce-in", "Pierce In", new BattleEffect.Charge(new(), Waiting) { Left = 3 }, 1, Foe)),
+        Says(None, "Mana Focus waits for your next spell.", Began(You, "spell:mana-focus", "Mana Focus", new BattleEffect.NextSpell(new() { PowerPercent = 15 }, 0), 2, You)),
+        Says("You gains Burning Cloak for 2 turns.", "You gain Burning Cloak for 2 turns.", Began(You, "spell:burning-cloak", "Burning Cloak", new BattleEffect.Trigger(new(), Waiting), 2, You)),
+        Says(None, "Suffocate takes hold of Bandit Captain for 2 turns.", Began(Foe, "spell:suffocate", "Suffocate", new BattleEffect.Trigger(new(), Waiting) { Harms = true }, 2, You)),
+        Says(None, "You can't be healed for 1 turn.", Began(You, "spell:solar-condemnation", "Solar Condemnation", new BattleEffect.Held(new HealingDisabled()), 1, Foe)),
+        Says(None, "Bandit Captain can't flee for 2 turns.", Began(Foe, "spell:swirling-eddy", "Swirling Eddy", new BattleEffect.Held(new FleeDisabled()), 2, You)),
+        Says(None, "You can't cast spells for 1 turn.", Began(You, "spell:aether-severance", "Aether Severance", new BattleEffect.Held(new SpellcastingDisabled()), 1, Foe)),
+        Says(None, "No single-target attack or spell can reach you for 1 turn.", Began(You, "spell:shadow-step", "Shadow Step", new BattleEffect.Held(new Untargetable()), 1, You)),
+        Says(None, "You gain Elemental Screen for 3 turns.", Began(You, "spell:elemental-screen", "Elemental Screen", new BattleEffect.Held(new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"] }), 3, You)),
         Says(None, "You gain Watchtower for 2 turns.", Began(You, "watchtower", "Watchtower", new BattleEffect.DamagePercent(10), 2, You)),
         Says("You is stunned by Rally the Line.", "You are stunned by Rally the Line.", Began(You, "hero:rally:stun", "Stunned", new BattleEffect.Stun(), 1, Foe)),
         Says("You challenges Enemy 1 to a protected duel.", "You challenge Bandit Captain to a protected duel.", Began(You, "hero:x:duel", "Duel", new BattleEffect.Duel(Foe), 2, You), Began(Foe, "hero:x:duel", "Duel", new BattleEffect.Duel(You), 2, You)),
@@ -307,6 +374,23 @@ public class BattleStoryTests
         Says(None, "Panacea frees you: no AP lost on your next turn.", new LossesLifted(You, new(1), Pack("panacea"))),
         Says("You attacks Enemy 1 with Longsword: 0 damage. / You unravels Barkskin Tonic.", "You attack Bandit Captain with Longsword: 0 damage. / You unravel Bandit Captain's Barkskin Tonic.", Lands(You, Foe), new EffectDispelled(Foe, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
         Says(None, "Bandit Captain activates Unravel. / Bandit Captain unravels your Barkskin Tonic.", new SkillUsed(Foe, You, Class("x", "Unravel"), 2), new EffectDispelled(You, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
+        Says(None, "Dispel Magic finds no buff to end on Bandit Captain.", new NothingToDispel(Foe, Cast("dispel-magic", "Dispel Magic"))),
+        Says(None, "Dispel Magic finds no buff to end on you.", new NothingToDispel(You, Cast("dispel-magic", "Dispel Magic"))),
+        Says(None, "Oblivion Needle unravels Bandit Captain's Barkskin Tonic.", new EffectDispelled(Foe, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Cast("oblivion-needle", "Oblivion Needle"))),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns.", Taken(Foe, You, "x"), Has(You, "x", 2)),
+        Says(None, "Umbral Hook steals your Barkskin Tonic: Bandit Captain has it now.", Taken(You, Foe, "x"), Has(Foe, "x", null)),
+        // Its first source's own sentence isn't said of the thief, and a source without one is told all the same.
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: Mira Fenwick has it for 1 turn.", Taken(Foe, Mira, "artifact:enemy-1:rally"), Has(Mira, "artifact:enemy-1:rally", 1)),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 3 turns.", Taken(Foe, You, "equipment:x:damage-buff"), Has(You, "equipment:x:damage-buff", 3)),
+        // Of one source it is one sentence; of two who had it, two.
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 4 turns.", Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Foe, You, "x"), Taken(Foe, You, "x"), Has(You, "x", 4)),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. / Umbral Hook steals Highway Bandit 1's Barkskin Tonic: you have it for 2 turns.",
+            Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Other, You, "x"), Has(You, "x", 2)),
+        // The thief has a better one already.
+        Says(None, "Umbral Hook unravels Bandit Captain's Barkskin Tonic. / You gain Barkskin Tonic for 2 turns.", Taken(Foe, You, "x"), Has(You, "y", 2)),
+        Says(None, "Umbral Hook unravels Bandit Captain's Barkskin Tonic.", Taken(Foe, null, "x"), Taken(Foe, null, "x")),
+        Says(None, "Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. / Umbral Hook unravels Bandit Captain's Barkskin Tonic. / Mira Fenwick gains Barkskin Tonic for 2 turns.",
+            Taken(Foe, You, "x"), Has(You, "x", 2), Taken(Foe, null, "x"), Has(Mira, "x", 2)),
         Says(None, "Unravel unravels your Barkskin Tonic.", new EffectDispelled(You, new("x", "Barkskin Tonic", new BattleEffect.DamagePercent(5)), Class("x", "Unravel"))),
         Says("Enemy 1 resists the stun from Paralytic Toxin.", "Bandit Captain resists the stun from Paralytic Toxin.", new EffectRefused(Foe, new("x", "Stunned", new BattleEffect.Stun()), Pack("paralytic-toxin"))),
         Says(None, "Bandit Captain can't be Frozen.", new EffectRefused(Foe, new("x", "Frozen", Status("frozen")), Rally)),
@@ -448,6 +532,43 @@ public class BattleStoryTests
         Assert.Equal(["Combat begins against Grey Wolf ×2, Bandit."], Told([Of(Foe), One("enemy-2", "Bandit", BattleSide.Enemies), Of("enemy-3")], new BattleBegan()));
     }
 
+    /// <summary>What a spell's button says (GM7 step A8; the picker that shows it is step C3's): that it is cast, or why it can't be.</summary>
+    [Fact]
+    public void ASpellsButtonSaysWhyItCannotBeCast()
+    {
+        var battle = Field();
+        string Says(Refusal? why, string target = Spell.Enemy) => BattleTexts.Cast(new() { Target = target }, why, battle);
+        Assert.Equal("Cast", Says(null));
+        Assert.Equal(["Choose an enemy", "Choose yourself or an ally", "Choose an ally", "Choose a fallen ally", "Choose yourself or an ally", "Choose an enemy, yourself or an ally"],
+            new[] { Spell.Enemy, Spell.Ally, Spell.OtherAlly, Spell.FallenAlly, Spell.AnyAlly, Spell.EnemyOrAlly }.Select(target => Says(Refusal.NoTarget, target)));
+        Assert.Equal(["You don't know this spell", "Only others can cast it", "Your race can't cast spells", "No second target", "No defeated enemy", "Its creature isn't in the game yet",
+            "Summon already active", "It can't be cast yet", "Not enough AP", "Not enough Mana", "Not enough HP"],
+            new[] { Refusal.NotItsSpell, Refusal.OthersSpell, Refusal.RaceCannotCast, Refusal.NoSecondTarget, Refusal.NoFallenEnemy, Refusal.NoSuchCreature,
+                Refusal.TooManySummons, Refusal.SpellUnfinished, Refusal.TooFewActionPoints, Refusal.TooLittleMana, Refusal.TooFewHp }.Select(why => Says(why)));
+        // Those of every action, in their words.
+        Assert.Equal(["Answer the question first", "A class or a skill forbids it", "It isn't your turn"], new[] { Refusal.AnswerFirst, Refusal.Forbidden, Refusal.NotItsTurn }.Select(why => Says(why)));
+        // What keeps the one whose turn it is from casting, and from fleeing, by its name (step A24).
+        void Bears(string name, Effect effect) => battle.Current!.Effects = [new($"spell:{name}", name, new BattleEffect.Held(effect))];
+        Bears("Aether Severance", new SpellcastingDisabled());
+        Assert.Equal((Refusal.Forbidden, null, "Aether Severance forbids it"), (battle.WhyNotCast("test-spell"), battle.WhyNotRun, Says(Refusal.Forbidden)));
+        Bears("Swirling Eddy", new FleeDisabled());
+        Assert.Equal((Refusal.HeldFast, "Swirling Eddy keeps you from fleeing"), (battle.WhyNotRun, BattleTexts.Why(Refusal.HeldFast, battle, Battle.RunCost, ActionRestriction.Run)));
+    }
+
+    /// <summary>A raised maximum takes HP as it ends, a lowered one as it comes, which its bearer still has then (GM7 step A24).</summary>
+    [Fact]
+    public void ALoweredMaximumTakesHpAsItComes()
+    {
+        var battle = Field();
+        TimedEffect Of(double amount) => new("spell:touch", "Withering Touch", new BattleEffect.Held(new MaxHpPercent { Amount = amount }));
+        string Told(TimedEffect bears)
+        {
+            battle.Find(Foe)!.Effects = [bears];
+            return string.Join(" / ", BattleStory.Tell(battle, [Lost(Foe, 40, Lasting("spell:touch", "Withering Touch"))]).Select(line => line.Text));
+        }
+        Assert.Equal(("Bandit Captain loses 40 HP to Withering Touch.", "Bandit Captain loses 40 HP as Withering Touch ends."), (Told(Of(-10)), Told(Of(10))));
+    }
+
     // What says nothing in the log, and where a player sees it instead.
     static readonly Dictionary<Type, string> Silent = new()
     {
@@ -482,8 +603,8 @@ public class BattleStoryTests
             TurnBegan => LineKind.Turn,
             HpLost or StrikeLanded or StruckAgain or PowerReleased or Reacted or BurdenShared { Healing: false } or TrapSprung { Trap: TrapKind.Spring or TrapKind.SpellRune } => LineKind.Hit,
             HpRestored or ManaRestored or Meditated or KiRestored or BurdenShared => LineKind.Heal,
-            ElementsReacted or Summoned => LineKind.Spell,
-            StrikeMissed or EscapeTried => LineKind.Miss,
+            ElementsReacted or Summoned or SpellCast or SpellCarried or SpellRepeated => LineKind.Spell,
+            StrikeMissed or SpellMissed or EscapeTried => LineKind.Miss,
             Fell or KillCredited or WentHome => LineKind.Fall,
             _ => LineKind.Note,
         };

@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Town of Cinder Isle",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-cinder-isle-near",
+        "models/map/towns/town-cinder-isle-mid",
+        "models/map/towns/town-cinder-isle-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 16.4,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 0,
+    "behind": 15,
+    "before": 13.7,
+    "covers": false
+  }
+}

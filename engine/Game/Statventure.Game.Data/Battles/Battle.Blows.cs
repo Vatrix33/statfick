@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -29,7 +30,7 @@ public enum Refusal
     /// <summary>The fighter's side has as many traps laid as it may (<see cref="Battle.TrapsOf"/>, <see cref="Battle.TrapLimitOf"/>).</summary>
     TooManyTraps,
 
-    /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="BattleStatus.HoldsFast"/>).</summary>
+    /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="Battle.HeldBy"/>).</summary>
     HeldFast,
 
     /// <summary>A class or a running skill of the fighter's forbids such an action (<see cref="ActionRestriction"/>).</summary>
@@ -53,10 +54,10 @@ public enum Refusal
     /// <summary>The skill foretells what its target will do, and nothing was said (<see cref="Battle.Foretellable"/>).</summary>
     NothingForetold,
 
-    /// <summary>The skill costs HP, and only the last one is left.</summary>
+    /// <summary>The skill or the spell costs HP, and only the last one is left.</summary>
     TooFewHp,
 
-    /// <summary>Less Mana than the skill costs.</summary>
+    /// <summary>Less Mana than the skill or the spell costs.</summary>
     TooLittleMana,
 
     /// <summary>Less Ki than the skill costs.</summary>
@@ -67,6 +68,30 @@ public enum Refusal
 
     /// <summary>Less money than the skill costs.</summary>
     TooLittleMoney,
+
+    /// <summary>The fighter's race casts no spells (an Undead's).</summary>
+    RaceCannotCast,
+
+    /// <summary>The fighter knows no such spell.</summary>
+    NotItsSpell,
+
+    /// <summary>The spell is only for others to cast (<see cref="Magic.Spell.Casters"/>).</summary>
+    OthersSpell,
+
+    /// <summary>The second target can't be one: nothing the fighter holds carries the spell on, or there is no other whom it can be cast on.</summary>
+    NoSecondTarget,
+
+    /// <summary>The spell uses up fallen enemies, and too few lie there.</summary>
+    NoFallenEnemy,
+
+    /// <summary>The game has no file for the creature the spell calls (GM7-10: until GM9).</summary>
+    NoSuchCreature,
+
+    /// <summary>As many of the spell's creature stand on the fighter's side as may.</summary>
+    TooManySummons,
+
+    /// <summary>The spell does something that has no rule yet (<see cref="Magic.LaterSteps"/>).</summary>
+    SpellUnfinished,
 }
 
 /// <summary>
@@ -85,7 +110,7 @@ public sealed partial class Battle
     public const double OffHandShare = 0.25;
 
     // Why the one whose turn it is can't do something (ActionRestriction's names) that costs so much and needs nothing else; none:
-    // it can. What a spell forbids comes here too (GM7: fear, the old flee-disabled).
+    // it can. What a spell forbids comes here too: casting (SilencersOf), with GM7's step A13 what fear does. That somebody can't flee is asked in WhyNotRun (HeldBy).
     Refusal? WhyNotAct(double cost, string action) =>
         Waiting is not null ? Refusal.AnswerFirst
         : Current is not { Alive: true } fighter ? Refusal.NotItsTurn
@@ -97,7 +122,8 @@ public sealed partial class Battle
     bool IsForbidden(Fighter fighter, string action) => ForbidderOf(fighter, action) is not null;
 
     Cause? ForbidderOf(Fighter fighter, string action) =>
-        ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause).FirstOrDefault();
+        ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause)
+            .Concat(action == ActionRestriction.Spell ? SilencersOf(fighter) : []).FirstOrDefault();
 
     /// <summary>
     /// The passive, skill or effect that forbids the one whose turn it is an action (<see cref="ActionRestriction"/>'s names), for the
@@ -150,6 +176,9 @@ public sealed partial class Battle
         if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
+            Missed(attacker, target, loadout.Primary);
+        AttackMade(attacker);
+        if (!landed)
             Consoled(attacker);
         attacker.Classes = attacker.Classes.Strike(target.Id);
         Aftermath(attacker, ranForIt);
@@ -168,9 +197,10 @@ public sealed partial class Battle
             double Damage(bool critical)
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
-                return Landing(hit, target);
+                // What charges the weapon strikes with it.
+                return Landing(hit with { Foreseen = true }, target) + ForeseenCharges(attacker, target, weapon, offHand, charge);
             }
-            return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers),
+            return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers) * (1 - CombatRules.Chance(MissChance(target, KindOf(weapon))) / 100),
                 numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
         }
         return loadout.OffHand is { } second ? [Of(loadout.Primary, false), Of(second, true)] : [Of(loadout.Primary, false)];
@@ -228,7 +258,8 @@ public sealed partial class Battle
     {
         var (own, theirs) = (ValuesOf(attacker), ValuesOf(target));
         var race = target.Sheet.Race ?? "";
-        var percent = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount)
+        var taken = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount);
+        var percent = taken
             + (own.Attributes.Speed > theirs.Attributes.Speed ? EffectsOf<DamagePercentVsSlower>(weapon).Sum(effect => effect.Amount) : 0)
             + EffectsOf<DamagePercentVsRace>(weapon).Where(effect => effect.RaceIds.Contains(race)).Sum(effect => effect.Amount)
             + EffectsOf<DamagePercentVsWounded>(weapon).Where(effect => target.Sheet.Hp <= theirs.MaxHp * effect.HpPercent / 100)
@@ -249,12 +280,13 @@ public sealed partial class Battle
         pierce += EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault()?.ArmorPiercePercent ?? 0;
         if (offHand)
             pierce += EffectsOf<OffhandArmorPiercePercent>(weapon).Sum(effect => effect.Amount);
+        pierce += PierceOf(ChargesOn(attacker, weapon));
         var boosted = !offHand && EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault() is { } boost && IsBoosted(boost, attack)
             ? 1 + (critical ? boost.CriticalAmount : boost.Amount) / 100 : 1;
         var twice = !offHand && EffectsOf<SecondStrike>(weapon).FirstOrDefault() is { } second ? 1 - second.Amount / 100 : 1;
         var share = weapon.Item?.ElementShare;
         var element = attacker.Traits.AttackElement ?? weapon.Item?.Element ?? Physical;
-        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice), share is null ? [element] : [element, share.Element],
+        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice) + EachHitMore(attacker) * Math.Max(0, 1 + taken / 100), share is null ? [element] : [element, share.Element],
             KindOf(weapon), attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),
@@ -273,12 +305,13 @@ public sealed partial class Battle
     // Gives whether it landed.
     bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
     {
+        Strikes(attacker, KindOf(weapon));
         var numbers = NumbersOf(attacker, weapon);
         var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
         if (boost is not null)
             attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
         var chance = CritChance(attacker, target, weapon, numbers);
-        if (!NeverMisses(target, numbers) && !Roll(HitChance(attacker, target, weapon, numbers, hitPercent)))
+        if (!NeverMisses(target, numbers) && (!Roll(HitChance(attacker, target, weapon, numbers, hitPercent)) || Eludes(target, weapon)))
         {
             Tell(new StrikeMissed(attacker.Id, target.Id, weapon, offHand));
             // Phantom Step Pin: the one it missed strikes harder next time.
@@ -323,6 +356,7 @@ public sealed partial class Battle
         if (EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault() is { } star && target.Alive && attacker.Alive)
             Hurt(hit with { Power = hit.Power * star.Amount / 100, Elements = BasicLight, Kind = HitKind.Extra, Critical = false, SecondShare = 0 }, target);
         ClassesStrike(attacker, target, hit, offHand, dealt, critical);
+        var whole = dealt;
         // Noble Hero: the same amount again, a hit like the first in all but the draws.
         if (!offHand && dealt > 0 && target.Alive && attacker.Alive && EffectsOf<SecondStrike>(weapon).Any())
         {
@@ -335,7 +369,10 @@ public sealed partial class Battle
                 WeaponEffectsOn(attacker, target, weapon, again, factor, charge, false);
                 ClassesStrike(attacker, target, hit, offHand, again, critical: false);
             }
+            whole += again;
         }
+        Discharge(attacker, target, weapon, offHand, whole, charge);
+        Answer(attacker, target, hit.Kind, whole);
         // Rootbark's autumn.
         if (dealt > 0 && hit.Kind == HitKind.Melee && target.Alive)
             foreach (var (turning, _, _, cause, _) in On<BattleEffect.MeleeRetaliation>(target))
@@ -350,7 +387,7 @@ public sealed partial class Battle
     /// bonuses are in the blow already. Gives whom it hurt.
     /// </summary>
     List<Fighter> Splash(Fighter attacker, Fighter struck, Weapon weapon, double amount) =>
-        amount > 0 ? [.. OpponentsOf(attacker).Where(foe => foe != struck).ToList()
+        amount > 0 ? [.. WithinReachOf(attacker).Where(foe => foe != struck).ToList()
             .Where(foe => Hurt(new(amount, [weapon.Item?.Element ?? Physical], HitKind.Extra, attacker, CauseOf(attacker, weapon)) { Settled = true }, foe) > 0)] : [];
 
     /// <summary>
@@ -370,12 +407,7 @@ public sealed partial class Battle
             foreach (var (item, brooch) in ArtifactEffects<MeleeThornsPercent>(target).ToList())
                 Prick(attacker, target, dealt * brooch.Amount / 100, item);
         }
-        var drinking = Rules.Items.WornDefenseItems(attacker.Sheet).Where(item => item.Lifesteal > 0).ToList();
-        if (drinking.Count > 0)
-            Heal(attacker, dealt * drinking.Sum(item => item.Lifesteal) / 100, Of(drinking[0]), attacker);
-        var leeches = ArtifactEffects<WeaponLifestealPercent>(attacker).ToList();
-        if (leeches.Count > 0)
-            Heal(attacker, Math.Floor(dealt * leeches.Sum(leech => leech.Effect.Amount) / 100), Of(leeches[0].Item), attacker);
+        FeedByGear(attacker, 0, dealt);
         if (!attacker.Alive)
             return;
         foreach (var (item, brand) in ArtifactEffects<OnHitBurn>(attacker).ToList())
@@ -395,10 +427,24 @@ public sealed partial class Battle
             Put(target, Lasting(target, $"artifact-poison:{attacker.Id}", item.Name, new BattleEffect.Poison(0, venom.Amount), venom.DurationTurns, attacker));
     }
 
+    // What armour and artifacts heal their wearer by of its weapon's damage. What a charge adds to a strike is healed as it is done, as much more as the whole attack gives (GM7-100).
+    void FeedByGear(Fighter attacker, double before, double after)
+    {
+        var drinking = Rules.Items.WornDefenseItems(attacker.Sheet).Where(item => item.Lifesteal > 0).ToList();
+        if (drinking.Count > 0)
+            Heal(attacker, MoreOf(drinking.Sum(item => item.Lifesteal), before, after), Of(drinking[0]), attacker);
+        var leeches = ArtifactEffects<WeaponLifestealPercent>(attacker).ToList();
+        if (leeches.Count > 0)
+            Heal(attacker, Math.Floor(MoreOf(leeches.Sum(leech => leech.Effect.Amount), before, after)), Of(leeches[0].Item), attacker);
+    }
+
+    // How much more a share in percent of so much damage is than the whole share of that before it.
+    static double MoreOf(double percent, double before, double after) => after * percent / 100 - Math.Floor(before * percent / 100);
+
     void Prick(Fighter attacker, Fighter target, double amount, GameItem item)
     {
         if (attacker.Alive)
-            Lose(attacker, ShareOf(amount, attacker, target), [Physical], Of(item), target);
+            Lose(attacker, ShareOf(amount, attacker, target, false, Physical), [Physical], Of(item), target);
     }
 
     // An effect that takes hold by chance: no draw where it couldn't.
@@ -435,7 +481,7 @@ public sealed partial class Battle
         if (IsRanged(weapon) && dealt > 0 && attacker.Alive)
             foreach (var (rain, share) in ArtifactEffects<RangedSplashPercent>(attacker).ToList())
                 foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
-                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null), [item?.Element ?? Physical], Of(rain), attacker));
+                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, attacker, true, item?.Element ?? Physical), [item?.Element ?? Physical], Of(rain), attacker));
         if (item is null)
             return;
         // Everybody this strike has hurt: a Kugelblitz marks them all.
@@ -495,6 +541,7 @@ public sealed partial class Battle
             return;
         foreach (var (item, orb) in ArtifactEffects<TurnStartStar>(fighter).ToList())
         {
+            // Like a spell's bolt at one of them, whichever: it is aimed at nobody, so it takes one in a Shadow Step too (GM7-94).
             var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert).ToList();
             if (foes.Count == 0 || _foretelling)
                 return;

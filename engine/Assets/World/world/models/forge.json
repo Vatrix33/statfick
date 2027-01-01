@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "world.model": 2,
+    "world.model-shape": 1,
+    "world.stance": 1
+  },
+  "name": "Hearth Home",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/hearth-near",
+        "models/map/buildings/hearth-mid",
+        "models/map/buildings/hearth-far"
+      ]
+    }
+  ],
+  "stance": {
+    "room": 9,
+    "turnWest": 180,
+    "turnEast": 180,
+    "seasons": [],
+    "seenFrom": 0,
+    "allFrom": 0,
+    "shadow": true,
+    "lies": false,
+    "tall": 14.3,
+    "covers": false
+  }
+}

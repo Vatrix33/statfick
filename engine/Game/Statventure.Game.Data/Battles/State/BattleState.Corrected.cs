@@ -94,7 +94,7 @@ public sealed partial record BattleState
     // Whether every number in a record is one, and none beyond reason. The kinds of effects are many, so it looks at them by their fields.
     static bool IsSound(object? value) => value switch
     {
-        null or string or bool or int or Enum => true,
+        null or string or bool or int or long or Enum => true,
         double number => Math.Abs(number) <= Most,
         IDictionary map => map.Values.Cast<object?>().All(IsSound),
         IEnumerable list => list.Cast<object?>().All(IsSound),

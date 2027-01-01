@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.rise-again": 1
+  },
+  "name": "Flame Rebirth",
+  "element": "fire",
+  "tier": 4,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 43,
+  "priceSilver": 5500,
+  "power": {
+    "base": 19,
+    "primary": "wisdom",
+    "primaryRatio": 1.13,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.rise-again",
+      "to": "ally",
+      "turns": 3,
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Mark yourself or an ally with the phoenix: if they fall within the next {turns} turns, they rise again with {power} HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1540
+}

@@ -34,11 +34,17 @@ public sealed record KnownSpell
     /// <summary>The ranks it has in an attribute (one of <see cref="Spell.AllAugments"/>).</summary>
     public int RanksIn(string attribute) => Ranks.GetValueOrDefault(attribute);
 
+    /// <summary>All its ranks together.</summary>
+    public int AllRanks => Ranks.Values.Sum();
+
+    /// <summary>What comes back when its ranks are undone, by a reset or as it is unlearned: half of what was paid for them (SP13), a half Silver dropped.</summary>
+    public long PaidBack => AllRanks > 0 ? Math.Max(0, PaidSilver) / 2 : 0;
+
     /// <summary>
     /// The spell as the game opens it, silently, as the rest of the sheet (<see cref="SheetCorrection"/>): no attribute above its limit, not more
     /// than ten ranks together (those at the end of <see cref="Spell.AllAugments"/> go first), none below 1, none in something that can't be
-    /// raised; what was paid 0 or more. Ranks in something the spell doesn't offer stay here, where the data isn't asked (GM7-45: they go
-    /// as the character opens, with their part of what was paid; A17's).
+    /// raised; what was paid 0 or more. Ranks in something the spell doesn't offer stay here, where the data isn't asked:
+    /// <see cref="OnlyOffered"/> takes them off.
     /// The very same when nothing was wrong.
     /// </summary>
     public KnownSpell Corrected()
@@ -53,6 +59,18 @@ public sealed record KnownSpell
             }
         var corrected = this with { Ranks = ranks, PaidSilver = Math.Max(0, PaidSilver) };
         return corrected == this ? this : corrected;
+    }
+
+    /// <summary>
+    /// The spell without the ranks in what <paramref name="spell"/>, the data's, no longer offers since a mod or a new version changed it (GM7-45): they
+    /// go without a refund, and their part of what was paid with them, so that nothing comes back for them later either. Which rank was bought when,
+    /// and at which discount, isn't kept (one sum, GM7-P15), so each rank stands for the same part of it: with 2 of 5 ranks go two fifths, a part of
+    /// a Silver with them. The very same when it offers all it has.
+    /// </summary>
+    public KnownSpell OnlyOffered(Spell spell)
+    {
+        var ranks = Ranks.Where(rank => spell.Augments.Contains(rank.Key)).ToDictionary();
+        return ranks.Count == Ranks.Count ? this : this with { Ranks = ranks, PaidSilver = (long)((decimal)PaidSilver * ranks.Values.Sum() / Math.Max(1, AllRanks)) };
     }
 
     public bool Equals(KnownSpell? other) =>

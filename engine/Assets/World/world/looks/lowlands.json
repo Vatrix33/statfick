@@ -1,0 +1,15 @@
+{
+  "$types": {
+    "world.look": 1
+  },
+  "name": "Lowlands",
+  "regions": [
+    "alder-vale",
+    "stormwake-hills",
+    "mirrormere-basin",
+    "starpit-plain"
+  ],
+  "seasons": [],
+  "tones": {},
+  "some": []
+}

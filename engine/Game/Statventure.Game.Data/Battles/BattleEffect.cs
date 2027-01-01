@@ -59,6 +59,11 @@ namespace Statventure.Game.Data.Battles;
 [Subtype(44, typeof(Trap))]
 [Subtype(45, typeof(StatusWard))]
 [Subtype(46, typeof(SavedStatus))]
+[Subtype(47, typeof(Trigger))]
+[Subtype(48, typeof(Charge))]
+[Subtype(49, typeof(NextSpell))]
+[Subtype(89, typeof(Stands))]
+[Subtype(90, typeof(EachHitFlat))]
 public abstract partial record BattleEffect
 {
     BattleEffect()
@@ -385,8 +390,8 @@ public abstract partial record BattleEffect
     }
 
     /// <summary>
-    /// An effect of a class's that a skill has put on it and that no kind above says (GM5 step A8): it is read where the same kind is
-    /// read as it stands (<see cref="Battle"/>'s ClassEffects).
+    /// An effect of a class's that a skill or a spell has put on it and that no kind above says (GM5 step A8, GM7 step A9): it is read where
+    /// the same kind is read as it stands (<see cref="Battle"/>'s ClassEffects).
     /// </summary>
     /// <param name="Hits">After how many hits it is about it is used up; none: hits don't end it.</param>
     [NotAPackKind] [Record("battle.effect.held", 1)]
@@ -395,12 +400,35 @@ public abstract partial record BattleEffect
         public override bool Harmful => Effect switch
         {
             IncomingAttackDamagePercent e => e.Amount > 0,
-            IncomingWeaponHitAlways => true,
+            IncomingWeaponHitAlways or HealingDisabled or FleeDisabled or SpellcastingDisabled => true,
             TargetPriorityFlat e => e.Amount > 0,
+            TurnStartMaxHpLossPercent e => e.Amount > 0,
+            HealingManaPercent e => e.Amount < 0,
+            DamageLifestealPercent e => e.Amount < 0,
+            WeaponLifestealPercent e => e.Amount < 0,
+            IncomingElementDamagePercent e => e.Amount > 0,
+            IncomingWeaponHitPercent e => e.Amount > 0,
+            IncomingAttackMissChance e => e.Amount < 0,
+            DamageDealtPercent e => e.Amount < 0,
+            MaxHpPercent e => e.Amount < 0,
+            StatusFullAt => true,
+            HealingGivenPercent e => e.Amount < 0,
+            InterceptAllyAttackChance e => e.Amount < 0,
+            LowHpFury e => e.Amount < 0 || e.Evasion < 0,
             _ => false,
         };
 
-        internal override object Slot => (GetType(), Effect.GetType(), Effect is IncomingAttackDamagePercent e ? string.Join('+', e.AttackKinds) : "");
+        internal override object Slot => (GetType(), Effect.GetType(), Effect switch
+        {
+            IncomingAttackDamagePercent e => string.Join('+', e.AttackKinds),
+            IncomingAttackMissChance e => string.Join('+', e.AttackKinds),
+            IncomingElementDamagePercent e => $"{string.Join('+', e.Elements)} {string.Join('+', e.AttackKinds)}",
+            IncomingWeaponHitPercent e => e.WeaponType,
+            DamageDealtPercent e => $"{e.AgainstCaster} {e.Hits > 0} {string.Join('+', e.AttackKinds)}",
+            StatusFullAt e => e.Status,
+            InterceptAllyAttackChance e => $"{e.OnlySummoner} {string.Join('+', e.AttackKinds)}",
+            _ => "",
+        });
     }
 
     /// <summary>
