@@ -212,6 +212,13 @@ public class BattleSpellGuardsTests
         Bear(hero, Bearing("soaked"));
         Bear(friend, Bearing("soaked"), Guarding());
         Assert.Equal(("hero 1000 friend 500", true), (Whose(Attacks(table, hero, Hits)), Of<BattleEffect.SpellGuard>(friend) is not null));
+        // So is what comes after a spell it swallowed.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Casts(Spell.Nobody), Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies)) with { Element = "lightning" }, null, hero, friend, foe);
+        Bear(hero, Bearing("soaked"));
+        Bear(friend, Bearing("soaked"), Guarding());
+        Assert.Equal("hero 1000", Whose(Attacks(table, null, Hits)));
+        Assert.Equal("hero 1000 friend 500", Whose(table.Strike(HitOf(foe, "lightning"), hero)));
     }
 
     /// <summary>
@@ -251,6 +258,49 @@ public class BattleSpellGuardsTests
             var happened = Attacks(table, hero, Hits);
             Assert.Equal((struck, 1, 1), (Whose(happened), happened.OfType<SpellStopped>().Count(), friend.Effects.Count));
         }
+    }
+
+    /// <summary>
+    /// What comes with a defeat comes back once with all it brings, and not from the one the spell was aimed at where it is for the others; once its caster has fallen by it nobody else's guard is asked.
+    /// </summary>
+    [Fact]
+    public void WhatComesBackWithADefeatIsWhatWasForItsBearer()
+    {
+        static T Late<T>(T part) where T : SpellPart => part with { When = new() { Defeated = true } };
+        var spell = Casts(Spell.Enemy, Strikes(SpellPart.Target), Late(Strikes(SpellPart.OtherEnemies, 20)), Late(Burns(SpellPart.OtherEnemies)));
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Casts(Spell.Nobody), spell, null, hero, friend, foe);
+        Bear(friend, Guarding(60));
+        Hurt(hero, 500);
+        Assert.Equal(("hero 500 foe 120", "burning"), (Whose(Attacks(table, hero, Hits, Comes)), Borne(foe)));
+        (hero, friend, var third, foe) = (Hero(), Friend(), Friend(id: "third"), Foe());
+        table = Behind(Casts(Spell.Nobody), spell, null, hero, friend, third, foe);
+        Bear(friend, Guarding(60));
+        Bear(third, Guarding(60));
+        Hurt(hero, 500);
+        Hurt(foe, 100);
+        var happened = Attacks(table, hero, Hits, NoArtifact);
+        Assert.Equal(("hero 500 foe 100", 1), (Whose(happened), happened.OfType<SpellStopped>().Count()));
+        // Another than the one it is aimed at falls.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Casts(Spell.Nobody), Casts(Spell.Enemy, Strikes(SpellPart.AllEnemies), Late(Strikes(SpellPart.OtherEnemies, 20))), null, hero, friend, foe);
+        Bear(hero, Guarding(60));
+        Hurt(friend, 500);
+        Assert.Equal("foe 600 friend 500", Whose(Attacks(table, hero, Hits)));
+    }
+
+    /// <summary>One whom a spell at everybody reaches only as it goes on, since the one its caster duelled has fallen, is asked then.</summary>
+    [Fact]
+    public void WhomASpellReachesLateIsAskedThen()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Casts(Spell.Nobody), Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies), Strikes(SpellPart.AllEnemies, 50)), null, hero, friend, foe);
+        Bear(hero, For(9, new BattleEffect.Duel("foe"), "duel"));
+        Bear(foe, For(9, new BattleEffect.Duel("hero"), "duel"));
+        Bear(friend, Guarding());
+        Hurt(hero, 500);
+        var happened = Attacks(table, null, Hits);
+        Assert.Equal(("hero 500", 1), (Whose(happened), happened.OfType<SpellStopped>().Count()));
     }
 
     /// <summary>A spell that Lament carries on is one spell still: where both it is meant for taunt their way to one, that one's guard keeps both off.</summary>
@@ -340,7 +390,7 @@ public class BattleSpellGuardsTests
         Assert.Equal((60, 100), (Status(foe, "burning").Amount, Status(friend, "burning").Amount));
     }
 
-    /// <summary>GM7-P9: "What is thrown back … sets off no reaction", though it lays what it brings, which a later one meets.</summary>
+    /// <summary>GM7-P9: what comes back is an answer, and "an answer to a blow and what a worn thing casts set off no reaction"; it lays what it brings all the same, which a later one meets.</summary>
     [Fact]
     public void WhatComesBackSetsOffNoReaction()
     {
@@ -368,7 +418,7 @@ public class BattleSpellGuardsTests
 
     /// <summary>
     /// What comes back is what would have struck the bearer: its conditions, and what it does more, are asked of them, not of the caster it strikes now (A11-Q1). Tidal Lash "also strikes every other
-    /// enemy that is Soaked", Flame Spiral strikes the Burning harder.
+    /// Soaked enemy for 40%", Flame Spiral strikes the Burning harder.
     /// </summary>
     [Fact]
     public void WhatComesBackAsksItsBearer()
@@ -444,13 +494,16 @@ public class BattleSpellGuardsTests
         Assert.Equal((0, 1), (friend.Effects.Count, ((BattleEffect.Held)foe.Effects.Single().Effect).Hits));
     }
 
-    /// <summary>A drawn strike that comes back brings what it would have brought, not what comes with a later one.</summary>
+    /// <summary>A drawn strike that comes back brings what it would have brought, not what comes with a later one. One that is a share of the damage before it is that share, at the power it comes back with.</summary>
     [Fact]
     public void ADrawnStrikeBringsItsOwnAlone()
     {
         var (hero, foe) = (Hero(), Foe());
         var table = Behind(Known(Reversal), Casts(Spell.Nobody, Strikes(SpellPart.RandomEnemy), Strikes(SpellPart.RandomEnemy, 50), Burns(SpellPart.RandomEnemy)), null, hero, foe);
         Assert.Equal(("foe 600 foe 300", "burning"), (Whose(Attacks(table, null, 0, 0, Comes)), Borne(foe)));
+        (hero, var friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Known(Reversal), Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Damage { To = SpellPart.RandomEnemy, DamagePercent = 50 }), null, hero, friend, foe);
+        Assert.Equal("friend 1000 foe 300", Whose(Attacks(table, friend, Hits, 0)));
     }
 
 
@@ -516,23 +569,24 @@ public class BattleSpellGuardsTests
 
     /// <summary>
     /// An attack at an image is made all the same, with a weapon as by a skill: it is the "next attack or spell" a Reprimand waits for, as one that misses is (GM7-97), and one of those a weapon
-    /// counts.
+    /// counts; and what its armour has gathered for it is gone.
     /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void AnAttackAtAnImageIsMade(bool skill)
     {
-        const string Moneyshot = "weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1";
+        const string Moneyshot = "weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1", Cycle = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", Charge = $"{Cycle}/damage-charge";
         foreach (var (draws, struck) in new (double[], bool)[] { ([0.49], false), (ClassScenes.Lands, true) })
         {
-            var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(AppliedEffect.Target, new WeaponStrike()))), worn: Holding(Moneyshot)), ClassScenes.Foe());
+            var (hero, foe) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.To(AppliedEffect.Target, new WeaponStrike()))), worn: Holding(Moneyshot) with { Armor = Cycle }), ClassScenes.Foe());
+            hero.Tally = hero.Tally with { Charges = new Dictionary<string, int> { [Charge] = 3 } };
             var table = ClassScenes.Begun(hero, foe);
             hero.Effects = [For(9, new BattleEffect.Held(new DamageDealtPercent { Amount = -30, Hits = 1 }, 1), "reprimand")];
             foe.Effects = struck ? [] : [For(9, new BattleEffect.Images(50, 1), "mirror")];
             var happened = skill ? table.Use(foe, draws) : table.Do(battle => battle.Attack(foe), draws);
             Assert.Equal((struck, !struck), (happened.OfType<StrikeLanded>().Any(), happened.OfType<ImageStruck>().Any()));
-            Assert.Equal((0, 1), (hero.Effects.Count, hero.Tally.CountedAttacks));
+            Assert.Equal((0, 1, 0), (hero.Effects.Count, hero.Tally.CountedAttacks, hero.Tally.Charges.GetValueOrDefault(Charge)));
         }
     }
 
@@ -601,6 +655,25 @@ public class BattleSpellGuardsTests
         Assert.Equal("foe 1000", Whose(Attacks(table, foe, Hits)));
     }
 
+    /// <summary>Nothing of it goes past the rod to the others (L6): not what Electrocute would carry on to them, nor what comes with a defeat; so their guards aren't asked.</summary>
+    [Fact]
+    public void NothingGoesPastARod()
+    {
+        foreach (var (spell, hp, struck) in new[]
+        {
+            (Casts(Spell.Nobody, Strikes(SpellPart.AllEnemies)), 5000, "friend 500"),
+            (Casts(Spell.Enemy, Strikes(SpellPart.Target), Strikes(SpellPart.OtherEnemies, 50) with { When = new() { Defeated = true } }), 300, "friend 300"),
+        })
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = Behind(Casts(Spell.Nobody), spell with { Element = "lightning" }, null, hero, friend, foe);
+            Bear(hero, Bearing("soaked"), Guarding());
+            Bear(friend, Bearing("soaked"), For(9, new BattleEffect.DrawSpells(["lightning"], -50, 0), "rod"));
+            Hurt(friend, hp);
+            Assert.Equal((struck, "soaked, Test"), (Whose(Attacks(table, spell.Target == Spell.Enemy ? hero : null, Hits)), Borne(hero)));
+        }
+    }
+
     /// <summary>Of two rods the one a spell is aimed at has it, else the first in the battle's order. Lament's second enemy is none then: all of it strikes the rod, once.</summary>
     [Fact]
     public void OneRodHasItAll()
@@ -663,7 +736,7 @@ public class BattleSpellGuardsTests
         Assert.Equal((0, "friend 1000 friend 1000 friend 1000"), (friend.Effects.Count, Whose(Attacks(table, friend, Hits))));
     }
 
-    /// <summary>Spellward Dome on every ally; L3: "an enemy spell at everybody uses it up on each". A blow leaves it, and one for two spells holds for two.</summary>
+    /// <summary>Spellward Dome on every ally; L3: an enemy's spell at everybody uses up each ally's. A blow leaves it, and one for two spells holds for two.</summary>
     [Fact]
     public void ASpellAtEverybodyUsesUpEachOnesWard()
     {

@@ -179,6 +179,7 @@ public sealed partial class Battle
     {
         if (!StrikesImage(attacker, target, attack))
             return false;
+        LetGo(attacker);
         StrikeMade(attacker, weapon, offHand: false);
         return true;
     }
