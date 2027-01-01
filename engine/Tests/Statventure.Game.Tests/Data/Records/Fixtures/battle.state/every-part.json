@@ -64,6 +64,17 @@
     "battle.effect.trap": 1,
     "battle.effect.status-ward": 1,
     "battle.effect.status": 1,
+    "battle.effect.trigger": 1,
+    "spell.trigger": 1,
+    "spell.condition": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "battle.cast": 1,
+    "battle.effect.charge": 1,
+    "spell.charge": 1,
+    "spell.more": 1,
+    "battle.effect.next-spell": 1,
+    "spell.next-spell": 1,
     "battle.waiting-losses": 1,
     "battle.class-state": 1,
     "battle.class-state.skill": 1,
@@ -907,13 +918,222 @@
           "unpreventable": false,
           "incurable": false,
           "aftermath": []
+        },
+        {
+          "key": "key 46",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.trigger",
+            "part": {
+              "to": "text 18",
+              "when": {
+                "status": "text 27",
+                "without": "text 28",
+                "hpBelowPercent": 124.25,
+                "races": [
+                  "text 25",
+                  "text 26"
+                ],
+                "noBuff": true,
+                "defeated": true,
+                "resisted": true,
+                "attackKinds": [
+                  "text 22",
+                  "text 23"
+                ]
+              },
+              "chance": 111.25,
+              "at": "text 8",
+              "attackKinds": [
+                "text 9",
+                "text 10"
+              ],
+              "element": "text 12",
+              "status": "text 13",
+              "turns": 119,
+              "uses": 120,
+              "usesEachTurn": 121,
+              "then": [
+                {
+                  "$type": "spell.damage",
+                  "to": "text 14",
+                  "percent": 115.25
+                },
+                {
+                  "$type": "spell.damage",
+                  "to": "text 16",
+                  "percent": 117.25
+                }
+              ]
+            },
+            "cast": {
+              "element": "text 1",
+              "power": 105.25,
+              "mana": 102,
+              "place": 104,
+              "penetration": 103.25
+            },
+            "left": 107,
+            "lastIn": 106,
+            "timesThen": 129,
+            "harms": true
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 47",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.charge",
+            "part": {
+              "to": "text 39",
+              "when": {
+                "status": "text 47",
+                "without": "text 48",
+                "hpBelowPercent": 144.25,
+                "races": [
+                  "text 45",
+                  "text 46"
+                ],
+                "noBuff": true,
+                "defeated": true,
+                "resisted": true,
+                "attackKinds": [
+                  "text 42",
+                  "text 43"
+                ]
+              },
+              "chance": 109.25,
+              "percent": 134.25,
+              "attacks": 108,
+              "turns": 140,
+              "weaponType": "text 41",
+              "armorPiercePercent": 107.25,
+              "more": [
+                {
+                  "percent": 113.25,
+                  "when": {
+                    "status": "text 20",
+                    "without": "text 21",
+                    "hpBelowPercent": 117.25,
+                    "races": [
+                      "text 18",
+                      "text 19"
+                    ],
+                    "noBuff": true,
+                    "defeated": true,
+                    "resisted": true,
+                    "attackKinds": [
+                      "text 15",
+                      "text 16"
+                    ]
+                  },
+                  "per": "text 12",
+                  "status": "text 14",
+                  "every": 110,
+                  "most": 111.25
+                },
+                {
+                  "percent": 125.25,
+                  "when": {
+                    "status": "text 32",
+                    "without": "text 33",
+                    "hpBelowPercent": 129.25,
+                    "races": [
+                      "text 30",
+                      "text 31"
+                    ],
+                    "noBuff": true,
+                    "defeated": true,
+                    "resisted": true,
+                    "attackKinds": [
+                      "text 27",
+                      "text 28"
+                    ]
+                  },
+                  "per": "text 24",
+                  "status": "text 26",
+                  "every": 122,
+                  "most": 123.25
+                }
+              ],
+              "then": [
+                {
+                  "$type": "spell.damage",
+                  "to": "text 35",
+                  "percent": 136.25
+                },
+                {
+                  "$type": "spell.damage",
+                  "to": "text 37",
+                  "percent": 138.25
+                }
+              ]
+            },
+            "cast": {
+              "element": "text 1",
+              "power": 105.25,
+              "mana": 102,
+              "place": 104,
+              "penetration": 103.25
+            },
+            "left": 106
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 48",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.next-spell",
+            "part": {
+              "to": "text 7",
+              "when": {
+                "status": "text 14",
+                "without": "text 15",
+                "hpBelowPercent": 111.25,
+                "races": [
+                  "text 12",
+                  "text 13"
+                ],
+                "noBuff": true,
+                "defeated": true,
+                "resisted": true,
+                "attackKinds": [
+                  "text 9",
+                  "text 10"
+                ]
+              },
+              "chance": 101.25,
+              "turns": 108,
+              "powerPercent": 105.25,
+              "manaPercent": 104.25,
+              "repeatPercent": 106.25,
+              "elements": [
+                "text 2",
+                "text 3"
+              ]
+            },
+            "place": 116
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
         }
       ],
       "barrier": 124.25,
       "waiting": {
         "roots": 454.25,
-        "stagger": 455.25,
-        "traps": 456.25
+        "stagger": 456.25,
+        "traps": 457.25,
+        "spells": 455.25
       },
       "classes": {
         "skills": {
@@ -1611,23 +1831,23 @@
     }
   },
   "plumes": {
-    "text 695": {
-      "fallen": "text 699",
-      "percent": 800.25,
+    "text 697": {
+      "fallen": "text 701",
+      "percent": 802.25,
       "cause": {
         "kind": "spell",
-        "id": "text 697",
-        "name": "text 698"
+        "id": "text 699",
+        "name": "text 700"
       },
       "waits": true
     },
-    "text 696": {
-      "fallen": "text 703",
-      "percent": 804.25,
+    "text 698": {
+      "fallen": "text 705",
+      "percent": 806.25,
       "cause": {
         "kind": "spell",
-        "id": "text 701",
-        "name": "text 702"
+        "id": "text 703",
+        "name": "text 704"
       },
       "waits": true
     }
@@ -1660,48 +1880,48 @@
       "manaCost": 116.25
     }
   ],
-  "summoned": 815,
+  "summoned": 817,
   "armorBreaks": 118,
   "outcome": "escaped",
   "spoils": {
-    "experience": 805.25,
+    "experience": 807.25,
     "learned": {
-      "text 706": 808.25,
-      "text 707": 809.25
+      "text 708": 810.25,
+      "text 709": 811.25
     },
-    "silver": 814.25,
+    "silver": 816.25,
     "loot": [
-      {
-        "item": "text 711",
-        "from": "text 710"
-      },
       {
         "item": "text 713",
         "from": "text 712"
+      },
+      {
+        "item": "text 715",
+        "from": "text 714"
       }
     ]
   },
   "weather": {
-    "place": "text 716",
+    "place": "text 718",
     "set": {
-      "kind": "text 719",
-      "by": "text 717",
-      "ends": 818
+      "kind": "text 721",
+      "by": "text 719",
+      "ends": 820
     }
   },
   "page": {
-    "target": "text 694",
-    "escapeChance": 791.25,
+    "target": "text 696",
+    "escapeChance": 793.25,
     "log": [
       {
         "kind": "result",
-        "text": "text 692"
+        "text": "text 694"
       },
       {
         "kind": "result",
-        "text": "text 693"
+        "text": "text 695"
       }
     ],
-    "endedIn": "text 690"
+    "endedIn": "text 692"
   }
 }

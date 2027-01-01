@@ -109,14 +109,31 @@ public sealed partial class Battle
         // What the caster's armour has gathered goes with a spell that strikes, hit or miss, as with an attack.
         if (parts.Any(part => part is SpellPart.Damage or SpellPart.WeaponAttack))
             LetGo(caster);
-        Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
-        if (second is { Alive: true } && caster.Alive)
+        if (parts.Any(part => part is SpellPart.Damage))
+            Strikes(caster, HitKind.Spell);
+        var again = SpendNext(caster, cast);
+        Once(numbers, paid, before);
+        // Cast once more by what waited for it (Recursion): for nothing, with a share of its power, and as one cast with the first for all that counts casts.
+        foreach (var (percent, by) in again)
         {
-            Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
+            var share = numbers with { Spell = cast with { Mana = 0 }, Power = SpellNumbers.Whole(numbers.Power * percent / 100) };
+            if (!caster.Alive || second is not { Alive: true } && !Finds(new(caster, share, parts, cause, target, this)))
+                continue;
+            Tell(new SpellRepeated(caster.Id, target?.Id, cause, by));
+            Once(share, 0, parts.Any(Asks) ? new Battle(this) : this);
         }
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);
+        AtMoment(caster, SpellPart.Trigger.Casts, only: waits => waits.Element is null || waits.Element == cast.Element);
+
+        void Once(SpellNumbers numbers, double paid, Battle before)
+        {
+            Happens(new(caster, numbers, parts, cause, target, before) { Paid = paid });
+            if (second is not { Alive: true } || !caster.Alive)
+                return;
+            Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
+            Happens(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
+        }
     });
 
     /// <summary>
@@ -155,14 +172,15 @@ public sealed partial class Battle
     // All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more.
     void Happens(Casting cast)
     {
-        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4).
-        if (cast.Target is { } target && target.Side != cast.Caster.Side && Misses(cast, target))
+        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). The fallen, whom the first of two casts felled, no spell misses.
+        if (cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();
         foreach (var foe in _fighters.Where(struck.Contains).ToList())
-            Misses(cast, foe);
-        for (var at = 0; at < cast.Parts.Count && cast.Caster.Alive; at++)
+            if (cast.GoesOn)
+                Misses(cast, foe);
+        for (var at = 0; at < cast.Parts.Count && cast.GoesOn; at++)
             Play(cast, at);
     }
 
@@ -174,12 +192,13 @@ public sealed partial class Battle
         return cast.Missed.Contains(foe);
     }
 
-    // By what lasts on the one it is for and the weather, and by its race (a Harpy's).
+    // By what lasts on the one it is for and the weather, and by its race (a Harpy's). An answer and a toll always arrive.
     bool MissedNow(Casting cast, Fighter foe)
     {
-        if (!Roll(Total<BattleEffect.SpellsMissPercent>(foe, misses => misses.Amount) + RaceEffects<IncomingSpellMissChance>(foe).Sum(misses => misses.Amount)))
+        if (cast.At is { Strikes: false } || !Roll(Total<BattleEffect.SpellsMissPercent>(foe, misses => misses.Amount) + RaceEffects<IncomingSpellMissChance>(foe).Sum(misses => misses.Amount) + MissChance(foe, HitKind.Spell)))
             return false;
         Tell(new SpellMissed(cast.Caster.Id, foe.Id, cast.Cause));
+        AtMoment(foe, SpellPart.Trigger.Missed, cast.Caster, HitKind.Spell);
         return true;
     }
 }

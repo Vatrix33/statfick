@@ -90,7 +90,7 @@ public sealed partial class Battle
 
     // A trap's damage: through the attacker's Armor, then as every share that comes back.
     void Snap(Fighter bearer, Fighter attacker, double amount, BattleEffect.Trap trap, Cause cause) =>
-        Lose(attacker, ShareOf(CombatRules.Damage(Math.Floor(Math.Max(0, amount) * (1 + trap.MoreDamage / 100)), ValuesOf(attacker).Armor * (1 - Math.Clamp(trap.Pierce, 0, 100) / 100)), attacker, bearer),
+        Lose(attacker, ShareOf(CombatRules.Damage(Math.Floor(Math.Max(0, amount) * (1 + trap.MoreDamage / 100)), ValuesOf(attacker).Armor * (1 - Math.Clamp(trap.Pierce, 0, 100) / 100)), attacker, bearer, false, Physical),
             [Physical], cause, bearer);
 
     // Action Points off the next turn's start; what traps take adds up. It is a harm like others, so not from one immune to those.
@@ -108,9 +108,9 @@ public sealed partial class Battle
         Tell(new LossAwaits(fighter.Id, lost, ActionPointLoss.Traps, cause));
     }
 
-    // The Spell Rune Trap that will weaken this hit, if it is an enemy's shot or spell and does anything.
+    // The Spell Rune Trap that will weaken this hit, if it is an enemy's shot or spell and does anything. What a charge adds to a shot is neither.
     static BattleEffect.Trap? RuneAgainst(Hit hit, Fighter target, double amount) =>
-        amount > 0 && hit.Kind is HitKind.Ranged or HitKind.Spell && hit.By.Side != target.Side ? TrapOn(target, TrapKind.SpellRune)?.Effect as BattleEffect.Trap : null;
+        amount > 0 && !hit.Charged && hit.Kind is HitKind.Ranged or HitKind.Spell && hit.By.Side != target.Side ? TrapOn(target, TrapKind.SpellRune)?.Effect as BattleEffect.Trap : null;
 
     // What a rune keeps off a hit of this size.
     static double PreventedBy(BattleEffect.Trap? rune, double amount) => rune is null ? 0 : CombatRules.RuneReduction(amount, rune.Amount).Prevented;

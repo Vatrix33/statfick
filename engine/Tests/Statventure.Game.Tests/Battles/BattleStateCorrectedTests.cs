@@ -3,6 +3,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 using Statventure.Records;
 using static Statventure.Game.Tests.ClassScenes;
 
@@ -103,7 +104,7 @@ public class BattleStateCorrectedTests
         Assert.Equal(4, Right(1, one => one with { Number = 4 }).Number);
         var low = Right(1, one => one with
         {
-            NaturalArmor = -1, Barrier = -1, DamageSum = -1, Waiting = new(-1, -2, -3), Classes = one.Classes with { Ki = -1, BloodSupplies = -1, Skills = new Dictionary<string, SkillState> { ["x"] = new(Uses: -1) } },
+            NaturalArmor = -1, Barrier = -1, DamageSum = -1, Waiting = new(-1, -2, -3, -4), Classes = one.Classes with { Ki = -1, BloodSupplies = -1, Skills = new Dictionary<string, SkillState> { ["x"] = new(Uses: -1) } },
             Tally = one.Tally with { HitsWithoutCrit = -1, CritsInARow = -1, CountedAttacks = -1, EvadedPercent = -1, Kills = -1, Charges = new Dictionary<string, int> { ["a"] = -1, ["b"] = 2 } },
         });
         Assert.Equal((0, 0, 0, WaitingLosses.None), (low.NaturalArmor, low.Barrier, low.DamageSum, low.Waiting));
@@ -218,6 +219,14 @@ public class BattleStateCorrectedTests
         Assert.Equal([3, 3, 3, 1002], kept.Select(timed => timed.Ends));
         BattleEffect Hits(int? left) => new BattleEffect.Held(new IncomingWeaponHitAlways(), left);
         Assert.Equal([Hits(2), Hits(null)], Right(2, one => one with { Effects = [Lasting(Hits(0)), Lasting(Hits(2)), Lasting(Hits(null))] }).Effects.Select(timed => timed.Effect));
+        // What a spell left waiting, likewise.
+        SpellPart.Damage strikes = new() { To = SpellPart.Other, Percent = 100 };
+        BattleEffect Waits(int? left) => new BattleEffect.Trigger(new() { To = SpellPart.Self, At = SpellPart.Trigger.Struck, Turns = 2, Then = [strikes] }, new("fire", 10, 5, 0)) { Left = left };
+        BattleEffect Charges(int? left) => new BattleEffect.Charge(new() { To = SpellPart.Self, Attacks = 3 }, new("fire", 10, 5, 0)) { Left = left };
+        Assert.Equal([(2, null), (null, null), (null, 1), (null, null)], Right(2, one => one with
+        {
+            Effects = [Lasting(Waits(0)), Lasting(Waits(2)), Lasting(Waits(null)), Lasting(Charges(0)), Lasting(Charges(1)), Lasting(Charges(null))],
+        }).Effects.Select(timed => ((timed.Effect as BattleEffect.Trigger)?.Left, (timed.Effect as BattleEffect.Charge)?.Left)));
         // Stacks no more than its kind can have, and its numbers no less than none.
         var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 99, -1, -1))] }).Effects[0].Effect;
         Assert.Equal(new BattleEffect.SavedStatus("chilled", ElementScenes.Rules.Elements.Statuses["chilled"].MostStacks, 0, 0), odd);

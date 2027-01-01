@@ -24,6 +24,11 @@ public sealed partial class Battle
     // What the hits did, in all and to each.
     static void Count(Casting cast, IReadOnlyList<Fighter> struck, IReadOnlyList<double> lost)
     {
+        if (cast.OfTheBlow)
+        {
+            (cast.OfTheBlow, cast.Dealt) = (false, 0);
+            cast.DealtTo.Clear();
+        }
         foreach (var (one, damage) in struck.Zip(lost))
             cast.DealtTo[one] = cast.DealtTo.GetValueOrDefault(one) + damage;
         cast.Dealt += lost.Sum();
@@ -97,7 +102,7 @@ public sealed partial class Battle
         if (StatusOn(one, spend.Status) is not { Effect: BattleEffect.Status status } there)
             return;
         var rest = TollOf(one, there) * TurnsLeft(one, there) * (1 + (spend.MorePercent ?? 0) / 100);
-        Drink(cast.Caster, Lose(one, SpellNumbers.Down(rest), [status.Kind.Element], cast.Cause, cast.Caster));
+        Drink(cast.Caster, Lose(one, OfElements(one, SpellNumbers.Down(rest), status.Kind.Element), [status.Kind.Element], cast.Cause, cast.Caster));
         if (one.Alive && Bears(one, there))
             Wash(one, there, cast.Cause);
     }
@@ -107,8 +112,8 @@ public sealed partial class Battle
     {
         var caster = cast.Caster;
         var good = one.Effects.Where(IsEnhancement).Reverse().Take(dispel.Amount ?? int.MaxValue).ToList();
-        // A hit has done something without it.
-        if (good.Count == 0 && !cast.Struck.Contains(one))
+        // A hit has done something without it; what comes later says nothing of finding none.
+        if (good.Count == 0 && !cast.Struck.Contains(one) && cast.At is null)
             Tell(new NothingToDispel(one.Id, cast.Cause));
         foreach (var timed in good)
         {
@@ -133,7 +138,10 @@ public sealed partial class Battle
             // Whoever guards somebody may step in; whom the spell is meant for alone was asked before it began.
             var struck = attack.To == SpellPart.Target ? foe : Redirected(caster, foe, KindOf(weapon));
             if (!Strike(caster, struck, weapon, false, factor, LetGo(caster)))
+            {
+                Missed(caster, struck, weapon);
                 continue;
+            }
             cast.Struck.Add(struck);
             if (caster.Alive && attack.WeaponPercent > 0)
                 Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck)]);

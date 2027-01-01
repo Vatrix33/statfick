@@ -67,7 +67,7 @@ public sealed partial class Battle
                 return;
             case RootAp root:
                 // Not halved for a boss, as nothing that takes Action Points is (Shocked, Topple, the traps).
-                Root(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), source.Cause);
+                TakeNext(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), ActionPointLoss.Roots, source.Cause);
                 return;
             case StunChance stun:
                 Stun(user, fighter, source.Of(stun.Amount), source.Cause, $"{source.Key}:stun", turns);
@@ -123,6 +123,8 @@ public sealed partial class Battle
                 NamePrefix = its.NamePrefix, MinTier = its.MinTier, MaxTier = its.MaxTier, SummonOnly = its.SummonOnly, Categories = Named(its.Categories), ExcludeElement = its.ExcludeElement,
             }],
             HealingReceivedPercent e => [new BattleEffect.HealingPercent(Of(e.Amount))],
+            // One that some damage stops is asked at each turn's start, as a class's is.
+            TurnStartRestorePercent { UnlessDamagedByElement.Length: > 0 } e => [new BattleEffect.Held(e with { Hp = Of(e.Hp), Mana = Of(e.Mana) })],
             TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
             TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],
             PoisonDot e => [new BattleEffect.Poison(Math.Max(0, Of(e.Amount)), Math.Max(0, Of(e.PercentMaxHp)), Resisted: true)],
@@ -132,11 +134,16 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable => [new BattleEffect.Held(effect)],
             HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             WeaponLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             TurnStartMaxHpLossPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingElementDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingAttackMissChance e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            IncomingWeaponHitPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            DamageDealtPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
+            MaxHpPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             _ => [],
         };
     }
@@ -147,20 +154,15 @@ public sealed partial class Battle
     /// </summary>
     internal static bool Harms(Effect effect) => LastingIn(effect, null, new("", new(CauseKind.Nature, "", ""))).ToList() is { Count: > 0 } known ? known.Exists(one => one.Harmful) : effect switch
     {
-        IncomingElementDamagePercent e => e.Amount > 0,
-        IncomingWeaponHitPercent e => e.Amount > 0,
         IncomingDefeatChanceTimes e => e.Times > 1,
-        DamageDealtPercent e => e.Amount < 0,
-        MaxHpPercent e => e.Amount < 0,
         AllStatsPercentPerBloodSupply e => e.Amount < 0,
         LowHpFury e => e.Amount < 0 || e.Evasion < 0,
-        IncomingAttackMissChance e => e.Amount < 0,
         InterceptAllyAttackChance e => e.Amount < 0,
         HealingGivenPercent e => e.Amount < 0,
         DrainHealingPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
-        FleeDisabled or SpellcastingDisabled or StatusFullAt or StunChance or StunFor or ClassPoison => true,
-        // The immunities, whoever can't be chosen, a duel, an ally that is guarded, a barrier.
+        StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        // The immunities, a duel, an ally that is guarded, a barrier.
         _ => false,
     };
 
@@ -207,11 +209,30 @@ public sealed partial class Battle
         static IEnumerable<double> SizeOf(BattleEffect effect)
         {
             object its = effect is BattleEffect.Held held ? held.Effect : effect;
-            return RecordShape.Of(its.GetType()).Fields.Select(field => field.Get(its)).OfType<double>().Select(Math.Abs);
+            return NumbersIn(its).Concat(effect switch
+            {
+                BattleEffect.Trigger waits => NumbersIn(waits.Cast).Concat(waits.Part.Then.SelectMany(InPart)),
+                BattleEffect.Charge charge => [.. NumbersIn(charge.Cast), .. NumbersIn(charge.Part), .. (charge.Part.Then ?? []).SelectMany(InPart)],
+                BattleEffect.NextSpell next => NumbersIn(next.Part),
+                _ => [],
+            }).Select(Math.Abs);
         }
 
-        // The turn that ends it and the hits that use it up; none: neither does.
-        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, (timed.Effect as BattleEffect.Held)?.Hits ?? double.PositiveInfinity];
+        // One that isn't given is none, in its place, so that each number meets its own.
+        static IEnumerable<double> NumbersIn(object its) =>
+            RecordShape.Of(its.GetType()).Fields.Where(field => (field.Value.Kind == ValueKind.Nullable ? field.Value.Element! : field.Value).Kind == ValueKind.Float64).Select(field => field.Get(its) as double? ?? 0);
+
+        // What a part that waits does by then, its own turns too: ranks may have raised any of it. Without a chance it always comes.
+        static IEnumerable<double> InPart(SpellPart part) => [.. NumbersIn(part with { Chance = part.Chance ?? 100 }), .. part is SpellPart.Lasting { Effect: var effect } ? NumbersIn(effect) : [], part.ForTurns ?? 0, .. SpellRules.MoreOf(part).Select(more => more.Percent), .. part.Parts.SelectMany(InPart)];
+
+        // The turn that ends it and the hits, attacks or times that use it up; none: neither does.
+        static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, timed.Effect switch
+        {
+            BattleEffect.Held held => held.Hits,
+            BattleEffect.Trigger waits => waits.Left,
+            BattleEffect.Charge charge => charge.Left,
+            _ => null,
+        } ?? double.PositiveInfinity];
     }
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.
@@ -239,15 +260,21 @@ public sealed partial class Battle
         }
     }
 
-    // Roots take Action Points off the next turn's start: of several the strongest counts. Not of one who can't be bound.
-    void Root(Fighter fighter, double amount, Cause cause)
+    // Roots, an imbalance or a spell take Action Points off the next turn's start: of several of the same the strongest counts. Not of one who can't be bound.
+    void TakeNext(Fighter fighter, double amount, ActionPointLoss loss, Cause cause)
     {
         if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
         {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Roots, cause));
+            Tell(new LossRefused(fighter.Id, loss, cause));
             return;
         }
-        fighter.Waiting = fighter.Waiting with { Roots = Math.Max(fighter.Waiting.Roots, amount) };
-        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Roots, cause));
+        var waiting = fighter.Waiting;
+        fighter.Waiting = loss switch
+        {
+            ActionPointLoss.Roots => waiting with { Roots = Math.Max(waiting.Roots, amount) },
+            ActionPointLoss.Stagger => waiting with { Stagger = Math.Max(waiting.Stagger, amount) },
+            _ => waiting with { Spells = Math.Max(waiting.Spells, amount) },
+        };
+        Tell(new LossAwaits(fighter.Id, amount, loss, cause));
     }
 }

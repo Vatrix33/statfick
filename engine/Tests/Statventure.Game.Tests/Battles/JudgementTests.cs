@@ -451,4 +451,14 @@ public class JudgementTests
         Assert.Equal(3, ways.Count);
         Assert.Contains(ways, way => way.After.Find("hero")!.DamageSum == look.Damage);
     }
+
+    /// <summary>What a spell adds to its bearer's blows is worth what it does more, and to an enemy as bad (GM7 step A10).</summary>
+    [Fact]
+    public void AChargeOnAWeaponCounts()
+    {
+        static BattleEffect Charge(double power) => new BattleEffect.Charge(new(), new("fire", power, 0, 0));
+        Assert.True(Good(Duel(), Charge(10)) > 0);
+        Assert.True(Good(Duel(), Charge(30)) > Good(Duel(), Charge(10)));
+        Assert.True(Ill(Duel(), Charge(30)) < 0);
+    }
 }

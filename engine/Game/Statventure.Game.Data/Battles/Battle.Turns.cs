@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -156,7 +157,7 @@ public sealed partial class Battle
         if ((waiting != WaitingLosses.None || shock > 0) && fighter.Bears<BattleEffect.Steadfast>())
             Tell(new FootingKept(fighter.Id));
         else
-            foreach (var (loss, amount) in new[] { (ActionPointLoss.Roots, waiting.Roots), (ActionPointLoss.Stagger, waiting.Stagger), (ActionPointLoss.Traps, waiting.Traps), (ActionPointLoss.Shock, shock) })
+            foreach (var (loss, amount) in new[] { waiting.Spells > waiting.Roots ? (ActionPointLoss.Spell, waiting.Spells) : (ActionPointLoss.Roots, waiting.Roots), (ActionPointLoss.Stagger, waiting.Stagger), (ActionPointLoss.Traps, waiting.Traps), (ActionPointLoss.Shock, shock) })
                 if (amount > 0)
                 {
                     points = Math.Max(0, points - amount);
@@ -186,9 +187,12 @@ public sealed partial class Battle
         ClassesTurnStart(fighter);
         foreach (var timed in On<BattleEffect.Burn>(fighter))
             if (fighter.Turns >= timed.Begins)
-                Lose(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), timed.Effect.Element is { } element ? [element] : [], timed.Cause, timed.By);
+            {
+                string[] elements = timed.Effect.Element is { } element ? [element] : [];
+                Lose(fighter, OfElements(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), elements), elements, timed.Cause, timed.By);
+            }
         foreach (var timed in On<BattleEffect.Poison>(fighter))
-            Lose(fighter, PoisonDamage(fighter, timed.Effect, timed.By), ["nature"], timed.Cause, timed.By);
+            Lose(fighter, OfElements(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature"), ["nature"], timed.Cause, timed.By);
         SufferStatuses(fighter);
         foreach (var timed in On<BattleEffect.Regeneration>(fighter))
         {
@@ -200,6 +204,7 @@ public sealed partial class Battle
         foreach (var timed in On<BattleEffect.DelayedLoss>(fighter))
             if (timed.Ends <= fighter.Turns)
                 Lose(fighter, Share(fighter.Sheet.Hp, timed.Effect.Percent), [], timed.Cause, timed.By);
+        AtMoment(fighter, SpellPart.Trigger.TurnStart);
         RaisePlume(fighter);
         Artifacts(fighter);
         CallStars(fighter);
@@ -294,6 +299,8 @@ public sealed partial class Battle
             fighter.Effects = [.. fighter.Effects.Where(timed => !over(timed))];
         foreach (var timed in ended.Where(_ => fighter.Alive))
             Tell(new EffectEnded(fighter.Id, timed));
+        if (ended.FindLast(ChangesMaxHp) is { } raised)
+            LoseSurplus(fighter, Of(raised));
         return ended;
     }
 }

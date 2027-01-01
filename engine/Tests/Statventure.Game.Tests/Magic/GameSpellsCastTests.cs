@@ -13,7 +13,7 @@ public class GameSpellsCastTests
     /// <summary>What the seven spells the game keeps as they were wait for (<see cref="LaterSteps"/>); none: they are whole.</summary>
     static readonly IReadOnlyDictionary<string, string> Kept = new Dictionary<string, string>
     {
-        ["call-the-storm-lightning-unique"] = "GM13", ["stonecrust-earth-unique"] = "GM13", ["summon-imp-retinue-dark-summon"] = "A14 A24", ["thunderbolt-of-talos-lightning-unique"] = "",
+        ["call-the-storm-lightning-unique"] = "GM13", ["stonecrust-earth-unique"] = "GM13", ["summon-imp-retinue-dark-summon"] = "A14", ["thunderbolt-of-talos-lightning-unique"] = "",
         ["vulcanic-charge-fire-unique"] = "", ["war-horn-basic-unique"] = "A14", ["wheel-of-the-year-nature-unique"] = "",
     };
 
@@ -37,7 +37,7 @@ public class GameSpellsCastTests
             var why = Tried(id, spell, unfinished: false, out var happened);
             if (why != (waits ? PartsOf(spell).Any(part => part is SpellPart.Summon) ? Refusal.NoSuchCreature : Refusal.SpellUnfinished : null))
                 wrong.Add($"{id}: {why}");
-            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel))
+            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel or MeterPushed))
                 wrong.Add($"{id}: nothing but {Told(happened)}");
         }
         Assert.Equal([], wrong);
@@ -47,7 +47,7 @@ public class GameSpellsCastTests
     static readonly IReadOnlyList<SpellPart> Waiting =
     [
         new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 1000 }, Strikes(SpellPart.AllEnemies) with { When = new() { Resisted = true } }, Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.EnemiesDefeated)] },
-        Heals(SpellPart.Self) with { When = new() { AttackKinds = ["melee"] } }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new FleeDisabled()),
+        new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [Heals(SpellPart.Other)] }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 }),
     ];
 
     /// <summary>

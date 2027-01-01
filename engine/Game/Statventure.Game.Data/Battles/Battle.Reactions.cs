@@ -18,6 +18,12 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
 
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
+
+    /// <summary>
+    /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
+    /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
+    /// </summary>
+    public bool Reacts { get; init; } = true;
 }
 
 /// <summary>A reaction or a status a spell would bring if it hits, and its chance in percent.</summary>
@@ -78,9 +84,9 @@ public sealed partial class Battle
     /// </summary>
     double StrikeOne(Hit hit, Fighter target, IReadOnlySet<string> borne, SpellTouch touch)
     {
-        if (!hit.By.Alive || !target.Alive)
+        if (!GoesOn(hit) || !target.Alive)
             return 0;
-        var met = Meetings(hit.Elements[0], target, borne);
+        var met = touch.Reacts ? Meetings(hit.Elements[0], target, borne) : [];
         // One that feeds a status of the spell's comes about with that.
         var atOnce = met.Where(meeting => meeting.Reaction.Feeds is null).ToList();
         foreach (var meeting in atOnce)
@@ -88,13 +94,13 @@ public sealed partial class Battle
         // A spell without a hit sets off no trap, no answer.
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
-        var dealt = hit.Power > 0 ? Hurt(full, target) : 0;
+        var dealt = hit.Power <= 0 ? 0 : hit.Toll ? Lose(target, AmountOf(full, target), full.Elements, full.Cause, full.By) : Hurt(full, target);
         double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt);
         foreach (var meeting in atOnce)
             Follow(hit, target, meeting, touch, dealt);
         foreach (var status in Sure(touch.Statuses, met))
         {
-            if (!hit.By.Alive)
+            if (!GoesOn(hit))
                 break;
             if (!Comes(target, status))
                 continue;
@@ -108,8 +114,13 @@ public sealed partial class Battle
             else
                 Lay(target, laid, hit.Cause);
         }
+        if (hit.Power > 0 && touch.Reacts)
+            Answer(hit.By, target, hit.Kind, dealt);
         return dealt;
     }
+
+    // Whoever has fallen strikes nobody any more; a toll they left goes on (GM5-7).
+    static bool GoesOn(Hit hit) => hit.By.Alive || hit.Toll;
 
     // The reactions a spell of an element sets off on a target, by what it bore as the spell began and still bears.
     List<Meeting> Meetings(string element, Fighter target, IReadOnlySet<string> borne)
@@ -156,15 +167,15 @@ public sealed partial class Battle
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
-                Drink(caster, Lose(target, Of(TollOf(target, timed) * left), [status.Kind.Element], cause, caster));
+                Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
         }
-        if (reaction.ActionPoints > 0)
-            Stagger(target, reaction.ActionPoints, cause);
+        if (reaction.ActionPoints > 0 && target.Alive)
+            TakeNext(target, reaction.ActionPoints, ActionPointLoss.Stagger, cause);
         foreach (var effect in reaction.Effects.SelectMany(effect => LastingIn(effect, target, new($"reaction:{meeting.Id}", cause) { Times = touch.ReactionStrength })))
             Afflict(target, Lasting(target, $"reaction:{meeting.Id}", reaction.Name, effect, reaction.Turns, caster), cause);
         // One the spell brings itself has the spell's turns, and comes with its other statuses.
@@ -185,20 +196,6 @@ public sealed partial class Battle
             }
         if (reaction.CasterHealPercent > 0)
             Heal(caster, Math.Floor(dealt * Of(reaction.CasterHealPercent) / 100), cause, caster);
-    }
-
-    // Staggered: Action Points off the next turn's start, of several the most. Not of one who can't be bound.
-    void Stagger(Fighter fighter, double amount, Cause cause)
-    {
-        if (!fighter.Alive)
-            return;
-        if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
-        {
-            Tell(new LossRefused(fighter.Id, ActionPointLoss.Stagger, cause));
-            return;
-        }
-        fighter.Waiting = fighter.Waiting with { Stagger = Math.Max(fighter.Waiting.Stagger, amount) };
-        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Stagger, cause));
     }
 
     /// <summary>
@@ -223,7 +220,7 @@ public sealed partial class Battle
     /// <summary>What a spell would do to a target it hits, by the same functions as the hit: nothing is drawn and nothing changes.</summary>
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
-        hit = OfElement(hit, touch);
+        hit = OfElement(hit, touch) with { Foreseen = true };
         var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
         var full = Strengthened(hit, met, touch);
         var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));

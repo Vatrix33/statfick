@@ -13,13 +13,16 @@ using static Statventure.Game.Tests.BattleScenes;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// How spells look on the stage, as samples (GM7 step D1): what <c>Tools/Models/stage-drawings/spells.py</c> has written into its folder
+/// How spells look on the stage, as samples (GM7 steps D1 and D2): what <c>Tools/Models/stage-drawings/spells.py</c> has written into its folder
 /// <c>samples/</c> lies over the game's data as a mod's folder does, and a made-up cast plays it, at the times a cast is to have
 /// (<see cref="CastTimes"/>): the battle has no spells to show yet.
 /// </summary>
 public partial class BattleLooksFilms
 {
     internal static readonly string SpellSamples = Path.Combine(RaceOracle.Engine, "Tools", "Models", "stage-drawings", "samples");
+
+    /// <summary>The elements that have their samples.</summary>
+    internal static readonly string[] SpellElements = ["fire", "basic", "water"];
 
     /// <summary>When what happens in a cast, seconds at the full pace. The step that builds the cast (C4) takes them over into <see cref="BeatTimes"/>.</summary>
     internal static class CastTimes
@@ -58,7 +61,7 @@ public partial class BattleLooksFilms
     }
 
     /// <summary>A made-up cast.</summary>
-    sealed record Spell(string Kind, bool High = false, bool Many = false)
+    sealed record Spell(string Element, string Kind, bool High = false, bool Many = false)
     {
         public string By { get; init; } = "player";
         public BattleMove Pose { get; init; } = BattleMove.Cast;
@@ -71,24 +74,21 @@ public partial class BattleLooksFilms
         /// <summary>The folder of the other way's entries, for the moments it has.</summary>
         public bool Other { get; init; }
 
-        /// <summary>Sky and ground turn warm behind the figures and the fire.</summary>
-        public bool Warms { get; init; }
-
         /// <summary>The names looked for, the particular first (GM7-P18): "impact-fire-offensive-many-high", "impact-fire-offensive-many", "impact-fire-offensive-high", "impact-fire-offensive".</summary>
-        public string[] Names(string moment) => SpellNames(moment, Kind, Many, High);
+        public string[] Names(string moment) => SpellNames(Element, moment, Kind, Many, High);
     }
 
-    /// <summary>The names a moment of a Fire spell is looked for by, the particular first.</summary>
-    internal static string[] SpellNames(string moment, string kind, bool many, bool high)
+    /// <summary>The names a moment of a spell is looked for by, the particular first.</summary>
+    internal static string[] SpellNames(string element, string moment, string kind, bool many, bool high)
     {
-        var name = $"{moment}-fire-{kind}";
+        var name = $"{moment}-{element}-{kind}";
         return [.. new[] { (true, true), (true, false), (false, true), (false, false) }.Where(way => (many || !way.Item1) && (high || !way.Item2))
             .Select(way => name + (way.Item1 ? "-many" : "") + (way.Item2 ? "-high" : ""))];
     }
 
     // The stage's own ways to show an effect and what an event says, which it goes when a beat of the battle asks for them.
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Play")]
-    static extern void PlayEffect(StageEffects effects, string[] names, string fighter, string? by, bool still, bool already, bool slopes, double? flies, bool thrown);
+    internal static extern void PlayEffect(StageEffects effects, string[] names, string fighter, string? by, bool still, bool already, bool slopes, double? flies, bool thrown);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Last")]
     static extern void LastEffect(StageEffects effects, string fighter, string name, bool still, bool already);
@@ -96,7 +96,7 @@ public partial class BattleLooksFilms
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Seen")]
     static extern void SeenEvent(BattleStage stage, BattleEvent e, bool critical, bool skipped);
 
-    static readonly Cause SpellCause = new(CauseKind.Item, "spell", "Fire Bolt");
+    static readonly Cause SpellCause = new(CauseKind.Item, "spell", "Spell");
 
     /// <summary>What happens when in the cast of <paramref name="spell"/> on <paramref name="whom"/>, from <paramref name="from"/> on; and when the next beat could begin.</summary>
     static (List<(double At, Action Does)> Happens, double Over) Cast(StagedBattle b, Spell spell, double from, params string[] whom)
@@ -130,7 +130,7 @@ public partial class BattleLooksFilms
                 return;
             }
             Play(spell.Names("impact"), target, by, slopes: slopes);
-            Seen(Hurts(b, target, spell.Amount, SpellCause, by, "fire"));
+            Seen(Hurts(b, target, spell.Amount, SpellCause, by, spell.Element));
         }
         // What it lays takes hold once its own fire is seen: both at once were one heap of flames.
         void Lays(string target, double at)
@@ -193,7 +193,7 @@ public partial class BattleLooksFilms
                     if (spell.High)
                         happens.Add((leaves + i * apart, () =>
                         {
-                            Play(["falls-fire-offensive-many-high"], target, spell.By);
+                            Play(spell.Names("falls")[..1], target, spell.By);
                             AsLargeAsCast(effects, b.Figures.Of(spell.By)!, b.Figures.Of(target)!);
                             if (spell.Missed.Contains(target))
                                 Beside(effects, target, CastTimes.FallsBeside);
@@ -292,15 +292,12 @@ public partial class BattleLooksFilms
             File.Delete(old);
         List<(double At, Action Does)> happens = [];
         List<string> times = [];
-        List<(double From, double Over)> warm = [];
         List<(string Whom, double From)> comes = [];
         foreach (var (at, spell, whom) in casts)
         {
             var (these, over) = Cast(b, spell, at, whom);
             happens.AddRange(these);
             times.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{string.Join(' ', spell.Names("cast")[..1])}: {string.Join(' ', these.Select(one => (one.At - at).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))}, over {over - at:0.000}"));
-            if (spell.Warms)
-                warm.Add((at, over + .15));
             if (spell.Kind == "summon")
             {
                 b.Figures.Of(whom[0])!.Hidden = true;
@@ -309,19 +306,6 @@ public partial class BattleLooksFilms
             }
         }
         File.WriteAllLines(Path.Combine(film, "times.txt"), times);
-        // (The highest tiers' warm light: on the sky, behind the picture of the figures and the fire, and on the ground they stand on. Neither the fighters nor the fire change.)
-        var light = b.H.Document.CreateElement("div");
-        foreach (var (property, value) in new[] { ("position", "absolute"), ("inset", "0"), ("opacity", "0"), ("background", "linear-gradient(#b4482c, #f7b96a 47%)") })
-            light.SetStyle(property, value);
-        var ground = b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<Statventure.Scene.ModelInstance>().Single();
-        if (warm.Count > 0)
-            b.H.Document.QuerySelector(".battle-scenery")!.InsertBefore(light, b.H.Document.QuerySelector("#battle-figures-rest"));
-        void Warms(double share)
-        {
-            light.SetStyle("opacity", (share * .62).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
-            var grass = Vector4.Lerp(Colors.FromHex("#84ab5f"), Colors.FromHex("#a8622f"), (float)share * .5f);
-            ground.Palette = new Palette().Set("grass", Colors.ToLinear(grass));
-        }
         camera.Take(cut, 3);
         // (Every how many of the sixty frames a second: a quick look takes fewer.)
         var step = int.TryParse(Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_STEP"), out var given) ? given : 2;
@@ -332,8 +316,6 @@ public partial class BattleLooksFilms
             var now = frame / 60.0;
             while (next < happens.Count && happens[next].At <= now + 1e-6)
                 happens[next++].Does();
-            foreach (var (from, over) in warm)
-                Warms(Math.Clamp(Math.Min((now - from) / .3, (over - now) / .3), 0, 1));
             b.H.Frame();
             // (The newcomer rises out of the ground, which hides what of it is below. The figure can't yet: C4.)
             foreach (var (whom, from) in comes)
@@ -350,7 +332,7 @@ public partial class BattleLooksFilms
     }
 
     /// <summary>
-    /// What Fire's hits must not be taken for, each at its own best moment on the same enemy, a picture each: <c>30-apart/&lt;entry&gt;.png</c>.
+    /// What an element's looks must not be taken for, each at its own best moment on the same enemy, a picture each: <c>fire-apart/&lt;entry&gt;.png</c>.
     /// </summary>
     static void Apart(Studio studio, string name, Cut cut, Action<StagedBattle> before, params (string Entry, double At)[] looks)
     {
@@ -397,8 +379,46 @@ public partial class BattleLooksFilms
             before(b);
             Night(b);
         };
-        var (bolt, sun, run, rain) = (new Spell("offensive"), new Spell("offensive", High: true), new Spell("offensive", Many: true), new Spell("offensive", High: true, Many: true));
-        var (help, call) = (new Spell("support") { Pose = BattleMove.Skill }, new Spell("summon") { Pose = BattleMove.Skill });
+        void Beside(StagedBattle b) => Dress(b, studio.Files, "elf-female-1", BattleScenes.Staff, null, models, [b.S.Mira(), Enemy(1, "Bandit Captain", 15, 47, 44, 34)]);
+
+        // Every element's: each moment, weak and strong.
+        foreach (var element in SpellElements)
+        {
+            var (weak, strong, weakAll, strongAll) = (new Spell(element, "offensive"), new Spell(element, "offensive", High: true), new Spell(element, "offensive", Many: true), new Spell(element, "offensive", High: true, Many: true));
+            var (helps, calls) = (new Spell(element, "support") { Pose = BattleMove.Skill }, new Spell(element, "summon") { Pose = BattleMove.Skill });
+            void Film(string name, Cut cut, Action<StagedBattle> before, double lasts, params (double At, Spell Spell, string[] Whom)[] casts) =>
+                Casts(studio, $"{element}-{name}", cut, cut == Sixteen ? Wide : Window, before, lasts, casts);
+            Film("weak-one", Two, Staff, 2, (.1, weak, one));
+            Film("strong-one", Two, Staff, 2.4, (.1, strong, one));
+            Film("weak-all", Seven, Fight, 2, (.1, weakAll, four));
+            Film("strong-all", Seven, Fight, 2.6, (.1, strongAll, four));
+            Film("weak-misses", Two, Staff, 2, (.1, weak with { Missed = one }, one));
+            Film("strong-misses", Two, Staff, 2.4, (.1, strong with { Missed = one }, one));
+            Film("weak-all-misses", Seven, Fight, 2, (.1, weakAll with { Missed = ["enemy-1", "enemy-4"] }, four));
+            Film("strong-all-misses", Seven, Fight, 2.6, (.1, strongAll with { Missed = ["enemy-3", "enemy-4"] }, four));
+            Film("help-weak", Higher, Beside, 1.9, (.1, helps, ["ally-1"]));
+            Film("help-strong", Higher, Beside, 2.2, (.1, helps with { High = true }, ["ally-1"]));
+            Film("help-strong-all", Seven, Fight, 2.4, (.1, helps with { High = true, Many = true }, party));
+            Film("call-weak", Higher, Calls("Sprite"), 2, (.1, calls, ["ally-1"]));
+            Film("call-strong", Higher, Calls("Elemental"), 2.4, (.1, calls with { High = true }, ["ally-1"]));
+            Film("strong-night", Two, ByNight(Staff), 2.4, (.1, strong, one));
+            Film("strong-all-night", Seven, ByNight(Fight), 2.6, (.1, strongAll, four));
+            Film("help-strong-night", Higher, ByNight(Beside), 2.2, (.1, helps with { High = true }, ["ally-1"]));
+            Film("strong-sixteen", Sixteen, b => b.Fight(7, 8), 2.8, (.1, strongAll, eight));
+            Film("weak-sixteen", Sixteen, b => b.Fight(7, 8), 2, (.1, weakAll, eight));
+            // One right behind the other: their light is one.
+            Film("strong-twice", Two, Staff, 3.6, (.1, strong, one), (1.2, strong with { By = "enemy-1" }, ["player"]));
+        }
+        // What they stand apart from. (At all, as it falls to pieces and what is left of a miss: each was once taken for ice there.)
+        var own = new Func<string, (string, double)[]>(element => [($"impact-{element}-offensive", .14), ($"impact-{element}-offensive-high", .22), ($"impact-{element}-offensive-many", .16), ($"impact-{element}-offensive-many-high", .1), ($"miss-{element}-offensive-many-high", .13), ($"impact-{element}-support-high", .35)]);
+        Apart(studio, "fire-apart", new(430, 92, 320, 406), Staff, [.. own("fire"), ("status-burning", .3), ("reaction-wildfire", .2), ("reaction-melt", .2), ("reaction-steam", .2), ("masterwork-hellish-rebuke-acts", .2)]);
+        Apart(studio, "basic-apart", new(430, 92, 320, 406), Staff, [.. own("basic"), ("status-exposed", .3), ("status-exposed-3", .3), ("masterwork-hellish-rebuke-acts", .2), ("trap-spell-rune-springs", .2), ("guard", .2), ("status-chilled-3", .3), ("status-frozen", .3)]);
+        Apart(studio, "water-apart", new(430, 92, 320, 406), Staff, [("impact-water-offensive", .14), ("impact-water-offensive-high", .13), ("impact-water-offensive-many", .16), ("impact-water-offensive-many-high", .12), ("miss-water-offensive-many-high", .13), ("impact-water-support-high", .35),
+            ("impact-water-support", .5), ("status-soaked", .3), ("reaction-steam", .25), ("status-chilled-3", .3), ("status-frozen", .3), ("reaction-flash-freeze", .4)]);
+
+        // Fire's films of step D1, by the names they were shown under.
+        var (bolt, sun, run, rain) = (new Spell("fire", "offensive"), new Spell("fire", "offensive", High: true), new Spell("fire", "offensive", Many: true), new Spell("fire", "offensive", High: true, Many: true));
+        var (help, call) = (new Spell("fire", "support") { Pose = BattleMove.Skill }, new Spell("fire", "summon") { Pose = BattleMove.Skill });
 
         // At one enemy.
         Casts(studio, "01-bolt-burns", Two, Window, Staff, 2.6, (.1, bolt with { Burns = one }, one));
@@ -411,14 +431,14 @@ public partial class BattleLooksFilms
         Casts(studio, "07-sixteen", Sixteen, Wide, b => b.Fight(7, 8), 2.2, (.1, rain, eight));
         Casts(studio, "08-sixteen-low", Sixteen, Wide, b => b.Fight(7, 8), 2, (.1, run, eight));
         // Help and a call.
-        Casts(studio, "09-help-one", Higher, Window, b => Dress(b, studio.Files, "elf-female-1", BattleScenes.Staff, null, models, [b.S.Mira(), Enemy(1, "Bandit Captain", 15, 47, 44, 34)]), 1.9, (.1, help, ["ally-1"]));
+        Casts(studio, "09-help-one", Higher, Window, Beside, 1.9, (.1, help, ["ally-1"]));
         Casts(studio, "10-help-all-high", Seven, Window, Fight, 2.1, (.1, help with { High = true, Many = true }, party));
         Casts(studio, "11-call", Higher, Window, Calls("Flame Sprite"), 2, (.1, call, ["ally-1"]));
         Casts(studio, "12-call-high", Higher, Window, Calls("Fire Elemental"), 2.2, (.1, call with { High = true }, ["ally-1"]));
         // What the others don't show: the great ones missed, a high help for one.
         Casts(studio, "15-high-misses", Two, Window, Staff, 2, (.1, sun with { Missed = one }, one));
         Casts(studio, "16-high-all-misses", Seven, Window, Fight, 2.1, (.1, rain with { Missed = ["enemy-3", "enemy-4"] }, four));
-        Casts(studio, "17-help-one-high", Higher, Window, b => Dress(b, studio.Files, "elf-female-1", BattleScenes.Staff, null, models, [b.S.Mira(), Enemy(1, "Bandit Captain", 15, 47, 44, 34)]), 1.9, (.1, help with { High = true }, ["ally-1"]));
+        Casts(studio, "17-help-one-high", Higher, Window, Beside, 1.9, (.1, help with { High = true }, ["ally-1"]));
         // By night.
         Casts(studio, "13-night-high-one", Two, Window, ByNight(Staff), 2.2, (.1, sun, one));
         Casts(studio, "14-night-low-all", Seven, Window, ByNight(Fight), 2, (.1, run, four));
@@ -427,13 +447,8 @@ public partial class BattleLooksFilms
         Casts(studio, "20-sign-flames", Two, Window, Staff, 1.7, (.1, bolt with { Other = true }, one));
         Casts(studio, "21-high-other-shape", Two, Window, Staff, 1.9, (.1, sun, one));
         Casts(studio, "21-high-larger", Two, Window, Staff, 1.9, (.1, sun with { Other = true }, one));
-        Casts(studio, "22-light-none", Seven, Window, Fight, 2, (.1, rain, four));
-        Casts(studio, "22-light-warm", Seven, Window, Fight, 2, (.1, rain with { Warms = true }, four));
         Casts(studio, "23-help-raised", Seven, Window, Fight, 1.8, (.1, help, ["ally-1"]));
         Casts(studio, "23-help-thrown", Seven, Window, Fight, 1.8, (.1, help with { Pose = BattleMove.Cast, Other = true }, ["ally-1"]));
-        // What they stand apart from.
-        Apart(studio, "30-apart", new(430, 92, 320, 406), Staff, ("impact-fire-offensive", .14), ("impact-fire-offensive-high", .22), ("impact-fire-offensive-many", .16), ("impact-fire-offensive-many-high", .22), ("impact-fire-support-high", .35),
-            ("status-burning", .3), ("reaction-wildfire", .2), ("reaction-melt", .2), ("reaction-steam", .2), ("masterwork-hellish-rebuke-acts", .2));
         gpu.Device.WaitIdle();
         foreach (var model in models)
             model.Dispose();

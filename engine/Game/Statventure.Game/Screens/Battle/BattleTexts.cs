@@ -73,7 +73,7 @@ static class BattleTexts
         Refusal.TooFewActionPoints => $"You need {Number(cost)} AP, you have {Number(battle.ActionPoints)}",
         Refusal.NoTarget => ChooseEnemy,
         Refusal.AnswerFirst => "Answer the question first",
-        Refusal.HeldFast => $"You can't flee while {battle.Current!.Effects.First(effect => effect.Effect is BattleEffect.Status { Kind.HoldsFast: true }).Name}",
+        Refusal.HeldFast when Battle.HeldBy(battle.Current!) is { } held => held.Effect is BattleEffect.Status ? $"You can't flee while {held.Name}" : $"{held.Name} keeps you from fleeing",
         Refusal.Forbidden => battle.ForbiddenBy(action) is { Name.Length: > 0 } cause ? $"{cause.Name} forbids it" : "A class or a skill forbids it",
         // What only a skill is refused for gets its words with the skills' row (GM8).
         _ => battle.Outcome is not null ? "The battle is over" : NotYourTurn,
@@ -136,11 +136,11 @@ static class BattleTexts
     public static int? TurnsLeft(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Ends is { } ends && ends - bearer.Turns - (acting ? 0 : 1) is > 0 and var left ? left : null;
 
-    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
+    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Arcane Infusion · 2 attacks", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
     public static string Effect(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Effect is BattleEffect.Trap ? $"{effect.Name} · Armed"
-        : effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $"{effect.Name} · {(turns == 1 ? "1 turn" : $"{turns} turns")}"
-        : effect.Name;
+        : (effect.Effect is BattleEffect.Charge { Left: { } left } ? $"{effect.Name} · {(left == 1 ? "1 attack" : $"{left} attacks")}" : effect.Name)
+            + (effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $" · {(turns == 1 ? "1 turn" : $"{turns} turns")}" : "");
 
     /// <summary>
     /// What a weather does, in plain words, a line each (GM5-154): what each element's spells deal more or less (those with the same

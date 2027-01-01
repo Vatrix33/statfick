@@ -30,6 +30,7 @@ public sealed class ModelInstance : SceneAttachment
     Palette? _palette;
     bool _scenery;
     bool _castsShadows = true;
+    (Vector4 Colour, float Share) _tint;
 
     internal ModelInstance(SceneNode under, ModelData data, Model? model)
     {
@@ -101,6 +102,8 @@ public sealed class ModelInstance : SceneAttachment
     public bool Scenery { get => _scenery; set => Set(ref _scenery, value); }
     /// <summary>Whether it casts shadows, as everything does by default; a drawn flame or a blade's stroke in the air doesn't (GM5 step D1).</summary>
     public bool CastsShadows { get => _castsShadows; set => Set(ref _castsShadows, value); }
+    /// <summary>What its colours lean toward, and how far, as a figure's do (<see cref="Actor.Tint"/>): the ground under a spell's light (GM7 step D2).</summary>
+    public (Vector4 Colour, float Share) Tint { get => _tint; set => Set(ref _tint, value); }
     /// <summary>The scene nodes made for the model's roots: its top-level objects.</summary>
     public IReadOnlyList<SceneNode> Roots { get; }
     /// <summary>The cameras on its nodes (the model's nodes in file order; nodes its scene doesn't reach have none).</summary>
@@ -187,6 +190,7 @@ public sealed class ModelInstance : SceneAttachment
             world[i] = _nodes[i]?.World ?? Matrix4x4.Identity;
         _scratch.Clear();
         model.Draw(_scratch, Matrix4x4.Identity, _palette, drawing.Style, _scenery, world: world);
+        var first = items.Count;
         foreach (var item in _scratch)
         {
             var node = item.Part - 1;
@@ -195,5 +199,6 @@ public sealed class ModelInstance : SceneAttachment
             var top = _nodes[_top[node]]!;
             items.Add(item with { Group = top, Anchor = top.World.Translation, CastsShadow = item.CastsShadow && _castsShadows });
         }
+        Lean(items, first, _tint);
     }
 }

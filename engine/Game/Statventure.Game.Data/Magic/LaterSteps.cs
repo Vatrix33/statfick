@@ -12,14 +12,12 @@ static class LaterSteps
 {
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
-        ("A10", [typeof(SpellPart.Trigger), typeof(SpellPart.Charge), typeof(SpellPart.NextSpell)]),
         ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
             typeof(SpellPart.Link)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
         ("A14", [typeof(SpellPart.Summon)]),
         ("A21", [typeof(SpellPart.Weather)]),
-        ("A24", [typeof(SpellPart.ActionPoints), typeof(SpellPart.TurnMeter)]),
         // A boss's own: Nygheir's wounds and the storm of Talos.
         ("GM13", [typeof(SpellPart.SealWound), typeof(SpellPart.StormSurge)]));
 
@@ -28,9 +26,7 @@ static class LaterSteps
         ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
-        ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]),
-        ("A24", [typeof(FleeDisabled), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(DamageDealtPercent), typeof(Untargetable), typeof(MaxHpPercent),
-            typeof(SpellcastingDisabled), typeof(IncomingWeaponHitPercent)]));
+        ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]));
 
     static Dictionary<Type, string> By(params (string Step, Type[] Kinds)[] steps) =>
         steps.SelectMany(step => step.Kinds.Select(kind => (kind, step.Step))).ToDictionary(one => one.kind, one => one.Step);
@@ -41,6 +37,7 @@ static class LaterSteps
         // Of whoever bears the part it is inside of: a summon's, as it falls.
         SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
         SpellPart.Barrier { While.Count: > 0 } => "A11",
+        SpellPart.Trigger { At: SpellPart.Trigger.Falls or SpellPart.Trigger.EnemyFalls } => "A12",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
@@ -51,7 +48,6 @@ static class LaterSteps
 
     static string? Of(SpellCondition condition) => condition switch
     {
-        { AttackKinds.Count: > 0 } => "A10",
         { Resisted: true } => "A13",
         _ => null,
     };

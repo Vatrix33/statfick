@@ -37,7 +37,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Casting cast, SpellPart part)
     {
         var (caster, picked) = (cast.Caster, cast.Target);
-        IEnumerable<Fighter> Foes() => OpponentsOf(caster).Where(foe => !cast.Missed.Contains(foe));
+        IEnumerable<Fighter> Foes() => WithinReachOf(caster).Where(foe => !cast.Missed.Contains(foe));
         IEnumerable<Fighter> Picked(bool friend, bool alive = true) => picked is not null && picked.Side == caster.Side == friend && picked.Alive == alive ? [picked] : [];
         IEnumerable<Fighter> All() => part.To switch
         {
@@ -48,21 +48,25 @@ public sealed partial class Battle
             SpellPart.OtherEnemies => Foes().Where(foe => foe != picked),
             // Any of them, whom an earlier strike missed too.
             SpellPart.RandomEnemy => Drawn([.. OpponentsOf(caster)]),
-            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe))]),
+            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))]),
             SpellPart.AllAllies => AlliesOf(caster),
             SpellPart.OtherAllies => AlliesOf(caster).Where(ally => ally != caster),
             SpellPart.MostWoundedAlly => MostWounded(AlliesOf(caster)),
             SpellPart.MostWoundedOtherAlly => MostWounded(AlliesOf(caster).Where(ally => ally != picked)),
             SpellPart.MostAfflictedAlly => AlliesOf(caster).OrderByDescending(ally => ally.Effects.Count(timed => timed.Effect.Harmful)).Take(1),
             SpellPart.AllFallenAllies => FallenOf(caster),
-            // What a spell summoned, and the bearer and the other one of a moment, are only there inside other parts.
-            SpellPart.Summoned or SpellPart.Bearer or SpellPart.Other => [],
-            _ => [caster],
+            // The bearer and the other one of a moment are only there where a part has waited for one (Battle.SpellCharges.cs), what a spell summoned only inside that part.
+            SpellPart.Bearer => Standing(cast.At?.Bearer),
+            SpellPart.Other => Standing(cast.At?.Other),
+            SpellPart.Summoned => [],
+            _ => cast.At is { } moment ? Standing(moment.Owner) : [caster],
         };
         return [.. All().Where(one => Holds(part.When, one, cast))];
 
-        // One draw, however few there are.
-        IEnumerable<Fighter> Drawn(List<Fighter> among) => among.Count == 0 ? [] : [Pick(among)];
+        static IEnumerable<Fighter> Standing(Fighter? one) => one is { Alive: true } ? [one] : [];
+
+        // One draw, however few there are. Who it will be isn't foretold.
+        IEnumerable<Fighter> Drawn(List<Fighter> among) => among.Count == 0 || _foretelling && among.Count > 1 ? [] : [Pick(among)];
 
         // Of several alike the first. A Battle Standard is one of them (GM7-85).
         static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
@@ -77,6 +81,7 @@ public sealed partial class Battle
         var was = cast.Before.Find(who.Id) ?? who;
         return (condition.Status is not { } status || StatusOn(was, status) is not null) && (condition.Without is not { } without || StatusOn(was, without) is null)
             && (condition.NoBuff is not true || !was.Effects.Any(IsEnhancement)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
+            && (condition.AttackKinds is not { Count: > 0 } kinds || cast.At?.Kind is { } kind && Counts(kinds, kind))
             && (condition.Defeated is not true || (cast.Struck.Contains(who) ? !who.Alive : cast.Struck.Any(struck => !struck.Alive)));
     }
 

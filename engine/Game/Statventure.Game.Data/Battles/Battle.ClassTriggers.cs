@@ -30,9 +30,14 @@ public sealed partial class Battle
             if (TrapIn(applied.Effect) is not null)
                 Apply(user, target, applied, source);
             else
-                foreach (var recipient in RecipientsOf(user, target, applied.Recipient))
-                    if (trigger.Races.Count == 0 || IsOfRace(recipient, trigger.Races))
-                        Give(user, recipient, applied, source);
+            {
+                var recipients = RecipientsOf(user, target, applied.Recipient).Where(one => trigger.Races.Count == 0 || IsOfRace(one, trigger.Races)).ToList();
+                foreach (var recipient in recipients)
+                    Give(user, recipient, applied, source);
+                // A sweep is one attack, however many it struck. (That of a skill's use is over with all the skill did: UseSkill.)
+                if (applied is { Effect: WeaponStrike, Recipient: AppliedEffect.AllEnemies } && recipients.Count > 0 && trigger.When != ClassTrigger.Use)
+                    AttackMade(user);
+            }
     }
 
     // Whom an effect is for. A target is only there if one was picked, struck or fell, an enemy for target, one of the user's side for
@@ -40,7 +45,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Fighter user, Fighter? target, string recipient) => recipient switch
     {
         AppliedEffect.AllAllies => [.. AlliesOf(user)],
-        AppliedEffect.AllEnemies => [.. OpponentsOf(user)],
+        AppliedEffect.AllEnemies => [.. WithinReachOf(user)],
         AppliedEffect.Summons => [.. AlliesOf(user).Where(ally => ally.SummonedBy is not null)],
         AppliedEffect.Target => target is { } enemy && enemy.Side != user.Side ? [enemy] : [],
         AppliedEffect.FriendlyTarget => target is { } friend && friend.Side == user.Side ? [friend] : [],

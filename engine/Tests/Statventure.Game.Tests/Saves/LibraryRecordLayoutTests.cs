@@ -44,22 +44,24 @@ public class LibraryRecordLayoutTests
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
     /// that only spells have (259);
-    /// since GM7 step A23 a spell somebody knows, and since its step A19 what the Institute of Magic has;
+    /// since GM7 step A23 a spell somebody knows, and since its step A19 what the Institute of Magic has, and since its step A10 three kinds more of what lasts on
+    /// a fighter (49) with the numbers of the cast that left them;
     /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts),
     /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
     /// and since its step B3 the save's own two (a hero's world and carriage), since its step C8 a region's guide with the places it keeps free,
     /// and since its step D4 how a thing stands and where a region's stand (3).
+    /// since GM7 step D2 the light a strong spell throws on the stage (the parts' union is of version 2 with it).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
     {
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.known-spell", "actor.purse", "actor.sheet", "alchemy.recipe",
-             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cause",
+             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cast", "battle.cause",
              "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
              "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
-             "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
+             "battle.stage-part.hold", "battle.stage-part.light", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
              "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
              "battle.weather-state.set",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
@@ -85,7 +87,7 @@ public class LibraryRecordLayoutTests
             LibraryRecords.Types.Keys);
         Assert.Equal(259, Data.Effects.Effect.Types.Count);
         Assert.Equal(40, SpellParts.Count());
-        Assert.Equal(46, LastingEffects.Count());
+        Assert.Equal(49, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);
