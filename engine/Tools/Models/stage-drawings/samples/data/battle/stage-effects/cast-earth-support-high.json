@@ -112,8 +112,8 @@
       "$type": "battle.stage-part.light",
       "at": 0.05,
       "lasts": 0.85,
-      "colour": "#8a6b42",
-      "horizon": "#ecdcb8",
+      "colour": "#80603a",
+      "horizon": "#ccb68c",
       "share": 0.5,
       "comes": 0.3,
       "goes": 0.5

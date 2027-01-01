@@ -19,7 +19,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-gate",
-      "every": 0.08,
+      "every": 0.06,
       "size": 2.7,
       "place": [
         0,
@@ -37,7 +37,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.14,
       "drawing": "earth-piles",
-      "every": 0.075,
+      "every": 0.0525,
       "size": 2.3,
       "place": [
         0,
@@ -54,7 +54,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.14,
       "drawing": "earth-piles-behind",
-      "every": 0.075,
+      "every": 0.0525,
       "size": 2.3,
       "place": [
         0,
@@ -71,7 +71,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.1,
       "drawing": "earth-portal",
-      "every": 0.088,
+      "every": 0.0615,
       "size": 2.8,
       "place": [
         0,
@@ -159,9 +159,9 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 1.27,
-      "colour": "#4a2e0e",
-      "horizon": "#deac58",
-      "share": 0.7,
+      "colour": "#3a220b",
+      "horizon": "#c08f4a",
+      "share": 0.74,
       "comes": 0.2,
       "goes": 0.5
     }

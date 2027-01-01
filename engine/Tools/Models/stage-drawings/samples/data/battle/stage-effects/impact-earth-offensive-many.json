@@ -17,7 +17,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-breaks-out",
-      "every": 0.07,
+      "every": 0.0467,
       "size": 1.75,
       "place": [
         0,

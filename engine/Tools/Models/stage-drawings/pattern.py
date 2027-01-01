@@ -2,11 +2,11 @@
 element makes of its own tooth and bit, and all the moments: when what is seen, where and how large. An element is a table (`Element`) with its nine own drawings: fire.py, basic.py.
 How to draw another: README.md beside this. `spells.py` writes and checks them all.
 """
-import math, random
+import math, random, re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from draw import circle, path, ring, shape, star
+from draw import circle, number, path, ring, shape, star
 
 # ---------- the pen ----------
 
@@ -71,6 +71,7 @@ class Element:
     measures: dict = field(default_factory=dict)
     grain: tuple = ("particle.shard", .55)                                 # its sparks' shape
     ink: bool = True                                                       # whether an ink line goes round what is drawn of it (Wind is lines itself: each has its own dark beside it)
+    heavy: bool = False                                                    # whether what it throws is stone: it falls, lies and sinks, and never shrinks, hangs or is gone as it stands (spells.py --check)
     spent: dict = None                                                     # the colours of what is left as it misses; none: its harm's
     ways: Callable = None                                                  # other ways, for a question the samples ask
 
@@ -200,6 +201,12 @@ def called(e, part):
     return f"{e.name}-{e.called.get(whole, whole)}{behind}"
 
 
+def on_sheet(shapes, by, x, y):
+    """Shapes as they lie on a sheet `by` times as large whose middle is at x, y: for what missed, which is drawn in the measure of what flew and goes farther than its square (`…-past`)."""
+    moved = lambda outline: re.sub(r"(-?[\d.]+) (-?[\d.]+)", lambda pair: f"{number((float(pair[1]) - x) / by)} {number((float(pair[2]) - y) / by)}", outline)
+    return [one | {"outline": moved(one["outline"])} for one in shapes]
+
+
 # ---------- moments ----------
 # Places are metres of an average man from the feet: X toward whoever did it (the caster's own: the way it looks), Y up, Z toward the viewer.
 
@@ -211,6 +218,7 @@ DOWN, UP = math.sin(math.radians(16)), math.cos(math.radians(16))          # how
 # Where what will miss is aimed, metres from whoever it misses over the ground (Z: behind, away from the viewer): the cast knows it before anything flies. A flight passes behind the
 # neck, a run behind the feet, a fall comes down between the ranks. (`takes`: how long each was on its way in the films, so that it goes on as large as it came.)
 BESIDE = {"flies": 1.2, "runs": .9, "falls": (.6, .43, -1.56), "takes": {"bolt": .257, "great": .322, "run": .2}}
+PASSES = .04                           # how long what flew is still seen as it misses, before a drawing of its own takes it over (`…-past`)
 
 # Until when a strong spell's light stays, seconds after each of its moments began; after that it goes, while the next moment's comes. The caster's is still there as the longest flight
 # ends; an arrival's, until that of a next spell right behind it begins to come. So one spell is one light, and the second one goes on in it.
@@ -359,7 +367,7 @@ def moments(e, pictures):
         part("ring", 0, .075, 3.4, (0, .03, 0), measured="ring-high", lies=True),
         stands,
         *before("high", stands, .6, [part("tongues", .045, .07, 1.15, (0, 0, .6), 46)]),
-        part("breaks", 0, .045, 1.95, (.12, 1.2, .8)),
+        *([part("breaks", 0, .045, 1.95, (.12, 1.2, .8))] if e.measures.get("breaks", {}) is not None else []),
         tint(e.lean, .75, .45, eases=.25), shake(6, .22), glints((0, .6, .5), burst=20, wide=60, speed=(2.5, 5), size=(.08, .15), life=(.35, .65), falls=-4)], .17)
 
     # ---------- at all ----------
@@ -398,19 +406,31 @@ def moments(e, pictures):
         place, came = flew["place"], [a * takes for a in flew.get("moves", (0, 0, 0))]
         z = (place[2] * UP - behind) / UP
         return drawn(flew["drawing"], flew["colours"], 0, every, round(size, 3), (round(.3 + place[0] + came[0], 3), round(place[1] + came[1] + (place[2] - z) * DOWN, 3), round(z, 3)), moves=list(moves), grows=shrinks, **inked)
+    def past(name, flew):
+        """What missed in a drawing of its own (`name` with `-past`), if the element has one: all of its way on is in the pictures, and how it ends. What flew goes on for a moment (PASSES), as large as it
+        came, and this takes it over there. Its sheet is `sheet` times as large as the other's and lies `off` from its middle, both in the other's measure."""
+        if name + "-past" not in pictures:
+            return []
+        own = e.measures[name + "-past"]
+        flew |= {"every": PASSES / len(pictures[name]), "grows": 1.0}
+        at, far = [flew["place"][i] + flew["moves"][i] * PASSES for i in (0, 1)], [k / 100 * flew["size"] for k in own["off"]]
+        return [part(name + "-past", PASSES, .04, round(flew["size"] * own["sheet"], 3), (round(at[0] + far[0], 3), round(at[1] - far[1], 3), flew["place"][2]))]
+    smoke = e.measures.get("dust", {}) is not None                        # (None: what it throws raises its own as it lands, or none.)
     lowest = e.measures.get("out", {}).get("lowest", 34)          # (how far below its middle what is left of a miss comes to lie)
     for high, name in (("", "bolt"), ("-high", "great")):
         # (`on`: how fast it goes on, and how far from its middle what is left of it is seen: a long one's head is gone farther by then.)
-        # (`falls`: how fast it falls the while. What stands on the ground stays there as it shrinks.)
+        # (`falls`: how fast it falls the while.)
         own, every = e.measures.get(name, {}), .05 if high else .04
         speed, ends = own.get("on", (-6 if high else -7.5, -1.45))
         flew = goes_on(name, f"flies-{e.name}-offensive{high}", BESIDE["flies"], every, (speed, own.get("falls", 0), 0), .4)
+        if after := past(name, flew):
+            moment("miss-offensive" + high, [flew, *after, *([dust()] if smoke else [])], .07, .6)
+            continue
         x, y, z = flew["place"]
-        if "stands" in own:
-            flew["moves"][1], y = round(-own["stands"] / 100 * flew["size"] * .6 / (every * len(pictures[name])), 3), stood(1.25, z, lowest)
-        moment("miss-offensive" + high, [flew, out(.18 if high else .15, 1.25 if high else .9, round(x + ends, 3), y, z, measured=None if "stands" in own else "out-thrown"), dust()], .07, .6)
+        moment("miss-offensive" + high, [flew, out(.18 if high else .15, 1.25 if high else .9, round(x + ends, 3), y, z, measured="out-thrown"), *([dust()] if smoke else [])], .07, .6)
     # (What is left of it stays low, on the ground well behind the heels: close behind a crouching body it seemed to come out of it.)
-    moment("miss-offensive-many", [goes_on("run", f"flies-{e.name}-offensive-many", BESIDE["runs"], .05, (-2.8, -1.1, 0), .35), out(.17, .72, -.6, stood(.72, -.4, lowest), -.4, (0, .1, 0))], .07, .6)
+    flew = goes_on("run", f"flies-{e.name}-offensive-many", BESIDE["runs"], .05, (-2.8, 0 if "run-past" in pictures else -1.1, 0), .35)
+    moment("miss-offensive-many", [flew, *(past("run", flew) or [out(.17, .72, -.6, stood(.72, -.4, lowest), -.4, (0, .1, 0))])], .07, .6)
     # (What fell goes out on the ground beside, small, before whoever stands farther off.)
     x, y, z = BESIDE["falls"]
     # (None where an element has none there: `tongues-beside`.)

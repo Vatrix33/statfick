@@ -10,10 +10,10 @@
       "at": 0,
       "drawing": "earth-boulder",
       "every": 0.085,
-      "size": 1.65,
+      "size": 2.05,
       "place": [
-        1.696,
-        5.831,
+        1.719,
+        5.899,
         0.6
       ],
       "colours": {

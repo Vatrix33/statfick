@@ -47,7 +47,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.04,
       "drawing": "earth-wall",
-      "every": 0.085,
+      "every": 0.074,
       "size": 2.2,
       "place": [
         0,
@@ -90,8 +90,8 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.95,
-      "colour": "#8a6b42",
-      "horizon": "#ecdcb8",
+      "colour": "#80603a",
+      "horizon": "#ccb68c",
       "share": 0.5,
       "comes": 0.2,
       "goes": 0.5

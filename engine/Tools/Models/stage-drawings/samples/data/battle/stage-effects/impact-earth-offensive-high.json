@@ -36,7 +36,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-topples",
-      "every": 0.07,
+      "every": 0.049,
       "size": 3.132,
       "place": [
         0,
@@ -54,7 +54,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.045,
       "drawing": "earth-heaved",
-      "every": 0.07,
+      "every": 0.0585,
       "size": 1.15,
       "place": [
         0,
@@ -71,7 +71,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-chips",
-      "every": 0.045,
+      "every": 0.04,
       "size": 1.95,
       "place": [
         0.12,
@@ -158,9 +158,9 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#4a2e0e",
-      "horizon": "#deac58",
-      "share": 0.7,
+      "colour": "#3a220b",
+      "horizon": "#c08f4a",
+      "share": 0.74,
       "comes": 0.2,
       "goes": 0.5
     }

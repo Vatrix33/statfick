@@ -17,7 +17,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-pieces",
-      "every": 0.06,
+      "every": 0.04,
       "size": 2.1,
       "place": [
         -0.5,

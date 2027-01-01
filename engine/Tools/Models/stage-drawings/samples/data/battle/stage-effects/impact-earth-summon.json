@@ -10,7 +10,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-gate",
-      "every": 0.08,
+      "every": 0.06,
       "size": 1.9,
       "place": [
         0,
@@ -28,7 +28,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.14,
       "drawing": "earth-piles",
-      "every": 0.075,
+      "every": 0.0525,
       "size": 1.75,
       "place": [
         0,
@@ -45,7 +45,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.14,
       "drawing": "earth-piles-behind",
-      "every": 0.075,
+      "every": 0.0525,
       "size": 1.75,
       "place": [
         0,

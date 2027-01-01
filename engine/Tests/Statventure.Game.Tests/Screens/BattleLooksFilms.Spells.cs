@@ -419,7 +419,7 @@ public partial class BattleLooksFilms
             ("impact-water-support", .5), ("status-soaked", .3), ("reaction-steam", .25), ("status-chilled-3", .3), ("status-frozen", .3), ("reaction-flash-freeze", .4)]);
         Apart(studio, "earth-apart", new(430, 92, 320, 406), Staff, [("impact-earth-offensive", .14), ("impact-earth-offensive-high", .13), ("impact-earth-offensive-many", .16), ("impact-earth-offensive-many-high", .16), ("miss-earth-offensive-many-high", .13),
             ("impact-earth-support", .5), ("impact-earth-support-high", .35), ("status-cracked-3", .3), ("reaction-topple", .2), ("guard", .2), ("masterwork-jackhammer", .2), ("status-frozen", .3)]);
-        Apart(studio, "wind-apart", new(430, 92, 320, 406), Staff, [("impact-wind-offensive", .14), ("impact-wind-offensive-high", .13), ("impact-wind-offensive-many", .16), ("impact-wind-offensive-many-high", .16), ("miss-wind-offensive-many-high", .13),
+        Apart(studio, "wind-apart", new(430, 92, 320, 406), Staff, [("impact-wind-offensive", .06), ("impact-wind-offensive-high", .13), ("impact-wind-offensive-many", .16), ("impact-wind-offensive-many-high", .16), ("miss-wind-offensive-many-high", .13),
             ("impact-wind-support", .5), ("impact-wind-support-high", .35), ("status-off-balance", .3), ("miss", .09), ("hit", .09), ("critical", .09), ("reaction-wildfire", .2), ("reaction-resonance", .2), ("trap-gravity-well-springs", .2)]);
 
         // Fire's films of step D1, by the names they were shown under.

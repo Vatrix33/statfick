@@ -50,21 +50,6 @@
         0.5,
         0
       ]
-    },
-    {
-      "$type": "battle.stage-part.drawn",
-      "at": 0.08,
-      "drawing": "dust",
-      "every": 0.08,
-      "size": 1.15,
-      "place": [
-        -0.42,
-        0.46,
-        0.25
-      ],
-      "colours": {
-        "dust": "#dcc391"
-      }
     }
   ],
   "repeats": 0,

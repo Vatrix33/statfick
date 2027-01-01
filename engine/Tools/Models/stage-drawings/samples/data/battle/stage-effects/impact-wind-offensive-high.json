@@ -62,23 +62,6 @@
       "ink": false
     },
     {
-      "$type": "battle.stage-part.drawn",
-      "at": 0,
-      "drawing": "wind-closes",
-      "every": 0.065,
-      "size": 2.9,
-      "place": [
-        0,
-        1.324,
-        0.8
-      ],
-      "colours": {
-        "deep": "#1d5f4c",
-        "light": "#f4fffa"
-      },
-      "ink": false
-    },
-    {
       "$type": "battle.stage-part.tint",
       "at": 0.0,
       "lasts": 0.45,
@@ -96,8 +79,8 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#27503f",
-      "horizon": "#bcd9b8",
+      "colour": "#2f6054",
+      "horizon": "#bde3b5",
       "share": 0.62,
       "comes": 0.2,
       "goes": 0.5

@@ -10,7 +10,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "wind-whirl",
-      "every": 0.05,
+      "every": 0.01,
       "size": 2.38,
       "place": [
         0.536,
@@ -24,55 +24,36 @@
       },
       "moves": [
         -6,
-        -2.785,
+        0,
         0
       ],
-      "grows": 0.4,
+      "grows": 1.0,
       "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.18,
-      "drawing": "wind-out",
-      "every": 0.08,
-      "size": 1.25,
+      "at": 0.04,
+      "drawing": "wind-whirl-undone",
+      "every": 0.05,
+      "size": 3.094,
       "place": [
-        -0.914,
-        0.502,
+        -0.275,
+        1.293,
         -0.198
       ],
       "colours": {
         "deep": "#1d5f4c",
+        "main": "#8fe0bf",
         "light": "#f4fffa"
       },
-      "ink": false,
-      "moves": [
-        -0.4,
-        0.5,
-        0
-      ]
-    },
-    {
-      "$type": "battle.stage-part.drawn",
-      "at": 0.08,
-      "drawing": "dust",
-      "every": 0.08,
-      "size": 1.15,
-      "place": [
-        -0.42,
-        0.46,
-        0.25
-      ],
-      "colours": {
-        "dust": "#dcc391"
-      }
+      "ink": false
     },
     {
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#27503f",
-      "horizon": "#bcd9b8",
+      "colour": "#2f6054",
+      "horizon": "#bde3b5",
       "share": 0.62,
       "comes": 0.2,
       "goes": 0.5

@@ -17,7 +17,7 @@ public class SpellSampleRecordTests
     static Dictionary<string, StageEffect> Of(string element) =>
         Read<StageEffect>(BattleLooksFilms.SpellSamples, StageEffect.Folder).Where(one => one.Key.Contains($"-{element}-", StringComparison.Ordinal)).ToDictionary();
 
-    static Dictionary<string, T> Read<T>(string root, string folder) where T : notnull =>
+    internal static Dictionary<string, T> Read<T>(string root, string folder) where T : notnull =>
         Directory.GetFiles(Path.Combine(root, folder), "*.json").ToDictionary(file => Path.GetFileNameWithoutExtension(file), file => RecordSerializer.FromJson<T>(File.ReadAllBytes(file)));
 
     [Fact]

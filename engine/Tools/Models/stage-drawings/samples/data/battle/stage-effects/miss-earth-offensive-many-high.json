@@ -21,56 +21,38 @@
         "deep": "#7d5730",
         "light": "#efd49c"
       },
-      "lies": true,
-      "ink": false
+      "lies": true
     },
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "earth-heaved",
-      "every": 0.06,
-      "size": 1.12,
-      "place": [
-        0.6,
-        0.976,
-        -1.56
-      ],
-      "colours": {
-        "deep": "#7d5730",
-        "main": "#c0904f",
-        "light": "#efd49c"
-      }
-    },
-    {
-      "$type": "battle.stage-part.drawn",
-      "at": 0.06,
       "drawing": "earth-left",
-      "every": 0.08,
-      "size": 1.36,
+      "every": 0.05,
+      "size": 2.04,
       "place": [
         0.7,
-        1.089,
+        1.429,
         -1.56
       ],
       "colours": {
         "deep": "#7d5730",
         "main": "#c0904f",
-        "light": "#efd49c"
+        "light": "#efd49c",
+        "dust": "#e4cfa0"
       },
       "moves": [
-        -0.2,
+        0,
         0,
         0
-      ],
-      "ink": false
+      ]
     },
     {
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#4a2e0e",
-      "horizon": "#deac58",
-      "share": 0.7,
+      "colour": "#3a220b",
+      "horizon": "#c08f4a",
+      "share": 0.74,
       "comes": 0.2,
       "goes": 0.5
     }

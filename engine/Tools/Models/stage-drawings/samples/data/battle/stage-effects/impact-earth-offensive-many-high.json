@@ -36,11 +36,11 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-boulder-breaks",
-      "every": 0.065,
-      "size": 1.8,
+      "every": 0.05,
+      "size": 2.16,
       "place": [
         0,
-        0.999,
+        1.171,
         -0.4
       ],
       "colours": {
@@ -158,9 +158,9 @@
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#4a2e0e",
-      "horizon": "#deac58",
-      "share": 0.7,
+      "colour": "#3a220b",
+      "horizon": "#c08f4a",
+      "share": 0.74,
       "comes": 0.2,
       "goes": 0.5
     }

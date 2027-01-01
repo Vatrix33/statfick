@@ -10,7 +10,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-slab",
-      "every": 0.05,
+      "every": 0.01,
       "size": 2.073,
       "place": [
         0.808,
@@ -25,56 +25,36 @@
       },
       "moves": [
         -6,
-        -2.923,
+        0,
         0
       ],
-      "grows": 0.4
+      "grows": 1.0
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.18,
-      "drawing": "earth-left",
-      "every": 0.08,
-      "size": 1.25,
+      "at": 0.04,
+      "drawing": "earth-slab-topples-past",
+      "every": 0.04,
+      "size": 4.146,
       "place": [
-        -0.642,
-        0.765,
+        -0.137,
+        1.339,
         -0.548
       ],
       "colours": {
         "deep": "#7d5730",
         "main": "#c0904f",
-        "light": "#efd49c"
-      },
-      "moves": [
-        -0.2,
-        0,
-        0
-      ],
-      "ink": false
-    },
-    {
-      "$type": "battle.stage-part.drawn",
-      "at": 0.08,
-      "drawing": "dust",
-      "every": 0.08,
-      "size": 1.15,
-      "place": [
-        -0.42,
-        0.46,
-        0.25
-      ],
-      "colours": {
-        "dust": "#dcc391"
+        "light": "#efd49c",
+        "dust": "#e4cfa0"
       }
     },
     {
       "$type": "battle.stage-part.light",
       "at": 0,
       "lasts": 0.85,
-      "colour": "#4a2e0e",
-      "horizon": "#deac58",
-      "share": 0.7,
+      "colour": "#3a220b",
+      "horizon": "#c08f4a",
+      "share": 0.74,
       "comes": 0.2,
       "goes": 0.5
     }

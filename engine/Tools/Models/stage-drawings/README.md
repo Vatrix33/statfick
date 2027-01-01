@@ -24,8 +24,8 @@ spells.py           writes samples/            spells.py --check    the same, an
   (from above on each), `impact` (whoever is struck, helped or called), `miss`. The game is to look for the particular name first and take the next plainer one where there is none.
 - `data/battle/stage-effects-other/`: the other way of a moment, for the questions asked.
 
-**`--check`** also says: an outline that goes over itself or leaves its square of 100, an empty picture, a colour that is missing or too many, a drawing that isn't there or that nothing shows, a drawing's name the game
-has already, a moment that is seen longer than 1.05 s, a flight that is gone before the longest way ends, a name that is no moment's. And:
+**`--check`** also says: an outline that goes over itself, comes straight back from a corner (the game's filling can stick there, and a great part of it stays empty or is filled over) or leaves its square of 100, an empty
+picture, a colour that is missing or too many, a drawing that isn't there or that nothing shows, a drawing's name the game has already, a moment that is seen longer than 1.05 s, a flight that is gone before the longest way ends, a name that is no moment's. And:
 
 - a moment that is missing (`MOMENTS`: an element has all 24; one whose harm comes from the sky or out of the ground will need a shorter list),
 - what the ground cuts off: a standing part whose lowest corner is more than 3 cm under the ground at any time it is seen,
@@ -33,13 +33,19 @@ has already, a moment that is seen longer than 1.05 s, a flight that is gone bef
 - a call's gate that is open longer than 0.72 s: the newcomer stands then and the next beat begins,
 - a throw, a flight and a hit at one enemy that don't fit each other: the flight begins more than 5 cm behind the ball in the hand, it lies over whoever throws it, its core passes the body, or the hit's first picture is
   lower than what came,
-- the brightest colour behind a hit's number for longer than a seventh of a second (the number is white),
+- something about as bright as the number right behind it for longer than 0.06 s (a hit's is white, a help's a light green; the shells of Basic's and Water's strong helps are let off: an even field all about it),
 - a knot of ink: what stands before the legs has an ink line and is less than 6 cm thick, or a picture has more than two outlines under 2 cm, which are line alone (a small sign's strokes),
 - drops of a burst that fly tail first,
 - something bright that has neither an ink line nor something dark of its own round it (of an element without ink lines: Wind),
 - a round torn in two: its lines run from behind the body to before it, and the two drawings don't lie in the same place, as large and at the same time, or the lines before it have none behind it to go on from,
 - a strong spell without its light or a weak one with one, a light that sinks between the hand and the hit or before the next spell's comes, a light that leaps, at one enemy or at eight,
-- lights of two elements that can't be told apart on the stage, by whoever doesn't tell red from green either (less than 8 in Lab, on the ground or in the sky).
+- lights of two elements that can't be told apart on the stage, by whoever doesn't tell red from green either: less than 8 in Lab by day, on the ground, in the sky or where the two meet, or less than 5 by night. (A
+  help's light is held to the ground and the sky by day alone.)
+- a strong spell at all that covers no more of the stage than the weak one (1.1 times as much at its largest, 1.3 times in all),
+- what missed in a drawing of its own (`…-past`) and doesn't go on where what flew ends, as large,
+- of an element of stone (`heavy=True`: Earth): a stone that is gone while it still stands higher than 42 cm, one that shrinks as it flies, one that hangs in the air, a crack in the middle of a stone that begins at none
+  of its edges,
+- of an element of lines (`ink=False`: Wind): a line before the face as a strong one arrives or strikes, and a weak one that is at once 1.4 times as high as it came.
 
 **The films:** `BattleLooksFilms.Spells` in `Tests/Statventure.Game.Tests` plays the samples on the game's own stage with a made-up cast. `STATVENTURE_BATTLE_LOOKS=<folder>`, `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern of
 names>` ("." for all), `STATVENTURE_BATTLE_LOOKS_STEP=3` for a quick look at twenty pictures a second. They come as PNGs, a folder a film, with `times.txt`: when what happens. The samples are read from this folder:
@@ -56,11 +62,12 @@ An element is a file of its own (`basic.py`, `water.py`, `earth.py` and `wind.py
 2. **Its nine own drawings,** `own()`, by their part in the pattern: `bolt` (weak, flies), `great` and `breaks` (strong, flies, and how it bursts), `run` (along the ground at all), `low` and `high` (the hit, weak: it has a
    direction; and strong), `surge` (stands up at each), `curtain` and `curtain-behind` (round a gate), `strong-help`. More where they differ: `falls` (else `great` falls at all), `fallen` (its hit; else `high`), `thrown`
    (what is thrown to the ground; else `bolt`), `streaks` (before the legs as it runs through, weak at all; else `tongues`), and `high-before`, `fallen-before`, `strong-help-before`: what of that drawing passes before the
-   body, in the same place and size (for the first two else `tongues`). A shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`;
+   body, in the same place and size (for the first two else `tongues`). And `bolt-past`, `great-past`, `run-past`: what it does where it misses, in the place of `out`. It takes over 0.04 s after the miss began, and all of its
+   way on is in the pictures, on a sheet larger than what flew (`on_sheet()`; the table says how large and how far off: `sheet`, `off`). Earth has all three: its rock lands, its slab topples behind the target. A shared part can be drawn anew by the same way: put it into what `own()` returns (Basic has its own `gather`, `tongues`, `gate`, `hoop` and `fingers`;
    Water has all but the caster's ring and what runs out over the ground, Earth all of them).
 3. **Its table,** an `Element`: three colours for harm and three for help (`deep`, `main`, `light`; Earth has a fourth, its `dust`: a drawing names the ones it has), what the struck lean toward, the depth of the gate, the sparks, and the light (GM7-56): the colour of the sky above and of the
    ground, the sky's where they meet, how far they turn; for harm and for help. `ink=False`: no ink line round anything of it; `glints=None`: it throws no sparks. `called` gives the parts the names their files have. `measures` says what differs from Fire's sizes, times and places, by the part, or for one
-   moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside` (`None`: a miss at all has none), `out-beside`, `breaks-many` (`None`: nothing bursts at each), `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
+   moment alone (`bolt-thrown`, `ring-high`, `ring-beside`, `tongues-many`, `tongues-beside` (`None`: a miss at all has none), `out-beside`, `breaks` and `breaks-many` (`None`: nothing bursts at the chest), `dust` (`None`: no smoke of the pattern's where it misses), `fallen`, `great-down` or `falls-down`): `by` for "so much larger", or `every`, `place`, `foot`, `ink`, `angle`,
    `grows`, `rounds`, `moves` in the place of Fire's. For what flies: `size`, `grown`, `held` (the X of the drawing that stays in its place on the way: the tip, the core), `begins`, `slows`, `on` for how it goes on when it
    misses and `falls` for how fast it falls the while. With `stands` (how far its foot is below its middle) it comes along the ground as Earth's slab does: it grows and shrinks from its foot, whoever casts it throws to the
    ground first, and the stage must keep it upright. With `joined` the two halves of a round (`rim`, `curtain`) are drawn as high as each other: lines that run from the one into the other. `candles-high: None`: the strong help has
@@ -94,12 +101,20 @@ An element is a file of its own (`basic.py`, `water.py`, `earth.py` and `wind.py
 - A slab has its head broken off aslant: with both corners off it was a coffin. Slim ones that stand upright are crystals: they are thick, and lean.
 - Dust on the ground is lumps of unlike size, its edge down to the ground: with soft sides it was a loaf. In the air it isn't drawn round: with chips on it, it was a face.
 - An upright square frame is a picture's.
+- A jagged crack in the middle of a stone is the sign for high voltage, and Lightning's. A stone is whole until it breaks; then the crack runs from edge to edge.
+- Stone keeps its size and its weight to the end. What misses lands behind the target and breaks there, its dust at that moment; what lies sinks into the ground until nearly nothing is left. Gone as it stood, a fallen stone
+  was a bench over somebody's hips.
 - Lines without an ink line are two, a light one and round it a dark one that is broader below: seen before a bright sky, on the grass and by night. As thin as a hair they are gone on a phone: the thinnest that
   matters is 5 of a drawing's 100.
 - A line that runs round somebody is a strip of paper that stands upright: as high wherever it turns, and cut in two where it passes behind (`wound()` in `wind.py`). Both halves must be as high there.
 - Rounds that lie level over each other are rings, or loose clips over the head. A whirl's climb as they run, each from where another ends; they are unlike in length, and none closes.
-- A whirl that is straight, green and slim above is a fir hung with garlands: its middle sways, more the higher, and it is in another place in each picture.
+- A whirl that is straight, green and slim above, its rounds evenly smaller, is a fir hung with garlands: it bends over above the chest, away from whoever sent it, and its rounds are of unlike width. So face and number stay
+  free too: a near round at the chest is a band across the throat, and one behind the number a part of it.
+- What goes through a body grows there. Whole, and at once as high as a man, a crescent was the swish of a miss.
+- What misses must look like a miss while it passes: a whirl that stands behind the body whole has struck it. It comes apart on the way.
 - A crescent whose horns are as long as the lines behind it is a magnet, one with three lines within a rake, a ring with two lines a hare. Its horns are short, and the lines longer than it is high: a blow's cut has none.
+- Curls with a short line over each are fruit with a leaf: as lines end, their heads unwind.
 - What circles round a body on one level is a heap on either side, where it is seen from its end: it climbs, and what comes next stands more than a third of a round on.
 - A feather has a bare quill, a dark tip as a gull's, and barbs that part: light to its tip, in one outline, it was a leaf.
+- Where a strip is cut, its two edges must not overshoot the cut (`onward()` in `wind.py`): the game filled half a round dark there.
 - Outlines have no holes: a ring is two halves.

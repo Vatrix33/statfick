@@ -9,7 +9,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-slabs",
-      "every": 0.05,
+      "every": 0.01,
       "size": 1.1,
       "place": [
         0.3,
@@ -24,33 +24,28 @@
       },
       "moves": [
         -2.8,
-        -1.1,
+        0,
         0
       ],
-      "grows": 0.35
+      "grows": 1.0
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.17,
-      "drawing": "earth-left",
-      "every": 0.08,
-      "size": 0.72,
+      "at": 0.04,
+      "drawing": "earth-slabs-sink",
+      "every": 0.04,
+      "size": 1.65,
       "place": [
-        -0.6,
-        0.473,
-        -0.4
+        0.012,
+        0.648,
+        -0.436
       ],
       "colours": {
         "deep": "#7d5730",
         "main": "#c0904f",
-        "light": "#efd49c"
-      },
-      "moves": [
-        -0.2,
-        0,
-        0
-      ],
-      "ink": false
+        "light": "#efd49c",
+        "dust": "#e4cfa0"
+      }
     }
   ],
   "repeats": 0,
