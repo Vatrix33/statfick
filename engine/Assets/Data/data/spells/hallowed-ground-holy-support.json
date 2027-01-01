@@ -1,0 +1,71 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.field": 1,
+    "spell.status": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1,
+    "spell.condition": 1
+  },
+  "name": "Hallowed Ground",
+  "element": "holy",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 48,
+  "priceSilver": 5900,
+  "power": {
+    "base": 5,
+    "primary": "wisdom",
+    "primaryRatio": 0.28,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.08
+  },
+  "parts": [
+    {
+      "$type": "spell.field",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.status",
+          "to": "all-allies",
+          "status": "blessed",
+          "maxHpPercent": 4
+        },
+        {
+          "$type": "spell.trigger",
+          "to": "all-enemies",
+          "at": "turn-start",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "bearer",
+              "when": {
+                "races": [
+                  "devil",
+                  "demon",
+                  "undead"
+                ]
+              },
+              "percent": 100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Consecrate the battlefield for {turns} turns: every ally regains {maxHp} of maximum HP at the start of each of their turns, and Devils, Demons and Undead take {power} Holy damage at the start of each of theirs.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1780
+}

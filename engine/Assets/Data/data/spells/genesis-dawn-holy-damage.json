@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.heal": 1,
+    "spell.revive": 1
+  },
+  "name": "Genesis Dawn",
+  "element": "holy",
+  "tier": 10,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 350,
+  "priceSilver": 65000,
+  "power": {
+    "base": 41,
+    "primary": "wisdom",
+    "primaryRatio": 2.41,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.69
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 100,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "maxHpPercent": 10
+    },
+    {
+      "$type": "spell.revive",
+      "to": "all-fallen-allies",
+      "maxHpPercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Bring the first dawn on all enemies for {power} Holy damage, doubled against Devils, Demons and Undead; every ally regains {maxHp} of maximum HP, and every fallen ally rises with {3.maxHp}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3780
+}

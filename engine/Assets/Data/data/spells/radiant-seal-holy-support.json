@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.status-immune": 1
+  },
+  "name": "Radiant Seal",
+  "element": "holy",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 24,
+  "priceSilver": 1420,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -15
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "hexed"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Seal the party in radiance for {turns} turns: {amount} less spell damage, and no Hex can take hold.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 810
+}

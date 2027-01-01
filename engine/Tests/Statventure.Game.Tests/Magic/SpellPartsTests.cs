@@ -33,6 +33,10 @@ public partial class SpellPartsTests
         ["Immolate"] = "Set yourself alight for 3 turns: your spells gain 20% power, but the fire takes 3% of your maximum HP at the start of each of your turns, never your last HP. This spell costs 2 AP.",
         // A rank of Effect strength makes the taunt likelier, and "half" couldn't follow it.
         ["Taunting Stone"] = "Mark yourself or an ally with a taunting stone for 2 turns: enemies' attacks are drawn to them 50% of the time, and they take 15% less damage.",
+        // A rank of Effect strength raises what it adds against them, and "half again" couldn't follow it.
+        ["Bless Weapon"] = "Bless the weapon of yourself or an ally for 2 turns: each attack deals [X] more Holy damage, 50% more against Devils, Demons and Undead.",
+        // Nothing of the blow takes hold, no Burning and no stun (GM7-103, answered 2027-01-01); and the fifth is of the maximum HP.
+        ["Aegis of Faith"] = "Raise an aegis of faith over yourself or an ally: within 3 turns, the next blow that would take more than a fifth of their maximum HP is turned aside entirely, and nothing of it takes hold. This spell costs 2 AP.",
         // It has two of them: "half damage" and "a fifth of it".
         ["Lightning Rod"] = "Make yourself or an ally a lightning rod for 3 turns: enemy Lightning spells at the party strike them instead for 50% less damage, and 20% of it returns as Mana.",
         // As Holy it leaves Exposed: Holy's own status would heal the enemy (GM7-48, answered 2026-12-26).
@@ -166,6 +170,10 @@ public partial class SpellPartsTests
             "The Unending Winter: 20%", // the old one's chance to stun
             "Ice Mirror: 50%", // what its field has if nothing is said
             "Frozen Tomb: 1", // for how long one is Frozen otherwise
+            "Sacred Flame: two", "Genesis Dawn: two", // the 100% more that make it twice as much
+            "Summon - Radiant Sentinel: 18, 215", "Summon - Golden Dragon: 60, 1716",
+            "Dawn Shelter: 5", // the Tier of the spell its name is like; it leaves 1 HP, which Last Grace says too
+            "Last Grace: 1",
         ]);
         AreThese(added,
         [
@@ -175,6 +183,7 @@ public partial class SpellPartsTests
             "Tide Ward: amount 1", "Soothing Rain: amount 1", "Purifying Spring: amount 1", "Life Current: amount 1", "Ocean's Mercy: amount 1", "Summon - Water Elemental: amount 1", "Water Prison: turns 1 turns",
             "Knocked: attacks 1, turns 1 turns", "Turn to Stone: turns 1 turns", "Electrocute: attacks 1", "Volt Pike: turns 1 turns",
             "Ice Block: turns 1 turns", "Cryostasis: turns 1 turns",
+            "Lesser Restoration: amount 1", "Divine Restoration: amount 1", "Mercy of the Sun: amount 1", "Verdict of Light: amount 1", "Reprimand: hits 1", "Mending Vow: uses 1",
             "Summon - Ice Elemental: stacks 2", // "at 2 stacks": what stands behind "at" isn't read
             "Glyph of Exposure: turns 2 turns", // N7 (GM7-8): the next one renews it
             "Mana Transfer: gainPercent 120%",
@@ -263,6 +272,10 @@ public partial class SpellPartsTests
             "Everfrost Spike: 1 turns", // "a turn longer", which no rank changes
             "The Unending Winter: 20%", "Frozen Tomb: 1",
             "Ice Mirror: 50%", // "an even chance", which no rank changes
+            // How much who is Blessed regains each turn, and how much Accuracy who is blinded loses.
+            "Ward of Light: 2%", "Divine Restoration: 15%", "Dragonbreath - Dawnfire: 10%", "Seraphic Shelter: 15%", "Piercing Radiance: 30%", "Dawnbringer: 25%, 2 turns, 15%", // nor its Burning
+            "Celestial Judgment: 1 turns", "Summon - Radiant Sentinel: 18, 215, 2 turns, 20%", "Summon - Golden Dragon: 60, 1716",
+            "Dawn Shelter: 5",
         ]);
     }
 
@@ -290,6 +303,7 @@ public partial class SpellPartsTests
             Resonance("Aether Verdict"), Resonance("Grand Resonance"),
             Line("Static Cage", [$"{shocked.ActionPoints} AP"]),
             "Control Weather: 4, 30", // the map's hours and km: its rule isn't there yet (step B4)
+            "Dawn Shelter: ", "Last Grace: 1", // the last HP, which both leave (the first's stands behind "at" and isn't read)
         ]);
     }
 
@@ -432,6 +446,13 @@ public partial class SpellPartsTests
             "Frost Armor: Coat yourself or an ally in frost armor for {3} turns → armor",
             "Winter's Embrace: and takes 20% less Fire damage for {3} turns. → status-ward",
             "Frozen Tomb: it stays Frozen for {2} turns and takes half of that again as it thaws → Frozen",
+            "Radiant Seal: Seal the party in radiance for {3} turns → spell-damage-taken",
+            "Consecrated Ward: Bless all allies for {3} turns → armor",
+            "Devoted Aura: Raise an aura of devotion around the party for {4} turns → armor",
+            "Dawn's Shelter: Shelter the party in the dawn for {3} turns → spell-damage-taken",
+            "Dawnbringer: blinding it for {2} turns → accuracy",
+            "Hallowed Refuge: Open a hallowed refuge for the party for {3} turns → damage-taken",
+            "Seraphic Shelter: is Blessed for 3 turns and has {15%} more Armor for 2 turns. → armor",
         ]);
     }
 
@@ -475,14 +496,18 @@ public partial class SpellPartsTests
                 // An orb of the caster's strikes them at the start of its turns.
                 "random enemies over 3 turns" => SpellPart.Self,
                 "yourself or an ally" or "defensive and offensive, yourself or an ally" or "yourself or an ally, fallen or not" or "an ally" or "an ally (not yourself)" => SpellPart.Ally,
+                "a fallen ally" => SpellPart.FallenAlly,
                 // What helps comes first where a spell is for both sides.
-                "all allies" or "all allies; offensive, all enemies" or "defensive and offensive, the whole field" => SpellPart.AllAllies,
+                "all allies" or "all allies; offensive, all enemies" => SpellPart.AllAllies,
+                // A rain falls on each side at once; a ground that is hallowed lies there for some turns, and on nobody.
+                "defensive and offensive, the whole field" => LiesThere(draft) ? null : SpellPart.AllAllies,
                 "all allies but you" => SpellPart.OtherAllies,
                 "summon" or "the whole field" => null,
                 _ => $"nobody here knows \"{whom}\"",
             }), (spell.Name, spell.Parts[0].To));
-            Assert.Equal((spell.Name, whom == "summon", whom == "the whole field"), (spell.Name, spell.Parts[0] is SpellPart.Summon, spell.Parts[0] is SpellPart.SpellField or SpellPart.Weather));
+            Assert.Equal((spell.Name, whom == "summon", whom == "the whole field" || LiesThere(draft)), (spell.Name, spell.Parts[0] is SpellPart.Summon, spell.Parts[0] is SpellPart.SpellField or SpellPart.Weather));
         }
+        static bool LiesThere(SpellDrafts.Draft draft) => draft.Rule.Contains("turns the field is ", StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"^(offensive|defensive), | \((new spell|Dragonbreath)\)")]
@@ -511,6 +536,7 @@ public partial class SpellPartsTests
             "Ocean's Mercy: spell.heal, spell.cure", "Ocean Without Shores: spell.heal, spell.cure", "Phoenix Renewal: spell.heal, spell.cure", "Restoration Tide: spell.heal, spell.cure", "Tideborn Refuge: spell.heal, spell.cure",
             "Purifying Spring: spell.cure, spell.heal",
             "Cryostasis: spell.heal, spell.cure", // both as it ends
+            "Mercy of the Sun: spell.heal, spell.cure", "Divine Restoration: spell.heal, spell.cure", "Divine Restoration: spell.heal, spell.end-statuses", // (Purify ends both before any Holy healing)
             "Freezing Spray: chilled, soaked", // "and then": its water waits for the next spell
         ]);
     }
@@ -551,6 +577,8 @@ public partial class SpellPartsTests
             ["Frozen Tomb: Chilled: the target, always, 2 stacks, 2 t, if a boss resists it"] = "Frozen Tomb: Chilled: the target, always, 2 stacks, if a boss resisted",
             // Who has thawed can't be Chilled; what puts Frozen on them itself has to pass by nothing (BattleSpellHitsTests holds it).
             ["The Unending Winter: Frozen: every enemy, always"] = "The Unending Winter: Frozen: every enemy, always, even on one just thawed",
+            // The hit's: there is no other damage.
+            ["Holy Bolt: Blessed: the caster, 20 %, 2 t, 15 % of the damage"] = "Holy Bolt: Blessed: the caster, 20 %, 2 t, 15 %",
             // On whom it waits, and for how long: as the Armor and the shield beside it, which the survey does tell of; the shield's for the same attacks.
             ["Ice Shield: trigger: to self, attackKinds [melee, ranged], turns 3, uses 2"] = null,
             ["Icebound Aegis: trigger: to self, turns 3"] = null,
@@ -562,6 +590,7 @@ public partial class SpellPartsTests
         string[] ordinary =
         [
             "Tsunami: reaction-changed: steam", // the reaction Water has with every Burning enemy
+            "Greater Heal: reaction-changed: purify", // and Holy with every Hexed or Withered ally
         ];
         var records = Whole.SelectMany(one => SpellFindings.Of(one.Spell).Select(line => $"{one.Spell.Name}: {line}")).ToList();
         var unused = later.Keys.Except(records).ToList();

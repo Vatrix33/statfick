@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Radiant Spear",
+  "element": "holy",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 72,
+  "priceSilver": 8700,
+  "power": {
+    "base": 19,
+    "primary": "wisdom",
+    "primaryRatio": 1.1,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.32
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -25,
+        "weaponType": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Pierce one enemy with holy light for {power} Holy damage, blinding it: its Accuracy drops by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2300
+}

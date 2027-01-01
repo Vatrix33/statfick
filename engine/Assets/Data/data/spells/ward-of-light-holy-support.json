@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1,
+    "spell.status": 1
+  },
+  "name": "Ward of Light",
+  "element": "holy",
+  "tier": 2,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 7,
+    "primary": "wisdom",
+    "primaryRatio": 0.43,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.13
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "percent": 100,
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.status",
+          "to": "bearer",
+          "status": "blessed",
+          "maxHpPercent": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Ring yourself or an ally with a ward of light: a barrier that absorbs {power} damage within {turns} turns, healing them a little each turn while it holds.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 811
+}

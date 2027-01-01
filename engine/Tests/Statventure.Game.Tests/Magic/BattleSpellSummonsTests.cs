@@ -882,6 +882,38 @@ public class BattleSpellSummonsTests
 
     static TimedEffect Stacked(string status, int stacks) => Bearing(status) with { Effect = new BattleEffect.Status(status, Rules.Elements.Statuses[status], stacks, 1, 0, []) };
 
+    /// <summary>
+    /// The Holy ones by their own records. The Radiant Sentinel: "its heals also Bless their target for 2 turns, for 20% of the heal each turn". The Golden Dragon: "while it stands, every heal its side gives is 15% stronger".
+    /// </summary>
+    [Fact]
+    public void TheSentinelsHealsBlessAndTheDragonsSideHealsMore()
+    {
+        var mend = Casts(Spell.Ally, Heals(SpellPart.Ally)) with { ActionPoints = 1 };
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begins(new Dictionary<string, Spell> { [Id] = Known("summon-radiant-sentinel-holy-summon"), ["mend"] = mend }, null, hero, friend, foe);
+        var sentinel = Called(table);
+        Knowing(sentinel, new KnownSpell { Id = "mend" });
+        HasMana(sentinel, 10);
+        Hurt(friend, 1000);
+        Casting(table, "mend", friend);
+        Assert.Equal("", Borne(friend));
+        table.UntilNextTurnOf(sentinel);
+        var healed = Healed(Casting(table, "mend", friend), "friend");
+        Assert.Equal((healed * 0.2, 2), (Status(friend, "blessed").Amount, Status(friend, "blessed").Turns));
+
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Begins(new Dictionary<string, Spell> { [Id] = Known("summon-golden-dragon-holy-summon"), ["mend"] = mend }, null, hero, friend, foe);
+        var dragon = Called(table);
+        foreach (var (by, amount) in new[] { (friend, 1150), (foe, 200), (hero, 1150) })
+        {
+            table.UntilNextTurnOf(by);
+            Hurt(by, 1000);
+            Assert.Equal((by.Id, amount), (by.Id, Healed(Casting(table, "mend", by), by.Id)));
+        }
+        Fells(table, foe, dragon);
+        Assert.Equal(1000, Healed(Casting(table, "mend", hero), "hero"));
+    }
+
     /// <summary>The Undead Hulk takes a fifth less of weapons; the Adult Bear does 30 % more, its growth with it, once it has less than half of its HP.</summary>
     [Fact]
     public void WhatItIsItselfCountsForItAlone()
@@ -1264,7 +1296,7 @@ public class BattleSpellSummonsTests
     public void EverySpellThatCallsSomebodyIsCast()
     {
         var calling = SpellDataTests.Committed().Spells.Where(spell => spell.Value.Parts.Any(part => part is SpellPart.Summon)).ToList();
-        Assert.Equal(17, calling.Count);
+        Assert.Equal(19, calling.Count);
         foreach (var (id, spell) in calling)
         {
             var (hero, foe, other) = (Minded(Hero()), Foe(), Foe(id: "other"));

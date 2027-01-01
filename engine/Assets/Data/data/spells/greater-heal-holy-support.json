@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.status": 1
+  },
+  "name": "Greater Heal",
+  "element": "holy",
+  "tier": 3,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 12,
+    "primary": "wisdom",
+    "primaryRatio": 0.7,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.2
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 5
+    },
+    {
+      "$type": "spell.status",
+      "to": "ally",
+      "status": "blessed",
+      "turns": 2,
+      "percent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Restore {power} HP plus {maxHp} of maximum HP to yourself or an ally and Bless them: they regain {2.percent} of {power} at the start of each of their next {turns} turns. Ends Hexed and Withered.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1270
+}

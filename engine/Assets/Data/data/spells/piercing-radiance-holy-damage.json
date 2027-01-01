@@ -1,0 +1,69 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Piercing Radiance",
+  "element": "holy",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 126,
+  "priceSilver": 25000,
+  "power": {
+    "base": 23,
+    "primary": "wisdom",
+    "primaryRatio": 1.37,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.39
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -30,
+        "weaponType": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Pierce one enemy with radiance for {power} Holy damage, half again against Devils, Demons and Undead, blinding it for {turns} turns. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3381
+}

@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-race-damage-percent": 1
+  },
+  "name": "Minor Ward",
+  "element": "holy",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1475,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-race-damage-percent",
+        "amount": -25,
+        "raceIds": [
+          "devil",
+          "demon",
+          "undead"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Ward the party: for {turns} turns, you and your allies take {amount} less damage from Devils, Demons and Undead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 780
+}

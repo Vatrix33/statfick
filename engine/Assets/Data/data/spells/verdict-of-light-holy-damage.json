@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.dispel": 1
+  },
+  "name": "Verdict of Light",
+  "element": "holy",
+  "tier": 7,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 146,
+  "priceSilver": 18000,
+  "power": {
+    "base": 28,
+    "primary": "wisdom",
+    "primaryRatio": 1.64,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.47
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "ignores": [
+        "barriers"
+      ],
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.dispel",
+      "to": "target",
+      "amount": 1,
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Condemn one enemy with the verdict of light for {power} Holy damage, {more} more against Devils, Demons and Undead; no barrier stops it, and it ends the target's newest buff.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3090
+}
