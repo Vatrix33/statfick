@@ -13,8 +13,6 @@ static class LaterSteps
 {
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
-        ("A11", [typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells),
-            typeof(SpellPart.Link)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
         ("A21", [typeof(SpellPart.Weather)]),
@@ -23,7 +21,6 @@ static class LaterSteps
 
     /// <summary>The effects a <see cref="SpellPart.Lasting"/> can hold that the battle puts on nobody for a while: those only spells have, and those that until now somebody only had by race, class or what is worn.</summary>
     public static IReadOnlyDictionary<Type, string> Effects { get; } = By(
-        ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
         ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]));
 
@@ -33,7 +30,8 @@ static class LaterSteps
     /// <summary>The step a part waits for; none: it is played. By its kind first, then by what else it says.</summary>
     public static string? Of(SpellPart part) => Kinds.GetValueOrDefault(part.GetType()) ?? part switch
     {
-        SpellPart.Barrier { While.Count: > 0 } => "A11",
+        // As a barrier ends: until A11's second half. As a status or a hold does: the part around it waits for A13.
+        SpellPart.Trigger { At: SpellPart.Trigger.Ends } => "A11",
         // What one who was called does as it falls is played.
         SpellPart.Trigger { At: SpellPart.Trigger.EnemyFalls } or SpellPart.Trigger { At: SpellPart.Trigger.Falls, To: not SpellPart.Summoned } => "A12",
         SpellPart.Summon { FromFallen: true } => "A12",

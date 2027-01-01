@@ -242,11 +242,11 @@ public sealed partial class Battle
             var raised = fighter.Effects.Any(ChangesMaxHp);
             (fighter.Effects, fighter.Barrier, fighter.Waiting) = ([], 0, WaitingLosses.None);
             fighter.Tally = fighter.Tally with { Charges = FighterTally.None.Charges };
-            // What a battle raised above the hero's own maximum goes with it, and above anybody else's what a spell did.
+            // What a spell raised goes with the battle, whoever's maximum it was, and what a battle raised above the hero's own.
+            if (raised)
+                HoldToMaxima(fighter);
             if (fighter.IsHero)
                 fighter.Sheet = ActorRules.Settle(fighter.Sheet, Rules.Sheets);
-            else if (raised)
-                HoldToMaxima(fighter);
         }
         Tell(new BattleEnded(outcome, Spoils.Experience, Spoils.Silver));
     }

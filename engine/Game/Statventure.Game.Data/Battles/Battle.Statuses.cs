@@ -111,6 +111,8 @@ public sealed partial class Battle
                 return;
             laid = joined;
         }
+        if (WashedAway(fighter, laid))
+            return;
         if (!Becomes(fighter, laid, cause))
             Put(fighter, laid);
         HasPut(by, fighter, ((BattleEffect.Status)laid.Effect).Id);

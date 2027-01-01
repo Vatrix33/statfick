@@ -1131,10 +1131,11 @@ public class BattleSpellSummonsTests
         Assert.Null(Of(Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies }));
         Assert.Null(Of(Holds(SpellPart.AllEnemies, new DefensePercent { Target = "armor", Amount = -10 })));
         Assert.Equal("A12", Of(Waits(At.EnemyFalls, Heals(SpellPart.Self))));
+        Assert.Equal("A11", Of(Waits(At.Ends, Heals(SpellPart.Self))));
         foreach (var no in new SpellPart[]
         {
             Holds(SpellPart.RandomEnemy, new DefensePercent { Target = "armor", Amount = -10 }), Holds(SpellPart.AllAllies, new StunImmunity()), Holds(SpellPart.AllAllies, new MaxHpPercent { Amount = 10 }),
-            Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, UsesEachTurn = 1 }, Waits(At.Ends, Heals(SpellPart.Self)), Heals(SpellPart.AllAllies), Holds(SpellPart.Summoned, new DefensePercent()) with { Chance = 50 }, Holds(SpellPart.Summoned, new DefensePercent()) with { When = new() { HpBelowPercent = 50 } },
+            Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, UsesEachTurn = 1 }, Heals(SpellPart.AllAllies), Holds(SpellPart.Summoned, new DefensePercent()) with { Chance = 50 }, Holds(SpellPart.Summoned, new DefensePercent()) with { When = new() { HpBelowPercent = 50 } },
             Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, Uses = 1 }, Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.RandomEnemy },
         })
             Assert.Equal("GM9", Of(no));
@@ -1173,8 +1174,8 @@ public class BattleSpellSummonsTests
         string[] never = ["all-stats-percent-per-blood-supply", "class-poison", "guard-ally", "start-duel", "stun", "stun-chance"];
         Assert.Equal(never, refused[SpellPart.Summoned].Order(StringComparer.Ordinal));
         // For others neither what would have to lie on them: an immunity, a barrier, a poison, more HP, what their turns or their fall ask for.
-        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "turn-start-ap", "turn-start-max-hp-loss-percent",
-            "turn-start-restore-percent", "undying"];
+        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "speed-loss-immune", "status-immune", "turn-start-ap",
+            "turn-start-max-hp-loss-percent", "turn-start-restore-percent", "undying"];
         Assert.Equal(never.Concat(lies).Order(StringComparer.Ordinal), refused[SpellPart.AllAllies].Order(StringComparer.Ordinal));
     }
 

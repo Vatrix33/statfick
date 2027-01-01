@@ -48,5 +48,12 @@ battle.effect 1 union
   47 battle.effect.trigger
   48 battle.effect.charge
   49 battle.effect.next-spell
+  57 battle.effect.spell-guard
+  58 battle.effect.hit-guard
+  59 battle.effect.debuff-guard
+  60 battle.effect.death-guard
+  61 battle.effect.images
+  62 battle.effect.draw-spells
+  63 battle.effect.link
   89 battle.effect.stands
   90 battle.effect.each-hit-flat

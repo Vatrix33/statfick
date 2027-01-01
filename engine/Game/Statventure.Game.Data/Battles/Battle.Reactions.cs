@@ -23,8 +23,8 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     public double Beside { get; init; }
 
     /// <summary>
-    /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
-    /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
+    /// Not what a spell left waiting nor what a guard sends back: an answer to a blow, a toll and a spell turned back set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody
+    /// wears or has laid against spells does what it does against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
     /// </summary>
     public bool Reacts { get; init; } = true;
 }
@@ -178,7 +178,7 @@ public sealed partial class Battle
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
                 Drink(caster, Lose(target, OfNoHit(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
-                foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
+                foreach (var foe in OthersOf(caster, target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
@@ -194,7 +194,7 @@ public sealed partial class Battle
             Give(target, struck);
         var share = dealt * Of(reaction.OthersPercent) / 100;
         if (share > 0)
-            foreach (var foe in FoesOf(caster).Where(foe => foe != target && foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
+            foreach (var foe in OthersOf(caster, target).Where(foe => foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
             {
                 if (!GoesOn(hit))
                     return;

@@ -182,6 +182,7 @@ public sealed record FighterState
         BattleEffect.Trap trap => trap.Left > 0,
         BattleEffect.Trigger waits => waits.Left is null or > 0,
         BattleEffect.Charge charge => charge.Left is null or > 0,
+        BattleEffect.Images images => images.Left > 0,
         _ => true,
     };
 

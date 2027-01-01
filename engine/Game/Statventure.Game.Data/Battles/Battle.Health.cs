@@ -114,11 +114,11 @@ public sealed partial class Battle
     /// Damage of its own, no hit's: what is left of it hurts (<see cref="Soak"/>), and whoever is at 0 HP then falls
     /// (<see cref="Settle"/>). Gives the HP lost.
     /// </summary>
-    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
+    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         if (!fighter.Alive)
             return 0;
-        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves);
+        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves, shared);
         Settle(fighter, elements, by);
         return lost;
     }
@@ -135,7 +135,8 @@ public sealed partial class Battle
     /// The HP it can't take from this one: with 1 it doesn't defeat them, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody shares it and nothing is
     /// used up against it. An ally who shares it can fall by their part, as by any damage (GM7-76).
     /// </param>
-    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
+    /// <param name="shared">It is a share of what somebody else took, by a link (<see cref="PassOn"/>).</param>
+    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         amount = Math.Max(0, Math.Floor(amount));
         if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0)
@@ -147,11 +148,10 @@ public sealed partial class Battle
         }
         // Damage without anybody's doing counts as an enemy's.
         var hostile = by?.Side != fighter.Side;
-        if (!pastGuards && hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } cord } guard)
+        if (!pastGuards && SoftenedBy(fighter, amount, hostile) is var (cord, left))
         {
             fighter.Tally = fighter.Tally.Mark(FighterTally.FirstHitSoftened);
-            var left = Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, cord.Amount) / 100)));
-            Tell(new DamageSoftened(fighter.Id, amount - left, Of(guard.Item)));
+            Tell(new DamageSoftened(fighter.Id, amount - left, Of(cord)));
             amount = left;
         }
         if (amount == 0)
@@ -159,6 +159,9 @@ public sealed partial class Battle
         var absorbed = pastGuards ? 0 : Absorb(fighter, amount);
         var health = fighter.Sheet.Hp;
         amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
+        // What a link moves to somebody else isn't taken here.
+        var moved = pastGuards ? [] : MovedOff(fighter, amount, elements);
+        amount -= moved.Sum(one => one.Amount);
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
         var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
         var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));
@@ -169,28 +172,41 @@ public sealed partial class Battle
             fighter.DamageSum += lost + diverted;
             fighter.DamageHistory = [.. fighter.DamageHistory.Concat(elements.Select(element => new DamageTaken(element, fighter.Turns))).TakeLast(DamageRemembered)];
         }
-        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1) });
+        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1), Shared = shared });
         if (diverted > 0)
             TakeMana(fighter, diverted, lich!.Value.Cause, by);
         if (saved is not null)
         {
             SetHp(fighter, saved.Hp);
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
+            if (saved.Healing > 0)
+                HealAs(saved.Healer ?? fighter, fighter, saved.Healing, saved.Cause);
         }
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
         {
             AnswerDamage(fighter, lost + diverted, elements, by);
             AtMoment(fighter, SpellPart.Trigger.Hurt, amount: lost + diverted);
         }
+        PassOn(fighter, lost + diverted, moved, elements, by);
         return lost + diverted;
     }
 
+    // The Warding Cord that softens this damage, an enemy's first, and what it leaves of it; none: nothing does.
+    (GameItem Cord, double Left)? SoftenedBy(Fighter fighter, double amount, bool hostile) =>
+        hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } softens } worn
+            ? (worn.Item, Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, softens.Amount) / 100)))) : null;
+
     /// <summary>What keeps one from falling, and at how many HP: it holds on to them, or falls and <paramref name="Rises"/>.</summary>
-    sealed record Saviour(double Hp, Cause Cause, bool Rises = false);
+    sealed record Saviour(double Hp, Cause Cause, bool Rises = false)
+    {
+        /// <summary>What it heals then, and for whom that counts.</summary>
+        public double Healing { get; init; }
+        public Fighter? Healer { get; init; }
+    }
 
     // What saves from damage that is at least the HP left, in the old order (applyCombatDamage, 716–750). Against an enemy's a
     // Second Chance Locket, once a battle, then a Tough-Out's chance, every time; against all of it an Undying Draught, then a
-    // Phoenix Tonic, which is used up.
+    // spell's guard and a Phoenix Tonic, which are used up.
     Saviour? SaviourOf(Fighter fighter, bool hostile)
     {
         var health = fighter.Sheet.Hp;
@@ -203,6 +219,8 @@ public sealed partial class Battle
             return new(1, Of(held.Item));
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Undying) is { } draught)
             return new(1, Of(draught));
+        if (GuardedFromDefeat(fighter) is { } guarded)
+            return guarded;
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.RiseAgain) is not { Effect: BattleEffect.RiseAgain tonic } phoenix)
             return null;
         fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, phoenix))];
@@ -222,6 +240,8 @@ public sealed partial class Battle
             // One used up is gone without a word: it did its work.
             fighter.Effects = [.. fighter.Effects.SelectMany<TimedEffect, TimedEffect>(other =>
                 !ReferenceEquals(other, timed) ? [other] : soaked < barrier ? [other with { Effect = new BattleEffect.TimedBarrier(barrier - soaked) }] : [])];
+            if (soaked == barrier)
+                EndCompany(fighter, timed.Key);
         }
         var lasting = Math.Min(left, fighter.Barrier);
         fighter.Barrier -= lasting;

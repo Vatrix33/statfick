@@ -67,7 +67,7 @@ public sealed partial class Battle
     void LeaveWaiting(Casting cast, SpellPart part, Fighter one, Source source)
     {
         // Inside another one that waits it has a place of its own.
-        var place = cast.Parts.Where(Remains).TakeWhile(other => !ReferenceEquals(other, part)).Count() + (cast.At is { } at ? (at.Place + 1) * 100 : 0);
+        var place = PlaceOf(cast, part) + (cast.At is { } at ? (at.Place + 1) * 100 : 0);
         var numbers = new CastNumbers(cast.Numbers.Spell.Element, cast.Numbers.Power, cast.Numbers.Mana, place) { Penetration = cast.Numbers.ChargePenetration };
         BattleEffect effect = part switch
         {
@@ -78,6 +78,13 @@ public sealed partial class Battle
         var timed = Lasting(one, source.Key, cast.Cause.Name, effect, part.ForTurns ?? 1, cast.Caster);
         // Without turns only its attacks end it.
         Afflict(one, part.ForTurns is null ? timed with { Ends = null } : timed, source);
+    }
+
+    // The place of a part among those of its cast that wait: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back to its caster too.
+    static int PlaceOf(Casting cast, SpellPart part)
+    {
+        var at = cast.Parts.TakeWhile(other => !ReferenceEquals(other, part)).Count();
+        return cast.Places?[at] ?? cast.Parts.Take(at).Count(Remains);
     }
 
     static bool Remains(SpellPart part) => part is SpellPart.Trigger or SpellPart.Charge or SpellPart.NextSpell && !WaitsForAStep(part);
@@ -199,10 +206,13 @@ public sealed partial class Battle
     void Discharge(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double blow, double factor)
     {
         var (whole, borne) = (blow, _borne.GetValueOrDefault(attacker.Id));
+        // It is no part of a spell that strikes with the weapon: whom a guard keeps that from, what this sets off reaches.
+        var spell = _casting;
+        _casting = null;
         foreach (var timed in ChargesOn(attacker, weapon))
         {
             if (!attacker.Alive)
-                return;
+                break;
             _discharged.Add(NameOf(attacker, timed));
             if (borne is null)
                 _borne[attacker.Id] = borne = _fighters.ToDictionary(fighter => fighter, StatusesOn);
@@ -215,6 +225,7 @@ public sealed partial class Battle
             whole += cast.Dealt;
             Happens(cast, part => !ReferenceEquals(part, cast.Parts[0]));
         }
+        _casting = spell;
     }
 
     // An attack is over, however many it struck: the charges it hit with have one attack fewer. One that missed keeps them.
@@ -261,7 +272,7 @@ public sealed partial class Battle
         SpellPart.Summon call => HasRoom(cast.Caster, cast.Cause.Id, call),
         SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
         SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
-        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => WithinReachOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
+        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => WithinReachOf(cast.Caster).Any(foe => IsReached(cast, foe) && Holds(part.When, foe, cast)),
         SpellPart.PutStatus status => RecipientsOf(cast, status).Any(one => BringerOf(cast, at, one) == at),
         var part => RecipientsOf(cast, part).Count > 0,
     });

@@ -109,8 +109,9 @@ public sealed partial class Battle
     }
 
     // What a spell can end or steal (GM7-81), and a class's skill end (GM7-106): everything helpful that was put on somebody, a barrier, HP each turn, a ward, a charge and an answer too. Not what nothing takes away (a season's), a status
-    // (Blessed, or what a thawed one is spared), what a fighter does or is (a stance, a guard, a trap it laid, a duel, a foretelling), nor a taunt, which helps the others.
-    static bool IsBuff(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is not (BattleEffect.Status or BattleEffect.StatusWard { LostTurnsDontCount: true } or BattleEffect.Season
+    // (Blessed, or what a thawed one is spared), what a fighter does or is (a stance, a guard, a trap it laid, a duel, a foretelling), nor a taunt, which helps the others. What holds as long as a barrier stands is
+    // no buff of its own: it goes where the barrier goes.
+    static bool IsBuff(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.With is null && timed.Effect is not (BattleEffect.Status or BattleEffect.StatusWard { LostTurnsDontCount: true } or BattleEffect.Season
         or BattleEffect.Stanced or BattleEffect.Guarded or BattleEffect.Trap or BattleEffect.Duel or BattleEffect.Foretold or BattleEffect.Held { Effect: TauntChance });
 
     // Good effects end, the newest first. Stolen, the caster has them for as many turns as were left.
@@ -123,13 +124,27 @@ public sealed partial class Battle
             Tell(new NothingToDispel(one.Id, cast.Cause));
         foreach (var timed in good)
         {
-            var left = TurnsLeft(one, timed);
+            var stolen = Take(timed, null);
+            if (timed.Effect is not BattleEffect.TimedBarrier)
+                continue;
+            // What holds as long as a barrier stands goes with it: to the thief, if they bear it now, or it is over.
+            if (stolen is not null && Bears(caster, stolen))
+                foreach (var its in one.Effects.Where(its => its.With == TieOf(one.Id, timed.Key)).ToList())
+                    Take(its, TieOf(caster.Id, timed.Key));
+            EndCompany(one, timed.Key);
+        }
+
+        // Gives what the caster would have of it; none: nobody has it any more.
+        TimedEffect? Take(TimedEffect timed, string? with)
+        {
+            var stolen = dispel.Steals ? timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, TurnsLeft(one, timed)), By = caster.Id, With = with } : null;
             one.Effects = [.. one.Effects.Where(other => !ReferenceEquals(other, timed))];
-            Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = dispel.Steals ? caster.Id : null });
-            if (dispel.Steals)
-                Afflict(caster, timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, left), By = caster.Id }, new Source(timed.Key, cast.Cause) { NeverWorse = true });
+            Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = stolen is null ? null : caster.Id });
+            if (stolen is not null)
+                Afflict(caster, stolen, new Source(timed.Key, cast.Cause) { NeverWorse = true });
             if (ChangesMaxHp(timed))
                 LoseSurplus(one, Of(timed));
+            return stolen;
         }
     }
 

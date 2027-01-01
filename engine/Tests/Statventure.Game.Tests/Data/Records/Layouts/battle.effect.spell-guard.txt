@@ -1,0 +1,3 @@
+battle.effect.spell-guard 1
+  1 reflectPercent: float64 (required)
+  2 manaPercent: float64 (required)

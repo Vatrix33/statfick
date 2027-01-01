@@ -227,6 +227,8 @@ public class BattleStateCorrectedTests
         {
             Effects = [Lasting(Waits(0)), Lasting(Waits(2)), Lasting(Waits(null)), Lasting(Charges(0)), Lasting(Charges(1)), Lasting(Charges(null))],
         }).Effects.Select(timed => ((timed.Effect as BattleEffect.Trigger)?.Left, (timed.Effect as BattleEffect.Charge)?.Left)));
+        // Images stand for one attack at least.
+        Assert.Equal([new BattleEffect.Images(50, 1)], Right(2, one => one with { Effects = [Lasting(new BattleEffect.Images(50, 0)), Lasting(new BattleEffect.Images(50, 1))] }).Effects.Select(timed => timed.Effect));
         // Stacks no more than its kind can have, and its numbers no less than none.
         var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 99, -1, -1))] }).Effects[0].Effect;
         Assert.Equal(new BattleEffect.SavedStatus("chilled", ElementScenes.Rules.Elements.Statuses["chilled"].MostStacks, 0, 0), odd);
@@ -238,6 +240,22 @@ public class BattleStateCorrectedTests
         // What comes after one: not a status (none has any), and not for longer than anything lasts.
         var after = Right(2, one => one with { Effects = [Lasting(new BattleEffect.Undying(5)) with { Aftermath = [new(status, 1), new(new BattleEffect.Poison(1, 0, true), 5000)] }] }).Effects[0].Aftermath;
         Assert.Equal([1000], after.Select(one => one.Turns));
+    }
+
+    /// <summary>What goes with a barrier is gone with it, whoever bears it; what stands by itself stays (GM7 step A11).</summary>
+    [Fact]
+    public void WhatWentWithABarrierThatIsGoneIsOver()
+    {
+        int[] Left(double barrier)
+        {
+            TimedEffect It(string? with) => Lasting(new BattleEffect.Steadfast()) with { With = with };
+            var standing = Lasting(new BattleEffect.TimedBarrier(barrier));
+            var tie = Battle.TieOf("hero", standing.Key);
+            var state = Right(Good with { Fighters = [.. Good.Fighters.Select((one, at) => one with { Effects = at == 0 ? [standing, It(tie), It(null)] : [It(tie), It($"foe {standing.Key}")] })] });
+            return [.. state.Fighters.Select(one => one.Effects.Count)];
+        }
+        Assert.Equal([3, 1, 1], Left(5));
+        Assert.Equal([1, 0, 0], Left(0));
     }
 
     /// <summary>What holds a word no check of the data's own kinds takes: it would be the whole character a save refuses.</summary>

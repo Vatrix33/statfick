@@ -142,7 +142,7 @@ public sealed partial class Battle
             foreach (var mark in MarksOn(target, hit.By).Where(mark => mark.Advance > 0).ToList())
                 foreach (var ally in AlliesOf(hit.By).Where(ally => ally != hit.By).ToList())
                     PushMeter(ally, mark.Advance);
-        // What a skill has put on it for so many hits is a hit nearer its end. What a charge adds to a hit is none.
+        // What a skill has put on it for so many hits is a hit nearer its end. What a charge adds to a hit is none, and one for so many spells counts casts (IsOver).
         if (target.Effects.Any(IsStruck))
             target.Effects = [.. target.Effects.SelectMany<TimedEffect, TimedEffect>(timed =>
                 !IsStruck(timed) ? [timed] : ((BattleEffect.Held)timed.Effect).Hits is > 1 and var hits ? [timed with { Effect = (BattleEffect.Held)timed.Effect with { Hits = hits - 1 } }] : [])];
@@ -153,7 +153,7 @@ public sealed partial class Battle
                 Put(target, new(cause.Id, cause.Name, new BattleEffect.DefensePercent(DefenseKeys.Armor, Math.Min(Math.Max(0, effect.Maximum), before + Math.Max(0, effect.Amount)))) { By = target.Id });
             }
 
-        bool IsStruck(TimedEffect timed) => !hit.Charged && IsWardFor(timed, hit);
+        bool IsStruck(TimedEffect timed) => !hit.Charged && IsWardFor(timed, hit) && !(IsForSpells(timed) && IsOf(_casting, hit));
     }
 
     // What the attacker's classes do as its strike lands, hurt or not: they drink of the damage, then the running skills' and the

@@ -29,6 +29,8 @@ public class SpellKindsTests
         typeof(FleeDisabled), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(DamageDealtPercent), typeof(Untargetable), typeof(MaxHpPercent), typeof(SpellcastingDisabled),
         typeof(IncomingWeaponHitPercent),
         typeof(SpellPart.Summon), typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury),
+        typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells), typeof(SpellPart.Link),
+        typeof(StatusImmune), typeof(SpeedLossImmune),
     ];
 
     [Fact]
@@ -70,7 +72,7 @@ public class SpellKindsTests
             (null, hit with { Strikes = 3, Penetration = 20, Element = "fire", ReactionStrength = 2, Chance = 50, When = new() { Status = "soaked", Without = "burning", HpBelowPercent = 50, Races = ["elf"], Defeated = true } }),
             (null, hit with { DamagePercent = 50, Ignores = [SpellPart.Barriers, SpellPart.Resistance] }), (null, hit with { Element = SpellPart.Damage.LeastResisted }),
             (null, heal with { MaxHpPercent = 10, Amount = 5, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50, Shared = true }),
-            (null, barrier with { Turns = 2, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50 }), ("A11", barrier with { While = inside }),
+            (null, barrier with { Turns = 2, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50 }), (null, barrier with { While = inside }), ("A11", new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = inside }),
             (null, new SpellPart.Mana { To = SpellPart.Self, Percent = 50, MaxManaPercent = 5, CostPercent = 50 }), (null, new SpellPart.Mana { To = SpellPart.AllAllies, BearerMaxHpPercent = 5 }),
             (null, status with { SharePercent = 15, Percent = 10, MaxHpPercent = 1, Stacks = 2, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures] }),
             (null, status with { Status = null, OfElement = true }), ("A13", status with { While = inside }), ("A13", status with { BossResistsPercent = 50 }),
@@ -92,6 +94,8 @@ public class SpellKindsTests
         Assert.Equal("A13 A21", Steps(spell, hit, status with { BossResistsPercent = 50 }, later, status with { While = inside }));
         Assert.Equal("A12 A13 A21", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [status with { BossResistsPercent = 50 }, later] }));
         Assert.Equal("A12", Steps(spell with { UsesFallen = 1 }, hit));
+        // A barrier is given, but what happens as it ends waits, and the spell with it.
+        Assert.Equal("A11", Steps(spell, barrier with { While = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = inside }] }));
     }
 
     /// <summary>

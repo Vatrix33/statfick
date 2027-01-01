@@ -46,6 +46,11 @@ public sealed record TimedEffect([property: Field(1)] string Key, [property: Fie
     /// <summary>What follows as it ends, on a bearer who still stands.</summary>
     [Field(10)] public IReadOnlyList<Aftermath> Aftermath { get; init; } = [];
 
+    /// <summary>
+    /// It goes with a barrier (<see cref="Battle.TieOf"/>): as that is used up or its time is over, this is over too, however many turns it would have. None: it stands by itself.
+    /// </summary>
+    [Field(11)] public string? With { get; init; }
+
     /// <summary>Whether a cure can take it away.</summary>
     public bool Curable => Effect.Harmful && !Incurable;
 }
