@@ -110,7 +110,7 @@ public sealed partial class Battle
                 return;
             laid = joined;
         }
-        if (WashedAway(fighter, laid))
+        if (!Statventure.Game.Data.Mutant.Is(73) && WashedAway(fighter, laid))
             return;
         if (!Becomes(fighter, laid, cause))
             Put(fighter, laid);

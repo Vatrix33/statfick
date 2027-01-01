@@ -20,7 +20,7 @@ public sealed partial class Battle
             return false;
         if (stun && fighter.Effects.Any(other => other.Effect is BattleEffect.Stun && other.Ends >= effect.Ends))
             return false;
-        if (WashedAway(fighter, effect))
+        if (!Statventure.Game.Data.Mutant.Is(74) && WashedAway(fighter, effect))
             return false;
         if (_with is not null)
             effect = effect with { With = _with };

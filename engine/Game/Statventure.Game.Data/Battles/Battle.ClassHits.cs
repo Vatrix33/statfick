@@ -148,7 +148,7 @@ public sealed partial class Battle
                 Put(target, new(cause.Id, cause.Name, new BattleEffect.DefensePercent(DefenseKeys.Armor, Math.Min(Math.Max(0, effect.Maximum), before + Math.Max(0, effect.Amount)))) { By = target.Id });
             }
 
-        bool IsStruck(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent taken } && Counts(taken.AttackKinds, hit.Kind) && !(IsForSpells(timed) && IsOf(_casting, hit));
+        bool IsStruck(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent taken } && Counts(taken.AttackKinds, hit.Kind) && (Statventure.Game.Data.Mutant.Is(12) || !(IsForSpells(timed) && (Statventure.Game.Data.Mutant.Is(13) || IsOf(_casting, hit))));
     }
 
     // What the attacker's classes do as its strike lands, hurt or not: they drink of the damage, then the running skills' and the

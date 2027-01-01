@@ -48,7 +48,7 @@ public sealed partial record BattleState
                 return null;
         // What goes with a barrier that isn't there any more is over.
         var barriers = fighters.Values.SelectMany(fighter => fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).Select(timed => Battle.TieOf(fighter.Id, timed.Key))).ToHashSet(StringComparer.Ordinal);
-        bool Stays(TimedEffect timed) => timed.With is not { } barrier || barriers.Contains(barrier);
+        bool Stays(TimedEffect timed) => Statventure.Game.Data.Mutant.Is(130) || timed.With is not { } barrier || barriers.Contains(barrier);
         foreach (var fighter in fighters.Values.Where(fighter => !fighter.Effects.All(Stays)).ToList())
             fighters[fighter.Id] = fighter with { Effects = [.. fighter.Effects.Where(Stays)] };
 

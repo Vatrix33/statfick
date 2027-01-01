@@ -165,7 +165,7 @@ public sealed partial class Battle
         var statuses = Enumerable.Range(at, cast.Parts.Count - at)
             .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
             .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = !cast.Returned };
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = Statventure.Game.Data.Mutant.Is(35) || !cast.Returned };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

@@ -139,7 +139,7 @@ static class BattleTexts
     /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Ice Mirror · 2 images · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
     public static string Effect(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Effect is BattleEffect.Trap ? $"{effect.Name} · Armed"
-        : (effect.Effect is BattleEffect.Images { Left: var left } ? $"{effect.Name} · {(left == 1 ? "1 image" : $"{left} images")}" : effect.Name)
+        : (effect.Effect is BattleEffect.Images { Left: var left } && !Statventure.Game.Data.Mutant.Is(144) ? $"{effect.Name} · {(left == 1 && !Statventure.Game.Data.Mutant.Is(145) ? "1 image" : $"{left} images")}" : effect.Name)
             + (effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $" · {(turns == 1 ? "1 turn" : $"{turns} turns")}" : "");
 
     /// <summary>

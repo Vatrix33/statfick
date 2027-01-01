@@ -299,7 +299,7 @@ public sealed partial class Battle
             Tell(new EffectEnded(fighter.Id, timed));
         if (ended.FindLast(ChangesMaxHp) is { } raised)
             LoseSurplus(fighter, Of(raised));
-        foreach (var barrier in ended.Where(timed => timed.Effect is BattleEffect.TimedBarrier))
+        foreach (var barrier in ended.Where(timed => timed.Effect is BattleEffect.TimedBarrier && !Statventure.Game.Data.Mutant.Is(119)))
             EndCompany(fighter, barrier.Key);
         return ended;
     }

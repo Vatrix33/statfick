@@ -47,7 +47,8 @@ public sealed partial class Battle
             SpellPart.AllEnemies => Foes(),
             SpellPart.OtherEnemies => Foes().Where(foe => foe != picked),
             // Any of them, whom an earlier strike missed too.
-            SpellPart.RandomEnemy => Found(cast, part, Drawn([.. OpponentsOf(caster).Where(foe => IsReached(cast, foe))])),
+            SpellPart.RandomEnemy => Found(cast, part, Drawn([.. OpponentsOf(caster).Where(foe => Statventure.Game.Data.Mutant.Is(57) || IsReached(cast, foe))])),
+            SpellPart.AnotherEnemy when Statventure.Game.Data.Mutant.Is(58) => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))]),
             SpellPart.AnotherEnemy => Found(cast, part, Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))])),
             SpellPart.AllAllies => AlliesOf(caster),
             SpellPart.OtherAllies => AlliesOf(caster).Where(ally => ally != caster),

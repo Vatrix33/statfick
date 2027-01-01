@@ -160,7 +160,7 @@ public sealed partial class Battle
         amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
         // What a link moves to somebody else isn't taken here.
         var moved = pastGuards ? [] : MovedOff(fighter, amount, elements);
-        amount -= moved.Sum(one => one.Amount);
+        amount -= Statventure.Game.Data.Mutant.Is(86) ? 0 : moved.Sum(one => one.Amount);
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
         var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
         var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));
@@ -178,12 +178,12 @@ public sealed partial class Battle
         {
             SetHp(fighter, saved.Hp);
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
-            if (saved.Healing > 0)
+            if (saved.Healing > 0 && !Statventure.Game.Data.Mutant.Is(80))
                 HealAs(saved.Healer ?? fighter, fighter, saved.Healing, saved.Cause);
         }
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
             AnswerDamage(fighter, lost + diverted, elements, by);
-        PassOn(fighter, lost + diverted, moved, elements, by, leaves);
+        PassOn(fighter, lost + diverted + (Statventure.Game.Data.Mutant.Is(88) ? absorbed : 0), moved, elements, by, leaves);
         return lost + diverted;
     }
 
@@ -210,7 +210,7 @@ public sealed partial class Battle
             return new(1, Of(held.Item));
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Undying) is { } draught)
             return new(1, Of(draught));
-        if (GuardedFromDefeat(fighter) is { } guarded)
+        if (!Statventure.Game.Data.Mutant.Is(78) && GuardedFromDefeat(fighter) is { } guarded)
             return guarded;
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.RiseAgain) is not { Effect: BattleEffect.RiseAgain tonic } phoenix)
             return null;
@@ -231,7 +231,7 @@ public sealed partial class Battle
             // One used up is gone without a word: it did its work.
             fighter.Effects = [.. fighter.Effects.SelectMany<TimedEffect, TimedEffect>(other =>
                 !ReferenceEquals(other, timed) ? [other] : soaked < barrier ? [other with { Effect = new BattleEffect.TimedBarrier(barrier - soaked) }] : [])];
-            if (soaked == barrier)
+            if ((soaked == barrier || Statventure.Game.Data.Mutant.Is(118)) && !Statventure.Game.Data.Mutant.Is(117))
                 EndCompany(fighter, timed.Key);
         }
         var lasting = Math.Min(left, fighter.Barrier);

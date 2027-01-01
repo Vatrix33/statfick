@@ -171,10 +171,10 @@ public sealed partial class Battle
         var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
         // One that strikes an image strikes nobody, with either hand.
-        var image = StrikesImage(attacker, target, CauseOf(attacker, loadout.Primary));
+        var image = !Statventure.Game.Data.Mutant.Is(43) && StrikesImage(attacker, target, CauseOf(attacker, loadout.Primary));
         var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge);
         SpendAttack(attacker, loadout.Primary);
-        if (!image && loadout.OffHand is { } second && target.Alive && attacker.Alive)
+        if ((!image || Statventure.Game.Data.Mutant.Is(44)) && loadout.OffHand is { } second && target.Alive && attacker.Alive)
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
             Consoled(attacker);

@@ -159,7 +159,7 @@ public sealed partial class Battle
     void Happens(Casting cast)
     {
         // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). One a guard keeps off them does nothing to them alone.
-        if (cast.Target is { } target && target.Side != cast.Caster.Side && !cast.KeptOff.ContainsKey(target) && Misses(cast, target))
+        if (cast.Target is { } target && target.Side != cast.Caster.Side && (Statventure.Game.Data.Mutant.Is(22) || !cast.KeptOff.ContainsKey(target)) && (Statventure.Game.Data.Mutant.Is(23) && cast.KeptOff.ContainsKey(target) || Misses(cast, target)))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();

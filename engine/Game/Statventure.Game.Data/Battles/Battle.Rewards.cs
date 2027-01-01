@@ -243,7 +243,7 @@ public sealed partial class Battle
             (fighter.Effects, fighter.Barrier, fighter.Waiting) = ([], 0, WaitingLosses.None);
             fighter.Tally = fighter.Tally with { Charges = FighterTally.None.Charges };
             // What a spell raised goes with the battle, whoever's maximum it was, and what a battle raised above the hero's own.
-            if (raised)
+            if (raised && !(Statventure.Game.Data.Mutant.Is(69) && fighter.IsHero))
                 HoldToMaxima(fighter);
             if (fighter.IsHero)
                 fighter.Sheet = ActorRules.Settle(fighter.Sheet, Rules.Sheets);

@@ -83,7 +83,7 @@ public sealed partial class Battle
     {
         if (!hit.By.Alive || !target.Alive)
             return 0;
-        var met = touch.Reacts ? Meetings(hit.Elements[0], target, borne) : [];
+        var met = touch.Reacts && !Statventure.Game.Data.Mutant.Is(36) ? Meetings(hit.Elements[0], target, borne) : [];
         // One that feeds a status of the spell's comes about with that.
         var atOnce = met.Where(meeting => meeting.Reaction.Feeds is null).ToList();
         foreach (var meeting in atOnce)

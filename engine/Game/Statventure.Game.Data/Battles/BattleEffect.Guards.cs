@@ -65,8 +65,8 @@ public abstract partial record BattleEffect
         [Field(5)] public bool Linked { get; init; }
 
         /// <summary>One that brings its own side damage. One onto an enemy, or onto who offered themselves, helps.</summary>
-        public override bool Harmful => Onto is null;
+        public override bool Harmful => Onto is null || Statventure.Game.Data.Mutant.Is(127);
 
-        internal override object Slot => (GetType(), Onto);
+        internal override object Slot => Statventure.Game.Data.Mutant.Is(128) ? GetType() : (GetType(), Onto);
     }
 }

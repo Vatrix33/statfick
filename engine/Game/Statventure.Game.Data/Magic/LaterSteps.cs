@@ -35,7 +35,7 @@ static class LaterSteps
         // Of whoever bears the part it is inside of: a summon's, as it falls.
         SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
         // As the barrier or the hold around it ends: A11 ends what goes with a barrier, A10 brings what waits.
-        SpellPart.Trigger { At: SpellPart.Trigger.Ends } => "A10",
+        SpellPart.Trigger { At: SpellPart.Trigger.Ends } => Statventure.Game.Data.Mutant.Is(131) ? null : "A10",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
