@@ -1,0 +1,149 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 2,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.light": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "wind-seal",
+      "every": 0.075,
+      "size": 2.9,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "wind-rim",
+      "every": 0.07,
+      "size": 2.9,
+      "place": [
+        0,
+        0.116,
+        1.1
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "light": "#f4fffa"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "wind-rim-behind",
+      "every": 0.07,
+      "size": 2.9,
+      "place": [
+        0,
+        0.116,
+        -0.3
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "main": "#8fe0bf"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.07,
+      "drawing": "wind-gather",
+      "every": 0.055,
+      "size": 1.35,
+      "place": [
+        0.72,
+        1.22,
+        0.55
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "main": "#8fe0bf",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "moves": [
+        0.3,
+        0,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.4,
+      "drawing": "wind-thrown",
+      "every": 0.0175,
+      "size": 1.1199999999999999,
+      "place": [
+        1.0,
+        1.0,
+        0.55
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "main": "#8fe0bf",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "moves": [
+        4.285714285714286,
+        -12.14285714285714,
+        0
+      ],
+      "angle": 109
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.47000000000000003,
+      "drawing": "wind-ring",
+      "every": 0.06,
+      "size": 1.3299999999999998,
+      "place": [
+        1.35,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.05,
+      "lasts": 0.5,
+      "colour": "#8fe0bf",
+      "share": 0.3,
+      "eases": 0.35
+    },
+    {
+      "$type": "battle.stage-part.light",
+      "at": 0.05,
+      "lasts": 1.32,
+      "colour": "#27503f",
+      "horizon": "#bcd9b8",
+      "share": 0.62,
+      "comes": 0.3,
+      "goes": 0.5
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

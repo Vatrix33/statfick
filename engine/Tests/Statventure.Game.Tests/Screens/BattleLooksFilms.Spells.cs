@@ -22,7 +22,7 @@ public partial class BattleLooksFilms
     internal static readonly string SpellSamples = Path.Combine(RaceOracle.Engine, "Tools", "Models", "stage-drawings", "samples");
 
     /// <summary>The elements that have their samples.</summary>
-    internal static readonly string[] SpellElements = ["fire", "basic", "water", "earth"];
+    internal static readonly string[] SpellElements = ["fire", "basic", "water", "earth", "wind"];
 
     /// <summary>When what happens in a cast, seconds at the full pace. The step that builds the cast (C4) takes them over into <see cref="BeatTimes"/>.</summary>
     internal static class CastTimes
@@ -174,7 +174,7 @@ public partial class BattleLooksFilms
                 happens.Add((leaves, () =>
                 {
                     Play(spell.Names("flies"), whom[0], spell.By, flies);
-                    if (spell is { Element: "earth", High: true })
+                    if (spell is { Element: "earth" or "wind", High: true })
                         Level(effects);
                     if (spell.Missed.Contains(whom[0]))
                         Beside(effects, whom[0], CastTimes.FliesPast);
@@ -221,7 +221,7 @@ public partial class BattleLooksFilms
 
     const BindingFlags Inside = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-    /// <summary>What runs along the ground stays upright: at all, and Earth's great slab. (The stage turns whatever flies as its way leads.)</summary>
+    /// <summary>What runs along the ground stays upright: at all, and Earth's great slab and Wind's whirl. (The stage turns whatever flies as its way leads.)</summary>
     static void Level(StageEffects effects)
     {
         foreach (var one in (IEnumerable)typeof(StageEffects).GetField("_playing", Inside)!.GetValue(effects)!)
@@ -419,6 +419,8 @@ public partial class BattleLooksFilms
             ("impact-water-support", .5), ("status-soaked", .3), ("reaction-steam", .25), ("status-chilled-3", .3), ("status-frozen", .3), ("reaction-flash-freeze", .4)]);
         Apart(studio, "earth-apart", new(430, 92, 320, 406), Staff, [("impact-earth-offensive", .14), ("impact-earth-offensive-high", .13), ("impact-earth-offensive-many", .16), ("impact-earth-offensive-many-high", .16), ("miss-earth-offensive-many-high", .13),
             ("impact-earth-support", .5), ("impact-earth-support-high", .35), ("status-cracked-3", .3), ("reaction-topple", .2), ("guard", .2), ("masterwork-jackhammer", .2), ("status-frozen", .3)]);
+        Apart(studio, "wind-apart", new(430, 92, 320, 406), Staff, [("impact-wind-offensive", .14), ("impact-wind-offensive-high", .13), ("impact-wind-offensive-many", .16), ("impact-wind-offensive-many-high", .16), ("miss-wind-offensive-many-high", .13),
+            ("impact-wind-support", .5), ("impact-wind-support-high", .35), ("status-off-balance", .3), ("miss", .09), ("hit", .09), ("critical", .09), ("reaction-wildfire", .2), ("reaction-resonance", .2), ("trap-gravity-well-springs", .2)]);
 
         // Fire's films of step D1, by the names they were shown under.
         var (bolt, sun, run, rain) = (new Spell("fire", "offensive"), new Spell("fire", "offensive", High: true), new Spell("fire", "offensive", Many: true), new Spell("fire", "offensive", High: true, Many: true));

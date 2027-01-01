@@ -7,11 +7,12 @@ films read the folder over the game's (as a mod's) and a later step only moves t
     spells.py --check    says which file isn't what this draws, and what couldn't be seen well: an outline that crosses itself or
                          leaves its square, a colour, a drawing or a moment that isn't there, a moment that lasts too long, what
                          the ground cuts off, what hides a face, a throw that jumps back, a flight through the body, a hit smaller
-                         than what came or white behind its number, drops that fly tail first, knots of ink, a strong spell
-                         without its light, a light that sinks on the way or jumps, or is like another element's
+                         than what came or white behind its number, drops that fly tail first, knots of ink, something bright
+                         with neither an ink line nor a dark edge, a round torn in two, a strong spell without its light, a
+                         light that sinks on the way or jumps, or is like another element's
     spells.py --times    says until when each moment is seen
 
-The elements: fire.py, basic.py, water.py, earth.py. What they share: pattern.py. How to draw another: README.md beside this.
+The elements: fire.py, basic.py, water.py, earth.py, wind.py. What they share: pattern.py. How to draw another: README.md beside this.
 """
 import json, math, os, re, sys
 
@@ -21,9 +22,10 @@ from earth import EARTH
 from fire import FIRE
 from pattern import DOWN, THROWN, UP
 from water import WATER
+from wind import WIND
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "data", "battle")
-ELEMENTS = [FIRE, BASIC, WATER, EARTH]
+ELEMENTS = [FIRE, BASIC, WATER, EARTH, WIND]
 
 
 # ---------- what is written ----------
@@ -317,6 +319,38 @@ def white_behind(name, record, drawings_):
     return [f"{name}: the number has white behind it for {white / 60:.2f} s"] if white / 60 > HIDDEN else []
 
 
+def bare(name, record):
+    """What is bright in a drawing that has no ink line, and lies on nothing dark: before a bright sky it wouldn't be seen. (A few corners may lie on the edge: where a line passes behind a body, it is cut.)"""
+    found = []
+    for i, picture in enumerate(record["pictures"]):
+        dark = [corners_of(outline) for one in picture["shapes"] if one["colour"] == "deep" for outline in re.findall(r"M[^Z]*Z", one["outline"])]
+        for one in picture["shapes"]:
+            if one["colour"] in ("main", "light"):
+                corners = [corner for outline in re.findall(r"M[^Z]*Z", one["outline"]) for corner in corners_of(outline)]
+                if sum(not any(within(corner, whole) for whole in dark) for corner in corners) > len(corners) / 3:
+                    found.append(f"{name}, picture {i}: {one['colour']} has neither an ink line nor a dark edge")
+    return found
+
+
+def torn(name, record, drawings_):
+    """Two drawings of one round, what is behind the body and what is before it (`-behind`, `-before`): where a line runs from the one into the other, both end there in the same straight edge, and the two
+    drawings must lie in the same place, as large and at the same time. What is `-before` always belongs to such a round: at least half of its straight edges go on behind. (The others are a feather's.)"""
+    def edges(picture):
+        for one in picture["shapes"]:
+            for outline in re.findall(r"M[^Z]*Z", one["outline"]):
+                corners = corners_of(outline)
+                yield from ((round(ax, 1), *sorted((round(ay, 1), round(by, 1)))) for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]) if abs(ax - bx) < .05 and abs(ay - by) > 1.5)
+    found, parts = [], {part["drawing"]: part for part in record["parts"] if "drawing" in part}
+    for half, part in parts.items():
+        whole = parts.get(half[:-7]) if half.endswith(("-before", "-behind")) else None
+        if whole:
+            ends = [(set(edges(a)), set(edges(b))) for a, b in zip(drawings_[half]["pictures"], drawings_[whole["drawing"]]["pictures"])]
+            where = lambda one: (one["place"][:2], one["size"], one["every"], one["at"], one.get("moves"), one.get("grows"))
+            if any(a & b for a, b in ends) and where(part) != where(whole) or half.endswith("-before") and any(len(a & b) < len(a) / 2 for a, b in ends):
+                found.append(f"{name}: the lines of {whole['drawing']} are torn where {half} goes on")
+    return found
+
+
 def problems(records):
     """What couldn't be seen, or not well, of the records by their paths."""
     found = []
@@ -338,6 +372,8 @@ def problems(records):
                         found.append(f"{name}, picture {i}: {one['colour']} leaves the square")
                     if crosses(corners):
                         found.append(f"{name}, picture {i}: {one['colour']} crosses itself")
+        if not all(e.ink for e in ELEMENTS if name.startswith(e.name + "-")):
+            found += bare(name, record)
     used, before = set(), {pattern.called(e, "tongues") for e in ELEMENTS}
     for path_, record in records.items():
         if path_.startswith("stage-drawings/"):
@@ -369,6 +405,7 @@ def problems(records):
             found += cut_and_hidden(path_, record, shared | drawn_)
             if "/impact-" in path_ and "-offensive" in path_:
                 found += white_behind(path_, record, shared | drawn_)
+            found += torn(path_, record, shared | drawn_)
     named = {f"stage-effects/{moment.format(e.name)}.json" for e in ELEMENTS for moment in MOMENTS}
     found += [f"{name}: missing, the game would show nothing or a plainer one" for name in sorted(named - set(records))]
     for e in ELEMENTS:
