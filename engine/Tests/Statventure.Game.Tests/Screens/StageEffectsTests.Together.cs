@@ -375,7 +375,10 @@ public partial class StageEffectsTests
                     b.H.Frame();
                 foreach (var fighter in battle.Fighters.Where(fighter => b.Figures.Of(fighter.Id) is not null))
                 {
-                    var lasts = !fighter.Alive ? fighter.IsHero ? ["lies"] : [] : fighter.Effects.SelectMany(timed => timed.Effect switch
+                    // (What stuns whoever has the turn is seen once it is over: GM5-200.)
+                    var acts = fighter == battle.Current;
+                    Assert.Equal((fighter.Id, fighter.Stunned && !acts), (fighter.Id, b.Figures.Of(fighter.Id)!.Moves.Stunned));
+                    var lasts = !fighter.Alive ? fighter.IsHero ? ["lies"] : [] : fighter.Effects.Where(timed => !acts || !timed.Effect.Of<BattleEffect.Stun>().Any()).SelectMany(timed => timed.Effect switch
                     {
                         BattleEffect.Status status => Enumerable.Range(1, status.Stacks).Select(stack => StageEffects.Moments.Status(status.Id, stack)),
                         BattleEffect.Trap trap => [StageEffects.Moments.Trap(trap.Kind)],

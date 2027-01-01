@@ -3,6 +3,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Data.World;
@@ -183,6 +184,9 @@ public sealed partial class GameSession
     /// </summary>
     public OpenResult Open(string slot)
     {
+        // The open one opened again: as it is now.
+        if (slot == CurrentSlot && Battle is not null)
+            Write(slot, WithBattle(Current!));
         var reading = Saves.Load<SaveGame>(slot);
         var (name, from) = NameOf(slot, reading);
         if (reading.Loaded)
@@ -267,12 +271,12 @@ public sealed partial class GameSession
         Saved?.Invoke();
     }
 
-    /// <summary>Saves and leaves the open character, if one is open.</summary>
+    /// <summary>Saves and leaves the open character, if one is open, a battle they are in with what its page shows.</summary>
     public void Leave()
     {
         if (Current is null || CurrentSlot is null)
             return;
-        Write(CurrentSlot, Current);
+        Write(CurrentSlot, WithBattle(Current));
         (Current, CurrentSlot, Battle, BattlePage) = (null, null, null, BattlePage.Empty);
         Closed?.Invoke();
     }
@@ -287,7 +291,7 @@ public sealed partial class GameSession
             return false;
         try
         {
-            CharacterFile.Export(file, Current);
+            CharacterFile.Export(file, WithBattle(Current));
             Log.Info("Session", $"{CurrentSlot} saved to {file}");
             return true;
         }
@@ -319,7 +323,8 @@ public sealed partial class GameSession
             return new ImportResult(null, NotACharacterSave);
         }
         save = Corrected(file, save);
-        if (RecordChecks.Check(save, _data, _data is null ? null : new DataKinds(_data)) is [var problem, ..])
+        // (The battle's checks are made already. What it names and the data doesn't know does nothing in it: no reason to refuse the character.)
+        if (RecordChecks.Check(save with { Battle = null }, _data, _data is null ? null : new DataKinds(_data)) is [var problem, ..])
         {
             Log.Info("Session", $"{file} refused: {problem}");
             return new ImportResult(null, $"{NotACharacterSave}: {problem.Message}");
@@ -334,26 +339,38 @@ public sealed partial class GameSession
     /// <summary>
     /// <paramref name="save"/> as the game opens it (the user's Q45: out-of-range numbers corrected silently, as the old game's
     /// <c>normalizeCharacter</c>; <see cref="SaveGame.Corrected"/>): no message, nothing refused, nothing written until the
-    /// next save; a line in the log when anything changed (<paramref name="from"/> the slot or the file). With the game's
-    /// data, a slot holding an item the hero's race can't wear is emptied too (GM3-P31), HP and Mana are held to the sheet's
-    /// maximum: a battle's may be higher (an envious demon's, a class's), and leaving the game ends the battle (a save that
-    /// holds its battle keeps its hero as they are: GM5's A11 with GM4's B3); and the world is corrected by the continent, or
-    /// made anew where there is none (GM4-P1). Each has a line of its own.
+    /// next save; a line in the log for each part that changed (<paramref name="from"/> the slot or the file). With the game's
+    /// data, ranks in what a spell no longer offers go (GM7-45), a slot holding an item the hero's race can't wear is emptied
+    /// too (GM3-P31), the battle is one that can go on or none (<see cref="CorrectedBattle"/>), and out of one HP and Mana are held to the sheet's
+    /// maximum: a battle's may be higher (an envious demon's, a class's), so a hero in one stays as they are; and the world is corrected by
+    /// the continent, or made anew where there is none (GM4-P1).
     /// </summary>
     SaveGame Corrected(string from, SaveGame save)
     {
         var corrected = save.Corrected();
-        if (corrected != save)
+        if (corrected.Hero != save.Hero)
             Log.Info("Session", $"{from}: numbers out of range corrected as the old game did");
-        if (GearRules() is { } rules)
+        var offered = corrected.Hero.SpellsOrEmpty.Any(spell => spell.Ranks.Count > 0) ? corrected.Corrected(spells: Spells()) : corrected;
+        if (offered.Hero != corrected.Hero)
+            Log.Info("Session", $"{from}: ranks in what a spell no longer offers taken off");
+        corrected = offered;
+        var rules = GearRules();
+        if (rules is { } gear)
         {
-            var worn = corrected.Corrected(rules.Items, rules.Context);
-            if (worn != corrected)
+            var worn = corrected.Corrected(gear.Items, gear.Context);
+            if (worn.Hero != corrected.Hero)
                 Log.Info("Session", $"{from}: items the race can't wear taken off as the old game did");
-            var hero = ActorRules.Settle(worn.Hero, rules.Items.Context(rules.Context));
-            if (hero != worn.Hero)
+            corrected = worn;
+        }
+        if (corrected.Towns != save.Towns)
+            Log.Info("Session", $"{from}: the towns' goods, recipes or counts corrected");
+        corrected = corrected with { Battle = CorrectedBattle(from, corrected) };
+        if (rules is { } sheets && corrected.Battle is null)
+        {
+            var hero = ActorRules.Settle(corrected.Hero, sheets.Items.Context(sheets.Context));
+            if (hero != corrected.Hero)
                 Log.Info("Session", $"{from}: HP or Mana above the sheet's maximum held to it as the old game did");
-            corrected = worn with { Hero = hero };
+            corrected = corrected with { Hero = hero };
         }
         if (Continent is not { } continent)
             return corrected;
@@ -364,7 +381,7 @@ public sealed partial class GameSession
             return corrected with { World = world };
         }
         var there = corrected.Corrected(continent: continent);
-        if (there != corrected)
+        if (there.World != corrected.World)
             Log.Info("Session", $"{from}: the world corrected as the old game did");
         return there;
     }
@@ -396,6 +413,11 @@ public sealed partial class GameSession
         }
         return _gearRules;
     }
+
+    SpellCatalogue? _spells;
+
+    /// <summary>The spells the ranks are corrected by (read once, from the game's data, when a character with ranks is first opened; none without the data).</summary>
+    SpellCatalogue? Spells() => _spells ??= _data is { } data ? SpellCatalogue.Read(data) : null;
 
     /// <summary>The data's races, or none when an entry there isn't one (the races' own load says so where they are shown).</summary>
     static IReadOnlyList<RaceEntry>? Races(VirtualFileSystem data)

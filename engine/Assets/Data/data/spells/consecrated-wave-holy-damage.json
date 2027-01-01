@@ -1,0 +1,61 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.heal": 1
+  },
+  "name": "Consecrated Wave",
+  "element": "holy",
+  "tier": 7,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 134,
+  "priceSilver": 17000,
+  "power": {
+    "base": 20,
+    "primary": "wisdom",
+    "primaryRatio": 1.18,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 30,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "damagePercent": 25,
+      "shared": true
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Scour all enemies with a consecrated wave for {power} Holy damage, {more} more against Devils, Demons and Undead; a quarter of all the damage dealt heals your party, shared among them.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3080
+}

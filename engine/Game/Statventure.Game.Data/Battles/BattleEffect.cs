@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
@@ -58,6 +59,20 @@ namespace Statventure.Game.Data.Battles;
 [Subtype(44, typeof(Trap))]
 [Subtype(45, typeof(StatusWard))]
 [Subtype(46, typeof(SavedStatus))]
+[Subtype(47, typeof(Trigger))]
+[Subtype(48, typeof(Charge))]
+[Subtype(49, typeof(NextSpell))]
+[Subtype(57, typeof(SpellGuard))]
+[Subtype(58, typeof(HitGuard))]
+[Subtype(59, typeof(DebuffGuard))]
+[Subtype(60, typeof(DeathGuard))]
+[Subtype(61, typeof(Images))]
+[Subtype(62, typeof(DrawSpells))]
+[Subtype(63, typeof(Link))]
+[Subtype(79, typeof(Cowering))]
+[Subtype(80, typeof(Rest))]
+[Subtype(89, typeof(Stands))]
+[Subtype(90, typeof(EachHitFlat))]
 public abstract partial record BattleEffect
 {
     BattleEffect()
@@ -239,20 +254,40 @@ public abstract partial record BattleEffect
         internal override object Slot => (GetType(), string.Join('+', Elements));
     }
 
-    /// <summary>Percent for the power of its spells, or those of one element (GM7's to read).</summary>
+    /// <summary>Percent for the power of its spells, or of some (<see cref="Spells"/>).</summary>
     [NotAPackKind] [Record("battle.effect.spell-power-percent", 1)]
     public sealed record SpellPowerPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
+        [Field(3)] public double? MaxTier { get; init; }
+        [Field(4)] public IReadOnlyList<string>? Categories { get; init; }
+        [Field(5)] public string? ExcludeElement { get; init; }
+
+        /// <summary>The spells it is for.</summary>
+        internal SpellScope Spells => new() { Element = Element, MaxTier = MaxTier, Categories = Categories ?? [], ExcludeElement = ExcludeElement };
+
         public override bool Harmful => Amount < 0;
-        internal override object Slot => (GetType(), Element);
+        internal override object Slot => (GetType(), Spells);
     }
 
-    /// <summary>Percent its spells, or those of one element, cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
+    /// <summary>Percent its spells, or some (<see cref="Spells"/>), cost less Mana; below 0: more (Kugelblitz's mark).</summary>
     [NotAPackKind] [Record("battle.effect.spell-cost-percent", 1)]
     public sealed record SpellCostPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
+        [Field(3)] public string? NamePrefix { get; init; }
+        [Field(4)] public double? MinTier { get; init; }
+        [Field(5)] public double? MaxTier { get; init; }
+        [Field(6)] public bool SummonOnly { get; init; }
+        [Field(7)] public IReadOnlyList<string>? Categories { get; init; }
+        [Field(8)] public string? ExcludeElement { get; init; }
+
+        /// <summary>The spells it is for.</summary>
+        internal SpellScope Spells => new()
+        {
+            Element = Element, NamePrefix = NamePrefix, MinTier = MinTier, MaxTier = MaxTier, SummonOnly = SummonOnly, Categories = Categories ?? [], ExcludeElement = ExcludeElement,
+        };
+
         public override bool Harmful => Amount < 0;
-        internal override object Slot => (GetType(), Element);
+        internal override object Slot => (GetType(), Spells);
     }
 
     /// <summary>Whoever strikes it with a melee weapon takes a share of the damage back, as a spell of an element (Rootbark's autumn).</summary>
@@ -276,11 +311,20 @@ public abstract partial record BattleEffect
         public override bool Harmful => false;
     }
 
-    /// <summary>It loses its turns. A fighter bears one at most, the longest (<see cref="Battle.Put"/>).</summary>
+    /// <summary>It loses its turns. Of those that only stun a fighter bears one at most, the longest (<see cref="Battle.Put"/>); what holds it in a way of its own (<see cref="As"/>) lies beside.</summary>
     [NotAPackKind] [Record("battle.effect.stun", 1)]
     public sealed record Stun : BattleEffect
     {
-        public override bool Harmful => true;
+        /// <summary>The way, where a spell names one (<see cref="Magic.SpellPart.Hold.As"/>: held, stone, ice, asleep); none: it is stunned.</summary>
+        [Field(1)] public string? As { get; init; }
+
+        /// <summary>Its own side holds it, to shelter it (Ice Block): no harm. Nothing that keeps stuns off keeps it off or loosens it.</summary>
+        [Field(2)] public bool Given { get; init; }
+
+        /// <summary>The first hit that lands on its bearer ends it (Dark Slumber).</summary>
+        [Field(3)] public bool EndsWhenHit { get; init; }
+
+        public override bool Harmful => !Given;
     }
 
     /// <summary>Not stunned, and no Action Points lost (Potion of Steadfastness).</summary>
@@ -364,8 +408,8 @@ public abstract partial record BattleEffect
     }
 
     /// <summary>
-    /// An effect of a class's that a skill has put on it and that no kind above says (GM5 step A8): it is read where the same kind is
-    /// read as it stands (<see cref="Battle"/>'s ClassEffects).
+    /// An effect of a class's that a skill or a spell has put on it and that no kind above says (GM5 step A8, GM7 step A9): it is read where
+    /// the same kind is read as it stands (<see cref="Battle"/>'s ClassEffects).
     /// </summary>
     /// <param name="Hits">After how many hits it is about it is used up; none: hits don't end it.</param>
     [NotAPackKind] [Record("battle.effect.held", 1)]
@@ -374,12 +418,36 @@ public abstract partial record BattleEffect
         public override bool Harmful => Effect switch
         {
             IncomingAttackDamagePercent e => e.Amount > 0,
-            IncomingWeaponHitAlways => true,
+            IncomingWeaponHitAlways or HealingDisabled or FleeDisabled or SpellcastingDisabled => true,
             TargetPriorityFlat e => e.Amount > 0,
+            TurnStartMaxHpLossPercent e => e.Amount > 0,
+            HealingManaPercent e => e.Amount < 0,
+            DamageLifestealPercent e => e.Amount < 0,
+            WeaponLifestealPercent e => e.Amount < 0,
+            IncomingElementDamagePercent e => e.Amount > 0,
+            IncomingWeaponHitPercent e => e.Amount > 0,
+            IncomingAttackMissChance e => e.Amount < 0,
+            DamageDealtPercent e => e.Amount < 0,
+            MaxHpPercent e => e.Amount < 0,
+            DrainHealingPercent e => e.Amount < 0,
+            StatusFullAt => true,
+            HealingGivenPercent e => e.Amount < 0,
+            InterceptAllyAttackChance e => e.Amount < 0,
+            LowHpFury e => e.Amount < 0 || e.Evasion < 0,
             _ => false,
         };
 
-        internal override object Slot => (GetType(), Effect.GetType(), Effect is IncomingAttackDamagePercent e ? string.Join('+', e.AttackKinds) : "");
+        internal override object Slot => (GetType(), Effect.GetType(), Effect switch
+        {
+            IncomingAttackDamagePercent e => string.Join('+', e.AttackKinds),
+            IncomingAttackMissChance e => string.Join('+', e.AttackKinds),
+            IncomingElementDamagePercent e => $"{string.Join('+', e.Elements)} {string.Join('+', e.AttackKinds)}",
+            IncomingWeaponHitPercent e => e.WeaponType,
+            DamageDealtPercent e => $"{e.AgainstCaster} {e.Hits > 0} {string.Join('+', e.AttackKinds)}",
+            StatusFullAt e => e.Status,
+            InterceptAllyAttackChance e => $"{e.OnlySummoner} {string.Join('+', e.AttackKinds)}",
+            _ => "",
+        });
     }
 
     /// <summary>

@@ -1,0 +1,95 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.season": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.cure": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.all-stats-percent": 1,
+    "spell.action-points": 1
+  },
+  "name": "Wheel of the Year",
+  "element": "nature",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 40,
+  "priceSilver": 0,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.3,
+    "secondary": "mind",
+    "secondaryRatio": 0.15
+  },
+  "parts": [],
+  "seasons": [
+    {
+      "season": "spring",
+      "name": "Bloom",
+      "parts": [
+        {
+          "$type": "spell.heal",
+          "to": "all-allies",
+          "percent": 100
+        },
+        {
+          "$type": "spell.cure",
+          "to": "all-allies",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "season": "summer",
+      "name": "Blaze",
+      "parts": [
+        {
+          "$type": "spell.damage",
+          "to": "all-enemies",
+          "percent": 100
+        }
+      ]
+    },
+    {
+      "season": "autumn",
+      "name": "Harvest",
+      "parts": [
+        {
+          "$type": "spell.lasting",
+          "to": "all-enemies",
+          "effect": {
+            "$type": "effect.all-stats-percent",
+            "amount": -10
+          },
+          "turns": 2
+        }
+      ]
+    },
+    {
+      "season": "winter",
+      "name": "Hoarfrost",
+      "parts": [
+        {
+          "$type": "spell.action-points",
+          "to": "all-enemies",
+          "amount": -1
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Juila only. Once each season she turns the Wheel of the Year, and its gift follows the season. Spring (Bloom): heal her whole side for {power} and remove a debuff from each. Summer (Blaze): deal {power} Nature damage to every hero. Autumn (Harvest): every hero loses {autumn.amount} of all basic stats for {autumn.turns} turns. Winter (Hoarfrost): every hero is rooted and loses {winter.amount} AP on their next turn.",
+  "casters": [
+    "juila-grand-forest-matriach-unique-level-22"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3850
+}

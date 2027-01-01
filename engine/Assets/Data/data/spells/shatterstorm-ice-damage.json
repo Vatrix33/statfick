@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.end-statuses": 1
+  },
+  "name": "Shatterstorm",
+  "element": "ice",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 6140,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.56,
+    "secondary": "mind",
+    "secondaryRatio": 0.16
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "frozen"
+          }
+        },
+        {
+          "percent": 10,
+          "per": "stacks",
+          "status": "chilled"
+        }
+      ]
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "all-enemies",
+      "when": {
+        "status": "frozen"
+      },
+      "statuses": [
+        "frozen"
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Shatter ice over all enemies for {power} Ice damage; Frozen ones shatter for {more} more, Chilled ones take {more2} more for each stack of Chill.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1710
+}

@@ -42,11 +42,11 @@ public sealed partial class Battle
         return known;
     }
 
-    // Which of so many a draw picks, from 0.
-    internal int Index(int count) => _ways?.Pick(count) ?? (int)(_random() * count);
+    // Which of so many a draw picks, from 0; the first where only what is sure is looked at.
+    internal int Index(int count) => _ways?.Pick(count) ?? (_foretelling ? 0 : (int)(_random() * count));
 
-    // A draw for how much of something there is, 0 to 1: the middle where every way is tried.
-    double Draw() => _ways is null ? _random() : 0.5;
+    // A draw for how much of something there is, 0 to 1: the middle where every way is tried or nothing is drawn.
+    double Draw() => _ways is null && !_foretelling ? _random() : 0.5;
 
     /// <summary>One way through an action's draws: the turns taken so far are given, at every later draw the likeliest is taken and the others are left open.</summary>
     /// <param name="given">Which of a draw's results it takes, for its first draws.</param>
@@ -102,7 +102,7 @@ public sealed partial class Battle
     internal double? NextTurnOf(Fighter fighter) => Begin(fighter) == true ? ActionPoints : null;
 
     /// <summary>What of an amount of damage a fighter's barriers soak up; it is gone from them.</summary>
-    internal double SoakedBy(Fighter fighter, double amount) => fighter.BarrierTotal > 0 ? Absorb(fighter, amount) : 0;
+    internal double SoakedBy(Fighter fighter, double amount) => fighter.BarrierTotal > 0 ? Absorb(fighter, amount, []) : 0;
 
     /// <summary>The HP somebody has after damage that was more than all of theirs, if something saves them (<see cref="SaviourOf"/>); none: they fall.</summary>
     internal double? SavedBy(Fighter fighter) => SaviourOf(fighter, hostile: true)?.Hp;

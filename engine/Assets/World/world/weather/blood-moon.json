@@ -1,11 +1,21 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1
   },
   "name": "Blood Moon",
   "order": 220,
   "rank": 8,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "blood": 20,
+      "dark": 15,
+      "holy": -15
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.drain": 1
+  },
+  "name": "Arcane Shrapnel",
+  "element": "basic",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 6140,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.61,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 15,
+      "status": "exposed",
+      "turns": 2
+    },
+    {
+      "$type": "spell.drain",
+      "manaPercent": 10
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Shatter Mana over all enemies for {power} Basic damage each; regain Mana equal to {mana} of the damage dealt, and each enemy has a {chance} chance to be Exposed for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1510
+}

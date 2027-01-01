@@ -1,0 +1,78 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.trigger": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Summon - Fire Elemental",
+  "element": "fire",
+  "tier": 5,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 82,
+  "priceSilver": 9800,
+  "power": {
+    "base": 21,
+    "primary": "intelligence",
+    "primaryRatio": 1.22,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.35
+  },
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "fire-elemental-level-25",
+      "count": 1,
+      "mostActive": 1,
+      "fromFallen": false,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "summon",
+          "at": "hits",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "other",
+              "chance": 40,
+              "status": "burning",
+              "turns": 2,
+              "sharePercent": 15
+            }
+          ]
+        },
+        {
+          "$type": "spell.lasting",
+          "to": "all-allies",
+          "effect": {
+            "$type": "effect.spell-power-percent",
+            "element": "fire",
+            "amount": 10,
+            "categories": [],
+            "excludeElement": ""
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "Summon a friendly Fire Elemental whose maximum HP rises by twice {power} and whose attacks deal a quarter of {power} more, each with a {chance} chance to set its target Burning; while it stands, your side's Fire spells gain {amount} power. Only one may be active at a time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2040
+}

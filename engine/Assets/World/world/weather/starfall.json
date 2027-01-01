@@ -1,11 +1,17 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1
   },
   "name": "Starfall",
   "order": 230,
   "rank": 7,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {},
+    "everySpellDamage": 10,
+    "effects": []
+  }
 }

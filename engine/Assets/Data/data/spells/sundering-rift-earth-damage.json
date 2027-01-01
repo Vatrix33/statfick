@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Sundering Rift",
+  "element": "earth",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8700,
+  "power": {
+    "base": 13,
+    "primary": "intelligence",
+    "primaryRatio": 0.73,
+    "secondary": "strength",
+    "secondaryRatio": 0.21
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "cracked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Split the ground beneath all enemies for {power} Earth damage and Crack every one of them for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2110
+}

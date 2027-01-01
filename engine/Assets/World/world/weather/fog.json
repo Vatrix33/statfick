@@ -1,8 +1,11 @@
 {
   "$types": {
-    "world.weather": 1,
+    "world.weather": 2,
     "world.front": 1,
-    "world.lasts": 1
+    "world.lasts": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
   },
   "name": "Fog",
   "order": 70,
@@ -19,5 +22,18 @@
   },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "dark": 10
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -20,
+        "weaponType": "ranged"
+      }
+    ]
+  }
 }

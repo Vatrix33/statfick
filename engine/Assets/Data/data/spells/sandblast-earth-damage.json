@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Sandblast",
+  "element": "earth",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.32,
+    "secondary": "strength",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 30,
+      "status": "cracked",
+      "turns": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 25,
+      "status": "off-balance",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Scour all enemies with blasting sand for {power} Earth damage; each has a {chance} chance to be Cracked. Each also has a {3.chance} chance to be blinded Off-Balance.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 651
+}

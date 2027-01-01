@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Hallowed Strike",
+  "element": "holy",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 8,
+  "priceSilver": 700,
+  "power": {
+    "base": 4,
+    "primary": "wisdom",
+    "primaryRatio": 0.23,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 30,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Strike one enemy with hallowed light for {power} Holy damage, {more} more against Devils, Demons and Undead. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 331
+}

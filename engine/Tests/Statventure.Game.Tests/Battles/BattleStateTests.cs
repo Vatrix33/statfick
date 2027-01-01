@@ -21,13 +21,13 @@ public class BattleStateTests
     {
         Classes = _ => kit, Elements = BattleElementsRecordTests.Game,
         // What the data says of a kind and no more: whatever else a battle's weather gets has to be kept.
-        Weather = id => kinds.FirstOrDefault(kind => kind.Id == id) is { } known ? new(known.Id, known.Name, known.Does) { Called = known.Called } : null,
+        Weathers = new(kinds.Select(kind => new BattleWeather(kind.Id, kind.Name, kind.Does) { Called = kind.Called }), null),
     };
 
     /// <summary>A battle with a value of its own in every field, two fighters in it.</summary>
     static Battle Filled(ClassKit kit)
     {
-        var filler = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = kit } };
+        var filler = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = kit } };
         // The place's own is nobody's.
         var (sky, set) = ((BattleWeather)filler.Make(typeof(BattleWeather)) with { By = null, Ends = null }, (BattleWeather)filler.Make(typeof(BattleWeather)));
         var battle = new Battle(RulesOf(kit, sky, set), [Hero(), Foe()], () => 0.5);
@@ -77,7 +77,7 @@ public class BattleStateTests
         foreach (var type in Parts)
         {
             // The classes a sheet has are asked again; EverythingABattleHoldsIsThereAgain sees that they are.
-            var value = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = ClassKit.None } }.Make(type);
+            var value = new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = ClassKit.None } }.Make(type);
             Assert.True(BattleWhole.Difference(value, RecordSerializer.FromBinary(type, RecordSerializer.ToBinary(type, value))) is null,
                 $"{type.Name}: {BattleWhole.Difference(value, RecordSerializer.FromBinary(type, RecordSerializer.ToBinary(type, value)))}");
             Assert.Null(BattleWhole.Difference(value, RecordSerializer.FromJson(type, RecordSerializer.ToJsonUtf8(type, value))));
@@ -135,11 +135,11 @@ public class BattleStateTests
     public void AStatusKeepsItsStacksAndItsStrength()
     {
         var state = Begun(Hero(), Foe()).Battle.ToState();
-        var saved = new BattleEffect.SavedStatus("chilled", 2, 1.5, 7);
+        var saved = new BattleEffect.SavedStatus("chilled", 2, 1.5, 7) { Turns = 3, Strengthened = true };
         state = state with { Fighters = [state.Fighters[0], state.Fighters[1] with { Effects = [new("status:chilled", "Chilled", saved) { Ends = 4 }] }] };
         var battle = Battle.Open(ElementScenes.Rules, state)!;
         var chilled = ElementScenes.Status(battle.Find("foe")!, "chilled");
-        Assert.Equal((2, 1.5, 7.0), (chilled.Stacks, chilled.Strength, chilled.Amount));
+        Assert.Equal((2, 1.5, 7.0, 3, true), (chilled.Stacks, chilled.Strength, chilled.Amount, chilled.Turns, chilled.Strengthened));
         Assert.Equal(saved, battle.ToState().Fighters[1].Effects.Single().Effect);
     }
 
@@ -218,7 +218,7 @@ public class BattleStateTests
     {
         get
         {
-            var state = (BattleState)new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Geared, [typeof(ClassKit)] = ClassKit.None } }.Make(typeof(BattleState));
+            var state = (BattleState)new BattleWhole.Filler { Given = { [typeof(ActorSheet)] = ActorSheetTests.Learned, [typeof(ClassKit)] = ClassKit.None } }.Make(typeof(BattleState));
             return state with { Fighters = [state.Fighters[0] with { Effects = [state.Fighters[0].Effects[0], .. LastingEffects().Select((effect, i) => new TimedEffect($"key {i}", "Effect", effect))] }] };
         }
     }

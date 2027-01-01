@@ -1,9 +1,12 @@
 {
   "$types": {
-    "world.weather": 1,
+    "world.weather": 2,
     "world.front": 1,
     "world.lasts": 1,
-    "world.weather-height": 1
+    "world.weather-height": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
   },
   "name": "Thunderstorm",
   "order": 60,
@@ -30,5 +33,19 @@
       "above": 0.6,
       "becomes": "blizzard"
     }
-  ]
+  ],
+  "inBattle": {
+    "spellDamage": {
+      "lightning": 20,
+      "water": 10
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -15,
+        "weaponType": "ranged"
+      }
+    ]
+  }
 }

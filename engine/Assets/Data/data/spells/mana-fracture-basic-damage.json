@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.mana-burn": 1
+  },
+  "name": "Mana Fracture",
+  "element": "basic",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.49,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.mana-burn",
+      "to": "target",
+      "percent": 50,
+      "steals": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Fracture one enemy's Mana flow for {power} Basic damage; it loses Mana equal to {2.percent} of the damage.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 530
+}

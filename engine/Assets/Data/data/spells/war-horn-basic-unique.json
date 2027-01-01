@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.summon": 1
+  },
+  "name": "War Horn",
+  "element": "basic",
+  "tier": 2,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 0,
+  "priceSilver": 0,
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "hill-troll-level-14",
+      "count": 1,
+      "mostActive": 2,
+      "fromFallen": false
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Zik Lun only. He blows his war horn and a Hill Troll answers, joining his warband. At most two called trolls fight at once.",
+  "casters": [
+    "zik-lun-armored-hulk-unique-level-24"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3870
+}

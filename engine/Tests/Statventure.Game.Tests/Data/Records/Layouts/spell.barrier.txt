@@ -1,0 +1,10 @@
+spell.barrier 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 percent: float64? = null
+  5 damagePercent: float64? = null
+  6 paidPercent: float64? = null
+  7 surplusPercent: float64? = null
+  8 turns: int32? = null
+  9 while: list<spell.part>? = null

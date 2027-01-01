@@ -189,6 +189,93 @@ public class BattleClassTriggersTests
         Assert.Equal([hp[0], hp[0] - share, hp[0] - 2 * share, hp[0] - 2 * share], hp);
     }
 
+    /// <summary>What costs its bearer HP every turn takes the last one too, unless it says that it leaves that (Immolate, GM7-65).</summary>
+    [Fact]
+    public void WhatCostsHpEveryTurnMayLeaveTheLast()
+    {
+        const int Share = 118;
+        // The hero's HP after each of three turns that begin with a loss of a tenth, from so many HP and with such a barrier; what is left of that; what was told of it.
+        static (List<double> Hp, double Barrier, List<BattleEvent> Told, Fighter Hero) From(int hp, bool leaves, double barrier = 0, ActorEquipment? worn = null, params Effect[] beside)
+        {
+            var hero = Hero(Skills(Runs(0, 4, [new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves }, .. beside])), worn);
+            var table = Begun(hero, Foe(), Friend());
+            table.Use();
+            Assert.Equal(Share, Math.Floor(hero.MaxHp!.Value / 10));
+            Hurt(hero, hp);
+            hero.Barrier = barrier;
+            var (after, told) = (new List<double>(), new List<BattleEvent>());
+            for (var turn = 0; turn < 3 && hero.Alive; turn++)
+            {
+                do
+                    told.AddRange(table.Do(battle => battle.EndTurn()).Where(one => one is HpLost or ManaLost or Saved or Fell));
+                while (hero.Alive && table.Battle.Current != hero);
+                after.Add(hero.Sheet.Hp);
+            }
+            return (after, hero.Barrier, told, hero);
+        }
+        Assert.Equal([25, 0], From(Share + 25, leaves: false).Hp);
+        // It takes all of its share as long as it can, then what there is but one HP, then nothing, and says nothing of that.
+        var (left, _, told, _) = From(Share + 25, leaves: true);
+        Assert.Equal([25, 1, 1], left);
+        Assert.Equal([Share, 24], told.Cast<HpLost>().Select(lost => lost.Amount));
+        // A barrier is spent on it as on every loss; only what gets past that stops at the last HP.
+        (left, var barrier, told, _) = From(100, leaves: true, barrier: Share + 60);
+        Assert.Equal([100, 42, 1], left);
+        Assert.Equal(0, barrier);
+        Assert.Equal([(0, Share), (58, 60), (41, 0)], told.Cast<HpLost>().Select(lost => (lost.Amount, lost.Absorbed)));
+        (left, barrier, _, _) = From(1, leaves: true, barrier: 3 * Share + 7);
+        Assert.Equal([1, 1, 1], left);
+        Assert.Equal(7, barrier);
+        // What saves a life isn't used up for it.
+        var locket = new ActorEquipment { Artifact1 = "artifact-second-chance-locket-artifact" };
+        Assert.DoesNotContain(FighterTally.DeathSaved, From(15, leaves: true, worn: locket).Hero.Tally.Once);
+        Assert.Contains(FighterTally.DeathSaved, From(15, leaves: false, worn: locket).Hero.Tally.Once);
+        // Nor does a Lich pay with its Mana.
+        Assert.DoesNotContain(From(15, leaves: true, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+        Assert.Contains(From(15, leaves: false, beside: new LichManaBarrier()).Told, one => one is ManaLost);
+    }
+
+    /// <summary>
+    /// Such a loss leaves its bearer's last HP (GM7-65), not that of the allies who share it for a Connected Balancer's wearer: they can fall by it (GM7-76). Where it can take nothing, nobody shares it,
+    /// and nothing is used up against it.
+    /// </summary>
+    [Fact]
+    public void WhatLeavesTheLastHpLeavesItToItsBearerAlone()
+    {
+        // The hero's HP and barrier and the friend's HP after a turn that begins with a loss of a tenth, from so many; what was told of it.
+        static (double Hp, double Barrier, double Friend, List<BattleEvent> Told, Fighter Hero) From(int hp, int friendHp, bool leaves, ActorEquipment worn, double barrier = 0)
+        {
+            var (hero, friend) = (Hero(Skills(Runs(0, 4, new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = leaves })), worn), Friend());
+            var table = Begun(hero, Foe(), friend);
+            table.Use();
+            Hurt(hero, hp);
+            Hurt(friend, friendHp);
+            hero.Barrier = barrier;
+            var told = table.UntilTurnOf(hero).Where(one => one is HpLost or BurdenShared or DamageSoftened or Fell).ToList();
+            return (hero.Sheet.Hp, hero.Barrier, friend.Sheet.Hp, told, hero);
+        }
+        var balancer = new ActorEquipment { Armor = "armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1" };
+        // An ally takes half of it, which is more than it has left.
+        var (hp, _, friend, told, hero) = From(500, 20, leaves: true, balancer);
+        var share = Math.Floor(hero.MaxHp!.Value / 10);
+        var half = Math.Floor(share / 2);
+        Assert.True(half > 20, "it would defeat the ally");
+        Assert.Equal((500 - (share - half), 0), (hp, friend));
+        Assert.Equal((20, half), (Losses(told, "friend").Single().Amount, told.OfType<BurdenShared>().Single().Each));
+        Assert.Equal("friend", told.OfType<Fell>().Single().Fighter);
+        Assert.Contains(From(500, 20, leaves: false, balancer).Told, one => one is Fell { Fighter: "friend" });
+        // The wearer can lose nothing: neither does the ally, and nothing is told. With a barrier there is something to share.
+        (hp, _, friend, told, _) = From(1, 20, leaves: true, balancer);
+        Assert.Equal((1, 20), (hp, friend));
+        Assert.Empty(told);
+        (hp, var barrier, friend, _, _) = From(1, 200, leaves: true, balancer, barrier: 300);
+        Assert.Equal((1, 300 - (share - half), 200 - half), (hp, barrier, friend));
+        // A Warding Cord softens the first loss there is, not one of nothing.
+        var cord = new ActorEquipment { Artifact1 = "artifact-warding-cord-artifact" };
+        Assert.DoesNotContain(FighterTally.FirstHitSoftened, From(1, 20, leaves: true, cord).Hero.Tally.Once);
+        Assert.Contains(FighterTally.FirstHitSoftened, From(500, 20, leaves: true, cord).Hero.Tally.Once);
+    }
+
     // ---------- What the effects do ----------
 
     // What happens as the hero uses a skill that does this, and the battle.
@@ -297,6 +384,13 @@ public class BattleClassTriggersTests
         (happened, _, _, foe) = Doing(Target(new ShiftTurnMeter { Amount = 2500 }), change: battle => battle.Find("foe")!.Meter = 600);
         Assert.Equal((999, 399), (foe.Meter, happened.OfType<MeterPushed>().Single().Amount));
         Assert.Empty(Doing(Target(new ShiftTurnMeter { Amount = -10 }), change: battle => battle.Find("foe")!.Meter = 0).Happened.OfType<MeterPushed>());
+        // Nobody who is immune to what harms, or steadfast, is pushed back; hurried they are (GM7-95).
+        foreach (var guards in new BattleEffect[] { new BattleEffect.DebuffImmune(), new BattleEffect.Steadfast() })
+            foreach (var amount in new[] { -250, 250 })
+            {
+                (happened, _, _, foe) = Doing(Target(new ShiftTurnMeter { Amount = amount }), change: battle => (battle.Find("foe")!.Meter, battle.Find("foe")!.Effects) = (600, [For(9, guards)]));
+                Assert.Equal((amount < 0 ? 600 : 850, amount < 0 ? 1 : 0, amount < 0 ? 0 : 1), (foe.Meter, happened.OfType<PushRefused>().Count(), happened.OfType<MeterPushed>().Count()));
+            }
     }
 
     [Fact]
@@ -310,6 +404,29 @@ public class BattleClassTriggersTests
         string Left(double amount) => string.Join(' ', Doing(Target(new Dispel { Amount = amount }), change: Bears).Foe.Effects.Select(timed => timed.Key));
         Assert.Equal(("test weak stone second third", "test weak stone third", "test weak stone"), (Left(1), Left(2), Left(9)));
         Assert.Equal(2, Doing(Target(new Dispel { Amount = 2 }), change: Bears).Happened.OfType<EffectDispelled>().Count());
+    }
+
+    /// <summary>A class's skill ends what a spell can (GM7-106): a barrier, HP each turn and a ward too, and more maximum HP with the HP above what is left; no harm, no taunt, no trap.</summary>
+    [Fact]
+    public void ASkillEndsEveryBuffASpellCan()
+    {
+        var (happened, foe) = (default(List<BattleEvent>), default(Fighter));
+        string Left(params BattleEffect[] borne)
+        {
+            var done = Doing(Target(new Dispel { Amount = 9 }), change: battle =>
+            {
+                var one = battle.Find("foe")!;
+                one.Effects = [.. borne.Select((effect, at) => For(9, effect, $"e{at}"))];
+                one.Sheet = one.Sheet with { Hp = (int)one.MaxHp!.Value };
+            });
+            (happened, foe) = ([.. done.Happened], done.Foe);
+            return string.Join(' ', done.Foe.Effects.Select(timed => timed.Key).Where(key => key != "test"));
+        }
+        Assert.Equal("", Left(new BattleEffect.TimedBarrier(50), new BattleEffect.Regeneration(5, 0), new BattleEffect.DamageTakenPercent(-5), new BattleEffect.DebuffImmune()));
+        Assert.Equal("e0 e1 e2 e3", Left(new BattleEffect.Poison(5), new BattleEffect.Held(new TauntChance { Amount = 50 }), new BattleEffect.Trap(TrapKind.Spring, 1, 1), new BattleEffect.DamageTakenPercent(5)));
+        Assert.Equal("", Left(new BattleEffect.Held(new MaxHpPercent { Amount = 20 })));
+        Assert.Equal(foe!.MaxHp!.Value, foe.Sheet.Hp);
+        Assert.Contains(happened!, one => one is HpLost { Fighter: "foe" });
     }
 
     [Fact]

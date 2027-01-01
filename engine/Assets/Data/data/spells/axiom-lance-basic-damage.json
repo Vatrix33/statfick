@@ -1,0 +1,46 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.defeat": 1
+  },
+  "name": "Axiom Lance",
+  "element": "basic",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 260,
+  "priceSilver": 37000,
+  "power": {
+    "base": 45,
+    "primary": "intelligence",
+    "primaryRatio": 2.62,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.75
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.defeat",
+      "to": "target",
+      "hpBelowPercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Pierce one enemy with an axiom for {power} Basic damage; if it is left below {hpBelow} of its maximum HP, it is unmade. Bosses can't be.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3480
+}

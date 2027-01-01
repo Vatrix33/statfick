@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.status": 1
+  },
+  "name": "Lesser Heal",
+  "element": "holy",
+  "tier": 1,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 12,
+  "priceSilver": 700,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.35,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "ally",
+      "chance": 30,
+      "status": "blessed",
+      "turns": 2,
+      "percent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Heal yourself or an ally by {power} HP, with a {chance} chance to Bless them: they regain {2.percent} of that at the start of each of their next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 310
+}

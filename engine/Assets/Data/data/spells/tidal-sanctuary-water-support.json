@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.end-statuses": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-damage-percent": 1
+  },
+  "name": "Tidal Sanctuary",
+  "element": "water",
+  "tier": 5,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8830,
+  "power": {
+    "base": 17,
+    "primary": "wisdom",
+    "primaryRatio": 0.98,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.28
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 10
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "burning"
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -20
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Shelter yourself or an ally in a tidal sanctuary: {power} HP plus {maxHp} of maximum HP restored, any Burning put out, and {amount} less spell damage for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2100
+}

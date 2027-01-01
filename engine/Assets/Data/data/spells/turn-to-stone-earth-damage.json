@@ -1,0 +1,89 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.hold": 1,
+    "spell.trigger": 1,
+    "spell.status": 1,
+    "spell.condition": 1
+  },
+  "name": "Turn to Stone",
+  "element": "earth",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "power": {
+    "base": 12,
+    "primary": "intelligence",
+    "primaryRatio": 0.67,
+    "secondary": "strength",
+    "secondaryRatio": 0.19
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "as": "stone",
+      "turns": 1,
+      "bossResistsPercent": 50,
+      "restTurns": 3,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "bearer",
+          "at": "ends",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "bearer",
+              "status": "cracked",
+              "stacks": 2,
+              "turns": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "resisted": true
+      },
+      "status": "cracked",
+      "stacks": 2,
+      "turns": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "resting": true
+      },
+      "status": "cracked",
+      "stacks": 2,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Turn one enemy to stone for {power} Earth damage: it can't act on its next turn and wakes Cracked twice over. It can't be petrified again for {restTurns} turns, and a boss resists half the time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2141
+}

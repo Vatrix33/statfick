@@ -1,3 +1,9 @@
 battle.effect.spell-cost-percent 1
   1 amount: float64 (required)
   2 element: string? = null
+  3 namePrefix: string? = null
+  4 minTier: float64? = null
+  5 maxTier: float64? = null
+  6 summonOnly: bool = false
+  7 categories: list<string>? = null
+  8 excludeElement: string? = null

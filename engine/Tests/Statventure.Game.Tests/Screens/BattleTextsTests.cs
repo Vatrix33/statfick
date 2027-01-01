@@ -61,6 +61,17 @@ public class BattleTextsTests
         Assert.Equal(Nameless, BattleTexts.Use(new Data.Items.ItemConsumable(), Refusal.Forbidden, s.Battle, s.Battle.Current));
     }
 
+    /// <summary>Images say how many there still are, before their turns (Ice Mirror, GM7 step A11).</summary>
+    [Theory]
+    [InlineData(2, 3, "Ice Mirror · 2 images · 3 turns")]
+    [InlineData(1, 1, "Ice Mirror · 1 image · 1 turn")]
+    [InlineData(1, null, "Ice Mirror · 1 image")]
+    public void ImagesSayHowManyThereAre(int images, int? turns, string named)
+    {
+        var hero = ElementScenes.Hero();
+        Assert.Equal(named, BattleTexts.Effect(new("spell:x", "Ice Mirror", new BattleEffect.Images(50, images)) { Ends = hero.Turns + turns }, hero, acting: true));
+    }
+
     [Theory]
     // One that ends with the bearer's tenth turn: during its eighth three are left (8, 9, 10), after it two.
     [InlineData(10, 8, true, 3)]
@@ -78,5 +89,27 @@ public class BattleTextsTests
             s.Battle.EndTurn();
         var effect = new TimedEffect("weak", "Weak", new BattleEffect.DamagePercent(-20)) { Ends = ends is { } end ? end + 1 : null };
         Assert.Equal(left, BattleTexts.TurnsLeft(effect, bearer, acting));
+    }
+
+    /// <summary>A charge on a weapon says how many attacks it still has, and the turns it has besides, if it has any (GM7 step A10).</summary>
+    [Theory]
+    [InlineData(3, null, "Arcane Infusion · 3 attacks")]
+    [InlineData(1, null, "Arcane Infusion · 1 attack")]
+    [InlineData(null, 2, "Arcane Infusion · 2 turns")]
+    [InlineData(2, 1, "Arcane Infusion · 2 attacks · 1 turn")]
+    public void AChargeSaysItsAttacks(int? attacks, int? turns, string named)
+    {
+        var hero = ElementScenes.Hero();
+        Assert.Equal(named, BattleTexts.Effect(new("spell:x", "Arcane Infusion", new BattleEffect.Charge(new(), new("basic", 10, 5, 0)) { Left = attacks }) { Ends = hero.Turns + turns }, hero, acting: true));
+    }
+
+    /// <summary>All that a spell gave whom it called is one of the six icons, with the spell's name once, so that it hides nothing that comes later (GM7 step A14).</summary>
+    [Fact]
+    public void WhatASpellGaveWhomItCalledIsOneIcon()
+    {
+        var beast = ElementScenes.Hero();
+        TimedEffect Of(string key, string name, int i) => new(key, name, new BattleEffect.DamagePercent(i + 1));
+        beast.Effects = [.. Enumerable.Range(0, 7).Select(i => Of($"{Battle.OfSummon}giant", "Summon - Giant", i)), Of("spell:war-cry", "War Cry", 7), Of("spell:war-cry", "War Cry", 8)];
+        Assert.Equal(["Summon - Giant", "War Cry", "War Cry"], System.Text.RegularExpressions.Regex.Matches(BattleMarkup.Statuses(beast, acting: true), "title=\"([^\"]*)\"").Select(found => found.Groups[1].Value));
     }
 }

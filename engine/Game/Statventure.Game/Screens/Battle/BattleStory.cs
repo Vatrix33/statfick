@@ -3,6 +3,7 @@ using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Session;
 
 namespace Statventure.Game.Screens.Battle;
@@ -17,7 +18,7 @@ readonly record struct StoryLine(BattleEvent With, LineKind Kind, string Text);
 /// old log told it (<c>old-game/scripts/combat.js</c>, every <c>log(</c>) in correct English (GM5-14): "You attack Bandit Captain", "for 1 turn".
 /// Several events may be one sentence (a strike and its damage), and what a player sees elsewhere has none. Which event it is
 /// decides everything, the line's colour too; no text is read back.
-/// <para>As in the old log what an enemy strikes with and what it drank stay unsaid.</para>
+/// <para>As in the old log what an enemy strikes with, what it drank and which spell it casts stay unsaid.</para>
 /// </summary>
 sealed class BattleStory
 {
@@ -204,7 +205,8 @@ sealed class BattleStory
         BattleBegan => Note($"Combat begins against {Roster()}."),
         TurnBegan(var id, var points) => (LineKind.Turn, $"{Named(id).Whose} turn — {Number(points)} AP."),
         TurnEnded(var id) => Note($"{Named(id).Subject} {Named(id).Does("end")} {Named(id).Their} turn."),
-        TurnLost(var id) => Note($"{Named(id).Subject} {Named(id).Is} stunned and {Named(id).Does("lose")} {Named(id).Their} turn."),
+        TurnLost(var id) { How: SpellPart.Hold.Asleep } => Note($"{Named(id).Subject} {Named(id).Does("sleep")} through {Named(id).Their} turn."),
+        TurnLost(var id) { How: var how } => Note($"{Named(id).Subject} {Named(id).Is} {Hold(how)} and {Named(id).Does("lose")} {Named(id).Their} turn."),
         TurnForfeited(var id, var points, var cause) => Note($"{cause.Name} fails: {Named(id).Them} {Named(id).Does("lose")} the {Number(points)} AP left of {Named(id).Their} turn."),
         WentHome(var id) => (LineKind.Fall, $"{Named(id).Subject} {Named(id).Does("return")} to where it was summoned from."),
         BattleEnded => (LineKind.Result, BattleTexts.Result(_battle, _events.OfType<EscapeTried>().LastOrDefault()?.Chance)),
@@ -245,6 +247,7 @@ sealed class BattleStory
         EffectBegan began => Begun(began),
         EffectCured cured => Cured(cured),
         EffectDispelled dispelled => Note(Unravelled(dispelled)),
+        NothingToDispel(var id, var cause) => Note($"{cause.Name} finds no buff to end on {Named(id).Them}."),
         EffectRefused refused => Note(Refused(refused)),
         NothingToCure(var id, var cause) => Note($"{cause.Name} finds {(cause.Kind == CauseKind.Item ? "nothing to cure on" : "no debuff to remove from")} {Named(id).Them}."),
 
@@ -256,12 +259,14 @@ sealed class BattleStory
             ActionPointLoss.Roots => $"{Named(id).Does("struggle")} against the binding roots",
             ActionPointLoss.Stagger => Named(id).Does("reel"),
             ActionPointLoss.Traps => $"{Named(id).Is} caught in the traps",
+            ActionPointLoss.Spell => $"still {Named(id).Does("reel")} from a spell",
             _ => $"{Named(id).Is} shocked",
         }} and {Named(id).Does("lose")} {Number(amount)} AP."),
         ActionPointsGained(var id, var amount, var cause) => Note(cause.Kind == CauseKind.Item ? $"{Named(id).Subject} {Named(id).Does("gain")} {Number(amount)} AP from {The(cause.Name)}."
             : $"{Named(id).Subject} {Named(id).Does("recover")} {Number(amount)} AP with {cause.Name}."),
         FootingKept(var id) => Note($"{Named(id).Subject} {Named(id).Does("keep")} {Named(id).Their} footing: no AP lost."),
         MeterPushed(var id, var amount, var cause) => Note($"{cause.Name} brings {Named(id).Theirs} next turn {(amount > 0 ? "closer" : "further away")}."),
+        PushRefused(var id, var cause) => Note($"{Named(id).Subject} {Named(id).Does("shrug")} off {cause.Name}."),
 
         ReactionDeclined({ Fighter: var id, Item: var item }) => Note($"{Named(id).Subject} {Named(id).Does("decline")} {item.Name}."),
         Reacted({ Fighter: var id } answer) => Hit(Answered(Named(id), answer)),
@@ -270,13 +275,30 @@ sealed class BattleStory
         ElementsReacted(var id, var target, var reaction, var statuses, var percent) => (LineKind.Spell, $"{Named(id).Subject} {Named(id).Does("set")} off {reaction.Name} on {Named(target).Them} "
             + $"({All([.. statuses.Select(status => _battle.Rules.Elements.Statuses.GetValueOrDefault(status)?.Name ?? status)])}){(percent > 0 ? $": +{Number(percent)}% damage" : "")}."),
         StanceTaken(var id, var stance, _) => Note($"{Named(id).Subject} {Named(id).Does("use")} {stance} until {Named(id).Their} next turn."),
+        SeasonTurned(var id, _, { Kind: CauseKind.Spell } spell) => Note($"{Named(id).Subject} {Named(id).Does("turn")} {The(spell.Name)}!"),
         SeasonTurned(var id, var season, var cause) => Note($"{Named(id).Whose} {cause.Name} turns to {season}."),
         WeatherSet(var id, var weather, var cause) => Note($"{Named(id).Subject} {Named(id).Does("change")} the weather to {weather.Name} with {cause.Name}."),
         // Its end is told (GM5-155), unless the place's own is the same: then nothing has changed.
         WeatherOver(var weather, var now) => weather.Id == now?.Id ? null : Note($"{Capital(weather.Called ?? The(weather.Name))} passes."),
+        FieldLaid(_, var field, var turns) => Note($"{field.Name} covers the whole battle{Turns(turns)}."),
+        FieldOver(var field) => Note($"{field.Name} no longer covers the battle."),
         Summoned(var id, var summoner, var cause) => (LineKind.Spell, Called(id, Named(summoner), cause)),
         // Who got away is told as the battle's result.
         EscapeTried(var id, var chance, false, _) => (LineKind.Miss, $"{Named(id).Subject} {Named(id).Does("fail")} to escape ({Number(chance)}% chance)."),
+
+        SpellCast cast => (LineKind.Spell, Spoken(cast)),
+        SpellMissed(_, var target, var spell) => (LineKind.Miss, $"{spell.Name} misses {Named(target).Them}."),
+        SpellStopped(var id, var caster, var spell, var back, var by) => (LineKind.Miss, back ? $"{by.Name} turns {spell.Name} back on {Named(caster).Them}." : $"{by.Name} swallows {spell.Name}: it does nothing to {Named(id).Them}."),
+        SpellDrawn(var id, _, var caster, var spell, var by) => Note($"{by.Name} draws {Named(caster).Theirs} {spell.Name} to {Named(id).Them}."),
+        ImageStruck(var id, var attacker, var attack, var by) => (LineKind.Miss, attack.Kind == CauseKind.Spell ? $"{attack.Name} strikes {by.Name} instead of {Named(id).Them}."
+            : $"{Named(attacker).Subject} {Named(attacker).Does("strike")} {by.Name} instead of {Named(id).Them}."),
+        HitStopped(var id, _, var by) => Note($"{by.Name} turns the hit on {Named(id).Them} aside: nothing of it takes hold."),
+        SpellResisted(var id, var spell) => Note($"{Named(id).Subject} {Named(id).Does("resist")} {spell.Name}."),
+        HoldWaits(var id, var how, _) => Note($"{Named(id).Subject} can't be {(how == SpellPart.Hold.Stone ? "turned to stone" : Hold(how))} again yet."),
+        DamageKeptOff(var id, var by) => Note($"{by.Name} keeps all damage off {Named(id).Them}."),
+        EffectBroken(var id, _) => Note($"The blow wakes {Named(id).Them}."),
+        SpellCarried(_, var target, var spell, var by) => (LineKind.Spell, $"{by.Name} carries {spell.Name} to {Named(target).Them}."),
+        SpellRepeated(_, _, var spell, var by) => (LineKind.Spell, $"{by.Name} casts {spell.Name} a second time."),
 
         // One that needs luck is told with its roll.
         SkillUsed used => _events.Skip(_at).OfType<DieRolled>().Any(rolled => rolled.Skill == used.Skill) ? null : Note(Activated(used)),
@@ -354,6 +376,9 @@ sealed class BattleStory
             CauseKind.Item when _strike is { } strike && strike.Weapon.Name == cause.Name && strike.Fighter == lost.By => Hit(More(lost, strike, who)),
             // What a class adds to a strike.
             CauseKind.Class when _strike is { } strike && strike.Fighter == lost.By && strike.Target == lost.Fighter => Hit($"{cause.Name} deals {Damage(lost, named: true, kind: "additional ")} to {who.Them}."),
+            // What a spell has charged a weapon with. (A spell that attacks with the weapon in the same events has its own words.)
+            CauseKind.Spell when _strike is { } strike && strike.Fighter == lost.By && strike.Target == lost.Fighter && !_events.OfType<SpellCast>().Any(cast => cast.Spell == cause)
+                => Hit($"{cause.Name} deals {Damage(lost, named: true, kind: "additional ")} to {who.Them}."),
             _ => Hit($"{cause.Name} deals {Damage(lost, named: true)} to {who.Them}."),
         };
     }
@@ -378,12 +403,13 @@ sealed class BattleStory
     {
         var (id, cause) = (lost.Fighter, lost.Cause);
         // It is on them, or something in these events took it away.
-        var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss)?.Effect;
+        var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss or BattleEffect.Held { Effect: MaxHpPercent { Amount: > 0 } })?.Effect;
         return effect switch
         {
+            _ when lost.Shared => $"{cause.Name} passes {Damage(lost, named: true)} on to {who.Them}.",
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
             BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from {cause.Name}.",
-            BattleEffect.DelayedLoss => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
+            BattleEffect.DelayedLoss or BattleEffect.Held => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
             _ when lost.By is { } by && by != id && Of(by)?.Effects.Any(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.MeleeRetaliation) == true => $"{cause.Name} turns {Damage(lost, named: true)} back on {who.Them}.",
             _ => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} to {cause.Name}{Notes(null, lost)}.",
         };
@@ -432,6 +458,13 @@ sealed class BattleStory
             Rest<ManaRestored>(mana => mana.Cause == cause);
             return $"{cause.Name} drains {Number(amount)} Mana from {who.Them} and shares it among {(by is null || OfParty(by) ? "the party" : "the enemies")}.";
         }
+        // A spell hands the caster's own on, or takes somebody else's for its caster.
+        if (by != id && cause.Kind == CauseKind.Spell && Next<ManaRestored>(mana => (by is null ? mana.Fighter != id : mana.Fighter == by) && mana.Cause == cause) is { } gained)
+        {
+            var to = Named(gained.Fighter);
+            return by is null ? $"{who.Subject} {who.Does("give")} {Mana(amount)} to {to.Them}, who {to.Does("gain")} {Number(gained.Amount)}."
+                : $"{cause.Name} siphons {Number(amount)} Mana from {who.Them}{(gained.Amount == amount ? "" : $", of which {to.Them} {to.Does("gain")} {Number(gained.Amount)}")}.";
+        }
         return by is null || by == id ? $"{who.Subject} {who.Does("lose")} {Mana(amount)} to {cause.Name}." : $"{cause.Name} burns {Number(amount)} Mana from {who.Them}.";
     }
 
@@ -472,11 +505,33 @@ sealed class BattleStory
         return timed.Effect switch
         {
             BattleEffect.Status status => Note($"{who.Subject} {who.Is} {name}{(status.Stacks > 1 ? $" ({status.Stacks}×)" : "")}{turns}."),
-            BattleEffect.StatusWard => Note($"{who.Subject} {who.Is} {name}{turns}."),
+            BattleEffect.Held { Effect: HealingDisabled } => Note($"{who.Subject} can't be healed{turns}."),
+            BattleEffect.Held { Effect: FleeDisabled } => Note($"{who.Subject} can't flee{turns}."),
+            BattleEffect.Held { Effect: SpellcastingDisabled } => Note($"{who.Subject} can't cast spells{turns}."),
+            BattleEffect.Held { Effect: DamageImmune } => Note($"No damage reaches {who.Them}{turns}{(together.Any(one => one.Effect.Effect is BattleEffect.Held { Effect: DebuffsWait }) ? $", and {who.Their} debuffs wait" : "")}."),
+            BattleEffect.Held { Effect: DebuffsWait } => Note($"{who.Whose} debuffs wait{turns}."),
+            BattleEffect.Held { Effect: Untargetable } => Note($"No single-target attack or spell can reach {who.Them}{turns}."),
+            BattleEffect.StatusWard { LostTurnsDontCount: true } => Note($"{who.Subject} {who.Is} {name}{turns}."),
+            _ when Awaited(timed, who) is { } what => Note($"{name} guards {who.Them} against {what}{(turns.Length == 0 ? "" : " within" + turns[4..])}."),
+            BattleEffect.DrawSpells draws => Note($"{name} draws enemy {(draws.Elements is { } its ? $"{All([.. its.Select(BattleTexts.Element)])} " : "")}spells to {who.Them}{turns}."),
+            BattleEffect.Link link => Linked(began, link, turns),
             _ when source is [.. var worn, "aftermath"] => Note($"{string.Join(":", worn)} fades and takes its toll on {who.Them}."),
             BattleEffect.Trap => Note($"{by.Subject} {by.Does("place")} {name}{(by == who ? "" : $" around {who.Them}")}."),
             BattleEffect.Poison => Note($"{name} poisons {who.Them}{turns}."),
             BattleEffect.TimedBarrier barrier => Note($"{name} wraps {who.Them} in {A(barrier.Amount, "HP barrier")}."),
+            BattleEffect.Charge charge => Note($"{name} charges {who.Theirs} weapon{(charge.Left is { } left ? $" for {Count(left, "attack", "attacks")}{(turns.Length > 0 ? " within" + turns[4..] : "")}" : turns)}."),
+            BattleEffect.NextSpell => Note($"{name} waits for {who.Theirs} next spell."),
+            BattleEffect.Trigger { Harms: true } => Note($"{name} takes hold of {who.Them}{turns}."),
+            BattleEffect.Stun { As: { } how } => Note(how switch
+            {
+                SpellPart.Hold.Stone => $"{name} turns {who.Them} to stone{turns}.",
+                SpellPart.Hold.Ice => $"{name} encloses {who.Them} in ice{turns}.",
+                SpellPart.Hold.Asleep => $"{name} puts {who.Them} to sleep{turns}.",
+                _ => $"{name} holds {who.Them} fast{turns}.",
+            }),
+            BattleEffect.Cowering => Note($"{who.Subject} {who.Does("cower")}{turns} and can't attack or cast spells."),
+            // Told by the hold it came with.
+            BattleEffect.Rest => null,
             BattleEffect.Stun => Note(FromClass(timed) is { } stunner ? $"{who.Subject} {who.Is} stunned by {stunner.Name}." : $"{StunnedBy(timed)} stuns {who.Them}."),
             BattleEffect.Duel => Duel(timed, who),
             BattleEffect.Guarded => Note($"{by.Subject} {by.Does("guard")} {who.Them} with {name}."),
@@ -485,6 +540,31 @@ sealed class BattleStory
             _ when FromClass(timed) is not null => OfClass(began, turns),
             _ => Note($"{who.Subject} {who.Does("gain")} {name}{turns}."),
         };
+    }
+
+    // What a guard waits for, which ends it as its turns do; none: it is no such guard.
+    static string? Awaited(TimedEffect timed, Who who) => timed.Effect switch
+    {
+        BattleEffect.SpellGuard => "the next enemy spell",
+        BattleEffect.Held { Hits: var spells, Effect: IncomingAttackDamagePercent { Amount: < 0, AttackKinds: ["spell"] } } when spells is { } count => count == 1 ? "the next enemy spell" : $"the next {count} enemy spells",
+        BattleEffect.HitGuard { OverMaxHpPercent: var share } => share > 0 ? $"the next hit of more than {Number(share)}% of {who.Their} maximum HP" : "the next hit",
+        BattleEffect.DebuffGuard => "the next debuff",
+        BattleEffect.DeathGuard => "the next defeat",
+        BattleEffect.Images images => images.Left == 1 ? "the next attack or spell aimed at " + (who.You ? "you" : "them") : $"the next {images.Left} attacks or spells aimed at " + (who.You ? "you" : "them"),
+        _ => null,
+    };
+
+    // A link says who shares what. Several who are linked with each other are one sentence.
+    (LineKind, string)? Linked(EffectBegan began, BattleEffect.Link link, string turns)
+    {
+        var (who, name) = (Named(began.Fighter), began.Effect.Name);
+        var what = $"{Number(link.Percent)}% of the {(link.Elements is { } its ? $"{All([.. its.Select(BattleTexts.Element)])} " : "")}damage";
+        if (link.Linked)
+        {
+            var all = Named([began.Fighter, .. Rest<EffectBegan>(other => other.Effect.Key == began.Effect.Key && other.Effect.Effect is BattleEffect.Link).Select(other => other.Fighter)]);
+            return Note($"{name} links {all.Them}{turns}: {what} one of them takes is dealt to the others too.");
+        }
+        return Note($"{name} {(link.Moves ? "moves" : "passes")} {what} {who.Them} {who.Does("take")} {(link.Moves ? "" : "on ")}to {(link.Onto is { } id ? Named(id).Them : OfParty(began.Fighter) ? "every ally" : "every other enemy")}{turns}.");
     }
 
     // What a passive gives comes with every blow, or stands from the beginning: its icon says it. A skill's effect is one sentence for all
@@ -534,6 +614,17 @@ sealed class BattleStory
     /// <summary>"every enemy loses", or "you and every ally lose": the whole side of one of them.</summary>
     string Everybody(string one, string verb) => OfParty(one) ? $"you and every ally {verb}" : $"every enemy {verb}s";
 
+    // The way somebody is held who can't act.
+    static string Hold(string? how) => how switch
+    {
+        SpellPart.Hold.Stone => "stone",
+        SpellPart.Hold.Ice => "enclosed in ice",
+        SpellPart.Hold.Asleep => "asleep",
+        SpellPart.Hold.Held => "held fast",
+        SpellPart.Hold.Cowering => "frightened",
+        _ => "stunned",
+    };
+
     // What stuns, whose effect is only called "Stunned".
     string StunnedBy(TimedEffect timed) => timed.Key.Split(':') switch
     {
@@ -566,6 +657,7 @@ sealed class BattleStory
         var who = Named(id);
         return effect.Effect switch
         {
+            BattleEffect.Stun { As: not null } => $"{who.Subject} {who.Does("resist")} {cause.Name}.",
             BattleEffect.Stun => $"{who.Subject} {who.Does("resist")} the stun from {cause.Name}.",
             BattleEffect.Status => $"{who.Subject} can't be {effect.Name}.",
             _ => $"{who.Subject} {who.Does("shrug")} off {cause.Name}.",
@@ -637,12 +729,43 @@ sealed class BattleStory
         return $"{Named(id).Subject} {Named(id).Does("activate")} {skill.Name}{(price.Length > 0 ? $" ({string.Join(", ", price)})" : "")}.";
     }
 
+    // Its price is told with it; an enemy's only as far as anybody sees.
+    string Spoken(SpellCast cast)
+    {
+        var (id, spell, who) = (cast.Fighter, cast.Spell, Named(cast.Fighter));
+        var (mana, hp) = (Next<ManaLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == spell), Next<HpLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == spell && lost.Element is null));
+        if (!OfParty(id))
+            return $"{who.Subject} {who.Does("cast")} a spell.";
+        string[] price = [.. new[] { mana is null ? null : Mana(mana.Amount), hp is null ? null : Hp(hp.Amount), $"{Number(cast.Cost)} AP" }.OfType<string>()];
+        return $"{who.Subject} {who.Does("cast")} {spell.Name} ({string.Join(", ", price)}).";
+    }
+
     // Whoever struck or used a skill last did it; a helpful effect that goes without either goes by what took it.
     string Unravelled(EffectDispelled dispelled)
     {
         var (id, effect, cause) = dispelled;
+        if (Gained(dispelled) is { Count: > 0 } gained)
+        {
+            var (thief, turns) = (Named(dispelled.StolenBy!), Turns(gained.Max(began => began.Turns)));
+            return $"{cause.Name} steals {Named(id).Theirs} {effect.Name}: {thief.Them} {thief.Has} it{(turns.Length == 0 ? " now" : turns)}.";
+        }
         var by = _events.Take(_at).Select(one => one is StrikeLanded strike ? strike.Fighter : one is SkillUsed used ? used.Fighter : null).LastOrDefault(one => one is not null);
         return $"{(by is null ? $"{cause.Name} unravels" : $"{Named(by).Subject} {Named(by).Does("unravel")}")} {Named(id).Theirs} {effect.Name}.";
+    }
+
+    // What a thief has of what was taken: each began for them right after it ended. Several effects of one source that somebody loses are one sentence.
+    List<EffectBegan> Gained(EffectDispelled dispelled)
+    {
+        var gained = new List<EffectBegan>();
+        for (var i = _at + 1; i < _events.Count; i++)
+        {
+            if (_events[i] is EffectBegan began && began.Fighter == dispelled.StolenBy && began.Effect.Key == dispelled.Effect.Key)
+                gained.Add(began);
+            else if (_events[i] is not EffectDispelled other || other.Fighter != dispelled.Fighter || other.StolenBy != dispelled.StolenBy || other.Effect.Key != dispelled.Effect.Key)
+                break;
+            _told.Add(i);
+        }
+        return gained;
     }
 
     // ---------- What is foreseen ----------

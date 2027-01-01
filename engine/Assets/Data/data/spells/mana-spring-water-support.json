@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.mana": 1
+  },
+  "name": "Mana Spring",
+  "element": "water",
+  "tier": 3,
+  "kind": "support",
+  "target": "other-ally",
+  "actionPoints": 3,
+  "mana": 34,
+  "priceSilver": 3250,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.39,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.11
+  },
+  "parts": [
+    {
+      "$type": "spell.mana",
+      "to": "ally",
+      "percent": 100,
+      "maxManaPercent": 5
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Call up a clear spring around an ally, restoring {power} Mana plus {maxMana} of their maximum Mana.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1080
+}

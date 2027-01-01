@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Granite Bulwark",
+  "element": "earth",
+  "tier": 7,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 17,
+    "primary": "intelligence",
+    "primaryRatio": 1,
+    "secondary": "strength",
+    "secondaryRatio": 0.29
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "all-allies",
+      "percent": 100,
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 20
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a granite bulwark around the party: every ally gains a barrier that absorbs {power} damage and {amount} more Armor for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2981
+}

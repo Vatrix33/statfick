@@ -1,0 +1,3 @@
+effect.status-full-at 1
+  1 status: string = ""
+  2 stacks: int32 = 1

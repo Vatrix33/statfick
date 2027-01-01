@@ -30,9 +30,14 @@ public sealed partial class Battle
             if (TrapIn(applied.Effect) is not null)
                 Apply(user, target, applied, source);
             else
-                foreach (var recipient in RecipientsOf(user, target, applied.Recipient))
-                    if (trigger.Races.Count == 0 || IsOfRace(recipient, trigger.Races))
-                        Give(user, recipient, applied, source);
+            {
+                var recipients = RecipientsOf(user, target, applied.Recipient).Where(one => trigger.Races.Count == 0 || IsOfRace(one, trigger.Races)).ToList();
+                foreach (var recipient in recipients)
+                    Give(user, recipient, applied, source);
+                // A sweep is one attack, however many it struck. (That of a skill's use is over with all the skill did: UseSkill.)
+                if (applied is { Effect: WeaponStrike, Recipient: AppliedEffect.AllEnemies } && recipients.Count > 0 && trigger.When != ClassTrigger.Use)
+                    AttackMade(user);
+            }
     }
 
     // Whom an effect is for. A target is only there if one was picked, struck or fell, an enemy for target, one of the user's side for
@@ -40,7 +45,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Fighter user, Fighter? target, string recipient) => recipient switch
     {
         AppliedEffect.AllAllies => [.. AlliesOf(user)],
-        AppliedEffect.AllEnemies => [.. OpponentsOf(user)],
+        AppliedEffect.AllEnemies => [.. WithinReachOf(user)],
         AppliedEffect.Summons => [.. AlliesOf(user).Where(ally => ally.SummonedBy is not null)],
         AppliedEffect.Target => target is { } enemy && enemy.Side != user.Side ? [enemy] : [],
         AppliedEffect.FriendlyTarget => target is { } friend && friend.Side == user.Side ? [friend] : [],
@@ -57,7 +62,7 @@ public sealed partial class Battle
                 Afflict(fighter, Lasting(fighter, $"{source.Key}:stun", cause.Name, new BattleEffect.Stun(), turns, user), cause);
                 return true;
             case ClassPoison poison:
-                Afflict(fighter, Lasting(fighter, $"{source.Key}:poison", cause.Name, PoisonOf(user, source.Of(poison.Amount), source.Of(poison.PercentMaxHp)), turns, user), cause);
+                Afflict(fighter, Lasting(fighter, $"{source.Key}:poison", cause.Name, PoisonOf(user, source.Of(poison.Amount), source.Of(poison.PercentMaxHp)), turns, user), source);
                 return true;
             case DuelLock:
                 Challenge(user, fighter, turns, source);
@@ -69,14 +74,14 @@ public sealed partial class Battle
                 if (user.Classes.BloodSupplies is > 0 and var drunk)
                 {
                     ChangeBloodSupplies(user, -drunk, cause);
-                    Afflict(fighter, Lasting(fighter, source.Key, cause.Name, new BattleEffect.AttributePercent(null, drunk * frenzy.Amount), turns, user), cause);
+                    Afflict(fighter, Lasting(fighter, source.Key, cause.Name, new BattleEffect.AttributePercent(null, drunk * frenzy.Amount), turns, user), source);
                 }
                 return true;
             case SkillDamage damage:
-                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
+                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)) + EachHitMore(user), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
                 return true;
             case SkillHeal heal:
-                Heal(fighter, Math.Floor(PowerOf(user, heal.Power, cause)), cause, user);
+                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause) + EachHitMore(user)), cause);
                 return true;
             case SkillMana mana:
                 RestoreMana(fighter, CombatRules.Restored(PowerOf(user, mana.Power, cause), MaximaOf(fighter).Mana, mana.MaxPercent), cause);
@@ -91,11 +96,17 @@ public sealed partial class Battle
                 Push(fighter, shift.Amount, cause);
                 return true;
             case Dispel dispel:
-                foreach (var helpful in fighter.Effects.Where(IsEnhancement).Take(JsNumbers.ToInt(dispel.Amount)).ToList())
+                var last = new List<Last>();
+                foreach (var helpful in fighter.Effects.Where(IsBuff).Take(JsNumbers.ToInt(dispel.Amount)).ToList())
                 {
                     fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, helpful))];
                     Tell(new EffectDispelled(fighter.Id, helpful, cause));
+                    if (HasCompany(helpful))
+                        EndCompany(fighter, helpful.Key, last);
+                    if (ChangesMaxHp(helpful))
+                        LoseSurplus(fighter, Of(helpful));
                 }
+                PlayLast(last);
                 return true;
             case StealWeapon:
                 Steal(user, fighter, cause);
@@ -140,21 +151,19 @@ public sealed partial class Battle
     // A skill's own power: a base and a part of two attributes, then what makes its class's skills stronger (4562–4571).
     double PowerOf(Fighter user, SkillPower power, Cause cause)
     {
-        var attributes = AttributesOf(user);
-        double Part(string attribute, double ratio) => AttributeValues.Has(attribute) ? attributes[attribute] * ratio : 0;
         var classId = user.Classes.Kit.Skill(cause.Id)?.ClassId ?? "";
-        return Math.Max(0, power.Base + Part(power.Primary, power.PrimaryRatio) + Part(power.Secondary, power.SecondaryRatio))
+        return Math.Max(0, power.With(AttributesOf(user)))
             * (1 + ClassTotal<SkillPowerPercent>(user, effect => effect.ClassId.Length == 0 || effect.ClassId == classId ? effect.Amount : 0) / 100);
     }
 
-    // What makes its bearer stronger for some turns: what a dispel can take. What a fighter does or is (a stance, a season, a trap it
-    // laid, a duel) isn't among it, nor what nothing takes away.
-    static bool IsEnhancement(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is BattleEffect.AttributePercent or BattleEffect.PermanentAttributePercent
-        or BattleEffect.DefensePercent or BattleEffect.PermanentDefensePercent or BattleEffect.DefenseFlat or BattleEffect.SpellPowerPercent or BattleEffect.WeaponDamagePercent
-        or BattleEffect.DamagePercent or BattleEffect.SpellDamagePercent;
-
+    // Pushed back is a harm like lost Action Points: not for whoever can't be harmed so or is Steadfast (GM7-95).
     void Push(Fighter fighter, double amount, Cause cause)
     {
+        if (amount < 0 && (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>()))
+        {
+            Tell(new PushRefused(fighter.Id, cause));
+            return;
+        }
         var before = fighter.Meter;
         PushMeter(fighter, amount);
         if (fighter.Meter != before)
@@ -192,7 +201,7 @@ public sealed partial class Battle
         {
             var left = Math.Max(0, Math.Floor(hp));
             if (left > fighter.Sheet.Hp)
-                Heal(fighter, left - fighter.Sheet.Hp, cause, fighter);
+                HealAs(fighter, fighter, left - fighter.Sheet.Hp, cause);
             else if (fighter.Sheet.Hp - left is > 0 and var lost)
             {
                 SetHp(fighter, left);
@@ -329,7 +338,7 @@ public sealed partial class Battle
                     RestoreMana(fighter, Share(MaximaOf(fighter).Mana, effect.Mana), cause);
             }
         foreach (var (effect, cause, _) in ClassEffects<TurnStartMaxHpLossPercent>(fighter).ToList())
-            Lose(fighter, Share(MaximaOf(fighter).Hp, effect.Amount), [], cause, null);
+            Lose(fighter, Share(MaximaOf(fighter).Hp, effect.Amount), [], cause, null, leaves: effect.LeavesLastHp ? 1 : 0);
     }
 
     // Damage has left somebody low: a passive's help, once a day (3937–3961). If nobody can come it isn't used up.

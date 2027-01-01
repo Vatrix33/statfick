@@ -167,7 +167,7 @@ public class RuneTradeTests
         Assert.Equal(4 * 24, held);
     }
 
-    /// <summary>When a sale is asked about is every shop's rule (GM6-7, GM6-27); one rune is called one (W 26).</summary>
+    /// <summary>When a sale is asked about is every shop's rule (GM6-7, GM6-27), and so are a favourite's words (GM7-26); one rune is called one (W 26).</summary>
     [Fact]
     public void QuestionsBeforeASale()
     {
@@ -177,7 +177,7 @@ public class RuneTradeTests
         Assert.Null(Asked(SaleScope.One, (Day, 1)));
         Assert.Null(Asked(SaleScope.Unstarred));
         Assert.Equal("This item is favorited. Sell Rune of Heft for 60 Gold?", Asked(SaleScope.One, (Heft, 1)));
-        Assert.Equal("This rune is favorited. Sell all 2 copies of Rune of Heft for 1 Platinum · 20 Gold?", Asked(SaleScope.Row, (Heft, 2)));
+        Assert.Equal("This item is favorited. Sell all 2 copies of Rune of Heft for 1 Platinum · 20 Gold?", Asked(SaleScope.Row, (Heft, 2)));
         Assert.Equal("Sell Rune of Day for 90 Gold?", Asked(SaleScope.Row, (Day, 1)));
         Assert.Equal("Sell all 2 non-favorited runes for 1 Platinum · 50 Gold? Favorites are kept.", Asked(SaleScope.Unstarred, (Day, 1), (Cinder, 1)));
         Assert.Equal("Sell 1 non-favorited rune for 60 Gold? Favorites are kept.", Asked(SaleScope.Unstarred, (Cinder, 1)));

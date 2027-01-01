@@ -23,6 +23,7 @@ public sealed partial class Battle
         Outcome = Outcome,
         Spoils = Spoils,
         Weather = _sky is null && _set is null ? null : new() { Place = _sky?.Id, Set = _set is { } set ? new(set.Id, set.By!, set.Ends!.Value) : null },
+        Fields = _fields,
         Page = page ?? BattlePage.Empty,
     };
 
@@ -65,6 +66,7 @@ public sealed partial class Battle
         (Outcome, Spoils) = (state.Outcome, state.Spoils);
         if (state.Weather is { } weather)
             TakeWeather(weather.Place is { } place ? rules.Weather(place) : null, weather.Set is { } set ? rules.Weather(set.Kind)! with { By = set.By, Ends = set.Ends } : null);
+        _fields = state.Fields;
         // Statuses last: each is made anew for its bearer.
         foreach (var (fighter, kept) in _fighters.Zip(state.Fighters))
             fighter.Effects = [.. kept.Effects.Select(timed => timed.Effect is BattleEffect.SavedStatus saved ? timed with { Effect = StatusOf(saved, fighter) } : timed)];
@@ -81,13 +83,14 @@ public sealed partial class Battle
         Traits = fighter.Traits,
         SummonedBy = fighter.SummonedBy,
         CalledAs = fighter.CalledAs,
-        MaxHp = fighter.MaxHp,
+        CalledWith = fighter.CalledWith,
+        MaxHp = fighter.FixedMaxHp,
         MaxMana = fighter.MaxMana,
         NaturalArmor = fighter.NaturalArmor,
         Meter = fighter.Meter,
         Turns = fighter.Turns,
         LastLostTurn = fighter.LastLostTurn,
-        Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.Status status ? timed with { Effect = new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) } : timed)],
+        Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.Status status ? timed with { Effect = new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) { Turns = status.Turns, Strengthened = status.Strengthened } } : timed)],
         Barrier = fighter.Barrier,
         Waiting = fighter.Waiting,
         Classes = fighter.Classes,
@@ -104,6 +107,7 @@ public sealed partial class Battle
         Traits = state.Traits,
         SummonedBy = state.SummonedBy,
         CalledAs = state.CalledAs,
+        CalledWith = state.CalledWith,
         MaxHp = state.MaxHp,
         MaxMana = state.MaxMana,
         NaturalArmor = state.NaturalArmor,
@@ -119,5 +123,5 @@ public sealed partial class Battle
         DamageHistory = state.DamageHistory,
     };
 
-    BattleEffect.Status StatusOf(BattleEffect.SavedStatus saved, Fighter bearer) => StatusOf(saved.Id, Rules.Elements.Statuses[saved.Id], saved.Stacks, saved.Strength, saved.Amount, bearer);
+    BattleEffect.Status StatusOf(BattleEffect.SavedStatus saved, Fighter bearer) => StatusOf(saved.Id, Rules.Elements.Statuses[saved.Id], saved.Stacks, saved.Strength, saved.Amount, bearer) with { Turns = saved.Turns, Strengthened = saved.Strengthened };
 }

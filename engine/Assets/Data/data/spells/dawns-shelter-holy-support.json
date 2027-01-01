@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.defense-percent": 1
+  },
+  "name": "Dawn's Shelter",
+  "element": "holy",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8830,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -20
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 10
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Shelter the party in the dawn for {turns} turns: {amount} less spell damage and {2.amount} more Armor.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2320
+}

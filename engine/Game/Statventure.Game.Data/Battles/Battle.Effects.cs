@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -8,8 +9,8 @@ public sealed partial class Battle
 {
     /// <summary>
     /// Puts a lasting effect on a fighter, by the rules: nothing on the fallen, nothing harmful on one immune to it (but what
-    /// can't be prevented), no stun on the steadfast and those whom none holds. The same source's same effect is replaced, and one stun at most is
-    /// there: the longer (GM5-8). Gives whether it took hold.
+    /// can't be prevented), no stun on the steadfast and those whom none holds, and what a ward washes away is gone at once. The same source's same effect is replaced, and one stun at most is
+    /// there: the longer (GM5-8); what holds in a way of its own lies beside it. Gives whether it took hold.
     /// </summary>
     internal bool Put(Fighter fighter, TimedEffect effect)
     {
@@ -18,18 +19,26 @@ public sealed partial class Battle
             throw new ArgumentException($"the stun \"{effect.Key}\" has no end", nameof(effect));
         if (!fighter.Alive || Refuses(fighter, effect))
             return false;
-        if (stun && fighter.Effects.Any(other => other.Effect is BattleEffect.Stun && other.Ends >= effect.Ends))
+        if (stun && fighter.Effects.Any(other => HoldsAlike(other, effect) && other.Ends >= effect.Ends))
             return false;
-        fighter.Effects = [.. fighter.Effects.Where(other => stun ? other.Effect is not BattleEffect.Stun
+        if (WashedAway(fighter, effect))
+            return false;
+        if (_with is var (barrier, _))
+            effect = effect with { With = barrier };
+        fighter.Effects = [.. fighter.Effects.Where(other => stun ? !HoldsAlike(other, effect)
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
         Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });
+        if (ChangesMaxHp(effect))
+            LoseSurplus(fighter, Of(effect));
+        if (effect.Effect is BattleEffect.Held { Effect: StatusFullAt })
+            FillUp(fighter, effect.By, Of(effect));
         return true;
     }
 
     // Whether the fighter can't have an effect: a harmful one that can be kept off, on one immune to those, a stun on the
     // steadfast or one whose class is immune to it, or a status it withstands.
     bool Refuses(Fighter fighter, TimedEffect effect) =>
-        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && CannotBeStunned(fighter)
+        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun { Given: false } && CannotBeStunned(fighter)
         || effect.Effect is BattleEffect.Status status && Withstands(fighter, status, effect.Unpreventable);
 
     bool CannotBeStunned(Fighter fighter) => fighter.Bears<BattleEffect.Steadfast>() || ClassEffects<StunImmunity>(fighter).Any();
@@ -41,11 +50,15 @@ public sealed partial class Battle
             Tell(new EffectRefused(fighter.Id, effect, cause));
     }
 
-    // Takes a harmful effect away before its time.
+    // Takes a harmful effect away before its time, and with it what held as long as it lasted.
     void Wash(Fighter fighter, TimedEffect harmful, Cause cause)
     {
         fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, harmful))];
         Tell(new EffectCured(fighter.Id, harmful, cause));
+        var last = new List<Last>();
+        if (HasCompany(harmful))
+            EndCompany(fighter, harmful.Key, last);
+        PlayLast(last);
     }
 
     /// <summary>An effect as it is put on a bearer now, to last so many turns.</summary>
@@ -67,8 +80,10 @@ public sealed partial class Battle
         {
             // A turn's start takes these before it ends them, so the start they end at is the last that counts; the turn that is
             // just starting is a stun's first.
-            BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } => starting ? -1 : 0,
-            BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss or BattleEffect.Status { ActsEachTurn: true } => 0,
+            BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } or BattleEffect.Rest => starting ? -1 : 0,
+            BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss or BattleEffect.Status { ActsEachTurn: true }
+                or BattleEffect.Held { Effect: TurnStartMaxHpLossPercent or TurnStartRestorePercent }
+                or BattleEffect.Trigger { Part.At: SpellPart.Trigger.TurnStart } => 0,
             // Given after a turn's start has ended what is over: a turn that has started gave its own already.
             BattleEffect.TurnActionPoints => starting ? 0 : 1,
             _ => WholeTurns(bearer),

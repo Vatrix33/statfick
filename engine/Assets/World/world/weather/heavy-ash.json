@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.weather": 1,
-    "world.front": 1
+    "world.weather": 2,
+    "world.front": 1,
+    "battle.weather": 1
   },
   "name": "Heavy Ash",
   "order": 160,
@@ -17,5 +18,15 @@
   },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "fire": 20,
+      "earth": 15,
+      "water": -15,
+      "nature": -20
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

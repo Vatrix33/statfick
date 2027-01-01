@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.storm-surge": 1
+  },
+  "name": "Call the Storm",
+  "element": "lightning",
+  "tier": 2,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 0,
+  "priceSilver": 0,
+  "parts": [
+    {
+      "$type": "spell.storm-surge",
+      "amount": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Apostles of Talos only. A prayer to the Lord of Storms: as a lightning spell it darkens the gathering storm, and twice as much as any other.",
+  "casters": [
+    "apostle-of-talos-level-38",
+    "tankina-disciple-of-talos-level-44"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3880
+}

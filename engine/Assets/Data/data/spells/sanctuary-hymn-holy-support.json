@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.status": 1
+  },
+  "name": "Sanctuary Hymn",
+  "element": "holy",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11700,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.37,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.status",
+      "to": "all-allies",
+      "status": "blessed",
+      "turns": 3,
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Sing a sanctuary hymn: every ally regains {power} HP at the start of each of their next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2740
+}

@@ -1,0 +1,74 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.status": 1,
+    "spell.end-statuses": 1
+  },
+  "name": "Glacial Lance",
+  "element": "ice",
+  "tier": 7,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 146,
+  "priceSilver": 18000,
+  "power": {
+    "base": 28,
+    "primary": "intelligence",
+    "primaryRatio": 1.64,
+    "secondary": "mind",
+    "secondaryRatio": 0.47
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "frozen"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "without": "frozen"
+      },
+      "chance": 40,
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "target",
+      "when": {
+        "status": "frozen"
+      },
+      "statuses": [
+        "frozen"
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Pierce one enemy with a glacial lance for {power} Ice damage; a Frozen one shatters for {more} more, any other has a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3030
+}

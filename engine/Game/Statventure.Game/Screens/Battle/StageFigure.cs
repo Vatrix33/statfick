@@ -219,10 +219,11 @@ sealed class StageFigure
     /// <summary>It joins the battle: it grows to its size.</summary>
     public void Appear() => _grown = 0;
 
-    /// <summary>It runs from the battle: off the stage <paramref name="width"/> px wide.</summary>
+    /// <summary>It runs from the battle: off the stage <paramref name="width"/> px wide, also whoever is dazed (GM5-196).</summary>
     public void Flee(float width, double seconds)
     {
         Fled = true;
+        Moves.Stunned = false;
         Moves.Fleeing = true;
         Go(new(-_side * width * .6f, 0), seconds, TimingFunction.EaseIn);
     }

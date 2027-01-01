@@ -73,6 +73,9 @@ public class BattleOldScreenTests
         // The window over these two is the port's own (GM5-49): behind it the page has no scroll bar, which the old one had.
         if (name is "defeat" or "escaped")
             h.Document.Body.RemoveClass(GameWindows.ModalOpenClass);
+        // The choice of a weather is the port's own (GM5 step A7).
+        if (name is "setup" or "setup-fallen")
+            h.Q("#combat-weather-select").Parent!.Remove();
         // The capture measured without transforms.
         h.Document.AddStylesheet(Captures.Value.GetProperty("freeze").GetString()! + " * { transform: none !important; translate: none !important; }", "freeze");
         h.Frame();

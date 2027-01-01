@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Items;
 
@@ -7,8 +8,8 @@ namespace Statventure.Game.Data.Items;
 /// The worn artifacts' fold (GM3 step 8; the old <c>calculateArtifactEffectsUncached</c>, <c>artifactWeaponModifier</c> and
 /// <c>artifactSpellModifier</c>, old-game/scripts/app.js 498–560): each artifact worn in order, each of its effects in order,
 /// its amount read as <c>toNumber(amount, 0)</c>, into <see cref="ArtifactSheetTotals"/>. The weapon effects that name a
-/// weapon type are kept aside for the weapon of that type, the spell effects that name an element or a highest tier for the
-/// spells they fit; Treasure Seeker's Luck counts whole Platinums of the money held; a Relic Warden of class level 4 or more
+/// weapon type are kept aside for the weapon of that type, the spell effects limited to some spells (the old ones to an element
+/// or a highest tier; GM7 step A7: to anything) for those; Treasure Seeker's Luck counts whole Platinums of the money held; a Relic Warden of class level 4 or more
 /// has the attributes' three totals × 1.1. The worn artifacts are the loaded ones (<see cref="ArtifactLoading.Load"/>, a
 /// masterwork artifact at its level); which are worn, the purse's worth (<c>ShopRules.walletValue</c>, step 12's) and the
 /// class level are the caller's (step 12 wires <c>SheetContext.Artifacts</c> to the gear).
@@ -106,7 +107,7 @@ public static class ArtifactFold
                         evasionPercent += amount;
                         break;
                 }
-                if (ItemChecks.SpellKinds.Contains(effect.GetType()) && (Element(effect).Length > 0 || MaxTier(effect) is not null))
+                if (ItemChecks.SpellKinds.Contains(effect.GetType()) && SpellScope.Of(effect) != SpellScope.All)
                     spellModifiers.Add(effect);
                 else
                 {
@@ -168,16 +169,11 @@ public static class ArtifactFold
 
     /// <summary>
     /// The old <c>artifactSpellModifier(effects, kind, spell)</c>: the amounts of the kept spell effects of <paramref name="kind"/>
-    /// that name no element or the spell's (<paramref name="spellElement"/>), and no highest tier or one the spell's tier is at most.
+    /// that are for <paramref name="spell"/> (<see cref="SpellScope"/>).
     /// </summary>
-    public static double SpellModifier(ArtifactSheetTotals totals, Type kind, string spellElement, double spellTier) =>
-        totals.SpellModifiers.Aggregate(0.0, (total, effect) =>
-        {
-            var element = Element(effect);
-            var elementMatches = element.Length == 0 || element == spellElement;
-            var tierMatches = MaxTier(effect) is not { } maxTier || spellTier <= maxTier;
-            return effect.GetType() == kind && elementMatches && tierMatches ? total + JsValues.ToNumber(ItemChecks.Number(effect, "amount") ?? double.NaN) : total;
-        });
+    public static double SpellModifier(ArtifactSheetTotals totals, Type kind, Spell spell) =>
+        totals.SpellModifiers.Where(effect => effect.GetType() == kind && SpellScope.Of(effect).Has(spell))
+            .Sum(effect => JsValues.ToNumber(ItemChecks.Number(effect, "amount") ?? double.NaN));
 
     /// <summary>The old <c>normalizeWeaponType</c> (app.js 662–665): trimmed, small letters, "meele", "magic-wand" and "spell-staff" as melee.</summary>
     public static string NormalizeWeaponType(string type)
@@ -198,16 +194,5 @@ public static class ArtifactFold
         WeaponHitPercent e => e.WeaponType,
         WeaponCritFlat e => e.WeaponType,
         _ => "",
-    };
-
-    static string Element(Effect effect) => ItemChecks.ElementOf(effect) ?? "";
-
-    static double? MaxTier(Effect effect) => effect switch
-    {
-        SpellCostFlat e => e.MaxTier,
-        SpellCostPercent e => e.MaxTier,
-        SpellPowerFlat e => e.MaxTier,
-        SpellPowerPercent e => e.MaxTier,
-        _ => null,
     };
 }

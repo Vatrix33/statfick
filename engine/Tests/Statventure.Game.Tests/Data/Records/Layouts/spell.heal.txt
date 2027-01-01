@@ -1,0 +1,12 @@
+spell.heal 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 percent: float64? = null
+  5 maxHpPercent: float64? = null
+  6 amount: float64? = null
+  7 damagePercent: float64? = null
+  8 paidPercent: float64? = null
+  9 surplusPercent: float64? = null
+  10 shared: bool? = null
+  11 more: list<spell.more>? = null

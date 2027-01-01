@@ -9,3 +9,4 @@ battle.timed-effect 1
   8 unpreventable: bool = false
   9 incurable: bool = false
   10 aftermath: list<battle.aftermath> = []
+  11 with: string? = null

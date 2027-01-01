@@ -7,6 +7,7 @@ using Statventure.Game.Screens.Battle;
 using Statventure.Game.Screens.Catalogue;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Session;
+using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -25,14 +26,16 @@ sealed class BattleScenes : IDisposable
 
     readonly bool _owned;
 
-    public BattleScenes(float width = 1440, float height = 960, bool dev = true, bool played = false) : this(new GameUiHarness(width, height), dev, played) => _owned = true;
+    /// <param name="world">Whether the game's data has its world, and so its weathers and, for the hero, a place.</param>
+    public BattleScenes(float width = 1440, float height = 960, bool dev = true, bool played = false, bool world = false)
+        : this(new GameUiHarness(width, height, extra: world ? Path.Combine(TestPaths.Packs, "world.pak") : null), dev, played) => _owned = true;
 
     /// <summary>The screens on <paramref name="h"/>'s document, which stays the caller's.</summary>
     /// <param name="settings">Whether the stage goes by the settings as they are.</param>
     public BattleScenes(GameUiHarness h, bool dev = true, bool played = false, bool settings = false)
     {
         h.Settings.DevMode = dev;
-        S = new ScreensHarness(h);
+        S = new ScreensHarness(h, data: true);
         Inventory.Attach(S.Parts);
         Catalogue.Attach(S.Parts);
         Screen.Attach(S.Parts);

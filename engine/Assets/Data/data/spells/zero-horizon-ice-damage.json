@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Zero Horizon",
+  "element": "ice",
+  "tier": 8,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 170,
+  "priceSilver": 23000,
+  "power": {
+    "base": 22,
+    "primary": "intelligence",
+    "primaryRatio": 1.26,
+    "secondary": "mind",
+    "secondaryRatio": 0.36
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Freeze the horizon over all enemies for {power} Ice damage, Chilling each twice over for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3330
+}

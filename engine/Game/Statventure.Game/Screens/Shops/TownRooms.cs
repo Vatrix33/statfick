@@ -53,6 +53,9 @@ sealed class TownRooms(TownShops towns)
         }
     }
 
+    /// <summary>What lets their fire and steam move; none (without a window): they stand still.</summary>
+    public IRoomMoves? Moves { get; set; }
+
     /// <summary>The pictures asked for and not let go (tests).</summary>
     internal IReadOnlyCollection<string> Kept => _asked;
 
@@ -165,6 +168,7 @@ sealed class RoomScene(TownRooms rooms, UiElement element)
         var picture = Markup.Element($"""<div class="shop-room" style="background-image: url('{path}')"></div>""");
         element.Append(picture);
         _pictures.Add((path, picture));
+        rooms.Moves?.Show(picture, path);
         Log.Info("Rooms", $"behind the window: {Path.GetFileNameWithoutExtension(path)}");
         if (softly && !element.Document!.Styles.Environment.ReducedMotion)
         {
@@ -205,6 +209,7 @@ sealed class RoomScene(TownRooms rooms, UiElement element)
     {
         for (; count > 0; count--)
         {
+            rooms.Moves?.Hide(_pictures[0].Element);
             _pictures[0].Element.Remove();
             _pictures.RemoveAt(0);
         }

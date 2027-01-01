@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.evasion-flat": 1,
     "effect.incoming-spell-damage-percent": 1
   },

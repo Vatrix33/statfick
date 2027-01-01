@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.hold": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.damage-immune": 1,
+    "spell.trigger": 1,
+    "spell.heal": 1,
+    "spell.cure": 1
+  },
+  "name": "Cryostasis",
+  "element": "ice",
+  "tier": 5,
+  "kind": "support",
+  "target": "other-ally",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "parts": [
+    {
+      "$type": "spell.hold",
+      "to": "ally",
+      "as": "ice",
+      "turns": 1,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        },
+        {
+          "$type": "spell.trigger",
+          "to": "bearer",
+          "at": "ends",
+          "then": [
+            {
+              "$type": "spell.heal",
+              "to": "bearer",
+              "maxHpPercent": 25
+            },
+            {
+              "$type": "spell.cure",
+              "to": "bearer"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana"
+  ],
+  "description": "Freeze an ally in stasis: until the end of their next turn they take no damage and can't act; then they thaw with {maxHp} of their maximum HP restored and every debuff gone.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2231
+}

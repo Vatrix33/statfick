@@ -79,7 +79,7 @@ public class OldRuneTests
     };
 
     // Every action played, how many the old window had no button for, and how many were refused or declined.
-    const string Counted = "busy 12, buy-rune 68, buy-rune refused 18, choose 242, choose nothing 4, close 1, fit 200, fit nothing 68, fit refused 9, go 4, listed with a reason 18, look 117, look at fitting 96, "
+    const string Counted = "a favourite in every shop's words 12, busy 12, buy-rune 68, buy-rune refused 18, choose 242, choose nothing 4, close 1, fit 200, fit nothing 68, fit refused 9, go 4, listed with a reason 18, look 117, look at fitting 96, "
         + "look at runes 5, look at sell 14, menu 179, menu nothing 2, one favourite asked about 7, one rune 44, open 141, place 280, place nothing 102, point 9, remove 83, remove declined 6, "
         + "remove nothing 32, remove refused 7, runes' stars gone 32, sell 74, sell nothing 1, sell refused 3, sell-all 32, sell-all declined 15, sell-rest 19, sell-rest declined 4, slot 43, "
         + "slot nothing 8, spend 5";
@@ -323,7 +323,7 @@ public class OldRuneTests
             }
             if (nothing || refused || asked.Length > 0 && said.Length == 0)
                 Count(kind + (nothing ? " nothing" : refused ? " refused" : " declined"));
-            return [("asked", OfOne(Text(step, "asked") ?? ""), asked), ("said", Told(OfOne(Text(step, "said") ?? ""), step.TryGetProperty("refused", out _)), Told(said, refused)),
+            return [("asked", Favoured(OfOne(Text(step, "asked") ?? "")), asked), ("said", Told(OfOne(Text(step, "said") ?? ""), step.TryGetProperty("refused", out _)), Told(said, refused)),
                 ("nothing", $"{step.TryGetProperty("nothing", out _)}", $"{nothing}"), .. Differences(step)];
 
             void Done(RuneWork work)
@@ -350,6 +350,16 @@ public class OldRuneTests
             if (one != old)
                 Count("one rune");
             return one;
+        }
+
+        // A favourite's question starts with every shop's words (GM7-26); the Tower had its own.
+        string Favoured(string old)
+        {
+            const string Towers = "This rune is favorited. ";
+            if (!old.StartsWith(Towers, StringComparison.Ordinal))
+                return old;
+            Count("a favourite in every shop's words");
+            return "This item is favorited. " + old[Towers.Length..];
         }
 
         static string Told(string said, bool refused) => refused ? said + " (refused)" : said;

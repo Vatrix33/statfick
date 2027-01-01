@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.field": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Frozen Ground",
+  "element": "ice",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "parts": [
+    {
+      "$type": "spell.field",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "all-enemies",
+          "at": "turn-start",
+          "then": [
+            {
+              "$type": "spell.status",
+              "to": "bearer",
+              "chance": 40,
+              "status": "chilled",
+              "turns": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Freeze the ground under the enemies for {turns} turns: at the start of each of their turns, each has a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1712
+}

@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.trigger": 1
+  },
+  "name": "Suffocate",
+  "element": "wind",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.39,
+    "secondary": "speed",
+    "secondaryRatio": 0.11
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "target",
+      "at": "turn-start",
+      "turns": 2,
+      "then": [
+        {
+          "$type": "spell.damage",
+          "to": "bearer",
+          "percent": 60
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Draw the air from one enemy's lungs for {power} Wind damage; at the start of each of its next {turns} turns it chokes for {2.1.percent} of that again.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1172
+}

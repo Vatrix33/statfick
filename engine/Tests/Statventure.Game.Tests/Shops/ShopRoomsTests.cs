@@ -1,7 +1,9 @@
 using Statventure.Game.Data.Shops;
 using Statventure.Imaging;
 using Statventure.Packs;
+using Statventure.Records;
 using Statventure.Tests.Infrastructure;
+using Statventure.UI;
 
 namespace Statventure.Game.Tests;
 
@@ -55,21 +57,40 @@ public class ShopRoomsTests
         Assert.Null(Shown("oak"));
     }
     /// <summary>
-    /// The pack of the painted rooms, where it is built (<c>make-rooms-pack.sh</c>; the game runs without it): nothing but pictures the
-    /// game asks for, every room at every hour in the family that serves for all, each in the size the windows are measured with.
+    /// The pack of the painted rooms (<c>make-rooms-pack.sh --moves</c>): nothing but pictures the game asks for, every room at every hour in each
+    /// of the four families, in the size the windows are measured with; and beside each what moves in it (GM6-115, GM6-189): sound, its cut-outs on
+    /// its sheet.
     /// </summary>
     [Fact]
     public void ThePackHasEveryRoomAtEveryHour()
     {
-        var file = Path.Combine(TestPaths.Packs, "rooms.pak");
-        if (!File.Exists(file))
-            return;
-        using var pack = PackFile.Open(file);
+        using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, "rooms.pak"));
         var rooms = (from shop in Enum.GetValues<ShopKind>() from castle in new[] { false, true } select ShopRooms.RoomOf(shop, castle)).Distinct().ToList();
         Assert.Equal(7, rooms.Count);
-        var usual = (from room in rooms from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, ShopRooms.Family, hour)).ToHashSet();
-        Assert.Empty(usual.Except(pack.Entries.Select(e => e.Path)));
-        foreach (var entry in pack.Entries)
+        string[] families = [ShopRooms.Family, "sandstone", "granite", "basalt"];
+        var pictures = (from room in rooms from family in families from hour in Enum.GetValues<RoomHour>() select ShopRooms.PathOf(room, family, hour)).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(84, pictures.Count);
+        Assert.Equal(pictures, pack.Entries.Select(e => e.Path).Where(path => path.EndsWith(".jpg")).Order(StringComparer.Ordinal));
+        var moving = pack.Entries.Where(e => e.IsRecord).ToList();
+        Assert.Equal(pictures.Select(path => path[..^".jpg".Length] + "-moves"), moving.Select(e => e.Path).Order(StringComparer.Ordinal));
+        foreach (var entry in moving)
+        {
+            Assert.EndsWith("-moves", entry.Path);
+            Assert.NotNull(pack.Find(entry.Path[..^"-moves".Length] + ".jpg"));
+            var moves = RecordSerializer.FromBinary<PictureMoves>(pack.Read(entry));
+            Assert.Empty(RecordChecks.Check(moves));
+            Assert.Equal(new(1920, 1350), moves.Size);
+            var (width, height) = ImageFile.Decode(pack.Read(pack.Find(entry.Path + ".png")!), (width, height, _) => (width, height));
+            Assert.True(moves.Map.X <= width && moves.Map.Y <= height, entry.Path);
+            foreach (var (place, sheet) in moves.Layers.Select(layer => layer switch
+            {
+                PictureLayer.Still still => (still.Place, still.Sheet),
+                PictureLayer.Flame flame => (flame.Place, flame.Sheet),
+                _ => default,
+            }))
+                Assert.True(place.X >= 0 && place.Y >= 0 && place.Z <= 1920 && place.W <= 1350 && sheet.X + place.Z - place.X <= width && sheet.Y + place.W - place.Y <= height, $"{entry.Path}: {place} at {sheet}");
+        }
+        foreach (var entry in pack.Entries.Except(moving).Where(e => !moving.Exists(moves => e.Path == moves.Path + ".png")))
         {
             var name = entry.Path[(ShopRooms.Folder.Length + 1)..^".jpg".Length].Split('-');
             Assert.Equal(3, name.Length);

@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.turn-meter": 1
+  },
+  "name": "Skyfall Chorus",
+  "element": "wind",
+  "tier": 7,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 130,
+  "priceSilver": 17000,
+  "power": {
+    "base": 20,
+    "primary": "wisdom",
+    "primaryRatio": 1.18,
+    "secondary": "speed",
+    "secondaryRatio": 0.34
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.turn-meter",
+      "to": "all-allies",
+      "percent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Lash all enemies with a chorus of falling winds for {power} Wind damage; every ally's next turn comes {2.percent} sooner.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3000
+}

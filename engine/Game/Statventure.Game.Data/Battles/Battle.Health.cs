@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -17,10 +18,13 @@ public sealed partial class Battle
     /// it for an enemy; no more than is missing, but what is too much may become a barrier by the healer's classes. Nothing for
     /// the fallen and for a race that can't be healed. A Connected Balancer's wearer shares it first. Gives what came back.
     /// </summary>
-    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer)
+    double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer) => Healed(fighter, amount, cause, healer).Gain;
+
+    /// <summary>The same, with all that came of it.</summary>
+    Healing Healed(Fighter fighter, double amount, Cause cause, Fighter? healer)
     {
         if (!fighter.Alive || CantBeHealed(fighter))
-            return 0;
+            return default;
         var burden = TakeBurden(fighter, amount);
         amount = burden?.Kept ?? amount;
         var triage = healer is null || healer == fighter ? 0 : ClassTotal<LowHpHealingPercent>(healer, effect => IsWounded(healer, effect.ThresholdPercent) ? effect.Amount : 0);
@@ -35,9 +39,10 @@ public sealed partial class Battle
         }
         if (healer is not null && healed > gain)
             Ward(fighter, healed - gain, healer);
+        var all = gain;
         if (burden is not null)
-            Spread(fighter, burden, healing: true, ally => Heal(ally, burden.Each, cause, healer));
-        return gain;
+            Spread(fighter, burden, healing: true, ally => all += Heal(ally, burden.Each, cause, healer));
+        return new(gain, all, healed - gain, healed > gain ? amount * (healed - gain) / healed : 0);
     }
 
     // What a healing had too much joins the barrier, up to a share of the maximum HP; one that is bigger already stays (GM5-8, fault 11).
@@ -109,11 +114,11 @@ public sealed partial class Battle
     /// Damage of its own, no hit's: what is left of it hurts (<see cref="Soak"/>), and whoever is at 0 HP then falls
     /// (<see cref="Settle"/>). Gives the HP lost.
     /// </summary>
-    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         if (!fighter.Alive)
             return 0;
-        var lost = Soak(fighter, amount, elements, cause, by, pastGuards);
+        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves, shared);
         Settle(fighter, elements, by);
         return lost;
     }
@@ -126,30 +131,38 @@ public sealed partial class Battle
     /// and with it what Mana took.
     /// </summary>
     /// <param name="pastGuards">Nothing shares, softens or soaks it (unreducible damage); what saves a life still does.</param>
-    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
+    /// <param name="leaves">
+    /// The HP it can't take from this one: with 1 it doesn't defeat them, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody shares it and nothing is
+    /// used up against it. An ally who shares it can fall by their part, as by any damage (GM7-76).
+    /// </param>
+    /// <param name="shared">It is a share of what somebody else took, by a link (<see cref="PassOn"/>).</param>
+    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         amount = Math.Max(0, Math.Floor(amount));
-        if (amount == 0 || !fighter.Alive)
+        if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0 || IsSheltered(fighter))
             return 0;
         if (!pastGuards && TakeBurden(fighter, amount) is { } burden)
         {
             amount = burden.Kept;
-            Spread(fighter, burden, healing: false, ally => Lose(ally, burden.Each, elements, Of(burden.Item), by));
+            Spread(fighter, burden, healing: false, ally => Lose(ally, OfNoHit(ally, burden.Each, elements), elements, Of(burden.Item), by));
         }
         // Damage without anybody's doing counts as an enemy's.
         var hostile = by?.Side != fighter.Side;
-        if (!pastGuards && hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } cord } guard)
+        if (!pastGuards && SoftenedBy(fighter, amount, hostile) is var (cord, left))
         {
             fighter.Tally = fighter.Tally.Mark(FighterTally.FirstHitSoftened);
-            var left = Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, cord.Amount) / 100)));
-            Tell(new DamageSoftened(fighter.Id, amount - left, Of(guard.Item)));
+            Tell(new DamageSoftened(fighter.Id, amount - left, Of(cord)));
             amount = left;
         }
         if (amount == 0)
             return 0;
-        var absorbed = pastGuards ? 0 : Absorb(fighter, amount);
-        amount -= absorbed;
+        var last = new List<Last>();
+        var absorbed = pastGuards ? 0 : Absorb(fighter, amount, last);
         var health = fighter.Sheet.Hp;
+        amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
+        // What a link moves to somebody else isn't taken here.
+        var moved = pastGuards ? [] : MovedOff(fighter, amount, elements);
+        amount -= moved.Sum(one => one.Amount);
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
         var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
         var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));
@@ -160,25 +173,44 @@ public sealed partial class Battle
             fighter.DamageSum += lost + diverted;
             fighter.DamageHistory = [.. fighter.DamageHistory.Concat(elements.Select(element => new DamageTaken(element, fighter.Turns))).TakeLast(DamageRemembered)];
         }
-        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1) });
+        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1), Shared = shared });
         if (diverted > 0)
             TakeMana(fighter, diverted, lich!.Value.Cause, by);
         if (saved is not null)
         {
             SetHp(fighter, saved.Hp);
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
+            if (saved.Healing > 0)
+                HealAs(saved.Healer ?? fighter, fighter, saved.Healing, saved.Cause);
         }
+        // Who fell does nothing any more, though they rise again.
+        if (saved is not { Rises: true })
+            PlayLast(last);
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
+        {
             AnswerDamage(fighter, lost + diverted, elements, by);
+            AtMoment(fighter, SpellPart.Trigger.Hurt, amount: lost + diverted);
+        }
+        PassOn(fighter, lost + diverted, moved, elements, by);
         return lost + diverted;
     }
 
+    // The Warding Cord that softens this damage, an enemy's first, and what it leaves of it; none: nothing does.
+    (GameItem Cord, double Left)? SoftenedBy(Fighter fighter, double amount, bool hostile) =>
+        hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } softens } worn
+            ? (worn.Item, Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, softens.Amount) / 100)))) : null;
+
     /// <summary>What keeps one from falling, and at how many HP: it holds on to them, or falls and <paramref name="Rises"/>.</summary>
-    sealed record Saviour(double Hp, Cause Cause, bool Rises = false);
+    sealed record Saviour(double Hp, Cause Cause, bool Rises = false)
+    {
+        /// <summary>What it heals then, and for whom that counts.</summary>
+        public double Healing { get; init; }
+        public Fighter? Healer { get; init; }
+    }
 
     // What saves from damage that is at least the HP left, in the old order (applyCombatDamage, 716–750). Against an enemy's a
     // Second Chance Locket, once a battle, then a Tough-Out's chance, every time; against all of it an Undying Draught, then a
-    // Phoenix Tonic, which is used up.
+    // spell's guard and a Phoenix Tonic, which are used up.
     Saviour? SaviourOf(Fighter fighter, bool hostile)
     {
         var health = fighter.Sheet.Hp;
@@ -191,14 +223,19 @@ public sealed partial class Battle
             return new(1, Of(held.Item));
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Undying) is { } draught)
             return new(1, Of(draught));
+        if (GuardedFromDefeat(fighter) is { } guarded)
+            return guarded;
         if (fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.RiseAgain) is not { Effect: BattleEffect.RiseAgain tonic } phoenix)
             return null;
         fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, phoenix))];
         return new(Share(MaximaOf(fighter).Hp, Math.Max(0, tonic.Percent)), Of(phoenix), Rises: true);
     }
 
-    static double Absorb(Fighter fighter, double amount)
+    // What of an amount the barriers soak up. What waited for the end of one that is used up by it is noted.
+    double Absorb(Fighter fighter, double amount, List<Last> last)
     {
+        if (_pastBarriersOf == fighter)
+            return 0;
         var left = amount;
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).OrderBy(timed => timed.Ends ?? int.MaxValue).ToList())
         {
@@ -208,6 +245,8 @@ public sealed partial class Battle
             // One used up is gone without a word: it did its work.
             fighter.Effects = [.. fighter.Effects.SelectMany<TimedEffect, TimedEffect>(other =>
                 !ReferenceEquals(other, timed) ? [other] : soaked < barrier ? [other with { Effect = new BattleEffect.TimedBarrier(barrier - soaked) }] : [])];
+            if (soaked == barrier)
+                EndCompany(fighter, timed.Key, last);
         }
         var lasting = Math.Min(left, fighter.Barrier);
         fighter.Barrier -= lasting;
@@ -221,13 +260,14 @@ public sealed partial class Battle
     // A share of a maximum in percent: whole, and 1 at the least.
     static double Share(double maximum, double percent) => Math.Max(1, Math.Floor(maximum * percent / 100));
 
-    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
+    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any() || ClassEffects<HealingDisabled>(fighter).Any();
 
-    // What the two wear does to it; an inert one wears nothing.
+    // What the two wear does to it, an inert one wears nothing; and what lasts on the one who gives it.
     double HealingFactor(Fighter fighter, Fighter? healer)
     {
         static ActorSheet? Wearer(Fighter? of) => of is { Traits.Inert: false } ? of.Sheet : null;
-        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter));
+        var given = healer is null ? 0 : ClassTotal<HealingGivenPercent>(healer, effect => effect.Amount);
+        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter)) * Math.Max(0, 1 + given / 100);
     }
 
     /// <summary>The effects of a kind on the artifacts the fighter wears, the first slot's first, each with its artifact.</summary>

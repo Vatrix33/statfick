@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Arcane Empowerment",
+  "element": "basic",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": 15,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Empower the whole party with raw Mana: for {turns} turns, every ally's spells gain {amount} power.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2011
+}

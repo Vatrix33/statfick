@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1
+  },
+  "name": "Overcharge Cannon",
+  "element": "basic",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 5,
+  "mana": 17,
+  "priceSilver": 900,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.56,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.16
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Pour your whole turn into a mighty shot of Mana that deals {power} Basic damage. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 40
+}

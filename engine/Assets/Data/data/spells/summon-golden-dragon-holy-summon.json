@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.summon": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.healing-given-percent": 1
+  },
+  "name": "Summon - Golden Dragon",
+  "element": "holy",
+  "tier": 8,
+  "kind": "summon",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 180,
+  "priceSilver": 27000,
+  "power": {
+    "base": 36,
+    "primary": "wisdom",
+    "primaryRatio": 2.1,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.6
+  },
+  "parts": [
+    {
+      "$type": "spell.summon",
+      "creature": "golden-dragon-level-60",
+      "count": 1,
+      "mostActive": 1,
+      "fromFallen": false,
+      "maxHpOfPower": 200,
+      "hitsOfPower": 25,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "all-allies",
+          "effect": {
+            "$type": "effect.healing-given-percent",
+            "amount": 15
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana",
+    "vitality",
+    "might",
+    "speed"
+  ],
+  "description": "Summon a friendly Golden Dragon whose maximum HP rises by twice {power} and whose attacks deal a quarter of {power} more; while it stands, your side's heals are {amount} stronger. Only one may be active at a time.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3370
+}

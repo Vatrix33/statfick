@@ -25,6 +25,21 @@ public abstract class SceneAttachment
     {
     }
 
+    /// <summary>The items from <paramref name="first"/> on in their colours as they lean toward <paramref name="tint"/>'s, mixed in sRGB (<see cref="Actor.Tint"/>).</summary>
+    private protected static void Lean(List<DrawItem> items, int first, (Vector4 Colour, float Share) tint)
+    {
+        if (tint.Share <= 0)
+            return;
+        var toward = Colors.ToSrgb(tint.Colour);
+        Vector4 Leaning(Vector4 colour) => Colors.ToLinear(Vector4.Lerp(Colors.ToSrgb(colour), toward, tint.Share)) with { W = colour.W };
+        for (var i = first; i < items.Count; i++)
+            items[i] = items[i] with
+            {
+                Color = Leaning(items[i].Color), Shadow = Leaning(items[i].Shadow),
+                Shine = items[i].Shine is { } shine ? shine with { Color = Leaning(shine.Color) } : null,
+            };
+    }
+
     /// <summary>Whether what it draws depends on the view's camera and size (terrain's level of detail).</summary>
     internal virtual bool FollowsTheView => false;
 

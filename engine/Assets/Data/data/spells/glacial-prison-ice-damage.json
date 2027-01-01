@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Glacial Prison",
+  "element": "ice",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.58,
+    "secondary": "mind",
+    "secondaryRatio": 0.17
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Encase one enemy in cracking ice for {power} Ice damage, Chilling it twice over for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1190
+}

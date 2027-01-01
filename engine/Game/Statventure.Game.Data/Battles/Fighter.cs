@@ -76,12 +76,16 @@ public sealed record FighterTraits
 
     /// <summary>How many turns of its own a summon stays; none: for the whole battle.</summary>
     [Field(13)] public int? StaysTurns { get; init; }
+
+    /// <summary>It casts spells though its race can't (<see cref="Effects.SpellcastingDisabled"/>; the old <c>unlivingCaster</c>, a lich).</summary>
+    [Field(14)] public bool CastsDespiteRace { get; init; }
 }
 
-/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken.</summary>
+/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them; all of it adds up (GM7-98).</summary>
 [NotAPackKind]
 [Record("battle.waiting-losses", 1)]
-public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0)
+public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0,
+    [property: Field(4)] double Spells = 0)
 {
     public static WaitingLosses None { get; } = new();
 }
@@ -119,8 +123,11 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>The id of who called it into the battle; none: it came by itself.</summary>
     public string? SummonedBy { get; init; }
 
-    /// <summary>The id of the creature it was called as, a summon.</summary>
+    /// <summary>The id of the file it is made from: the creature a summon was called as, or the enemy it is (a spell that only some cast asks for it: <see cref="Magic.Spell.Casters"/>).</summary>
     public string? CalledAs { get; init; }
+
+    /// <summary>The id of the spell that called it; none: something else did, or nobody. A spell can only have so many of its own stand at once (<see cref="Magic.SpellPart.Summon.MostActive"/>).</summary>
+    public string? CalledWith { get; init; }
 
     /// <summary>One of the hero's own: the hero or a companion, no summon.</summary>
     public bool IsHero => Side == BattleSide.Party && SummonedBy is null;
@@ -128,10 +135,19 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>The sheet as it is now, its HP and Mana the battle's too.</summary>
     public ActorSheet Sheet { get; set; } = sheet;
 
-    /// <summary>The battle's fixed maximum of HP, set once everybody stands (<see cref="Battle"/>); until then none.</summary>
-    public double? MaxHp { get; internal set; }
+    /// <summary>
+    /// The maximum of HP: the battle's fixed one, set once everybody stands (<see cref="Battle"/>), until then none; with it what lasts on the fighter and raises
+    /// or lowers it for a while. What is set is the fixed one.
+    /// </summary>
+    public double? MaxHp { get => FixedMaxHp is { } hp ? MaxHpWith(hp, Timed.MaxHpPercent) : null; internal set => FixedMaxHp = value; }
 
-    /// <summary>The battle's fixed maximum of Mana, as <see cref="MaxHp"/>.</summary>
+    /// <summary>The battle's fixed maximum of HP, without what lasts on the fighter: a save keeps this one.</summary>
+    internal double? FixedMaxHp { get; private set; }
+
+    /// <summary>A fixed maximum of HP higher or lower by so many percent; nobody's falls below 1 by it.</summary>
+    internal static double MaxHpWith(double hp, double percent) => percent == 0 ? hp : Math.Max(Math.Min(hp, 1), Magic.SpellNumbers.Down(hp * (1 + percent / 100)));
+
+    /// <summary>The battle's fixed maximum of Mana.</summary>
     public double? MaxMana { get; internal set; }
 
     /// <summary>
@@ -197,7 +213,7 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>Whether it stands: HP above 0.</summary>
     public bool Alive => Sheet.Hp > 0;
 
-    /// <summary>Whether a stun that isn't over takes its next turn (or did take this one).</summary>
+    /// <summary>Whether a stun or another hold that isn't over takes its next turn (or did take this one).</summary>
     public bool Stunned => Effects.Any(timed => timed.Effect.Of<BattleEffect.Stun>().Any() && timed.Ends > Turns);
 
     /// <summary>Whether an effect of a kind is on it.</summary>

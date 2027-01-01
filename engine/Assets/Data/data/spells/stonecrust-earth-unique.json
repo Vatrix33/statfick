@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.seal-wound": 1
+  },
+  "name": "Stonecrust",
+  "element": "earth",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 30,
+  "priceSilver": 0,
+  "parts": [
+    {
+      "$type": "spell.seal-wound",
+      "maxHpPercent": 5
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [],
+  "description": "Nygheir only. Stone crusts over one of his open old wounds, sealing it, and he recovers {maxHp} of his maximum HP. Useless once his wounds have burst.",
+  "casters": [
+    "nygheir-the-wounded-unique-level-23"
+  ],
+  "inShops": false,
+  "inCatalogue": false,
+  "order": 3860
+}

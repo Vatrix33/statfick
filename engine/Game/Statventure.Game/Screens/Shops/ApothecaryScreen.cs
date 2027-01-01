@@ -75,7 +75,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         towns.Changed += LookAgain;
         parts.Session.Saved += () =>
         {
-            if (IsOpen)
+            if (IsOpen && !towns.SavesGoods)
                 Render();
         };
         parts.Session.Closed += frame.Close;

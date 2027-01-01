@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.hold": 1
+  },
+  "name": "Glacial Spear",
+  "element": "ice",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 51,
+  "priceSilver": 6000,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.8,
+    "secondary": "mind",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 50,
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 2
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "chance": 20,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Impale one enemy with ancient ice for {power} Ice damage, with a {3.chance} chance to stun it and a {2.chance} chance to Chill it twice over.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1690
+}

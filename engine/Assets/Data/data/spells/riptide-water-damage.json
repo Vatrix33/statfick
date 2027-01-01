@@ -1,0 +1,56 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Riptide",
+  "element": "water",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 7,
+    "primary": "wisdom",
+    "primaryRatio": 0.41,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.12
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "soaked",
+      "turns": 2
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "off-balance",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Drag one enemy into a riptide for {power} Water damage, Soaking it for {turns} turns, with a {chance} chance to drag it Off-Balance.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 612
+}

@@ -108,6 +108,7 @@ static class BattleMarkup
             <form id="combat-setup-form" class="combat-setup-form">
               <label>Enemy<select id="combat-enemy-select" required></select></label>
               <label>How many?<input id="combat-enemy-quantity" type="number" value="1" min="1" max="50" step="1" required /></label>
+              <label>Weather<select id="combat-weather-select"></select></label>
               <p id="combat-setup-status" role="status"></p>
               <button id="combat-start" class="spellbook-button" type="submit" disabled>Start combat</button>
             </form>
@@ -142,9 +143,13 @@ static class BattleMarkup
 
     public static string Team(Fighter fighter) => fighter.Side == BattleSide.Party ? "team-ally" : "team-enemy";
 
-    /// <summary>The icons over a fighter, six at most (the old <c>stageStatuses</c>), each with its name and time as its tooltip.</summary>
+    /// <summary>
+    /// The icons over a fighter, six at most (the old <c>stageStatuses</c>), each with its name and time as its tooltip. All that a spell gave whom it called is one, or it would hide what
+    /// comes later.
+    /// </summary>
     /// <param name="effects">Has the statuses' own icons (step D1); without it the plain ones.</param>
-    public static string Statuses(Fighter fighter, bool acting, StageEffects? effects = null) => string.Concat(fighter.Effects.Take(6).Select(effect =>
+    public static string Statuses(Fighter fighter, bool acting, StageEffects? effects = null) => string.Concat(fighter.Effects
+        .Where((effect, i) => !effect.Key.StartsWith(Data.Battles.Battle.OfSummon, StringComparison.Ordinal) || fighter.Effects.Take(i).All(other => other.Key != effect.Key)).Take(6).Select(effect =>
     {
         var icon = effect.Effect is BattleEffect.Status status && effects?.IconOf(status.Id) is { } own && effects.Drawing(own.Drawing) is { } drawing ? Icon(drawing, own.Colours) : "";
         return $"<span class=\"battle-status kind-{Kind(effect.Effect)}{(icon.Length > 0 ? " is-drawn" : "")}\" title=\"{E(BattleTexts.Effect(effect, fighter, acting))}\">{icon}</span>";
@@ -159,7 +164,7 @@ static class BattleMarkup
     {
         BattleEffect.Stanced { Stance: Stance.Guard } => "guard",
         BattleEffect.Stanced => "evade",
-        BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } => "stun",
+        BattleEffect.Stun { Given: false } or BattleEffect.Status { Kind.Stuns: true } => "stun",
         BattleEffect.Trap => "trap",
         { Harmful: true } => "debuff",
         _ => "buff",

@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Packs;
 
 namespace Statventure.Game.Tests;
@@ -218,6 +219,33 @@ public class BattleItemsTests
         Assert.Equal((1.0, 1), (table.Battle.ActionPoints, hero.Effects.Count));
     }
 
+    /// <summary>A stance somebody has already is paid like any other and said to be one they had (GM5-201); the other one, or the same in their next turn, isn't.</summary>
+    [Theory]
+    [InlineData(Stance.Guard, Stance.Evade)]
+    [InlineData(Stance.Evade, Stance.Guard)]
+    public void AStanceTakenAgainInTheSameTurnIsPaidAndSaidToBeTheSame(Stance stance, Stance other)
+    {
+        var (hero, foe) = (Hero(), Foe(new() { PrimaryHand = Sword }));
+        var table = new Table(hero, foe);
+        StanceTaken Takes(Stance takes) => Assert.IsType<StanceTaken>(table.Do(battle => takes == Stance.Guard ? battle.Guard() : battle.Evade())[0]);
+        void NextTurn()
+        {
+            table.Do(battle => battle.EndTurn());
+            table.Do(battle => battle.EndTurn());
+            Assert.Equal(("hero", Stance.None), (table.Battle.Current!.Id, hero.Stance));
+        }
+        var points = table.Battle.ActionPoints;
+        Assert.Equal(new StanceTaken("hero", stance, points - 2), Takes(stance));
+        Assert.Equal(new StanceTaken("hero", stance, points - 4) { Again = true }, Takes(stance));
+        Assert.Equal(new BattleEffect.Stanced(stance), Assert.Single(hero.Effects).Effect);
+        NextTurn();
+        Assert.False(Takes(stance).Again);
+        // Back from the other one, it is taken anew.
+        NextTurn();
+        Assert.False(Takes(other).Again);
+        Assert.False(Takes(stance).Again);
+    }
+
     [Fact]
     public void AStanceHoldsUntilItsOwnNextTurn()
     {
@@ -235,6 +263,7 @@ public class BattleItemsTests
         var evading = Blow();
         Assert.True(evading.Hit < open.Hit && evading.Damage > open.Damage);
         Assert.Equal(new BattleEffect.Stanced(Stance.Evade), Assert.Single(hero.Effects).Effect);
+        // (None of them was the stance they had already.)
         // It holds in the foe's turn and is over as the hero's own starts.
         table.Do(battle => battle.EndTurn());
         Assert.Equal((foe, evading), (table.Battle.Current, Blow()));
@@ -415,15 +444,15 @@ public class BattleItemsTests
     [Fact]
     public void AToxinRootsWhoeverItStrikes()
     {
-        // Two Action Points off the next turn (GM5-193), of a boss too: a loss of them isn't halved. Twice in a turn is no more than once.
+        // Two Action Points off the next turn (GM5-193), of a boss too: a loss of them isn't halved, nor said to be (GM5-194). Two flasks take them twice (GM7-98).
         var hero = Hero(["Paralytic Toxin", "Paralytic Toxin"]);
         var foe = Foe(traits: new() { Boss = true });
         var table = new Table(hero, foe);
         var happened = table.Use("Paralytic Toxin", foe, 0.999);
-        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 2, ActionPointLoss.Roots, CauseOf("Paralytic Toxin") with { Name = "Paralytic Toxin (half strength)" })], happened);
+        Assert.Equal([new ItemUsed("hero", "foe", CauseOf("Paralytic Toxin"), 4), new LossAwaits("foe", 2, ActionPointLoss.Roots, CauseOf("Paralytic Toxin"))], happened);
         table.Use("Paralytic Toxin", foe, 0.999);
-        Assert.Equal(new WaitingLosses(Roots: 2), foe.Waiting);
-        Assert.Equal([new ActionPointsLost("foe", 2, ActionPointLoss.Roots), new TurnBegan("foe", 3)], table.Do(battle => battle.EndTurn()).Skip(1));
+        Assert.Equal(new WaitingLosses(Roots: 4), foe.Waiting);
+        Assert.Equal([new ActionPointsLost("foe", 4, ActionPointLoss.Roots), new TurnBegan("foe", 1)], table.Do(battle => battle.EndTurn()).Skip(1));
 
         // A longer stun stays (GM5-8): nothing was refused.
         (hero, foe) = (Hero(["Paralytic Toxin"]), Foe());
@@ -700,6 +729,10 @@ public class BattleItemsTests
             (amount => new BattleEffect.RaceDamageTakenPercent(["orc"], -amount), amount => new BattleEffect.RaceDamageTakenPercent(["elf"], -amount)),
             (amount => new BattleEffect.SpellPowerPercent(amount, "fire"), amount => new BattleEffect.SpellPowerPercent(amount)),
             (amount => new BattleEffect.SpellCostPercent(amount, "fire"), amount => new BattleEffect.SpellCostPercent(amount)),
+            (amount => new BattleEffect.SpellPowerPercent(amount) { MaxTier = 3 }, amount => new BattleEffect.SpellPowerPercent(amount) { ExcludeElement = "ice" }),
+            (amount => new BattleEffect.SpellPowerPercent(amount) { Categories = ["damage", "summon"] }, amount => new BattleEffect.SpellPowerPercent(amount) { Categories = ["damage"] }),
+            (amount => new BattleEffect.SpellCostPercent(amount) { SummonOnly = true }, amount => new BattleEffect.SpellCostPercent(amount) { NamePrefix = "summon" }),
+            (amount => new BattleEffect.SpellCostPercent(amount) { MinTier = 3 }, amount => new BattleEffect.SpellCostPercent(amount) { MaxTier = 3 }),
             (amount => new BattleEffect.SpellDamageTakenPercent(-amount, "fire"), amount => new BattleEffect.SpellDamageTakenPercent(-amount)),
             (amount => new BattleEffect.WeaponDamagePercent(amount, true), amount => new BattleEffect.WeaponDamagePercent(amount, false)),
         ];
@@ -794,6 +827,20 @@ public class BattleItemsTests
             var ward = Has<BattleEffect.ResistancePercent>(foe);
             Assert.Equal(("fire ice", -9.0), (string.Join(' ', ward.Elements), ward.Amount));
         }, "poison", new Brewed("incoming-race-damage-percent", "\"raceIds\": [\"human\", \"orc\"], \"amount\": 9"), new Brewed("element-resistance-percent", "\"elements\": [\"fire\", \"ice\"], \"amount\": -9"));
+
+        // Each limit a brew's percentage on spells has, it has in a battle too, its elements in any case (GM7 step A7).
+        Modded(rules =>
+        {
+            var (hero, foe) = (Hero(["Mod Brew"]), Foe());
+            var table = new Table(rules, hero, foe);
+            table.Use("Mod Brew", foe);
+            var (power, cost) = (Has<BattleEffect.SpellPowerPercent>(foe), Has<BattleEffect.SpellCostPercent>(foe));
+            Assert.Equal((9, new SpellScope { Element = "fire", MaxTier = 4, Categories = ["damage", "support"], ExcludeElement = "ice" }), (power.Amount, power.Spells));
+            Assert.Equal((-9, new SpellScope { Element = "fire", NamePrefix = "great", MinTier = 2, MaxTier = 4, SummonOnly = true, Categories = ["summon"], ExcludeElement = "ice" }), (cost.Amount, cost.Spells));
+            Assert.Equal(new BattleEffect.SpellDamageTakenPercent(9, "fire"), Has<BattleEffect.SpellDamageTakenPercent>(foe));
+        }, "poison", new Brewed("spell-power-percent", "\"element\": \"Fire\", \"amount\": 9, \"maxTier\": 4, \"categories\": [\"damage\", \"support\"], \"excludeElement\": \"Ice\""),
+            new Brewed("spell-cost-percent", "\"amount\": -9, \"element\": \"Fire\", \"namePrefix\": \"Great\", \"minTier\": 2, \"maxTier\": 4, \"summonOnly\": true, \"categories\": [\"summon\"], \"excludeElement\": \"Ice\""),
+            new Brewed("incoming-spell-damage-percent", "\"element\": \"Fire\", \"amount\": 9"));
 
         // What is healed, restored and cured at once is halved too, and what follows an effect with its turns; roots aren't,
         // and one cure is one. A stun lasts as long as it says.

@@ -1,0 +1,45 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1
+  },
+  "name": "Starfire Spear",
+  "element": "fire",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 190,
+  "priceSilver": 25000,
+  "power": {
+    "base": 36,
+    "primary": "intelligence",
+    "primaryRatio": 2.1,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.6
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "another-enemy",
+      "percent": 60
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Hurl a spear of starfire through one enemy for {power} Fire damage and on into another for {2.percent} of that.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3260
+}

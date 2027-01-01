@@ -4,6 +4,7 @@ using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -57,12 +58,14 @@ static class OldScenes
     /// and the scene's hour. A sheet has no classes yet (GM8), so it carries the number of what it has where nothing in a battle looks.
     /// </summary>
     /// <param name="items">Other items than the shipped ones: <see cref="OldItems"/> for a scene of the old game's.</param>
-    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts, ItemRules? items = null)
+    /// <param name="spells">The spells there are, for a scene with spells.</param>
+    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts, ItemRules? items = null, SpellCatalogue? spells = null)
     {
         var minutes = Number(scene, "minutes", 480) % 1440;
         return new(items ?? ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
         {
             Classes = sheet => sheet.FreePoints > 0 && sheet.FreePoints <= LazyKits.Count ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
+            Spells = spells ?? SpellCatalogue.None,
             Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),
             World = place => place == EffectCondition.Day ? minutes is >= 360 and < 1080 : place == EffectCondition.Night && minutes is < 360 or >= 1080,
         };
@@ -188,6 +191,7 @@ static class OldScenes
         Inert = Flag(form, "inert"),
         StaysTurns = form.TryGetProperty("state", out var state) && state.TryGetProperty("summonDurationTurns", out var stays) ? stays.GetInt32() : null,
         Boss = Flag(form, "unique"),
+        CastsDespiteRace = state.ValueKind == JsonValueKind.Object && Flag(state, "unlivingCaster"),
         Bounty = new Bounty
         {
             ExperienceFactor = Number(form, "experienceRewardMultiplier", 1),
@@ -231,7 +235,7 @@ static class OldScenes
         {
             Ends = double.IsFinite(end) ? (int)end : null,
             Begins = (int)Number(form, "startsTurn"),
-            By = Text(form, "ownerId") ?? Text(form, "healerId"),
+            By = Text(form, "ownerId") ?? Text(form, "healerId") ?? Text(form, "guardianId"),
             UntilTurnOf = Text(form, "smokeOwnerId"),
             Aftermath = form.TryGetProperty("aftermath", out var after) ? [.. after.EnumerateArray().Select(one => new Aftermath(Effect(one), (int)Number(one, "durationTurns")))] : [],
         };
@@ -261,30 +265,40 @@ static class OldScenes
             "turn-start-restore-percent" => new BattleEffect.Regeneration(Number(form, "hp"), Number(form, "mana")),
             "turn-start-max-hp-loss-percent" => new BattleEffect.Burn(amount, null),
             "outgoing-attack-damage-percent" => List("attackKinds").Length > 0 ? new BattleEffect.WeaponDamagePercent(amount) : new BattleEffect.DamagePercent(amount),
+            // For so many spells or hits, as a spell's guard has them (GM7 step A11).
+            "incoming-spell-damage-percent" or "incoming-weapon-damage-percent" when form.TryGetProperty("remainingHits", out var few) && few.ValueKind == JsonValueKind.Number =>
+                new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = Text(form, "type") == "incoming-spell-damage-percent" ? ["spell"] : ["melee", "ranged"], Hits = few.GetInt32() }, few.GetInt32()),
             "incoming-weapon-damage-percent" => new BattleEffect.WeaponPowerTakenPercent(amount),
             "weapon-hit-percent" => new BattleEffect.AccuracyPercent(amount),
             "crit-chance-percent" => new BattleEffect.CritChancePoints(amount),
             "crit-damage-percent" => new BattleEffect.CritDamagePercent(amount),
             "armor-pierce-percent" => new BattleEffect.ArmorPiercePercent(amount),
             "rise-again-percent" => new BattleEffect.RiseAgain(amount),
-            "class-poison" => new BattleEffect.Poison(amount, Number(form, "percentMaxHp"), form.TryGetProperty("itemPoison", out var thrown) && thrown.GetBoolean()),
+            "class-poison" => new BattleEffect.Poison(amount, Number(form, "percentMaxHp"), form.TryGetProperty("itemPoison", out var thrown) && thrown.GetBoolean(), Number(form, "healingPenalty")),
             "delayed-hp-loss-percent" => new BattleEffect.DelayedLoss(amount),
             "undying" => new BattleEffect.Undying(Number(form, "healPercent")),
             "potion-barrier" => new BattleEffect.TimedBarrier(amount),
             "element-resistance-percent" => new BattleEffect.ResistancePercent(List("elements"), amount),
             "elite-damage-percent" => new BattleEffect.EliteDamagePercent(amount),
             "healing-received-percent" => new BattleEffect.HealingPercent(amount),
-            "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount),
+            "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount, Text(form, "element")),
+            "incoming-race-damage-percent" => new BattleEffect.RaceDamageTakenPercent(List("raceIds"), amount),
             "incoming-spell-miss-chance" => new BattleEffect.SpellsMissPercent(amount),
-            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element")),
-            "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount),
+            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element") ?? List("elements").SingleOrDefault()) { ExcludeElement = List("excludedElements").SingleOrDefault() },
+            "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount, Text(form, "element")) { ExcludeElement = List("excludedElements").SingleOrDefault() },
+            // (A penalty takes its share of the power by itself there: the same, where nothing else changes that spell.)
+            "next-spell-penalty" => new BattleEffect.NextSpell(new() { To = SpellPart.Self, PowerPercent = -amount }, 0),
             "hunter-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), Number(form, "hitPercent"), false, 0, Text(form, "skillKey")),
             "tactical-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), 0, true, Number(form, "turnAdvance"), null),
             "duel-lock" => new BattleEffect.Duel(Text(form, "partnerId")!),
             "guardian-ward" => new BattleEffect.Guarded(),
             "incoming-damage-percent" or "incoming-attack-damage-percent" => new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = List("attackKinds") },
                 form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
+            "melee-retaliation" => new BattleEffect.Trigger(new() { To = SpellPart.Self, At = SpellPart.Trigger.Struck, AttackKinds = ["melee"], Turns = 1, Then = [new SpellPart.Damage { To = SpellPart.Other, Percent = 100 }] },
+                new(Text(form, "element") ?? "basic", amount, 0, 0)),
             "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
+            "incoming-ranged-hit-percent" => new BattleEffect.Held(new IncomingWeaponHitPercent { Amount = amount, WeaponType = "ranged" }),
+            "flee-disabled" => new BattleEffect.Held(new FleeDisabled()),
             "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
             "target-priority-flat" => new BattleEffect.Held(new TargetPriorityFlat { Amount = amount }),
             "trap-spring" => Trap(TrapKind.Spring),

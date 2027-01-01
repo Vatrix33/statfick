@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Abyssal Torrent",
+  "element": "water",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8700,
+  "power": {
+    "base": 13,
+    "primary": "wisdom",
+    "primaryRatio": 0.73,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.21
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Crush all enemies beneath deep water for {power} Water damage and Soak every one of them for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2060
+}

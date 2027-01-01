@@ -176,7 +176,7 @@ public sealed partial class Battle
         /// <summary>The attribute with the timed percentage: up rounds up, down rounds down.</summary>
         public double StatValue(string attribute, double value)
         {
-            var speedLock = attribute == AttributeKeys.Speed && battle.SpeedLocked(fighter);
+            var speedLock = attribute == AttributeKeys.Speed && battle.KeepsSpeed(fighter);
             return Changed(value, speedLock ? Timed.SpeedPercentRaised : Timed.StatPercent[attribute], floorAtZero: true);
         }
 
@@ -210,9 +210,9 @@ public sealed partial class Battle
 
         double Raised => 1.5 + battle.ClassTotal<StanceBonusPercent>(fighter, effect => effect.Amount) / 100;
 
-        // Tide-turner Compass (591–594): more Evasion below a share of its wearer's HP.
+        // Tide-turner Compass (591–594), and what lasts on it that does the same: more Evasion below a share of its HP.
         double FuryEvasion() => fighter is { Alive: true, MaxHp: > 0 and var maximum }
-            ? battle.Rules.Items.WornArtifacts(fighter.Sheet).SelectMany(item => item.Effects).OfType<LowHpFury>()
+            ? battle.Rules.Items.WornArtifacts(fighter.Sheet).SelectMany(item => item.Effects).OfType<LowHpFury>().Concat(battle.ClassEffects<LowHpFury>(fighter).Select(fury => fury.Effect))
                 .Where(effect => fighter.Sheet.Hp < maximum * effect.ThresholdPercent / 100).Sum(effect => JsValues.ToNumber(effect.Evasion ?? 0))
             : 0;
 

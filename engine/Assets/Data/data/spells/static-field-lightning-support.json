@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.field": 1,
+    "spell.trigger": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Static Field",
+  "element": "lightning",
+  "tier": 5,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 75,
+  "priceSilver": 8800,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.49,
+    "secondary": "speed",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.field",
+      "turns": 3,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "all-enemies",
+          "at": "casts",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "bearer",
+              "percent": 100
+            },
+            {
+              "$type": "spell.status",
+              "to": "bearer",
+              "chance": 50,
+              "status": "shocked"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Charge the battlefield for {turns} turns: every enemy that casts a spell takes {power} Lightning damage, with a {chance} chance to be Shocked.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2271
+}

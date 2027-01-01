@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1,
+    "effect.incoming-race-damage-percent": 1
+  },
+  "name": "Consecrated Ward",
+  "element": "holy",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3500,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 15
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-race-damage-percent",
+        "amount": -25,
+        "raceIds": [
+          "devil",
+          "demon",
+          "undead"
+        ]
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Bless all allies for {turns} turns, increasing their Armor by {amount} and reducing damage from Devils, Demons and Undead by {2.amount}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1280
+}

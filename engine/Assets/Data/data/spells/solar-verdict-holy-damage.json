@@ -1,0 +1,60 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.heal": 1
+  },
+  "name": "Solar Verdict",
+  "element": "holy",
+  "tier": 4,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 14,
+    "primary": "wisdom",
+    "primaryRatio": 0.8,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.heal",
+      "to": "most-wounded-ally",
+      "damagePercent": 30
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Strike one enemy with concentrated sunlight for {power} Holy damage, {more} more against Devils, Demons and Undead; your most wounded ally is healed for {damage} of the damage dealt.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1760
+}

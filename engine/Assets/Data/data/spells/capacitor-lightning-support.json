@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.trigger": 1,
+    "spell.mana": 1
+  },
+  "name": "Capacitor",
+  "element": "lightning",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 35,
+  "priceSilver": 6000,
+  "parts": [
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "side-puts-status",
+      "status": "shocked",
+      "turns": 3,
+      "then": [
+        {
+          "$type": "spell.mana",
+          "to": "self",
+          "maxManaPercent": 3
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Turn yourself into a capacitor for {turns} turns: every time your side Shocks an enemy, you regain {maxMana} of your maximum Mana. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1752
+}

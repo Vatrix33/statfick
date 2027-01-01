@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.undying": 1
+  },
+  "name": "Last Grace",
+  "element": "holy",
+  "tier": 9,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.undying",
+        "healPercent": 0
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "mana"
+  ],
+  "description": "Grant the party a last grace: for {turns} turns, no ally can fall below 1 HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3621
+}

@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.heal": 1
+  },
+  "name": "Dragonbreath - Dawnfire",
+  "element": "holy",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 80,
+  "priceSilver": 9000,
+  "power": {
+    "base": 15,
+    "primary": "wisdom",
+    "primaryRatio": 0.85,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "self",
+      "chance": 30,
+      "status": "blessed",
+      "turns": 2,
+      "sharePercent": 10
+    },
+    {
+      "$type": "spell.heal",
+      "to": "self",
+      "maxHpPercent": 5,
+      "amount": 20
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Bathe all enemies in dawnfire for {power} Holy damage, then restore {amount} HP plus {maxHp} of your maximum HP, with a {chance} chance to Bless yourself for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2310
+}

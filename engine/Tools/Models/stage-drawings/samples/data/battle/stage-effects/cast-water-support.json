@@ -1,0 +1,86 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "water-seal",
+      "every": 0.075,
+      "size": 2.1,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#2a8fae",
+        "light": "#ffffff"
+      },
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.03,
+      "drawing": "water-wick",
+      "every": 0.06,
+      "size": 0.9900000000000001,
+      "place": [
+        0.42,
+        1.3,
+        0.5
+      ],
+      "colours": {
+        "deep": "#2a8fae",
+        "main": "#a4e4ec",
+        "light": "#ffffff"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.21,
+      "drawing": "water-wick-lit",
+      "every": 0.060000000000000026,
+      "size": 0.9900000000000001,
+      "place": [
+        0.34,
+        1.62,
+        0.5
+      ],
+      "colours": {
+        "deep": "#2a8fae",
+        "main": "#a4e4ec",
+        "light": "#ffffff"
+      },
+      "moves": [
+        -7.667,
+        10.0,
+        0
+      ],
+      "grows": 1.25
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.27,
+      "drawing": "water-lantern",
+      "every": 0.055,
+      "size": 0.9,
+      "place": [
+        -0.12,
+        2.3,
+        0.3
+      ],
+      "colours": {
+        "deep": "#2a8fae",
+        "main": "#a4e4ec",
+        "light": "#ffffff"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.7
+}

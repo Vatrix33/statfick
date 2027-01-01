@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Absolute Zero",
+  "element": "ice",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 54,
+  "priceSilver": 6000,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.56,
+    "secondary": "mind",
+    "secondaryRatio": 0.16
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Flash-freeze the enemy ranks for {power} Ice damage, Chilling every one of them for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1680
+}

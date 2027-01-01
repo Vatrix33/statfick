@@ -1,3 +1,6 @@
 battle.effect.spell-power-percent 1
   1 amount: float64 (required)
   2 element: string? = null
+  3 maxTier: float64? = null
+  4 categories: list<string>? = null
+  5 excludeElement: string? = null

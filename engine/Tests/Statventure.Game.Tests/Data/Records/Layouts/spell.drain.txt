@@ -1,0 +1,6 @@
+spell.drain 1
+  1 to: string? = null
+  2 when: spell.condition? = null
+  3 chance: float64? = null
+  4 percent: float64? = null
+  5 manaPercent: float64? = null

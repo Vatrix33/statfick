@@ -7,6 +7,7 @@ using System.Text;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Tests;
 
@@ -30,9 +31,20 @@ static class BattleWhole
         ["Battle._firstStrike"] = "holds only within an action",
         ["Battle._acting"] = "holds only within an action",
         ["Battle._letGo"] = "holds only within an action",
+        ["Battle._forNext"] = "holds only within an action",
+        ["Battle._struckWith"] = "holds only within an action",
         ["Battle._sharing"] = "holds only within an action",
         ["Battle._reflecting"] = "holds only within an action",
+        ["Battle._pastBarriersOf"] = "holds only while a hit lands",
         ["Battle._reacting"] = "holds only within an action",
+        ["Battle._playing"] = "holds only within an action",
+        ["Battle._discharged"] = "holds only within an action",
+        ["Battle._borne"] = "holds only within an action",
+        ["Battle._arrived"] = "holds only within an action",
+        ["Battle._heldCounts"] = "false only while somebody's maxima are fixed",
+        ["Battle._casting"] = "holds only while a spell plays",
+        ["Battle._landing"] = "holds only while a hit lands",
+        ["Battle._with"] = "holds only while a barrier is given",
         ["Battle._air"] = "worked out of the weather's kind as it comes",
         ["Fighter._timed"] = "worked out of its effects when asked",
     };
@@ -201,6 +213,9 @@ static class BattleWhole
                 return Make(typeof(BattleEffect.Poison));
             if (type == typeof(Effect))
                 return new IncomingAttackDamagePercent { Amount = 100.25 + ++_next, AttackKinds = ["melee"] };
+            // So are the parts of the spells.
+            if (type == typeof(SpellPart))
+                return new SpellPart.Damage { To = $"text {++_next}", Percent = 100.25 + ++_next };
             if (type.IsAbstract)
                 throw new InvalidOperationException($"the test doesn't know what to put where a {type} belongs");
             var made = RuntimeHelpers.GetUninitializedObject(type);

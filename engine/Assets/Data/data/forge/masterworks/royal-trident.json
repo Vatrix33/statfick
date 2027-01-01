@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.all-stats-on-damage": 1
   },
   "name": "Royal Trident",

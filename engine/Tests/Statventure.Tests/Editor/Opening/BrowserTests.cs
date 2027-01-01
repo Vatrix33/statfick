@@ -121,7 +121,7 @@ public class BrowserTests
         Assert.Equal(editor.Session.Game.PacksFolder, dialog.Folder);
         // The committed packs (since GM2 steps 9b–9e a race's models pack beside models.pak, the user's Q77; since GM3 step 18
         // the families' packs, a garments pack per maker of heavy armour and sex, one per maker of light armour and body (the
-        // user's Q339) and one per maker of clothing and body (the user's Q321), the mannequins'; since GM6 the things'; since GM4 step A5 world.pak, since its step C7 the map's models, since its step B5 ground.pak, since its step D4 scatter.pak).
+        // user's Q339) and one per maker of clothing and body (the user's Q321), the mannequins'; since GM6 the things' and the shops' scenes; since GM4 step A5 world.pak, since its step C7 the map's models, since its step B5 ground.pak, since its step D4 scatter.pak).
         static IEnumerable<string> Sexed(string maker) => from sex in new[] { "female", "male" } select $"models-garments-{maker}-{sex}.pak";
         var bodies = from sex in new[] { "female", "male" } from build in new[] { "average", "slender", "strong" } select $"human-{sex}-{build}";
         Assert.Equal(["audio.pak", "data.pak", "ground.pak", "models-casters.pak", "models-dark-elf.pak", "models-dwarf.pak", "models-elf.pak",
@@ -132,7 +132,7 @@ public class BrowserTests
             .. from maker in new[] { "abyss", "boreal-bolt", "elven", "hearthforge", "hellmade", "outlaw", "vampiric" } from body in bodies
                select $"models-garments-light-{maker}-{body}.pak",
             .. Sexed("roundtable"),
-            "models-goliath.pak", "models-half-beast.pak", "models-hobbit.pak", "models-lizardman.pak", "models-mannequins.pak", "models-map.pak", "models-merfolk.pak", "models-shields.pak", "models-things.pak", "models-weapons.pak", "models.pak", "scatter.pak", "ui.pak", "world.pak"], Names(dialog));
+            "models-goliath.pak", "models-half-beast.pak", "models-hobbit.pak", "models-lizardman.pak", "models-mannequins.pak", "models-map.pak", "models-merfolk.pak", "models-shields.pak", "models-things.pak", "models-weapons.pak", "models.pak", "rooms.pak", "scatter.pak", "ui.pak", "world.pak"], Names(dialog));
         Assert.Equal("Game packs", editor.Q(".browser-where").TextContent);
         Assert.True(dialog.PlaceButtons[1].HasClass("current"));
         Assert.False(dialog.PlaceButtons[0].HasClass("current"));

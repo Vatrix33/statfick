@@ -107,7 +107,7 @@ public class ClassRecordTests
     [Fact]
     public void TheClassesFixturesExist()
     {
-        Assert.Equal(Version4Kinds.Select(effect => effect.GetType()), Effect.Types.Values.Skip(153));
+        Assert.Equal(Version4Kinds.Select(effect => effect.GetType()), Effect.Types.Values.Skip(153).Take(91));
         var (passive, skill) = (EveryStanding(), EveryApplied());
         Assert.Equal(StandingEffect.Kinds.OrderBy(kind => kind.Name), passive.Effects.Select(standing => standing.Effect.GetType()).OrderBy(kind => kind.Name));
         // Whatever the classes brought can stand, be put on somebody, or both.
@@ -138,20 +138,20 @@ public class ClassRecordTests
         }
     }
 
-    /// <summary>The union's version 3 (the consumables' fixture) read as version 4: the same. The new kinds are no kinds of version 3's.</summary>
+    /// <summary>The union's version 3 (the consumables' fixture) read as today's: the same. Version 4's kinds are none of version 3's.</summary>
     [Fact]
-    public void TheVersion3EffectsReadAsVersion4()
+    public void TheVersion3EffectsReadAsTodays()
     {
         foreach (var form in new[] { ".json", ".rec" })
         {
             Assert.Contains(("effect", 3), LibraryRecords.Table("item.consumable", "every-applied-effect", form));
             var read = (ItemConsumable)LibraryRecords.Load("item.consumable", "every-applied-effect", form);
             Assert.Equal(LibraryRecords.Json(typeof(ItemConsumable), ConsumableRecordTests.EveryApplied()), LibraryRecords.Json(typeof(ItemConsumable), read));
-            Assert.Contains("\"effect\": 4", RecordSerializer.ToJson(typeof(ItemConsumable), read));
+            Assert.Contains("\"effect\": 5", RecordSerializer.ToJson(typeof(ItemConsumable), read));
         }
         var stun = RecordSerializer.ToJson(typeof(AppliedEffect), new AppliedEffect { Effect = new StunFor(), DurationTurns = 1 });
         Assert.IsType<StunFor>(((AppliedEffect)RecordSerializer.FromJson(typeof(AppliedEffect), System.Text.Encoding.UTF8.GetBytes(stun))).Effect);
-        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(AppliedEffect), System.Text.Encoding.UTF8.GetBytes(stun.Replace("\"effect\": 4", "\"effect\": 3"))));
+        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(AppliedEffect), System.Text.Encoding.UTF8.GetBytes(stun.Replace("\"effect\": 5", "\"effect\": 3"))));
     }
 
     /// <summary>What a designer can pick, and that no part of a class is an entry of the packs by itself: whose file they are in is GM8's.</summary>

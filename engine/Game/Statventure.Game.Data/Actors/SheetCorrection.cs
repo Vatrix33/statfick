@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Actors;
 
@@ -15,7 +16,11 @@ namespace Statventure.Game.Data.Actors;
 /// <item>the free points, the class points, the points spent on each attribute, the coins, HP and Mana 0 or more;</item>
 /// <item>a permanent bonus that isn't finite 0;</item>
 /// <item>the attributes as they are (the old game kept any whole number, below 0 too);</item>
-/// <item>the favourites each once, an empty id left out (1442–1444; GM3 step 12: the gear, <see cref="ActorGear.Corrected"/>).</item>
+/// <item>the favourites each once, an empty id left out (1442–1444; GM3 step 12: the gear, <see cref="ActorGear.Corrected"/>);</item>
+/// <item>the spells each once, the first of two, an empty id left out, each spell's ranks held to their limits (GM7 step A23,
+/// <see cref="KnownSpell.Corrected"/>; the old game had no ranks). With the game's spells, ranks in what a spell no longer offers
+/// go too, with their part of what was paid (GM7-45, <see cref="KnownSpell.OnlyOffered"/>). A spell the data doesn't have stays as it
+/// is (GM7-P14); the old game dropped it for good.</item>
 /// </list>
 /// What the old function did beyond the record's fields isn't here: the fields of later milestones (their versions bring
 /// theirs), the old save's other keys (<c>stats</c> at the top, <c>modifiers</c>, <c>defenseModifiers</c>, which no port
@@ -28,8 +33,11 @@ namespace Statventure.Game.Data.Actors;
 /// </summary>
 public static class SheetCorrection
 {
-    /// <summary><paramref name="sheet"/> corrected (a sheet equal to it when nothing was out of range); <paramref name="limitless"/> the cap's (GM15's, off until then).</summary>
-    public static ActorSheet Correct(ActorSheet sheet, bool limitless = false)
+    /// <summary>
+    /// <paramref name="sheet"/> corrected (a sheet equal to it when nothing was out of range); <paramref name="limitless"/> the cap's (GM15's, off until
+    /// then); <paramref name="spells"/> the game's, or none where the data isn't asked: then no rank goes for want of them.
+    /// </summary>
+    public static ActorSheet Correct(ActorSheet sheet, bool limitless = false, SpellCatalogue? spells = null)
     {
         var cap = Levelling.Cap(limitless);
         var level = Math.Min(cap, Math.Max(1, sheet.Level));
@@ -45,6 +53,7 @@ public static class SheetCorrection
             Hp = Math.Max(0, sheet.Hp),
             Mana = Math.Max(0, sheet.Mana),
             Gear = sheet.Gear?.Corrected(),
+            Spells = sheet.Spells is { } known ? Known(known, spells) : null,
             Purse = new Purse
             {
                 Silver = Math.Max(0, sheet.Purse.Silver),
@@ -53,6 +62,10 @@ public static class SheetCorrection
             },
         };
     }
+
+    static IReadOnlyList<KnownSpell> Known(IReadOnlyList<KnownSpell> known, SpellCatalogue? spells) =>
+        [.. known.Where(one => one.Id.Length > 0).DistinctBy(one => one.Id, StringComparer.Ordinal).Select(one => one.Corrected())
+            .Select(one => spells?.Spells.GetValueOrDefault(one.Id) is { } spell ? one.OnlyOffered(spell) : one)];
 
     /// <summary>Each bonus through the old <c>toNumber(value, 0)</c>.</summary>
     static ActorBonuses Finite(ActorBonuses bonuses)

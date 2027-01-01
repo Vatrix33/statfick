@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.condition": 1
+  },
+  "name": "Flame Spiral",
+  "element": "fire",
+  "tier": 3,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 37,
+  "priceSilver": 3380,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.5,
+    "secondary": "wisdom",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "when": {
+        "status": "burning"
+      },
+      "percent": 40
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Send a spiral of flame through all enemies for {power} Fire damage; each one already Burning is struck again for {2.percent} of that.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1050
+}

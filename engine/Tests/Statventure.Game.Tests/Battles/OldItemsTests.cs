@@ -34,8 +34,8 @@ public partial class OldItemsTests
         }
         var told = $"{tally.Whole} scenes to their end, {tally.Steps} steps, {tally.Used} items used, {tally.Refused} actions refused, {tally.Numbers} looks at the numbers; " + string.Join(", ", mended.Select(one => $"{one.Key} {one.Value}"));
         Assert.True(wrong.Count == 0, $"{wrong.Count} differ; {told}\n" + string.Join("\n", wrong.Take(60)));
-        Assert.Equal("193 scenes to their end, 4120 steps, 245 items used, 47 actions refused, 216 looks at the numbers; "
-            + "a healing bonus counts for all healing (fault 10) 2, an effect lasts its whole turns (GM5-16) 21", told);
+        Assert.Equal("192 scenes to their end, 4112 steps, 245 items used, 47 actions refused, 215 looks at the numbers; "
+            + "Action Points taken from the same turn add up (GM7-98) 1, a healing bonus counts for all healing (fault 10) 2, an effect lasts its whole turns (GM5-16) 21", told);
     }
 
     sealed class Tally
@@ -151,6 +151,8 @@ public partial class OldItemsTests
     {
         if (happened.OfType<HpRestored>().Any(restored => restored.Cause is { Kind: CauseKind.Effect, Name: "Elixir of Renewal" } && battle.Find(restored.Fighter)!.Bears<BattleEffect.HealingPercent>()))
             return "a healing bonus counts for all healing (fault 10)";
+        if (happened.OfType<LossAwaits>().Any(awaits => battle.Find(awaits.Fighter)!.Waiting.Roots > awaits.Amount))
+            return "Action Points taken from the same turn add up (GM7-98)";
         if (battle.Fighters.Any(fighter => fighter.Effects.Any(timed => Longer(timed, fighter) > 0 && timed.Ends <= fighter.Turns + 1)))
             return "an effect lasts its whole turns (GM5-16)";
         return null;
@@ -231,7 +233,8 @@ public partial class OldItemsTests
                 EffectCured(var id, _, var cause) when at == 0 || happened[at - 1] is not EffectCured =>
                     [$"{cause.Name} removes {string.Join(", ", happened.OfType<EffectCured>().Where(cured => cured.Fighter == id).Select(cured => cured.Effect.Name))} from {L(id)}."],
                 NothingToCure(var id, var cause) => [$"{cause.Name} finds nothing to cure on {L(id)}."],
-                LossAwaits(var id, var amount, ActionPointLoss.Roots, var cause) => [$"{cause.Name} roots {L(id)}: {amount} AP lost on their next turn."],
+                // (Of a boss the old log said it with half the strength, though it lost all of it: GM5-194.)
+                LossAwaits(var id, var amount, ActionPointLoss.Roots, var cause) => [$"{cause.Name}{(battle.Find(id)!.Traits.Boss ? " (half strength)" : "")} roots {L(id)}: {amount} AP lost on their next turn."],
                 TrapSprung(var id, var attacker, var kind, var cause) => kind switch
                 {
                     TrapKind.Spring or TrapKind.Sentry => [$"{cause.Name} triggers against {L(attacker)} and deals {Lost(attacker, cause)} damage."],

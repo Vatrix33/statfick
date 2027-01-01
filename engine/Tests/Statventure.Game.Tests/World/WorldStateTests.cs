@@ -18,7 +18,7 @@ public class WorldStateTests
     static readonly IReadOnlySet<string> Vampire = new HashSet<string> { "vampire" };
 
     /// <summary>A world with every field set, a hero on a journey beside Greenwatch.</summary>
-    static WorldState Sound => LibraryRecordLayoutTests.Travelling.World!;
+    static WorldState Sound => LibraryRecordLayoutTests.Fighting.World!;
 
     static Continent With(Action<TestWorld> change)
     {
@@ -34,13 +34,13 @@ public class WorldStateTests
     [Fact]
     public void TheWorldIsARecordOfItsOwnWithHelpAndNoEntryOfAMod()
     {
-        foreach (var (type, name) in new[] { (typeof(WorldState), "world.state"), (typeof(WorldCarriage), "world.carriage") })
+        foreach (var (type, name, version) in new[] { (typeof(WorldState), "world.state", 2), (typeof(WorldCarriage), "world.carriage", 1) })
         {
             var shape = RecordShape.Of(type);
-            Assert.Equal((name, 1, false), (shape.Name, shape.Version, shape.IsPackKind));
+            Assert.Equal((name, version, false), (shape.Name, shape.Version, shape.IsPackKind));
             Assert.All(shape.Fields, f => Assert.False(string.IsNullOrEmpty(f.Help)));
         }
-        Assert.Equal(["Seed", "Minute", "TimeSpeed", "Region", "Position", "OnContinent", "Destination", "Route", "Entered", "Caravans", "Carriage", "Km", "CaravanTrips", "BoatTrips"],
+        Assert.Equal(["Seed", "Minute", "TimeSpeed", "Region", "Position", "OnContinent", "Destination", "Route", "Entered", "Caravans", "Carriage", "Km", "CaravanTrips", "BoatTrips", "LastRestKm"],
             RecordShape.Of<WorldState>().Fields.Select(f => f.Name));
         // The seed's every bit, in both forms; and lists are compared by what is in them.
         var all = Sound with { Seed = ulong.MaxValue };
@@ -51,9 +51,43 @@ public class WorldStateTests
         [
             all with { Seed = 1 }, all with { Minute = 1 }, all with { TimeSpeed = 1 }, all with { Region = "alder-vale" }, all with { Position = null }, all with { OnContinent = null },
             all with { Destination = null }, all with { Route = [new(1, 2)] }, all with { Entered = [] }, all with { Caravans = [] }, all with { Carriage = null }, all with { Km = 1 },
-            all with { CaravanTrips = 9 }, all with { BoatTrips = 9 },
+            all with { CaravanTrips = 9 }, all with { BoatTrips = 9 }, all with { LastRestKm = null }, all with { LastRestKm = 1 },
         ];
         Assert.All(others, other => Assert.NotEqual(all, other));
+    }
+
+    /// <summary>Version 1 (GM4's) keeps all of it; the hero never rested (GM6-202).</summary>
+    [Fact]
+    public void Version1UpgradesWithEverythingKeptAndNoRest()
+    {
+        var old = LibraryRecordLayoutTests.Travelling.World!;
+        Assert.Equal(old, new WorldState.V1
+        {
+            Seed = old.Seed, Minute = old.Minute, TimeSpeed = old.TimeSpeed, Region = old.Region, Position = old.Position, OnContinent = old.OnContinent, Destination = old.Destination, Route = old.Route,
+            Entered = old.Entered, Caravans = old.Caravans, Carriage = old.Carriage, Km = old.Km, CaravanTrips = old.CaravanTrips, BoatTrips = old.BoatTrips,
+        }.Upgrade());
+        Assert.Null(old.LastRestKm);
+        foreach (var form in new[] { ".rec", ".json" })
+        {
+            Assert.Contains(("world.state", 1), LibraryRecords.Table("save.game", "ser-alrik-travelling", form));
+            Assert.Equal(old, ((SaveGame)LibraryRecords.Load("save.game", "ser-alrik-travelling", form)).World);
+        }
+        // A field it left out had a new hero's value, and has it still.
+        Assert.Equal(new WorldState(), RecordSerializer.FromJson<WorldState>("{ \"$types\": { \"world.state\": 1 } }"));
+    }
+
+    /// <summary>A night's rest ends the journey, whichever way it goes, and the kilometres since it are counted from there.</summary>
+    [Fact]
+    public void ARestEndsTheJourneyAndIsRemembered()
+    {
+        var rested = Sound.Rested();
+        Assert.Equal(Sound with { Destination = null, Route = [], LastRestKm = Sound.Km }, rested);
+        Assert.Empty(Problems(rested));
+        Assert.Same(rested, rested.Corrected(World));
+        Assert.Equal(0, WorldState.New(World, 7).Rested().LastRestKm);
+        Assert.Null(WorldState.New(World, 7).LastRestKm);
+        // Farther on, and a night again.
+        Assert.Equal(500, (rested with { Km = 500 }).Rested().LastRestKm);
     }
 
     [Fact]
@@ -142,9 +176,11 @@ public class WorldStateTests
             ["entered"] = Sound with { Entered = ["verdant-reach"] },
             ["caravans"] = Sound with { Caravans = ["greenwatch"] },
             ["carriage"] = Sound with { Carriage = null },
-            ["km"] = Sound with { Km = 0 },
+            // (Nobody rested farther on than they have come.)
+            ["km"] = Sound with { Km = 0, LastRestKm = 0 },
             ["caravanTrips"] = Sound with { CaravanTrips = 0 },
             ["boatTrips"] = Sound with { BoatTrips = 0 },
+            ["lastRestKm"] = Sound with { LastRestKm = null },
         };
         var whole = JsonNode.Parse(RecordSerializer.ToJson(Sound))!.AsObject();
         Assert.Equal(whole.Select(f => f.Key).Where(k => k != "$types").Order(), expected.Keys.Order());
@@ -170,7 +206,11 @@ public class WorldStateTests
     {
         void Is(WorldState expected, WorldState broken) => Assert.Equal(expected, broken.Corrected(World));
         Is(Sound with { CaravanTrips = 0, BoatTrips = 0 }, Sound with { CaravanTrips = -1, BoatTrips = int.MinValue });
-        Is(Sound with { Km = 0 }, Sound with { Km = double.PositiveInfinity });
+        Is(Sound with { Km = 0, LastRestKm = 0 }, Sound with { Km = double.PositiveInfinity });
+        Is(Sound with { LastRestKm = null }, Sound with { LastRestKm = double.NaN });
+        Is(Sound with { LastRestKm = null }, Sound with { LastRestKm = double.PositiveInfinity });
+        Is(Sound with { LastRestKm = 0 }, Sound with { LastRestKm = -5 });
+        Is(Sound with { LastRestKm = Sound.Km }, Sound with { LastRestKm = Sound.Km + 1 });
         Is(Sound with { Minute = 480 }, Sound with { Minute = double.NegativeInfinity });
         Is(Sound with { TimeSpeed = 1 }, Sound with { TimeSpeed = double.NaN });
         Is(Sound with { Destination = null, Route = [] }, Sound with { Destination = new(double.NaN, 5) });

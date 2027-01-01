@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 4,
+    "effect": 5,
     "effect.element-resistance": 1,
     "effect.crit-vs-targets": 1,
     "forge.masterwork.shop-offer": 1

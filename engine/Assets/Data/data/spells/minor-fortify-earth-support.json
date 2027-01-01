@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Minor Fortify",
+  "element": "earth",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 9,
+  "priceSilver": 650,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 15
+      },
+      "turns": 4
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Fortify yourself with earth, increasing your Armor by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 140
+}

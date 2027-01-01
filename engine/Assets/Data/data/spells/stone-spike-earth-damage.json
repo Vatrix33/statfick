@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Stone Spike",
+  "element": "earth",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 24,
+  "priceSilver": 1470,
+  "power": {
+    "base": 8,
+    "primary": "intelligence",
+    "primaryRatio": 0.46,
+    "secondary": "strength",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "cracked",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Drive stone into one enemy for {power} Earth damage and Crack it for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 650
+}

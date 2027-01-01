@@ -66,7 +66,7 @@ cover packs/scatter.pak -
 cover packs/models.pak -
 # The races' own models beside them, a pack per race (GM2, the user's Q77): made the same way, ours.
 cover packs/models-*.pak -
-# The shops' painted rooms (GM6 step C2): made in Blender from the repo's scripts, ours. Not in the repo yet.
+# The shops' painted rooms (GM6 step C2): made in Blender from the repo's scripts, ours.
 cover packs/rooms.pak -
 cover packs/ui.pak licenses/Lato-OFL.txt licenses/STIX-OFL.txt
 # The world's records and its land picture (GM4 step A5): the game's own.

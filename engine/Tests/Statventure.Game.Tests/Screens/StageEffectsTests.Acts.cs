@@ -228,6 +228,9 @@ public partial class StageEffectsTests
         using var data = Data(Plain("guard", "guarded", "evade", "evaded", "hit", "miss"));
         using var b = Fought(data);
         Assert.Equal(["player: guard"], SeenOf(b, new StanceTaken("player", Stance.Guard, 1)));
+        // Nobody is seen to take what they have already (GM5-201).
+        foreach (var stance in new[] { Stance.Guard, Stance.Evade })
+            Assert.Equal((stance, ""), (stance, string.Join(" ", SeenOf(b, new StanceTaken("player", stance, 1) { Again = true }))));
         BattleEvent[] Blow(bool guarded) => [new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false) { Guarded = guarded }];
         BattleEvent[] miss = [new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)];
         Assert.Equal(["enemy-1: guarded", "enemy-1: hit"], SeenOf(b, Blow(true)));
@@ -295,6 +298,40 @@ public partial class StageEffectsTests
         Hp(b, "ally-1", 0);
         Assert.Equal(["ally-1: fall"], SeenOf(b, new Fell("ally-1", "enemy-1")));
         Assert.Equal(["ally-2: flees", "player: flees"], SeenOf(b, new EscapeTried("player", 40, true, 4)));
+    }
+
+    /// <summary>What dazes somebody goes as they run (GM5-196), a mod's further stacks too, skipped as well; what else they bear stays with them until all of it was seen, and what dazes others with those.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatDazesSomebodyIsntSeenAsTheyRun(bool skipped)
+    {
+        using var data = Data([.. new[] { "status-frozen", "status-frozen-2", "status-frozen-3", "status-burning", "trap-weighted-net-holds" }.Select(name => (name, Again(.4, Seen())))]);
+        using var b = Fought(data, companions: 1);
+        var elements = b.S.Rules.Elements;
+        b.S.Session.LeaveBattle();
+        b.S.Fight([b.S.Companion("ally-1", "Mira", "elf", null), Enemy(1, "Bandit")], rules: new(b.S.Rules.Items, b.S.Rules.Sheets)
+        {
+            Elements = new(elements.Statuses.ToDictionary(one => one.Key, one => one.Key == "frozen" ? one.Value with { MostStacks = 3 } : one.Value), elements.Reactions),
+        });
+        Rest(b);
+        b.H.Wait(.5);
+        TimedEffect[] all = [Status("frozen", 3), Status("burning"), new("trap:enemy-1:net-stun", "Net", new BattleEffect.Stun())];
+        foreach (var id in new[] { "ally-1", "enemy-1" })
+        {
+            b.S.Battle.Find(id)!.Effects = all;
+            Report(b, [.. all.Select(effect => new EffectBegan(id, effect))]);
+        }
+        Rest(b);
+        string[] borne = ["status-burning", "status-frozen", "status-frozen-2", "status-frozen-3", "trap-weighted-net-holds"];
+        Assert.Equal((string.Join(' ', borne), string.Join(' ', borne)), (string.Join(' ', On(b, "ally-1").Order()), string.Join(' ', On(b, "enemy-1").Order())));
+        // (Somebody comes after it, so that not all of it was seen.)
+        Report(b, new EscapeTried("player", 40, true, 0), new TurnBegan("player", 5));
+        string[]? then = null;
+        b.Stage.Show.Cued += (beat, cue, _) => then ??= beat.Kind == BeatKind.Turn ? [.. On(b, "ally-1"), "|", .. On(b, "enemy-1").Order()] : null;
+        b.Stage.Pace.Fast = skipped;
+        Rest(b);
+        Assert.Equal(["status-burning", "|", .. borne], then);
     }
 
     static TimedEffect Laid(TrapKind kind) => new($"trap:{kind}", kind.ToString(), new BattleEffect.Trap(kind, 1));

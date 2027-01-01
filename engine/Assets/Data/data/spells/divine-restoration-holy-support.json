@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.end-statuses": 1,
+    "spell.cure": 1,
+    "spell.status": 1
+  },
+  "name": "Divine Restoration",
+  "element": "holy",
+  "tier": 4,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 52,
+  "priceSilver": 6100,
+  "power": {
+    "base": 14,
+    "primary": "wisdom",
+    "primaryRatio": 0.8,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 10
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "hexed",
+        "withered"
+      ]
+    },
+    {
+      "$type": "spell.cure",
+      "to": "ally",
+      "amount": 1
+    },
+    {
+      "$type": "spell.status",
+      "to": "ally",
+      "status": "blessed",
+      "turns": 2,
+      "percent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Restore {power} HP plus {maxHp} of maximum HP to yourself or an ally, cleanse them of Hex, Withering and one more debuff, and Bless them for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1770
+}

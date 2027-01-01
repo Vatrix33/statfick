@@ -1,0 +1,60 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Frost Armor",
+  "element": "ice",
+  "tier": 2,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 20
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "ally",
+      "at": "struck",
+      "attackKinds": [
+        "melee"
+      ],
+      "turns": 3,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 40,
+          "status": "chilled",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Coat yourself or an ally in frost armor for {turns} turns: Armor +{amount}, and melee attackers have a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 732
+}

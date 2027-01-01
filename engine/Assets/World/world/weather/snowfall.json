@@ -1,8 +1,9 @@
 {
   "$types": {
-    "world.weather": 1,
+    "world.weather": 2,
     "world.front": 1,
-    "world.lasts": 1
+    "world.lasts": 1,
+    "battle.weather": 1
   },
   "name": "Snowfall",
   "order": 90,
@@ -21,5 +22,13 @@
   },
   "roadSpeed": 0.85,
   "offRoadSpeed": 0.75,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "ice": 10,
+      "fire": -5
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

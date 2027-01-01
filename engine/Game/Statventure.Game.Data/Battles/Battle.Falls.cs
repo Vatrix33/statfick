@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Magic;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -9,8 +10,8 @@ namespace Statventure.Game.Data.Battles;
 public sealed record Creature(string Id, string Name, ActorSheet Sheet, FighterTraits Traits);
 
 // Falls (GM5 step A4, GM5-7: one rule for every death; the old tryRaceDeathSave, logFall, noteFall and risePhoenix,
-// combat.js 595–628, 1920–1932 and 3467–3480), and who comes in the middle of a battle (summonFriendly, 2896–2956). What a
-// fall earns is in Battle.Rewards.cs, what a class does at one in Battle.ClassTriggers.cs.
+// combat.js 595–628, 1920–1932 and 3467–3480). What a fall earns is in Battle.Rewards.cs, what a class does at one in
+// Battle.ClassTriggers.cs, who comes in the middle of a battle in Battle.Summons.cs.
 public sealed partial class Battle
 {
     /// <summary>
@@ -31,6 +32,8 @@ public sealed partial class Battle
                 RestoreMana(wearer, MaximaOf(wearer).Mana * (sickle.Mana ?? 0) / 100, Of(item));
             }
         Kindle(fighter);
+        // Last, for it may fell others, whoever did this among them.
+        AtMoment(fighter, SpellPart.Trigger.Falls, by);
     }
 
     // An Undead's gift: a chance to stand at 1 HP, smaller each time it comes true, none against some elements. A thing without
@@ -76,42 +79,6 @@ public sealed partial class Battle
         SetHp(fallen, Share(MaximaOf(fallen).Hp, plume.Percent));
         Tell(new RoseAgain(fallen.Id, fallen.Sheet.Hp, plume.Cause));
     }
-
-    /// <summary>
-    /// Calls a creature to a fighter's side for the rest of the battle, at a share of its HP and damage. It comes last in the
-    /// order, its turn meter empty. Gives whether it came: not one nobody knows, and not into a crowd of a hundred.
-    /// </summary>
-    /// <param name="attributesPercent">How much higher its attributes are, with what the summoner's classes add.</param>
-    bool Summon(Fighter summoner, string creature, double strengthPercent, Cause cause, double attributesPercent = 0)
-    {
-        if (_fighters.Count >= MostFighters || Rules.Creature(creature) is not { } called)
-            return false;
-        var summon = new Fighter(IdOfSummon(++_summoned), called.Name, summoner.Side, Trained(called.Sheet, attributesPercent + ClassTotal<SummonBaseStatsPercent>(summoner, effect => effect.Amount)))
-        {
-            Traits = called.Traits, SummonedBy = summoner.Id, CalledAs = called.Id,
-        };
-        summon.Classes = ClassState.Of(Rules.Classes(summon.Sheet));
-        Join(summon);
-        GrowHide(summon);
-        FixMaxima(summon);
-        var strength = Math.Max(1, strengthPercent) / 100;
-        summon.MaxHp = Math.Max(1, Math.Floor(summon.MaxHp!.Value * strength));
-        Fill(summon);
-        if (strength != 1)
-            summon.Effects = [new($"{cause.Id}:summon-strength", cause.Name, new BattleEffect.DamagePercent(JsNumbers.Round((strength - 1) * 1000) / 10)) { Incurable = true }];
-        Tell(new Summoned(summon.Id, summoner.Id, cause));
-        return true;
-    }
-
-    static ActorSheet Trained(ActorSheet sheet, double percent) =>
-        percent == 0 ? sheet : sheet with { Attributes = AttributeSet.From(key => JsNumbers.ToInt(Math.Max(0, Math.Floor(sheet.Attributes[key] * (1 + percent / 100))))) };
-
-    internal const int MostFighters = 100;
-
-    static string IdOfSummon(int number) => $"summon-{number}";
-
-    /// <summary>The number in the id of one that was called in; 0: it wasn't.</summary>
-    internal static int NumberOfSummon(string id) => int.TryParse(id.AsSpan(id.LastIndexOf('-') + 1), out var number) && id == IdOfSummon(number) ? Math.Max(0, number) : 0;
 
     Cause RaceCause(Fighter fighter) => new(CauseKind.Race, fighter.Sheet.Race!, ActorRules.RaceOf(fighter.Sheet, Rules.Sheets)?.Passive.Name ?? "");
 }

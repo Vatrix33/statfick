@@ -1,0 +1,6 @@
+ui.picture-layer 1 union
+  1 ui.picture-layer.still
+  2 ui.picture-layer.flame
+  3 ui.picture-layer.steam
+  4 ui.picture-layer.rising
+  5 ui.picture-layer.struck

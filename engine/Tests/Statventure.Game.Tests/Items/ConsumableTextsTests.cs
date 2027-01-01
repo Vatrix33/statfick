@@ -47,6 +47,9 @@ public class ConsumableTextsTests
             var expected = AlchemyOracle.Details(shown);
             if (OldItemFiles.Cures.TryGetValue(id, out var old))
                 expected = [.. expected.Select(text => text == old ? OldItemFiles.CureText(id) : text.Replace(" · also outside battle, from your pack", ""))];
+            // (GM5-194.)
+            if (id == "consumable-paralytic-toxin")
+                expected = [.. expected.Select(text => text.Replace(" · half strength on bosses", ""))];
             if (expected.Contains("Consumable"))
             {
                 var kind = id == "consumable-camping-supplies" ? "Supplies" : "Trap";

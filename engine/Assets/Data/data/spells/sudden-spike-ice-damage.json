@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Sudden Spike",
+  "element": "ice",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 15,
+  "priceSilver": 1300,
+  "power": {
+    "base": 6,
+    "primary": "intelligence",
+    "primaryRatio": 0.35,
+    "secondary": "mind",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "A sudden icy spike that deals {power} Ice damage, with a {chance} chance to Chill the target. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 720
+}

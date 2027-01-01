@@ -1,7 +1,11 @@
 {
   "$types": {
-    "world.weather": 1,
-    "world.front": 1
+    "world.weather": 2,
+    "world.front": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.spell-cost-percent": 2,
+    "effect.incoming-spell-miss-chance": 1
   },
   "name": "Mana Storm",
   "order": 200,
@@ -17,5 +21,24 @@
   },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {},
+    "everySpellDamage": 30,
+    "effects": [
+      {
+        "$type": "effect.spell-cost-percent",
+        "amount": 20,
+        "namePrefix": "",
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
+      },
+      {
+        "$type": "effect.incoming-spell-miss-chance",
+        "amount": 5
+      }
+    ]
+  }
 }

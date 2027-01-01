@@ -36,9 +36,11 @@ sealed class PlayRules(PlayWorld world)
     double _since, _idle;
     string? _waits;
     SaveGame? _ended;
+    // The character left in a battle, and how it stood then.
+    (string Slot, string Battle)? _left;
     Before _before = null!;
 
-    sealed record Before(SaveGame? Save, TownState Town, Battle? Battle, UiElement? Top, int Windows, UiElement? On, bool Off, bool Disabled, string? Popup, bool Showing, int Sounds, BattleOutcome? Outcome, bool Loot, bool Dialog,
+    sealed record Before(SaveGame? Save, string? Slot, TownState Town, Battle? Battle, UiElement? Top, int Windows, UiElement? On, bool Off, bool Disabled, string? Popup, bool Showing, int Sounds, BattleOutcome? Outcome, bool Loot, bool Dialog,
         bool Drawer, string Said, UiElement? Focused, int Openings, bool Card);
 
     ItemRules Items => _w.Rules;
@@ -63,7 +65,7 @@ sealed class PlayRules(PlayWorld world)
         var windows = _w.H.Ui.Windows;
         var on = step.Act is "click" or "twice" ? _w.Find(step.On.Split("&&")[0]) : step is { Act: "key", On: "Enter" or " " } ? Document.FocusedElement : null;
         var battle = _w.Session.Battle;
-        _before = new(_w.Session.Current, _w.Towns.State, battle, windows.Top, windows.Layers.Count, on, Off(on), on?.IsDisabled == true, Document.Input.OpenSelectElement?.Id, _w.Battles.Showing, _w.H.Sounds.Count,
+        _before = new(_w.Session.Current, _w.Session.CurrentSlot, _w.Towns.State, battle, windows.Top, windows.Layers.Count, on, Off(on), on?.IsDisabled == true, Document.Input.OpenSelectElement?.Id, _w.Battles.Showing, _w.H.Sounds.Count,
             battle?.Outcome, battle?.Spoils.Loot.Count > 0, windows.Top is { Id: null or "" }, _w.S.Sheet.Tools is { IsOpen: true, Compact: true }, Said(), Document.FocusedElement, _w.Openings, Card);
     }
 
@@ -428,22 +430,24 @@ sealed class PlayRules(PlayWorld world)
     {
         if (_before.Battle is { Outcome: not null } && _before.Outcome is null)
             _ended = _w.Session.Current;
-        if (_before.Battle is not { } battle || _w.Session.Battle == battle || _w.Session.Current is not { } save)
-            yield break;
-        if (step.Act == "reopen")
+        // (Once it is over the sheet goes on: its hero is the save's.)
+        static string Of(Battle? one, ActorSheet? hero = null) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => (Who: who, Sheet: who.Id == "player" && one.Outcome is not null && hero is not null ? hero : who.Sheet))
+            .Select(it => $"{it.Who.Id} {it.Sheet.Hp}/{it.Sheet.Mana}/{it.Who.Effects.Count}/{it.Who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
+        // The character left, by whatever way: in the battle again as it is opened again. (An enemy whose turn it is goes on with it; a scene's
+        // battle has rules the game doesn't know.)
+        if (_before.Battle is { } there && _w.Session.Battle != there && (_w.Session.Current is null || _w.Openings != _before.Openings))
+            _left = _w.Setup.Fight == "scene" || there is { Outcome: null, Waiting: null, Current.IsHero: false } ? null : (_before.Slot!, Of(there, _before.Save?.Hero));
+        if (_left is { } left && !_w.H.Storage.Saves.Exists(left.Slot))
+            _left = null;
+        else if (_left is { } was && _w.Openings != _before.Openings && _w.Session.CurrentSlot == was.Slot)
         {
-            // (Once it is over the sheet goes on: its hero is the save's.)
-            string Of(Battle? one, ActorSheet? hero = null) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => (Who: who, Sheet: who.Id == "player" && hero is not null ? hero : who.Sheet))
-                .Select(it => $"{it.Who.Id} {it.Sheet.Hp}/{it.Sheet.Mana}/{it.Who.Effects.Count}/{it.Who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
-            // (An enemy whose turn it is goes on with it.)
-            if (battle is not { Outcome: null, Waiting: null, Current.IsHero: false } && Of(battle, battle.Outcome is null ? null : save.Hero) is var was && was != Of(_w.Session.Battle))
-                yield return new("end", $"begun again, the battle is another ~ {was} ~ {Of(_w.Session.Battle)}");
-            yield break;
+            _left = null;
+            if (was.Battle != Of(_w.Session.Battle))
+                yield return new("end", $"begun again, the battle is another ~ {was.Battle} ~ {Of(_w.Session.Battle)}");
         }
-        var left = battle.Find("player")!.Sheet;
-        // (With the character, whose save doesn't hold it yet.)
-        if (_w.Openings != _before.Openings)
+        if (_before.Battle is not { } battle || _w.Session.Battle == battle || _w.Session.Current is not { } save || _w.Openings != _before.Openings)
             yield break;
+        var hers = battle.Find("player")!.Sheet;
         if (battle.Outcome is null)
         {
             yield return new("end", "a battle was left that wasn't over");
@@ -452,11 +456,11 @@ sealed class PlayRules(PlayWorld world)
         // (A battle that is over may wait while the sheet is changed by hand.)
         if (!ReferenceEquals(_before.Save, _ended))
             yield break;
-        if (save.Hero.Hp != left.Hp || save.Hero.Mana != left.Mana)
-            yield return new("end", $"the save has {save.Hero.Hp} HP, {save.Hero.Mana} Mana, the battle left {left.Hp} and {left.Mana}");
-        if (ShopRules.WalletValue(save.Hero.Purse) != ShopRules.WalletValue(left.Purse) || save.Hero.Experience != left.Experience)
+        if (save.Hero.Hp != hers.Hp || save.Hero.Mana != hers.Mana)
+            yield return new("end", $"the save has {save.Hero.Hp} HP, {save.Hero.Mana} Mana, the battle left {hers.Hp} and {hers.Mana}");
+        if (ShopRules.WalletValue(save.Hero.Purse) != ShopRules.WalletValue(hers.Purse) || save.Hero.Experience != hers.Experience)
             yield return new("end", "the save's coins or experience aren't the battle's");
-        var (now, then) = (save.Hero.GearOrEmpty.Items.Count, left.GearOrEmpty.Items.Count);
+        var (now, then) = (save.Hero.GearOrEmpty.Items.Count, hers.GearOrEmpty.Items.Count);
         if (now != then && now != then + battle.Spoils.Loot.Count)
             yield return new("end", $"{now} items, {then} after the battle and {battle.Spoils.Loot.Count} found");
     }

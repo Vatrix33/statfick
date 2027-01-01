@@ -87,6 +87,7 @@ public partial class BattleLooksFilms(GpuFixture gpu)
     {
         b.H.Document.QuerySelector(".battle-scenery")!.SetStyle("background", "linear-gradient(#12182a, #3d4a68 47%)");
         b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<ModelInstance>().Single().Palette = new Palette(new Dictionary<string, string> { ["grass"] = "#2c3d38" });
+        b.Figures.Light.Daylight = .45f;
     }
 
     /// <summary>Where the samples go and which are wanted; the data they are made of.</summary>

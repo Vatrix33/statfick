@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.condition": 1,
+    "spell.change-status": 1
+  },
+  "name": "Everfrost Spike",
+  "element": "ice",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 190,
+  "priceSilver": 25000,
+  "power": {
+    "base": 34,
+    "primary": "intelligence",
+    "primaryRatio": 1.99,
+    "secondary": "mind",
+    "secondaryRatio": 0.57
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "without": "frozen"
+      },
+      "status": "chilled",
+      "turns": 3
+    },
+    {
+      "$type": "spell.change-status",
+      "to": "target",
+      "when": {
+        "status": "frozen"
+      },
+      "status": "frozen",
+      "moreTurns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Pierce one enemy with an everfrost spike for {power} Ice damage, Chilling it for {turns} turns; a Frozen one stays Frozen a turn longer.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3340
+}

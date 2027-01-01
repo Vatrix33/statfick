@@ -1,0 +1,6 @@
+ui.picture-layer.rising 1
+  1 at: vector2 (required)
+  2 wide: float32 (required)
+  3 high: float32 (required)
+  4 count: int32 (required)
+  5 colour: string (required)

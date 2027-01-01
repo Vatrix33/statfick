@@ -1,6 +1,7 @@
 using System.Numerics;
 using Statventure.Canvas;
 using Statventure.Core;
+using Statventure.Render3D;
 using Statventure.Text;
 using Statventure.UI.Dom;
 using Statventure.UI.Layout;
@@ -12,6 +13,9 @@ public sealed partial class UiPainter
 {
     /// <summary>The texture an engine surface element shows (a 3D view), by element.</summary>
     public Func<UiElement, int?>? SurfaceTexture { get; set; }
+
+    /// <summary>What a surface element shows, which says how its texture is laid down (none: straight colours, a layer of its own).</summary>
+    public Func<UiElement, ISurfacePicture?>? SurfacePicture { get; set; }
 
     // ---------- Lines ----------
 
@@ -659,11 +663,17 @@ public sealed partial class UiPainter
                 if (SurfaceTexture?.Invoke(element) is { } surface)
                 {
                     _contentful = true;
+                    var picture = SurfacePicture?.Invoke(element);
+                    if (picture is { PartOfGround: true })
+                    {
+                        _canvas.DrawImage(surface, content, premultiplied: picture.Premultiplied);
+                        break;
+                    }
                     // A drawn canvas is a layer of its own in Chromium (a foreign layer, its compositing reason Canvas).
                     if (PropertiesOf(box) is { } properties)
                         _canvas.RecordForeign(properties.Contents, box, content);
                     _canvas.SuppressChunks();
-                    _canvas.DrawImage(surface, content);
+                    _canvas.DrawImage(surface, content, premultiplied: picture is { Premultiplied: true });
                     _canvas.ResumeChunks();
                 }
                 break;

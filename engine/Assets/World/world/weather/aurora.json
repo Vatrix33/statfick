@@ -1,11 +1,32 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.spell-cost-percent": 2
   },
   "name": "Aurora",
   "order": 210,
   "rank": 6,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "holy": 15,
+      "ice": 10
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.spell-cost-percent",
+        "amount": 10,
+        "namePrefix": "",
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
+      }
+    ]
+  }
 }

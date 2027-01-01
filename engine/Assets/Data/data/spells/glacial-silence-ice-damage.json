@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.condition": 1
+  },
+  "name": "Glacial Silence",
+  "element": "ice",
+  "tier": 9,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 240,
+  "priceSilver": 33000,
+  "power": {
+    "base": 27,
+    "primary": "intelligence",
+    "primaryRatio": 1.57,
+    "secondary": "mind",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "when": {
+        "status": "chilled"
+      },
+      "status": "frozen"
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Bring a glacial silence over all enemies for {power} Ice damage; every one that is Chilled freezes.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3570
+}

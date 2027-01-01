@@ -1,11 +1,20 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1
   },
   "name": "Frost",
   "order": 140,
   "rank": 4,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "ice": 10,
+      "water": -10
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

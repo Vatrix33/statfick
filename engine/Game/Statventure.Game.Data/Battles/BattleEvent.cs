@@ -22,6 +22,9 @@ public enum CauseKind
 
     /// <summary>A passive or a skill of the fighter's classes (its id).</summary>
     Class,
+
+    /// <summary>A spell somebody cast (its id).</summary>
+    Spell,
 }
 
 /// <summary>What made something happen: its kind, its id and the name a player knows it by.</summary>
@@ -36,6 +39,7 @@ public enum ActionPointLoss
     Stagger,
     Traps,
     Shock,
+    Spell,
 }
 
 /// <summary>
@@ -55,7 +59,11 @@ public sealed record TurnBegan(string Fighter, double ActionPoints) : BattleEven
 public sealed record TurnEnded(string Fighter) : BattleEvent;
 
 /// <summary>A stunned fighter loses its turn.</summary>
-public sealed record TurnLost(string Fighter) : BattleEvent;
+public sealed record TurnLost(string Fighter) : BattleEvent
+{
+    /// <summary>The way a spell holds it (<see cref="Magic.SpellPart.Hold.As"/>: held, stone, ice, asleep); none: it is stunned.</summary>
+    public string? How { get; init; }
+}
 
 /// <summary>A summon's time is over and it goes home. Not a fall.</summary>
 public sealed record WentHome(string Fighter) : BattleEvent;
@@ -74,6 +82,9 @@ public sealed record HpLost(string Fighter, double Amount, double Absorbed, stri
 {
     /// <summary>The other element of a blow that has two (a weapon with an elemental rune).</summary>
     public string? SecondElement { get; init; }
+
+    /// <summary>A share of what somebody else took, which a link passes on or moves (<see cref="BattleEffect.Link"/>).</summary>
+    public bool Shared { get; init; }
 }
 
 /// <summary>A fighter fell; <paramref name="By"/>: whose doing it is, if a fighter's.</summary>
@@ -178,7 +189,7 @@ public sealed record Reacted(Reaction Reaction) : BattleEvent;
 /// <summary>Somebody came into the battle to <paramref name="Summoner"/>'s side.</summary>
 public sealed record Summoned(string Fighter, string Summoner, Cause Cause) : BattleEvent;
 
-/// <summary>The season of something worn turned.</summary>
+/// <summary>The season of something worn turned, or a spell that goes by the season is cast in this one (Wheel of the Year).</summary>
 public sealed record SeasonTurned(string Fighter, string Season, Cause Cause) : BattleEvent;
 
 /// <summary>
@@ -209,7 +220,11 @@ public sealed record TrapSprung(string Fighter, string Attacker, TrapKind Trap, 
 public sealed record ElementsReacted(string Fighter, string Target, Cause Reaction, IReadOnlyList<string> Statuses, double DamagePercent) : BattleEvent;
 
 /// <summary>A fighter guards or evades until its next turn: what it has left of its Action Points.</summary>
-public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent;
+public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent
+{
+    /// <summary>Whether it had this stance already: the log tells it all the same, but nobody is seen or heard doing it (GM5-201).</summary>
+    public bool Again { get; init; }
+}
 
 /// <summary>A fighter meditates: what it has left of its Action Points. The Mana follows (none: it had all of it).</summary>
 public sealed record Meditated(string Fighter, double ActionPoints) : BattleEvent;
@@ -238,6 +253,51 @@ public sealed record BattleEnded(BattleOutcome Outcome, double Experience, doubl
 /// <summary>A skill is used; <paramref name="Target"/>: whom its user picked, if anybody; <paramref name="ActionPoints"/>: what is left.</summary>
 public sealed record SkillUsed(string Fighter, string? Target, Cause Skill, double ActionPoints) : BattleEvent;
 
+/// <summary>
+/// Somebody casts a spell; <paramref name="Target"/>: whom it is for, whoever stepped in; none: nobody was picked. <paramref name="Cost"/>: the Action Points it costs,
+/// <paramref name="ActionPoints"/>: what is left. The Mana and the HP it costs follow, then what it does.
+/// </summary>
+public sealed record SpellCast(string Fighter, string? Target, Cause Spell, double Cost, double ActionPoints) : BattleEvent;
+
+/// <summary>A spell missed one it was for: it does nothing to them.</summary>
+public sealed record SpellMissed(string Fighter, string Target, Cause Spell) : BattleEvent;
+
+/// <summary>A guard on <paramref name="Fighter"/> stops an enemy's spell: it does nothing to them. <paramref name="TurnedBack"/>: it comes back on its caster; what it does there follows.</summary>
+public sealed record SpellStopped(string Fighter, string Caster, Cause Spell, bool TurnedBack, Cause By) : BattleEvent;
+
+/// <summary>A rod draws an enemy's spell: it strikes <paramref name="Fighter"/> alone; <paramref name="Meant"/>: whom it was aimed at; none: all of their side, or whoever it would have found.</summary>
+public sealed record SpellDrawn(string Fighter, string? Meant, string Caster, Cause Spell, Cause By) : BattleEvent;
+
+/// <summary>An attack or a spell aimed at <paramref name="Fighter"/> strikes an image of theirs: it does nothing to them. <paramref name="Attack"/>: the weapon, the skill or the spell.</summary>
+public sealed record ImageStruck(string Fighter, string Attacker, Cause Attack, Cause By) : BattleEvent;
+
+/// <summary>A guard on <paramref name="Fighter"/> turns one hit aside: it does no damage, and nothing else of it takes hold.</summary>
+public sealed record HitStopped(string Fighter, string Attacker, Cause By) : BattleEvent;
+
+/// <summary>A spell has laid a field over the whole battle, for so many whole turns; the same one again (<see cref="Battle.Fields"/>) lasts as long as the longer.</summary>
+public sealed record FieldLaid(string Fighter, BattleField Field, int Turns) : BattleEvent;
+
+/// <summary>A field's turns are over, or nobody is left who counts them.</summary>
+public sealed record FieldOver(BattleField Field) : BattleEvent;
+
+/// <summary>A boss resists what a spell would put on it. What the spell does else isn't touched by that.</summary>
+public sealed record SpellResisted(string Fighter, Cause Spell) : BattleEvent;
+
+/// <summary>A spell can't hold somebody in this way again yet (<paramref name="How"/>: <see cref="Magic.SpellPart.Hold.As"/>).</summary>
+public sealed record HoldWaits(string Fighter, string How, Cause Spell) : BattleEvent;
+
+/// <summary>Damage reaches nobody: something keeps all of it off <paramref name="Fighter"/>.</summary>
+public sealed record DamageKeptOff(string Fighter, Cause By) : BattleEvent;
+
+/// <summary>A blow ends something lasting before its time: it wakes one who sleeps. That it is over (<see cref="EffectEnded"/>) comes right after.</summary>
+public sealed record EffectBroken(string Fighter, TimedEffect Effect) : BattleEvent;
+
+/// <summary>A spell goes on to a second target, by what its caster holds (Lament). What it does there follows.</summary>
+public sealed record SpellCarried(string Fighter, string Target, Cause Spell, Cause By) : BattleEvent;
+
+/// <summary>A spell is cast a second time at once, for nothing, by what waited for it (Recursion). What it does then follows.</summary>
+public sealed record SpellRepeated(string Fighter, string? Target, Cause Spell, Cause By) : BattleEvent;
+
 /// <summary>A skill's die was rolled. Below its highest number nothing more happens and the skill stays ready.</summary>
 public sealed record DieRolled(string Fighter, int Roll, int Sides, Cause Skill) : BattleEvent;
 
@@ -262,8 +322,18 @@ public sealed record BloodSuppliesChanged(string Fighter, int Amount, int Left, 
 /// <summary>A turn meter is pushed on, or back (below 0).</summary>
 public sealed record MeterPushed(string Fighter, double Amount, Cause Cause) : BattleEvent;
 
+/// <summary>A turn meter isn't pushed back: the fighter can't be harmed so, or stands fast.</summary>
+public sealed record PushRefused(string Fighter, Cause Cause) : BattleEvent;
+
 /// <summary>A helpful effect is taken away before its time.</summary>
-public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent;
+public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent
+{
+    /// <summary>Who takes it for themselves; that it began for them (<see cref="EffectBegan"/>) comes right after, unless they have a better one. None: it is only gone.</summary>
+    public string? StolenBy { get; init; }
+}
+
+/// <summary>A spell that takes good effects away, and does nothing else to this one, found none.</summary>
+public sealed record NothingToDispel(string Fighter, Cause Cause) : BattleEvent;
 
 /// <summary>A weapon changes hands: it is in <paramref name="Fighter"/>'s pack now.</summary>
 public sealed record WeaponStolen(string Fighter, string From, string Item, Cause Cause) : BattleEvent;

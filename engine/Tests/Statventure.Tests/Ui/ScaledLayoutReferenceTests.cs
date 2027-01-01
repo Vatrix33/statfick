@@ -48,7 +48,7 @@ public class ScaledLayoutReferenceTests
 
     static UiDocument Build(LayoutFixture fixture, float pageZoom)
     {
-        var document = new UiDocument(TestFonts.Library);
+        var document = new UiDocument(fixture.Fonts);
         document.SetZoom(Scale, pageZoom);
         // The reference lays each fixture out in an iframe of its size in CSS px: under a page zoom that is more window units.
         document.SetViewport(fixture.Width * pageZoom, fixture.Height * pageZoom);

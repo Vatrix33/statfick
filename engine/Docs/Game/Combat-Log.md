@@ -257,6 +257,75 @@ Several of one name have numbers, on either side (GM5-133); a Battle Standard to
 | `WonUnhurt` | You finishes combat without taking damage. | You finish combat without taking damage. |
 | `WonUnhurt` | the same | Mira Fenwick finishes combat without taking damage. |
 
+**Spells: what goes by damage, healing and what is taken** (GM7 step A9; no old line for any of them)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `EffectDispelled` + `EffectBegan` | none | Umbral Hook steals Bandit Captain's Barkskin Tonic: you have it for 2 turns. |
+| `EffectDispelled` + `EffectBegan` | none | Umbral Hook steals your Barkskin Tonic: Bandit Captain has it now. |
+| `EffectDispelled` | none | Oblivion Needle unravels Bandit Captain's Barkskin Tonic. |
+| `NothingToDispel` | none | Dispel Magic finds no buff to end on Bandit Captain. |
+| `ManaLost` + `ManaRestored` | none | Dark Siphon siphons 12 Mana from Bandit Captain, of which you gain 5. |
+| `ManaLost` + `ManaRestored` | none | You give 39 Mana to Mira Fenwick, who gains 46. |
+| `EffectBegan` | none | Bandit Captain can't be healed for 2 turns. |
+
+**Spells: what waits for a blow, a turn or a spell** (GM7 step A10)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `SpellRepeated` | — | Recursion casts Fire Bolt a second time. |
+| `EffectBegan`, a charge | You enchants their next melee attack with Knocked. | Knocked charges your weapon for 1 attack. |
+| `EffectBegan`, a charge | — | Flame Blade charges Mira Fenwick's weapon for 2 turns. |
+| `EffectBegan`, a charge | — | Pierce In charges Bandit Captain's weapon for 3 attacks within 1 turn. |
+| `EffectBegan`, the next spell | — | Mana Focus waits for your next spell. |
+| `EffectBegan`, on an enemy | — | Suffocate takes hold of Bandit Captain for 2 turns. |
+| `EffectBegan`, on one's own side | You gains Burning Cloak for 2 turns. | You gain Burning Cloak for 2 turns. |
+| `HpLost` of a charge | Flame Blade deals 30 additional fire damage to Enemy 1. | Flame Blade deals 30 additional Fire damage to Bandit Captain. |
+| `HpLost` of an answer | Burning Cloak retaliates for 12 fire damage. | Burning Cloak deals 12 Fire damage to Bandit Captain. |
+
+**Spells: guards and wards** (GM7 step A11)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `SpellStopped`, swallowed | — | Spellstop swallows Fire Bolt: it does nothing to you. |
+| `SpellStopped`, turned back | — | Arcane Reversal turns Fire Bolt back on Bandit Captain. |
+| the same, where nothing of it can come back | — | Arcane Reversal swallows Fire Bolt: it does nothing to you. |
+| `SpellDrawn` | — | Lightning Rod draws Bandit Captain's Fire Bolt to Mira Fenwick. |
+| `ImageStruck`, an attack | — | Bandit Captain strikes Ice Mirror instead of you. |
+| `ImageStruck`, a spell | — | Fire Bolt strikes Ice Mirror instead of you. |
+| `HitStopped` | — | Aegis of Faith turns the hit on you aside: nothing of it takes hold. |
+| `EffectCured`, washed away | — | Tide Ward removes Burning from you. |
+| `EffectBegan`, a guard | You gains Spellstop for 10 turns. | Spellstop guards you against the next enemy spell within 3 turns. |
+| the same | — | Arcane Intercept guards Mira Fenwick against the next enemy spell within 1 turn. |
+| the same | — | Aegis of Faith guards you against the next hit of more than 20% of your maximum HP within 3 turns. |
+| the same | — | Tide Ward guards Mira Fenwick against the next debuff within 3 turns. |
+| the same | — | Dawn Shelter guards you against the next defeat within 2 turns. |
+| the same | — | Ice Mirror guards you against the next 2 attacks or spells aimed at you within 3 turns. |
+| `EffectBegan`, a rod | — | Lightning Rod draws enemy Lightning spells to Mira Fenwick for 3 turns. |
+| `EffectBegan`, a link | — | Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns. |
+| the same | — | Blood Link passes 30% of the damage you take on to Bandit Captain for 3 turns. |
+| the same | — | Sanguine Bond moves 50% of the damage Mira Fenwick takes to you for 2 turns. |
+| the same, on several | — | Superconductor links Bandit Captain and Highway Bandit 1 for 3 turns: 30% of the Lightning damage one of them takes is dealt to the others too. |
+| `HpLost` of a share (`Shared`) | — | Sunfire Brand passes 12 Fire damage on to Highway Bandit 1. |
+| `HpLost` as a barrier ends | — | Prism Aegis deals 50 Basic damage to Bandit Captain. |
+
+**Spells: turns and Action Points, who may do what** (GM7 step A24; no old line for any of them)
+
+| Event | The old line | The line now |
+| --- | --- | --- |
+| `LossAwaits` | none | Avalanche staggers Bandit Captain: 1 AP lost on their next turn. |
+| `ActionPointsLost` | none | Bandit Captain still reels from a spell and loses 1 AP. |
+| `ActionPointsLost` | none | You still reel from a spell and lose 2 AP. |
+| `LossRefused` | none | You shrug off Earthquake. |
+| `ActionPointsGained` | none | You recover 2 AP with Zephyr Execution. |
+| `MeterPushed` | none | Gale Spear brings Bandit Captain's next turn further away. |
+| `EffectBegan` | none | Bandit Captain can't flee for 2 turns. |
+| `EffectBegan` | none | You can't cast spells for 1 turn. |
+| `EffectBegan` | none | No single-target attack or spell can reach you for 1 turn. |
+| `EffectBegan` | none | You gain Elemental Screen for 3 turns. |
+| `EffectEnded` + `HpLost` | none | You lose 40 HP as Verdant Renewal ends. |
+| `EffectBegan` + `HpLost` | none | Bandit Captain gains Withering Touch for 2 turns.<br>Bandit Captain loses 40 HP to Withering Touch. |
+
 **The weather** (step A7; nobody sets one before GM7)
 
 | Event | The old line | The line now |

@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.cure": 1,
+    "spell.revive": 1
+  },
+  "name": "Phoenix Renewal",
+  "element": "fire",
+  "tier": 7,
+  "kind": "support",
+  "target": "any-ally",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 31,
+    "primary": "wisdom",
+    "primaryRatio": 1.82,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.52
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100
+    },
+    {
+      "$type": "spell.cure",
+      "to": "ally"
+    },
+    {
+      "$type": "spell.revive",
+      "to": "fallen-ally",
+      "percent": 100,
+      "maxHpPercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Call the phoenix on an ally: a fallen one rises with {power} HP plus {maxHp} of maximum HP; a living one is healed for {power} and cleansed of every debuff.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2920
+}

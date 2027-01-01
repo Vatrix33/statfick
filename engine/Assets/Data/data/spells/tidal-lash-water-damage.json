@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.condition": 1
+  },
+  "name": "Tidal Lash",
+  "element": "water",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 10,
+    "primary": "wisdom",
+    "primaryRatio": 0.62,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.damage",
+      "to": "other-enemies",
+      "when": {
+        "status": "soaked"
+      },
+      "percent": 40
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Lash one enemy with the tide for {power} Water damage; the water carries on to every other Soaked enemy for {2.percent} of that.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1092
+}
