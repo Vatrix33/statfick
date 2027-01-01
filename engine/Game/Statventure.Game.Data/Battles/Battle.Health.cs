@@ -113,11 +113,11 @@ public sealed partial class Battle
     /// Damage of its own, no hit's: what is left of it hurts (<see cref="Soak"/>), and whoever is at 0 HP then falls
     /// (<see cref="Settle"/>). Gives the HP lost.
     /// </summary>
-    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
+    double Lose(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         if (!fighter.Alive)
             return 0;
-        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves);
+        var lost = Soak(fighter, amount, elements, cause, by, pastGuards, leaves, shared);
         Settle(fighter, elements, by);
         return lost;
     }
@@ -134,7 +134,8 @@ public sealed partial class Battle
     /// The HP it can't take, from this one or from an ally who shares it: with 1 it defeats nobody, so nothing has to save a life. A barrier is spent all the same. Where it can take nothing, nobody
     /// shares it and nothing is used up against it.
     /// </param>
-    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0)
+    /// <param name="shared">It is a share of what somebody else took, by a link (<see cref="PassOn"/>).</param>
+    double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         amount = Math.Max(0, Math.Floor(amount));
         if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0)
@@ -146,11 +147,10 @@ public sealed partial class Battle
         }
         // Damage without anybody's doing counts as an enemy's.
         var hostile = by?.Side != fighter.Side;
-        if (!pastGuards && hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } cord } guard)
+        if (!pastGuards && SoftenedBy(fighter, amount, hostile) is var (cord, left))
         {
             fighter.Tally = fighter.Tally.Mark(FighterTally.FirstHitSoftened);
-            var left = Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, cord.Amount) / 100)));
-            Tell(new DamageSoftened(fighter.Id, amount - left, Of(guard.Item)));
+            Tell(new DamageSoftened(fighter.Id, amount - left, Of(cord)));
             amount = left;
         }
         if (amount == 0)
@@ -171,7 +171,7 @@ public sealed partial class Battle
             fighter.DamageSum += lost + diverted;
             fighter.DamageHistory = [.. fighter.DamageHistory.Concat(elements.Select(element => new DamageTaken(element, fighter.Turns))).TakeLast(DamageRemembered)];
         }
-        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1) });
+        Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1), Shared = shared });
         if (diverted > 0)
             TakeMana(fighter, diverted, lich!.Value.Cause, by);
         if (saved is not null)
@@ -186,6 +186,11 @@ public sealed partial class Battle
         PassOn(fighter, lost + diverted, moved, elements, by, leaves);
         return lost + diverted;
     }
+
+    // The Warding Cord that softens this damage, an enemy's first, and what it leaves of it; none: nothing does.
+    (GameItem Cord, double Left)? SoftenedBy(Fighter fighter, double amount, bool hostile) =>
+        hostile && amount > 0 && !fighter.Tally.Once.Contains(FighterTally.FirstHitSoftened) && ArtifactEffects<FirstHitGuardPercent>(fighter).FirstOrDefault() is { Effect: { } softens } worn
+            ? (worn.Item, Math.Max(0, Math.Floor(amount * (1 - Math.Min(100, softens.Amount) / 100)))) : null;
 
     /// <summary>What keeps one from falling, and at how many HP: it holds on to them, or falls and <paramref name="Rises"/>.</summary>
     sealed record Saviour(double Hp, Cause Cause, bool Rises = false)

@@ -78,6 +78,9 @@ public sealed record HpLost(string Fighter, double Amount, double Absorbed, stri
 {
     /// <summary>The other element of a blow that has two (a weapon with an elemental rune).</summary>
     public string? SecondElement { get; init; }
+
+    /// <summary>A share of what somebody else took, which a link passes on or moves (<see cref="BattleEffect.Link"/>).</summary>
+    public bool Shared { get; init; }
 }
 
 /// <summary>A fighter fell; <paramref name="By"/>: whose doing it is, if a fighter's.</summary>

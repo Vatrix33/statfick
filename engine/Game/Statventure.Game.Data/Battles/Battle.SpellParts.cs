@@ -17,6 +17,7 @@ public sealed partial class Battle
         var (part, caster) = (cast.Parts[at], cast.Caster);
         if (WaitsForAStep(part) || GivesNothing(cast, part))
             return;
+        AskLate(cast, at);
         switch (part)
         {
             case SpellPart.Damage hit:
@@ -159,13 +160,15 @@ public sealed partial class Battle
         return before.LastOrDefault(earlier => cast.Parts[earlier] is not SpellPart.PutStatus, before.FirstOrDefault(at));
     }
 
+    // The places of the statuses that come with a part for this one, its own too if it is one.
+    static IEnumerable<int> BroughtBy(Casting cast, int at, Fighter one) => Enumerable.Range(at, cast.Parts.Count - at)
+        .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at);
+
     // What a part brings to one it is for: the statuses that come with it.
     SpellTouch TouchOf(Casting cast, int at, Fighter one)
     {
-        var statuses = Enumerable.Range(at, cast.Parts.Count - at)
-            .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
-            .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = !cast.Returned };
+        var statuses = BroughtBy(cast, at, one).Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = cast.TurnedBack is null };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

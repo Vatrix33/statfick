@@ -83,6 +83,9 @@ public sealed partial class Battle
     /// <summary>What is added to what a part does for somebody, in percent (or in points of a lasting effect): what counts, counted as it was before the spell.</summary>
     static double MoreFor(IReadOnlyList<SpellMore>? more, Fighter who, Casting cast)
     {
+        // What a guard turned back is as large as it would have been for the guard's bearer, whose it is now.
+        if (cast.TurnedBack is { } first)
+            return MoreFor(more, cast.Caster, first);
         var (before, spell) = (cast.Before, cast.Numbers.Spell);
         var (was, caster) = (before.Find(who.Id) ?? who, before.Find(cast.Caster.Id)!);
         double CountOf(SpellMore one) => one.Per switch

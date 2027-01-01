@@ -393,7 +393,7 @@ sealed class BattleStory
         var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss or BattleEffect.Held { Effect: MaxHpPercent { Amount: > 0 } })?.Effect;
         return effect switch
         {
-            _ when IsShare(cause) => $"{cause.Name} passes {Damage(lost, named: true)} on to {who.Them}.",
+            _ when lost.Shared => $"{cause.Name} passes {Damage(lost, named: true)} on to {who.Them}.",
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
             BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from {cause.Name}.",
             BattleEffect.DelayedLoss or BattleEffect.Held => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
@@ -538,11 +538,6 @@ sealed class BattleStory
         }
         return Note($"{name} {(link.Moves ? "moves" : "passes")} {what} {who.Them} {who.Does("take")} {(link.Moves ? "" : "on ")}to {(link.Onto is { } id ? Named(id).Them : OfParty(began.Fighter) ? "every ally" : "every other enemy")}{turns}.");
     }
-
-    // Whether what hurts somebody is a share of what somebody else took: the link is on that one, or something in these events took it away.
-    bool IsShare(Cause cause) => _battle.Fighters.SelectMany(fighter => fighter.Effects).Concat(_events.Select(one => one switch
-        { EffectBegan began => began.Effect, EffectEnded ended => ended.Effect, EffectCured cured => cured.Effect, EffectDispelled dispelled => dispelled.Effect, _ => null }).OfType<TimedEffect>())
-        .Any(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Link);
 
     // What a passive gives comes with every blow, or stands from the beginning: its icon says it. A skill's effect is one sentence for all
     // whom it reaches.

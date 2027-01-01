@@ -161,7 +161,7 @@ public sealed partial class Battle
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
                 Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
-                foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
+                foreach (var foe in OthersOf(caster, target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
@@ -177,7 +177,7 @@ public sealed partial class Battle
             Give(target, struck);
         var share = dealt * Of(reaction.OthersPercent) / 100;
         if (share > 0)
-            foreach (var foe in FoesOf(caster).Where(foe => foe != target && foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
+            foreach (var foe in OthersOf(caster, target).Where(foe => foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
             {
                 if (!caster.Alive)
                     return;

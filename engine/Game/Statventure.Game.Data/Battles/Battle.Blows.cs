@@ -171,7 +171,7 @@ public sealed partial class Battle
         var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
         // One that strikes an image strikes nobody, with either hand.
-        var image = StrikesImage(attacker, target, CauseOf(attacker, loadout.Primary));
+        var image = IsCaught(attacker, target, loadout.Primary, CauseOf(attacker, loadout.Primary));
         var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge);
         SpendAttack(attacker, loadout.Primary);
         if (!image && loadout.OffHand is { } second && target.Alive && attacker.Alive)
@@ -300,11 +300,8 @@ public sealed partial class Battle
     // Gives whether it landed.
     bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
     {
-        Strikes(attacker, KindOf(weapon));
+        var boost = StrikeMade(attacker, weapon, offHand);
         var numbers = NumbersOf(attacker, weapon);
-        var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
-        if (boost is not null)
-            attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
         var chance = CritChance(attacker, target, weapon, numbers);
         if (!NeverMisses(target, numbers) && (!Roll(HitChance(attacker, target, weapon, numbers, hitPercent)) || Eludes(target, weapon)))
         {
@@ -371,6 +368,17 @@ public sealed partial class Battle
                     Hurt(new(Math.Max(1, JsNumbers.Round(dealt * turning.Percent / 100)), [turning.Element], HitKind.Spell, target, cause), attacker);
         SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
         return true;
+    }
+
+    // A strike is made, whatever it hits or misses: what waits for the next one has met it (GM7-97), and a weapon that counts its attacks has one more.
+    // Gives what the weapon counts them for.
+    FifthAttackBoost? StrikeMade(Fighter attacker, Weapon weapon, bool offHand)
+    {
+        Strikes(attacker, KindOf(weapon));
+        var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
+        if (boost is not null)
+            attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
+        return boost;
     }
 
     /// <summary>

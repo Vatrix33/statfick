@@ -14,9 +14,18 @@ public sealed partial class Battle
         /// <summary>The rod that draws all it does to enemies, with the effect that says so; none: it strikes whom it is for.</summary>
         public (Fighter Bearer, TimedEffect Timed)? Rod { get; init; }
 
-        /// <summary>It comes back from a guard on whoever cast it: it always arrives, sets off no reaction (GM7-P9) and meets no guard that could send it on.</summary>
-        public bool Returned { get; init; }
+        /// <summary>
+        /// The cast this one was before a guard turned it back on whoever cast it; none: it goes its way. What comes back always arrives, sets off no reaction (GM7-P9) and meets no guard that could send it on.
+        /// </summary>
+        public Casting? TurnedBack { get; init; }
 
+        /// <summary>What it has in common with the rest of the same spell; none: nobody casts it at anybody, and no guard is asked.</summary>
+        public WholeSpell? Whole { get; init; }
+    }
+
+    /// <summary>One spell as guards see it: what it does to its target and to a second one (Lament's), and all that comes back of it.</summary>
+    sealed class WholeSpell
+    {
         /// <summary>Those whose guards were asked, and those it does nothing to by that, each with the share of its power that comes back, in percent.</summary>
         public HashSet<Fighter> AskedGuard { get; } = [];
         public Dictionary<Fighter, double> KeptOff { get; } = [];
@@ -31,7 +40,8 @@ public sealed partial class Battle
     // The hit that lands now: what a share of its damage meets, and which part of it is of which of its elements.
     Hit? _landing;
 
-    static bool IsOf(Casting? cast, Hit hit) => cast is not null && hit.By == cast.Caster && hit.Cause == cast.Cause;
+    // Whether a hit is the cast's: one of its own, or what a reaction it sets off carries of one to others (Electrocute).
+    static bool IsOf(Casting? cast, Hit hit) => cast is not null && hit.By == cast.Caster && (hit.Cause == cast.Cause || hit.Cause.Kind == CauseKind.Reaction);
 
     // ---------- A whole spell ----------
 
@@ -39,28 +49,29 @@ public sealed partial class Battle
     /// A cast comes to whoever it is for: first what keeps it off them (step 7), an enemy's guard and then an image, for all of them in the battle's order before anything
     /// happens; then what it does (<see cref="Happens"/>); then what a rod regains by it.
     /// </summary>
-    void Comes(Casting cast) => AsOne(cast, () =>
-    {
-        foreach (var foe in FoesOf(cast.Caster).Where(foe => foe == cast.Target || cast.Parts.Any(part => IsForSeveral(part) && RecipientsOf(cast, part).Contains(foe))).ToList())
-            if (cast.Caster.Alive && foe.Alive && KeepsOff(cast, foe))
-                Return(cast, foe, [.. cast.Parts.Where(part => part.To == (foe == cast.Target ? SpellPart.Target : SpellPart.OtherEnemies) || part.To == SpellPart.AllEnemies)]);
-        if (!cast.Caster.Alive)
-            return;
-        Happens(cast);
-        if (cast.Rod is ({ Alive: true } rod, { Effect: BattleEffect.DrawSpells { ManaPercent: > 0 } draws } timed))
-            RestoreMana(rod, SpellNumbers.Down(cast.DealtTo.GetValueOrDefault(rod) * draws.ManaPercent / 100), Of(timed));
-    });
-
-    static bool IsForSeveral(SpellPart part) => part.To is SpellPart.AllEnemies or SpellPart.OtherEnemies && !WaitsForAStep(part);
-
-    // All that a cast does as one: a ward against so many spells has met one, whatever the number of its hits (L3).
-    void AsOne(Casting cast, Action plays)
+    void Comes(Casting cast)
     {
         var outer = _casting;
         _casting = cast;
-        plays();
+        foreach (var foe in FoesOf(cast.Caster).ToList())
+        {
+            List<SpellPart> its = [.. cast.Parts.Where(part => part.To is SpellPart.Target or SpellPart.AllEnemies or SpellPart.OtherEnemies && !WaitsForAStep(part) && RecipientsOf(cast, part).Contains(foe))];
+            if (cast.Caster.Alive && (foe == cast.Target || its.Count > 0) && KeepsOff(cast, foe, its))
+                Return(cast, foe, its);
+        }
+        if (cast.Caster.Alive)
+        {
+            Happens(cast);
+            if (cast.Rod is ({ Alive: true } rod, { Effect: BattleEffect.DrawSpells { ManaPercent: > 0 } draws } timed))
+                RestoreMana(rod, SpellNumbers.Down(cast.DealtTo.GetValueOrDefault(rod) * draws.ManaPercent / 100), Of(timed));
+        }
         _casting = outer;
-        foreach (var one in cast.Hurt)
+    }
+
+    // A spell is over: a ward against so many of them has met one, whatever the number of its hits (L3).
+    static void IsOver(WholeSpell whole)
+    {
+        foreach (var one in whole.Hurt)
             if (one.Effects.Any(IsForSpells))
                 one.Effects = [.. one.Effects.SelectMany<TimedEffect, TimedEffect>(timed => !IsForSpells(timed) ? [timed]
                     : ((BattleEffect.Held)timed.Effect).Hits is > 1 and var spells ? [timed with { Effect = (BattleEffect.Held)timed.Effect with { Hits = spells - 1 } }] : [])];
@@ -70,60 +81,84 @@ public sealed partial class Battle
     static bool IsForSpells(TimedEffect timed) => timed.Effect is BattleEffect.Held { Hits: not null, Effect: IncomingAttackDamagePercent { AttackKinds: ["spell"] } };
 
     /// <summary>
-    /// Whether a cast does nothing to an enemy: a guard of theirs swallows it or turns it back, or it strikes an image of theirs if it is for them alone. Asked once in a cast,
+    /// Whether a cast does nothing to an enemy: a guard of theirs swallows it or turns it back, or it strikes an image of theirs if it is for them alone. Asked once in a spell,
     /// and one guard is used; what else of the spell is for them passes them by as well. They are as one it missed. (What comes back is played without asking: <see cref="Return"/>.)
     /// </summary>
-    bool KeepsOff(Casting cast, Fighter foe)
+    /// <param name="its">What it would do to them now: one of which nothing can come back isn't told as turned back.</param>
+    bool KeepsOff(Casting cast, Fighter foe, IReadOnlyList<SpellPart> its)
     {
-        if (cast.AskedGuard.Add(foe))
+        if (cast.Whole is not { } whole)
+            return false;
+        if (whole.AskedGuard.Add(foe))
         {
             if (foe.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.SpellGuard) is { Effect: BattleEffect.SpellGuard guard } laid)
             {
                 TakeOff(foe, laid);
-                Tell(new SpellStopped(foe.Id, cast.Caster.Id, cast.Cause, guard.ReflectPercent > 0, Of(laid)));
+                Tell(new SpellStopped(foe.Id, cast.Caster.Id, cast.Cause, guard.ReflectPercent > 0 && its.Any(CanComeBack), Of(laid)));
                 RestoreMana(foe, SpellNumbers.Down(cast.Numbers.Mana * guard.ManaPercent / 100), Of(laid));
-                cast.KeptOff[foe] = guard.ReflectPercent;
+                whole.KeptOff[foe] = guard.ReflectPercent;
             }
             else if (foe == cast.Target && StrikesImage(cast.Caster, foe, cast.Cause))
-                cast.KeptOff[foe] = 0;
-            if (cast.KeptOff.ContainsKey(foe))
-                cast.Missed.Add(foe);
+                whole.KeptOff[foe] = 0;
         }
-        return cast.KeptOff.ContainsKey(foe);
+        if (!whole.KeptOff.ContainsKey(foe))
+            return false;
+        cast.Missed.Add(foe);
+        return true;
     }
+
+    // A weapon a spell strikes with stays in its bearer's hand.
+    static bool CanComeBack(SpellPart part) => part is not SpellPart.WeaponAttack;
 
     // Whom a strike that is drawn finds: nobody, if a guard of theirs keeps the spell off. A strike of one that is turned back comes back alone, with what it brings.
     IEnumerable<Fighter> Found(Casting cast, SpellPart part, IEnumerable<Fighter> drawn)
     {
+        var at = cast.Parts.TakeWhile(other => !ReferenceEquals(other, part)).Count();
         foreach (var one in drawn)
-        {
             // One it does nothing to by its condition isn't asked.
-            if (!Holds(part.When, one, cast) || !KeepsOff(cast, one))
-            {
+            if (Holds(part.When, one, cast) && WithItsStatuses(cast, at, one) is var its && KeepsOff(cast, one, its))
+                Return(cast, one, its.Select(each => each is SpellPart.Damage hit ? hit with { Strikes = null } : each));
+            else
                 yield return one;
-                continue;
-            }
-            var brought = cast.Parts.SkipWhile(other => !ReferenceEquals(other, part)).Skip(1).Where(later => later is SpellPart.PutStatus && Brings(part, later));
-            Return(cast, one, [part is SpellPart.Damage hit ? hit with { Strikes = null } : part, .. brought]);
-        }
     }
+
+    // A part for several as it plays: whoever it is for only since something has happened (one has fallen: "if it dies, every other enemy is Withered") is asked now, as a drawn
+    // strike asks whom it finds. All others were asked before the spell did anything (Comes), and what was for them then has come back.
+    void AskLate(Casting cast, int at)
+    {
+        var part = cast.Parts[at];
+        if (part.To is not (SpellPart.AllEnemies or SpellPart.OtherEnemies) || cast.Whole is not { } whole)
+            return;
+        foreach (var foe in WithinReachOf(cast.Caster).Where(foe => IsReached(cast, foe) && (foe != cast.Target || part.To == SpellPart.AllEnemies) && Holds(part.When, foe, cast)
+            && (part.When?.Defeated == true || !whole.AskedGuard.Contains(foe)) && (part is not SpellPart.PutStatus || BringerOf(cast, at, foe) == at)).ToList())
+            if (cast.Caster.Alive && WithItsStatuses(cast, at, foe) is var its && KeepsOff(cast, foe, its))
+                Return(cast, foe, its);
+    }
+
+    // A part, with the statuses that come with it for this one.
+    static List<SpellPart> WithItsStatuses(Casting cast, int at, Fighter one) => [cast.Parts[at], .. BroughtBy(cast, at, one).Where(later => later != at).Select(later => cast.Parts[later])];
 
     /// <summary>
     /// What a spell would have done to one whose guard turns it back, it does to its caster, with a share of its power, as theirs: its hits and all they bring, not what it
-    /// gives its own caster. Its conditions are asked of its caster, whom it strikes now. A weapon it strikes with stays in its bearer's hand.
+    /// gives its own caster. What its parts ask, and what they do more, is as it was for the bearer of that guard (<see cref="MoreFor"/>). A weapon it strikes with stays in its bearer's hand.
     /// </summary>
-    void Return(Casting cast, Fighter bearer, IReadOnlyList<SpellPart> parts)
+    /// <param name="parts">What it would have done to them now.</param>
+    void Return(Casting cast, Fighter bearer, IEnumerable<SpellPart> parts)
     {
-        if (cast.KeptOff[bearer] <= 0)
+        var percent = cast.Whole!.KeptOff[bearer];
+        if (percent <= 0)
             return;
-        var back = new Casting(bearer, cast.Numbers with { Power = SpellNumbers.Exact(cast.Numbers.Power * cast.KeptOff[bearer] / 100) },
-            [.. parts.Where(part => part is not SpellPart.WeaponAttack).Select(part => part with { To = SpellPart.Target })], cast.Cause, cast.Caster, cast.Before) { Returned = true, Paid = cast.Paid };
+        var back = new Casting(bearer, cast.Numbers with { Power = SpellNumbers.Exact(cast.Numbers.Power * percent / 100) },
+            [.. parts.Where(CanComeBack).Select(part => part with { To = SpellPart.Target, When = null })], cast.Cause, cast.Caster, cast.Before)
+        {
+            TurnedBack = cast, Whole = cast.Whole, Paid = cast.Paid, Dealt = SpellNumbers.Exact(cast.Dealt * percent / 100),
+        };
         back.Asked.Add(cast.Caster);
         // No coat sends on what has come back.
-        var outer = _reflecting;
-        _reflecting = true;
-        AsOne(back, () => Happens(back));
-        _reflecting = outer;
+        var (outer, reflecting) = (_casting, _reflecting);
+        (_casting, _reflecting) = (back, true);
+        Happens(back);
+        (_casting, _reflecting) = (outer, reflecting);
     }
 
     // An attack or a spell aimed at one alone may strike an image of theirs instead: one draw, and one image fewer whatever it strikes.
@@ -137,6 +172,15 @@ public sealed partial class Battle
         if (caught)
             Tell(new ImageStruck(target.Id, attacker.Id, attack, Of(laid)));
         return caught;
+    }
+
+    // The same of an attack with a weapon, which is made all the same, as one that misses is.
+    bool IsCaught(Fighter attacker, Fighter target, Weapon weapon, Cause attack)
+    {
+        if (!StrikesImage(attacker, target, attack))
+            return false;
+        StrikeMade(attacker, weapon, offHand: false);
+        return true;
     }
 
     // ---------- The rod ----------
@@ -168,24 +212,39 @@ public sealed partial class Battle
     // Whether what a cast does to enemies reaches this one: with a rod only the rod.
     static bool IsReached(Casting cast, Fighter foe) => cast.Rod is not ({ } rod, _) || foe == rod;
 
+    // The others of a target's side whom what a reaction does beside it reaches: none whom a guard keeps the spell from, and beside a rod nobody (L6).
+    IEnumerable<Fighter> OthersOf(Fighter caster, Fighter target) =>
+        FoesOf(caster).Where(foe => foe != target && (_casting is not { } cast || cast.Caster != caster || cast.Whole?.KeptOff.ContainsKey(foe) != true && IsReached(cast, foe)));
+
     // What a rod changes of the spell it drew.
     double RodPercent(Hit hit, Fighter target) => IsOf(_casting, hit) && _casting!.Rod is ({ } rod, { Effect: BattleEffect.DrawSpells draws }) && target == rod ? draws.Percent : 0;
 
     // ---------- One hit, one debuff, one defeat ----------
 
-    // What is left of a hit's damage where a guard may stop it: all of it, or nothing if it would take more HP than a share of the maximum. What barriers take isn't HP.
+    // What is left of a hit's damage where a guard may stop it: all of it, or nothing if it would take more HP than a share of the maximum.
     double Unguarded(Hit hit, Fighter target, double amount)
     {
         if (Math.Floor(amount) <= 0 || hit.By.Side == target.Side)
             return amount;
         if (hit.Kind == HitKind.Spell && IsOf(_casting, hit))
-            _casting!.Hurt.Add(target);
-        var hurts = Math.Floor(TakeBurden(target, amount)?.Kept ?? amount) - (hit.PastBarriers ? 0 : target.BarrierTotal);
+            _casting!.Whole?.Hurt.Add(target);
+        if (!target.Bears<BattleEffect.HitGuard>())
+            return amount;
+        var hurts = OwnLoss(hit, target, amount);
         if (target.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.HitGuard guard && hurts > SpellNumbers.Exact(MaximaOf(target).Hp * guard.OverMaxHpPercent / 100)) is not { } laid)
             return amount;
         TakeOff(target, laid);
         Tell(new HitStopped(target.Id, hit.By.Id, Of(laid)));
         return 0;
+    }
+
+    // What a hit would take of somebody's own HP, in Soak's order and with nothing used up: not what a Connected Balancer's allies take, what a Warding Cord softens, what barriers hold
+    // or what a link moves to somebody else.
+    double OwnLoss(Hit hit, Fighter target, double amount)
+    {
+        amount = TakeBurden(target, amount)?.Kept ?? Math.Floor(amount);
+        amount = (SoftenedBy(target, amount, hostile: true)?.Left ?? amount) - (hit.PastBarriers ? 0 : target.BarrierTotal);
+        return amount - MovedOff(target, amount, hit.Elements).Sum(share => share.Amount);
     }
 
     // Whether a harmful effect that would take hold now is washed away at once. It is a cure that comes with it, no immunity: what no immunity keeps off goes too, what nothing
@@ -239,7 +298,7 @@ public sealed partial class Battle
         var links = lost > 0 ? fighter.Effects.Where(timed => timed.Effect is BattleEffect.Link { Moves: false }).ToList() : [];
         _sharing = true;
         foreach (var (to, amount, cause) in moved)
-            Lose(to, amount, elements, cause, by, leaves: leaves);
+            Lose(to, amount, elements, cause, by, leaves: leaves, shared: true);
         foreach (var timed in links)
         {
             var link = (BattleEffect.Link)timed.Effect;
@@ -250,7 +309,7 @@ public sealed partial class Battle
                     Lose(other, AmountOf(new(share, its, LandedOf(elements) is { Magic: false } ? HitKind.Extra : HitKind.Reaction, whose ?? fighter, Of(timed))
                     {
                         Settled = true, SecondShare = its.Count == elements.Count ? LandedOf(elements)?.SecondShare ?? 0 : 0,
-                    }, other), its, Of(timed), whose, leaves: leaves);
+                    }, other), its, Of(timed), whose, leaves: leaves, shared: true);
         }
         _sharing = false;
     }
@@ -295,7 +354,7 @@ public sealed partial class Battle
         return link.Onto != SpellPart.OtherEnemies && (onto is null || onto == one || cast.Missed.Contains(onto)) ? null
             : new(onto?.Id, link.Percent, link.Elements is { Count: > 0 } its ? its : null, link.Moves)
             {
-                Linked = onto is null && (IsOnSeveral(link) || cast is { Returned: true, Target: not null, Numbers.Spell.Target: Spell.Nobody }),
+                Linked = onto is null && (IsOnSeveral(link) || cast is { TurnedBack: not null, Numbers.Spell.Target: Spell.Nobody }),
             };
 
         static bool IsOnSeveral(SpellPart part) => part.To is SpellPart.AllEnemies or SpellPart.OtherEnemies or SpellPart.AllAllies or SpellPart.OtherAllies;

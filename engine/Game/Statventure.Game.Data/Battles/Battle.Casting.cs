@@ -112,12 +112,14 @@ public sealed partial class Battle
             LetGo(caster);
         if (parts.Any(part => part is SpellPart.Damage))
             Strikes(caster, HitKind.Spell);
-        Comes(new(caster, numbers, parts, cause, target, before) { Paid = paid, Rod = rod });
+        var whole = new WholeSpell();
+        Comes(new(caster, numbers, parts, cause, target, before) { Paid = paid, Rod = rod, Whole = whole });
         if (second is { Alive: true } && caster.Alive)
         {
             Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-            Comes(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid });
+            Comes(new(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid, Whole = whole });
         }
+        IsOver(whole);
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);
     });
@@ -159,7 +161,7 @@ public sealed partial class Battle
     void Happens(Casting cast)
     {
         // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). One a guard keeps off them does nothing to them alone.
-        if (cast.Target is { } target && target.Side != cast.Caster.Side && !cast.KeptOff.ContainsKey(target) && Misses(cast, target))
+        if (cast.Target is { } target && target.Side != cast.Caster.Side && cast.Whole?.KeptOff.ContainsKey(target) != true && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();

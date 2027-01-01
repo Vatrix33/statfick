@@ -361,10 +361,11 @@ public class BattleStoryTests
         Says(None, "Fire Bolt strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, FireBolt, Laid("Ice Mirror"))),
         Says(None, "Aegis of Faith turns the hit on you aside: it does no damage.", new HitStopped(You, Foe, Laid("Aegis of Faith"))),
         Says(None, "Tide Ward removes Burning from you.", new EffectCured(You, new("status:burning", "Burning", Status("burning")), Laid("Tide Ward"))),
-        // A share of what somebody else takes, while the link is there and as it ends.
+        // A share of what somebody else takes, whether the link is still there or the battle is over and took it with it.
         Says(None, "Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns. / Sunfire Brand passes 12 Fire damage on to Highway Bandit 1.",
-            Began(Foe, "Sunfire Brand", "Sunfire Brand", new BattleEffect.Link(null, 30, ["fire"], false), 3, You), Lost(Other, 12, Laid("Sunfire Brand"), You, element: "fire")),
-        Says(None, "Sanguine Bond passes 6 damage on to you.", new EffectEnded(Mira, new("Sanguine Bond", "Sanguine Bond", new BattleEffect.Link(You, 50, null, true))), Lost(You, 6, Laid("Sanguine Bond"), Foe)),
+            Began(Foe, "Sunfire Brand", "Sunfire Brand", new BattleEffect.Link(null, 30, ["fire"], false), 3, You), Lost(Other, 12, Laid("Sunfire Brand"), You, element: "fire") with { Shared = true }),
+        Says(None, "Sanguine Bond passes 6 damage on to you.", Lost(You, 6, Laid("Sanguine Bond"), Foe) with { Shared = true }),
+        Says(None, "You lose 6 HP to Sanguine Bond.", Lost(You, 6, Laid("Sanguine Bond"), Foe)),
         Says(None, "You gain Elemental Screen for 3 turns.", Began(You, "spell:elemental-screen", "Elemental Screen", new BattleEffect.Held(new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"] }), 3, You)),
         Says(None, "You gain Watchtower for 2 turns.", Began(You, "watchtower", "Watchtower", new BattleEffect.DamagePercent(10), 2, You)),
         Says("You is stunned by Rally the Line.", "You are stunned by Rally the Line.", Began(You, "hero:rally:stun", "Stunned", new BattleEffect.Stun(), 1, Foe)),

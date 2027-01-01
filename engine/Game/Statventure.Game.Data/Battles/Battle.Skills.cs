@@ -137,7 +137,7 @@ public sealed partial class Battle
         if (sweep)
             target = Redirected(user, target, KindOf(weapon));
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
-        var landed = (sweep || !StrikesImage(user, target, cause)) && Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
+        var landed = (sweep || !IsCaught(user, target, weapon, cause)) && Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
         if (landed)
             GiveBack(user, strike.RefundAp, cause);
         else if (strike.MissEndsTurn && _current == user.Id && ActionPoints > 0)
