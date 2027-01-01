@@ -140,7 +140,8 @@ public sealed partial class Battle
     bool Becomes(Fighter fighter, TimedEffect laid, Cause cause)
     {
         var status = (BattleEffect.Status)laid.Effect;
-        if (status.Kind.Becomes is not { } next || status.Stacks < status.Kind.MostStacks)
+        // On some it takes fewer.
+        if (status.Kind.Becomes is not { } next || status.Stacks < ClassEffects<StatusFullAt>(fighter).Where(sooner => sooner.Effect.Status == status.Id).Select(sooner => sooner.Effect.Stacks).Append(status.Kind.MostStacks).Min())
             return false;
         var turned = Made(fighter, next, 1, null, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
         if (Refuses(fighter, turned))

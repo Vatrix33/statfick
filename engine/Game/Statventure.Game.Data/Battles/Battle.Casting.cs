@@ -70,8 +70,7 @@ public sealed partial class Battle
         {
             if (Rules.Creature(summon.Creature) is null)
                 return Refusal.NoSuchCreature;
-            // The side's, whoever called it (R 26).
-            if (AlliesOf(caster).Count(ally => ally.SummonedBy is not null && ally.CalledAs == summon.Creature) >= summon.MostActive)
+            if (IsCrowded(caster, spell, summon))
                 return Refusal.TooManySummons;
         }
         if (!Rules.PlaysUnfinishedSpells && LaterSteps.Of(cast, parts).Count > 0)
@@ -98,6 +97,7 @@ public sealed partial class Battle
         target = target is null ? null : Redirected(caster, target, HitKind.Spell);
         second = second is null ? null : Redirected(caster, second, HitKind.Spell);
         var before = parts.Any(Asks) ? new Battle(this) : this;
+        _arrived.Clear();
         // Told before its price, as a skill is.
         Tell(new SpellCast(caster.Id, target?.Id, cause, numbers.ActionPoints, ActionPoints));
         TakeMana(caster, numbers.Mana, cause, caster);

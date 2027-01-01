@@ -285,7 +285,7 @@ public sealed partial class Battle
         var twice = !offHand && EffectsOf<SecondStrike>(weapon).FirstOrDefault() is { } second ? 1 - second.Amount / 100 : 1;
         var share = weapon.Item?.ElementShare;
         var element = attacker.Traits.AttackElement ?? weapon.Item?.Element ?? Physical;
-        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice), share is null ? [element] : [element, share.Element],
+        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice) + EachHitMore(attacker), share is null ? [element] : [element, share.Element],
             KindOf(weapon), attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),

@@ -86,8 +86,12 @@ public sealed partial class Battle
     /// </summary>
     public int? WeatherTurnsLeft => _set is { By: { } by, Ends: { } ends } && Find(by) is { } counts ? Math.Max(0, ends - counts.Turns - WholeTurns(counts)) : null;
 
-    /// <summary>What lasts on a fighter adds up to, with what the weather changes for everybody (no points of Accuracy nor Action Points: <see cref="BattleStatus.Kinds"/>).</summary>
-    TimedTotals TimedOf(Fighter fighter) => ReferenceEquals(_air.Totals, TimedTotals.None) ? fighter.Timed : fighter.Timed.And(_air.Totals);
+    /// <summary>What lasts on a fighter adds up to, with what the weather changes for everybody and what those who were called hold for it (no points of Accuracy nor Action Points: <see cref="BattleStatus.Kinds"/>).</summary>
+    TimedTotals TimedOf(Fighter fighter)
+    {
+        var totals = ReferenceEquals(_air.Totals, TimedTotals.None) ? fighter.Timed : fighter.Timed.And(_air.Totals);
+        return HeldFor(fighter).Select(held => held.Timed).ToList() is { Count: > 0 } held ? totals.And(TimedTotals.Of(held)) : totals;
+    }
 
     // The factor the weather gives a spell, after everything else (GM5-P10). A share of one that has landed, and one a coat sends
     // back, have it in them.
