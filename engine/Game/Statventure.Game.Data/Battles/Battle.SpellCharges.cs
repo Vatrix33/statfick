@@ -226,7 +226,7 @@ public sealed partial class Battle
     {
         var part when WaitsForAStep(part) || GivesNothing(cast, part) => false,
         SpellPart.Drain or SpellPart.ManaBurn or SpellPart.Damage { DamagePercent: not null } => false,
-        SpellPart.Summon call => !IsCrowded(cast.Caster, cast.Cause.Id, call),
+        SpellPart.Summon call => HasRoom(cast.Caster, cast.Cause.Id, call),
         SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
         SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
         { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => OpponentsOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),

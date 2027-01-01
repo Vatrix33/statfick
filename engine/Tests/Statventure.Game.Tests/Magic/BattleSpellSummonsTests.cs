@@ -187,6 +187,54 @@ public class BattleSpellSummonsTests
         Assert.Equal(OwnBlow, Blow(Swing(table, foe, Lands, Plain), foe), 8.0);
     }
 
+    /// <summary>What a spell of its own strikes at the start of its later turns is as its cast's (GM7-23), and so as much larger: the three spells the game has that do so, each from its record.</summary>
+    [Theory]
+    [InlineData("ball-lightning-lightning-damage", 0, 1000, Hits, Hits, Fails)]
+    [InlineData("null-star-basic-damage", 1000, 550, Hits, Comes)]
+    [InlineData("arcane-cataclysm-basic-damage", 1000, 500, Hits)]
+    public void ItsSpellsLaterStrikesAreLargerToo(string spell, double atOnce, double later, params double[] draws)
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begins(new Dictionary<string, Spell> { [Id] = Summons(), ["later"] = Known(spell) }, null, hero, foe);
+        var beast = Called(table);
+        Knowing(beast, new KnownSpell { Id = "later" });
+        HasMana(beast, 10);
+        table.UntilNextTurnOf(beast);
+        Assert.Equal(atOnce > 0 ? atOnce + 250 : 0, Damage(Casting(table, "later", null, atOnce > 0 ? [Hits] : []), foe));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal((later + 250, beast.Id), Losses(table.UntilNextTurnOf(beast, draws), "foe").Select(lost => (lost.Amount, lost.By)).Single());
+    }
+
+    /// <summary>So is its healing at its turns' start. Not what somebody else's spell does there, though the creature does it in their stead once they have fallen; nor what an enemy loses by its spell at their own turns, nor an answer.</summary>
+    [Fact]
+    public void OnlyItsOwnLaterStrikesAre()
+    {
+        static At Later(string to, params SpellPart[] then) => new() { To = to, At = At.TurnStart, Turns = 9, Then = then };
+        var spells = new Dictionary<string, Spell>
+        {
+            [Id] = Summons(), ["own"] = Casts(Spell.Nobody, Later(SpellPart.Self, Heals(SpellPart.Self, 10))), ["given"] = Casts(Spell.Ally, Later(SpellPart.Ally, Strikes(SpellPart.AllEnemies, 20))),
+            ["toll"] = Casts(Spell.Enemy, Later(SpellPart.Target, Strikes(SpellPart.Bearer, 30))), ["ward"] = Casts(Spell.Nobody, new At { To = SpellPart.Self, At = At.Struck, Turns = 9, Then = [Strikes(SpellPart.Other, 40)] }),
+        }.ToDictionary(one => one.Key, one => one.Value with { ActionPoints = 1 });
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begins(spells, null, hero, Friend(), foe);
+        var beast = Called(table);
+        Casting(table, "given", beast);
+        Knowing(beast, new KnownSpell { Id = "own" }, new KnownSpell { Id = "toll" }, new KnownSpell { Id = "ward" });
+        HasMana(beast, 30);
+        var start = table.UntilNextTurnOf(beast, Hits);
+        Assert.Equal((200, "hero"), Losses(start, "foe").Select(lost => (lost.Amount, lost.By)).Single());
+        foreach (var (spell, target) in new[] { ("own", null), ("toll", foe), ("ward", null) })
+            Casting(table, spell, target, target is null ? [] : [Hits]);
+        Assert.Equal(300, Damage(table.UntilNextTurnOf(foe), foe));
+        Assert.Equal(400, Damage(Swing(table, beast, Lands, Plain), foe));
+        Fells(table, foe, hero);
+        Hurt(beast, 1000);
+        start = table.UntilNextTurnOf(beast, Hits);
+        // (At the foe's turn the toll once more, then at the creature's own its caller's strike and its healing.)
+        Assert.Equal([(300, beast.Id), (200, beast.Id)], Losses(start, "foe").Select(lost => (lost.Amount, lost.By)));
+        Assert.Equal(350, Healed(start, beast.Id));
+    }
+
     // ---------- How many ----------
 
     /// <summary>As many of its spell's as it says, on the caster's side, whoever called them and whoever still stands (R 26, table L9); at its limit it can't be cast.</summary>
@@ -256,6 +304,32 @@ public class BattleSpellSummonsTests
         Assert.Equal(100, table.Battle.Fighters.Count);
         var happened = table.CastAgain(hero);
         Assert.Equal((0, 1, 10), (happened.OfType<Summoned>().Count(), happened.OfType<SpellCast>().Count(), hero.MaxMana - hero.Sheet.Mana));
+    }
+
+    /// <summary>Nor by a second cast: Recursion casts it again only where somebody can still come, and nothing is told where nobody can.</summary>
+    [Theory]
+    [InlineData(98, 2, 1)]
+    [InlineData(99, 1, 0)]
+    [InlineData(100, 0, 0)]
+    public void NoSecondCastCallsInACrowdOfAHundred(int stand, int come, int again)
+    {
+        var (hero, foe) = (Minded(Hero()), Foe());
+        var table = Begins(new Dictionary<string, Spell> { [Id] = Known("recursion-basic-support"), ["beast"] = Casts(Spell.Nobody, Calls() with { MostActive = 5 }) }, null, [hero, foe, .. Enumerable.Range(0, stand - 2).Select(i => Foe(id: $"more-{i}"))]);
+        Assert.Equal(stand, table.Battle.Fighters.Count);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        var happened = Casting(table, "beast");
+        Assert.Equal((1, come, again), (happened.OfType<SpellCast>().Count(), happened.OfType<Summoned>().Count(), happened.OfType<SpellRepeated>().Count()));
+    }
+
+    /// <summary>A chance to come is drawn for nobody who can't: the hundredth is the last.</summary>
+    [Fact]
+    public void NoChanceIsDrawnWhereNobodyCanCome()
+    {
+        var table = Begins(Casts(Spell.Nobody, Calls() with { Count = 4, MostActive = 50, Chance = 40 }), [Hero(), Foe(), .. Enumerable.Range(0, 97).Select(i => Foe(id: $"more-{i}"))]);
+        // (The table has no draw more than these.)
+        Assert.Single(table.Cast(draws: [Fails, 0]).OfType<Summoned>());
+        Assert.Equal(100, table.Battle.Fighters.Count);
     }
 
     /// <summary>A spell that calls two kinds can have as many of each as it says; a chance to come is each one's own.</summary>
@@ -553,7 +627,23 @@ public class BattleSpellSummonsTests
         }
     }
 
-    /// <summary>The burst may fell the last of them, and wins the battle; one who goes home hasn't fallen.</summary>
+    /// <summary>What makes all the damage of the one who bursts larger makes the burst larger: the ranks of Might, the staff, a class of its own. What each of its hits has more doesn't: the burst has its own share of the power.</summary>
+    [Fact]
+    public void WhatRaisesAllItsDamageRaisesItsBurst()
+    {
+        double Burst(ClassKit? kit = null, int might = 0, string? held = null)
+        {
+            var (hero, foe) = (Hero(worn: new() { PrimaryHand = held }), Foe());
+            var spirits = new Dictionary<string, Spell> { [Id] = Known("summon-greater-fire-spirit-fire-summon") };
+            var table = Begun(RulesWith(spirits, creature: id => Made(id), classes: sheet => sheet.Attributes.Vitality == 50 && kit is not null ? kit : ClassKit.None), hero, foe);
+            Knowing(hero, Ranked((Spell.AugmentMight, might)));
+            return Damage(Fells(table, foe, Called(table)), foe) / table.Battle.NumbersFor(hero, Id)!.Power;
+        }
+        Assert.Equal((0.5, 0.75, 0.65), (Burst(), Burst(might: 5), Math.Round(Burst(held: Guild), 3)));
+        Assert.Equal((0.75, 0.75), (Burst(ClassScenes.Kit(new OutgoingAttackDamagePercent { Amount = 50 })), Burst(ClassScenes.Kit(new OutgoingAttackDamagePercent { Amount = 50, AttackKinds = ["spell"] }))));
+    }
+
+    /// <summary>The burst may fell the last of them, and wins the battle.</summary>
     [Fact]
     public void ABurstMayWinTheBattle()
     {
@@ -563,14 +653,23 @@ public class BattleSpellSummonsTests
         Hurt(foe, 500);
         var happened = Fells(table, foe, spirit, NoArtifact);
         Assert.Equal((BattleOutcome.Victory, spirit.Id), (table.Battle.Outcome, happened.OfType<Fell>().Single(one => one.Fighter == "foe").By));
+    }
 
-        (hero, foe, var other) = (Hero(), Foe(), Foe(id: "other"));
-        table = Begins(Known("summon-greater-fire-spirit-fire-summon"), hero, foe, other);
-        Called(table);
-        Fells(table, hero, foe, NoArtifact);
-        happened = Fells(table, hero, other, NoArtifact);
-        Assert.Equal(BattleOutcome.Victory, table.Battle.Outcome);
-        Assert.DoesNotContain(happened, one => one is HpLost { Cause.Kind: CauseKind.Spell, By: "summon-1" });
+    /// <summary>One whose turns are over goes home: it hasn't fallen, so it does nothing of what it does as it falls; what it held is over all the same.</summary>
+    [Fact]
+    public void OneThatGoesHomeHasNotFallen()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var spell = Summons(Waits(At.Falls, Strikes(SpellPart.AllEnemies, 50)), Holds(SpellPart.AllAllies, new StatPercent { Target = "speed", Amount = 100 }));
+        var table = Begins(new Dictionary<string, Spell> { [Id] = spell }, Made(traits: new() { AttackElement = "none", MaxHpPercent = MoreHp, StaysTurns = 1 }), hero, foe);
+        var beast = Called(table);
+        var speed = SpeedOf(table, hero);
+        table.UntilNextTurnOf(beast);
+        var happened = new List<BattleEvent>();
+        for (var turn = 0; turn < 20 && beast.Alive; turn++)
+            happened.AddRange(table.Do(battle => battle.EndTurn()));
+        Assert.Equal((beast.Id, 0, 0), (happened.OfType<WentHome>().Single().Fighter, happened.OfType<Fell>().Count(), happened.OfType<HpLost>().Count()));
+        Assert.Equal((true, null, speed / 2), (foe.Alive, table.Battle.Outcome, SpeedOf(table, hero)));
     }
 
     /// <summary>It answers for others as well, with its spell's power: whoever strikes its caller with a melee weapon, and nobody else, nor one who strikes somebody else. What it gives "self" is its caller's.</summary>
@@ -1000,6 +1099,70 @@ public class BattleSpellSummonsTests
             Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, Uses = 1 }, Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.RandomEnemy },
         })
             Assert.Equal("GM9", Of(no));
+    }
+
+    /// <summary>Each kind of effect that lasts: a creature has it of its spell, or those it is held for have it, or it is refused by the step that brings it. None is passed over without a word.</summary>
+    [Fact]
+    public void EveryEffectIsHeldOrRefused()
+    {
+        static Effect Of(Type kind)
+        {
+            var effect = (Effect)Activator.CreateInstance(kind)!;
+            foreach (var field in kind.GetProperties().Where(field => field.SetMethod is not null))
+                if (field.PropertyType == typeof(double))
+                    field.SetValue(effect, 10.0);
+                else if (field.Name == nameof(StatPercent.Target))
+                    field.SetValue(effect, effect is DefensePercent or DefensePermanentPercent ? "armor" : "speed");
+            return effect;
+        }
+        var refused = new Dictionary<string, List<string>> { [SpellPart.Summoned] = [], [SpellPart.AllAllies] = [] };
+        foreach (var kind in AppliedEffect.Kinds.Where(one => one.Value).Select(one => one.Key).Concat(SpellPart.Lasting.OfSpells))
+            foreach (var (to, names) in refused)
+            {
+                var (held, hero) = (Holds(to, Of(kind)), Hero());
+                if (LaterSteps.Of(Summons(held), [Calls(held)]) is { Count: > 0 } steps)
+                {
+                    Assert.Equal([LaterSteps.Effects.GetValueOrDefault(kind, "GM9")], steps);
+                    if (steps is ["GM9"])
+                        names.Add(Effect.TypeOf(kind));
+                    continue;
+                }
+                var table = Begins(Casts(Spell.Nobody, new SpellPart.Summon { Creature = Beast, MostActive = 1, While = [held] }), hero, Foe());
+                var beast = Called(table);
+                Assert.True(to == SpellPart.Summoned ? beast.Effects.Any(timed => timed.Effect is not BattleEffect.Stands) : table.Battle.HeldFor(hero).Any() && table.Battle.HeldFor(beast).Any(), $"{kind.Name} on {to}");
+            }
+        string[] never = ["all-stats-percent-per-blood-supply", "class-poison", "guard-ally", "start-duel", "stun", "stun-chance"];
+        Assert.Equal(never, refused[SpellPart.Summoned].Order(StringComparer.Ordinal));
+        // For others neither what would have to lie on them: an immunity, a barrier, a poison, more HP, what their turns or their fall ask for.
+        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "turn-start-ap", "turn-start-max-hp-loss-percent",
+            "turn-start-restore-percent", "undying"];
+        Assert.Equal(never.Concat(lies).Order(StringComparer.Ordinal), refused[SpellPart.AllAllies].Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The Pale Monarch's "every chance its side has to defeat an enemy outright is doubled" waits for A12 alone: that step has to let a creature hold it (<see cref="Battle.CanHold"/>) as it takes the effect off.</summary>
+    [Fact]
+    public void WhatWaitsForItsStepIsNamedByThatAlone()
+    {
+        var twice = Holds(SpellPart.AllAllies, new DefeatChanceTimes { Times = 2 });
+        Assert.Equal(["A12"], LaterSteps.Of(Summons(twice), [Calls(twice)]));
+        // What waits beside what nobody can hold is named as well.
+        Assert.Equal(["GM9", "A12"], LaterSteps.Of(Summons(), [Calls(twice, Holds(SpellPart.AllAllies, new StunImmunity()))]));
+    }
+
+    /// <summary>A barrier of its own is a share of the HP it comes with, all its growth in them, and of what raises them before it; it takes damage as any does.</summary>
+    [Fact]
+    public void ItsOwnBarrierIsOfItsGrownHp()
+    {
+        var barrier = Holds(SpellPart.Summoned, new BarrierPercent { Amount = 10 });
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begins(Summons(barrier), hero, foe);
+        Knowing(hero, Ranked((Spell.AugmentVitality, 5)));
+        var beast = Called(table);
+        Assert.Equal((5277, 5277, 527), (beast.MaxHp, beast.Sheet.Hp, beast.BarrierTotal));
+        table.Strike(HitOf(foe, "none", 600), beast);
+        Assert.Equal((5204, 0), (beast.Sheet.Hp, beast.BarrierTotal));
+        beast = Called(Begins(Summons(Holds(SpellPart.Summoned, new MaxHpPercent { Amount = 10 }), barrier), Hero(), Foe()));
+        Assert.Equal((3869, 3869, 386), (beast.MaxHp, beast.Sheet.Hp, beast.BarrierTotal));
     }
 
     /// <summary>Every spell of the game that calls somebody does so, and nothing of it waits for a step.</summary>

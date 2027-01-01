@@ -40,6 +40,7 @@ public sealed partial class Battle
         // The Staff of the Guild: whoever holds it calls stronger ones, whatever they call them with.
         var staffs = WeaponEffects<SummonEmpowerment>(summoner).ToList();
         var (strength, more, vitality) = (Math.Max(1, strengthPercent) / 100, 0.0, 0.0);
+        IEnumerable<TimedEffect> held = [];
         List<TimedEffect> gifts = [.. staffs.Where(staff => staff.Effect.DamagePercent != 0).Select(staff => Lifelong($"equipment:{staff.Item.Id}:summons", staff.Item.Name, new BattleEffect.DamagePercent(staff.Effect.DamagePercent)))];
         if (strength != 1)
             gifts.Add(Lifelong($"{cause.Id}:summon-strength", cause.Name, new BattleEffect.DamagePercent(JsNumbers.Round((strength - 1) * 1000) / 10)));
@@ -48,12 +49,15 @@ public sealed partial class Battle
             var part = (SpellPart.Summon)cast.Parts[at];
             (more, vitality) = (PowerOf(cast, part.MaxHpOfPower), cast.Numbers.SummonHpPercent);
             gifts.AddRange(GrowthOf(cast, part));
-            gifts.AddRange(HeldBy(summon, cast, part, at));
+            held = HeldBy(summon, cast, part, at);
         }
         // What a cast adds to its HP grows with its Vitality, then all of it with the staff (GM7-25: the creature's own are in its sheet).
         summon.MaxHp = Math.Max(1, SpellNumbers.Down((summon.MaxHp!.Value + more) * (1 + vitality / 100) * (1 + staffs.Sum(staff => staff.Effect.Amount) / 100) * strength));
         summon.MaxMana = Math.Max(0, SpellNumbers.Down(summon.MaxMana!.Value * (1 + staffs.Sum(staff => staff.Effect.ManaPercent) / 100)));
         summon.Effects = gifts;
+        // What its spell says of it is made last, one by one: a barrier of its own is a share of the maximum it has by then.
+        foreach (var one in held)
+            summon.Effects = [.. summon.Effects, one];
         Fill(summon);
         Tell(new Summoned(summon.Id, summoner.Id, cause));
         return true;
@@ -79,10 +83,13 @@ public sealed partial class Battle
     void CallIn(Casting cast, SpellPart.Summon call, int at)
     {
         foreach (var caller in RecipientsOf(cast, call))
-            for (var one = 0; one < call.Count && !IsCrowded(caller, cast.Cause.Id, call); one++)
+            for (var one = 0; one < call.Count && HasRoom(caller, cast.Cause.Id, call); one++)
                 if ((call.Chance is not { } chance || Roll(chance)) && Summon(caller, call.Creature, 100, cast.Cause, spell: (cast, at)))
                     _arrived.Add(IdOfSummon(_summoned));
     }
+
+    // Whether one more would come: into the battle at all, and of this spell's.
+    bool HasRoom(Fighter caster, string spell, SpellPart.Summon call) => _fighters.Count < MostFighters && !IsCrowded(caster, spell, call);
 
     /// <summary>Whether as many of a spell's creature stand on the caster's side as can, whoever of it called them (R 26). Another spell's of the same kind don't count.</summary>
     bool IsCrowded(Fighter caster, string spell, SpellPart.Summon call) => AlliesOf(caster).Count(ally => ally.CalledWith == spell && ally.CalledAs == call.Creature) >= call.MostActive;
@@ -126,8 +133,9 @@ public sealed partial class Battle
     /// <summary>What each hit and each healing of a fighter's own is larger by: the part of the power it was called with (SP29).</summary>
     double EachHitMore(Fighter fighter) => _summoned == 0 ? 0 : Total<BattleEffect.EachHitFlat>(fighter, growth => growth.Amount);
 
-    // The power of a hit or a healing with what the one who does it adds to each of its own; none has none, nor has what plays at a moment.
-    double GrownBy(Casting cast, double power) => power > 0 && cast.At is null ? power + EachHitMore(cast.Caster) : power;
+    // The power of a hit or a healing with what the one who does it adds to each of its own, also where a spell of its own strikes or heals later, as its turns start (GM7-23). No
+    // power stays none, and what else plays at a moment doesn't grow: an answer, a toll, and all that the spell which called it says it does.
+    double GrownBy(Casting cast, double power) => power > 0 && (cast.At is not { } at || at.Strikes && at.Owner == cast.Caster) ? power + EachHitMore(cast.Caster) : power;
 
     // ---------- As long as it stands ----------
 
@@ -138,7 +146,7 @@ public sealed partial class Battle
     /// The effects that those who were called hold for a fighter now, each with whose it is. As with the weather (GM5-P9) nobody bears them: whoever comes later has them too, nothing keeps them
     /// off, and they are gone the moment the one who holds them falls.
     /// </summary>
-    IEnumerable<(TimedEffect Timed, Fighter By)> HeldFor(Fighter fighter)
+    internal IEnumerable<(TimedEffect Timed, Fighter By)> HeldFor(Fighter fighter)
     {
         if (_summoned == 0 || !_heldCounts)
             yield break;
@@ -158,12 +166,13 @@ public sealed partial class Battle
     }
 
     /// <summary>
-    /// Whether a creature can hold a part of its spell (<see cref="LaterSteps"/>). On itself a moment it waits for, and every effect. For others a moment that comes each time, and the
+    /// Whether a creature can hold a part of its spell (<see cref="LaterSteps"/>). On itself a moment it waits for, and every effect the battle makes something of for one alone: no duel, no
+    /// guard and no class's poison, which somebody lays on somebody (<see cref="GiveOfClass"/>). For others a moment that comes each time, and the
     /// effects that are asked for wherever they count: numbers, and those the classes have too. What lies on somebody, an immunity or a barrier, no rule asks for so.
     /// </summary>
     internal static bool CanHold(SpellPart part) => part is { When: null, Chance: null } && SpellRules.MoreOf(part).Count == 0 && part is not SpellPart.Trigger { At: SpellPart.Trigger.Ends } && part switch
     {
-        { To: SpellPart.Summoned } => part is SpellPart.Trigger or SpellPart.Lasting,
+        { To: SpellPart.Summoned } => part is SpellPart.Trigger || part is SpellPart.Lasting its && (its.Effect is BarrierPercent || LastingIn(its.Effect, null, new("", new(CauseKind.Spell, "", ""))).Any()),
         { To: not (SpellPart.AllAllies or SpellPart.OtherAllies or SpellPart.AllEnemies or SpellPart.Self) } => false,
         SpellPart.Trigger waits => waits is { Uses: null, UsesEachTurn: null },
         SpellPart.Lasting { Effect: var effect } => BattleStatus.Kinds.Contains(effect.GetType()) || effect is StatusFullAt or HealingGivenPercent or InterceptAllyAttackChance or LowHpFury or HealingManaPercent

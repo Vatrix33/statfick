@@ -37,7 +37,8 @@ static class LaterSteps
         // What one who was called does as it falls is played.
         SpellPart.Trigger { At: SpellPart.Trigger.EnemyFalls } or SpellPart.Trigger { At: SpellPart.Trigger.Falls, To: not SpellPart.Summoned } => "A12",
         SpellPart.Summon { FromFallen: true } => "A12",
-        SpellPart.Summon { While: { } held } when !held.All(Battle.CanHold) => "GM9",
+        // What waits for a step of its own is named by that alone.
+        SpellPart.Summon { While: { } held } when held.Any(one => Of(one) is null && !Battle.CanHold(one)) => "GM9",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
