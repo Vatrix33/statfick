@@ -36,7 +36,7 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "earth-topples",
-      "every": 0.049,
+      "every": 0.0446,
       "size": 3.132,
       "place": [
         0,

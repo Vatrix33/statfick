@@ -334,7 +334,7 @@ def own():
 
 
 def topples():
-    """The great slab as it falls over whoever is struck, in ten pictures: it comes down behind them, breaks in three on the ground, and its pieces jump, lie and sink."""
+    """The great slab as it falls over whoever is struck, in eleven pictures: it comes down behind them, breaks in three on the ground, and its pieces jump, lie and sink."""
     foot, edge = 49, 25
     clods = [(-4, 38, -5, -29, 7, 0, 40), (18, 40, 5, -23, 6.4, 1, -50), (-24, 40, -5, -19, 6, 2, 60), (13, 38, 3, -35, 5, 2, 30)]
     dust = lambda wide, high, seed: [shape("dust", billow(-28, foot, wide, high, seed, -.3), billow(31, foot, wide * .84, high * .8, seed + 1, .3))]
@@ -346,7 +346,7 @@ def topples():
         return stones([stone(x + (x + 7) * apart * .1, foot - r - hop * (.6, 1, .8)[i] + sunk * r * 1.9, r, (-6, 5, -9)[i] * apart, kind, 1.06) for i, (x, r, kind) in enumerate(them)], ground=foot if sunk else None)
     return [[shape("dust", billow(38, foot, 12, 14, 0))] + falls(36), falls(54), breaks] \
         + [flown(clods, t, 8.6, foot=foot) + pieces(hop, apart) + dust(wide, high, 2 + i) for i, (t, hop, apart, wide, high) in enumerate(((.8, 0, 0, 18, 15), (1.5, 5.5, .6, 19, 18), (2.2, 7, 1, 20, 18), (2.9, 3, 1.3, 20, 16), (3.6, 0, 1.5, 19, 12)))] \
-        + [flown(clods, t, 8.6, sunk=sunk, foot=foot) + pieces(0, 1.5, sunk) + dust(wide, high, i) for i, (t, sunk, wide, high) in enumerate(((4.3, .34, 18, 9), (5, .7, 15, 5)))]
+        + [flown(clods, t, 8.6, sunk=sunk, foot=foot) + pieces(0, 1.5, sunk) + dust(wide, high, i) for i, (t, sunk, wide, high) in enumerate(((4.3, .3, 18, 9), (5, .6, 15, 5), (5.7, .87, 12, 3)))]
 
 
 # The two halves of the boulder: round outside, broken flat within, each about its own middle, as wide as .6 and as high as 1 to all sides.
@@ -471,6 +471,6 @@ EARTH = Element(
     called={"bolt": "rock", "great": "slab", "breaks": "chips", "low": "pieces", "high": "topples", "run": "slabs", "surge": "breaks-out", "falls": "boulder", "fallen": "boulder-breaks", "bolt-past": "rock-lands", "great-past": "slab-topples-past", "run-past": "slabs-sink", "tongues": "heaved",
             "out": "left", "candles": "stones", "strong-help": "wall", "curtain": "piles", "fingers": "portal"},
     measures={"seal": {"ink": False}, "low": {"every": .04}, "fingers": {"every": .0615}, "gate": {"every": .06}, "curtain": {"every": .0525}, "bolt": {"size": .8, "grown": 2.2, "held": -24, "begins": -.31, "falls": -2.2}, "great": {"size": 1.0, "grown": 3.0, "held": 4, "begins": -.15, "slows": 2.3, "stands": 47},
-              "falls-down": {"size": 2.05, "held": -18}, "breaks-many": {"by": .9}, "high": {"by": 1.08, "foot": 49, "every": .049}, "surge": {"foot": 46, "every": .0467}, "fallen": {"foot": 48, "by": 1.2, "every": .05}, "tongues": {"foot": 47, "every": .0585},
+              "falls-down": {"size": 2.05, "held": -18}, "breaks-many": {"by": .9}, "high": {"by": 1.08, "foot": 49, "every": .0446}, "surge": {"foot": 46, "every": .0467}, "fallen": {"foot": 48, "by": 1.2, "every": .05}, "tongues": {"foot": 47, "every": .0585},
               "tongues-many": {"foot": 47}, "tongues-beside": None, "out": {"moves": [0, 0, 0], "lowest": 48, "every": .05}, "out-beside": {"at": 0, "by": 2.4}, "dust": None, **{f"{name}-past": {"sheet": sheet[0], "off": sheet[1:]} for name, sheet in PAST.items()},
               "candles": {"ink": True}, "breaks": {"every": .04}, "strong-help": {"every": .074, "by": 1.1, "place": (0, 0, -.35), "foot": 46}})

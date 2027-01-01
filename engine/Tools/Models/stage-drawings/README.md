@@ -43,7 +43,7 @@ picture, a colour that is missing or too many, a drawing that isn't there or tha
   help's light is held to the ground and the sky by day alone.)
 - a strong spell at all that covers no more of the stage than the weak one (1.1 times as much at its largest, 1.3 times in all),
 - what missed in a drawing of its own (`…-past`) and doesn't go on where what flew ends, as large,
-- of an element of stone (`heavy=True`: Earth): a stone that is gone while it still stands higher than 42 cm, one that shrinks as it flies, one that hangs in the air, a crack in the middle of a stone that begins at none
+- of an element of stone (`heavy=True`: Earth): a stone that is gone while it still stands higher than 42 cm, or while more than half a square metre of it still lies there, one that shrinks as it flies, one that hangs in the air, a crack in the middle of a stone that begins at none
   of its edges,
 - of an element of lines (`ink=False`: Wind): a line before the face as a strong one arrives or strikes, and a weak one that is at once 1.4 times as high as it came.
 

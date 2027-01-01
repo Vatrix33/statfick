@@ -380,9 +380,9 @@ def torn(name, record, drawings_):
 
 # ---------- what is heavy, and what is lines ----------
 
-# How high what is left of a stone may still stand as it is taken away, metres over the ground; or how small it is then, square metres (a hand's breadth or two). How long a stone in the air may hang without
-# moving, seconds, and how slow it may be there, metres a second. How far from a stone's edge a crack may begin, in the drawing's measure.
-STUMP, CRUMB, HANGS, SLOWEST, EDGE = .42, .04, .065, .25, .8
+# How high what is left of a stone may still stand as it is taken away, metres over the ground; or how small it is then, square metres (a hand's breadth or two); and how much all that is left may be,
+# square metres. How long a stone in the air may hang without moving, seconds, and how slow it may be there, metres a second. How far from a stone's edge a crack may begin, in the drawing's measure.
+STUMP, CRUMB, HEAP, HANGS, SLOWEST, EDGE = .42, .04, .55, .065, .25, .8
 
 
 def area(corners):
@@ -397,9 +397,11 @@ def weightless(name, record, drawings_):
         at = lambda since, colour=None: (lambda outlines, ground: [[(x, y - ground) for x, y in corners] for corners in outlines])(*shown(part, drawings_, since, colour))
         # (Where another drawing takes it over in that moment, it isn't gone.)
         if not any(abs(other["at"] - ends) < .01 for other in them):
-            left = [corners for corners in at((count - .5) * part["every"] if part.get("rounds", 1) == 1 else ends - part["at"] - .001) if max(y for _, y in corners) > STUMP and area(corners) > CRUMB]
-            if left:
-                found.append(f"{name}: {what} is gone while it still stands {max(y for corners in left for _, y in corners):.2f} m high")
+            left = [corners for corners in at((count - .5) * part["every"] if part.get("rounds", 1) == 1 else ends - part["at"] - .001) if area(corners) > CRUMB]
+            if standing := [y for corners in left for _, y in corners if y > STUMP]:
+                found.append(f"{name}: {what} is gone while it still stands {max(standing):.2f} m high")
+            elif (heap := sum(map(area, left))) > HEAP and "/impact-" in name:
+                found.append(f"{name}: {what} is gone while {heap:.2f} square metres of it still lie there")
         if part.get("grows", 1) < 1:
             found.append(f"{name}: {what} shrinks as it goes")
         if "-offensive" not in name:
