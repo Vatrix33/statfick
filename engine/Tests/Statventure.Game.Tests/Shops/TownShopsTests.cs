@@ -162,6 +162,12 @@ public class TownShopsTests
         w.Open("blacksmith");
         Assert.NotEqual(smiths, w.Lines);
         Assert.Equal(w.Towns.State, InTheFile(w).Towns);
+        // Two shops' drawn in one go are one save.
+        w.H.Key("Escape", "Escape");
+        w.Towns.Minutes = 1440;
+        saves.Clear();
+        w.Document.RunScript(() => Assert.Equal((true, true), (w.Towns.StockUp(), w.Towns.StockUpApothecary())));
+        Assert.Equal(w.Towns.State, Assert.Single(saves).Towns);
     }
 
     /// <summary>Saving goods that are shown already doesn't write the window anew under the pointer.</summary>

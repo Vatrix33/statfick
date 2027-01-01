@@ -103,7 +103,7 @@ public class BattleScreenTests
     [Fact]
     public void ABattleThatHasBegunIsShownAsItStands()
     {
-        // As one taken from a save will be (step A11): not begun a second time.
+        // As one taken from a save is (step A11): not begun a second time.
         using var s = Opened();
         var battle = new Battle(s.Rules, [s.You, Enemy(1, "Bandit")], () => 0.5);
         battle.Start();

@@ -204,7 +204,7 @@ sealed class PlayWorld : IDisposable
     public GameSession Session => S.Session;
     public UiDocument Document => H.Document;
 
-    /// <summary>How often a character was opened (a battle isn't kept over that yet).</summary>
+    /// <summary>How often a character was opened: the battle there is then is another one, as their save has it.</summary>
     public int Openings { get; private set; }
 
     /// <summary>The document's clock, seconds.</summary>

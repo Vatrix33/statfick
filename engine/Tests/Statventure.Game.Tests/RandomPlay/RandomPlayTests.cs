@@ -68,6 +68,9 @@ public class RandomPlayTests(ITestOutputHelper output)
         {
             using var world = new PlayWorld(new(1) { First = first, Purse = first == "general" ? 0 : 1 });
             var rules = new PlayRules(world);
+            // (Left on another's turn, a battle goes on with it as it is opened: nothing to compare.)
+            for (var i = 0; step.Act == "reopen" && world.Session.Battle is { Outcome: null, Waiting: null, Current.IsHero: false } && i < 99; i++)
+                world.H.Wait(.5);
             rules.Look(step);
             Assert.True(world.Do(step), step.ToString());
             Assert.Empty(rules.Check(step, did: true, [], closely: true));
@@ -93,6 +96,8 @@ public class RandomPlayTests(ITestOutputHelper output)
         Assert.Contains("truth", Found("battle", wait, world => world.S.Q("#combat-ap").TextContent = "9 / 9"));
         Assert.Contains("off", Found("general", new("click", "#shop-stock-list button[data-buy-item]"), world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = 7 } })));
         Assert.Contains("end", Found("battle", wait, world => world.Session.LeaveBattle()));
+        // (One opened again that isn't as it was left.)
+        Assert.Contains("end", Found("battle", new("reopen"), world => world.Session.Battle!.Find("player")!.Sheet = world.Session.Current!.Hero with { Mana = 1 }));
         Assert.Contains("closed", Found("battle", new("end"), world => world.Document.EventLoop.SetTimeout(() => { }, 9)));
     }
 

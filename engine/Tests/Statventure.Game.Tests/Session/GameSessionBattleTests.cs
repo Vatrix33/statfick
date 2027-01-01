@@ -4,6 +4,7 @@ using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Session;
+using Statventure.Packs;
 using Statventure.Records;
 using Statventure.Storage;
 using Statventure.Tests.Infrastructure;
@@ -372,6 +373,25 @@ public class GameSessionBattleTests
         Assert.Equal((77, null), (s.Saved.Hp, s.Session.Battle));
     }
 
+    /// <summary>One who has no world yet, for its data couldn't be read, gets one and keeps the battle and the towns.</summary>
+    [Fact]
+    public void AWorldMadeLaterCostsNeitherBattleNorTowns()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        // (The scenes' data has no world.)
+        var save = InTheFile(s) with { Towns = new() { ItemsSold = 3 } };
+        Assert.Null(save.World);
+        s.H.Storage.Saves.Save("bram", save);
+        using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Pack(Path.Combine(TestPaths.Packs, "world.pak"))]);
+        var session = new GameSession(s.H.Storage, s.H.Settings, data);
+        Assert.True(session.Open("bram").Opened);
+        Assert.NotNull(session.Current!.World);
+        Assert.Equal(save with { World = session.Current.World }, session.Current);
+        Assert.Equal(session.Current, s.H.Storage.Saves.Load<SaveGame>("bram").Value);
+    }
+
     /// <summary>A hero without a look, as only a file written by hand has one in a battle, is finished first: the battle waits for the next opening.</summary>
     [Fact]
     public void ABattleWaitsForAHeroWhoIsntFinished()
@@ -409,7 +429,7 @@ public class GameSessionBattleTests
             using var folder = new ScratchFolder();
             Directory.CreateDirectory(folder["data/races"]);
             File.WriteAllText(folder["data/races/human.json"], RecordSerializer.ToJson(WorldDataTests.Committed.Seasons["spring"]));
-            using var data = broken ? new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Statventure.Packs.Mount.Folder(folder.Root)]) : null;
+            using var data = broken ? new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Folder(folder.Root)]) : null;
             var session = new GameSession(s.H.Storage, s.H.Settings, data);
             var log = GameTesting.CaptureLog(() => Assert.True(session.Open(slot).Opened));
             Assert.Equal(broken, log.Any(line => line.Contains("the races can't be read", StringComparison.Ordinal)));
@@ -442,6 +462,26 @@ public class GameSessionBattleTests
         plain.H.Frame();
         Assert.Equal((false, null), (screen.Showing, plain.Session.Battle));
         Assert.Equal(save, plain.Session.Current);
+    }
+
+    /// <summary>Should the page find no going on with a battle the session let through, it is taken out of the save: the next start doesn't try it again.</summary>
+    [Fact]
+    public void ABattleThePageCantOpenIsClearedFromTheSave()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        var save = InTheFile(s);
+        // (Broken behind the session's back, before the page looks.)
+        using var h = new GameUiHarness();
+        using var other = new ScreensHarness(h, data: true, before: session => session.Opened += () =>
+            session.Change(one => one with { Battle = one.Battle! with { Fighters = [one.Battle.Fighters[0]] } }));
+        var screen = new Screens.Battle.BattleScreen();
+        screen.Attach(other.Parts);
+        other.H.Storage.Saves.Save("ser-alrik", save);
+        Assert.Contains("Info [Battle] Ser Alrik's battle can't go on: it is dropped", GameTesting.CaptureLog(() => Assert.True(other.Session.Open("ser-alrik").Opened)));
+        Assert.Equal((false, null), (screen.Showing, other.Session.Battle));
+        Assert.Equal(save with { Battle = null }, other.H.Storage.Saves.Load<SaveGame>("ser-alrik").Value);
     }
 
     /// <summary>A battle the record's checks refuse could never be saved again, nor anything else of the character with it: it goes, where there are no rules to put it right too.</summary>
