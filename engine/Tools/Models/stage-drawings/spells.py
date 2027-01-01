@@ -4,25 +4,31 @@ records `battle.stage-drawing` and `battle.stage-effect` into samples/data/battl
 films read the folder over the game's (as a mod's) and a later step only moves the files. Nothing of it is in the game.
 
     spells.py            writes them
-    spells.py --check    says which file isn't what this draws, and what couldn't be seen well: an outline that crosses itself or
-                         leaves its square, a colour, a drawing or a moment that isn't there, a moment that lasts too long, what
-                         the ground cuts off, what hides a face, a throw that jumps back, a flight through the body, a hit smaller
-                         than what came or white behind its number, drops that fly tail first, knots of ink, a strong spell
-                         without its light, a light that sinks on the way or jumps, or is like another element's
+    spells.py --check    says which file isn't what this draws, and what couldn't be seen well: an outline that crosses itself,
+                         comes straight back from a corner or leaves its square, a colour, a drawing or a moment that
+                         isn't there, a moment that lasts too long, what the ground cuts off, what hides a face, a throw
+                         that jumps back, a flight through the body, a hit smaller than what came, something as bright
+                         behind the number, drops that fly tail first, knots of ink, something bright with neither an ink
+                         line nor a dark edge, a round torn in two, a strong spell without its light or no stronger than a
+                         weak one at all, a light that sinks on the way or jumps, or is like another element's, a miss that
+                         doesn't go on where the flight ends; stones that are gone as they stand, shrink, hang or have a
+                         closed crack; lines before the face
     spells.py --times    says until when each moment is seen
 
-The elements: fire.py, basic.py, water.py. What they share: pattern.py. How to draw another: README.md beside this.
+The elements: fire.py, basic.py, water.py, earth.py, wind.py. What they share: pattern.py. How to draw another: README.md beside this.
 """
 import json, math, os, re, sys
 
 import draw, pattern
 from basic import BASIC
+from earth import EARTH
 from fire import FIRE
 from pattern import DOWN, THROWN, UP
 from water import WATER
+from wind import WIND
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "data", "battle")
-ELEMENTS = [FIRE, BASIC, WATER]
+ELEMENTS = [FIRE, BASIC, WATER, EARTH, WIND]
 
 
 # ---------- what is written ----------
@@ -71,6 +77,12 @@ def crosses(corners):
             if side(a, b, c) * side(a, b, d) < -1e-3 and side(c, d, a) * side(c, d, b) < -1e-3:
                 return True
     return False
+
+
+def turns_back(corners):
+    """Whether an outline goes to a corner and comes straight back from it: the game, which fills it ear by ear, can get stuck there and fills something else."""
+    corners = [corner for i, corner in enumerate(corners) if corner != corners[i - 1]]
+    return any(abs((x - ax) * (by - y) - (y - ay) * (bx - x)) < 1e-6 and (x - ax) * (bx - x) + (y - ay) * (by - y) < 0 for (ax, ay), (x, y), (bx, by) in zip(corners[-1:] + corners[:-1], corners, corners[1:] + corners[:1]))
 
 
 LONGEST = 1.05          # how long a moment may be seen, seconds
@@ -229,14 +241,18 @@ def lit(element, records):
     return found
 
 
-# The plain stage by day, sRGB: the ground, and the sky half way down. How far the ground turns beside the sky (StageLight.OnGround).
-GROUND, SKY, ON_GROUND = (133, 173, 94), (132, 183, 206), .8
+# The plain stage by day and as the films have it by night, sRGB: the ground; the sky high above and where it meets the ground; how bright it is (StageLight.Daylight: a light's colours are as much
+# darker). How far the ground turns beside the sky (StageLight.OnGround). Where it is looked at: the sky half way down and near the ground, as shares of the way.
+STAGES = {"by day": ((133, 173, 94), (134, 194, 230), (227, 242, 242), 1), "by night": ((42, 61, 55), (18, 24, 42), (61, 74, 104), .45)}
+ON_GROUND, LOOKED_AT = .8, {"in the sky": .46, "where the sky meets the ground": .93}
 
 # What is seen of the linear colours by whoever sees all of them, no green or no red (Machado and others 2009).
 SEEN = {"": ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
         ", seen without green": ((.367322, .860646, -.227968), (.280085, .672501, .047413), (-.01182, .04294, .968881)),
         ", seen without red": ((.152286, 1.052583, -.204868), (.114503, .786281, .099216), (-.003882, -.048116, 1.051998))}
-UNLIKE = 8              # how far the lights of two elements must be from each other on the stage (Lab): 2 is just seen, side by side
+# How far the lights of two elements must be from each other on the stage (Lab): 2 is just seen, side by side. By night all of them are dark and lie closer together. A help's is pale near the ground,
+# whatever its element, and by night it is next to nothing: it is held to the day, to the ground and the sky above.
+UNLIKE = {"light": {"by day": 8, "by night": 5}, "help_light": {"by day": 8}}
 
 
 def lab(colour, sight):
@@ -248,17 +264,21 @@ def lab(colour, sight):
 
 
 def alike(elements):
-    """The lights of two elements that can't be told apart on the stage, on the ground and in the sky, by whoever doesn't tell red from green either (GM7-56: each in its own colour)."""
-    def there(light):
-        above, horizon, share = ([int(one[i:i + 2], 16) for i in (1, 3, 5)] if isinstance(one, str) else one for one in light)
+    """The lights of two elements that can't be told apart on the stage, on the ground, in the sky and where the two meet, by day and by night, by whoever doesn't tell red from green either (GM7-56: each in
+    its own colour)."""
+    def there(light, stage):
+        ground, high, low, bright = STAGES[stage]
+        above, horizon = ([int(one[i:i + 2], 16) * bright for i in (1, 3, 5)] for one in light[:2])
         turned = lambda from_, to, k: [a + (b - a) * k for a, b in zip(from_, to)]
-        return {"ground": turned(GROUND, above, share * ON_GROUND), "sky": turned(SKY, turned(above, horizon, .46), share)}
+        return {"on the ground": turned(ground, above, light[2] * ON_GROUND)} | {where: turned(turned(high, low, k), turned(above, horizon, k), light[2]) for where, k in LOOKED_AT.items()}
     found = []
     for i, one in enumerate(elements):
         for other in elements[i + 1:]:
-            for of in ("light", "help_light"):
-                a, b = there(getattr(one, of)), there(getattr(other, of))
-                found += [f"{one.name} and {other.name}: their {of.replace('_', ' ')}s are {far:.1f} apart on the {where}{how}" for where in a for how, sight in SEEN.items() for far in [math.dist(lab(a[where], sight), lab(b[where], sight))] if far < UNLIKE]
+            for of, least in UNLIKE.items():
+                for stage in least:
+                    a, b = there(getattr(one, of), stage), there(getattr(other, of), stage)
+                    found += [f"{one.name} and {other.name}: their {of.replace('_', ' ')}s are {far:.1f} apart {where}, {stage}{how}" for where in a if of == "light" or "meets" not in where
+                              for how, sight in SEEN.items() for far in [math.dist(lab(a[where], sight), lab(b[where], sight))] if far < least[stage]]
     return found
 
 
@@ -299,21 +319,178 @@ def lines(path_, part, record):
     return [f"{path_}: {part['drawing']}, picture {i}, has {count} outlines that are ink alone" for i, count in many.items() if count > LINES]
 
 
-# Where the number of a hit comes up, behind the head and over it, a little to the right: points of it, metres.
+# Where the number comes up, behind the head and over it, a little to the right: points of it, metres; its colour (game.css), a hit's and a help's; how much brighter than something at least the one or the
+# other is that stands out from it; and how long it may not, seconds.
+NUMBERS, STANDS_OUT, LOST = {"offensive": (255, 255, 255), "support": (127, 240, 138)}, 1.6, .06
+# (A shell round whoever is helped lies behind the number as one even field, and the number has a dark edge. It is what goes by there that is taken for a part of it.)
+SHELLS = {pattern.called(e, "strong-help") for e in (BASIC, WATER)}
 NUMBER = [(x / 100, y / 100) for x in (-10, -3, 4, 11, 18, 25) for y in (155, 160, 165, 170, 175, 180, 185, 190)]
 
 
-def white_behind(name, record, drawings_):
-    """How long the brightest colour lies right behind a hit's number, which is white itself."""
-    parts, white = sorted((part for part in record["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_), key=lambda part: part["place"][2]), 0
+def brightness(colour):
+    return sum(k * (part / 12.92 if part <= .04045 else ((part + .055) / 1.055) ** 2.4) for k, part in zip((.2126, .7152, .0722), (one / 255 for one in colour)))
+
+
+def lost_behind(name, record, drawings_):
+    """How long something about as bright as the number lies right behind it: a hit's is white, a help's a light green."""
+    number = brightness(NUMBERS["support" if "-support" in name else "offensive"])
+    parts, lost = sorted((part for part in record["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_ and part["drawing"] not in SHELLS), key=lambda part: part["place"][2]), 0
     for k in range(3, 54):
         on_top = {}
         for part in parts:
             for colour in dict.fromkeys(one["colour"] for picture in drawings_[part["drawing"]]["pictures"] for one in picture["shapes"]):
                 for corners in shown(part, drawings_, k / 60 - part["at"], colour)[0]:
-                    on_top |= {point: colour for point in NUMBER if within(point, corners)}
-        white += sum(colour == "light" for colour in on_top.values()) > len(NUMBER) / 8
-    return [f"{name}: the number has white behind it for {white / 60:.2f} s"] if white / 60 > HIDDEN else []
+                    on_top |= {point: part["colours"][colour] for point in NUMBER if within(point, corners)}
+        seen = [brightness([int(colour[i:i + 2], 16) for i in (1, 3, 5)]) for colour in on_top.values()]
+        lost += sum((max(number, one) + .05) / (min(number, one) + .05) < STANDS_OUT for one in seen) > len(NUMBER) / 8
+    return [f"{name}: the number has something as bright behind it for {lost / 60:.2f} s"] if lost / 60 > LOST else []
+
+
+def bare(name, record):
+    """What is bright in a drawing that has no ink line, and lies on nothing dark: before a bright sky it wouldn't be seen. (A few corners may lie on the edge: where a line passes behind a body, it is cut.)"""
+    found = []
+    for i, picture in enumerate(record["pictures"]):
+        dark = [corners_of(outline) for one in picture["shapes"] if one["colour"] == "deep" for outline in re.findall(r"M[^Z]*Z", one["outline"])]
+        for one in picture["shapes"]:
+            if one["colour"] in ("main", "light"):
+                corners = [corner for outline in re.findall(r"M[^Z]*Z", one["outline"]) for corner in corners_of(outline)]
+                if sum(not any(within(corner, whole) for whole in dark) for corner in corners) > len(corners) / 3:
+                    found.append(f"{name}, picture {i}: {one['colour']} has neither an ink line nor a dark edge")
+    return found
+
+
+def torn(name, record, drawings_):
+    """Two drawings of one round, what is behind the body and what is before it (`-behind`, `-before`): where a line runs from the one into the other, both end there in the same straight edge, and the two
+    drawings must lie in the same place, as large and at the same time. What is `-before` always belongs to such a round: at least half of its straight edges go on behind. (The others are a feather's.)"""
+    def edges(picture):
+        for one in picture["shapes"]:
+            for outline in re.findall(r"M[^Z]*Z", one["outline"]):
+                corners = corners_of(outline)
+                yield from ((round(ax, 1), *sorted((round(ay, 1), round(by, 1)))) for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]) if abs(ax - bx) < .05 and abs(ay - by) > 1.5)
+    found, parts = [], {part["drawing"]: part for part in record["parts"] if "drawing" in part}
+    for half, part in parts.items():
+        whole = parts.get(half[:-7]) if half.endswith(("-before", "-behind")) else None
+        if whole:
+            ends = [(set(edges(a)), set(edges(b))) for a, b in zip(drawings_[half]["pictures"], drawings_[whole["drawing"]]["pictures"])]
+            where = lambda one: (one["place"][:2], one["size"], one["every"], one["at"], one.get("moves"), one.get("grows"))
+            if any(a & b for a, b in ends) and where(part) != where(whole) or half.endswith("-before") and any(len(a & b) < len(a) / 2 for a, b in ends):
+                found.append(f"{name}: the lines of {whole['drawing']} are torn where {half} goes on")
+    return found
+
+
+# ---------- what is heavy, and what is lines ----------
+
+# How high what is left of a stone may still stand as it is taken away, metres over the ground; or how small it is then, square metres (a hand's breadth or two); and how much all that is left may be,
+# square metres. How long a stone in the air may hang without moving, seconds, and how slow it may be there, metres a second. How far from a stone's edge a crack may begin, in the drawing's measure.
+STUMP, CRUMB, HEAP, HANGS, SLOWEST, EDGE = .42, .04, .55, .065, .25, .8
+
+
+def area(corners):
+    return abs(sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]))) / 2
+
+
+def weightless(name, record, drawings_):
+    """What an element of stone does that stone doesn't: it is gone as it stands, it shrinks as it flies, and what is thrown hangs in the air."""
+    found, them = [], [part for part in record["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_]
+    for part in them:
+        what, count, ends = part["drawing"], len(drawings_[part["drawing"]]["pictures"]), round(part["at"] + runs(part, drawings_), 3)
+        at = lambda since, colour=None: (lambda outlines, ground: [[(x, y - ground) for x, y in corners] for corners in outlines])(*shown(part, drawings_, since, colour))
+        # (Where another drawing takes it over in that moment, it isn't gone.)
+        if not any(abs(other["at"] - ends) < .01 for other in them):
+            left = [corners for corners in at((count - .5) * part["every"] if part.get("rounds", 1) == 1 else ends - part["at"] - .001) if area(corners) > CRUMB]
+            if standing := [y for corners in left for _, y in corners if y > STUMP]:
+                found.append(f"{name}: {what} is gone while it still stands {max(standing):.2f} m high")
+            elif (heap := sum(map(area, left))) > HEAP and "/impact-" in name:
+                found.append(f"{name}: {what} is gone while {heap:.2f} square metres of it still lie there")
+        if part.get("grows", 1) < 1:
+            found.append(f"{name}: {what} shrinks as it goes")
+        if "-offensive" not in name:
+            continue
+        middles = lambda since: [(sum(x for x, _ in corners) / len(corners), sum(y for _, y in corners) / len(corners)) for corners in at(since, "main") if min(y for _, y in corners) > STUMP and area(corners) > CRUMB / 4]
+        for i in range(count - 1):
+            now, then = middles(i * part["every"] + 1e-4), middles((i + 1) * part["every"] + 1e-4)
+            still = not any(part.get("moves", (0, 0, 0))) and part["every"] > HANGS
+            if now and then and (still or any(min(math.dist(one, other) for other in then) / part["every"] < SLOWEST for one in now)):
+                found.append(f"{name}: {what}, picture {i}, hangs in the air")
+    return found
+
+
+def closed_cracks(name, record):
+    """A dark line in the middle of a stone that begins at none of its edges: a jagged one is the sign for high voltage there, and Lightning's."""
+    found = []
+    for i, picture in enumerate(record["pictures"]):
+        stones = [corners_of(outline) for one in picture["shapes"] if one["colour"] == "main" for outline in re.findall(r"M[^Z]*Z", one["outline"])]
+        for outline in (outline for one in picture["shapes"] if one["colour"] == "deep" for outline in re.findall(r"M[^Z]*Z", one["outline"])):
+            corners = corners_of(outline)
+            # (A stone's own shade lies at its edges, also where it is before another.)
+            if any(all(within(corner, stone) for corner in corners) for stone in stones) and min(apart(corner, a, b) for stone in stones for a, b in zip(stone, stone[1:] + stone[:1]) for corner in corners) > EDGE:
+                found.append(f"{name}, picture {i}: a crack that begins at no edge of its stone")
+    return found
+
+
+def apart(point, a, b):
+    """How far a point is from a side."""
+    (x, y), (ax, ay), (bx, by) = point, a, b
+    k = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 or 1)))
+    return math.hypot(x - ax - (bx - ax) * k, y - ay - (by - ay) * k)
+
+
+# The head of whoever stands there, as the camera sees it. How much higher a line that goes through the body may be at once than it came.
+HEAD, AT_ONCE = [(x / 20, y / 20 * UP) for x in range(-3, 4) for y in range(28, 35)], 1.4
+
+
+def lines_before_the_face(element, records, drawings_):
+    """An element of lines: none goes before the face, neither of what flies, as it arrives, nor of what it does there; and what goes through the body grows there, it isn't at once half as high again."""
+    found = []
+    for high in ("", "-high"):
+        flight, hit = ([part for part in records.get(f"stage-effects/{moment}-{element}-offensive{high}.json", {"parts": []})["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_]
+                       for moment in ("flies", "impact"))
+        if not flight or not hit:
+            continue
+        # (A weak one is a line at the chin for a moment.)
+        crossed = {"what flies": high and any(within((x, y), corners) for way in WAYS[high] for corners in shown(flight[0], drawings_, way)[0] for x, y in ((x - ARRIVES, y) for x, y in HEAD)),
+                   "what strikes": any(within(point, corners) for part in hit if part["place"][2] > 0 for k in range(60) for corners in shown(part, drawings_, k / 60 - part["at"])[0] for point in HEAD)}
+        found += [f"{element}, {'strong' if high else 'weak'}, at one: {what} goes before the face" for what, does in crossed.items() if does]
+        if not high:
+            tall = lambda part, since: (lambda ys: max(ys) - min(ys))([y for corners in shown(part, drawings_, since)[0] for _, y in corners] or [0, 0])
+            came, there_ = tall(flight[0], WAYS[high][1]), max(tall(part, .01) for part in hit)
+            if there_ > AT_ONCE * came:
+                found.append(f"{element}, weak, at one: it came {came:.2f} m high and is at once {there_:.2f} m")
+    return found
+
+
+STRONGER = 1.1, 1.3     # how much more of the stage a strong spell at all covers than a weak one: at the most, and all the while it is seen
+
+
+def no_stronger(element, records, drawings_):
+    """Whether a strong spell at all covers clearly more of the stage than a weak one: on a body, squares of ten centimetres."""
+    squares = [(x / 10, y / 10) for x in range(-15, 16) for y in range(30)]
+    covered = []
+    for high in ("", "-high"):
+        parts = [part for part in records.get(f"stage-effects/impact-{element}-offensive-many{high}.json", {"parts": []})["parts"] if "drawing" in part and not part.get("lies") and part["drawing"] in drawings_]
+        over = [[corners for part in parts for corners in shown(part, drawings_, k / 30 - part["at"])[0]] for k in range(24)]
+        counts = [sum(any(within(square, corners) for corners in outlines) for square in squares) for outlines in over]
+        covered.append((max(counts), sum(counts)))
+    at_most, in_all = (strong / (weak or 1) for weak, strong in zip(*covered))
+    return [f"{element}: strong at all covers {at_most:.2f} times as much as weak at the most, {in_all:.2f} times in all"] if at_most < STRONGER[0] or in_all < STRONGER[1] else []
+
+
+TAKEN, JUMPS = 1.25, .3          # how much larger or smaller what goes on may be than what ends there, and how far from it, metres (it flies so far in a twentieth of a second)
+
+
+def taken_over(element, records, drawings_):
+    """What missed in a drawing of its own (`…-past`) begins where what flew ends, and as large."""
+    found = []
+    for way in ("", "-high", "-many"):
+        name = f"stage-effects/miss-{element}-offensive{way}.json"
+        flew, *others = [part for part in records.get(name, {"parts": []})["parts"] if "drawing" in part and part["drawing"] in drawings_] or [None]
+        for part in others:
+            if flew and abs(part["at"] - runs(flew, drawings_)) < .005 and part["place"][2] == flew["place"][2]:
+                (left, right, low, high), (left_, right_, low_, high_) = ((min(x for x, _ in them), max(x for x, _ in them), min(y for _, y in them), max(y for _, y in them)) for them in
+                                                                          ([corner for corners in shown(one, drawings_, since)[0] for corner in corners] for one, since in ((flew, part["at"] - .001), (part, 0))))
+                if not 1 / TAKEN < (high_ - low_) / (high - low) < TAKEN or max(abs(low_ - low), abs(left_ + right_ - left - right) / 2) > JUMPS:
+                    found.append(f"{name}: {part['drawing']} doesn't go on where {flew['drawing']} ends: {high_ - low_:.2f} m high and {(left_ + right_) / 2:.2f} m on, and that was {high - low:.2f} m and {(left + right) / 2:.2f} m")
+    return found
 
 
 def problems(records):
@@ -337,7 +514,13 @@ def problems(records):
                         found.append(f"{name}, picture {i}: {one['colour']} leaves the square")
                     if crosses(corners):
                         found.append(f"{name}, picture {i}: {one['colour']} crosses itself")
-    used = set()
+                    elif turns_back(corners):
+                        found.append(f"{name}, picture {i}: {one['colour']} comes straight back from a corner, the game would fill it otherwise")
+        if not all(e.ink for e in ELEMENTS if name.startswith(e.name + "-")):
+            found += bare(name, record)
+        if any(e.heavy for e in ELEMENTS if name.startswith(e.name + "-")):
+            found += closed_cracks(name, record)
+    used, before = set(), {pattern.called(e, "tongues") for e in ELEMENTS}
     for path_, record in records.items():
         if path_.startswith("stage-drawings/"):
             continue
@@ -354,7 +537,7 @@ def problems(records):
             over = part["at"] + runs(part, shared | drawn_)
             if "impact-" in path_ and "-summon" in path_ and over > CLOSED + 1e-6:
                 found.append(f"{path_}: {what} is seen until {over:.2f} s, and the next beat begins at {CLOSED:.2f} s")
-            if what.endswith(("-tongues", "-laps")) and part.get("ink", True):
+            if what in before and part.get("ink", True):
                 found += knots(path_, part, (shared | drawn_)[what])
             if what in drawn_ and part.get("ink", True):
                 found += lines(path_, part, drawn_[what])
@@ -366,12 +549,17 @@ def problems(records):
             found.append(f"{path_}: no name of a spell's moment")
         if set(part["drawing"] for part in record["parts"] if "drawing" in part) <= set(colours):
             found += cut_and_hidden(path_, record, shared | drawn_)
-            if "/impact-" in path_ and "-offensive" in path_:
-                found += white_behind(path_, record, shared | drawn_)
+            if "/impact-" in path_ and "-summon" not in path_:
+                found += lost_behind(path_, record, shared | drawn_)
+            found += torn(path_, record, shared | drawn_)
+            if re.search("/(impact|miss)-", path_) and any(f"-{e.name}-" in path_ for e in ELEMENTS if e.heavy):
+                found += weightless(path_, record, shared | drawn_)
     named = {f"stage-effects/{moment.format(e.name)}.json" for e in ELEMENTS for moment in MOMENTS}
     found += [f"{name}: missing, the game would show nothing or a plainer one" for name in sorted(named - set(records))]
     for e in ELEMENTS:
-        found += thrown_and_there(e.name, records, shared | drawn_) + lit(e.name, records)
+        found += thrown_and_there(e.name, records, shared | drawn_) + lit(e.name, records) + no_stronger(e.name, records, shared | drawn_) + taken_over(e.name, records, shared | drawn_)
+        if not e.ink:
+            found += lines_before_the_face(e.name, records, shared | drawn_)
         for part in ("flash", "breaks"):
             found += tail_first(name := pattern.called(e, part), drawn_.get(name, {"pictures": []}))
     return found + alike(ELEMENTS) + [f"{name}: nothing shows it" for name in sorted(set(drawn_) - used)]

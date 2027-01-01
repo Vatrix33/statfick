@@ -1,0 +1,92 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 2,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.light": 1,
+    "battle.stage-part.shake": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wind-ring",
+      "every": 0.07,
+      "size": 2.3,
+      "place": [
+        0,
+        0.03,
+        0
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wind-whirl-over",
+      "every": 0.065,
+      "size": 2.25,
+      "place": [
+        0,
+        1.057,
+        -0.4
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "main": "#8fe0bf",
+        "light": "#f4fffa"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wind-whirl-over-before",
+      "every": 0.065,
+      "size": 2.25,
+      "place": [
+        0,
+        1.057,
+        0.6
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "light": "#f4fffa"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.0,
+      "lasts": 0.4,
+      "colour": "#2c5a4a",
+      "share": 0.7,
+      "eases": 0.25
+    },
+    {
+      "$type": "battle.stage-part.shake",
+      "at": 0.0,
+      "lasts": 0.18,
+      "far": 3
+    },
+    {
+      "$type": "battle.stage-part.light",
+      "at": 0,
+      "lasts": 0.85,
+      "colour": "#2f6054",
+      "horizon": "#bde3b5",
+      "share": 0.62,
+      "comes": 0.2,
+      "goes": 0.5
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.2,
+  "stillFor": 0.7
+}

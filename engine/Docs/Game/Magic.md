@@ -394,7 +394,10 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-111 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
+GM7-1 to GM7-111 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. Open since 2027-01-01, on a page with 34 films:
+
+- **GM7-112, GM7-113:** the looks of Earth and of Wind: as shown (recommended), or with changes.
+- **GM7-114:** how the last seven elements go on: drawn from the table in "Step D1" and shown as films, Lightning, Ice and Holy first, then Dark, Nature, Death and Blood (recommended), or their shapes gone through with the user first.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -771,7 +774,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
-| D2 | the other eleven elements, in three parts of four, four and three (Basic and Water drawn 2026-12-27, shown to the user) | M each | D1 approved | here; then the user |
+| D2 | the other eleven elements, in three parts of four, four and three (Basic and Water drawn 2026-12-27, approved 2027-01-01; Earth and Wind drawn 2027-01-01, shown to the user) | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
 | D4 | the twelve circles, the three signs, the reinforced spots | M | | done and approved 2026-12-26 (GM7-27 to 37); they come into the game with C7 |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
@@ -2600,6 +2603,78 @@ The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (
 
 **Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; and what the first part's "Not checked" says.
 
+### Step D2, third part: Earth (2026-12-27, mended 2027-01-01; shown to the user: GM7-112)
+
+All of it is hewn stone, thick and heavy, no two alike: a lit edge above, a dark one below, a corner broken off. What is thrown falls down, what falls lands, and dust goes out along the ground from there. Its brown is the circles', a little brighter; help is sandstone in the sun. A strong spell's light is a dark brown under a dusty sky, darker where it meets the ground than Fire's. The file is `earth.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | flat stones are laid in a round, one after another; small ones are drawn in from all sides to a rock that grows | larger, with squared stones that stand on the round; the day turns brown |
+| to one enemy | the rock is thrown: it turns over and over, dust behind it | the rock is thrown to the ground, and a slab as high as a man breaks out there and comes on along the ground, leaning over what is before it |
+| at one enemy | it breaks on the chest; three great pieces are thrown on past the body, fall, lie and sink | the slab falls over the body behind it, cracks from edge to edge as it lands, breaks in three, the pieces jump, lie and sink, clods go up and come down |
+| at all | slabs tilt up one after another along the ground to each; there two short ones break out, no higher than the hip, lean away, fall flat and sink | a boulder falls on each and breaks in two: its halves stand beside the body as high as the chest, lean away, break on the ground, lie and sink |
+| help | small squared stones come up in a round about the feet, stand, and sink; others are lifted past the body | the same, and a low wall behind the legs from one side to the other: three courses, gaps in the uppermost |
+| a call | over the hand a round of flat stones turns; in the ground a square shaft opens, kerbstones about it, and squared stones pile up round it | larger, and two standing stones behind the newcomer, the one toward the enemy lower, across which a third comes down and lands aslant; as the newcomer stands it breaks in the middle, and its halves go down with the two |
+| a miss | the rock goes on behind the target, falls, lands, breaks there, its dust at that moment, lies and sinks | the slab goes on past the heels, falls over behind the target and breaks; a boulder at all breaks beside it |
+
+- **What differs from Fire's pattern.** A moment is seen as long as Fire's, but its pictures change faster where something falls: every 0.04 to 0.06 s in the place of 0.06 to 0.08, and there are more of them, so that what falls moves in every picture and what lies has the time to sink. The great one is the first that comes **along the ground**: `stands` in an element's table. It grows from its foot, whoever casts it throws to the ground first (as at all), and it must stay upright: **C4 must not tilt it to its way**
+  (the stage tilts all that flies; the films set it right for this one as they do for what runs at all). The rock grows by nearly three times on its way, held at its middle. **What misses** has drawings of its own (`bolt-past`, `great-past`, `run-past`): what flew is taken over after 0.04 s, as large and where it was, and all of its way on is in the pictures; no smoke of the pattern's comes with it (`dust: None`).
+- **Its own drawings** are all of them, the caster's round too. It has a fourth colour, its dust. Its light turns sky and ground a little farther than the others' do (.74 of the way, theirs .62): blue sky and brown earth halfway between each other are grey, which is Basic's.
+- **What keeps it apart** (one picture, `apart.png`: all five elements beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Cracked* is lines on the body and *Topple* small reddish rubble before it: Earth's stones are large, square and lit, and stand behind the body or lie at its feet. *Guard* is one plate before the body: a slab never stands still and whole behind somebody: in the hit's second picture it falls,
+  and one that misses leans and moves on. The help's wall is of courses and reaches the hips. Basic's gems and panes are blue, thin and pointed; *Frozen*'s crystals stand upright: Earth's slabs are thick and lean. *Turn to Stone* has no look yet: whoever draws it has grey for it.
+- **For Wind this means:** no lumps of dust that lie on the ground; what it lifts may fly, for it is light.
+
+**What was wrong and is mended.** The gate was a square frame; it is a shaft now, with uneven kerbstones. Dust was a loaf of bread; it is lumps of unlike size. A puff with chips in it was a face: no dust where the rock breaks on the chest. A slab with both corners off was a coffin. The small stones' lit edges were notched: they have two clean faces. The last pieces of a hit went out in the air: they are heavier now, land first and lie, and the heap sinks
+instead of ending at once. The help's wall was as high as a rampart, of small bricks: it is lower, of fewer, larger stones. The great gate's third stone lay level, just before the caster's head: it lies aslant. Whoever was struck turned nearly black. The strong spells' day was a grey umber; it is brown and gold now.
+
+**Read by a critic, and mended.** Strong at all was no stronger than weak at all (1.1 times as much of the picture at its largest; Fire's 2.3): the weak slabs are fewer and lower, the boulder's halves larger; now it is 2.8 times as much (Wind's 2.5). A jagged crack stood in the middle of the slab and the boulder as they came, the sign for high voltage and Lightning's: a stone is whole until it breaks, and then the crack runs from edge to edge.
+Stones were gone as they stood (the great gate's third one was a bench over the newcomer's hips): every one sinks until nearly nothing is left, the struck slab's pieces in three pictures. What missed shrank in the air and burst against nothing. The stones round the weak gate stayed as its kerb drew together: both go down at once. Its light was Fire's where sky and ground meet (8 apart in Lab, 7.3 for whoever doesn't see green; 14.4 now), and by night wherever one looked (3.9; 6.3 now).
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving stone passes over: 6.6 % of the picture at most (the strong one at all; two strong ones in a row 5.6, a strong call 5.1, a strong one at one enemy 4.9). A strong spell turns the sky once and back, two in a row once together.
+
+**Checked.** `spells.py --check` is clean, and noticed 33 breaks of Earth, of its files and of what the pattern learned for it, on a copy. New in it: a stone that is gone while it still stands or much of it lies there, that shrinks on its way, hangs in the air or has a crack that begins at none of its edges; what missed and doesn't go on where the flight ends; a strong one at all that covers no more than the weak one; lights that are alike where sky and ground meet or by night.
+`SpellSampleRecordTests` failed for each of eight breaks of Earth's files and four of Wind's, and pass with all put back; the affected tests (stage, effects, drawings, figures, numbers, looks, records; 236) and `SceneTintTests` pass. Fire's, Basic's and Water's files are untouched.
+The films (CPU Vulkan, thirty pictures a second), all seventeen made anew and looked at in single pictures (every one around what happens, every second one of the two among sixteen): weak and strong at one enemy, at all, a miss of each, help and a call weak and strong, a strong one by night, the strong help for the whole party, weak and strong at all among sixteen, two strong ones in a row (their light is one).
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; Earth beside Turn to Stone, which has no look yet; and what the first part's "Not checked" says.
+
+### Step D2, fourth part: Wind (2027-01-01; shown to the user: GM7-113)
+
+All of it is lines: long, thin, open, nearly level; nothing is filled, and no ink line goes round them. Each is a light line on a dark one that is broader below, so it is seen before a bright sky, on the grass and by night. Its green is the circles', the dark one darker; help is paler, down in the morning sun. A strong spell's light is a dark green under a pale, yellowish sky. The file is `wind.py`.
+
+| Moment | Weak | Strong |
+| --- | --- | --- |
+| the caster | gusts run round the feet and leave the round; before the hand long ones are drawn in and wind themselves up, empty within | larger, and gusts lift off the ground as they run round; the day turns green |
+| to one enemy | a thin crescent, its belly ahead, two level lines drawn out behind it, longer than it is high | a line with a wound head is thrown to the ground, and a whirl as high as a man rises there and comes on along the ground |
+| at one enemy | the crescent parts as it reaches the body, its halves go on above and below and grow; its lines run on past it, two of them with heads that turn up | the whirl stands round the body and turns, wide at the feet; over the chest it bends away from whoever sent it, as a storm's does, so face and number stay free; then it lets go of the ground and winds itself off upward |
+| at all | long level lines run along the ground to each, and through them, and on | a whirl comes down aslant on each, its wide end ahead, stands over it, turns, and lifts again |
+| help | feathers come up about the feet one after another, go round, and rise; others drift up past the body | three great feathers, slim, climb round the body on two long gusts from the ankles to the belt |
+| a call | over the hand gusts turn about an empty middle; in the ground the eye of a storm opens, a dark hole into which long gusts run, and others stand round it | larger, and behind the newcomer a whirl that opens upward, as a storm's does, bends away from the enemy, and winds itself off from the ground up |
+| a miss | the crescent goes past, and its lines run on, shorter and shorter | the whirl comes apart as it passes, and its rounds run on behind the target as level lines |
+
+- **What differs from Fire's pattern.** All times are Fire's, but the weak hit has nine pictures of 0.04 s in the place of six of 0.06, so that the crescent grows before one's eyes. It has no ink line (`ink=False` in an element's table) and throws no sparks (`glints=None`). The great one comes **along the ground** as Earth's does, and like it must stay upright: **C4 must not tilt it to its way**. The strong help has no small feathers beside the great ones. What is thrown to the ground is a drawing of its own (`thrown`), and so is the whirl that missed (`great-past`, as Earth's).
+  Nothing bursts before the chest, at one enemy or at all, no smoke comes with a miss, and before the legs run lines instead of what stands there with Fire.
+- **Its lines run from behind the body to before it.** So a round is two drawings that lie in the same place, as large and at the same time (`…-before`, and `joined` for the caster's round and the gate's). In the strong hit only the rounds no higher than the hips pass before the body.
+- **Its own drawings** are all of them; it has none of the three letters the others are made of.
+- **What keeps it apart** (one picture, `apart.png`: all five elements beside what they must not be taken for; also as small as on a phone, red-green blind and without colour). *Off balance*'s gust is the nearest: two or three short bands with an ink line that stay about the legs. Wind's whirl reaches over the head, and sky and ground are green with it; its weak lines go through the body and never round it. A miss's swish is two arcs as high as a man, a weapon's cut a broad filled one on the body: Wind's crescent is slim and trails lines longer than it is high.
+  *Wildfire*'s two rings are closed and belong to flames: none of Wind's closes, and a whirl's rounds climb. Water is filled and has round ends; its foam's white lies on blue.
+- **For Dark this means:** its crescent with a trail must be filled and dark: a thin light one with level lines behind it is Wind's.
+
+**What was wrong and is mended.** The weak crescent had horns as long as the lines behind it and was a magnet; it is slim, its horns are short, and the lines are longer than it is high. The whirl's rounds lay level over each other, thin, and over the head they were loose clips: they are broader, climb as they run, and each begins where another ends. The lines at all were as thin as a hair on a phone. What was thrown to the ground, two lines behind a ring, was a
+hare's ears; it is one line with a wound head. The strong help's feathers went round on one level and heaped up on either side; they climb. A feather light to its tip was a leaf; it has a bare quill and a dark tip. The near half of the caster's round and of the gate's hung lower than the far half, so each line broke off at the side; and before the struck one's legs turned rounds of another size than behind: both go on now where the other half ends. The whirl stood straight, and green, slim above and with a yellow arrow over it, it was a fir hung with garlands, by night most of all: its middle sways, and now it bends over as well. At all, what was left at the end was a hook with a dot under it, a question mark: the dot is gone.
+
+**Read by a critic, and mended.** The strong help's feathers lay behind its green number, before the arm and the chest: three are left, slimmer, and below the belt's height. The whirl's near rounds crossed face and throat as it came and struck, and white bands lay behind the number: it bends away above the chest, its slim end trails on the way, and what closed round the chest is gone. The call's uppermost round lay about the caster's head: the whirl is lower and hangs to the other side.
+What missed at one enemy looked like the hit for five pictures: it comes apart as it passes. The crescent was twice as high in one picture, one arc as high as a man, like a miss's swish: it is parted from the first one and grows over three. The whirl's first pictures were still a fir: it leans, its rounds are of unlike width, and one is fewer above the head. Left as it is: at all, where one stands behind another, the rounds about the hips of the one behind lie behind the other's number for about five thirtieths of a second, as Water's foam and Earth's stones do there; the number has its dark edge and can be read. By night Wind's ground was too near Fire's for whoever doesn't see red (4.4; 5.3 now). By night all lights are nearer each other than by day, for the night is dark: the check asks for 8 by day and 5 by night (the nearest two are 10.1 and 5.3 apart; the nearest helps, held to ground and sky by day, 8 at least).
+
+**The game filled three outlines otherwise than they are drawn.** In the strong hit as the whirl winds itself off, and in the strong call, a dark triangle stood within a round for two pictures. Where a round is cut into its near and its far half, the strip's edge went a hair past the cut and straight back, and the game's filling stuck there. 281 of Wind's 1,796 outlines had such a corner, three were filled wrongly; none of the
+other four elements' has one. They are gone (`onward()` in `wind.py`). `spells.py --check` names such a corner, and `StageDrawingsTests` holds the samples of all five elements, not only the game's own drawings, to being filled as they are drawn.
+
+**No flash** (counted as for Basic). More than three times in one second only the points change that a moving line passes over: 4.9 % of the picture at most (the strong one at all; two in a row 4.5, a strong one at one enemy 4.3, a strong call 4.2).
+
+**Checked.** `spells.py --check` is clean, and noticed 31 breaks of Wind and of what the pattern learned for it, on a copy. New in it: something bright with nothing dark of its own round it, a round torn in two, a line before the face, a weak one that is at once much higher than it came, something as bright as the number behind it (a help's green one too), a corner the game would fill otherwise. The tests are Earth's; `StageDrawingsTests` failed with the three outlines as they were. The films are the same seventeen as Earth's, made anew after the last change and looked at in the same way.
+
+**Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; Wind beside Dark, whose crescent isn't drawn yet; and what the first part's "Not checked" says.
+
 ### Step D4: the Augmentation circles, samples (2026-12-26; approved the same day: GM7-27 to GM7-37)
 
 A lit circle for each of the twelve elements, a sign for each of the three kinds, the spots in every state, the empty circle with its slot. **Samples only:** nothing is in a pack, no program loads
@@ -2759,4 +2834,5 @@ Each step that shows or sounds something adds its part here.
   **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
 - **2027-01-01, the 36 open questions are answered** (GM7-72 to GM7-105; nine not the recommendation), and GM7-106 and GM7-107 asked and answered after them. What they change in the rules that stand is built ("The answers of 2027-01-01, built"; the same session). Basic's and Water's looks are approved.
   **A14 done:** whom a spell calls fights with its power: growth, limits, what holds while they stand and what they do as they fall, gear of their level, the Staff of the Guild; all 16 summoning spells of six elements can be cast whole, with creatures made up in the tests (the real ones are GM9's). Read by somebody else (8 points, all held and mended).
-  Being built: A11, A6 (Ice, Holy, Dark), the samples of Earth and Wind.
+  **D2, Earth and Wind** are drawn as samples in the same way; judged by somebody else (12 points, all held and mended); shown to the user (GM7-112 to GM7-114).
+  Being built: A11, A6 (Ice, Holy, Dark).

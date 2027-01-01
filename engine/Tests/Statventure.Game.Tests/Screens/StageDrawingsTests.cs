@@ -39,9 +39,9 @@ public class StageDrawingsTests
             Assert.Equal(60, AreaOf(outline, triangles), 3);
         }
         Assert.Empty(StageDrawings.Triangles([new(0, 0), new(5, 0)]));
-        // Every shape of the game's own drawings: its triangles cover just what it encloses (the thin tips cross themselves by a
-        // tenth of a hundredth, the numbers' last digit).
-        foreach (var (name, drawing) in StageEffectRecordTests.Read<StageDrawing>("stage-drawings"))
+        // Every shape of the game's own drawings, and of the spells' samples that are to join them: its triangles cover just what it
+        // encloses (the thin tips cross themselves by a tenth of a hundredth, the numbers' last digit).
+        foreach (var (name, drawing) in StageEffectRecordTests.Read<StageDrawing>("stage-drawings").Concat(SpellSampleRecordTests.Read<StageDrawing>(BattleLooksFilms.SpellSamples, StageDrawing.Folder)))
             foreach (var outline in drawing.Pictures.SelectMany(picture => picture.Shapes).SelectMany(shape => shape.Outlines()))
             {
                 var corners = StageDrawings.Simple(outline);

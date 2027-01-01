@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wind-lines",
+      "every": 0.05,
+      "size": 0.935,
+      "place": [
+        0.35,
+        0.42,
+        0.5
+      ],
+      "colours": {
+        "deep": "#1d5f4c",
+        "main": "#8fe0bf",
+        "light": "#f4fffa"
+      },
+      "ink": false,
+      "rounds": 4,
+      "grows": 3.4,
+      "moves": [
+        1.38,
+        0.95,
+        0
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.15
+}
