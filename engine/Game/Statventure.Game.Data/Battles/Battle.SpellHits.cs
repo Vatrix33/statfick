@@ -122,17 +122,19 @@ public sealed partial class Battle
         // A hit has done something without it; what comes later says nothing of finding none.
         if (good.Count == 0 && !cast.Struck.Contains(one) && cast.At is null)
             Tell(new NothingToDispel(one.Id, cast.Cause));
+        var last = new List<Last>();
         foreach (var timed in good)
         {
             var stolen = Take(timed, null);
             if (timed.Effect is not BattleEffect.TimedBarrier)
                 continue;
-            // What holds as long as a barrier stands goes with it: to the thief, if they bear it now, or it is over.
+            // What holds as long as a barrier stands, and what waits for its end, goes with it: to the thief, if they bear it now, or it is over.
             if (stolen is not null && Bears(caster, stolen))
                 foreach (var its in one.Effects.Where(its => its.With == TieOf(one.Id, timed.Key)).ToList())
                     Take(its, TieOf(caster.Id, timed.Key));
-            EndCompany(one, timed.Key);
+            EndCompany(one, timed.Key, last);
         }
+        PlayLast(last);
 
         // Gives what the caster would have of it; none: nobody has it any more.
         TimedEffect? Take(TimedEffect timed, string? with)

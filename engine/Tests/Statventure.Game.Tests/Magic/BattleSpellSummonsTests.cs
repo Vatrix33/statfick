@@ -1131,11 +1131,10 @@ public class BattleSpellSummonsTests
         Assert.Null(Of(Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies }));
         Assert.Null(Of(Holds(SpellPart.AllEnemies, new DefensePercent { Target = "armor", Amount = -10 })));
         Assert.Equal("A12", Of(Waits(At.EnemyFalls, Heals(SpellPart.Self))));
-        Assert.Equal("A11", Of(Waits(At.Ends, Heals(SpellPart.Self))));
         foreach (var no in new SpellPart[]
         {
             Holds(SpellPart.RandomEnemy, new DefensePercent { Target = "armor", Amount = -10 }), Holds(SpellPart.AllAllies, new StunImmunity()), Holds(SpellPart.AllAllies, new MaxHpPercent { Amount = 10 }),
-            Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, UsesEachTurn = 1 }, Heals(SpellPart.AllAllies), Holds(SpellPart.Summoned, new DefensePercent()) with { Chance = 50 }, Holds(SpellPart.Summoned, new DefensePercent()) with { When = new() { HpBelowPercent = 50 } },
+            Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, UsesEachTurn = 1 }, Waits(At.Ends, Heals(SpellPart.Self)), Heals(SpellPart.AllAllies), Holds(SpellPart.Summoned, new DefensePercent()) with { Chance = 50 }, Holds(SpellPart.Summoned, new DefensePercent()) with { When = new() { HpBelowPercent = 50 } },
             Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.AllAllies, Uses = 1 }, Waits(At.Casts, Heals(SpellPart.Self)) with { To = SpellPart.RandomEnemy },
         })
             Assert.Equal("GM9", Of(no));

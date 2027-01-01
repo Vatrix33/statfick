@@ -408,12 +408,35 @@ public sealed partial class Battle
     /// <summary>What <see cref="TimedEffect.With"/> calls a barrier: its bearer's id and its key.</summary>
     internal static string TieOf(string bearer, string key) => $"{bearer} {key}";
 
-    // A barrier is used up: what held as long as it stood is over, whoever has it.
-    void EndCompany(Fighter bearer, string barrier)
+    /// <summary>What waited on <paramref name="Bearer"/> for the end of a barrier that is over now.</summary>
+    readonly record struct Last(Fighter Bearer, TimedEffect Timed, BattleEffect.Trigger Waits);
+
+    // A barrier is over: what held as long as it stood is too, whoever has it. What waited for its end is noted, and plays once all that is part of that end is done (PlayLast).
+    void EndCompany(Fighter bearer, string barrier, List<Last> last)
     {
         var tie = TieOf(bearer.Id, barrier);
         foreach (var fighter in _fighters)
-            End(fighter, timed => timed.With == tie);
+        {
+            foreach (var timed in fighter.Effects.Where(timed => timed.With == tie).ToList())
+                if (timed.Effect is BattleEffect.Trigger { Part.At: SpellPart.Trigger.Ends } waits)
+                {
+                    Swap(fighter, timed, null);
+                    last.Add(new(fighter, timed, waits));
+                }
+            End(fighter, timed => timed.With == tie, last);
+        }
+    }
+
+    // What waited for the end of a barrier (Prism Aegis's burst) is a strike of the spell's own, only later: it may miss, sets off reactions and is answered as the cast's own (GM7-23, GM7-104). It is its
+    // caster's, or its bearer's own once that one has fallen, and the fallen do nothing (GM5-7), as with a turn's start: whoever falls by the hit that broke their barrier leaves nothing behind.
+    void PlayLast(List<Last> ends)
+    {
+        foreach (var (bearer, timed, waits) in ends)
+        {
+            var owner = OwnerOf(timed);
+            if (bearer.Alive && (waits.Harms || owner is { Alive: true } ? owner : bearer) is { } caster)
+                PlayAt(Played(timed, waits.Cast, waits.Part.Then, caster, waits.Harms ? bearer : null, new(bearer, null, null, owner, waits.Cast.Place) { Strikes = !waits.Harms, Toll = waits.Harms }), SpellPart.Trigger.Ends, 0);
+        }
     }
 
     // A part inside another that says no turns of its own has that one's.

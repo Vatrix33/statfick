@@ -80,11 +80,16 @@ public sealed partial class Battle
         Afflict(one, part.ForTurns is null ? timed with { Ends = null } : timed, source);
     }
 
-    // The place of a part among those of its cast that wait: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back to its caster too.
+    // The place of a part among those of its cast that wait, those that go with a barrier too: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back
+    // to its caster too.
     static int PlaceOf(Casting cast, SpellPart part)
     {
-        var at = cast.Parts.TakeWhile(other => !ReferenceEquals(other, part)).Count();
-        return cast.Places?[at] ?? cast.Parts.Take(at).Count(Remains);
+        static bool IsIn(SpellPart part, SpellPart one) => ReferenceEquals(part, one) || Left(one).Any(left => ReferenceEquals(left, part));
+        static IEnumerable<SpellPart> Left(SpellPart one) => one is SpellPart.Barrier barrier ? (barrier.While ?? []).SelectMany(Left) : Remains(one) ? [one] : [];
+        var at = cast.Parts.TakeWhile(other => !IsIn(part, other)).Count();
+        var before = cast.Places?[at] ?? cast.Parts.Take(at).Sum(other => Left(other).Count());
+        // (A strike that comes back alone is none of its cast's, and leaves nothing.)
+        return at == cast.Parts.Count || ReferenceEquals(cast.Parts[at], part) ? before : before + Left(cast.Parts[at]).TakeWhile(left => !ReferenceEquals(left, part)).Count();
     }
 
     static bool Remains(SpellPart part) => part is SpellPart.Trigger or SpellPart.Charge or SpellPart.NextSpell && !WaitsForAStep(part);

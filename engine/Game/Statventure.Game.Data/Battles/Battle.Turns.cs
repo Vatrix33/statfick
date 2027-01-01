@@ -283,16 +283,19 @@ public sealed partial class Battle
     // What is over ends: an Undying Draught heals as it goes, an elixir takes its toll.
     void EndEffects(Fighter fighter)
     {
-        foreach (var timed in End(fighter, timed => timed.Ends <= fighter.Turns))
+        var last = new List<Last>();
+        foreach (var timed in End(fighter, timed => timed.Ends <= fighter.Turns, last))
         {
             if (timed.Effect is BattleEffect.Undying { HealPercent: > 0 } draught)
                 Heal(fighter, Share(MaximaOf(fighter).Hp, draught.HealPercent), Of(timed), fighter);
             foreach (var after in timed.Aftermath)
                 Put(fighter, new($"{timed.Name}:aftermath", after.Name ?? $"{timed.Name} (toll)", after.Effect) { Ends = EndsAfter(fighter, after.Effect, after.Turns), By = timed.By, Unpreventable = true });
         }
+        PlayLast(last);
     }
 
-    List<TimedEffect> End(Fighter fighter, Func<TimedEffect, bool> over)
+    // What waited for the end of a barrier among them is noted for whoever asks for it; else it plays at once.
+    List<TimedEffect> End(Fighter fighter, Func<TimedEffect, bool> over, List<Last>? last = null)
     {
         var ended = fighter.Effects.Where(over).ToList();
         if (ended.Count > 0)
@@ -301,8 +304,11 @@ public sealed partial class Battle
             Tell(new EffectEnded(fighter.Id, timed));
         if (ended.FindLast(ChangesMaxHp) is { } raised)
             LoseSurplus(fighter, Of(raised));
+        var ends = last ?? [];
         foreach (var barrier in ended.Where(timed => timed.Effect is BattleEffect.TimedBarrier))
-            EndCompany(fighter, barrier.Key);
+            EndCompany(fighter, barrier.Key, ends);
+        if (last is null)
+            PlayLast(ends);
         return ended;
     }
 }

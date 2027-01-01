@@ -30,13 +30,12 @@ static class LaterSteps
     /// <summary>The step a part waits for; none: it is played. By its kind first, then by what else it says.</summary>
     public static string? Of(SpellPart part) => Kinds.GetValueOrDefault(part.GetType()) ?? part switch
     {
-        // As a barrier ends: until A11's second half. As a status or a hold does: the part around it waits for A13.
-        SpellPart.Trigger { At: SpellPart.Trigger.Ends } => "A11",
         // What one who was called does as it falls is played.
         SpellPart.Trigger { At: SpellPart.Trigger.EnemyFalls } or SpellPart.Trigger { At: SpellPart.Trigger.Falls, To: not SpellPart.Summoned } => "A12",
         SpellPart.Summon { FromFallen: true } => "A12",
         // What waits for a step of its own is named by that alone.
         SpellPart.Summon { While: { } held } when held.Any(one => Of(one) is null && !Battle.CanHold(one)) => "GM9",
+        // What a status brings for as long as it lasts, or as it ends.
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,

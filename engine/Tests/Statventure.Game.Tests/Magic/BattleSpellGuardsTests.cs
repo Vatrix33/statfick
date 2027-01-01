@@ -22,7 +22,7 @@ public class BattleSpellGuardsTests
 {
     const string Ward = "ward", Attack = "attack";
     const double Misses = 0, FullHp = 37562;
-    const string Reversal = "arcane-reversal-basic-support", Lament = "weapon-masterwork-lament-50-elaqu3-hfsta-elblu", Fletcher = "weapon-masterwork-fletcher-40-abexi-abrei-rtrei-s1";
+    const string Reversal = "arcane-reversal-basic-support", Prism = "prism-aegis-basic-support", Lament = "weapon-masterwork-lament-50-elaqu3-hfsta-elblu", Fletcher = "weapon-masterwork-fletcher-40-abexi-abrei-rtrei-s1";
 
     // Holy, Ice, Blood and Dark wait for their batches: their drafts' sentences, as parts.
     static Spell Spellstop => Casts(Spell.Nobody, new SpellPart.SpellGuard { To = SpellPart.Self, Turns = 3, ManaPercent = 100 }) with { Name = "Spellstop" };
@@ -1425,12 +1425,12 @@ public class BattleSpellGuardsTests
         Assert.Equal((0, "Test Spell"), (hero.BarrierTotal, Borne(hero)));
     }
 
-    /// <summary>What happens as a barrier ends comes later: until then the barrier is given with all the rest it brings. What waits for a step asks no luck.</summary>
+    /// <summary>What a barrier brings that waits for a step is passed over, and asks no luck: the barrier is given with all the rest.</summary>
     [Fact]
     public void WhatWaitsInABarrierIsPassedOver()
     {
         var (hero, foe) = (Hero(), Foe());
-        SpellPart[] inside = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] }, Lasts(SpellPart.Bearer, new DrainHealingPercent { Amount = 20 }) with { Chance = 50 }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
+        SpellPart[] inside = [Lasts(SpellPart.Bearer, new DrainHealingPercent { Amount = 20 }) with { Chance = 50 }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
         var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 50, Turns = 3, While = inside }) }, unfinished: true), hero, foe);
         table.Cast();
         Assert.Equal([new BattleEffect.TimedBarrier(500), hero.Effects[^1].Effect], hero.Effects.Select(timed => timed.Effect));
@@ -1923,6 +1923,244 @@ public class BattleSpellGuardsTests
         Hurt(two, 10);
         Bear(two, Laid(Waits(At.Falls, Strikes(SpellPart.AllEnemies)), "foe", harms: true));
         Assert.Equal("hero 0 friend 10 hero 500 third 500 third 1000 third 500", Whose(table.Strike(HitOf(by, "none"), one)));
+    }
+
+    // ---------- What happens as a barrier ends ----------
+
+    // A barrier of 1000 that bursts on all enemies for half as it ends, as Prism Aegis does, without what it does against spells meanwhile.
+    static Spell Bursting => Casts(Spell.Ally, new SpellPart.Barrier { To = SpellPart.Ally, Percent = 100, Turns = 3, While = [new At { To = SpellPart.Bearer, At = At.Ends, Then = [Strikes(SpellPart.AllEnemies, 50)] }] }) with { Name = "Bursting" };
+
+    static Spell Bolt(double percent = 100) => Cheap(Casts(Spell.Enemy, Strikes(SpellPart.Target, percent)));
+
+    static BattleEffect.Trigger? Bursts(Fighter fighter) => Of<BattleEffect.Trigger>(fighter);
+
+    /// <summary>
+    /// Prism Aegis: "absorbs the next [X] damage within 3 turns and cuts spell damage by 30% while it holds; when it ends, it bursts on all enemies for half of [X] Basic damage". The hit that breaks it takes
+    /// what the barrier leaves, then it bursts: once, and the next hit takes all.
+    /// </summary>
+    [Fact]
+    public void ABrokenBarrierBursts()
+    {
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        var table = Behind(Known(Prism), Bolt(), friend, hero, friend, foe, other);
+        Assert.Equal((1000, 3), (friend.BarrierTotal, friend.Effects.Count));
+        Assert.Equal(("friend 0", 300), (Whose(Attacks(table, friend, Hits)), friend.BarrierTotal));
+        var happened = Attacks(table, friend, Hits, Hits, Hits);
+        Assert.Equal(("friend 400 foe 500 other 500", 0), (Whose(happened), friend.Effects.Count));
+        Assert.All(happened.OfType<HpLost>().Skip(1), lost => Assert.Equal(("hero", "basic", CauseKind.Spell, Ward), (lost.By, lost.Element, lost.Cause.Kind, lost.Cause.Id)));
+        Assert.Equal("friend 1000", Whose(Attacks(table, friend, Hits)));
+    }
+
+    /// <summary>It bursts too if nothing of the hit is left for its bearer, and not before all of it is used up, whatever the damage comes from.</summary>
+    [Fact]
+    public void ItBurstsWithTheLastOfTheBarrier()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Bursting, Bolt(99.9), friend, hero, friend, foe);
+        Assert.Equal("friend 0", Whose(Attacks(table, friend, Hits)));
+        Assert.Equal((1, true), (friend.BarrierTotal, Bursts(friend) is not null));
+        // A share of what somebody else takes is damage like any other.
+        Bear(hero, For(9, new BattleEffect.Link("friend", 1, null, true), "link"));
+        Assert.Equal(("hero 990 friend 8 foe 500", false), (Whose(Attacks(table, hero, Hits, Hits)), Bursts(friend) is not null));
+        // None left over.
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Bursting, Bolt(), friend, hero, friend, foe);
+        Assert.Equal("friend 0 foe 500", Whose(Attacks(table, friend, Hits, Hits)));
+    }
+
+    /// <summary>"When it breaks or fades": by its time, at the start of the bearer's turn, after all else that ends then.</summary>
+    [Fact]
+    public void AFadingBarrierBursts()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Known(Prism), Bolt(), friend, hero, friend, foe);
+        foreach (var _ in Enumerable.Range(0, 2))
+            Assert.Equal("", Whose(table.UntilNextTurnOf(friend)));
+        Assert.Equal(1000, friend.BarrierTotal);
+        var happened = table.UntilNextTurnOf(friend, Hits);
+        Assert.Equal(("foe 500", 0), (Whose(happened), friend.Effects.Count));
+        Assert.Equal([typeof(EffectEnded), typeof(EffectEnded), typeof(HpLost)], happened.Where(one => one is EffectEnded or HpLost).Select(one => one.GetType()));
+        // On oneself the turn of the cast is the first.
+        table = Begun(Known(Prism), Bolt(), hero = Hero(), foe = Foe());
+        table.Do(battle => battle.Cast(Ward, hero));
+        Assert.Equal(["", "", "foe 500", ""], new[] { Whose(table.UntilNextTurnOf(hero)), Whose(table.UntilNextTurnOf(hero)), Whose(table.UntilNextTurnOf(hero, Hits)), Whose(table.UntilNextTurnOf(hero)) });
+    }
+
+    /// <summary>Dispelled it has ended, by a spell and by a class's skill: it bursts for its caster, once all that is dispelled is gone.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ADispelledBarrierBursts(bool skill)
+    {
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        ClassSkill unravels = new()
+        {
+            Id = "test:unravels", Name = "Unravel", Target = ClassSkill.Enemy, ActionPoints = 1,
+            Triggers = [new() { When = ClassTrigger.Use, Effects = [new() { Recipient = AppliedEffect.Target, Effect = new Dispel { Amount = 2 } }] }],
+        };
+        var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Ward] = Bursting, [Attack] = Cheap(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Amount = 2 }, Slows(SpellPart.Target))) },
+            classes: _ => new() { Skills = [unravels] }), hero, friend, foe, other);
+        // One before it and one after it in either order: the newest go first by a spell, the oldest by a skill.
+        Bear(friend, For(9, new BattleEffect.AttributePercent("luck", 10), "luck"));
+        table.Do(battle => battle.Cast(Ward, friend));
+        Bear(friend, For(9, new BattleEffect.AttributePercent("mind", 10), "mind"));
+        table.UntilNextTurnOf(foe);
+        var happened = skill ? table.Do(battle => battle.UseSkill(unravels.Id, friend), Hits, Hits) : Attacks(table, friend, Hits, Hits, Hits);
+        Assert.Equal((skill ? "Test" : "Test, Test Spell", "foe 500 other 500"), (Borne(friend), Whose(happened)));
+        Assert.Equal([typeof(EffectDispelled), typeof(EffectDispelled), typeof(HpLost), typeof(HpLost)], happened.Where(one => one is EffectDispelled or HpLost).Select(one => one.GetType()));
+        Assert.All(happened.OfType<HpLost>(), lost => Assert.Equal("hero", lost.By));
+    }
+
+    /// <summary>Stolen it hasn't ended: it bursts for the thief, when it ends there. A thief who keeps a better one of their own has ended it.</summary>
+    [Fact]
+    public void AStolenBarrierBurstsForTheThief()
+    {
+        var steals = Cheap(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Amount = 1, Steals = true }));
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        var table = Behind(Known(Prism), steals, friend, hero, friend, foe, other);
+        var happened = Attacks(table, friend, Hits);
+        Assert.Equal(("", 0, 1000, 3), (Whose(happened), friend.Effects.Count, foe.BarrierTotal, foe.Effects.Count));
+        Assert.Equal(3, happened.OfType<EffectDispelled>().Count(ended => ended.StolenBy == "foe"));
+        var broken = table.Strike(HitOf(hero, "none", 2000), foe, Hits, Hits);
+        Assert.Equal(("foe 400 hero 500 friend 500", "foe", 0), (Whose(broken), Losses(broken, "hero")[0].By, foe.Effects.Count));
+
+        // (Theirs has more left.)
+        (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Ward] = Bursting, [Attack] = steals }), hero, friend, foe, other);
+        table.Do(battle => battle.Cast(Ward, hero));
+        table.UntilNextTurnOf(foe);
+        Bear(foe, For(9, new BattleEffect.TimedBarrier(5000), $"spell:{Ward}"));
+        Assert.Equal(("foe 0 other 500", 0, 4500, 1), (Whose(Attacks(table, hero, Hits, Hits, Hits)), hero.Effects.Count, foe.BarrierTotal, foe.Effects.Count));
+    }
+
+    /// <summary>The fallen do nothing (GM5-7): the hit that breaks the barrier and fells its bearer ends it without a burst, though they rise again. Saved, they stand, and it bursts.</summary>
+    [Fact]
+    public void NothingBurstsWithTheFallen()
+    {
+        string Of(BattleEffect? saves, double percent = 200)
+        {
+            var (hero, friend, foe) = (Hero(), Friend(), Foe());
+            var table = Behind(Bursting, Bolt(percent), friend, hero, friend, foe);
+            Hurt(friend, 1000);
+            if (saves is not null)
+                Bear(friend, For(9, saves, "saves"));
+            var bursts = saves is BattleEffect.DeathGuard || percent < 200;
+            var happened = Attacks(table, friend, bursts ? [Hits, Hits] : [Hits]);
+            Assert.Null(Bursts(friend));
+            return $"{Whose(happened)}, {happened.OfType<Fell>().Count()} fell";
+        }
+        Assert.Equal("friend 1000, 1 fell", Of(null));
+        Assert.Equal("friend 999 foe 500, 0 fell", Of(null, 199.9));
+        Assert.Equal("friend 999 foe 500, 0 fell", Of(new BattleEffect.DeathGuard(0)));
+        Assert.Equal("friend 1000, 0 fell", Of(new BattleEffect.RiseAgain(50)));
+        // One who falls behind it, by what passes barriers, takes it with them: no turn of theirs ends it any more.
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Bursting, Casts(Spell.Enemy, Strikes(SpellPart.Target) with { Ignores = [SpellPart.Barriers] }), friend, hero, friend, foe);
+        Hurt(friend, 1000);
+        Assert.Equal("friend 1000", Whose(Attacks(table, friend, Hits)));
+        foreach (var _ in Enumerable.Range(0, 5))
+            Assert.Equal("", Whose(table.UntilNextTurnOf(hero)));
+    }
+
+    /// <summary>It is its caster's, as long as they stand, then its bearer's own. It knows nothing of the spell that broke it: a guard of its caster's enemies, asked about that one, isn't asked.</summary>
+    [Fact]
+    public void WhoseBurstItIs()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Bursting, Bolt(150), friend, hero, friend, foe);
+        Bear(foe, Guarding());
+        Hurt(hero, 0);
+        var lost = Losses(Attacks(table, friend, Hits, Hits), "foe").Single();
+        Assert.Equal((500, "friend", 1), (lost.Amount, lost.By, foe.Effects.Count));
+    }
+
+    /// <summary>It is a strike of the spell's own (GM7-23): it may miss, sets off reactions (GM7-104), and those it strikes answer it.</summary>
+    [Fact]
+    public void ABurstIsAStrikeOfTheSpell()
+    {
+        var (hero, friend, foe, other, third) = (Hero(), Friend(), Foe(), Foe(id: "other"), Foe(id: "third"));
+        var table = Behind(Bursting with { Element = "fire" }, Bolt(150), friend, hero, friend, foe, other, third);
+        Bear(foe, Bearing("chilled"));
+        Bear(other, For(9, new BattleEffect.SpellsMissPercent(50)));
+        Bear(third, Laid(Waits(At.Struck, Strikes(SpellPart.Other, 7)), "third"));
+        var happened = Attacks(table, friend, Hits, Misses, Misses, Misses);
+        Assert.Equal(("friend 500 foe 700 third 500 hero 70", "Melt", "other"), (Whose(happened), happened.OfType<ElementsReacted>().Single().Reaction.Name, happened.OfType<SpellMissed>().Single().Target));
+        Assert.Equal("", Borne(foe));
+    }
+
+    /// <summary>Put up again it hasn't ended: what waited goes with the old barrier, and the new one bursts once. One of another spell stands by itself.</summary>
+    [Fact]
+    public void ARenewedBarrierBurstsOnce()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begun(Bursting, Bolt(150), hero, friend, foe);
+        table.Do(battle => battle.Cast(Ward, friend));
+        table.UntilNextTurnOf(hero);
+        Assert.Equal("", Whose(table.Do(battle => battle.Cast(Ward, friend))));
+        table.UntilNextTurnOf(foe);
+        Bear(friend, For(friend.Turns + 1, new BattleEffect.TimedBarrier(100), "other"));
+        Assert.Equal("friend 0", Whose(table.Strike(HitOf(foe, "none", 100), friend)));
+        Assert.Equal((1000, 1), (friend.BarrierTotal, friend.Effects.Count(timed => timed.Effect is BattleEffect.Trigger)));
+        Assert.Equal("friend 500 foe 500", Whose(Attacks(table, friend, Hits, Hits)));
+        Assert.Empty(friend.Effects);
+    }
+
+    /// <summary>A burst that breaks another's barrier sets that one's off, and each is over by then.</summary>
+    [Fact]
+    public void BurstsSetEachOtherOff()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Behind(Bursting, Bursting, hero, hero, foe);
+        Attacks(table, foe);
+        Bear(foe, For(9, new BattleEffect.DamageTakenPercent(100), "weak"));
+        // 2500 break the hero's; 1000 of it break the foe's, whose burst finds no barrier any more.
+        Assert.Equal("hero 1500 foe 0 hero 500", Whose(table.Strike(HitOf(foe, "none", 2500), hero, Hits, Hits)));
+        Assert.Equal((0, 1), (hero.Effects.Count, foe.Effects.Count));
+    }
+
+    /// <summary>The last of a side falls by it, and the battle is over; one that is over with the barrier standing ends without a burst.</summary>
+    [Fact]
+    public void ABurstMayEndTheBattle()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Bursting, Bolt(150), friend, hero, friend, foe);
+        Hurt(foe, 500);
+        var happened = Attacks(table, friend, Hits, Hits, NoArtifact);
+        Assert.Equal(("friend 500 foe 500", BattleOutcome.Victory), (Whose(happened), table.Battle.Outcome));
+        table = Begun(Bursting, Bolt(), hero = Hero(), foe = Foe());
+        table.Do(battle => battle.Cast(Ward, hero));
+        Hurt(foe, 1);
+        happened = table.Strike(HitOf(hero, "none"), foe, NoArtifact);
+        Assert.Equal(("foe 1", BattleOutcome.Victory), (Whose(happened), table.Battle.Outcome));
+    }
+
+    /// <summary>Several parts that wait in one barrier lie side by side, and beside what the spell leaves without it: each has its moment.</summary>
+    [Fact]
+    public void SeveralWaitInOneBarrier()
+    {
+        static At Inside(string at, double percent) => new() { To = SpellPart.Bearer, At = at, Then = [Strikes(SpellPart.AllEnemies, percent)] };
+        var (hero, foe) = (Hero(), Foe());
+        var table = CastScenes.Begun(Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 5, While = [Inside(At.TurnStart, 10), Inside(At.Ends, 50)] }, Waits(At.TurnStart, Strikes(SpellPart.AllEnemies, 1))), hero, foe);
+        table.Cast();
+        Assert.Equal([0, 1, 2], hero.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Trigger>().Select(waits => waits.Cast.Place));
+        Assert.Equal("foe 100 foe 10", Whose(table.UntilNextTurnOf(hero, Hits, Hits)));
+        Assert.Equal("hero 0 foe 500", Whose(table.Strike(HitOf(foe, "none"), hero, Hits)));
+        Assert.Equal("foe 10", Whose(table.UntilNextTurnOf(hero, Hits)));
+    }
+
+    /// <summary>Until then it is in the battle that is opened again, and bursts there.</summary>
+    [Fact]
+    public void WhatWaitsForTheEndIsSaved()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Behind(Known(Prism), Bolt(200), friend, hero, friend, foe);
+        var state = RecordSerializer.FromBinary<BattleState>(RecordSerializer.ToBinary(table.Battle.ToState()));
+        var opened = Battle.Open(table.Battle.Rules, state, null, () => Hits)!;
+        Assert.Null(BattleWhole.Difference(friend.Effects, opened.Find("friend")!.Effects));
+        Assert.Equal("friend 400 foe 500", Whose(opened.Cast(Attack, opened.Find("friend"))));
+        // Without its barrier it is gone.
+        var broken = state with { Fighters = [.. state.Fighters.Select(fighter => fighter with { Effects = [.. fighter.Effects.Where(timed => timed.Effect is not BattleEffect.TimedBarrier)] })] };
+        Assert.Empty(Battle.Open(table.Battle.Rules, broken)!.Find("friend")!.Effects);
     }
 
     // ---------- Kept ----------

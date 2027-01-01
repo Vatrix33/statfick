@@ -156,7 +156,8 @@ public sealed partial class Battle
         }
         if (amount == 0)
             return 0;
-        var absorbed = pastGuards ? 0 : Absorb(fighter, amount);
+        var last = new List<Last>();
+        var absorbed = pastGuards ? 0 : Absorb(fighter, amount, last);
         var health = fighter.Sheet.Hp;
         amount = leaves > 0 ? Math.Min(amount - absorbed, Math.Max(0, health - leaves)) : amount - absorbed;
         // What a link moves to somebody else isn't taken here.
@@ -182,6 +183,9 @@ public sealed partial class Battle
             if (saved.Healing > 0)
                 HealAs(saved.Healer ?? fighter, fighter, saved.Healing, saved.Cause);
         }
+        // Who fell does nothing any more, though they rise again.
+        if (saved is not { Rises: true })
+            PlayLast(last);
         if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
         {
             AnswerDamage(fighter, lost + diverted, elements, by);
@@ -227,7 +231,8 @@ public sealed partial class Battle
         return new(Share(MaximaOf(fighter).Hp, Math.Max(0, tonic.Percent)), Of(phoenix), Rises: true);
     }
 
-    double Absorb(Fighter fighter, double amount)
+    // What of an amount the barriers soak up. What waited for the end of one that is used up by it is noted.
+    double Absorb(Fighter fighter, double amount, List<Last> last)
     {
         if (_pastBarriersOf == fighter)
             return 0;
@@ -241,7 +246,7 @@ public sealed partial class Battle
             fighter.Effects = [.. fighter.Effects.SelectMany<TimedEffect, TimedEffect>(other =>
                 !ReferenceEquals(other, timed) ? [other] : soaked < barrier ? [other with { Effect = new BattleEffect.TimedBarrier(barrier - soaked) }] : [])];
             if (soaked == barrier)
-                EndCompany(fighter, timed.Key);
+                EndCompany(fighter, timed.Key, last);
         }
         var lasting = Math.Min(left, fighter.Barrier);
         fighter.Barrier -= lasting;

@@ -96,15 +96,17 @@ public sealed partial class Battle
                 Push(fighter, shift.Amount, cause);
                 return true;
             case Dispel dispel:
+                var last = new List<Last>();
                 foreach (var helpful in fighter.Effects.Where(IsBuff).Take(JsNumbers.ToInt(dispel.Amount)).ToList())
                 {
                     fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, helpful))];
                     Tell(new EffectDispelled(fighter.Id, helpful, cause));
                     if (helpful.Effect is BattleEffect.TimedBarrier)
-                        EndCompany(fighter, helpful.Key);
+                        EndCompany(fighter, helpful.Key, last);
                     if (ChangesMaxHp(helpful))
                         LoseSurplus(fighter, Of(helpful));
                 }
+                PlayLast(last);
                 return true;
             case StealWeapon:
                 Steal(user, fighter, cause);

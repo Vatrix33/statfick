@@ -383,6 +383,9 @@ public class BattleStoryTests
         Says(None, "You strike Ice Mirror instead of Bandit Captain.", new ImageStruck(Foe, You, Rally, Laid("Ice Mirror"))),
         Says(None, "Fire Bolt strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, FireBolt, Laid("Ice Mirror"))),
         Says(None, "Aegis of Faith turns the hit on you aside: nothing of it takes hold.", new HitStopped(You, Foe, Laid("Aegis of Faith"))),
+        // What a barrier's end does comes after the blow that broke it.
+        Says(None, "Bandit Captain attacks you: 3 damage (20 absorbed). / Prism Aegis deals 50 Basic damage to Bandit Captain.",
+            new AttackBegan(Foe, You, 3), Lands(Foe, You), Cut(You, 3, Foe, absorbed: 20), Lost(Foe, 50, Cast("prism-aegis", "Prism Aegis"), You, element: "basic")),
         Says(None, "Tide Ward removes Burning from you.", new EffectCured(You, new("status:burning", "Burning", Status("burning")), Laid("Tide Ward"))),
         // A share of what somebody else takes, whether the link is still there or the battle is over and took it with it.
         Says(None, "Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns. / Sunfire Brand passes 12 Fire damage on to Highway Bandit 1.",

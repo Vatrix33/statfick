@@ -103,7 +103,8 @@ static class SeededPlay
             new SpellPart.Link { To = SpellPart.OtherAllies, Onto = SpellPart.Self, Turns = 2, Percent = 25, Moves = true }, new SpellPart.Link { To = SpellPart.AllEnemies, Onto = SpellPart.OtherEnemies, Turns = 2, Percent = 40, Elements = ["lightning", "fire"] }),
         ["brand"] = Spelled("fire", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 40), new SpellPart.Link { To = SpellPart.Target, Onto = SpellPart.OtherEnemies, Turns = 2, Percent = 30 }),
         ["aegis"] = Spelled("earth", Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 40, Turns = 3, While = [CastScenes.Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning", "chilled", "shocked"] }) with { Turns = null },
-            CastScenes.Lasts(SpellPart.AllAllies, new DefensePercent { Target = "armor", Amount = 10 }) with { Turns = null }] }, CastScenes.Lasts(SpellPart.AllAllies, new SpeedLossImmune())),
+            CastScenes.Lasts(SpellPart.AllAllies, new DefensePercent { Target = "armor", Amount = 10 }) with { Turns = null },
+            new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [CastScenes.Strikes(SpellPart.AllEnemies, 20)] }] }, CastScenes.Lasts(SpellPart.AllAllies, new SpeedLossImmune())),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

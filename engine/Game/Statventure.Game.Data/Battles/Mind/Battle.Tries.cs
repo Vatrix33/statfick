@@ -102,7 +102,7 @@ public sealed partial class Battle
     internal double? NextTurnOf(Fighter fighter) => Begin(fighter) == true ? ActionPoints : null;
 
     /// <summary>What of an amount of damage a fighter's barriers soak up; it is gone from them.</summary>
-    internal double SoakedBy(Fighter fighter, double amount) => fighter.BarrierTotal > 0 ? Absorb(fighter, amount) : 0;
+    internal double SoakedBy(Fighter fighter, double amount) => fighter.BarrierTotal > 0 ? Absorb(fighter, amount, []) : 0;
 
     /// <summary>The HP somebody has after damage that was more than all of theirs, if something saves them (<see cref="SaviourOf"/>); none: they fall.</summary>
     internal double? SavedBy(Fighter fighter) => SaviourOf(fighter, hostile: true)?.Hp;
