@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/554588943032/scratchpad; $S/heavy.sh bash $S/work-gm7-a13/build.sh; grep -E ": error" $S/work-gm7-a13/build.log | sed 's/\[.*//; s/.*engine\///' | sort -u | head -30; tail -1 $S/work-gm7-a13/build.log

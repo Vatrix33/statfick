@@ -1,5 +1,0 @@
-world.ellipse 1
-  1 at: world.point (required)
-  2 rx: float64 (required)
-  3 ry: float64 (required)
-  4 placeName: string? = null

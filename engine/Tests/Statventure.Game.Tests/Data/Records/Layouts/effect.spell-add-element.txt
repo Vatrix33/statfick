@@ -1,3 +1,0 @@
-effect.spell-add-element 1
-  1 amount: float64 = 0
-  2 element: string = ""

@@ -1,2 +1,0 @@
-effect.per-rune-damage-pierce 1
-  1 amount: float64 = 0

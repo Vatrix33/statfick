@@ -1,3 +1,0 @@
-effect.damage-per-evasion 1
-  1 amount: float64 = 0
-  2 evasion: float64 = 4

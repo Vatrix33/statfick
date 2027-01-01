@@ -1,3 +1,0 @@
-effect.element-resistance 1
-  1 amount: float64 = 0
-  2 elements: list<string> = []

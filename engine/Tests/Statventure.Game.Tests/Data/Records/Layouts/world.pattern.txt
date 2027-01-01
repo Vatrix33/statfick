@@ -1,4 +1,0 @@
-world.pattern 1
-  1 kind: string (required)
-  2 tones: list<string> = []
-  3 numbers: map<string, float64> = {}

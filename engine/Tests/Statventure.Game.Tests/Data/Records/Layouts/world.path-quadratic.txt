@@ -1,4 +1,0 @@
-world.path-quadratic 1
-  1 control: world.point (required)
-  2 to: world.point (required)
-  3 steps: int32 = 28

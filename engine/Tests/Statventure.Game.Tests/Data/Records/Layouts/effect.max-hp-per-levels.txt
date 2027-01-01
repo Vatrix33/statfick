@@ -1,3 +1,0 @@
-effect.max-hp-per-levels 1
-  1 amount: float64 = 0
-  2 interval: float64 = 1

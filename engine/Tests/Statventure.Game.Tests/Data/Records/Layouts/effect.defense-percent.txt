@@ -1,3 +1,0 @@
-effect.defense-percent 1
-  1 target: string = "armor"
-  2 amount: float64 = 0

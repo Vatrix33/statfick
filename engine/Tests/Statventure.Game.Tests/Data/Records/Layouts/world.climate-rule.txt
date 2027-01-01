@@ -1,6 +1,0 @@
-world.climate-rule 1
-  1 atLeast: string (required)
-  2 atMost: string (required)
-  3 nightSteps: int32 = 0
-  4 nightFrom: float64 = 20
-  5 nightUntil: float64 = 5

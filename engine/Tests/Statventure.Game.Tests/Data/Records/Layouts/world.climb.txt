@@ -1,3 +1,0 @@
-world.climb 1
-  1 south: float64 = 0
-  2 north: float64 = 0

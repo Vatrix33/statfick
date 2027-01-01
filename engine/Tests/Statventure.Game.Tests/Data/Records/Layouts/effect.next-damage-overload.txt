@@ -1,4 +1,0 @@
-effect.next-damage-overload 1
-  1 amount: float64 = 0
-  2 armorPiercePercent: float64 = 0
-  3 manaBurnPercent: float64 = 0

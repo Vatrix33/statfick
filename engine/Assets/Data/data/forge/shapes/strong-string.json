@@ -1,8 +1,0 @@
-{
-  "$types": {
-    "forge.shape": 1
-  },
-  "name": "Strong String",
-  "role": "string",
-  "order": 210
-}

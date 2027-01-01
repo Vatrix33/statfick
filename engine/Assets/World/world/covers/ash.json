@@ -1,9 +1,0 @@
-{
-  "$types": {
-    "world.cover": 1
-  },
-  "name": "Ash",
-  "patterns": [],
-  "glow": 0,
-  "water": false
-}

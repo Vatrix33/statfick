@@ -1,5 +1,0 @@
-world.placed-thing 1
-  1 thing: string (required)
-  2 smallest: float64 (required)
-  3 largest: float64 (required)
-  4 single: bool = false

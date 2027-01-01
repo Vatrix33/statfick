@@ -1,5 +1,0 @@
-world.look-tone 1
-  1 lit: string (required)
-  2 shadow: string? = null
-  3 glow: string? = null
-  4 strength: float64 = 1

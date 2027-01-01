@@ -1,4 +1,0 @@
-world.look-some 1
-  1 oneIn: int32 (required)
-  2 models: list<string> (required)
-  3 tones: map<string, world.look-tone> (required)

@@ -1,3 +1,0 @@
-ui.picture-layer.struck 1
-  1 at: vector2 (required)
-  2 reach: float32 (required)

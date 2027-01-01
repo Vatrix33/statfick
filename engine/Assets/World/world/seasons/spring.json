@@ -1,9 +1,0 @@
-{
-  "$types": {
-    "world.season": 1
-  },
-  "name": "Spring",
-  "order": 10,
-  "days": 30,
-  "snowLine": -0.1
-}

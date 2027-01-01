@@ -1,3 +1,0 @@
-forge.garment.piece 1
-  1 model: string = ""
-  2 slots: map<string, string>? = null

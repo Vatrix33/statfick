@@ -1,0 +1,28 @@
+# Join of A11: log
+- merge started (git merge --no-ff --no-commit 7edb3c47); solving by hand
+- Game code of the merge solved (m1..m4.py), not built yet. Next: tests' lists (solve), build, fixtures, join tests, commit merge. Then GM7-103 b; then "ends" in a barrier; then docs.
+- 17:34 the merge builds (Statventure.Game.Tests). First test run r1 (tests.sh: fixture then classes) queued; results J/r1.log, J/r1-fix.log, J/r1.end. Nothing committed. Join tests are drafted in J/jointests.cs (to be put into BattleSpellGuardsTests before "Kept").
+- r1: 494 tests, 3 failures (counts/step names, adapted). Join tests put into BattleSpellGuardsTests (j1.py, applied 17:47). OldCastingTests' told sentence is to be read anew (Assert.True(told.Length==0) is temporary).
+- 17:55 drafts ready, not applied: p1.py+pt1.py (GM7-103 b: code, tests), p2.py+pt2.py+endtests.cs (barrier ends: code, tests). Apply p1+pt1 after the merge commit, p2+pt2 after that one's commit. ed.py is their helper.
+- 18:05 a second session goes on here: reads the state first; nothing was committed before it
+- 18:07 read docs, code, drafts p1/p2/pt1/pt2/endtests/doc-a11/log-a11 (all good to use). Run r2 started (go.sh: build + tests of the merge state).
+- 18:15 p3.py written (with p2): two parts that wait in one barrier shared a place (PlaceOf); its test goes into endtests.cs by running it. Apply order after the merge commit: p1, pt1, build, test, commit; then p2, p3, pt2 (pt2 reads endtests.cs), test, commit.
+- Questions to report: JOIN-Q1 a charge on a weapon whose blow Aegis of Faith turns aside (kept: built / used up / adds its own).
+- 18:20 chain.sh queued (heavy.sh): inside one slot builds + tests the merge (r2), lays p1+pt1 on (r3), then p2+p3+pt2 (r4). Progress in chain.at; git trees of each state in s1.tree, s2.tree, s3.tree. Commits are made from those: git read-tree <tree>, then c.sh (first one finishes the merge). Messages: m1.msg, m2.msg, m3.msg.
+- mutall.py (do|undo|check; adapted.py, mut.py, MutDriver.cs.txt): 62 breaks of the join's + 183 of A11's old ones in one build; for after r4. mutants.txt is its result.
+- 18:30 r2, r3 have only failures in the new tests (draws, names, order): fix1.py (join's tests + OldCasting's sentence, for all three trees), fix2.py (GM7-103's tests, for s2 and s3) mend them. Run as: python3 fixN.py <tree>/engine/Tests/Statventure.Game.Tests
+- 18:35 r4's faults mended (fix3.py; s1, s2 trees redone by retree.sh). Next: run r5 = all on the working tree (state 3)
+- x.sh queued: r5, then the breaks (mutall). If cut off in the middle: python3 mutall.py undo
+- 18:36 merge committed: 964de2d0 (tree s1; its tests mended but not run yet: r5 runs them with the rest; amend by making s2, s3 anew on it if something fails)
+- 18:40 s3.tree = the tree as r5 tests it (before the breaks). After r5: commit s2, then s3
+- 18:42 committed: GM7-103 (s2) and a barrier's end (s3). r5: 493 of 495, the two mended by fix4.py in both commits (not run yet). Next: chain3.sh = build, r6 (guards' tests), then the breaks (mutall). Then docs.py (fill MUT and RUN in doc-a11.final.md), the final run of all listed classes, the editor's count (Statventure.Tests GameLookupTests).
+- 18:45 r6: 142 of 142 pass. chain4.sh queued (breaks + scratch story). If cut off: rm engine/Tests/Statventure.Game.Tests/ScratchStoryTests.cs; python3 mutall.py undo; git status must be clean
+- 18:52 story.txt read: Prism Aegis and the others read right. p4.py applied to the tree, not committed: what waits inside a barrier has its turns (message m4.msg). chain6.sh queued: r7, then the breaks (244+). If cut off: python3 mutall.py undo.
+- JOIN-Q3: icons for a barrier with company (three of six for Prism Aegis; one each as built, or one for all as GM7-105).
+- 19:02 p4 committed; r7 133 of 133. The driver of the breaks failed on a parameter; being mended
+- 19:28 the breaks are through (mutants.all.txt: 247, 16 by nobody; one of them, 161, changes nothing; 28-30 were hidden by a wrongly made break, mended). fix5.py and fix6.py applied to the tree, not committed: tests for the rest. chain8.sh queued: build and r8. Then the breaks of nobody again (only.txt + chain9.sh), commit m5.msg, then docs.py, then chain5.sh (final run), then the result.
+- 19:35 r8: 174 of 176, the two others one number of an unarmed blow in a new test (mended). chain9.sh queued: the 16 breaks again. m5.diff = the tests. If cut off: python3 mutall.py undo; git apply m5.diff only if it is gone
+- 19:40 the 16 breaks again: all noticed but 161 (changes nothing). Tests committed (m5). chain5.sh queued: the final run. docs.py next, with the run's numbers after it
+- 19:56 final run: 1716, 1711 passed, 5 of RandomPlayTests failed for a full disk (not the code); chain10.sh queued runs those again (random.log). GameLookupTests 12 of 12. Then docs.py with the numbers, commit m6.msg, StructuredOutput
+- 19:58 RandomPlay again: 10 of 10. The final run's total: 1,766, 1,757 passed, 9 failed, all seen ones RandomPlay's (disk full); one name was lost with the log, so chain11.sh runs the classes with lines missing in the log again (again.log)
+- 20:08 docs committed. Left: the result (StructuredOutput)

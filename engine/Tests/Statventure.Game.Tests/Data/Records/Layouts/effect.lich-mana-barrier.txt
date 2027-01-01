@@ -1,1 +1,0 @@
-effect.lich-mana-barrier 1

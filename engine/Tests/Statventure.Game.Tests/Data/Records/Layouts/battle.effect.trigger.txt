@@ -1,7 +1,0 @@
-battle.effect.trigger 1
-  1 part: spell.trigger (required)
-  2 cast: battle.cast (required)
-  3 left: int32? = null
-  4 lastIn: int32 = 0
-  5 timesThen: int32 = 0
-  6 harms: bool = false

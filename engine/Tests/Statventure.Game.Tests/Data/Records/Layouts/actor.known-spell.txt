@@ -1,4 +1,0 @@
-actor.known-spell 1
-  1 id: string = ""
-  2 ranks: map<string, int32> = {}
-  3 paidSilver: int64 = 0

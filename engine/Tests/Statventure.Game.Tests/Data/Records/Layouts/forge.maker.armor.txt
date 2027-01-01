@@ -1,5 +1,0 @@
-forge.maker.armor 1
-  1 categories: list<string> = []
-  2 bonus: forge.bonus = {}
-  3 flavor: string = ""
-  4 restricted: bool = false

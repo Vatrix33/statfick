@@ -1,4 +1,0 @@
-world.tile-ground 1
-  1 region: string (required)
-  2 cover: string? = null
-  3 tone: string? = null

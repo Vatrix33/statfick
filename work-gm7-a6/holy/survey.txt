@@ -1,0 +1,111 @@
+== Holy Bolt
+    ### 6.3 Th | Blessed | the caster | Holy Bolt 20 %, 2 t, 15 %
+== Lesser Heal
+    ### 6.3 Th | Blessed | an ally or the caster | Lesser Heal 30 %, 2 t, 20 % of [X]
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Lesser Heal: 100 % of [X], on an ally or the caster
+== Lesser Restoration
+    ### 10.2 T |  | "newest" buff or debuff: Spellbreaker Lance (B01 2 | Lesser Restoration (B08 89) | the engine's `Dispel` ends the **oldest** (a class's), `Cure` a random one. Both must stay for classes and potions. "Newest" needs the order of laying: `Fighter.Effects` keeps it |
+== Blessing of Dawn
+    ### 6.3 Th | Blessed | every ally | Blessing of Dawn always, 3 t, 3 % of max. HP
+    ### 6.3 Th | The status of the element it strikes as | each later turn (Static Cage,  | Blessing of Dawn, Hallowed Ground, Devoted Aura,
+== Hallowed Strike
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Hallowed Strike: devil, demon, undead, +30 %
+== Bless Weapon
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Bless Weapon: devil, demon, undead, +50 %, on weapon-charge
+== Minor Ward
+== Contempt
+== Holy Target
+== Radiant Seal
+== Ward of Light
+    ### 6.3 Th | The status of the element it strikes as | Hallowed Refuge, Ward of Light | Ward of Light), an amount worked out at the cast
+== Reprimand
+== Radiant Judgment
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Radiant Judgment: devil, demon, undead, +80 %
+== Greater Heal
+    ### 6.3 Th | Blessed | an ally or the caster | Greater Heal always, 2 t, 20 % of [X]
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Greater Heal: 100 % of [X], 5 % of max. HP, on an ally or the caster
+    ## 9. The  |  | SAMPLE's tables follow the same rule (Greater Heal | Greater Heal there with an Intelligence-first caster, 246 at Level 100
+== Consecrated Ward
+    ### 6.4 Th |  | armor | Consecrated Ward +15 %, 3 t
+== Luminous Verdict
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Luminous Verdict: devil, demon, undead, +30 %
+== Sacred Flame
+    ### 6.3 Th | Burning | the target | Sacred Flame always, 3 t, 45 %, borrowed, twice the share on Devils, Demons and Undead
+== Mending Vow
+    ### 6.2 Wh |  |   caster (Cryostasis, Mana Spr | Mending Vow, Sanguine Bond)
+== Solar Verdict
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Solar Verdict: devil, demon, undead, +50 %
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Solar Verdict: 30 % of the damage, on the most wounded ally
+== Divine Restoration
+    ### 6.3 Th | Blessed | an ally or the caster | Divine Restoration always, 2 t, 15 % of [X]
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Divine Restoration: 100 % of [X], 10 % of max. HP, on an ally or the caster
+== Hallowed Ground
+    ### 6.2 Wh |  |   spell (Soothing Rain, Ocean  | Hallowed Ground and others). `effect.applied` has self, friendly-target, target,
+    ### 6.3 Th | Blessed | every ally | Hallowed Ground always, 3 t, 4 % of max. HP, as field
+    ### 6.3 Th | The status of the element it strikes as | each later turn (Static Cage,  | Hallowed Ground, Devoted Aura,
+    ### 10.2 T |  | Fields: Hallowed Ground (B08 192), Thorn Dominion  | Hallowed Ground (B08 192), Thorn Dominion (B10 257), Burning Ground (N02 100), Static Field (N06 107), Frozen Ground (N07 96), Endless Night (N09 128), Blood Moon (N12 132) | may several lie at once, of both sides? A second cast of the same one? They look inde
+== Summon - Radiant Sentinel
+    ### 6.3 Th | Blessed | whom the summon heals | Summon - Radiant Sentinel always, 2 t, 20 % of the heal
+    ## 7. The  |  | Summon - Radiant Sentinel | Summon - Radiant Sentinel | 4 | 3 | 56 | Radiant Sentinel, Level 18 | 215 | Blessed 100 %, 2 t, 20 % of the heal | attacks and spells | – | – |
+== Devoted Aura
+    ### 6.3 Th | Blessed | every ally | Devoted Aura always, 4 t, 2 % of max. HP
+    ### 6.3 Th | The status of the element it strikes as | each later turn (Static Cage,  | Devoted Aura,
+    ### 6.4 Th |  | armor | Devoted Aura +10 %, 4 t |
+== Radiant Burst
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Radiant Burst: 80 % of [X], on every ally
+== Dawn's Edict
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Dawn's Edict: devil, demon, undead, +50 %
+== Mercy of the Sun
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Mercy of the Sun: 100 % of [X], 15 % of max. HP, on an ally or the caster
+== Radiant Spear
+    ### 6.4 Th |  | accuracy | Radiant Spear −25 %, 2 t
+== Dragonbreath - Dawnfire
+    ### 6.3 Th | Blessed | the caster | Dragonbreath - Dawnfire 30 %, 2 t, 10 % of the damage
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Dragonbreath - Dawnfire: +20 HP, 5 % of max. HP, on the caster
+== Dawn's Shelter
+    ### 6.4 Th |  | armor | Dawn's Shelter +10 %, 3 t
+    ### 10.3 W |  |  | Dawn's Shelter (T5) (SP43 keeps both), Mountain Shelter and the Peakwarden's skill Mountain's Shelter (SP38), Electrocute (spell and
+== Resurrection
+    ### 6.2 Wh |  |   fallen ally (Phoenix Renewal | Resurrection
+== Aegis of Faith
+== Judgment of Noon
+    ### 6.4 Th |  | evasion | Judgment of Noon −20 %, 2 t <br> *every ally:* Rainveil +15 %, 3 t
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Judgment of Noon: devil, demon, undead, +55 %
+== Seraphic Lance
+    ### 6.3 Th | Blessed | every ally | Seraphic Lance always, 2 t, 10 % of the damage
+== Sanctuary Hymn
+    ### 6.3 Th | Blessed | every ally | Sanctuary Hymn always, 3 t, 100 % of [X]
+== Dawnbringer
+    ### 6.3 Th | Burning | the target | Dawnbringer 40 %, 2 t, 15 %, borrowed
+    ### 6.4 Th |  | accuracy | Dawnbringer −25 %, 2 t
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Dawnbringer: devil, demon, undead, +50 %
+== Consecrated Wave
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Consecrated Wave: devil, demon, undead, +30 %
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Consecrated Wave: 25 % of the damage, split, on every ally
+== Verdict of Light
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Verdict of Light: devil, demon, undead, +50 %
+    ### 10.2 T |  | "newest" buff or debuff: Spellbreaker Lance (B01 2 | Verdict of Light (B08 290), Oblivion Needle (B09 261), Umbral Hook (B09 129), Dispel Magic (N01 74), Lesser Restoration (B08 89) | the engine's `Dispel` ends the **oldest** (a class's), `Cure` a random one. Both must stay for classes and potions. "Newest" need
+== Dawn Shelter
+    ### 10.3 W |  |  | Dawn Shelter (T8) and Dawn's Shelter (T5) (SP43 keeps both), Mountain Shelter and the Peakwarden's skill Mountain's Shelter (SP38), Electrocute (spell and
+== Hallowed Refuge
+    ### 6.3 Th | Blessed | every ally | Hallowed Refuge always, 3 t, 5 % of max. HP
+    ### 6.3 Th | The status of the element it strikes as | Hallowed Refuge, Ward of Light | Hallowed Refuge, Ward of Light), an amount worked out at the cast
+== Summon - Golden Dragon
+    ## 7. The  |  | Summon - Golden Dragon | Summon - Golden Dragon | 8 | 3 | 180 | Golden Dragon, Level 60 | 1716 | – | attacks and spells | `while-summon-stands` healing-given, +15 %, on every ally | – |
+== Celestial Judgment
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Celestial Judgment: devil, demon, undead, +80 %
+== Piercing Radiance
+    ### 6.4 Th |  | accuracy | Piercing Radiance −30 %, 2 t <br> *each one struck:* Swarm −15 %, 3 t |
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Piercing Radiance: devil, demon, undead, +50 %
+== Seraphic Shelter
+    ### 6.3 Th | Blessed | every ally | Seraphic Shelter always, 3 t, 15 % of [X]
+    ### 6.4 Th |  | armor | Seraphic Shelter +15 %, 2 t
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Seraphic Shelter: 100 % of [X], 10 % of max. HP, on every ally
+== Solar Condemnation
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Solar Condemnation: devil, demon, undead, +40 %
+== Last Grace
+== Genesis Dawn
+    ### 6.2 Wh |  |   fallen ally (Phoenix Renewal | Genesis Dawn)
+    ### 6.2 Wh |  |   spell (Soothing Rain, Ocean  | Genesis Dawn, Hallowed Ground and others). `effect.applied` has self, friendly-target, target,
+    ### 6.5 Mo |  | **`damage-more`:** Spellbreake | Genesis Dawn: devil, demon, undead, +100 %
+    ### 6.5 Mo |  | **`heal`:** Phoenix Renewal: 1 | Genesis Dawn: 10 % of max. HP, on every ally

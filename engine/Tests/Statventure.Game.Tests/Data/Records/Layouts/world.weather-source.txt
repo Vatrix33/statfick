@@ -1,8 +1,0 @@
-world.weather-source 1
-  1 weather: string (required)
-  2 places: list<world.source-place> (required)
-  3 per30Days: float64 = 0
-  4 seasons: map<string, float64> = {}
-  5 from: float64? = null
-  6 until: float64? = null
-  7 wind: world.wind? = null

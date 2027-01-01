@@ -1,1 +1,0 @@
-effect.next-damage-unreducible 1

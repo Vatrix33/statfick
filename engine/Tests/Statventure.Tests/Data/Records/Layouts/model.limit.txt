@@ -1,3 +1,0 @@
-model.limit 1
-  1 shape: enum int32 {cone = 0, hinge = 1} (required)
-  2 rotation: quaternion = [0, 0, 0, 1]

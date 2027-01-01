@@ -1,2 +1,0 @@
-particle.sphere 1
-  1 radius: float32 (required)

@@ -1,5 +1,0 @@
-shop.institute 1
-  1 window: int32 = 0
-  2 casters: list<shop.entry> = []
-  3 clothing: list<shop.entry> = []
-  4 spells: list<string> = []

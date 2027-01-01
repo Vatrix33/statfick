@@ -1,1 +1,0 @@
-effect.steal-weapon 1

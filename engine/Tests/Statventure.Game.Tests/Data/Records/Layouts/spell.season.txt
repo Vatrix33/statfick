@@ -1,4 +1,0 @@
-spell.season 1
-  1 season: string = "spring"
-  2 name: string = ""
-  3 parts: list<spell.part> = []

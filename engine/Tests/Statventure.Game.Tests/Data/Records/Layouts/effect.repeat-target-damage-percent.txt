@@ -1,2 +1,0 @@
-effect.repeat-target-damage-percent 1
-  1 amount: float64 = 0

@@ -1,4 +1,0 @@
-battle.effect.charge 1
-  1 part: spell.charge (required)
-  2 cast: battle.cast (required)
-  3 left: int32? = null

@@ -1,4 +1,0 @@
-world.link 1
-  1 order: int32 = 0
-  2 from: world.link-end (required)
-  3 to: world.link-end (required)

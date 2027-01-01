@@ -1,6 +1,0 @@
-world.link-end 1
-  1 region: string (required)
-  2 id: string (required)
-  3 name: string (required)
-  4 at: world.point (required)
-  5 arrival: world.point? = null

@@ -1,0 +1,4 @@
+S=/tmp/claude-0/s/554588943032/scratchpad; L=$S/work-gm7-d2b; W=$S/wt/town; N=Statventure.Game.Tests; export MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_USE_MSBUILD_SERVER=0
+(cd $W/engine; bash $S/heavy.sh dotnet build Tests/$N/$N.csproj -c Debug -v q -nologo -clp:NoSummary 2>&1 | grep -E "error|Elapsed" | sort -u | cut -c1-300) | tee $L/jb.log; grep -q error $L/jb.log && exit 1
+bash $S/heavy.sh bash $S/run1.sh $W $N $L/j1.log "FullyQualifiedName~.Stage|FullyQualifiedName~.SpellSample|FullyQualifiedName~.SceneTint|FullyQualifiedName~.BattleLooks|FullyQualifiedName~.BattleNumbers|FullyQualifiedName~.Drawing|FullyQualifiedName~.LibraryRecord"
+echo "j1 $(grep -E '^Total' $L/j1.log) $(grep -c '^  Failed' $L/j1.log) failed"; grep -A4 "^  Failed" $L/j1.log | cut -c1-240 | head -40; (cd $W/engine; python3 Tools/Models/stage-drawings/spells.py --check | tail -2); echo D2ENDED

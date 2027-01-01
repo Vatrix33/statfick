@@ -1,4 +1,0 @@
-world.shape 1 union
-  1 world.ellipse
-  2 world.box
-  3 world.on-river

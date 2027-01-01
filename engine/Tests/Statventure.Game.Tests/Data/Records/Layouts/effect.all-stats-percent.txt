@@ -1,2 +1,0 @@
-effect.all-stats-percent 1
-  1 amount: float64 = 0

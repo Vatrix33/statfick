@@ -1,3 +1,0 @@
-battle.effect.resistance-percent 1
-  1 elements: list<string> (required)
-  2 amount: float64 (required)

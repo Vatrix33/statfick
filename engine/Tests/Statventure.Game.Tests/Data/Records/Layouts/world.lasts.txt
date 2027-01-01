@@ -1,4 +1,0 @@
-world.lasts 1
-  1 least: float64 (required)
-  2 usual: float64 (required)
-  3 most: float64 (required)

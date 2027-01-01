@@ -1,3 +1,0 @@
-scene.visibility-track 1
-  1 node: string (required)
-  2 cues: list<scene.visibility-cue> = []

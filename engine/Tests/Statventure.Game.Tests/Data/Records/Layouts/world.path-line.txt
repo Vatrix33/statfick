@@ -1,3 +1,0 @@
-world.path-line 1
-  1 to: world.point (required)
-  2 steps: int32 = 12

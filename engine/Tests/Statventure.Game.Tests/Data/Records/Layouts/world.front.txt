@@ -1,7 +1,0 @@
-world.front 1
-  1 radiusLow: float64 (required)
-  2 radiusHigh: float64 (required)
-  3 speedLow: float64? = null
-  4 speedHigh: float64? = null
-  5 lifeLow: float64? = null
-  6 lifeHigh: float64? = null

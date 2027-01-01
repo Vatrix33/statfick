@@ -1,3 +1,0 @@
-battle.banner 1
-  1 damage: float64 (required)
-  2 armor: float64 (required)

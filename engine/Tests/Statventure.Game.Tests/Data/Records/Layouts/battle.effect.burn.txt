@@ -1,3 +1,0 @@
-battle.effect.burn 1
-  1 percent: float64 (required)
-  2 element: string? = null

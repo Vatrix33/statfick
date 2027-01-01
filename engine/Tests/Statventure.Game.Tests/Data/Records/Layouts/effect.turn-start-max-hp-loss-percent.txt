@@ -1,6 +1,0 @@
-effect.turn-start-max-hp-loss-percent 1
-  1 amount: float64 = 0
-
-effect.turn-start-max-hp-loss-percent 2
-  1 amount: float64 = 0
-  2 leavesLastHp: bool = false

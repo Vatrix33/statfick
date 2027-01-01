@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "volume": 80,
-  "pace": "fast",
-  "fromAMod": {
-    "kept": [true, 2.5]
-  }
-}

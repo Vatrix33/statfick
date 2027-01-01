@@ -1,3 +1,0 @@
-ui.picture-light 1
-  1 strength: float32 (required)
-  2 quick: float32 (required)

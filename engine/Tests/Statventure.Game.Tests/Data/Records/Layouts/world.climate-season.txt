@@ -1,2 +1,0 @@
-world.climate-season 1
-  1 fronts: map<string, float64> = {}

@@ -1,8 +1,0 @@
-{
-  "$types": {
-    "forge.shape": 1
-  },
-  "name": "Reinforcement",
-  "role": "guard",
-  "order": 150
-}

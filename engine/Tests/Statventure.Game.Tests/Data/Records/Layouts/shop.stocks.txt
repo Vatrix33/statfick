@@ -1,3 +1,0 @@
-shop.stocks 1
-  1 settlements: map<string, shop.settlement> = {}
-  2 apothecaries: map<string, shop.apothecary> = {}

@@ -1,2 +1,0 @@
-effect.melee-hit-guard-per-rarity 1
-  1 amount: float64 = 0

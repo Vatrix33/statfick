@@ -1,3 +1,0 @@
-test.joint 1
-  1 a: uint16 (required)
-  2 b: uint16 (required)

@@ -1,1 +1,0 @@
-battle.effect.debuff-immune 1

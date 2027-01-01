@@ -1,5 +1,0 @@
-world.cover 1
-  1 name: string (required)
-  2 patterns: list<string> = []
-  3 glow: float64 = 0
-  4 water: bool = false

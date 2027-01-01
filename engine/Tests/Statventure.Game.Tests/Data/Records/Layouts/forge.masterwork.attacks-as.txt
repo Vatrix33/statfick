@@ -1,4 +1,0 @@
-forge.masterwork.attacks-as 1
-  1 type: string = ""
-  2 scaling: list<string> = []
-  3 element: string? = null

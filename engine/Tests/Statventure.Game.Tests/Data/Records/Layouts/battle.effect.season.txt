@@ -1,2 +1,0 @@
-battle.effect.season 1
-  1 id: string (required)

@@ -1,2 +1,0 @@
-effect.shift-turn-meter 1
-  1 amount: float64 = 0

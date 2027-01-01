@@ -1,9 +1,0 @@
-{
-  "$types": {
-    "world.cover": 1
-  },
-  "name": "Open Woodland",
-  "patterns": [],
-  "glow": 0,
-  "water": false
-}

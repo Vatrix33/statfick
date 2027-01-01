@@ -1,3 +1,0 @@
-battle.damage-taken 1
-  1 element: string (required)
-  2 turn: int32 (required)

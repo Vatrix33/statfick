@@ -1,8 +1,0 @@
-{
-  "$types": {
-    "forge.shape": 1
-  },
-  "name": "Long Handle",
-  "role": "handle",
-  "order": 190
-}

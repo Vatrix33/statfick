@@ -1,7 +1,0 @@
-world.site 1
-  1 id: string (required)
-  2 name: string (required)
-  3 kind: string (required)
-  4 at: world.point (required)
-  5 radius: float64 = 32
-  6 model: string? = null

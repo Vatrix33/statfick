@@ -1,3 +1,0 @@
-effect.stat-permanent-percent 1
-  1 target: string = ""
-  2 amount: float64 = 0

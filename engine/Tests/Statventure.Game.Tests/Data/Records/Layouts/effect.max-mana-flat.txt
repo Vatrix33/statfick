@@ -1,2 +1,0 @@
-effect.max-mana-flat 1
-  1 amount: float64 = 0

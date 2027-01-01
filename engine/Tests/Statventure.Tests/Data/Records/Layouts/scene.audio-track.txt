@@ -1,2 +1,0 @@
-scene.audio-track 1
-  1 cues: list<scene.audio-cue> = []

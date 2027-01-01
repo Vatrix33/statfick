@@ -1,3 +1,0 @@
-world.opening 1 union
-  1 world.opening-round
-  2 world.opening-chasm

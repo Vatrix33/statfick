@@ -1,3 +1,0 @@
-ui.picture-layer.still 1
-  1 place: vector4 (required)
-  2 sheet: vector2 (required)

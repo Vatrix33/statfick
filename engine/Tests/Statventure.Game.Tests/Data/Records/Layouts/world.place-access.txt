@@ -1,6 +1,0 @@
-world.place-access 1
-  1 class: string (required)
-  2 zone: string (required)
-  3 name: string (required)
-  4 levels: world.levels? = null
-  5 note: string = ""

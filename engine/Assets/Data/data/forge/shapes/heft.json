@@ -1,8 +1,0 @@
-{
-  "$types": {
-    "forge.shape": 1
-  },
-  "name": "Heft",
-  "role": "body",
-  "order": 120
-}

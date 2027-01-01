@@ -1,0 +1,109 @@
+### Step A11: guards and wards (2027-01-01)
+
+What stands between somebody and harm for a while has its rule now: all kinds and effects that waited for A11. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellGuards.cs`**: all of it. **`BattleEffect.Guards.cs`**: the seven kinds that wait on their bearer (`battle.effect` 57 to 63: `SpellGuard`, `HitGuard`, `DebuffGuard`, `DeathGuard`, `Images`, `DrawSpells`, `Link`). A `StatusImmune` is a `StatusWard`, a `SpeedLossImmune` a `Held`, as what else lasts.
+- **A cast comes to whom it is for** (`Comes`, before `Happens`): first the rod, before the price is told (step 2), then each one's guard and images, in the battle's order and for all of them before the first part (step 7), then what is left of the spell. What counts once for a whole spell is in `WholeSpell`: whose guards were asked, whom it does nothing to by that, and whom it hurt. The cast, Lament's second half and all that comes back share one, and a ward against so many spells meets it once, as the spell is over (`IsOver`).
+- **What goes with a barrier** is laid like all else of the spell's and marked with the barrier it goes with: `TimedEffect.With` (`battle.timed-effect` 11), the bearer's id and the barrier's key. The barrier's last point or its time ends it on whoever has it (`EndCompany`). A dispel or a theft can't take it by itself: it goes where the barrier goes (GM7-81).
+- **What happens as a barrier ends** (`at: "ends"` inside it, Prism Aegis) waits like any other such part, with the barrier, and plays once all that is part of that end is done (`PlayLast`).
+
+**How it goes, where the drafts left it open:**
+
+- **A guard stops what is for its bearer**, and only that: of a spell at everybody the others get theirs, and what the spell gives its own caster it gives ("it has no effect on you"; GM7-4). It is like one the spell missed, but no miss is drawn. A guard is asked once in a spell: every later part of it passes too, and Lament's second half where a taunt draws both to one. A strike that is drawn asks the guard of the one it finds, when it finds them, also of one in a Shadow Step (GM7-94). So does a part that is for somebody only since something has happened ("if it dies, every other enemy is Withered", or the one its caster duelled has fallen), as it plays (`AskLate`).
+- **Only a cast is asked about.** What waits for a moment and plays then (an answer, a later strike, a burst, what a summon does), and what a charge adds to a weapon, is no spell that is cast at somebody: no guard, image or rod meets it, nor does it count as the "next spell" but for each of its hits, as a coat's. What its reactions carry to others reaches them, also in the midst of a spell a guard keeps off them.
+- **Recursion's second cast** is a spell of its own to a guard, an image, a ward against so many and a rod: the first uses one up, the second strikes or meets another. The rod is looked for anew: if the first has felled it, a spell at everybody goes to the others.
+- **What its reactions do to others** is the spell's as well: Electrocute's share and what Wildfire spreads reach nobody a guard or an image keeps the spell from, and beside a rod nobody (L6). A ward against the next spell halves Electrocute's share too and is used once for all of it (L3). One whom the spell wasn't meant for, and whom Electrocute reaches, is struck, and their guard waits (GM7-108). A link's share isn't the spell's: a Sunfire Brand passes it on to one whose guard has swallowed the spell.
+- **Of two guards** one is used, the older; an image is asked only where no guard stopped the spell.
+- **A spell turned back** is the guard's bearer's: what it would have done to them it does to its caster, with the share of its power: the hits, their statuses, the slows and all else of its parts for the one struck, what waits too (GM7-102). Its conditions and what it does more are those of the one it was for: a Tidal Lash comes back from one who is Soaked, a Flame Spiral harder from one who burns, whatever its caster is. The element that is least resisted is found for whom it strikes now. A status's share is of the hit that came back. It always arrives, sets off no reaction (GM7-P9), and meets no guard, no image, no rod and no coat, so two who both have one end after one turning. Of a spell at everybody it comes back before the others are struck, and a caster who falls by it does nothing more (GM5-7). The weapon a spell strikes with (Vulcanic Charge) stays in its hand: only the spell's own parts come back.
+- **With Lament** what the caster gets by the damage to both (GM7-82) goes by the one whom no guard kept the spell from, and comes unless the spell missed both. What of it is for those a guard kept it from ("every enemy burns for a share") passes them.
+- **An image** is asked for an attack or a spell at one alone (a skill's too), by one draw, and is one fewer whether it was struck or not. An attack that strikes one is over with both hands, and nobody answers it, neither as a hit nor as a miss. It is made all the same, as one that misses is: the "next attack or spell" of a Reprimand is used up (GM7-97), a weapon that counts its attacks has one more, and what the armour has gathered for it is gone; a charge stays on the weapon. A sweep and a spell at everybody leave them. What is shown before an attack doesn't reckon with them.
+- **The rod** draws every spell of its elements that does anything to an enemy, for whoever it was; without a target it is drawn as well. One that picks an ally, or one who has fallen, and does nothing to the other enemies is none such. The one it is aimed at is the rod if they are one, else the first who stands in the battle's order; one who can't be chosen draws nothing. A taunt goes first, a rod after it. All that is for enemies strikes the rod, once each part ("the other enemies" are nobody then); strikes that find somebody find the rod, each of them. The 50 % less and the 20 % as Mana are also for a spell aimed at the rod itself. A second target (Lament's) that is an enemy is none then.
+- **The next enemy spell, halved** (L3): a ward with `hits` for spells alone holds for all hits of the cast and is used by one that did damage, to HP or a barrier; one that missed leaves it. So Spellward Dome's is used up on each by a spell at everybody.
+- **"The next great hit"** (Aegis of Faith) is what the hit would take of the bearer's own HP against their maximum: after Armor, resistance, what a Connected Balancer's allies take, a Warding Cord, barriers and what a bond moves to an ally, in the order in which they count (`OwnLoss`); exactly the share isn't more than it. An enemy's hit alone, no toll and no share. None of these is spent by a hit that is stopped.
+- **A hit that it stops brings nothing** (GM7-103): it goes on as if it had missed, but it has landed: whoever was struck at answers it as a blow (Burning Cloak), and nobody answers it as a miss (JOIN-Q2 asks).
+  Of a weapon's blow that is all that comes by a hit: what the weapon does and adds, what its bearer wears and has by class, drinks by the damage, a second strike that a hit gives, and the charge, which is added to no blow and waits for the next that hits (JOIN-Q1 asks). The other hand's is a blow of its own. A skill's own strike does none of what its hit brings; what the skill does besides, it does.
+  Of a spell's hit it is the status that comes with it, the reaction (the status it would have met stays, and its share reaches nobody) and every part of the spell for the same one after that hit, until another hit of the same spell strikes them: the guard is used up, and the second of three strikes is a hit like any. What came before the hit has taken hold, and the others have all that is for them. A share that Electrocute carries is a hit of its own: turned aside it Shocks nobody, and the spell does what else it does.
+- **"The next debuff"**: whatever is harmful and a cure could take (a stun, a slow, a mark, a link too), also what no immunity keeps off; washing is a cure, and nobody has put that status on them then. What nothing cures takes hold and leaves the ward. What an immunity refuses doesn't use it. Action Points and a push of the turn meter are no debuff here.
+- **"Can't fall below 1"** (Dawn Shelter): any damage, a toll too (GM7-109), after a Second Chance Locket, a class's own and an Undying Draught, before a Phoenix Tonic. The healing is its caster's.
+- **Links**: a share is of the HP that were lost (what a barrier takes isn't), of a weapon's two elements the part that is of the link's. What is **dealt to others as well** meets their Armor or resistance and what lowers all they take, without the striker's bonuses once more (GM5-9), and is its caster's doing. What is **moved** is taken off before HP are lost, so it may save a life, and arrives from whoever struck as a loss like any other: what they take less of everything counts, nothing else (GM7-77). Anybody can fall by a share (GM7-76). No share goes further: not over another link, nor over a Connected Balancer, nor does a Balancer's share go over a link (GM7-69). To the fallen nothing goes. On several enemies at once it ties them to each other; one that came later or lost it is none of them.
+- **Speed that can't be lowered** (GM7-24): no lasting effect, class or status takes Speed, whenever it was laid; the Speed one has besides stays raised. Losing Speed that is there already counts for nothing while it lasts and counts again after it. Whom that keeps from being pushed back is GM7-95's.
+- **What a barrier brings** is a part like any other, with its condition and its chance. It has the barrier's turns, or its own if it says some, and never outlasts the barrier. Who falls behind one that still stands keeps it, as all else that lies on them; what it gave others lasts its turns. A second barrier of the same spell that is worse than the one there brings nothing.
+- **A barrier's end.** It ends by the last of its points, by its time, and by a dispel, a spell's or the Nullblade's. Prism Aegis "breaks or fades" each time and bursts on every enemy:
+  broken, after the HP the hit took were lost, also where it took none; by its time, as its bearer's turn starts, after all else that ends then; dispelled, after all that was dispelled is gone. The burst is the caster's, or its bearer's own once the caster has fallen. It is a strike of the spell's own, only later (GM7-23, GM7-104): it may miss, sets off reactions and is answered, and no guard meets it.
+  Three times it doesn't burst: stolen, it hasn't ended: what waited goes with it and bursts for the thief, as it ends there (a thief who keeps a better one of their own has ended it); cast anew on the same one, it is there again, and bursts once; and the fallen do nothing (GM5-7), neither as the hit that breaks the barrier fells its bearer, though they rise again or an Undead's gift leaves them at 1 HP (they answer that hit with nothing else either), nor while they lie there. With the battle it is over without a word.
+- **A ward against a status** ends none that is there; the parts that end one stand in the records.
+
+**Told:** new are `SpellStopped`, `SpellDrawn`, `ImageStruck` and `HitStopped`; the lines are in `Combat-Log.md`. A share says itself that it is one (`HpLost.Shared`), so the sentence is the same where it ends the battle and the link is gone with it. The card and the icons say how many images there are: "Ice Mirror · 2 images · 3 turns" (`BattleTexts.Effect`). Each thing a barrier brings has its own icon over the head, as with every spell that gives several: a Prism Aegis has three of the six, its barrier, the 30 % less and the burst that waits (JOIN-Q3 asks). A `StatusWard` of a spell's is "gains" with the spell's name; the respite's keeps "is Thawed". A burst reads as the spell's damage does.
+
+**Asked and answered on 2027-01-01:** GM7-102 (what comes back with a spell), GM7-103 (a great hit that is stopped), GM7-108 (Electrocute and a guard) and GM7-109 (what Dawn Shelter keeps off).
+
+**Changed against the design:**
+
+- Of the numbers kept for A11 only `battle.effect` 57 to 63 are used. What a guard has left is in the effect itself (`Images.Left`, `Held.Hits`), so no field of a fighter, the battle, the traits or the tally was needed. `battle.timed-effect` 11 (`With`) is new and wasn't on the list: a barrier's company needs to know its barrier.
+- "`HitGuard` with what barriers take counted first" (the hit as it arrives, less the barriers): the guard is asked before the barriers are spent, so they are as they were.
+- A spell that is turned back plays before the rest of the cast, not after it: whoever falls by it does nothing more.
+
+**Changed in what was there:**
+
+- **A ward for so many hits against spells alone** counts casts for a cast's hits, and hits for a spell's hit that no cast makes (a coat's, a class's).
+- **What a spell raised of a maximum HP** (A24) goes with the battle for heroes too, down to the battle's own maximum: an envious Lamia's is lower in a battle than outside, and she kept what was between. The random play found it.
+- **An attack that an image takes** is counted by `StrikeMade`, which `Strike` uses too; a Warding Cord's reckoning is `SoftenedBy`, for the damage itself and for the guard that looks ahead.
+- `Hurt` knows which hit lands (`_landing`), so a share of its damage can be split by a weapon's two elements, and says whether it was stopped; `SpellTouch.Landed` tells a spell so of each of its hits (`Casting.Stopped`).
+- `Happens` takes the running spell, the barrier and the sharing off the battle while something plays at a moment of its own, and puts them back.
+- `IsBuff` (what a dispel, a steal and "no buff on it" mean, GM7-81) passes over what goes with a barrier. All seven kinds are buffs, but for a link that takes from its bearer.
+- The editor's count of the library's record kinds (`GameTesting.LibraryKinds`) has the seven new ones.
+- **A state is put right** without images that stand for nothing and without the company of a barrier that is gone.
+- The minds' judgement of a blow takes the guards for nothing it has to reckon with. Whether to cast at somebody with one is A16's.
+
+**Numbers given out:** `battle.effect` 57 (`SpellGuard`), 58 (`HitGuard`), 59 (`DebuffGuard`), 60 (`DeathGuard`), 61 (`Images`), 62 (`DrawSpells`), 63 (`Link`); `battle.timed-effect` 11 (`With`), all in version 1 (GM7-P12). The layouts and the fixture `battle.state/every-part` are recorded anew. A11's in `battle.fighter` (36 to 39), `battle.state` (16), `battle.traits` (21, 22) and `battle.tally` (19, 20) are free, and `battle.effect` 64 to 72.
+
+**The records that had waited:** Arcane Intercept, Arcane Reversal, Spellward Dome, Prism Aegis, Bubble Shield, Cauterize, Eternal Spring, Phoenix Mantle, Sunfire Brand, Tide Ward, Calm Within, Eye of the Gale, Grounding, Lightning Rod and Superconductor do all they say. Each of the fifteen is cast in the tests by its own record. Spellstop, Aegis of Faith, Dawn Shelter, Ward of Light, Ice Mirror, Blood Link and Sanguine Bond have no record here yet: the tests play their drafts' sentences as parts, under their names. No data file was changed.
+
+**The old scenes:** the seven that waited for A11 go to their end: 154 of them now, with 1,074 steps and 446 casts, 33 refused, 85 looks at the numbers and 49 effects that last a turn longer (GM5-16). The old game showed a ward against so many spells as a resistance to spells; here it lowers their damage beside the resistances, as a skill's does (GM5's way). Those looks are compared with that in mind.
+
+**Shown able to fail:** 186 rules broken one at a time behind a switch, in one build, before the join; 184 were noticed, and the two that weren't changed nothing until then (a line in `LaterSteps`, and a question only an answer asks). In the joined state 64 rules of the join and of the two steps built on it were broken the same way, and once more the 183 of the 186 that still have a place there. Eleven of them nobody saw at first; the tests see them now. One is left that changes nothing: `OthersOf` asks the running cast only for its own caster's reactions, and whatever another does in the midst of a cast is no part of it any more (`Happens`).
+
+**A critic's ten points** were mended after the first build; all ten held:
+
+1. Electrocute's share in the middle of a spell at everybody used the ward against the next spell up, and the spell's own hit came whole after it. The share is the spell's now.
+2. Electrocute and Wildfire reached those a guard or a rod keeps the spell from.
+3. Aegis of Faith went off for a hit that a bond or a Warding Cord would have made small enough.
+4. Each drawn strike that came back counted as a spell of its own for its caster's ward.
+5. An attack that an image took left the "next attack or spell" waiting, and no weapon counted it. (What the armour gathers stayed with a skill at an image as well.)
+6. A spell was told as turned back where nothing came back, as its conditions were asked of its caster.
+7. What is for the others only once the target has fallen passed their guards.
+8. Lament's two halves, drawn by a taunt to one who bears a guard, were two spells.
+9. A share that ended the battle read as "You lose 6 HP to Sanguine Bond".
+10. Some tests quoted drafts that say something else (Dawn Shelter's turns), and Ward of Light was played by nobody.
+
+**Joined with A10, A14, A24 and the answers of 2027-01-01.** What they decide together stands in the rules above, and 17 tests in `BattleSpellGuardsTests` hold it. Beyond the marked places the join had to see to this:
+
+- What a charge adds to the weapon a spell strikes with counted as that spell's, so what its reaction carries on passed by those whom a guard had kept the spell from.
+- A spell that leaves something waiting laid it, as it came back, in the place of what it leaves on its own caster.
+- Recursion's second cast asked no guard, and had the rod of the first, also one that had fallen by it.
+- A rod drew a spell that may be for an enemy or an ally, where it was cast at an ally.
+- What Lament's caster gets by both targets (GM7-82) didn't come where a guard had kept the spell from one of them.
+- An attack that an image took was answered as a miss (Aerial Riposte), and a status that is washed away at once set off what waits for somebody to put one on an enemy.
+- What plays at a moment in the midst of a spell, of a share or of a barrier that is being given belonged to those.
+- Several parts that wait in one barrier had one place, so the second took the first's.
+
+**Run** on the joined state (2027-01-01, CPU Vulkan, Debug): all classes of the battle, the spells, the old game's scenes, classes, minds, mods, saves, records, augmentation, the seeded and the random play, the session and the stage's effects, 1,766 tests: 1,757 passed. The nine others were the random play's, which found the disk full; run again alone they pass, and so do the classes whose lines the log had lost by it. `GameLookupTests` of `Statventure.Tests` (the editor's count): 12 of 12. `BattleSpellGuardsTests` has 111 tests, 135 cases. Not run: the rest of both suites, a GPU, Windows.
+
+**Found, and not changed:**
+
+- **A status that comes with a defeat and has a hit before it for the same ones never comes** (A8's rule of what brings a status, `BringerOf`): in "strike the others, strike the target, if it dies the others are Withered" the first strike is the one that brings the status, and then nobody has died yet. No record and no draft is made so; Silence at the End strikes its target alone. It is one line in `BringerOf` once a spell needs it.
+- One whom the spell missed by its draw is still struck by Electrocute's share from somebody else (A8's, as it was).
+- Mana, Action Points and a push of the turn meter are no "debuff" in the rules, so a Tide Ward and an immunity to debuffs don't meet them. For the push that is GM7-95, which asks the immune alone.
+- A ward against the next spell (Arcane Intercept) isn't in the resistances shown, as a skill's "less damage" isn't. The old game showed it there. That is for the screens' step.
+- The stage has no sign or sound for `ImageStruck`, `SpellStopped`, `HitStopped` and `SpellDrawn`; the log tells them (C4).
+- A stolen Sanguine Bond moves the thief's damage to the one it was bound to, who is their enemy: GM7-81 as it is written.
+
+**Not checked:** the join by somebody else who reads it; how a mind plays with guards (A16; it gives a barrier that bursts no more worth than another), the look on the stage, the drafts of Holy, Ice, Blood and Dark by records (their sentences are played as parts made in the test, with their names, word for word as the drafts have them: Spellstop, Aegis of Faith, Dawn Shelter, Ward of Light with its ranks, Ice Mirror, Blood Link, Sanguine Bond and the last sentence of Silence at the End).
+
+**For later steps:**
+
+- *A12:* a part that defeats at once asks no guard yet; one for the target alone is kept off by a spell's guard and an image, as `RecipientsOf` leaves out whom the cast missed and whom a stopped hit was for. Whether a guard against defeat stops one is that step's.
+- *A13:* what holds while a status or a hold lasts can be laid as a barrier's company is (`GiveBarrier`, `TimedEffect.With`): `TieOf` takes any effect's key. A part at "ends" in it waits and plays as a barrier's does (`EndCompany`, `PlayLast`); only its line in `LaterSteps` is missing.
+- *A15:* a Hexbane Coat, an Imp Shield and the Echo Bell come after the guards: a swallowed spell strikes nobody, so none of them has anything to do. A Lament's second one, if an enemy, is asked for its guard like the first.
+- *A16:* `Judgement` passes the seven kinds over for a blow. `BattleEffect.SpellGuard`, `Images` and `DrawSpells` on a foe are what a mind has to look at before it casts.
+

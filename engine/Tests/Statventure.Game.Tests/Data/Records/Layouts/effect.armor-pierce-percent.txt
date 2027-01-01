@@ -1,2 +1,0 @@
-effect.armor-pierce-percent 1
-  1 amount: float64 = 0

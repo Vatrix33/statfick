@@ -1,3 +1,0 @@
-effect.blood-supply-turn-restore 1
-  1 hp: float64 = 0
-  2 mana: float64 = 0
