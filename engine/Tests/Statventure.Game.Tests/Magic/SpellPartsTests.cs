@@ -489,6 +489,33 @@ public partial class SpellPartsTests
     private static partial Regex SideAndMarks();
 
     /// <summary>
+    /// Where the order of two parts for the same ones changes what comes of them, it is the rule line's. The survey doesn't tell it, so each such pair is named here, the first one first. A cure can end what makes a healing
+    /// smaller or larger (Withered); a Chill uses up a Soaked that is there (Flash Freeze). Other statuses come with the hit, wherever they stand, and that a boss resists is asked before what comes of it, or the loader says so.
+    /// </summary>
+    [Fact]
+    public void WhereTheOrderCountsItIsTheRules()
+    {
+        var (statuses, reactions) = (BattleElementsRecordTests.Game.Statuses, BattleElementsRecordTests.Game.Reactions.Values);
+        bool Counts(SpellPart one, SpellPart other) => one.To == other.To && (one, other) switch
+        {
+            (SpellPart.Heal, SpellPart.Cure) => true,
+            (SpellPart.Heal, SpellPart.EndStatuses ends) => ends.Statuses.Any(status => statuses[status].Effects.Any(effect => effect is HealingReceivedPercent)),
+            (SpellPart.PutStatus put, SpellPart.PutStatus { Status: { } found }) => reactions.Any(reaction => reaction.Feeds == put.Status && reaction.Statuses.Contains(found)),
+            _ => false,
+        };
+        static string Says(SpellPart part) => part is SpellPart.PutStatus { Status: { } put } ? put : RecordShape.Of(part.GetType()).Name;
+        IEnumerable<string> Pairs(string spell, IReadOnlyList<SpellPart> parts) => parts.SelectMany((part, i) => parts.Skip(i + 1).Where(next => Counts(part, next) || Counts(next, part)).Select(next => Line(spell, [Says(part), Says(next)])))
+            .Concat(parts.SelectMany(part => Pairs(spell, part.Parts)));
+        AreThese([.. from one in Whole from list in one.Spell.PartLists from pair in Pairs(one.Spell.Name, list.Parts) select pair],
+        [
+            "Ocean's Mercy: spell.heal, spell.cure", "Ocean Without Shores: spell.heal, spell.cure", "Phoenix Renewal: spell.heal, spell.cure", "Restoration Tide: spell.heal, spell.cure", "Tideborn Refuge: spell.heal, spell.cure",
+            "Purifying Spring: spell.cure, spell.heal",
+            "Cryostasis: spell.heal, spell.cure", // both as it ends
+            "Freezing Spray: chilled, soaked", // "and then": its water waits for the next spell
+        ]);
+    }
+
+    /// <summary>
     /// What a spell does is what the survey of the drafts found ("magic-content" 6 and 7): every kind of thing, whom it is for, when, how much, how likely, for how long, which element or kinds of attack, on which
     /// condition. A part that is something else is a line too many here and one too few there. The plain hit isn't named there: a heading that names those struck has it.
     /// </summary>

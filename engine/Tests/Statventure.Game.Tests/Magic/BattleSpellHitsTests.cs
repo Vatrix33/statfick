@@ -312,6 +312,21 @@ public class BattleSpellHitsTests
         Assert.Equal(["1000 chilled", "1150 chilled x2", "1300 frozen"], [Of("winters-needle", null, 0, Hits, Comes), Of("winters-needle", "chilled", 1, Hits, Comes), Of("winters-needle", "chilled", 2, Hits, Comes)]);
     }
 
+    /// <summary>Freezing Spray's Chill uses up the water somebody had, for a second stack, and then it Soaks them anew; Permafrost Torrent's own Chill, of two turns, lasts two longer too.</summary>
+    [Fact]
+    public void WhatComesBehindTheChillMeetsIt()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Known("freezing-spray-ice-damage"), hero, foe);
+        table.Lay(hero, foe, Sure("soaked", 1));
+        table.Cast(null, Hits, Comes, Comes);
+        Assert.Equal(("chilled x2, soaked", 2), (Borne(foe), Status(foe, "soaked").Turns));
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Known("permafrost-torrent-ice-damage"), hero, foe);
+        table.Cast(null, Hits, Comes);
+        Assert.Equal(("chilled", 4), (Borne(foe), Status(foe, "chilled").Turns));
+    }
+
     /// <summary>The Unending Winter: "every one of them freezes", even one just thawed, whom nothing can Chill yet.</summary>
     [Fact]
     public void TheUnendingWinterFreezesTheThawed()

@@ -859,6 +859,24 @@ public class BattleSpellSummonsTests
         }
     }
 
+    /// <summary>The Undead Hulk takes a fifth less of weapons; the Adult Bear does 30 % more, its growth with it, once it has less than half of its HP.</summary>
+    [Fact]
+    public void WhatItIsItselfCountsForItAlone()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begins(Summons(Holds(SpellPart.Summoned, new IncomingWeaponDamagePercent { Amount = -20 }), Holds(SpellPart.Summoned, new LowHpFury { Amount = 30, ThresholdPercent = 50 })), hero, foe);
+        var beast = Called(table);
+        table.UntilNextTurnOf(foe);
+        foe.Effects = [For(99, new BattleEffect.EachHitFlat(1000 - OwnBlow))];
+        var (beasts, heros) = (Blow(Swing(table, beast, Lands, Plain), beast), Blow(Swing(table, hero, Lands, Plain), hero));
+        Assert.Equal(Math.Floor(heros * 0.8), beasts);
+        table.UntilNextTurnOf(beast);
+        beast.Sheet = beast.Sheet with { Hp = 1759 };
+        Assert.Equal(258, Blow(Swing(table, foe, Lands, Plain), foe));
+        Hurt(beast, 1758);
+        Assert.Equal(335, Blow(Swing(table, foe, Lands, Plain), foe));
+    }
+
     /// <summary>
     /// The Ice Elemental by its own record: "while it stands, enemies freeze at two stacks of Chill instead of three", whoever of its side chills them.
     /// </summary>
@@ -884,24 +902,6 @@ public class BattleSpellSummonsTests
             Casting(table, "chill", other, Hits, Comes);
             Assert.Equal(borne, Borne(other));
         }
-    }
-
-    /// <summary>The Undead Hulk takes a fifth less of weapons; the Adult Bear does 30 % more, its growth with it, once it has less than half of its HP.</summary>
-    [Fact]
-    public void WhatItIsItselfCountsForItAlone()
-    {
-        var (hero, foe) = (Hero(), Foe());
-        var table = Begins(Summons(Holds(SpellPart.Summoned, new IncomingWeaponDamagePercent { Amount = -20 }), Holds(SpellPart.Summoned, new LowHpFury { Amount = 30, ThresholdPercent = 50 })), hero, foe);
-        var beast = Called(table);
-        table.UntilNextTurnOf(foe);
-        foe.Effects = [For(99, new BattleEffect.EachHitFlat(1000 - OwnBlow))];
-        var (beasts, heros) = (Blow(Swing(table, beast, Lands, Plain), beast), Blow(Swing(table, hero, Lands, Plain), hero));
-        Assert.Equal(Math.Floor(heros * 0.8), beasts);
-        table.UntilNextTurnOf(beast);
-        beast.Sheet = beast.Sheet with { Hp = 1759 };
-        Assert.Equal(258, Blow(Swing(table, foe, Lands, Plain), foe));
-        Hurt(beast, 1758);
-        Assert.Equal(335, Blow(Swing(table, foe, Lands, Plain), foe));
     }
 
     /// <summary>The High Griffon: the first attack of each of its turns strikes a second enemy as hard; the Hemoghost: whoever called it heals a quarter of what it strikes.</summary>

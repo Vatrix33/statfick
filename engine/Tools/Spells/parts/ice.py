@@ -142,15 +142,14 @@ SPELLS = {
 
     "Summon - Ice Elemental": Whole(
         "Summons an Ice Elemental (Level {level}, {hp} HP today); {grows}. Its hits have {status}; while it stands, enemies freeze at {sooner} stacks of Chill instead of {usual}. One at a time.",
+        # Who has two stacks already as it comes freezes at once (GM7-110): that is the battle's doing.
         lambda level, grows, status, sooner: [summon(of_level("ice-elemental", level), grows, while_=[
             trigger("summon", "hits", [status.on("other")]), lasting("all-enemies", effect("status-full-at", status="chilled", stacks=sooner))])],
         "Summon a friendly Ice Elemental whose maximum HP rises by <twice|maxHpOfPower> {power} and whose attacks deal a <quarter|hitsOfPower> of {power} more, "
         "each with a {chance} chance to Chill; while it stands, enemies freeze at <two|1.2.stacks> stacks of Chill instead of <three|=usual>. Only one may be active at a time.",
         reference=", as a summon",
         follows={"usual": lambda: status_record("chilled")["mostStacks"]},
-        left_out={"hp": "the creature's own (GM9)"},
-        # The record is the same with each answer (a rule for A14, Battle.Summons.cs).
-        open=("asked by step A6 (A6-Q1): an enemy that has two stacks as the elemental comes: does it freeze at once (recommended, since \"enemies freeze at two stacks\" while it stands), or only with its next Chill (so the battle plays it today)?",)),
+        left_out={"hp": "the creature's own (GM9)"}),
 
     "Glacial Eclipse": Whole(
         "{status}, with a {second}% chance of a second stack.",
@@ -266,6 +265,7 @@ SPELLS = {
 
     "Cryostasis": Whole(
         "Freezes an ally in stasis: they take no damage until the end of their next turn and can't act on it; when it ends they regain {hp}% of their maximum HP and all their debuffs end.",
+        # The healing comes before the debuffs end, as the rule has it: a Withered one gets less of it.
         lambda hp: [part("hold", "ally", as_="ice", turns=said(1, "until the end of their next turn"), while_=[
             lasting("bearer", effect("damage-immune")), trigger("bearer", "ends", [part("heal", "bearer", maxHpPercent=hp), part("cure", "bearer")])])],
         "Freeze an ally in stasis: until the end of their next turn they take no damage and can't act; then they thaw with {maxHp} of their maximum HP restored and every debuff gone."),
@@ -277,7 +277,7 @@ SPELLS = {
 
     "Winter's Embrace": Whole(
         "Heals every ally for [X]; for {turns} turns they can't be Chilled and take {less}% less Fire damage.",
-        # A Chill that is there already stays, as with Calm Within and Grounding.
+        # "Can't be Chilled" keeps a new one off. One that is there stays, as with Calm Within and Grounding; Phoenix Mantle's text says "no Burning" and ends it (GM7-61).
         lambda turns, less: [
             part("heal", "all-allies", percent=ALL), lasting("all-allies", effect("status-immune", statuses=["chilled"]), turns), less_fire("all-allies", less, turns)],
         "Wrap the party in winter's embrace: every ally regains {power} HP, can't be Chilled, and takes {amount} less Fire damage for {turns} turns.",
@@ -292,10 +292,9 @@ SPELLS = {
 
     "Rime Spike": Whole(
         "A {spell.actionPoints} AP spell; it {status}, and a Frozen target **shatters** (+{more}%, its Frozen ends).",
-        # The Chill comes with the hit, and then it is still Frozen and takes none. One that only this Chill freezes doesn't shatter.
+        # The Chill comes with the hit, and then it is still Frozen and takes none (GM7-111). One that only this Chill freezes doesn't shatter.
         lambda status, more: [hit(more=[{"percent": more, "when": FROZEN}]), status.on("target"), shatter("target")],
-        "Drive a rime spike into one enemy for {power} Ice damage, Chilling it; a Frozen one shatters for {more} more. This spell costs {actionPoints} AP.",
-        open=("asked by step A6 (A6-Q2): is a Frozen one that shatters Chilled too? Recommended: no, as with Glacial Lance (built so: nobody Frozen takes a Chill). Or yes, with one stack as the ice is gone, since it \"always\" Chills (a rule more)",)),
+        "Drive a rime spike into one enemy for {power} Ice damage, Chilling it; a Frozen one shatters for {more} more. This spell costs {actionPoints} AP."),
 
     "Frozen Tomb": Whole(
         "The target is entombed: Frozen for {turns} turns instead of {usual}, and when it thaws it takes {again} of [X] again. A boss resists {resists} the time (then it is Chilled {stacks} over instead).",
