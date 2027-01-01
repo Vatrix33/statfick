@@ -268,6 +268,9 @@ comes back with the mod.
 | GM7-109 | Dawn Shelter: "the first blow that would defeat them leaves them at 1 HP instead and heals them". What is such a blow? | **any damage, a Burning or a poison too** · only an attack or a spell | as recommended | A11 |
 | GM7-110 | While the Ice Elemental stands, enemies freeze at two stacks of Chill. One has two already as it is summoned? | **freezes at once** · only at their next Chill | as recommended | A14 |
 | GM7-111 | Rime Spike "always Chills the target, and a Frozen target shatters". Is one who has just been shattered Chilled too? | **no, as with Glacial Lance: nobody Frozen takes a Chill** · yes, one stack, as the ice is gone by then | as recommended | A6 |
+| GM7-112 | The looks of Earth (the page with 34 films and pictures, 2027-01-01) | **as shown** · with changes | as recommended | D2 |
+| GM7-113 | The looks of Wind, drawn lighter than the other four on purpose | **as shown** · with changes | as recommended | D2 |
+| GM7-114 | How the last seven elements go on | **drawn from the table in "Step D1" and shown as films: Lightning, Ice and Holy first, then Dark, Nature, Death and Blood** · their shapes gone through with the user first, then drawn | as recommended | D2 |
 
 ### Earlier decisions that bind GM7
 
@@ -394,10 +397,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-111 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. Open since 2027-01-01, on a page with 34 films:
-
-- **GM7-112, GM7-113:** the looks of Earth and of Wind: as shown (recommended), or with changes.
-- **GM7-114:** how the last seven elements go on: drawn from the table in "Step D1" and shown as films, Lightning, Ice and Holy first, then Dark, Nature, Death and Blood (recommended), or their shapes gone through with the user first.
+GM7-1 to GM7-114 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -774,7 +774,7 @@ order; A16 once A9, A14, A21 and A24 are in. **The longest chain:** A3 → A4 �
 | Step | What | Size | Needs | Where |
 | --- | --- | --- | --- | --- |
 | D1 | sample looks: Fire's three kinds, low and high, one and all | M | C4 | here; then the user |
-| D2 | the other eleven elements, in three parts of four, four and three (Basic and Water drawn 2026-12-27, approved 2027-01-01; Earth and Wind drawn 2027-01-01, shown to the user) | M each | D1 approved | here; then the user |
+| D2 | the other eleven elements, in parts of two and two, then of three and four (Basic and Water drawn 2026-12-27, approved 2027-01-01; Earth and Wind drawn and approved 2027-01-01; then Lightning, Ice and Holy, then Dark, Nature, Death and Blood: GM7-114) | M each | D1 approved | here; then the user |
 | D3 | the sounds: Fire's six first, then the others in two parts; healing, a summon, a rise | M each | D1's times | here; then the user's ear |
 | D4 | the twelve circles, the three signs, the reinforced spots | M | | done and approved 2026-12-26 (GM7-27 to 37); they come into the game with C7 |
 | D5 | a sequence played in the game, with a made-up scene | M | C4 | here; its time on the PC |
@@ -2603,7 +2603,7 @@ The films (CPU Vulkan, thirty pictures a second), looked at in single pictures (
 
 **Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; and what the first part's "Not checked" says.
 
-### Step D2, third part: Earth (2026-12-27, mended 2027-01-01; shown to the user: GM7-112)
+### Step D2, third part: Earth (2026-12-27, mended and approved 2027-01-01: GM7-112)
 
 All of it is hewn stone, thick and heavy, no two alike: a lit edge above, a dark one below, a corner broken off. What is thrown falls down, what falls lands, and dust goes out along the ground from there. Its brown is the circles', a little brighter; help is sandstone in the sun. A strong spell's light is a dark brown under a dusty sky, darker where it meets the ground than Fire's. The file is `earth.py`.
 
@@ -2638,7 +2638,7 @@ The films (CPU Vulkan, thirty pictures a second), all seventeen made anew and lo
 
 **Not made as films** (the entries are there, and the films' names): the strong one at all and the help by night. **Not checked:** a graphics card and Windows; the whole test run; Earth beside Turn to Stone, which has no look yet; and what the first part's "Not checked" says.
 
-### Step D2, fourth part: Wind (2027-01-01; shown to the user: GM7-113)
+### Step D2, fourth part: Wind (2027-01-01; approved the same day: GM7-113)
 
 All of it is lines: long, thin, open, nearly level; nothing is filled, and no ink line goes round them. Each is a light line on a dark one that is broader below, so it is seen before a bright sky, on the grass and by night. Its green is the circles', the dark one darker; help is paler, down in the morning sun. A strong spell's light is a dark green under a pale, yellowish sky. The file is `wind.py`.
 
@@ -2834,5 +2834,5 @@ Each step that shows or sounds something adds its part here.
   **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
 - **2027-01-01, the 36 open questions are answered** (GM7-72 to GM7-105; nine not the recommendation), and GM7-106 and GM7-107 asked and answered after them. What they change in the rules that stand is built ("The answers of 2027-01-01, built"; the same session). Basic's and Water's looks are approved.
   **A14 done:** whom a spell calls fights with its power: growth, limits, what holds while they stand and what they do as they fall, gear of their level, the Staff of the Guild; all 16 summoning spells of six elements can be cast whole, with creatures made up in the tests (the real ones are GM9's). Read by somebody else (8 points, all held and mended).
-  **D2, Earth and Wind** are drawn as samples in the same way; judged by somebody else (12 points, all held and mended); shown to the user (GM7-112 to GM7-114).
+  **D2, Earth and Wind** are drawn as samples in the same way; judged by somebody else (12 points, all held and mended); the user approved them the same day, and the last seven elements are drawn next in two parts (GM7-112 to GM7-114).
   Being built: A11, A6 (Ice, Holy, Dark).
