@@ -77,7 +77,19 @@ public sealed partial class GameSession
     /// <paramref name="save"/> with the battle as it stands now and what its page shows; the very same in no battle. Its hero has been the
     /// battle's since the last action, and may be more by now: once it is over the sheet can be changed before its result is left.
     /// </summary>
-    SaveGame WithBattle(SaveGame save) => Battle is { } battle ? save with { Battle = battle.ToState([HeroInBattle], BattlePage) } : save;
+    SaveGame WithBattle(SaveGame save)
+    {
+        if (Battle is not { } battle)
+            return save;
+        var state = battle.ToState([HeroInBattle], BattlePage);
+        // What no save takes (data nobody checked can have brought it in) is fought to its end and not saved: the hero is.
+        if (RecordChecks.Check(state) is [var problem, ..])
+        {
+            Log.Warning("Session", $"the battle can't be saved: {problem}");
+            return save with { Battle = null };
+        }
+        return save with { Battle = state };
+    }
 
     BattleRules? _battleRules;
 

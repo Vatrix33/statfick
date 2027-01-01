@@ -171,8 +171,8 @@ public sealed class TownShops
         {
             var save = parts.Session.Current!;
             State = save.Towns ?? new();
-            if (save.World is { } world)
-                _minutes = world.Minute;
+            // (Not the last one's: who has no world sets out.)
+            _minutes = save.World?.Minute ?? FirstMinute;
         };
         parts.Settings.Changed += key =>
         {

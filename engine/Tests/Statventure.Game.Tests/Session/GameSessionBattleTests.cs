@@ -1,5 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Looks;
+using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Session;
 using Statventure.Records;
@@ -322,6 +324,52 @@ public class GameSessionBattleTests
         Assert.Equal(0, s.Battle.ActionPoints);
         Assert.Null(s.Session.Current!.Battle!.Fighters[0].Sheet);
         Assert.Equal(sound.Hero, s.Saved);
+    }
+
+    /// <summary>A character file is opened whatever its battle names: a spell that waits may speak of a status whose mod is gone, and does nothing then.</summary>
+    [Fact]
+    public void ACharacterFileOpensWithABattleThatNamesWhatIsGone()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        var file = s.H.Scratch["alrik.json"];
+        var save = InTheFile(s) with { Look = LookData.Read(s.H.Document.Files).Presets["human-male-1"].Look };
+        var waits = new TimedEffect("spell-0", "Hex", new BattleEffect.Trigger(new() { To = SpellPart.Self, At = SpellPart.Trigger.Struck, Turns = 2, Then = [CastScenes.Puts(SpellPart.Other, "a-mods-hex")] }, new("fire", 10, 5, 0))) { Ends = 9 };
+        var battle = save.Battle! with { Fighters = [save.Battle.Fighters[0] with { Effects = [waits] }, save.Battle.Fighters[1]] };
+        CharacterFile.Export(file, save with { Battle = battle });
+        Assert.Equal(new ImportResult("ser-alrik-2", null), s.Session.Import(file));
+        s.H.Frame();
+        Assert.Equal(battle, InTheFile(s).Battle);
+        Assert.Equal((true, true), (s.Screen.Showing, s.Battle.Find("player")!.Effects is [{ Effect: BattleEffect.Trigger }]));
+        // The look names it too, and is looked at with the data as ever.
+        CharacterFile.Export(file, save with { Look = save.Look! with { Body = "a-mods-body" } });
+        Assert.Contains("a-mods-body", s.Session.Import(file).Problem);
+    }
+
+    /// <summary>
+    /// A battle that has become one no save takes (data nobody checked: a weapon held that isn't carried) is fought all the same: every action saves
+    /// the hero, the log says what is missing, and no older state of the battle stays beside them.
+    /// </summary>
+    [Fact]
+    public void ABattleNoSaveTakesIsFoughtAndTheHeroSaved()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        Assert.NotNull(InTheFile(s).Battle);
+        var (you, bandit) = (s.Battle.Find("player")!, s.Battle.Find("enemy-1")!);
+        (you.Sheet, bandit.Sheet) = (you.Sheet with { Hp = 77 }, bandit.Sheet with { Gear = new() { Equipment = new() { PrimaryHand = Sword } } });
+        var log = GameTesting.CaptureLog(() => s.Press(s.Action("guard")));
+        Assert.Contains(log, line => line.StartsWith("Warning [Session] the battle can't be saved: ", StringComparison.Ordinal) && line.Contains(Sword, StringComparison.Ordinal));
+        Assert.Equal((77, null), (InTheFile(s).Hero.Hp, InTheFile(s).Battle));
+        Assert.NotNull(s.Session.Battle);
+        Assert.True(s.Session.Export(s.H.Scratch["alrik.json"]));
+        Assert.Equal(InTheFile(s), CharacterFile.Import<SaveGame>(s.H.Scratch["alrik.json"]));
+        var slot = s.Session.CurrentSlot!;
+        s.Session.Leave();
+        Assert.True(s.Session.Open(slot).Opened);
+        Assert.Equal((77, null), (s.Saved.Hp, s.Session.Battle));
     }
 
     /// <summary>A hero without a look, as only a file written by hand has one in a battle, is finished first: the battle waits for the next opening.</summary>

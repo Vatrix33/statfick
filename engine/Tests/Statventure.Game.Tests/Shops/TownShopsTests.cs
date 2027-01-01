@@ -271,6 +271,9 @@ public class TownShopsTests
         Assert.Equal(5_000.5, w.Towns.Minutes);
         w.Open("blacksmith");
         Assert.Equal(StockRules.Window(5_000.5), InTheFile(w).Towns!.Stocks.Settlements["alderkeep"].Window);
+        // One without a world has a new hero's hour, not the last one's.
+        SheetHeroes.OpenNew(w.S);
+        Assert.Equal((null, TownShops.FirstMinute), (w.S.Session.Current!.World, w.Towns.Minutes));
     }
 
     /// <summary>The settlement the hero stands in, for the map's steps: a castle city or not, its region's; none on the road, nor in a keep that lets nobody in but Vampires.</summary>

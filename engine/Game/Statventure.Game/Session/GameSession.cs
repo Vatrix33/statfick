@@ -323,7 +323,8 @@ public sealed partial class GameSession
             return new ImportResult(null, NotACharacterSave);
         }
         save = Corrected(file, save);
-        if (RecordChecks.Check(save, _data, _data is null ? null : new DataKinds(_data)) is [var problem, ..])
+        // (The battle's checks are made already. What it names and the data doesn't know does nothing in it: no reason to refuse the character.)
+        if (RecordChecks.Check(save with { Battle = null }, _data, _data is null ? null : new DataKinds(_data)) is [var problem, ..])
         {
             Log.Info("Session", $"{file} refused: {problem}");
             return new ImportResult(null, $"{NotACharacterSave}: {problem.Message}");
