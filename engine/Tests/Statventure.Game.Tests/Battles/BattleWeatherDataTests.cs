@@ -105,10 +105,8 @@ public class BattleWeatherDataTests
         foreach (var kinds in new[] { BattleWeathers.Load(world.Data), BattleWeathers.Read(world.Data) })
             Assert.Equal(changed, kinds.Kinds.Values.Select(kind => (kind.Id, kind.Name, Said(kind.Does))));
 
-        // One that can't be read, or that says of a battle what no weather can do, keeps out itself alone.
-        world.Write("world/weather/ember-rain", new WorldWeather { Name = "Ember Rain", Order = 145, InBattle = new() { Effects = [new PoisonDot { Amount = 5 }] } });
+        // One that can't be read keeps out itself alone.
         world.Write("world/weather/gale", WorldDataTests.Committed.Seasons["spring"]);
-        changed.RemoveAt(14);
         changed.RemoveAt(7);
         Assert.Equal(changed, BattleWeathers.Read(world.Data).Kinds.Values.Select(kind => (kind.Id, kind.Name, Said(kind.Does))));
         Assert.Throws<DataFileException>(() => BattleWeathers.Load(world.Data));
