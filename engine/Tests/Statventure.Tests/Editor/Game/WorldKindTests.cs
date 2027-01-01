@@ -7,6 +7,7 @@ using Statventure.Records;
 using Statventure.Tests.Editor.Checks;
 using Statventure.Tests.Editor.Form;
 using Statventure.Tests.Storage;
+using Statventure.UI.Dom;
 
 namespace Statventure.Tests.Editor.Game;
 
@@ -159,6 +160,37 @@ public class WorldKindTests
         Assert.Equal(["the longest time is below the usual one"], editor.Row("$.spells[0].lasts.most").Problems());
         editor.Enter(editor.Row("$.seasons[\"embertide\"].fronts[\"light-rain\"]").Control("input", "number"), "-1");
         Assert.Equal(["must be 0 or more (it is -1)"], editor.Row("$.seasons[\"embertide\"].fronts[\"light-rain\"]").Problems());
+    }
+
+    /// <summary>What a weather does in a battle stands in the weather's own form (GM5-202), and what is wrong with it is said at its field there.</summary>
+    [Fact]
+    public void WhatAWeatherDoesInABattleIsFilledInInItsForm()
+    {
+        const string weather = "world/weather/ember-rain";
+        using var folder = new StorageFolder();
+        var game = GameTesting.MakeGame(folder["game"]);
+        var writer = new PackWriter();
+        writer.AddRecord(weather, KindType("world.weather"), RecordSerializer.FromJson(KindType("world.weather"), """
+            {
+              "$types": { "world.weather": 2, "battle.weather": 1, "effect": 5, "effect.stat-percent": 1 },
+              "name": "Ember Rain", "order": 75,
+              "inBattle": { "spellDamage": { "fire": 15 }, "everySpellDamage": 5, "effects": [{ "$type": "effect.stat-percent", "target": "accuracy", "amount": -5 }] }
+            }
+            """u8.ToArray()));
+        var mod = folder["player/mods/isles.pak"];
+        Directory.CreateDirectory(Path.GetDirectoryName(mod)!);
+        writer.Write(mod);
+        using var editor = new EditorHarness(GameLookup.Find(game, EditorView.Version).Game!, 1280, 900, 1);
+        editor.Session.PlayerFolder = folder["player"];
+        editor.Session.Open(mod);
+        editor.Session.Select(editor.Session.Entry(weather)!);
+        editor.Wait(400);
+        Assert.Empty(editor.Session.At(weather).Shown());
+        Assert.Equal(("15", "5", "-5"), (Number("$.inBattle.spellDamage[\"fire\"]").Value, Number("$.inBattle.everySpellDamage").Value, Number("$.inBattle.effects[0].amount").Value));
+        editor.Enter(Number("$.inBattle.spellDamage[\"fire\"]"), "-120");
+        Assert.Equal(["a spell's damage changes by -100 % or more, not -120"], editor.Row("$.inBattle.spellDamage[\"fire\"]").Problems());
+
+        UiElement Number(string path) => editor.Row(path).Control("input", "number");
     }
 
     /// <summary>The game's world (its world.pak) is its entries, each of its kind and named by its id, and New entry offers the kinds in their folders.</summary>

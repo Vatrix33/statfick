@@ -216,7 +216,11 @@ public sealed record TrapSprung(string Fighter, string Attacker, TrapKind Trap, 
 public sealed record ElementsReacted(string Fighter, string Target, Cause Reaction, IReadOnlyList<string> Statuses, double DamagePercent) : BattleEvent;
 
 /// <summary>A fighter guards or evades until its next turn: what it has left of its Action Points.</summary>
-public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent;
+public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent
+{
+    /// <summary>Whether it had this stance already: the log tells it all the same, but nobody is seen or heard doing it (GM5-201).</summary>
+    public bool Again { get; init; }
+}
 
 /// <summary>A fighter meditates: what it has left of its Action Points. The Mana follows (none: it had all of it).</summary>
 public sealed record Meditated(string Fighter, double ActionPoints) : BattleEvent;

@@ -1362,7 +1362,7 @@ public class StageFiguresTests(GpuFixture gpu)
 
     /// <summary>
     /// It is heard then too, a guard as long after it began as ever; and what holds nobody up isn't waited for: a drink, a throw, a blow that only hurts, a guard before, nor
-    /// what holds up somebody else. Whoever has the stance already stands in it, after their own blow once they are home.
+    /// what holds up somebody else.
     /// </summary>
     [Fact]
     public void OnlyWhatHoldsThemUpIsWaitedFor()
@@ -1373,15 +1373,15 @@ public class StageFiguresTests(GpuFixture gpu)
         b.H.Wait(1);
         foreach (var fighter in b.S.Battle.Fighters)
             Hp(b, fighter.Id, 5000);
+        // (Whoever takes the stance they have already is the next test's.)
+        static bool HasIt(string before, string order) => Before[before] is var (stood, events, _) && stood != Stance.None && stood == Told(order).Stance && !events().Contains(OwnTurn);
         // The frames for which the beat waits, and those from its beginning to its sound; the body does what it is told in the first of them.
         (int Waits, int Sounds) After(string before, string order, string id = "player")
         {
             var (stood, events, _) = Before[before];
             if (stood != Stance.None)
                 Takes(b, id, stood);
-            var (told, stance, states, holds) = Told(order);
-            if (stood == stance && !events().Contains(OwnTurn))
-                states = [holds];
+            var (told, stance, states, _) = Told(order);
             if (told is StanceTaken taken)
                 told = taken with { Fighter = id };
             Stands(b, id, stance);
@@ -1423,10 +1423,10 @@ public class StageFiguresTests(GpuFixture gpu)
         foreach (var (order, sounds) in new[] { ("evade", 1), ("guard", 10), ("flee", 1) })
         {
             string[] struck = ["blow", "evade, blow in the same turn", "guard, blow in the same turn"];
-            foreach (var before in Before.Where(one => !one.Value.HoldsUp.Contains(order)).Select(one => one.Key).Except(struck))
+            foreach (var before in Before.Where(one => !one.Value.HoldsUp.Contains(order)).Select(one => one.Key).Except(struck).Where(one => !HasIt(one, order)))
                 Assert.Equal((before, order, (0, sounds)), (before, order, After(before, order)));
             // The way back lasts 28 frames, of which the beat of the blow lasts 6 more; and as long the step forward from an evade.
-            foreach (var before in struck)
+            foreach (var before in struck.Where(one => !HasIt(one, order)))
             {
                 var (waits, sounded) = After(before, order);
                 Assert.InRange(waits - (Before[before].Stood == Stance.Evade && order == "guard" ? 28 : 0), 22, 23);
@@ -1436,6 +1436,53 @@ public class StageFiguresTests(GpuFixture gpu)
         }
         Assert.Equal(0, After("blow", "evade", "enemy-2").Waits);
         Assert.Equal(0, After("blow", "guard", "enemy-2").Waits);
+    }
+
+    /// <summary>
+    /// Whoever takes the stance they have already, the same button again in the same turn, isn't seen or heard doing it (GM5-201): no sound, no outline, no dust, no shield, and
+    /// they stand as they stood, after their own blow once they are home. The points are paid all the same, and the log says so at once. In their next turn they take it anew.
+    /// </summary>
+    [Theory]
+    [InlineData("evade", "evade-hold", SoundNames.EvadeTaken, "You use Evade until your next turn.")]
+    [InlineData("guard", "guard-hold", SoundNames.GuardTaken, "You use Guard until your next turn.")]
+    public void WhoeverHasTheStanceAlreadyIsNotSeenOrHeardTakingIt(string action, string holds, string sound, string line)
+    {
+        using var b = Fought(0, 1);
+        foreach (var fighter in b.S.Battle.Fighters)
+            Hp(b, fighter.Id, 5000);
+        void OwnTurnComes()
+        {
+            b.S.Until("player");
+            Rest(b);
+            b.H.Wait(1);
+        }
+        int Lines() => b.S.Text("#battle-log-history").Split(line).Length - 1;
+        // Whether it is heard, and seen on them, until it is long over.
+        (bool Heard, bool Seen) Happens(Action act)
+        {
+            b.H.Sounds.Clear();
+            act();
+            var seen = false;
+            for (var i = 0; i < 120; i++, b.H.Frame())
+                seen |= b.Figures.Effects.On("player").Contains(action);
+            Assert.True(b.Stage.Idle);
+            Only(b, "player", holds);
+            return (b.H.Sounds.Contains(sound), seen);
+        }
+        OwnTurnComes();
+        Assert.Equal((true, true), Happens(() => b.S.Press(b.S.Action(action))));
+        var (body, points, lines) = (BodyAt(b, "player"), b.S.Battle.ActionPoints, Lines());
+        Assert.Equal((false, false), Happens(() =>
+        {
+            b.S.Press(b.S.Action(action));
+            Assert.Equal((points - 2, lines + 1, holds), (b.S.Battle.ActionPoints, Lines(), Playing(b, "player")));
+        }));
+        Near(body, BodyAt(b, "player"));
+        var stance = b.S.Battle.Find("player")!.Stance;
+        Assert.Equal((false, false), Happens(() => Report(b, [.. OwnBlow, new StanceTaken("player", stance, 0) { Again = true }])));
+        b.S.Press(b.S.Action("end"));
+        OwnTurnComes();
+        Assert.Equal((true, true), Happens(() => b.S.Press(b.S.Action(action))));
     }
 
     /// <summary>A flight waits for whoever of the party is held up longest, on the way home or by a stagger, and for no enemy.</summary>

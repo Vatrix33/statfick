@@ -1,8 +1,11 @@
 {
   "$types": {
-    "world.weather": 1,
+    "world.weather": 2,
     "world.front": 1,
-    "world.lasts": 1
+    "world.lasts": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
   },
   "name": "Blizzard",
   "order": 100,
@@ -21,5 +24,24 @@
   },
   "roadSpeed": 0.6,
   "offRoadSpeed": 0.5,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "ice": 25,
+      "fire": -15
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.stat-percent",
+        "target": "speed",
+        "amount": -5
+      },
+      {
+        "$type": "effect.stat-percent",
+        "target": "dexterity",
+        "amount": -5
+      }
+    ]
+  }
 }

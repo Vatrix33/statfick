@@ -1,6 +1,6 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2
   },
   "name": "Clear",
   "order": 10,

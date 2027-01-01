@@ -1,3 +1,4 @@
+using Statventure.Game.Data.Battles;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.World;
@@ -5,13 +6,14 @@ namespace Statventure.Game.Data.World;
 /// <summary>
 /// A kind of weather (record <c>world.weather</c>, the kind at <c>world/weather</c>; GM4-12, the user, 2026-12-22: a mod can
 /// add one or change one): its name, what it eases into, how it drifts, how it slows travel, what it is on the heights, its
-/// look and its sound. Where it comes and how often is the climates'. What a later milestone adds to a weather (its battle
-/// effects, Control Weather's spell) is a record of its own by the weather's id. No weather at a place is the
+/// look, its sound and what it does in a battle. Everything about a kind is in its one file (GM5-202, the user, 2027-01-01): a mod
+/// that changes its battle numbers brings the whole weather. Where it comes and how often is the climates'. No weather at a place is the
 /// continent's clear sky (<see cref="WorldContinent.Clear"/>). Only what is decided is set in the game's 23; the rest waits at these defaults.
+/// Version 2 (GM5 step A7's numbers) adds what it does in a battle.
 /// </summary>
 [Kind("Weather", WorldNames.WeatherFolder)]
-[Help("A kind of weather: what it eases into, how it drifts, how it slows travel, how it looks and sounds. Where it comes is said by the regions' climates.")]
-[Record("world.weather", 1)]
+[Help("A kind of weather: what it eases into, how it drifts, how it slows travel, how it looks and sounds, what it does in a battle. Where it comes is said by the regions' climates.")]
+[Record("world.weather", 2)]
 public sealed record WorldWeather
 {
     [Field(1)] [Help("Its name as players see it.")] public required string Name { get; init; }
@@ -36,6 +38,33 @@ public sealed record WorldWeather
 
     /// <summary>The name of its sound (its mark comes with the held sounds, GM4 step E2).</summary>
     [Field(12)] [Help("How it sounds (not set: it is silent).")] public string? Sound { get; init; }
+
+    /// <summary>What it does to everybody in a battle in the open; null: nothing (<see cref="BattleWeathers"/>).</summary>
+    [Field(13)] [Help("What it does in a battle in the open, to everybody in it (not set: nothing).")] public WeatherInBattle? InBattle { get; init; }
+
+    /// <summary>Version 1 (GM4 step A5): nothing of what it does in a battle.</summary>
+    [Record("world.weather", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required string Name { get; init; }
+        [Field(2)] public int Order { get; init; }
+        [Field(3)] public int Rank { get; init; }
+        [Field(4)] public string? EasesTo { get; init; }
+        [Field(5)] public string? Elsewhere { get; init; }
+        [Field(6)] public WorldFront? Front { get; init; }
+        [Field(7)] public WorldLasts? Lasts { get; init; }
+        [Field(8)] public double RoadSpeed { get; init; } = 1;
+        [Field(9)] public double OffRoadSpeed { get; init; } = 1;
+        [Field(10)] public IReadOnlyList<WorldWeatherHeight> Heights { get; init; } = [];
+        [Field(11)] public string? Look { get; init; }
+        [Field(12)] public string? Sound { get; init; }
+
+        public WorldWeather Upgrade() => new()
+        {
+            Name = Name, Order = Order, Rank = Rank, EasesTo = EasesTo, Elsewhere = Elsewhere, Front = Front, Lasts = Lasts,
+            RoadSpeed = RoadSpeed, OffRoadSpeed = OffRoadSpeed, Heights = Heights, Look = Look, Sound = Sound,
+        };
+    }
 
     [Check]
     static void Named(WorldWeather weather, CheckContext check) => WorldNames.CheckName(weather.Name, check);

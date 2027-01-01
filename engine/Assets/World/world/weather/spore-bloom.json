@@ -1,11 +1,26 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.healing-received-percent": 1
   },
   "name": "Spore Bloom",
   "order": 180,
   "rank": 25,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "nature": 15
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.healing-received-percent",
+        "amount": 15
+      }
+    ]
+  }
 }

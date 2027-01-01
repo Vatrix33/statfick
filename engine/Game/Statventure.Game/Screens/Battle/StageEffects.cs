@@ -198,7 +198,7 @@ sealed class StageEffects : IDisposable
                     foreach (var struck in beat.StruckBy(cue.Part).Concat(used.Target is { } at ? [at] : []).Distinct())
                         Once(struck, used.Fighter, Moments.Flask(Moments.Breaks, used.Item.Id));
                     break;
-                case StanceTaken { Stance: Stance.Guard } taken:
+                case StanceTaken { Stance: Stance.Guard, Again: false } taken:
                     Once(taken.Fighter, null, Moments.Guard);
                     break;
                 case TrapSprung sprung:

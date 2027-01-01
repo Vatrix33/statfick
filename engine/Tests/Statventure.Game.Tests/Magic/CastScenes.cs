@@ -31,7 +31,7 @@ static class CastScenes
     public static BattleRules RulesWith(IReadOnlyDictionary<string, Spell> spells, bool unfinished = false, Func<string, Creature?>? creature = null, Func<Data.Actors.ActorSheet, ClassKit>? classes = null) =>
         new(Rules.Items, Rules.Sheets)
         {
-            Elements = Rules.Elements, Weather = Rules.Weather, Spells = new(spells), PlaysUnfinishedSpells = unfinished, Creature = creature ?? (_ => null), Classes = classes ?? (_ => ClassKit.None),
+            Elements = Rules.Elements, Weathers = Rules.Weathers, Spells = new(spells), PlaysUnfinishedSpells = unfinished, Creature = creature ?? (_ => null), Classes = classes ?? (_ => ClassKit.None),
         };
 
     /// <summary>A battle whose fighters all know the spell, in the first one's turn.</summary>

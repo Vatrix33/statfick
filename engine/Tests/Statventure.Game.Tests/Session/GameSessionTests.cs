@@ -22,7 +22,7 @@ namespace Statventure.Game.Tests;
 public class GameSessionTests
 {
     /// <summary>A per-user folder of the test's own with the storage, the settings and a session on them, its events recorded.</summary>
-    sealed class Player : IDisposable
+    internal sealed class Player : IDisposable
     {
         readonly ScratchFolder _scratch = new();
         Statventure.Packs.VirtualFileSystem? _data;

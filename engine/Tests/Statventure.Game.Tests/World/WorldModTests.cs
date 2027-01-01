@@ -42,7 +42,7 @@ public class WorldModTests
         To = new() { Region = "ember-isles", Id = "causeway", Name = "Causeway to the Bloodstone Coast", At = new(400, 20) },
     };
 
-    static WorldWeather EmberRain => new() { Name = "Ember Rain", Order = 500, Rank = 5, EasesTo = "ashfall", Elsewhere = "light-rain", OffRoadSpeed = 0.9 };
+    static WorldWeather EmberRain => new() { Name = "Ember Rain", Order = 500, Rank = 5, EasesTo = "ashfall", Elsewhere = "light-rain", OffRoadSpeed = 0.9, InBattle = new() { SpellDamage = new Dictionary<string, double> { ["fire"] = 15 } } };
 
     static WorldClimate Climate => new()
     {
@@ -123,6 +123,7 @@ public class WorldModTests
             Assert.Equal("bloodstone-coast--ember-isles", world.Links.Keys.Last());
             Assert.Equal(("Ember Rain", "ashfall", "light-rain"), (world.Weather["ember-rain"].Name, world.Weather["ember-rain"].EasesTo, world.Weather["ember-rain"].Elsewhere));
             Assert.Equal("ember-rain", world.Weather.Keys.Last());
+            Assert.Equal(15, world.Weather["ember-rain"].InBattle!.SpellDamage["fire"]);
             // The changed one in its place in the order.
             Assert.Equal(("Sea Fog", 0.8, 6), (world.Weather["fog"].Name, world.Weather["fog"].RoadSpeed, world.Weather.Keys.ToList().IndexOf("fog")));
             Assert.Equal((80, 60, 20.0), (world.Land["ember-isles"].Columns, world.Land["ember-isles"].Rows, world.Land["ember-isles"].Step));
@@ -193,6 +194,7 @@ public class WorldModTests
         { "link-to-nowhere", "world/links/bloodstone-coast--ember-isles: no region \"ember-isle\" (world/regions/ember-isle) (at $.to.region)" },
         { "over-another", "world/regions/bloodstone-coast: 2 regions' maps lie over each other here (bloodstone-coast, ember-isles): move one, or make it smaller (at $.origin)" },
         { "weather-loop", "world/weather/ember-rain: it never ends: ember-rain, then ember-rain again (at $.easesTo)" },
+        { "weather-in-battle", "world/weather/ember-rain: \"cold\" isn't one of the elements: basic, fire, water, earth, wind, lightning, ice, holy, dark, nature, death, blood (at $.inBattle.spellDamage[\"cold\"])" },
         { "missing-step", "world/climates/ember-isles: \"ember-rain\" eases into \"ashfall\", which the climate doesn't have: list \"ashfall\" too (0 if none are born here) (at $.fronts[\"ember-rain\"])" },
         { "no-such-season", "world/climates/ember-isles: no season \"ember-tide\" (world/seasons/ember-tide) (at $.seasons[\"ember-tide\"])" },
         { "no-such-cover", "world/regions/ember-isles: no ground cover \"ember-grund\" (world/covers/ember-grund) (at $.scatter[0].density[\"ember-grund\"])" },
@@ -213,7 +215,12 @@ public class WorldModTests
                 _ => Isles,
             },
             how switch { "no-link" => null, "link-to-nowhere" => Causeway with { To = Causeway.To with { Region = "ember-isle" } }, _ => Causeway },
-            how == "weather-loop" ? EmberRain with { EasesTo = "ember-rain" } : EmberRain,
+            how switch
+            {
+                "weather-loop" => EmberRain with { EasesTo = "ember-rain" },
+                "weather-in-battle" => EmberRain with { InBattle = new() { SpellDamage = new Dictionary<string, double> { ["cold"] = 15 } } },
+                _ => EmberRain,
+            },
             how switch
             {
                 "missing-step" => Climate with { Fronts = new Dictionary<string, double> { ["ember-rain"] = 6 } },

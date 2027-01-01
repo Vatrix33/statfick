@@ -108,6 +108,7 @@ static class BattleMarkup
             <form id="combat-setup-form" class="combat-setup-form">
               <label>Enemy<select id="combat-enemy-select" required></select></label>
               <label>How many?<input id="combat-enemy-quantity" type="number" value="1" min="1" max="50" step="1" required /></label>
+              <label>Weather<select id="combat-weather-select"></select></label>
               <p id="combat-setup-status" role="status"></p>
               <button id="combat-start" class="spellbook-button" type="submit" disabled>Start combat</button>
             </form>

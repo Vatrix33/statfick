@@ -11,3 +11,18 @@ world.weather 1
   10 heights: list<world.weather-height> = []
   11 look: string? = null
   12 sound: string? = null
+
+world.weather 2
+  1 name: string (required)
+  2 order: int32 = 0
+  3 rank: int32 = 0
+  4 easesTo: string? = null
+  5 elsewhere: string? = null
+  6 front: world.front? = null
+  7 lasts: world.lasts? = null
+  8 roadSpeed: float64 = 1
+  9 offRoadSpeed: float64 = 1
+  10 heights: list<world.weather-height> = []
+  11 look: string? = null
+  12 sound: string? = null
+  13 inBattle: battle.weather? = null

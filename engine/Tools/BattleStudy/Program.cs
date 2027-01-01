@@ -10,7 +10,7 @@ static T? Fail<T>(string message)
     return default;
 }
 
-string? data = null, cases = null, changes = null;
+string? assets = null, cases = null, changes = null;
 var (seeds, threads, asked) = (10, Environment.ProcessorCount, new List<string>());
 for (var i = 0; i < args.Length; i++)
 {
@@ -18,7 +18,7 @@ for (var i = 0; i < args.Length; i++)
     int Count() => int.TryParse(Value(), out var number) && number > 0 ? number : Fail<int>($"{args[i - 1]} takes a number of 1 or more");
     switch (args[i])
     {
-        case "--data": data = Value(); break;
+        case "--assets": assets = Value(); break;
         case "--cases": cases = Value(); break;
         case "--with": changes = Value(); break;
         case "--seeds": seeds = Count(); break;
@@ -27,14 +27,14 @@ for (var i = 0; i < args.Length; i++)
         case var word: asked.Add(word); break;
     }
 }
-if (data is null || cases is null)
+if (assets is null || cases is null)
     return Fail<int>("run it with Tools/Scripts/battle-study.sh");
 string[] tables = [.. Study.Tables.Keys.Where(asked.Contains)];
 string[] only = [.. asked.Except(tables)];
 if (tables.Length == 0)
     tables = [.. Study.Tables.Keys];
 
-var (game, proposed) = (StudyRules.Load(data), changes is null ? null : StudyRules.Load(data, changes));
+var (game, proposed) = (StudyRules.Load(assets), changes is null ? null : StudyRules.Load(assets, changes));
 var known = (proposed is null ? [game] : new[] { game, proposed }).SelectMany(rules => rules.Weathers.Select(weather => weather.Id).Concat(rules.Rules.Elements.Statuses.Keys).Concat(rules.Rules.Elements.Reactions.Keys)).ToHashSet();
 if (only.FirstOrDefault(word => !known.Contains(word)) is { } unknown)
     return Fail<int>($"neither a table ({string.Join(", ", Study.Tables.Keys)}) nor a weather, status or reaction: {unknown}");

@@ -1,11 +1,22 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1
   },
   "name": "Abyssal Gloom",
   "order": 170,
   "rank": 130,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "dark": 10,
+      "death": 10,
+      "blood": 10,
+      "holy": -10
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }
