@@ -92,7 +92,7 @@ public abstract partial record SpellPart
     /// <summary>The next great hit does nothing (Aegis of Faith).</summary>
     [Record("spell.hit-guard", 1)]
     [Kind("Guard against a great hit")]
-    [Help("The next hit that would deal its bearer a lot of damage deals none.")]
+    [Help("The next hit that would deal its bearer a lot of damage does nothing to it: no damage, and nothing that comes with the hit.")]
     public sealed record HitGuard : SpellPart
     {
         [Field(4)] [Help("How many of its bearer's turns it waits.")] [Unit("turns")] [Limits(1, 1000)] public int? Turns { get; init; }

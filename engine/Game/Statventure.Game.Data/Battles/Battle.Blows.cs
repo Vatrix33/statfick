@@ -171,11 +171,14 @@ public sealed partial class Battle
         // A Phantom Step Pin's bonus goes with this attack, hit or miss.
         var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
-        var landed = Strike(attacker, target, loadout.Primary, false, factor, charge);
+        // One that strikes an image strikes nobody, with either hand.
+        var image = IsCaught(attacker, target, loadout.Primary, CauseOf(attacker, loadout.Primary));
+        var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge, out _);
         SpendAttack(attacker, loadout.Primary);
-        if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
-            landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
-        if (!landed)
+        if (!image && loadout.OffHand is { } second && target.Alive && attacker.Alive)
+            landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge, out _);
+        // Nobody answers one that struck an image.
+        if (!landed && !image)
             Missed(attacker, target, loadout.Primary);
         AttackMade(attacker);
         if (!landed)
@@ -302,14 +305,12 @@ public sealed partial class Battle
     static double Gathered(Fighter attacker, Weapon weapon) =>
         EffectsOf<CriticalChainDamagePercent>(weapon).FirstOrDefault() is { } chain ? Math.Min(chain.MaxAmount ?? double.PositiveInfinity, attacker.Tally.CritsInARow * chain.Amount) : 0;
 
-    // Gives whether it landed.
-    bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
+    // Gives whether it landed, and whether a guard has turned it aside then (GM7-103).
+    bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, out bool stopped, double hitPercent = 0)
     {
-        Strikes(attacker, KindOf(weapon));
+        stopped = false;
+        var boost = StrikeMade(attacker, weapon, offHand);
         var numbers = NumbersOf(attacker, weapon);
-        var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
-        if (boost is not null)
-            attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
         var chance = CritChance(attacker, target, weapon, numbers);
         if (!NeverMisses(target, numbers) && (!Roll(HitChance(attacker, target, weapon, numbers, hitPercent)) || Eludes(target, weapon)))
         {
@@ -343,7 +344,14 @@ public sealed partial class Battle
         {
             Guarded = target.Stance == Stance.Guard && Landing(hit, target) < Landing(hit with { PastStance = true }, target),
         });
-        var dealt = Hurt(hit, target);
+        var dealt = Hurt(hit, target, out stopped);
+        if (stopped)
+        {
+            // Nothing comes by it then, as by one that misses: nothing of what the weapon, its bearer's gear and classes do with a hit, and no charge is used. Whoever was struck at answers.
+            Answer(attacker, target, hit.Kind, 0, stopped);
+            SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
+            return true;
+        }
         if (boost is not null && IsBoosted(boost, attacker.Tally.CountedAttacks))
         {
             Tell(new PowerReleased(attacker.Id, critical ? boost.CriticalAmount : boost.Amount, CauseOf(attacker, weapon)));
@@ -380,6 +388,17 @@ public sealed partial class Battle
                     Hurt(new(Math.Max(1, JsNumbers.Round(dealt * turning.Percent / 100)), [turning.Element], HitKind.Spell, target, cause), attacker);
         SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
         return true;
+    }
+
+    // A strike is made, whatever it hits or misses: what waits for the next one has met it (GM7-97), and a weapon that counts its attacks has one more.
+    // Gives what the weapon counts them for.
+    FifthAttackBoost? StrikeMade(Fighter attacker, Weapon weapon, bool offHand)
+    {
+        Strikes(attacker, KindOf(weapon));
+        var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
+        if (boost is not null)
+            attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
+        return boost;
     }
 
     /// <summary>

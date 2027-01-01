@@ -96,6 +96,9 @@ public sealed partial class Battle
         // Whom it is meant for may not be whom it strikes (never one of the caster's own side).
         target = target is null ? null : Redirected(caster, target, HitKind.Spell);
         second = second is null ? null : Redirected(caster, second, HitKind.Spell);
+        var rod = RodFor(caster, cast, parts, target);
+        TellDrawn(rod, caster, target, cause);
+        (target, second) = TowardsRod(rod, caster, target, second);
         var before = parts.Any(Asks) ? new Battle(this) : this;
         // Told before its price, as a skill is.
         Tell(new SpellCast(caster.Id, target?.Id, cause, numbers.ActionPoints, ActionPoints));
@@ -111,41 +114,49 @@ public sealed partial class Battle
         if (parts.Any(part => part is SpellPart.Damage))
             Strikes(caster, HitKind.Spell);
         var again = SpendNext(caster, cast);
-        Once(numbers, paid, before);
-        // Cast once more by what waited for it (Recursion): for nothing, with a share of its power, and as one cast with the first for all that counts casts.
+        Once(numbers, paid, before, rod);
+        // Cast once more by what waited for it (Recursion): for nothing, with a share of its power, and as one cast with the first for all that counts casts. To what guards somebody or draws spells
+        // it is a spell of its own.
         foreach (var (percent, by) in again)
         {
             var share = numbers with { Spell = cast with { Mana = 0 }, Power = SpellNumbers.Whole(numbers.Power * percent / 100) };
-            if (!caster.Alive || second is not { Alive: true } && !Finds(new(caster, share, parts, cause, target, this)))
+            var (meant, drawn) = (target, RodFor(caster, cast, parts, target));
+            (target, second) = TowardsRod(drawn, caster, target, second);
+            if (!caster.Alive || second is not { Alive: true } && !Finds(new(caster, share, parts, cause, target, this) { Rod = drawn }))
                 continue;
+            TellDrawn(drawn, caster, meant, cause);
             Tell(new SpellRepeated(caster.Id, target?.Id, cause, by));
-            Once(share, 0, parts.Any(Asks) ? new Battle(this) : this);
+            Once(share, 0, parts.Any(Asks) ? new Battle(this) : this, drawn);
         }
         // A missed one counts too.
         caster.Tally = caster.Tally.WithCast(spell, cast.Element);
         AtMoment(caster, SpellPart.Trigger.Casts, only: waits => waits.Element is null || waits.Element == cast.Element);
         _arrived.Clear();
 
-        void Once(SpellNumbers numbers, double paid, Battle before)
+        void Once(SpellNumbers numbers, double paid, Battle before, (Fighter Bearer, TimedEffect Timed)? rod)
         {
-            var first = new Casting(caster, numbers, parts, cause, target, before) { Paid = paid };
+            var whole = new WholeSpell();
+            var first = new Casting(caster, numbers, parts, cause, target, before) { Paid = paid, Rod = rod, Whole = whole };
             if (second is not { Alive: true })
+                Comes(first);
+            else
             {
-                Happens(first);
-                return;
+                // Carried on to another, what comes by the damage, the fall or the surplus waits for both (GM7-82).
+                Comes(first, part => !IsGain(part));
+                var also = new Casting(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid, Whole = whole };
+                var carried = second.Alive && caster.Alive;
+                if (carried)
+                {
+                    Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
+                    Comes(also);
+                }
+                // One that missed them both does nothing at all. One that a guard kept off somebody hasn't missed them.
+                if (parts.Any(IsGain) && (Arrives(first) || carried && Arrives(also)))
+                    Gain(first, also, second);
             }
-            // Carried on to another, what comes by the damage, the fall or the surplus waits for both (GM7-82).
-            Happens(first, part => !IsGain(part));
-            var also = new Casting(caster, numbers, [.. parts.Where(IsCarried)], cause, second, before) { Paid = paid };
-            var carried = second.Alive && caster.Alive;
-            if (carried)
-            {
-                Tell(new SpellCarried(caster.Id, second.Id, cause, Of(CarrierOf(caster)!.Value.Item)));
-                Happens(also);
-            }
-            // One that missed them both does nothing at all.
-            if (parts.Any(IsGain) && (first.Missed.Count == 0 || carried && also.Missed.Count == 0))
-                Gain(first, also, second);
+            IsOver(whole);
+
+            bool Arrives(Casting cast) => cast.Missed.All(whole.KeptOff.ContainsKey);
         }
     });
 
@@ -187,17 +198,31 @@ public sealed partial class Battle
     {
         var both = new Casting(first.Caster, first.Numbers, first.Parts, first.Cause, first.Target, first.Before)
         {
-            Paid = first.Paid, Second = second, Dealt = first.Dealt + also.Dealt, Done = first.Done + also.Done, Surplus = first.Surplus + also.Surplus, Unused = first.Unused + also.Unused,
+            Paid = first.Paid, Rod = first.Rod, Whole = first.Whole, Second = second, Dealt = first.Dealt + also.Dealt, Done = first.Done + also.Done, Surplus = first.Surplus + also.Surplus, Unused = first.Unused + also.Unused,
         };
         both.Struck.UnionWith(first.Struck.Concat(also.Struck));
+        both.Missed.UnionWith(first.Whole!.KeptOff.Keys);
+        both.Stopped.UnionWith(first.Stopped.Concat(also.Stopped));
         Happens(both, IsGain, drawn: true);
     }
 
-    // All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more.
+    /// <summary>
+    /// All a cast does for its target and everybody else it is for: who is missed first, then part by part. A caster who falls on the way does nothing more. What plays at a moment of its own (<see cref="Casting.At"/>)
+    /// has nothing to do with the spell, the barrier or the share it plays in: no guard keeps it off, it goes with no barrier, and what it costs others is shared like any damage.
+    /// </summary>
     void Happens(Casting cast, Func<SpellPart, bool>? only = null, bool drawn = false)
     {
-        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). The fallen, whom the first of two casts felled, no spell misses.
-        if (!drawn && cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && Misses(cast, target))
+        var (spell, with, sharing) = (_casting, _with, _sharing);
+        (_casting, _with, _sharing) = (cast.Whole is null ? null : cast, null, false);
+        PlayAll(cast, only, drawn);
+        (_casting, _with, _sharing) = (spell, with, sharing);
+    }
+
+    void PlayAll(Casting cast, Func<SpellPart, bool>? only, bool drawn)
+    {
+        // One that misses whom it was meant for does nothing at all, as in the old game (what it loses is B1's to change: GM7-4). One a guard keeps off them does nothing to them alone, and the fallen, whom
+        // the first of two casts felled, no spell misses.
+        if (!drawn && cast.Target is { Alive: true } target && target.Side != cast.Caster.Side && cast.Whole?.KeptOff.ContainsKey(target) != true && Misses(cast, target))
             return;
         // Everybody it is sure to strike beside them, before anything happens. One that is all for others than its hits asks nobody.
         var struck = cast.Parts.Where(part => part is SpellPart.Damage { To: SpellPart.AllEnemies or SpellPart.OtherEnemies } && !WaitsForAStep(part)).SelectMany(part => RecipientsOf(cast, part)).ToHashSet();

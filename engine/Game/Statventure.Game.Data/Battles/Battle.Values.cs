@@ -176,7 +176,7 @@ public sealed partial class Battle
         /// <summary>The attribute with the timed percentage: up rounds up, down rounds down.</summary>
         public double StatValue(string attribute, double value)
         {
-            var speedLock = attribute == AttributeKeys.Speed && battle.SpeedLocked(fighter);
+            var speedLock = attribute == AttributeKeys.Speed && battle.KeepsSpeed(fighter);
             return Changed(value, speedLock ? Timed.SpeedPercentRaised : Timed.StatPercent[attribute], floorAtZero: true);
         }
 

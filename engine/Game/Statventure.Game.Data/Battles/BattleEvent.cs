@@ -78,6 +78,9 @@ public sealed record HpLost(string Fighter, double Amount, double Absorbed, stri
 {
     /// <summary>The other element of a blow that has two (a weapon with an elemental rune).</summary>
     public string? SecondElement { get; init; }
+
+    /// <summary>A share of what somebody else took, which a link passes on or moves (<see cref="BattleEffect.Link"/>).</summary>
+    public bool Shared { get; init; }
 }
 
 /// <summary>A fighter fell; <paramref name="By"/>: whose doing it is, if a fighter's.</summary>
@@ -250,6 +253,18 @@ public sealed record SpellCast(string Fighter, string? Target, Cause Spell, doub
 
 /// <summary>A spell missed one it was for: it does nothing to them.</summary>
 public sealed record SpellMissed(string Fighter, string Target, Cause Spell) : BattleEvent;
+
+/// <summary>A guard on <paramref name="Fighter"/> stops an enemy's spell: it does nothing to them. <paramref name="TurnedBack"/>: it comes back on its caster; what it does there follows.</summary>
+public sealed record SpellStopped(string Fighter, string Caster, Cause Spell, bool TurnedBack, Cause By) : BattleEvent;
+
+/// <summary>A rod draws an enemy's spell: it strikes <paramref name="Fighter"/> alone; <paramref name="Meant"/>: whom it was aimed at; none: all of their side, or whoever it would have found.</summary>
+public sealed record SpellDrawn(string Fighter, string? Meant, string Caster, Cause Spell, Cause By) : BattleEvent;
+
+/// <summary>An attack or a spell aimed at <paramref name="Fighter"/> strikes an image of theirs: it does nothing to them. <paramref name="Attack"/>: the weapon, the skill or the spell.</summary>
+public sealed record ImageStruck(string Fighter, string Attacker, Cause Attack, Cause By) : BattleEvent;
+
+/// <summary>A guard on <paramref name="Fighter"/> turns one hit aside: it does no damage, and nothing else of it takes hold.</summary>
+public sealed record HitStopped(string Fighter, string Attacker, Cause By) : BattleEvent;
 
 /// <summary>A spell goes on to a second target, by what its caster holds (Lament). What it does there follows.</summary>
 public sealed record SpellCarried(string Fighter, string Target, Cause Spell, Cause By) : BattleEvent;

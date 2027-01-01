@@ -93,6 +93,18 @@ static class SeededPlay
             CastScenes.Lasts(SpellPart.Summoned, new InterceptAllyAttackChance { Amount = 40 }) with { Turns = null }, CastScenes.Lasts(SpellPart.AllEnemies, new DefensePercent { Target = "armor", Amount = -10 }) with { Turns = null }] }),
         ["fury"] = Spelled("blood", Spell.Nobody, CastScenes.Lasts(SpellPart.AllAllies, new LowHpFury { Amount = 30, ThresholdPercent = 50, Evasion = 10 }, 3), CastScenes.Lasts(SpellPart.AllAllies, new HealingGivenPercent { Amount = 20 }, 3),
             CastScenes.Lasts(SpellPart.AllEnemies, new StatusFullAt { Status = "chilled", Stacks = 2 }, 3), CastScenes.Lasts(SpellPart.Self, new InterceptAllyAttackChance { Amount = 50 })),
+        // Step A11: one spell swallowed, turned back or weaker, one hit, one debuff and one defeat kept off, images, the rod, damage that goes to others, and what holds as long as a barrier stands.
+        ["stop"] = Spelled("basic", Spell.Ally, new SpellPart.SpellGuard { To = SpellPart.Ally, Turns = 3, ReflectPercent = 60 }, new SpellPart.SpellGuard { To = SpellPart.OtherAllies, Turns = 2, ManaPercent = 50 },
+            new SpellPart.DebuffGuard { To = SpellPart.AllAllies, Turns = 2 }),
+        ["shelter"] = Spelled("holy", Spell.Ally, new SpellPart.HitGuard { To = SpellPart.Ally, Turns = 3, OverMaxHpPercent = 5 }, new SpellPart.DeathGuard { To = SpellPart.AllAllies, Turns = 3, Percent = 50 },
+            CastScenes.Lasts(SpellPart.AllAllies, new IncomingAttackDamagePercent { Amount = -40, AttackKinds = ["spell"], Hits = 2 }, 3)),
+        ["mirror"] = Spelled("ice", Spell.Nobody, new SpellPart.Images { To = SpellPart.Self, Turns = 3, Uses = 3 }, new SpellPart.DrawSpells { To = SpellPart.MostWoundedAlly, Turns = 2, Elements = ["lightning", "fire", "wind"], Percent = -50, ManaPercent = 20 }),
+        ["bond"] = Spelled("blood", Spell.Enemy, CastScenes.Strikes(SpellPart.AllEnemies, 30), new SpellPart.Link { To = SpellPart.Self, Onto = SpellPart.Target, Turns = 2, Percent = 30 },
+            new SpellPart.Link { To = SpellPart.OtherAllies, Onto = SpellPart.Self, Turns = 2, Percent = 25, Moves = true }, new SpellPart.Link { To = SpellPart.AllEnemies, Onto = SpellPart.OtherEnemies, Turns = 2, Percent = 40, Elements = ["lightning", "fire"] }),
+        ["brand"] = Spelled("fire", Spell.Enemy, CastScenes.Strikes(SpellPart.Target, 40), new SpellPart.Link { To = SpellPart.Target, Onto = SpellPart.OtherEnemies, Turns = 2, Percent = 30 }),
+        ["aegis"] = Spelled("earth", Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 40, Turns = 3, While = [CastScenes.Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning", "chilled", "shocked"] }) with { Turns = null },
+            CastScenes.Lasts(SpellPart.AllAllies, new DefensePercent { Target = "armor", Amount = 10 }) with { Turns = null },
+            new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [CastScenes.Strikes(SpellPart.AllEnemies, 20)] }] }, CastScenes.Lasts(SpellPart.AllAllies, new SpeedLossImmune())),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

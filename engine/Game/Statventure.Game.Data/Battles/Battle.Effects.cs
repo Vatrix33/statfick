@@ -9,7 +9,7 @@ public sealed partial class Battle
 {
     /// <summary>
     /// Puts a lasting effect on a fighter, by the rules: nothing on the fallen, nothing harmful on one immune to it (but what
-    /// can't be prevented), no stun on the steadfast and those whom none holds. The same source's same effect is replaced, and one stun at most is
+    /// can't be prevented), no stun on the steadfast and those whom none holds, and what a ward washes away is gone at once. The same source's same effect is replaced, and one stun at most is
     /// there: the longer (GM5-8). Gives whether it took hold.
     /// </summary>
     internal bool Put(Fighter fighter, TimedEffect effect)
@@ -21,6 +21,10 @@ public sealed partial class Battle
             return false;
         if (stun && fighter.Effects.Any(other => other.Effect is BattleEffect.Stun && other.Ends >= effect.Ends))
             return false;
+        if (WashedAway(fighter, effect))
+            return false;
+        if (_with is var (barrier, _))
+            effect = effect with { With = barrier };
         fighter.Effects = [.. fighter.Effects.Where(other => stun ? other.Effect is not BattleEffect.Stun
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
         Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });

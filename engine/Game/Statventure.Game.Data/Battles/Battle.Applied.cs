@@ -134,7 +134,8 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable or SpeedLossImmune => [new BattleEffect.Held(effect)],
+            StatusImmune e => [new BattleEffect.StatusWard(e.Statuses)],
             HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             WeaponLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
@@ -232,6 +233,7 @@ public sealed partial class Battle
             BattleEffect.Held held => held.Hits,
             BattleEffect.Trigger waits => waits.Left,
             BattleEffect.Charge charge => charge.Left,
+            BattleEffect.Images images => images.Left,
             _ => null,
         } ?? double.PositiveInfinity];
     }

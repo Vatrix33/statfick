@@ -116,7 +116,7 @@ public sealed partial class Battle
     {
         AttributeValues All(AttributeValues values, double percent) => AttributeValues.Of(key => Scaled(values[key], percent));
         foreach (var (effect, _, _) in ClassEffects<StatPercent>(fighter).OrderBy(aura => aura.By.Side == fighter.Side).ToList())
-            if (AttributeValues.Has(effect.Target) && !(effect.Amount < 0 && effect.Target == AttributeKeys.Speed && SpeedLocked(fighter)))
+            if (AttributeValues.Has(effect.Target) && !(effect.Amount < 0 && effect.Target == AttributeKeys.Speed && KeepsSpeed(fighter)))
                 attributes = attributes.With(effect.Target, Scaled(attributes[effect.Target], effect.Amount));
         foreach (var (effect, _, by) in ClassEffects<ShareArtifactStatsPercent>(fighter).Where(share => share.By != fighter).ToList())
         {

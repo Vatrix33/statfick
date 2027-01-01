@@ -1,0 +1,2 @@
+battle.effect.hit-guard 1
+  1 overMaxHpPercent: float64 (required)

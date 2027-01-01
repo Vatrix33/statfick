@@ -285,8 +285,7 @@ public class BattleSpellEffectsTests
         double Of(string spell, string weapon, bool alone = false)
         {
             var (hero, friend, foe) = (Hero(), Friend(), Foe(worn: Holding(weapon)));
-            // Calm Within waits for A11 with the rest of what it does.
-            var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known(spell) }, unfinished: alone), hero, friend, foe);
+            var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known(spell) }), hero, friend, foe);
             table.Cast(alone ? hero : null);
             Assert.Equal(alone ? Chance(weapon, 1) : table.Battle.OutlookOf(foe, hero)[0].HitPercent, table.Battle.OutlookOf(foe, friend)[0].HitPercent);
             return table.Battle.OutlookOf(foe, hero)[0].HitPercent;
@@ -897,6 +896,16 @@ public class BattleSpellEffectsTests
         table.Do(battle => battle.Cast("bolt", foe), Hits, NoArtifact);
         Assert.Equal((BattleOutcome.Victory, 0), (table.Battle.Outcome!.Value, friend.Effects.Count));
         Assert.Equal(friend.FixedMaxHp, friend.Sheet.Hp);
+        // A hero whose maximum is lower in the battle than its own (an envious Lamia's) has the battle's, as if the spell had ended a moment before.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Grows(10), ["heal"] = Cheap(Spell.Ally, Heals(SpellPart.Ally, 100_000)), ["bolt"] = Bolt }), hero, foe);
+        hero.MaxHp = 30_000;
+        table.Cast(hero);
+        table.Do(battle => battle.Cast("heal", hero));
+        Assert.Equal(33_000, hero.Sheet.Hp);
+        Hurt(foe, 1);
+        table.Do(battle => battle.Cast("bolt", foe), Hits, NoArtifact);
+        Assert.Equal(30_000, hero.Sheet.Hp);
         // An enemy's too, from which the hero flees.
         (hero, foe) = (Hero(), Foe());
         table = Begun(Bolt, hero, foe);

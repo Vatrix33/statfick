@@ -1201,8 +1201,8 @@ public class BattleSpellSummonsTests
         string[] never = ["all-stats-percent-per-blood-supply", "class-poison", "guard-ally", "start-duel", "stun", "stun-chance"];
         Assert.Equal(never, refused[SpellPart.Summoned].Order(StringComparer.Ordinal));
         // For others neither what would have to lie on them: an immunity, a barrier, a poison, more HP, what their turns or their fall ask for.
-        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "turn-start-ap", "turn-start-max-hp-loss-percent",
-            "turn-start-restore-percent", "undying"];
+        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "speed-loss-immune", "status-immune", "turn-start-ap",
+            "turn-start-max-hp-loss-percent", "turn-start-restore-percent", "undying"];
         Assert.Equal(never.Concat(lies).Order(StringComparer.Ordinal), refused[SpellPart.AllAllies].Order(StringComparer.Ordinal));
     }
 
