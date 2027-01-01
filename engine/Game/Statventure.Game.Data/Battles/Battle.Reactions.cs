@@ -27,6 +27,9 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     /// wears or has laid against spells does what it does against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
     /// </summary>
     public bool Reacts { get; init; } = true;
+
+    /// <summary>Told of each hit whether a guard has turned it aside (GM7-103); none: nobody asks.</summary>
+    public Action<Fighter, bool>? Landed { get; init; }
 }
 
 /// <summary>A reaction or a status a spell would bring if it hits, and its chance in percent.</summary>
@@ -85,7 +88,7 @@ public sealed partial class Battle
     /// <summary>
     /// A spell strikes one target: its hit, larger by the reactions it sets off and against the target as it still is; then what the
     /// reactions do; then the spell's statuses, one draw for each in their order. A caster who falls by their own spell does
-    /// nothing more (GM5-7).
+    /// nothing more (GM5-7). A hit that a guard turns aside does none of it (GM7-103).
     /// </summary>
     double StrikeOne(Hit hit, Fighter target, IReadOnlySet<string> borne, SpellTouch touch)
     {
@@ -94,16 +97,25 @@ public sealed partial class Battle
         var met = touch.Reacts ? Meetings(hit.Elements[0], target, borne) : [];
         // One that feeds a status of the spell's comes about with that.
         var atOnce = met.Where(meeting => meeting.Reaction.Feeds is null).ToList();
+        var told = _events.Count;
         foreach (var meeting in atOnce)
             Tell(Reacts(hit, target, meeting, touch));
         // A spell without a hit sets off no trap, no answer.
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
-        var dealt = hit.Power <= 0 ? 0 : Take(full, target);
+        var (dealt, stopped) = (0.0, false);
+        if (hit.Power > 0)
+        {
+            dealt = Take(full, target, out stopped);
+            touch.Landed?.Invoke(target, stopped);
+        }
+        if (stopped)
+            // No reaction has come about by it.
+            _events.RemoveRange(told, atOnce.Count);
         double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt) + touch.Beside;
-        foreach (var meeting in atOnce)
+        foreach (var meeting in stopped ? [] : atOnce)
             Follow(hit, target, meeting, touch, dealt);
-        foreach (var status in Sure(touch.Statuses, met))
+        foreach (var status in stopped ? [] : Sure(touch.Statuses, met))
         {
             if (!GoesOn(hit))
                 break;
@@ -121,12 +133,16 @@ public sealed partial class Battle
         }
         // What a charge adds is a part of the blow, which is answered itself.
         if (hit.Power > 0 && touch.Reacts && !hit.Charged)
-            Answer(hit.By, target, hit.Kind, dealt);
+            Answer(hit.By, target, hit.Kind, dealt, stopped);
         return dealt;
     }
 
-    // A toll only costs HP; nothing answers it.
-    double Take(Hit hit, Fighter target) => hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target);
+    // A toll only costs HP; nothing answers it, and nothing that waits for a hit stops it.
+    double Take(Hit hit, Fighter target, out bool stopped)
+    {
+        stopped = false;
+        return hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target, out stopped);
+    }
 
     // Whoever has fallen strikes nobody any more; a toll they left goes on (GM5-7).
     static bool GoesOn(Hit hit) => hit.By.Alive || hit.Toll;
@@ -199,8 +215,8 @@ public sealed partial class Battle
                 if (!GoesOn(hit))
                     return;
                 // The caster's bonuses are in the share, the other's own resistance counts (GM5-9).
-                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe);
-                if (reaction.StruckGet is { } too)
+                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe, out var stopped);
+                if (!stopped && reaction.StruckGet is { } too)
                     Give(foe, too);
             }
         if (reaction.CasterHealPercent > 0)

@@ -139,7 +139,7 @@ public sealed partial class Battle
         var percent = strike.ThresholdPercent > 0 && IsWounded(target, strike.ThresholdPercent) ? strike.ThresholdPowerPercent : strike.PowerPercent;
         // As with an attack, one that strikes an image is made all the same, and nobody answers it.
         var image = !sweep && IsCaught(user, target, weapon, cause);
-        var landed = !image && Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), strike.HitPercent);
+        var landed = !image && Strike(user, target, weapon, false, FocusOf(user) * Math.Max(0, 1 + percent / 100), LetGo(user), out _, strike.HitPercent);
         if (!landed && !image)
             Missed(user, target, weapon);
         if (!sweep)

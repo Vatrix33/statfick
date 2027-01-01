@@ -263,7 +263,7 @@ public sealed record SpellDrawn(string Fighter, string? Meant, string Caster, Ca
 /// <summary>An attack or a spell aimed at <paramref name="Fighter"/> strikes an image of theirs: it does nothing to them. <paramref name="Attack"/>: the weapon, the skill or the spell.</summary>
 public sealed record ImageStruck(string Fighter, string Attacker, Cause Attack, Cause By) : BattleEvent;
 
-/// <summary>A guard on <paramref name="Fighter"/> stops all the damage of one hit.</summary>
+/// <summary>A guard on <paramref name="Fighter"/> turns one hit aside: it does no damage, and nothing else of it takes hold.</summary>
 public sealed record HitStopped(string Fighter, string Attacker, Cause By) : BattleEvent;
 
 /// <summary>A spell goes on to a second target, by what its caster holds (Lament). What it does there follows.</summary>

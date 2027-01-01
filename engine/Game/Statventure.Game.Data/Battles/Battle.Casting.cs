@@ -202,6 +202,7 @@ public sealed partial class Battle
         };
         both.Struck.UnionWith(first.Struck.Concat(also.Struck));
         both.Missed.UnionWith(first.Whole!.KeptOff.Keys);
+        both.Stopped.UnionWith(first.Stopped.Concat(also.Stopped));
         Happens(both, IsGain, drawn: true);
     }
 

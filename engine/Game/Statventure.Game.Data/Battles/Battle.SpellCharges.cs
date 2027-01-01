@@ -143,12 +143,13 @@ public sealed partial class Battle
         Happens(cast);
     }
 
-    // A blow or a spell has struck an enemy: what waits on the striker for that, then what the one struck answers.
-    void Answer(Fighter striker, Fighter struck, HitKind kind, double dealt)
+    // A blow or a spell has struck an enemy: what waits on the striker for that, then what the one struck answers. By one that a guard has turned aside nothing comes for the striker (GM7-103).
+    void Answer(Fighter striker, Fighter struck, HitKind kind, double dealt, bool stopped = false)
     {
         if (striker.Side == struck.Side)
             return;
-        AtMoment(striker, SpellPart.Trigger.Hits, struck, kind, dealt);
+        if (!stopped)
+            AtMoment(striker, SpellPart.Trigger.Hits, struck, kind, dealt);
         AtMoment(struck, SpellPart.Trigger.Struck, striker, kind, dealt);
     }
 

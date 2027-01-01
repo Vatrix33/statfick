@@ -174,7 +174,7 @@ public sealed partial class Battle
     SpellTouch TouchOf(Casting cast, int at, Fighter one)
     {
         var statuses = BroughtBy(cast, at, one).Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = cast.TurnedBack is null && cast.At is null or { Strikes: true } or { Falls: true } };
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Landed = cast.Landed, Reacts = cast.TurnedBack is null && cast.At is null or { Strikes: true } or { Falls: true } };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

@@ -65,7 +65,8 @@ public sealed partial class Battle
             SpellPart.Summoned => cast.Caster.CalledWith is not null ? Standing(caster) : [],
             _ => cast.At is { } moment ? Standing(moment.Owner) : [caster],
         };
-        return [.. All().Where(one => Holds(part.When, one, cast))];
+        // What comes with a hit that a guard has turned aside doesn't take hold; another hit strikes (GM7-103).
+        return [.. All().Where(one => Holds(part.When, one, cast) && (part is SpellPart.Damage or SpellPart.WeaponAttack || !cast.Stopped.Contains(one)))];
 
         static IEnumerable<Fighter> Standing(Fighter? one) => one is { Alive: true } ? [one] : [];
 

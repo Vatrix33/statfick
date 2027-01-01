@@ -173,10 +173,10 @@ public sealed partial class Battle
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
         // One that strikes an image strikes nobody, with either hand.
         var image = IsCaught(attacker, target, loadout.Primary, CauseOf(attacker, loadout.Primary));
-        var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge);
+        var landed = !image && Strike(attacker, target, loadout.Primary, false, factor, charge, out _);
         SpendAttack(attacker, loadout.Primary);
         if (!image && loadout.OffHand is { } second && target.Alive && attacker.Alive)
-            landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
+            landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge, out _);
         // Nobody answers one that struck an image.
         if (!landed && !image)
             Missed(attacker, target, loadout.Primary);
@@ -305,9 +305,10 @@ public sealed partial class Battle
     static double Gathered(Fighter attacker, Weapon weapon) =>
         EffectsOf<CriticalChainDamagePercent>(weapon).FirstOrDefault() is { } chain ? Math.Min(chain.MaxAmount ?? double.PositiveInfinity, attacker.Tally.CritsInARow * chain.Amount) : 0;
 
-    // Gives whether it landed.
-    bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
+    // Gives whether it landed, and whether a guard has turned it aside then (GM7-103).
+    bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, out bool stopped, double hitPercent = 0)
     {
+        stopped = false;
         var boost = StrikeMade(attacker, weapon, offHand);
         var numbers = NumbersOf(attacker, weapon);
         var chance = CritChance(attacker, target, weapon, numbers);
@@ -343,7 +344,14 @@ public sealed partial class Battle
         {
             Guarded = target.Stance == Stance.Guard && Landing(hit, target) < Landing(hit with { PastStance = true }, target),
         });
-        var dealt = Hurt(hit, target);
+        var dealt = Hurt(hit, target, out stopped);
+        if (stopped)
+        {
+            // Nothing comes by it then, as by one that misses: nothing of what the weapon, its bearer's gear and classes do with a hit, and no charge is used. Whoever was struck at answers.
+            Answer(attacker, target, hit.Kind, 0, stopped);
+            SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
+            return true;
+        }
         if (boost is not null && IsBoosted(boost, attacker.Tally.CountedAttacks))
         {
             Tell(new PowerReleased(attacker.Id, critical ? boost.CriticalAmount : boost.Amount, CauseOf(attacker, weapon)));

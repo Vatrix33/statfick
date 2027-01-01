@@ -14,7 +14,7 @@ public abstract partial record BattleEffect
         public override bool Harmful => false;
     }
 
-    /// <summary>The next enemy hit that would take more than this share of its bearer's maximum HP does no damage and uses this up (Aegis of Faith).</summary>
+    /// <summary>The next enemy hit that would take more than this share of its bearer's maximum HP does nothing and uses this up (Aegis of Faith).</summary>
     [NotAPackKind] [Record("battle.effect.hit-guard", 1)]
     public sealed record HitGuard([property: Field(1)] double OverMaxHpPercent) : BattleEffect
     {

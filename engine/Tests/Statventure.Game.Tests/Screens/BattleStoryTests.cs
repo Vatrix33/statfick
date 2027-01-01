@@ -382,7 +382,7 @@ public class BattleStoryTests
         Says(None, "Bandit Captain strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, new(CauseKind.Item, Sword, "Sword"), Laid("Ice Mirror"))),
         Says(None, "You strike Ice Mirror instead of Bandit Captain.", new ImageStruck(Foe, You, Rally, Laid("Ice Mirror"))),
         Says(None, "Fire Bolt strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, FireBolt, Laid("Ice Mirror"))),
-        Says(None, "Aegis of Faith turns the hit on you aside: it does no damage.", new HitStopped(You, Foe, Laid("Aegis of Faith"))),
+        Says(None, "Aegis of Faith turns the hit on you aside: nothing of it takes hold.", new HitStopped(You, Foe, Laid("Aegis of Faith"))),
         Says(None, "Tide Ward removes Burning from you.", new EffectCured(You, new("status:burning", "Burning", Status("burning")), Laid("Tide Ward"))),
         // A share of what somebody else takes, whether the link is still there or the battle is over and took it with it.
         Says(None, "Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns. / Sunfire Brand passes 12 Fire damage on to Highway Bandit 1.",

@@ -24,6 +24,18 @@ public sealed partial class Battle
 
         /// <summary>What it has in common with the rest of the same spell; none: nobody casts it at anybody, and no guard is asked.</summary>
         public WholeSpell? Whole { get; init; }
+
+        /// <summary>Those from whom a guard has turned its last hit on them aside (GM7-103): what comes with that hit, each part after it until the next, does nothing to them.</summary>
+        public HashSet<Fighter> Stopped { get; } = [];
+
+        /// <summary>A hit has struck somebody, or a guard of theirs has turned it aside.</summary>
+        public void Landed(Fighter one, bool stopped)
+        {
+            if (stopped)
+                Stopped.Add(one);
+            else
+                Stopped.Remove(one);
+        }
     }
 
     /// <summary>One spell as guards see it: what it does to its target and to a second one (Lament's), and all that comes back of it.</summary>
@@ -228,10 +240,11 @@ public sealed partial class Battle
 
     // ---------- One hit, one debuff, one defeat ----------
 
-    // What is left of a hit's damage where a guard may stop it: all of it, or nothing if it would take more HP than a share of the maximum. What a charge adds is a part of the blow before it, which was
-    // asked about alone.
-    double Unguarded(Hit hit, Fighter target, double amount)
+    // What is left of a hit's damage where a guard may stop it: all of it, or nothing if it would take more HP than a share of the maximum. Then nothing else of the hit takes hold either (GM7-103): who
+    // strikes asks whether it was stopped, and goes on as if it had missed. What a charge adds is a part of the blow before it, which was asked about alone.
+    double Unguarded(Hit hit, Fighter target, double amount, out bool stopped)
     {
+        stopped = false;
         if (Math.Floor(amount) <= 0 || hit.By.Side == target.Side || hit.Charged)
             return amount;
         if (hit.Kind == HitKind.Spell && IsOf(_casting, hit))
@@ -243,6 +256,7 @@ public sealed partial class Battle
             return amount;
         TakeOff(target, laid);
         Tell(new HitStopped(target.Id, hit.By.Id, Of(laid)));
+        stopped = true;
         return 0;
     }
 
@@ -359,7 +373,7 @@ public sealed partial class Battle
     static BattleEffect.Link? LinkOf(Casting cast, SpellPart.Link link, Fighter one)
     {
         var onto = link.Onto switch { SpellPart.Self => cast.Caster, SpellPart.Target => cast.Target, _ => null };
-        return link.Onto != SpellPart.OtherEnemies && (onto is null || onto == one || cast.Missed.Contains(onto)) ? null
+        return link.Onto != SpellPart.OtherEnemies && (onto is null || onto == one || cast.Missed.Contains(onto) || cast.Stopped.Contains(onto)) ? null
             : new(onto?.Id, link.Percent, link.Elements is { Count: > 0 } its ? its : null, link.Moves)
             {
                 Linked = onto is null && (IsOnSeveral(link) || cast is { TurnedBack: not null, Numbers.Spell.Target: Spell.Nobody }),

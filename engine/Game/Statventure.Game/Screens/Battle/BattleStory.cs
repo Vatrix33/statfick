@@ -288,7 +288,7 @@ sealed class BattleStory
         SpellDrawn(var id, _, var caster, var spell, var by) => Note($"{by.Name} draws {Named(caster).Theirs} {spell.Name} to {Named(id).Them}."),
         ImageStruck(var id, var attacker, var attack, var by) => (LineKind.Miss, attack.Kind == CauseKind.Spell ? $"{attack.Name} strikes {by.Name} instead of {Named(id).Them}."
             : $"{Named(attacker).Subject} {Named(attacker).Does("strike")} {by.Name} instead of {Named(id).Them}."),
-        HitStopped(var id, _, var by) => Note($"{by.Name} turns the hit on {Named(id).Them} aside: it does no damage."),
+        HitStopped(var id, _, var by) => Note($"{by.Name} turns the hit on {Named(id).Them} aside: nothing of it takes hold."),
         SpellCarried(_, var target, var spell, var by) => (LineKind.Spell, $"{by.Name} carries {spell.Name} to {Named(target).Them}."),
         SpellRepeated(_, _, var spell, var by) => (LineKind.Spell, $"{by.Name} casts {spell.Name} a second time."),
 

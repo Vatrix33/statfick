@@ -160,14 +160,15 @@ public sealed partial class Battle
                 continue;
             // Whoever guards somebody may step in; whom the spell is meant for alone was asked before it began.
             var struck = attack.To == SpellPart.Target ? foe : Redirected(caster, foe, KindOf(weapon));
-            if (!Strike(caster, struck, weapon, false, factor, LetGo(caster)))
+            if (!Strike(caster, struck, weapon, false, factor, LetGo(caster), out var stopped))
             {
                 Missed(caster, struck, weapon);
                 continue;
             }
             cast.Struck.Add(struck);
-            if (caster.Alive && attack.WeaponPercent > 0)
-                Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck)]);
+            if (!stopped && caster.Alive && attack.WeaponPercent > 0)
+                Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck, out stopped)]);
+            cast.Landed(struck, stopped);
         }
         AttackOver(caster, weapon, ranForIt);
     }

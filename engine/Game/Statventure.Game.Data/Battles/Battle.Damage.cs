@@ -191,8 +191,12 @@ public sealed partial class Battle
     /// then the fall if it was the last, then the traps a spell sets off. Nothing happens to the fallen (fault 20). Gives the HP
     /// lost.
     /// </summary>
-    double Hurt(Hit hit, Fighter target)
+    double Hurt(Hit hit, Fighter target) => Hurt(hit, target, out _);
+
+    /// <summary>The same, and whether a guard has turned the hit aside (<see cref="Unguarded"/>).</summary>
+    double Hurt(Hit hit, Fighter target, out bool stopped)
     {
+        stopped = false;
         if (!target.Alive)
             return 0;
         Strikes(hit.By, hit.Kind);
@@ -205,7 +209,7 @@ public sealed partial class Battle
         // (Whose barriers don't count holds for this hit alone: what answers it meets them. So does which hit it is.)
         var (outer, before) = (_pastBarriersOf, _landing);
         (_pastBarriersOf, _landing) = (hit.PastBarriers ? target : null, hit);
-        var lost = Soak(target, Unguarded(hit, target, amount - TurnBack(hit, target, amount)), hit.Elements, hit.Cause, hit.By);
+        var lost = Soak(target, Unguarded(hit, target, amount - TurnBack(hit, target, amount), out stopped), hit.Elements, hit.Cause, hit.By);
         (_pastBarriersOf, _landing) = (outer, before);
         if (lost > 0 && first)
         {
