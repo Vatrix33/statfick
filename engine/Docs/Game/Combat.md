@@ -290,7 +290,7 @@ GM5-150 b" (and those of GM6). No look of step D2 was named, so all are approved
 
 All of these are built: "After the answers" in step E1 has what they are worth now, "Step A7" how the weather works.
 
-*A battle in the save* (step A11; it counts once the save holds the battle, GM4 B3):
+*A battle in the save* (step A11; the save holds it since 2027-01-01, GM6-202):
 
 | | Question | Recommended | The others | Where | The user, 2026-12-25 |
 | --- | --- | --- | --- | --- | --- |
@@ -619,11 +619,11 @@ but for the GPU run.
 | **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
 | **A6** | **Done 2026-12-23.** The twelve statuses and twelve reactions, as records | M | A5 | yes |
-| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; the kinds' numbers as data: open, beside `world.weather` | S | A5; the kinds' files are GM4's (A5) | yes |
+| **A7** | **The rules: done 2026-12-24.** The weather in battle, as records; **the kinds' numbers as data: done 2027-01-01** (GM5-202), in `world.weather` | S | A5; the kinds' files are GM4's (A5) | yes |
 | **A8** | **Done 2026-12-24.** The classes' old effect kinds, as records: passives, skills, guards, duels | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
 | A10 | The AI: **done 2026-12-24** | L | A5, A6 | yes |
-| **A11** | **The record and the page: done 2026-12-24.** The battle in the save; the save's own field with GM4's B3 | M | A5, GM4's B3 | yes |
+| **A11** | **The record and the page: done 2026-12-24.** The battle in the save; **the save's own field: done 2027-01-01** (GM6-202) | M | A5, GM4's B3 | yes |
 
 ### Wave B: the engine
 
@@ -681,7 +681,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | `potion-rework` | `checkPotionsInBattle` (36 checks), `checkPoisons` (14) | A5 ✓; barrier and debuffs by GM5-6, GM5-8 |
 | | `checkIngredientDrops` | A9 ✓ |
 | | `checkAssimilator`, `checkAlchemyClasses` | GM8 (their effect kinds A8, done) |
-| | `checkAlchemySaves`: the active buff in a saved battle | A11 ✓ (`BattleStatePlayTests`), in the save after B3; the rest GM6 |
+| | `checkAlchemySaves`: the active buff in a saved battle | A11 ✓ (`BattleStatePlayTests`), in the save ✓ (`GameSessionBattleTests`); the rest GM6 |
 | | `checkAlchemyContent`, `checkApothecaryShop`, `checkRecipeOffers`, `checkBrewing`, `checkForaging`, `checkCollectQuests` | GM6, GM11 |
 | `trap` | the whole file | A5 ✓ (what classes add: GM8); the picker's trap count C2 |
 | `shop-rework` | `checkNewTraps`, `checkDoctorsOrdersHealing` | A5 ✓, A4 |
@@ -708,7 +708,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | `settings-companions` | the pace's times, animations off, boss phases without animations | C5 ✓; GM9; the rest done in GM2, GM3 |
 | `companions` | a companion in a battle, its HP and Mana after it, the save | A9 ✓, A11 ✓ (in the battle's record); the rest GM11 |
 | `combat-lifecycle` | the forecast changes nothing; death and expiry in it | A3; its cache checks fall away (no such cache) |
-| | a battle saved and opened again | A11 ✓ (`BattleStatePlayTests`, `BattleReopenTests`), in the save after B3 |
+| | a battle saved and opened again | A11 ✓ (`BattleStatePlayTests`, `BattleReopenTests`), in the save ✓ (`GameSessionBattleTests`, `battle_runs`) |
 | `combat-performance` | every enemy acts, no preview changes anything, each choice under a second | A10, again in GM9 with the enemies |
 | `critical` | the whole file | none: it tests rules the old game replaced |
 | `masterwork-rarity` | the whole file | done in GM3 |
@@ -1029,14 +1029,14 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 - **The words beside the header** say for how long, as their last line, if somebody made it (GM5-177): "2 turns left", "1 turn left", "Less than 1 turn left" (it is over as the next one begins); not who, and not whose turns.
 - **How the others choose** (A10) counts it by itself, as it tries the real rules: in a Gale a shot is worth less, in an all-weapons Sandstorm every blow is.
 
-**The 23 kinds' numbers** (GM5-13's table) are in `Tests/Statventure.Game.Tests/Battles/TestWeatherInBattle.cs`, by the kinds' ids; nothing of them ships yet.
+**The 23 kinds' numbers** (GM5-13's table) are in the kinds' files (`Assets/World/world/weather/`, field `inBattle`) since 2027-01-01; `TestWeatherInBattle.cs` reads them.
 
 **Seams for later steps:**
 
 | For | What |
 | --- | --- |
-| The numbers as data (nobody's step yet: GM4's A5 and B10 shipped the 23 kinds as `world.weather` without them) | `world.weather` gets one field of the type `WeatherInBattle` and so version 2, or the numbers a file of their own by the kind's id, as `WorldWeather`'s own note has it: to be settled when it is built (no other work: the record, its check, its layout and its form in the editor are there); the 23 kinds' numbers are `TestWeatherInBattle.Kinds`. Whoever starts a battle in the open gives `new BattleWeather(id, name, kind's part)` of the weather over that place; indoors and underground `null` (WX17). "Clear" gets `Called = "the Clear Weather"` with it (GM5-155; as `TestWeatherInBattle.Of` has it): a field in the kind's record, or that one word where the kinds are made. How strong the weather is just then isn't used: GM5-13 has one number a kind. The battle's page shows it by itself (GM5-154). For Dev Mode's combat test the step hands over a list of the kinds: a choice "Weather" in `BattleMarkup.Setup` (none first), read in `BattleScreen.StartTest` and given to `new Battle(rules, fighters, random, weather)`; no kind's numbers are in the data yet, so there is nothing to choose. The clear sky (`WeatherRules.Clear`) is `null` for the battle, as the map says nothing in clear weather (GM4-29); a Clear somebody sets over rain (GM7) shows its name with "Changes nothing in battle" |
-| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (the step above sets it) |
+| The numbers as data | done 2027-01-01 (GM5-202): "The weather's numbers as data" |
+| A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weathers` |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what. A lost blow is judged already: 2 AP gone is one attack of two (`NextTurn` plays the real turn's start) |
 
 **Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
@@ -1337,7 +1337,7 @@ with its 46 kinds, `FighterTally`, `ClassState`, `MindMemory`, `Reaction`, `Batt
 | the target chosen, the last escape's chance, the log's last 20 lines as they were told (GM5-147; the page itself holds 200), those still to be shown too, whose turn a finished battle ended in (the turn order still shows it) | `Page` (`battle.page`) |
 
 Not in it, on purpose: the draws (every opening draws afresh, GM1-5: `Battle.Open` is handed its random numbers); what the data says (a status is
-kept as id, stacks, strength and amount, what a kind of weather does is asked of `BattleRules.Weather`, the classes' kit of the sheet again), so a changed mod counts at once; what holds only within an action.
+kept as id, stacks, strength and amount, what a kind of weather does is asked of `BattleRules.Weathers`, the classes' kit of the sheet again), so a changed mod counts at once; what holds only within an action.
 A Battle Standard has no classes to ask, so its passive is kept. `BattleWhole.Passing` (tests) names each field that isn't in it with its reason.
 
 **Written and opened**: `Battle.ToState(elsewhere, page)` between two actions, without the sheets of those named in `elsewhere` (the hero's is the
@@ -1354,7 +1354,7 @@ starts a second time, and it pays. None if there is no going on.
   checks refuse (they would refuse the whole character), a stun without an end, a status without one unless it waits for the turn that pays for it (its kind may have changed: GM5-146), what was used up, plumes and answers of nobody, answers at the front no hero can give, a target that isn't there, loot of a battle not won, items the data hasn't (GM5-150): among the loot, and worn or carried by those whose sheets the battle keeps; with an armour its season (at its wearer's next turn), and an unknown ingredient isn't found on whoever falls later.
 - *Kept though unknown*: creatures, skills: they do nothing, and their mod may come back. The hero's sheet is the save's: an item of a mod that is gone stays in the pack as "Unavailable" (Q11 of `Arms.md`).
 
-**The page**: `BattleScreen.State()` gives it, `BattleScreen.Reopen(state)` opens it on the open character: the battle's page comes at once, the log has its lines without toasts, the target is the one
+**The page**: `GameSession.SaveBattle` makes its state, `BattleScreen.Reopen(state)` opens it on the open character (the page calls it itself as one is opened): the battle's page comes at once, the log has its lines without toasts, the target is the one
 chosen, bars, icons and the fallen stand as they stood; an enemy's turn goes on, a question is asked again, rewards not taken are offered again, a result is shown again. A battle that can't go on leaves the sheet, and a line in the
 program's log. `GameSession.BattlePage` is the page as last saved (`SaveBattle(page)`, now after the log has the lines). `GameSession.LeaveBattle(takes)` takes the loot in the same change that
 ends the battle, so no save ever has both.
@@ -1364,31 +1364,80 @@ ends the battle, so no save ever has both.
 **Mended on the way**: what never acts (a crystal) passes at most a thousand turns for each one somebody has (`NextFighter`): with a Speed of a million, from a broken save or a mod, opening it and one forecast took 8 seconds. First Light Pin's first blow lasted into the next action when a spell struck it (`Happened` ends every action now, not only attacks and skills); an enemy with a potion against stuns broke the
 program when somebody couldn't strike at it (a duel, a hidden Summoner, a forbidden attack: `Judgement.Warded`).
 
-**What is left once the save has version 3 (GM4's B3)**
-
-1. The field: `battle: battle.state?` in `save.game`, none by default; the upgrade from 2 leaves it none. The guard's fixtures of the save get one with a battle.
-2. `GameSession.SaveBattle(page)` writes `Hero` and `Battle = battle.ToState([HeroInBattle], BattlePage)` in one `Change`; `LeaveBattle(takes)` sets `Battle = null` in its `Change` (also without `takes`).
-3. Opening: `SaveGame.Corrected` can't correct the battle without the battle's rules (`BattleScreen.Rules()`), and `Change` refuses a save whose checks find anything. So `GameSession` corrects it as it opens and imports, before
-   `RecordChecks.Check`: `save with { Battle = save.Battle?.Corrected(rules, {player: save.Hero}) }`; the rules move from the screen to the session (`GearRules` is their neighbour). None there: the battle is gone.
-   But when the game's data can't be read there are no rules (`Rules()` is null): then the battle stays in the save as it is, or one start with a broken data folder would cost it.
-   (`Corrected` gives everybody a sheet, the hero too: harmless, since the save's own is taken as it is opened, but there twice until the next `SaveBattle`; take it out again there.)
-4. On `Opened` the battle's screen calls `Reopen(save.Battle)`; false: the field is set to none, unless the rules couldn't be read (point 3; `Reopen` gives false for both, so ask `Rules()` first). `Leave` and closing the program call `SaveBattle` once more, for a target chosen since the last action.
-5. When it is written: after everything the rules did (as `SaveBattle` is called now), as the rewards are taken or left, on leaving and closing. Not at a choice of target alone (the old game did).
-6. The weather (A7) is in, but nobody knows a kind yet: whoever brings the kinds' numbers as data ("Step A7") sets `BattleRules.Weather` (a kind's id → `new BattleWeather(id, name, its battle part)`) where the rules are made (`BattleScreen.Rules()`, or the session's after point 3), beside
-   giving the battle its weather as it starts. Forgotten, every saved battle would lose its weather without a word. A set weather outlasts its setter (GM5-153): the record holds who counts now, its layout is as it was; "Clear" has its `Called` (GM5-155). As no save holds a battle before B3, `battle.state` and its parts are still version 1: a change until then is recorded anew
-   (delete the layout in `Layouts/` and `Fixtures/battle.state/`, run once with `STATVENTURE_RECORD_FIXTURES=1`); afterwards it is version 2.
-7. GM11's companions: their sheets are in the battle's record until the save has them; then their ids go into `elsewhere` and `sheets`. GM8's classes: `BattleRules.Classes` is asked for the sheet that was opened, so it must go by the sheet's content, not the object. It is asked for
-   the sheet as it is now: were a class or its level to change within a battle, the kit would be another after opening than before.
-8. The hero's sheet that is handed in is taken as it is, its HP and Mana above the battle's maxima too: whoever opens the battle has corrected it (`SaveGame.Corrected`).
-9. `GameSession.Corrected` holds HP and Mana to the sheet's maximum (2026-12-25): a battle's own may be higher, and until the save holds the battle, leaving ends it. From then on only where `save.Battle` is null, or a battle opened again would cost its hero
-   what they have above it (the random player's `reopen` puts the hero back by hand until then).
+**What was left for the save** is built: "The battle in the save" below; still to come are GM11's companions (their sheets stay in the battle's record until the save has them) and GM8's `BattleRules.Classes`.
 
 **Tests**: `BattleStatePlayTests` (seeded battles of the old scenes, `SeededPlay`: written and read before every action, the same draws, every event and everything either battle holds compared: `BattleWhole`; and once more under
 each of the 21 kinds of weather that change something, with others set over them), `BattleStateTests` (the guard for a field somebody adds, every kind of effect, what isn't in it), `BattleStateCorrectedTests` (each broken rule, and random
 damage to played states), `BattleReopenTests` (the page, its silence), two in `GameSessionBattleTests`, one in `BattleTurnsTests`, the layouts and the fixture `battle.state/every-part`. 54 new tests. 209 rules broken one at a time by the
 builder (all noticed but one that can't show: the log's list is also cut when it is over 200 lines; what is saved is cut anyway), 38 others by the check: all noticed, three of them only since the check's tests, but one that changes nothing (a
 status made for another bearer: no status goes by its bearer). The check also replaced every kind of field of 239 played states by odd values (2,032 places): none throws, stands still or is refused by a save's checks.
-Not run: a graphics card, Windows, the user's PC, whole test projects; no save file holds a battle yet.
+Not run: a graphics card, Windows, the user's PC, whole test projects.
+
+### The battle in the save (GM6-202, 2027-01-01)
+
+A character left in a battle is in it when they are opened again, as they left it: whose turn it is, what lasts on whom, the log's last 20 lines, the target chosen, a question that waits, rewards not taken yet.
+
+- **Where.** `save.game` version 4, field 5 `battle` (`battle.state?`), none by default. Version 3 is frozen (`SaveGame.V3`) and upgrades with none. `BattleState` is compared by what is in it (its binary form), so that two saves are.
+- **When it is written.** `GameSession.SaveBattle(page)` writes the hero and the battle in one `Change`, after everything the rules did (`BattleScreen.Went`). `LeaveBattle(takes)` sets the field to none in the `Change` that gives the spoils, also where nothing is taken: no save has
+  both the spoils taken and still to be taken. A target chosen is only remembered (`KeepPage`) and written with the next action, as the character is left (`Leave`, which closing the program calls) and in a character file (`Export`).
+- **The sheet after a battle.** Once a battle is over the sheet can be changed while its result still waits. So leaving and exporting write the battle and the page, not the battle's hero again: the save's hero has been the battle's since the last action, and may be more by now.
+- **The rules** of a battle are the session's (`GameSession.RulesOfBattles()`, made once of `GearRules` and `BattleElements.Read`); the screen asks it. `BattleRules.Weather` is set there.
+- **Opening.** `GameSession.Corrected` (a slot, a backup and a character file all go through it) corrects the battle with these rules, for the save's own hero, and takes the hero's sheet out of it again. A battle that can't go on, whose hero isn't there, is an enemy or was called by somebody, or that
+  the record's checks refuse is dropped; the log says `… : the battle can't go on, it is dropped`, of one that was put right `… : the battle corrected as the old game did`. The character opens all the same, and the file keeps what it had until the next save.
+  Where the data can't be read there are no rules: the battle stays in the save as it is, through changes and leaving, and the character opens without it.
+- **A character file** whose battle names what the data doesn't know (a spell that waits and would put on a status whose mod is gone) opens: what is unknown does nothing in the battle. The hero's look is held to the data as before.
+- **A battle no save takes** is fought all the same: if its record's checks find something (only data nobody checked can bring it in), every action saves the hero alone and the log warns (`the battle can't be saved: …`). Opened again, the hero is in no battle, as the last action left them.
+- **HP and Mana** are held to the sheet's maximum only out of a battle: a battle's own may be higher.
+- **The page.** `BattleScreen` listens to `Session.Opened` and calls `Reopen(save.Battle)`. Should that fail where there are rules, the field is cleared by `LeaveBattle()`. A hero without a race or a look (only a file written by hand has one in a battle) is finished first; the battle waits for the next opening.
+
+**From now on `battle.state` and every record in it are a part of saves.** Until this is on `main` nobody has a save of version 4, and their version 1 can still be recorded anew. From then on a new field or a new kind of what lasts on somebody raises the version of its record, the old one frozen with its
+`Upgrade()` (GM7-P12's "one version 2 agreed for all of them" for the rest of GM7). A layout recorded anew at the same version would leave players with files that say one layout and hold another; where a field was renamed or has another type, the whole file of a character who is in a battle couldn't be read, not only the battle. The same holds for `town.state` and what is in it (GM8's and GM10's counts are version 2).
+
+**What a player sees changed:**
+- Closing the game, leaving to the start screen or opening another character in the middle of a battle no longer ends it: the character opens in it again (GM5-2). A character file (Save character …) holds the battle too.
+- The shops open in Dev Mode only, as before. Their goods, the recipes learned and the counts are still there after a restart.
+- The General Store sells the Horse Carriage (5 Platinum), where it said "Not sold yet" (GM6-202). It can't be driven before the map has its switch (D1).
+- **Dev Mode's shops have the same goods at every start now.** They were drawn anew each time; now they are the save's, and until the clock runs (D1) it is 08:00 of day 1 at every opening, so their twelve hours never end.
+
+**What was found:**
+- **The sheet after a battle would have gone back.** Written plainly ("leave = write the battle and its hero"), leaving would have undone what was changed on the sheet between the battle's end and its result being closed. Leaving writes the battle only.
+- **The goods and the line above them.** Saving drawn goods redrew the shop's window, and its line "New goods …" went in the same instant; the windows now leave out the redraw where only the goods they show were saved.
+- **Two equal battles weren't equal.** Records with lists compare them by reference, so every opening would have said "corrected"; `BattleState` compares by content.
+- **The log said "numbers out of range" for a correction of anything in the save.** Each part (hero, towns, battle, world) has its own line now and compares only itself.
+- **A character file was refused for its battle** when a spell waiting in it named a status whose mod is gone: the whole character, with "That file is not a valid character save". Only what the hero is made of is held to the data now.
+- **One thing in a battle that no save takes would have stopped the game** at every action, the hero unsaved (`Change` refuses the whole): the hero is saved without it.
+- **The last character's hour** stayed for one opened after them who has no world.
+- **One file of the items' data that can't be read stopped the game as a character was opened**, where that character (worn) or a shop's shelf had a piece of its type: a staff or a wand whose type's file is broken or gone (`ForgeRules.DecodeCaster` looked it up
+  and threw). It was so before for what is worn; the shelves in the save made it likelier. `ItemRules.Get` gives none now, as for any other id nobody knows: theirs stay in the pack as "Unavailable", the shelves go without them (`GameSessionTests.ACharacterOpensWhereATypeOfItemsCantBeRead`).
+- **The end-to-end run's battle that is shown** left one that isn't over, and its second part went on with that one (5 of 55 checks of `battle_runs` failed). It puts the save back to what it was before now.
+
+**What holds it:**
+- **Of the save's format:** `LibraryRecordLayoutTests` (the layouts of `save.game` 4 and `world.state` 2; the fixture `save.game/ser-alrik-fighting` in both forms, Ser Alrik on a journey, in a battle, with shops looked into; the fixtures of versions 1 to 3 are
+  byte for byte what they were and open with everything kept), `SaveGameTests` (version 3's upgrade, what makes two saves equal, the towns corrected), `WorldStateTests` (version 1's upgrade, the bounds of `lastRestKm`, `Rested`), `OldRestTests` (the oracle's `restedAt`),
+  `WorldStateOracleTests` (an old save's `lastRestKm` read as the old game reads it).
+- **Of the battle in it:** `GameSessionBattleTests` (every action is in the file with its hero, in one save; the target chosen last; the sheet after a battle; the spoils in one save with the end; five battles that can't go on, each dropped with nothing else; one put right; a file that names what is
+  gone; one no save takes; a hero not finished; data that can't be read, twice; a page that can't open it; a world made later), `BattleReopenTests` (the page as it was, now through the character's own file in another run of the game).
+- **Of the towns:** `TownShopsTests` (goods only looked at are there again, each thing a shop does is one save of hero and towns, every character has towns of their own, the hour, the window isn't written twice, where the hero stands), `ShopScreenTests.TheCarriageIsBoughtOnce`,
+  `GameSessionTests` (version 3's file from beginning to end, the towns corrected with a line of their own, a type of items that can't be read).
+- **The random player** leaves and opens the character by the session now, as the game does, and by whatever way it comes to it: whoever was left in a battle must be in the same one again (`PlayRules`, "end"). It no longer puts the hero back by hand. Ten minutes of it (158 games, 9,303 steps, 21 battles opened again and 10 left) found nothing.
+- **The real program** (`end_to_end.py`, a build of this tree, not a package): `town_runs` 71 of 71 checks (the goods of the smith and the tailor are the same piece for piece in the next start's save; the hero is back in the battle the shop was shut by, and no shop opens), `battle_runs` 60 of 60 (two goblins,
+  one felled, the game closed; opened again, one blow more wins against both). Two pictures of a battle left and opened again were compared by eye: the same figures with the same weapons in the same places, the same bars, turn order, target and Action Points.
+- **Broken on purpose:** 79 rules one at a time (the two changed records, the save's upgrades and corrections, the session, the battle's page, the towns, the carriage, the place, the item whose type is gone): all noticed. Three weren't at first and have a test since: a battle the page can't open
+  stays in the save, a new world costs the towns, goods saved twice. The random player's rule about a battle opened again was given another battle and noticed it.
+- **Run:** the tests this touches, on the cloud's lavapipe: 2,260 of 2,261 of the game's (the one is `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`, which can't pass as root), 40 of 40 of the editor's on the game's library.
+  The editor's 4 `GamePartTests` weren't run: they copy the packs four times, 6.3 GB at once, and the cloud's disk had 7 GB for everybody (a first run of all the editor's classes together filled it). Not run either: the whole suites, a GPU, Windows, a real package, `game_runs`, `hero_runs` and `gear_runs` of `end_to_end.py`.
+- **What a save in a battle costs:** 1,500 bytes against one enemy and 23,000 against fifty; writing it after an action takes the processor 5 to 8 ms (Debug, on the cloud's busy computer), about what the hero alone takes.
+
+### The weather's numbers as data (GM5-202), and a stance taken again (GM5-201), 2027-01-01
+
+- **Where.** `world.weather` is at version 2: field 13 `inBattle` (`battle.weather?`) is what the kind does in a battle; none: nothing. Version 1 is frozen and upgrades with none. The 23 kinds have GM5-13's numbers as GM5-158, GM5-159 and GM5-170 changed them; Clear and Overcast do nothing. The approved table stands
+  written out in `BattleWeatherDataTests` and is held against the files.
+- **`BattleWeathers`** (from `WorldTables`) has every kind, a mod's with the game's, in the weathers' order. The continent says which one is the clear sky: that one is "the Clear Weather" (GM5-155), and a battle in the open has none under it (`InTheOpen`). `BattleRules.Weathers` holds them; `GameSession.RulesOfBattles()` sets it, so a saved
+  battle finds its weather again. One that a mod took away is none from then on (GM5-160).
+- **For GM10:** `GameSession.WeatherForABattle()` is the weather a battle on the map starts in, by where the hero stands and the minute of the world. Who starts one hands it to `new Battle(…)`; indoors and underground it isn't asked (WX17). Nothing calls it yet.
+- **Dev Mode:** the Combat tool has the choice "Weather", "None" first, then every kind but the clear sky.
+- **A stance taken again** in the same turn (`StanceTaken.Again`) has no sound, no outline, no dust and no shield; only the log's line comes. It costs its 2 AP as before.
+- **Not done:** no second agent has read this step, and its rules weren't broken one at a time to see the tests notice. Its tests ran for the first time as the work was joined on 2027-01-01: two of them were wrong themselves and are mended, and they found one fault (`WorldTables.Read` threw where there is no world, mended).
 
 ### Step B2: skinning once per mesh, and the shadow maps (2026-12-23)
 
@@ -1652,7 +1701,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50; their gear is 
 | C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it |
 | C4 | Done ("Step C4"); it took: `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
 | A10 | Done: `Mind.Act` decides for them (`EnemyStandIn` is gone) |
-| A11 | the record and the opened page are there ("Step A11"), the save's field isn't until GM4's B3: closing the game or the character ends the battle, the hero as the last action left them, the loot not taken lost |
+| A11 | nothing is left of it: a battle is in the save ("The battle in the save") |
 | GM4 | between the end and "Continue" the hero is free (`InBattle` is false, `Battle` still there): what must wait until the result was seen asks `Session.Battle`. After `Defeat`: the way to a settlement, and the sentence's end "You were returned to …" (`BattleTexts.Result`); starting a battle: `EnterBattle` |
 | GM7, D | a status's stacks aren't shown (only its name and turns: "Chilled · 2 turns"), and each harmful one has the plain debuff icon, a stunning one (Frozen) the stun's; their own icons are GM5-3's (`BattleMarkup.Kind`, `BattleTexts.Effect`). The screen gives the rules the game's statuses and reactions (`BattleElements.Read`: a mod's bad entry costs itself only); nothing puts one on before spells exist |
 | GM7 | `FillPicker` with `_items` false: the spells. A foe behind its summon ("Protected by summon", old `protectedByOwnedSummon`) isn't in the rules yet; as a `Refusal` it shows by itself |
@@ -2705,6 +2754,8 @@ The comparisons with the old shops put the old rows back for what the port has o
 
 Each step that shows or sounds something adds its part here.
 
+- **A battle left and gone on with:** Dev Mode on, a character, the Combat tool: three goblins, Guard. Close the window in the middle of it; start again, Continue: the same battle, the same target, Action Points and turn order, the log's lines in its history. Win it, close the game before
+  the rewards are taken, start again: they are offered once more. Take them, start again: the sheet, and the items there once.
 - **C2:** Dev Mode on, open a character, the sheet's Combat tool: three goblins. Attack, guard, use an item, point at what is grey;
   "Character sheet", try to change a weapon there; end your turn, go to the sheet at once and wait: "Return to combat" becomes "Your
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.

@@ -10,13 +10,13 @@ namespace Statventure.Game.Data.Magic;
 /// for a moment as they are at that moment; a part that goes by the hit (<see cref="SpellPart.Drain"/>) asks the one struck. "Otherwise"
 /// is a second part with the opposite condition.
 /// <para>
-/// Two things only come of the spell itself, <see cref="Defeated"/> and <see cref="Resisted"/>: they ask the one the spell struck as it is now,
-/// after the parts before, whoever the part is for (an Action Point for the caster, a creature called). One who is among those struck is asked
-/// for itself; for anybody else it is enough if one of them was defeated, or resisted.
+/// Three things only come of the spell itself, <see cref="Defeated"/>, <see cref="Resisted"/> and <see cref="Resting"/>: they ask the one the spell struck as it
+/// is now, after the parts before, whoever the part is for (an Action Point for the caster, a creature called). One who is among those struck is asked
+/// for itself; for anybody else it is enough if one of them was defeated, resisted or couldn't be held again.
 /// </para>
 /// </summary>
 [Record("spell.condition", 1)]
-[Help("When a part of a spell counts: everything set here must hold for the one it is for, as it was before the spell; inside a part that waits for a moment, as it is at that moment. Only defeated and resisted ask what the spell has just done.")]
+[Help("When a part of a spell counts: everything set here must hold for the one it is for, as it was before the spell; inside a part that waits for a moment, as it is at that moment. Only defeated, resisted and resting ask what the spell has just done.")]
 public sealed record SpellCondition
 {
     [Field(1)] [Help("Has this status (not set: whatever it has).")] [References(typeof(BattleStatus))] public string? Status { get; init; }
@@ -30,11 +30,13 @@ public sealed record SpellCondition
     [Choices("melee", "ranged", "spell")]
     public IReadOnlyList<string>? AttackKinds { get; init; }
 
+    [Field(9)] [Help("The one the spell struck could not be held once more: the last hold before this part that can't be put on the same one again for some turns (restTurns) found it still so.")] public bool? Resting { get; init; }
+
     /// <summary>It asks something.</summary>
     [Check]
     static void Usable(SpellCondition condition, CheckContext check)
     {
-        if (condition is { Status: null, Without: null, HpBelowPercent: null, Races: null or { Count: 0 }, NoBuff: not true, Defeated: not true, Resisted: not true, AttackKinds: null or { Count: 0 } })
+        if (condition is { Status: null, Without: null, HpBelowPercent: null, Races: null or { Count: 0 }, NoBuff: not true, Defeated: not true, Resisted: not true, Resting: not true, AttackKinds: null or { Count: 0 } })
             check.Report("the condition asks nothing: set something, or leave it out");
     }
 }

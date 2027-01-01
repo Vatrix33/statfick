@@ -56,8 +56,17 @@ public sealed partial record BattleState
     [Field(11)] [Help("The weather the battle is fought in (none: indoors, or none was there).")]
     public WeatherState? Weather { get; init; }
 
+    /// <summary>The fields spells have laid over it, in the order they came.</summary>
+    [Field(19)] [Help("The fields that spells have laid over the battle.")]
+    public IReadOnlyList<BattleField> Fields { get; init; } = [];
+
     [Field(12)] [Help("What the battle's page shows beside the fighters.")]
     public BattlePage Page { get; init; } = BattlePage.Empty;
+
+    /// <summary>Of the same content, whichever lists hold it: as it is written.</summary>
+    public bool Equals(BattleState? other) => ReferenceEquals(this, other) || other is not null && RecordSerializer.ToBinary(this).AsSpan().SequenceEqual(RecordSerializer.ToBinary(other));
+
+    public override int GetHashCode() => HashCode.Combine(Fighters.Count, Current, ActionPoints, Answers.Count, Summoned, ArmorBreaks, Outcome);
 }
 
 /// <summary>A battle's weather, by the ids of its kinds. One of the two is there, or there is none of it.</summary>

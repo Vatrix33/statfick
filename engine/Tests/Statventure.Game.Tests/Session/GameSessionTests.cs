@@ -1,5 +1,6 @@
 using System.Text;
 using Statventure.Game.Data.Saves;
+using Statventure.Game.Data.Shops;
 using Statventure.Game.Data.World;
 using Statventure.Game.Data.World.Weather;
 using Statventure.Game.Session;
@@ -21,7 +22,7 @@ namespace Statventure.Game.Tests;
 public class GameSessionTests
 {
     /// <summary>A per-user folder of the test's own with the storage, the settings and a session on them, its events recorded.</summary>
-    sealed class Player : IDisposable
+    internal sealed class Player : IDisposable
     {
         readonly ScratchFolder _scratch = new();
         Statventure.Packs.VirtualFileSystem? _data;
@@ -1130,9 +1131,9 @@ public class GameSessionTests
         Assert.Equal(bytes, player.Bytes("ser-alrik"));
     }
 
-    /// <summary>A character left in a battle (GM5 step C2) is in none when it is opened again, for none is saved yet, and in the same world.</summary>
+    /// <summary>A character left in a battle has it in the save (GM6-202) with the same world. (That it goes on: <see cref="GameSessionBattleTests"/>; here the data has no items, so it waits.)</summary>
     [Fact]
-    public void ACharacterLeftInABattleOpensInTheSameWorldWithoutIt()
+    public void ACharacterLeftInABattleOpensInTheSameWorldWithIt()
     {
         using var scenes = new BattleScenes();
         using var world = new TestWorld();
@@ -1145,7 +1146,85 @@ public class GameSessionTests
         player.Session.Leave();
         Assert.True(player.Session.Open("ser-alrik").Opened);
         Assert.Null(player.Session.Battle);
-        Assert.Equal(before.World, player.Session.Current!.World);
+        Assert.Equal(before with { Battle = player.Session.Current!.Battle }, player.Session.Current);
+        Assert.Equal(["player", "enemy-1"], player.Session.Current.Battle!.Fighters.Select(fighter => fighter.Id));
+    }
+
+    /// <summary>GM4's characters (version 3: with a world) open with everything kept, in no battle and never in a town; their file is kept as they are first written.</summary>
+    [Fact]
+    public void AVersion3CharacterOpensWithEverythingKept()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var travelling = LibraryRecordLayoutTests.Travelling;
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", "ser-alrik-travelling", ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Equal(travelling, player.Session.Current);
+        Assert.Equal((null, null, null), (travelling.Battle, travelling.Towns, travelling.World!.LastRestKm));
+        Assert.Equal(["ser-alrik.dat"], player.Files());
+        player.Session.Change(s => s with { World = s.World!.Rested() });
+        player.Session.Leave();
+        Assert.Equal(travelling with { World = travelling.World.Rested() }, player.Read("ser-alrik").Value);
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.version-3"));
+    }
+
+    /// <summary>The towns with something wrong open corrected, with a line of their own in the log; a mod's goods that are gone cost nothing else.</summary>
+    [Fact]
+    public void TheTownsAreCorrectedAsACharacterIsOpened()
+    {
+        using var data = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+        using var player = new Player(data);
+        var towns = TownStateTests.Visited;
+        var sound = new SaveGame { Name = "Vela", Hero = new Data.Actors.ActorSheet { Race = "human", Hp = 5, Mana = 5 }, Towns = towns };
+        player.Put("vela", ".dat", Statventure.Storage.SaveFile.Write(sound));
+        var log = GameTesting.CaptureLog(() => Assert.True(player.Session.Open("vela").Opened));
+        Assert.Equal(sound, player.Session.Current);
+        Assert.DoesNotContain(log, line => line.Contains("corrected", StringComparison.Ordinal));
+        var (id, shelves) = towns.Stocks.Settlements.First();
+        var broken = sound with
+        {
+            Name = "Hal", Towns = towns with { PotionsBrewed = -3, Stocks = towns.Stocks.With(id, shelves with { General = [new() { Item = "consumable-a-mods-lantern", Quantity = 2 }, .. shelves.General] }) },
+        };
+        player.Put("hal", ".dat", Statventure.Storage.SaveFile.Write(broken));
+        log = GameTesting.CaptureLog(() => Assert.True(player.Session.Open("hal").Opened));
+        Assert.Equal(broken with { Towns = towns with { PotionsBrewed = 0 } }, player.Session.Current);
+        Assert.Equal(["Info [Session] hal: the towns' goods, recipes or counts corrected"], log.Where(line => line.Contains("corrected", StringComparison.Ordinal)));
+        // Without the game's data the goods can't be told from a mod's: they stay.
+        using var plain = new Player();
+        plain.Put("hal", ".dat", Statventure.Storage.SaveFile.Write(broken));
+        plain.Session.Open("hal");
+        Assert.Equal(broken with { Towns = broken.Towns with { PotionsBrewed = 0 } }, plain.Session.Current);
+    }
+
+    /// <summary>One file of the data that can't be read, the staffs' or an armour's, costs no character: theirs stay in the pack, and only the shelves go without them.</summary>
+    [Theory]
+    [InlineData("weapons/staff", "weapon-forged-staff-", "weapon-forged-staff-")]
+    [InlineData("armors/robe", "armor-masterwork-doctors-orders-", "armor-forged-robe-")]
+    public void ACharacterOpensWhereATypeOfItemsCantBeRead(string type, string worn, string others)
+    {
+        using var folder = new ScratchFolder();
+        var file = folder[$"data/forge/{type}.json"];
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, RecordSerializer.ToJson(WorldDataTests.Committed.Seasons["spring"]));
+        using var data = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), Statventure.Packs.Mount.Folder(folder.Root)]);
+        using var player = new Player(data);
+        var towns = TownStateTests.Visited;
+        static IReadOnlyList<string> Shelves(TownState of) =>
+        [
+            .. of.Stocks.Settlements.Values.SelectMany(stock => stock.Blacksmith.Concat(stock.Tailor).Concat(stock.General).Concat(stock.Tower))
+                .Concat(of.Institute!.Casters).Concat(of.Institute.Clothing).Select(ware => ware.Item),
+        ];
+        bool Gone(string item) => item.StartsWith(worn, StringComparison.Ordinal) || item.StartsWith(others, StringComparison.Ordinal);
+        Assert.Contains(Shelves(towns), item => item.StartsWith(others, StringComparison.Ordinal));
+        var theirs = Shelves(towns).First(item => item.StartsWith(worn, StringComparison.Ordinal));
+        var gear = new Data.Actors.ActorGear { Items = [theirs], Equipment = type.StartsWith('w') ? new() { PrimaryHand = theirs } : new() { Armor = theirs } };
+        var save = new SaveGame { Name = "Vela", Hero = new Data.Actors.ActorSheet { Race = "human", Hp = 5, Mana = 5, Gear = gear }, Towns = towns };
+        player.Put("vela", ".dat", Statventure.Storage.SaveFile.Write(save));
+        Assert.True(player.Session.Open("vela").Opened);
+        var now = player.Session.Current!;
+        Assert.Equal(save.Hero, now.Hero);
+        Assert.Equal(Shelves(towns).Where(item => !Gone(item)), Shelves(now.Towns!));
     }
 
     /// <summary>A world with something wrong opens corrected, silently, like the hero's numbers (Q45): a line in the log, nothing written until the next save.</summary>

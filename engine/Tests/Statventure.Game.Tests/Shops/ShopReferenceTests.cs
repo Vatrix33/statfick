@@ -319,7 +319,7 @@ public partial class ShopReferenceTests
             if (viewport[0].GetSingle() <= 1240)
                 w.Document.AddStylesheet(OldNarrowRows, "old narrow rows");
         }
-        w.Towns.Carriage = new ShopWindow.Horse();
+        w.InAWorld();
         w.Towns.Bonuses = new(SalePercent: scene.Salesman);
         w.Towns.Companions = new ShopWindow.Party(scene.Companions);
         if (scene.Tab == "buy")

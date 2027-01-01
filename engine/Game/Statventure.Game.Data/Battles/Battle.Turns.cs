@@ -86,12 +86,14 @@ public sealed partial class Battle
     {
         // A stun counts as it was before this turn's start took it off, so one of three turns costs three.
         var stunned = fighter.Stunned;
+        var (sheltered, how) = HeldNow(fighter);
         _starting = fighter.Id;
         StartTurn(fighter);
         _starting = null;
         if (Verdict() is not null)
             return null;
         stunned |= fighter.Bears<BattleEffect.Stun>();
+        sheltered |= HeldNow(fighter).Sheltered;
         if (!fighter.Alive)
             return false;
         if (fighter.Traits.StaysTurns < fighter.Turns)
@@ -103,11 +105,11 @@ public sealed partial class Battle
         }
         if (fighter.Traits.Inert)
             return false;
-        if (stunned && !fighter.Bears<BattleEffect.Steadfast>())
+        if (stunned && !fighter.Bears<BattleEffect.Steadfast>() || sheltered)
         {
             fighter.LastLostTurn = fighter.Turns;
             StretchRespites(fighter);
-            Tell(new TurnLost(fighter.Id));
+            Tell(new TurnLost(fighter.Id) { How = how });
             return false;
         }
         _current = fighter.Id;
@@ -179,6 +181,7 @@ public sealed partial class Battle
         LiftCover(fighter);
         TurnPage(fighter);
         fighter.Turns++;
+        WaitDebuffs(fighter);
         SecondWind(fighter);
         KiReturns(fighter);
         if (fighter.Traits.TurnStartManaPercent > 0)
@@ -193,6 +196,7 @@ public sealed partial class Battle
             }
         foreach (var timed in On<BattleEffect.Poison>(fighter))
             Lose(fighter, OfNoHit(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature"), ["nature"], timed.Cause, timed.By);
+        RenewFields(fighter);
         SufferStatuses(fighter);
         foreach (var timed in On<BattleEffect.Regeneration>(fighter))
         {
@@ -210,6 +214,7 @@ public sealed partial class Battle
         CallStars(fighter);
         EndEffects(fighter);
         EndWeatherOf(fighter);
+        EndFieldsOf(fighter);
         EndSkills(fighter);
         TurnSeason(fighter);
     }
@@ -283,16 +288,19 @@ public sealed partial class Battle
     // What is over ends: an Undying Draught heals as it goes, an elixir takes its toll.
     void EndEffects(Fighter fighter)
     {
-        foreach (var timed in End(fighter, timed => timed.Ends <= fighter.Turns))
+        var last = new List<Last>();
+        foreach (var timed in End(fighter, timed => timed.Ends <= fighter.Turns, last))
         {
             if (timed.Effect is BattleEffect.Undying { HealPercent: > 0 } draught)
                 Heal(fighter, Share(MaximaOf(fighter).Hp, draught.HealPercent), Of(timed), fighter);
             foreach (var after in timed.Aftermath)
                 Put(fighter, new($"{timed.Name}:aftermath", after.Name ?? $"{timed.Name} (toll)", after.Effect) { Ends = EndsAfter(fighter, after.Effect, after.Turns), By = timed.By, Unpreventable = true });
         }
+        PlayLast(last);
     }
 
-    List<TimedEffect> End(Fighter fighter, Func<TimedEffect, bool> over)
+    // What waited for the end of one of them is noted for whoever asks for it; else it plays at once.
+    List<TimedEffect> End(Fighter fighter, Func<TimedEffect, bool> over, List<Last>? last = null)
     {
         var ended = fighter.Effects.Where(over).ToList();
         if (ended.Count > 0)
@@ -301,6 +309,11 @@ public sealed partial class Battle
             Tell(new EffectEnded(fighter.Id, timed));
         if (ended.FindLast(ChangesMaxHp) is { } raised)
             LoseSurplus(fighter, Of(raised));
+        var ends = last ?? [];
+        foreach (var held in ended.Where(HasCompany))
+            EndCompany(fighter, held.Key, ends);
+        if (last is null)
+            PlayLast(ends);
         return ended;
     }
 }

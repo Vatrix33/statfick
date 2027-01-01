@@ -23,10 +23,13 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     public double Beside { get; init; }
 
     /// <summary>
-    /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
-    /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
+    /// Not what a spell left waiting nor what a guard sends back: an answer to a blow, a toll and a spell turned back set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody
+    /// wears or has laid against spells does what it does against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
     /// </summary>
     public bool Reacts { get; init; } = true;
+
+    /// <summary>Told of each hit whether a guard has turned it aside (GM7-103); none: nobody asks.</summary>
+    public Action<Fighter, bool>? Landed { get; init; }
 }
 
 /// <summary>A reaction or a status a spell would bring if it hits, and its chance in percent.</summary>
@@ -85,7 +88,7 @@ public sealed partial class Battle
     /// <summary>
     /// A spell strikes one target: its hit, larger by the reactions it sets off and against the target as it still is; then what the
     /// reactions do; then the spell's statuses, one draw for each in their order. A caster who falls by their own spell does
-    /// nothing more (GM5-7).
+    /// nothing more (GM5-7). A hit that a guard turns aside does none of it (GM7-103).
     /// </summary>
     double StrikeOne(Hit hit, Fighter target, IReadOnlySet<string> borne, SpellTouch touch)
     {
@@ -94,16 +97,25 @@ public sealed partial class Battle
         var met = touch.Reacts ? Meetings(hit.Elements[0], target, borne) : [];
         // One that feeds a status of the spell's comes about with that.
         var atOnce = met.Where(meeting => meeting.Reaction.Feeds is null).ToList();
+        var told = _events.Count;
         foreach (var meeting in atOnce)
             Tell(Reacts(hit, target, meeting, touch));
         // A spell without a hit sets off no trap, no answer.
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
-        var dealt = hit.Power <= 0 ? 0 : Take(full, target);
+        var (dealt, stopped) = (0.0, false);
+        if (hit.Power > 0)
+        {
+            dealt = Take(full, target, out stopped);
+            touch.Landed?.Invoke(target, stopped);
+        }
+        if (stopped)
+            // No reaction has come about by it.
+            _events.RemoveRange(told, atOnce.Count);
         double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt) + touch.Beside;
-        foreach (var meeting in atOnce)
+        foreach (var meeting in stopped ? [] : atOnce)
             Follow(hit, target, meeting, touch, dealt);
-        foreach (var status in Sure(touch.Statuses, met))
+        foreach (var status in stopped ? [] : Sure(touch.Statuses, met))
         {
             if (!GoesOn(hit))
                 break;
@@ -121,12 +133,16 @@ public sealed partial class Battle
         }
         // What a charge adds is a part of the blow, which is answered itself.
         if (hit.Power > 0 && touch.Reacts && !hit.Charged)
-            Answer(hit.By, target, hit.Kind, dealt);
+            Answer(hit.By, target, hit.Kind, dealt, stopped);
         return dealt;
     }
 
-    // A toll only costs HP; nothing answers it.
-    double Take(Hit hit, Fighter target) => hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target);
+    // A toll only costs HP; nothing answers it, and nothing that waits for a hit stops it.
+    double Take(Hit hit, Fighter target, out bool stopped)
+    {
+        stopped = false;
+        return hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target, out stopped);
+    }
 
     // Whoever has fallen strikes nobody any more; a toll they left goes on (GM5-7).
     static bool GoesOn(Hit hit) => hit.By.Alive || hit.Toll;
@@ -178,7 +194,7 @@ public sealed partial class Battle
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
                 Drink(caster, Lose(target, OfNoHit(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
-                foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
+                foreach (var foe in OthersOf(caster, target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
             if (reaction.Ends && target.Alive && Bears(target, timed))
                 Wash(target, timed, cause);
@@ -194,13 +210,13 @@ public sealed partial class Battle
             Give(target, struck);
         var share = dealt * Of(reaction.OthersPercent) / 100;
         if (share > 0)
-            foreach (var foe in FoesOf(caster).Where(foe => foe != target && foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
+            foreach (var foe in OthersOf(caster, target).Where(foe => foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
             {
                 if (!GoesOn(hit))
                     return;
                 // The caster's bonuses are in the share, the other's own resistance counts (GM5-9).
-                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe);
-                if (reaction.StruckGet is { } too)
+                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe, out var stopped);
+                if (!stopped && reaction.StruckGet is { } too)
                     Give(foe, too);
             }
         if (reaction.CasterHealPercent > 0)
@@ -247,6 +263,8 @@ public sealed partial class Battle
     // What a hit does to a target, less what a rune turns back: the number shown before it. A split light's on average.
     double Landing(Hit hit, Fighter target)
     {
+        if (ShelterOf(target) is not null)
+            return 0;
         var amount = SplitsLight(hit) ? ExpectedLight(hit, target) : AmountOf(hit, target);
         return amount - PreventedBy(RuneAgainst(hit, target, amount), amount);
     }

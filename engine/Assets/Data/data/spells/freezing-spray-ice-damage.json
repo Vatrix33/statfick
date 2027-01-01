@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Freezing Spray",
+  "element": "ice",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 26,
+  "priceSilver": 1510,
+  "power": {
+    "base": 5,
+    "primary": "intelligence",
+    "primaryRatio": 0.3,
+    "secondary": "mind",
+    "secondaryRatio": 0.09
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 50,
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 30,
+      "status": "soaked",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Spray all enemies with freezing water for {power} Ice damage; each has a {chance} chance to be Chilled and then a {3.chance} chance to be Soaked for {3.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 730
+}

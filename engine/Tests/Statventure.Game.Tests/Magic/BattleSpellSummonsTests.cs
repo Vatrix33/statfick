@@ -368,7 +368,7 @@ public class BattleSpellSummonsTests
         { "summon-greater-earth-spirit-earth-summon", "cracked", 40, 3, 0 }, { "summon-earth-elemental-earth-summon", "cracked", 40, 3, 0 }, { "summon-stone-giant-earth-summon", "cracked", 40, 3, 0 },
         { "summon-wind-elemental-wind-summon", "off-balance", 40, 2, 0 }, { "summon-storm-roc-wind-summon", "off-balance", 40, 2, 0 },
         { "summon-lightning-elemental-lightning-summon", "shocked", 40, null, 0 }, { "summon-storm-elemental-lightning-summon", "shocked", 40, null, 0 },
-        { "summon-mana-golem-basic-summon", "exposed", 40, 2, 0 },
+        { "summon-mana-golem-basic-summon", "exposed", 40, 2, 0 }, { "summon-ice-elemental-ice-summon", "chilled", 40, 2, 0 },
     };
 
     [Theory]
@@ -882,6 +882,38 @@ public class BattleSpellSummonsTests
 
     static TimedEffect Stacked(string status, int stacks) => Bearing(status) with { Effect = new BattleEffect.Status(status, Rules.Elements.Statuses[status], stacks, 1, 0, []) };
 
+    /// <summary>
+    /// The Holy ones by their own records. The Radiant Sentinel: "its heals also Bless their target for 2 turns, for 20% of the heal each turn". The Golden Dragon: "while it stands, every heal its side gives is 15% stronger".
+    /// </summary>
+    [Fact]
+    public void TheSentinelsHealsBlessAndTheDragonsSideHealsMore()
+    {
+        var mend = Casts(Spell.Ally, Heals(SpellPart.Ally)) with { ActionPoints = 1 };
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begins(new Dictionary<string, Spell> { [Id] = Known("summon-radiant-sentinel-holy-summon"), ["mend"] = mend }, null, hero, friend, foe);
+        var sentinel = Called(table);
+        Knowing(sentinel, new KnownSpell { Id = "mend" });
+        HasMana(sentinel, 10);
+        Hurt(friend, 1000);
+        Casting(table, "mend", friend);
+        Assert.Equal("", Borne(friend));
+        table.UntilNextTurnOf(sentinel);
+        var healed = Healed(Casting(table, "mend", friend), "friend");
+        Assert.Equal((healed * 0.2, 2), (Status(friend, "blessed").Amount, Status(friend, "blessed").Turns));
+
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Begins(new Dictionary<string, Spell> { [Id] = Known("summon-golden-dragon-holy-summon"), ["mend"] = mend }, null, hero, friend, foe);
+        var dragon = Called(table);
+        foreach (var (by, amount) in new[] { (friend, 1150), (foe, 200), (hero, 1150) })
+        {
+            table.UntilNextTurnOf(by);
+            Hurt(by, 1000);
+            Assert.Equal((by.Id, amount), (by.Id, Healed(Casting(table, "mend", by), by.Id)));
+        }
+        Fells(table, foe, dragon);
+        Assert.Equal(1000, Healed(Casting(table, "mend", hero), "hero"));
+    }
+
     /// <summary>The Undead Hulk takes a fifth less of weapons; the Adult Bear does 30 % more, its growth with it, once it has less than half of its HP.</summary>
     [Fact]
     public void WhatItIsItselfCountsForItAlone()
@@ -898,6 +930,33 @@ public class BattleSpellSummonsTests
         Assert.Equal(258, Blow(Swing(table, foe, Lands, Plain), foe));
         Hurt(beast, 1758);
         Assert.Equal(335, Blow(Swing(table, foe, Lands, Plain), foe));
+    }
+
+    /// <summary>
+    /// The Ice Elemental by its own record: "while it stands, enemies freeze at two stacks of Chill instead of three", whoever of its side chills them.
+    /// </summary>
+    [Fact]
+    public void TheIceElementalsEnemiesFreezeAtTwo()
+    {
+        var spells = new Dictionary<string, Spell> { [Id] = Known("summon-ice-elemental-ice-summon"), ["chill"] = Casts(Spell.Enemy, Puts(SpellPart.Target, "chilled", 9)) with { ActionPoints = 1 } };
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        var table = Begins(spells, null, hero, friend, foe, other);
+        var elemental = Called(table);
+        // Its own hit is the first stack, a friend's spell the second.
+        table.UntilNextTurnOf(elemental);
+        Swing(table, foe, Lands, Plain, 0.399);
+        Assert.Equal("chilled", Borne(foe));
+        table.UntilNextTurnOf(friend);
+        Assert.Equal(Refusal.TooManySummons, table.Battle.WhyNotCast(Id));
+        Casting(table, "chill", foe, Hits, Comes);
+        Assert.Equal("frozen", Borne(foe));
+        // Once it has fallen it takes three again.
+        Fells(table, foe, elemental);
+        foreach (var borne in new[] { "chilled", "chilled x2", "frozen" })
+        {
+            Casting(table, "chill", other, Hits, Comes);
+            Assert.Equal(borne, Borne(other));
+        }
     }
 
     /// <summary>The High Griffon: the first attack of each of its turns strikes a second enemy as hard; the Hemoghost: whoever called it heals a quarter of what it strikes.</summary>
@@ -1201,8 +1260,8 @@ public class BattleSpellSummonsTests
         string[] never = ["all-stats-percent-per-blood-supply", "class-poison", "guard-ally", "start-duel", "stun", "stun-chance"];
         Assert.Equal(never, refused[SpellPart.Summoned].Order(StringComparer.Ordinal));
         // For others neither what would have to lie on them: an immunity, a barrier, a poison, more HP, what their turns or their fall ask for.
-        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "debuff-immune", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "turn-start-ap", "turn-start-max-hp-loss-percent",
-            "turn-start-restore-percent", "undying"];
+        string[] lies = ["barrier-percent", "control-immune", "damage-dealt-percent", "damage-immune", "debuff-immune", "debuffs-wait", "flee-disabled", "max-hp-percent", "poison-dot", "rise-again-percent", "speed-loss-immune", "status-immune", "turn-start-ap",
+            "turn-start-max-hp-loss-percent", "turn-start-restore-percent", "undying"];
         Assert.Equal(never.Concat(lies).Order(StringComparer.Ordinal), refused[SpellPart.AllAllies].Order(StringComparer.Ordinal));
     }
 
@@ -1237,7 +1296,7 @@ public class BattleSpellSummonsTests
     public void EverySpellThatCallsSomebodyIsCast()
     {
         var calling = SpellDataTests.Committed().Spells.Where(spell => spell.Value.Parts.Any(part => part is SpellPart.Summon)).ToList();
-        Assert.Equal(16, calling.Count);
+        Assert.Equal(19, calling.Count);
         foreach (var (id, spell) in calling)
         {
             var (hero, foe, other) = (Minded(Hero()), Foe(), Foe(id: "other"));

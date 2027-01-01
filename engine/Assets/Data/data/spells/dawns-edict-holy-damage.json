@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Dawn's Edict",
+  "element": "holy",
+  "tier": 5,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 77,
+  "priceSilver": 8900,
+  "power": {
+    "base": 15,
+    "primary": "wisdom",
+    "primaryRatio": 0.85,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.24
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Flood all enemies with radiance for {power} Holy damage, {more} more against Devils, Demons and Undead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2280
+}

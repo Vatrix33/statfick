@@ -37,7 +37,7 @@ public class GameSpellsCastTests
             var why = Tried(id, spell, unfinished: false, out var happened);
             if (why != (PartsOf(spell).Any(part => part is SpellPart.Summon) ? Refusal.NoSuchCreature : waits ? Refusal.SpellUnfinished : null))
                 wrong.Add($"{id}: {why}");
-            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel or MeterPushed))
+            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel or MeterPushed or FieldLaid))
                 wrong.Add($"{id}: nothing but {Told(happened)}");
         }
         Assert.Equal([], wrong);
@@ -46,8 +46,9 @@ public class GameSpellsCastTests
     // Parts that wait, by their kind or by what they say beside it: hits, healing and statuses that would strike, draw a miss or bring a status, were they played.
     static readonly IReadOnlyList<SpellPart> Waiting =
     [
-        new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 1000 }, Strikes(SpellPart.AllEnemies) with { When = new() { Resisted = true } }, Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.EnemiesDefeated)] },
-        new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [Heals(SpellPart.Other)] }, Puts(SpellPart.Target, "exposed") with { BossResistsPercent = 50 }, Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 }),
+        new SpellPart.Defeat { To = SpellPart.Target, PerThousand = 1000 }, Strikes(SpellPart.Target) with { More = [More(50, per: SpellMore.EnemiesDefeated)] },
+        new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.EnemyFalls, Turns = 2, Then = [Strikes(SpellPart.AllEnemies)] },
+        new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [Heals(SpellPart.Other)] }, new SpellPart.SealWound { To = SpellPart.Self }, Lasts(SpellPart.Target, new DefeatChanceTimes { Times = 2 }),
     ];
 
     /// <summary>

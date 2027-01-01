@@ -63,6 +63,16 @@
       "status": "cracked",
       "stacks": 2,
       "turns": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "resting": true
+      },
+      "status": "cracked",
+      "stacks": 2,
+      "turns": 3
     }
   ],
   "dragonbreath": false,

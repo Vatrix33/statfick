@@ -396,7 +396,7 @@ public class BattleStageNumbersTests
     static List<string> Told(Battle battle, bool rises, params BattleEvent[] events) => [.. BattleBeat.Of(battle, events, rises: rises).Select(beat =>
         $"{beat.Kind} {beat.Fighter}>{beat.Target}: {string.Join(" | ", beat.Parts.Select(part => string.Join(" ", part.Events.Select(e => e.GetType().Name))))}")];
 
-    static Battle Fight()
+    internal static Battle Fight()
     {
         var rules = new BattleRules(ItemRulesTests.Rules, Statventure.Game.Data.Actors.SheetContext.Plain);
         return new(rules, [new("player", "You", BattleSide.Party, Enemy(1, "x").Sheet), Enemy(1, "Bandit"), Enemy(2, "Archer")], () => .5);
@@ -424,6 +424,10 @@ public class BattleStageNumbersTests
         Assert.Equal(["Skill player>enemy-1: SkillUsed DieRolled", "Stance player>: StanceTaken EffectBegan", "Meditate player>: Meditated ManaRestored", "Stumble player>: EscapeTried", "Flight player>: EscapeTried", "Finish >: BattleEnded WonAlone"],
             Told(battle, new SkillUsed("player", "enemy-1", item, 3), new DieRolled("player", 1, 6, item), new StanceTaken("player", Stance.Guard, 3), new EffectBegan("player", new("g", "G", new BattleEffect.Stanced(Stance.Guard))),
                 new Meditated("player", 1), new ManaRestored("player", 5, item), new EscapeTried("player", 5, false, 1), new EscapeTried("player", 5, true, 1), new BattleEnded(BattleOutcome.Escaped, 0, 0), new WonAlone("player")));
+        // A stance somebody has already is nobody's action and takes no time (GM5-201); the blow before it is over, and it says so if a turn is.
+        BattleEvent[] again = [new AttackBegan("player", "enemy-1", 3), new StanceTaken("player", Stance.Evade, 0) { Again = true }, new TurnEnded("player"), new StanceTaken("enemy-1", Stance.Guard, 3) { Again = true }, new AttackBegan("enemy-1", "player", 0)];
+        Assert.Equal(["Attack player>enemy-1: AttackBegan", "Loose >: StanceTaken", "Loose >: StanceTaken", "Attack enemy-1>player: AttackBegan"], Told(battle, again));
+        Assert.Equal([(false, 0.0), (true, 0)], BattleBeat.Of(battle, again)[1..3].Select(beat => (beat.TurnOver, new BeatTimes().Of(beat, 200, []))));
         // Raised in the breath they fell in: seen to get up, they fall first; only they, and only if they fell before.
         BattleEvent[] kindled = [new TurnEnded("enemy-1"), Hit("enemy-1", "player"), new Fell("player", null), new PlumeKindled("player", "player", item), new RoseAgain("player", 5, item), new HpRestored("player", 3, item, null), new TurnBegan("player", 5)];
         Assert.Equal(["Loose >: HpLost Fell PlumeKindled RoseAgain HpRestored", "Turn player>: TurnBegan"], Told(battle, kindled));

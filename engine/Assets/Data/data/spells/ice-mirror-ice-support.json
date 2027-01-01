@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.images": 1
+  },
+  "name": "Ice Mirror",
+  "element": "ice",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "parts": [
+    {
+      "$type": "spell.images",
+      "to": "self",
+      "turns": 3,
+      "uses": 2,
+      "catchPercent": 50
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "mana"
+  ],
+  "description": "Raise a mirror of ice beside you: within {turns} turns, the next two attacks or spells aimed at you each have an even chance to strike the mirror instead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1711
+}

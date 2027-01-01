@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.damage-dealt-percent": 1
+  },
+  "name": "Reprimand",
+  "element": "holy",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.46,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.damage-dealt-percent",
+        "amount": -30,
+        "attackKinds": [],
+        "againstCaster": false,
+        "hits": 1
+      }
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Reprimand one enemy with holy light for {power} Holy damage; its next attack or spell against the party deals {amount} less.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 812
+}

@@ -60,6 +60,8 @@ public sealed partial class Battle
             summon.Effects = [.. summon.Effects, one];
         Fill(summon);
         Tell(new Summoned(summon.Id, summoner.Id, cause));
+        foreach (var field in _fields)
+            ComeUnder(field, summon);
         return true;
 
         TimedEffect Lifelong(string key, string name, BattleEffect effect) => new(key, name, effect) { By = summoner.Id, Incurable = true };
@@ -68,7 +70,7 @@ public sealed partial class Battle
     static ActorSheet Trained(ActorSheet sheet, double percent) =>
         percent == 0 ? sheet : sheet with { Attributes = AttributeSet.From(key => JsNumbers.ToInt(Math.Max(0, Math.Floor(sheet.Attributes[key] * (1 + percent / 100))))) };
 
-    // Those whom the cast that is going on has called: that spell isn't one they answer.
+    // Those whom the cast that is going on has called, and the fields it has laid: that spell isn't one they answer.
     readonly HashSet<string> _arrived = [];
 
     // ---------- Called by a spell ----------
@@ -147,12 +149,16 @@ public sealed partial class Battle
     bool _heldCounts = true;
 
     /// <summary>
-    /// The effects that those who were called hold for a fighter now, each with whose it is. As with the weather (GM5-P9) nobody bears them: whoever comes later has them too, nothing keeps them
-    /// off, and they are gone the moment the one who holds them falls.
+    /// The effects that the fields and those who were called hold for a fighter now, each with whose it is. As with the weather (GM5-P9) nobody bears them: whoever comes later has them too, nothing keeps them
+    /// off, and they are gone the moment the field is over or the one who holds them falls.
     /// </summary>
     internal IEnumerable<(TimedEffect Timed, Fighter By)> HeldFor(Fighter fighter)
     {
-        if (_summoned == 0 || !_heldCounts)
+        if (!_heldCounts)
+            yield break;
+        foreach (var held in FieldsFor(fighter))
+            yield return held;
+        if (_summoned == 0)
             yield break;
         foreach (var (summon, timed, stands) in Standing())
             if (stands.Part is SpellPart.Lasting lasting && IsFor(stands.Part, timed, summon, fighter))
@@ -179,11 +185,14 @@ public sealed partial class Battle
         { To: SpellPart.Summoned } => part is SpellPart.Trigger || part is SpellPart.Lasting its && (its.Effect is BarrierPercent || LastingIn(its.Effect, null, new("", new(CauseKind.Spell, "", ""))).Any()),
         { To: not (SpellPart.AllAllies or SpellPart.OtherAllies or SpellPart.AllEnemies or SpellPart.Self) } => false,
         SpellPart.Trigger waits => waits is { Uses: null, UsesEachTurn: null },
-        SpellPart.Lasting { Effect: var effect } => BattleStatus.Kinds.Contains(effect.GetType()) || effect is StatusFullAt or HealingGivenPercent or InterceptAllyAttackChance or LowHpFury or HealingManaPercent
-            or DamageLifestealPercent or WeaponLifestealPercent or IncomingElementDamagePercent or IncomingAttackMissChance or IncomingWeaponHitPercent or IncomingWeaponHitAlways or TauntChance
-            or TargetPriorityFlat or HealingDisabled or SpellcastingDisabled or Untargetable or IncomingAttackDamagePercent { Hits: 0 },
+        SpellPart.Lasting { Effect: var effect } => IsAskedFor(effect),
         _ => false,
     };
+
+    // Whether the rules ask for an effect wherever it counts, whoever holds it: numbers, and those the classes have too.
+    static bool IsAskedFor(Effect effect) => BattleStatus.Kinds.Contains(effect.GetType()) || effect is StatusFullAt or HealingGivenPercent or InterceptAllyAttackChance or LowHpFury or HealingManaPercent
+        or DamageLifestealPercent or WeaponLifestealPercent or DrainHealingPercent or IncomingElementDamagePercent or IncomingAttackMissChance or IncomingWeaponHitPercent or IncomingWeaponHitAlways or TauntChance
+        or TargetPriorityFlat or HealingDisabled or SpellcastingDisabled or Untargetable or IncomingAttackDamagePercent { Hits: 0 };
 
     // Whom it is for: "self" and "other allies" are the caster's words, whether that one still stands or not.
     static bool IsFor(SpellPart part, TimedEffect timed, Fighter summon, Fighter fighter) => part.To switch

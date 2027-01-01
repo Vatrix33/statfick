@@ -1,0 +1,69 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1
+  },
+  "name": "Judgment of Noon",
+  "element": "holy",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 96,
+  "priceSilver": 11400,
+  "power": {
+    "base": 16,
+    "primary": "wisdom",
+    "primaryRatio": 0.96,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.27
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 55,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": -20
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Scour all enemies with noon's light for {power} Holy damage, {more} more against Devils, Demons and Undead; for {turns} turns their Evasion drops by {amount}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2720
+}

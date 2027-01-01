@@ -13,8 +13,8 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class BattleStudyTests
 {
-    static string Data => Path.Combine(RaceOracle.Engine, "Assets", "Data");
-    static readonly Lazy<StudyRules> LazyGame = new(() => StudyRules.Load(Data));
+    static string Assets => Path.Combine(RaceOracle.Engine, "Assets");
+    static readonly Lazy<StudyRules> LazyGame = new(() => StudyRules.Load(Assets));
     static StudyRules Game => LazyGame.Value;
 
     // ---------- What a caster does ----------
@@ -333,12 +333,19 @@ public class BattleStudyTests
         var folder = Directory.CreateTempSubdirectory("battle-study-");
         try
         {
-            var path = Path.Combine(folder.FullName, "data", "battle", "statuses", "shocked.json");
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var text = File.ReadAllText(Path.Combine(Data, "data", "battle", "statuses", "shocked.json"));
-            Assert.Contains("\"actionPoints\": 2,", text);
-            File.WriteAllText(path, text.Replace("\"actionPoints\": 2,", "\"actionPoints\": 3,"));
-            var changed = StudyRules.Load(Data, folder.FullName).Rules.Elements;
+            void Change(string under, string entry, string was, string now)
+            {
+                var (path, text) = (Path.Combine(folder.FullName, entry), File.ReadAllText(Path.Combine(Assets, under, entry)));
+                Assert.Contains(was, text);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, text.Replace(was, now));
+            }
+            Change("Data", "data/battle/statuses/shocked.json", "\"actionPoints\": 2,", "\"actionPoints\": 3,");
+            Change("World", "world/weather/fog.json", "\"dark\": 10", "\"dark\": 25");
+            var proposed = StudyRules.Load(Assets, folder.FullName);
+            Assert.Equal(Game.Weathers.Select(weather => weather.Id), proposed.Weathers.Select(weather => weather.Id));
+            Assert.Equal([("fog", 10.0, 25.0)], Game.Weathers.Zip(proposed.Weathers, (was, now) => (was.Id, was.Does.SpellDamageOf(["dark"]), now.Does.SpellDamageOf(["dark"]))).Where(kind => kind.Item2 != kind.Item3));
+            var changed = proposed.Rules.Elements;
             Assert.Equal((2.0, 3.0), (Game.Rules.Elements.Statuses["shocked"].ActionPoints, changed.Statuses["shocked"].ActionPoints));
             Assert.Equal(Game.Rules.Elements.Statuses.Keys, changed.Statuses.Keys);
             Assert.Equal(Game.Rules.Elements.Reactions.Keys, changed.Reactions.Keys);

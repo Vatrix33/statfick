@@ -1,8 +1,11 @@
 {
   "$types": {
-    "world.weather": 1,
+    "world.weather": 2,
     "world.front": 1,
-    "world.lasts": 1
+    "world.lasts": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
   },
   "name": "Sandstorm",
   "order": 120,
@@ -20,5 +23,19 @@
   },
   "roadSpeed": 0.75,
   "offRoadSpeed": 0.65,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "earth": 15,
+      "wind": 10
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -15,
+        "weaponType": ""
+      }
+    ]
+  }
 }

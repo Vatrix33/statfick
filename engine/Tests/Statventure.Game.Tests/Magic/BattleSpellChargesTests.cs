@@ -83,7 +83,7 @@ public class BattleSpellChargesTests
     /// The charges of the game's spells: how many attacks or turns each lasts, and what each blow leaves by which chance: Arcane Infusion, Electrocute, Flame Blade, Knocked, Manastrike,
     /// 1000 Seagulls, Seismic Charge and Static Surge. (Knocked's stun is A13's.)
     /// </summary>
-    [Theory]
+    [Theory] // (Knocked's stun has a draw of its own: it doesn't come here.)
     [InlineData("arcane-infusion-basic-support", 2, null, "exposed", 50, 2)]
     [InlineData("electrocute-lightning-damage", 1, null, "shocked", 40, null)]
     [InlineData("flame-blade-fire-support", null, 2, "burning", 20, 2)]
@@ -102,7 +102,7 @@ public class BattleSpellChargesTests
             table.Cast(spell.Target == Spell.Ally ? hero : null);
             Assert.Equal((attacks, turns is { } last ? hero.Turns + last : null), (ChargeOn(hero)!.Left, hero.Effects.Single(timed => timed.Effect is BattleEffect.Charge).Ends));
             table.UntilNextTurnOf(hero);
-            Assert.Equal([1000], BySpells(Swing(table, foe, Lands, Plain, chance / 100 - (comes ? 0.001 : 0)), foe));
+            Assert.Equal([1000], BySpells(Swing(table, foe, [Lands, Plain, chance / 100 - (comes ? 0.001 : 0), .. id == "knocked-earth-damage" ? [Fails] : Array.Empty<double>()]), foe));
             Assert.Equal(comes ? status : "", Borne(foe));
             if (comes && lasts is { } whole)
                 Assert.Equal(foe.Turns + whole + (status == "burning" ? 0 : 1), On(foe, status)!.Ends);
@@ -1585,7 +1585,7 @@ public class BattleSpellChargesTests
         {
             Parts = [.. bolt.Parts, new SpellPart.Damage { To = SpellPart.OtherEnemies, DamagePercent = 50 }, Puts(SpellPart.OtherEnemies, "hexed"), new SpellPart.Drain { Percent = 50 }, new SpellPart.ManaBurn { To = SpellPart.OtherEnemies, Percent = 1 },
                 new SpellPart.Heal { To = SpellPart.Self, DamagePercent = 10 }, new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 10, Turns = 2 }, Strikes(SpellPart.Target),
-                Lasts(SpellPart.Self, new DrainHealingPercent { Amount = 20 })],
+                new SpellPart.SealWound { To = SpellPart.Self }],
         };
         var shared = Of(shares, false, 0.9, Hits, Comes, NoArtifact);
         Assert.Equal(("once", 7 + 1), (shared.Told, shared.Healed));

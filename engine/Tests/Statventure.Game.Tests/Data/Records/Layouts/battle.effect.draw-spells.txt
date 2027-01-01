@@ -1,0 +1,4 @@
+battle.effect.draw-spells 1
+  1 elements: list<string>? (required)
+  2 percent: float64 (required)
+  3 manaPercent: float64 (required)

@@ -17,6 +17,7 @@ public sealed partial class Battle
         var (part, caster) = (cast.Parts[at], cast.Caster);
         if (WaitsForAStep(part) || GivesNothing(cast, part))
             return;
+        AskLate(cast, at);
         switch (part)
         {
             case SpellPart.Damage hit:
@@ -37,6 +38,9 @@ public sealed partial class Battle
             // One that is drawn with the hit before it is whom that struck, not another.
             case SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } when cast.Parts.Take(at).Any(before => Brings(before, part)):
                 return;
+            case SpellPart.PutStatus alone when ComesAlone(part):
+                LayAlone(cast, alone, at);
+                return;
             case SpellPart.PutStatus:
                 // Without a hit or a healing to come with: a spell all the same, so it sets off reactions, and helps as any other does.
                 var bearers = RecipientsOf(cast, part).Where(one => BringerOf(cast, at, one) == at).ToList();
@@ -47,7 +51,7 @@ public sealed partial class Battle
                 return;
         }
         // One that never has a turn has nothing to lose or gain of the next, and isn't drawn for.
-        foreach (var one in RecipientsOf(cast, part).Where(one => !one.Traits.Inert || part is not (SpellPart.ActionPoints or SpellPart.TurnMeter)))
+        foreach (var one in RecipientsOf(cast, part).Where(one => !one.Traits.Inert || part is not (SpellPart.ActionPoints or SpellPart.TurnMeter or SpellPart.Hold)))
             if (cast.GoesOn && (part.Chance is not { } chance || Roll(chance)))
             {
                 // Whatever a spell does for an ally, its element does what it does to them (any Water spell puts out a fire).
@@ -65,7 +69,19 @@ public sealed partial class Battle
         switch (part)
         {
             case SpellPart.Barrier barrier:
-                Afflict(one, Lasting(one, source.Key, cause.Name, new BattleEffect.TimedBarrier(BarrierOf(cast, barrier)), barrier.Turns ?? 1, caster), source);
+                GiveBarrier(cast, barrier, one, source);
+                break;
+            case SpellPart.SpellGuard or SpellPart.HitGuard or SpellPart.DebuffGuard or SpellPart.DeathGuard or SpellPart.Images or SpellPart.DrawSpells or SpellPart.Link:
+                if (GuardOf(cast, part, one) is { } guard)
+                    Afflict(one, Lasting(one, source.Key, cause.Name, guard, part.ForTurns ?? 1, caster), source);
+                break;
+            case SpellPart.Hold hold:
+                Hold(cast, hold, one, source);
+                break;
+            case SpellPart.SpellField field:
+                LayField(cast, field);
+                break;
+            case SpellPart.EndStatuses ends when cast.Unheld.Contains(one) && TakesTheStatusOfAHold(cast, ends):
                 break;
             case SpellPart.EndStatuses ends:
                 // As with what an element ends on allies, one that nothing takes away stays.
@@ -151,23 +167,27 @@ public sealed partial class Battle
     // ---------- The statuses that come with a hit or a healing ----------
 
     // Whether a status comes with this part, where both reach the same one: a hit or a healing before it for the same.
-    static bool Brings(SpellPart part, SpellPart status) => part.To == status.To && part is SpellPart.Damage or SpellPart.Heal or SpellPart.PutStatus && !WaitsForAStep(part);
+    static bool Brings(SpellPart part, SpellPart status) => part.To == status.To && part is SpellPart.Damage or SpellPart.Heal or SpellPart.PutStatus && !WaitsForAStep(part) && !ComesAlone(part);
 
     // The part a status comes with for this one: the last hit or healing before it that is for them, else the first of the statuses for them, so that a spell
     // which only puts several on somebody strikes them once.
     static int BringerOf(Casting cast, int at, Fighter one)
     {
+        if (ComesAlone(cast.Parts[at]))
+            return at;
         var before = Enumerable.Range(0, at).Where(earlier => Brings(cast.Parts[earlier], cast.Parts[at]) && Holds(cast.Parts[earlier].When, one, cast)).ToList();
         return before.LastOrDefault(earlier => cast.Parts[earlier] is not SpellPart.PutStatus, before.FirstOrDefault(at));
     }
 
+    // The places of the statuses that come with a part for this one, its own too if it is one.
+    static IEnumerable<int> BroughtBy(Casting cast, int at, Fighter one) => Enumerable.Range(at, cast.Parts.Count - at)
+        .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && !ComesAlone(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at);
+
     // What a part brings to one it is for: the statuses that come with it.
     SpellTouch TouchOf(Casting cast, int at, Fighter one)
     {
-        var statuses = Enumerable.Range(at, cast.Parts.Count - at)
-            .Where(later => cast.Parts[later] is SpellPart.PutStatus status && status.To == cast.Parts[at].To && !WaitsForAStep(status) && Holds(status.When, one, cast) && BringerOf(cast, later, one) == at)
-            .Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
-        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Reacts = cast.At is null or { Strikes: true } or { Falls: true } };
+        var statuses = BroughtBy(cast, at, one).Select(later => ChanceOf(cast, at, (SpellPart.PutStatus)cast.Parts[later], one));
+        return new([.. statuses]) { ShareOf = cast.Parts[at] is SpellPart.PutStatus ? cast.Done : null, Landed = cast.Landed, Reacts = cast.TurnedBack is null && cast.At is null or { Strikes: true } or { Falls: true } };
     }
 
     StatusChance ChanceOf(Casting cast, int at, SpellPart.PutStatus status, Fighter one)

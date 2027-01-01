@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1,
+    "spell.status": 1
+  },
+  "name": "Devoted Aura",
+  "element": "holy",
+  "tier": 4,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 10
+      },
+      "turns": 4
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-allies",
+      "status": "blessed",
+      "turns": 4,
+      "maxHpPercent": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Raise an aura of devotion around the party for {turns} turns: every ally's Armor rises by {amount} and they regain {maxHp} of maximum HP each turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1791
+}

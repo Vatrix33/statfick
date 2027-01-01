@@ -100,7 +100,8 @@
         "resisted": true,
         "attackKinds": [
           "melee"
-        ]
+        ],
+        "resting": true
       },
       "chance": 40,
       "percent": 100,
@@ -128,7 +129,8 @@
             "resisted": true,
             "attackKinds": [
               "melee"
-            ]
+            ],
+            "resting": true
           }
         },
         {
@@ -156,7 +158,8 @@
         "resisted": true,
         "attackKinds": [
           "melee"
-        ]
+        ],
+        "resting": true
       },
       "chance": 12.5,
       "percent": 15,
@@ -194,7 +197,8 @@
             "resisted": true,
             "attackKinds": [
               "melee"
-            ]
+            ],
+            "resting": true
           }
         },
         {
@@ -269,7 +273,8 @@
             "resisted": true,
             "attackKinds": [
               "melee"
-            ]
+            ],
+            "resting": true
           }
         },
         {
@@ -380,7 +385,8 @@
             "resisted": true,
             "attackKinds": [
               "melee"
-            ]
+            ],
+            "resting": true
           }
         },
         {
@@ -603,7 +609,8 @@
             "resisted": true,
             "attackKinds": [
               "melee"
-            ]
+            ],
+            "resting": true
           }
         },
         {

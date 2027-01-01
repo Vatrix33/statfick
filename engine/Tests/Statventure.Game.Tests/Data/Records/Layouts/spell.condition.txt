@@ -7,3 +7,4 @@ spell.condition 1
   6 defeated: bool? = null
   7 resisted: bool? = null
   8 attackKinds: list<string>? = null
+  9 resting: bool? = null

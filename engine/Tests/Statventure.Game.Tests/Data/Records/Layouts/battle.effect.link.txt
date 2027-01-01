@@ -1,0 +1,6 @@
+battle.effect.link 1
+  1 onto: string? (required)
+  2 percent: float64 (required)
+  3 elements: list<string>? (required)
+  4 moves: bool (required)
+  5 linked: bool = false

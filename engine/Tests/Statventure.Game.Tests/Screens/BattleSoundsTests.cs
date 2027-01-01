@@ -42,6 +42,9 @@ public class BattleSoundsTests
         return beat;
     }
 
+    // The beats of what the rules reported.
+    static List<BattleBeat> Beats(params BattleEvent[] events) => BattleBeat.Of(BattleStageNumbersTests.Fight(), events);
+
     static BattleBeat Uses(string item, string? on = "foe") =>
         Does(item == Health && on is null ? BeatKind.Drink : BeatKind.Item, new ItemUsed("player", on, new(CauseKind.Item, item, item), 4)) with { Thrown = item is Viper or Blinding };
 
@@ -81,6 +84,9 @@ public class BattleSoundsTests
             [Hits(), new ElementsReacted("player", "foe", new(CauseKind.Reaction, "melt", "Melt"), [], 50), new TrapSprung("foe", "player", TrapKind.Spring, Something), new Fell("foe", "player")])));
         Assert.Equal("guard 9", Sounds(Does(BeatKind.Stance, new StanceTaken("player", Stance.Guard, 3))));
         Assert.Equal("evade 0", Sounds(Does(BeatKind.Stance, new StanceTaken("player", Stance.Evade, 3))));
+        // (One they had already is heard of nobody: GM5-201.)
+        foreach (var stance in new[] { Stance.Guard, Stance.Evade })
+            Assert.Equal((stance, ""), (stance, string.Concat(Beats(new StanceTaken("player", stance, 1) { Again = true }).Select(beat => Sounds(beat)))));
         Assert.Equal("meditate 0", Sounds(Does(BeatKind.Meditate, new Meditated("player", 1))));
         Assert.Equal("potion-drunk 32", Sounds(Uses(Health, on: null)));
         Assert.Equal("potion-drunk 23", Sounds(Uses(Health, on: "ally")));

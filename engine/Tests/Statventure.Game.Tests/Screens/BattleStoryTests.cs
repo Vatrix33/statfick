@@ -292,7 +292,7 @@ public class BattleStoryTests
         Says(None, "Bandit Captain is Burning for 3 turns.", Began(Foe, "status:burning", "Burning", Status("burning"), 3, You)),
         Says(None, "You are Cracked (2×) for 1 turn.", Began(You, "status:cracked", "Cracked", Status("cracked", 2), 1, Foe)),
         Says(None, "Bandit Captain is Shocked.", Began(Foe, "status:shocked", "Shocked", Status("shocked"), null, You)),
-        Says(None, "Bandit Captain is Thawed for 1 turn.", Began(Foe, "status:thawed", "Thawed", new BattleEffect.StatusWard(["frozen"]), 1)),
+        Says(None, "Bandit Captain is Thawed for 1 turn.", Began(Foe, "status:thawed", "Thawed", new BattleEffect.StatusWard(["frozen"]) { LostTurnsDontCount = true }, 1)),
         Says(None, "Bandit Captain suffers 5 Fire damage from Burning.", Lost(Foe, 5, Lasting("status:burning", "Burning"), You, element: "fire"), new EffectEnded(Foe, new("status:burning", "Burning", Status("burning")))),
         Says("You suffers 5 poison damage.", "You suffer 5 poison damage (2 absorbed).", Lost(You, 5, Lasting("poison:enemy-1", "Venom"), Foe, 2, "nature"), new EffectEnded(You, new("poison:enemy-1", "Venom", new BattleEffect.Poison(5)))),
         Says("You loses 5 HP to Burning Brand.", "You lose 5 HP to Burning Brand.", Lost(You, 5, Lasting("artifact-burn:enemy-1", "Burning Brand"), Foe, element: "fire")),
@@ -353,6 +353,45 @@ public class BattleStoryTests
         Says(None, "Bandit Captain can't flee for 2 turns.", Began(Foe, "spell:swirling-eddy", "Swirling Eddy", new BattleEffect.Held(new FleeDisabled()), 2, You)),
         Says(None, "You can't cast spells for 1 turn.", Began(You, "spell:aether-severance", "Aether Severance", new BattleEffect.Held(new SpellcastingDisabled()), 1, Foe)),
         Says(None, "No single-target attack or spell can reach you for 1 turn.", Began(You, "spell:shadow-step", "Shadow Step", new BattleEffect.Held(new Untargetable()), 1, You)),
+        // Guards and wards (step A11): what they wait for, and what they do.
+        Says(None, "Spellstop guards you against the next enemy spell within 3 turns.", Began(You, "spell:spellstop", "Spellstop", new BattleEffect.SpellGuard(0, 100), 3, You)),
+        Says(None, "Arcane Intercept guards Mira Fenwick against the next enemy spell within 1 turn.", Began(Mira, "spell:x", "Arcane Intercept", NextSpells(-50, 1), 1, You)),
+        Says(None, "Arcane Intercept guards you against the next 2 enemy spells within 3 turns.", Began(You, "spell:x", "Arcane Intercept", NextSpells(-50, 2), 3, You)),
+        Says(None, "You gain Hexed Skin for 3 turns.", Began(You, "spell:x", "Hexed Skin", NextSpells(50, 1), 3, Foe)),
+        Says(None, "You gain Hush for 3 turns.", Began(You, "spell:x", "Hush", NextSpells(-50, null), 3, You)),
+        Says(None, "Aegis of Faith guards you against the next hit of more than 20% of your maximum HP within 3 turns.", Began(You, "spell:x", "Aegis of Faith", new BattleEffect.HitGuard(20), 3, You)),
+        Says(None, "Aegis of Faith guards Mira Fenwick against the next hit within 3 turns.", Began(Mira, "spell:x", "Aegis of Faith", new BattleEffect.HitGuard(0), 3, You)),
+        Says(None, "Tide Ward guards Mira Fenwick against the next debuff within 3 turns.", Began(Mira, "spell:x", "Tide Ward", new BattleEffect.DebuffGuard(), 3, You)),
+        Says(None, "Dawn Shelter guards you against the next defeat within 2 turns.", Began(You, "spell:x", "Dawn Shelter", new BattleEffect.DeathGuard(20), 2, You)),
+        Says(None, "Ice Mirror guards you against the next 2 attacks or spells aimed at you within 3 turns.", Began(You, "spell:x", "Ice Mirror", new BattleEffect.Images(50, 2), 3, You)),
+        Says(None, "Ice Mirror guards Bandit Captain against the next attack or spell aimed at them within 3 turns.", Began(Foe, "spell:x", "Ice Mirror", new BattleEffect.Images(50, 1), 3, Foe)),
+        Says(None, "Lightning Rod draws enemy Lightning spells to Mira Fenwick for 3 turns.", Began(Mira, "spell:x", "Lightning Rod", new BattleEffect.DrawSpells(["lightning"], -50, 20), 3, You)),
+        Says(None, "Lodestone draws enemy spells to you for 1 turn.", Began(You, "spell:x", "Lodestone", new BattleEffect.DrawSpells(null, 0, 0), 1, You)),
+        Says(None, "Bandit Captain is Burning for 3 turns. / Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns.",
+            Began(Foe, "status:burning", "Burning", Status("burning"), 3, You), Began(Foe, "spell:x", "Sunfire Brand", new BattleEffect.Link(null, 30, ["fire"], false), 3, You)),
+        Says(None, "Sunfire Brand passes 30% of the Fire damage you take on to every ally for 3 turns.", Began(You, "spell:x", "Sunfire Brand", new BattleEffect.Link(null, 30, ["fire"], false), 3, Foe)),
+        Says(None, "Blood Link passes 30% of the damage you take on to Bandit Captain for 3 turns.", Began(You, "spell:x", "Blood Link", new BattleEffect.Link(Foe, 30, null, false), 3, You)),
+        Says(None, "Sanguine Bond moves 50% of the damage Mira Fenwick takes to you for 2 turns.", Began(Mira, "spell:x", "Sanguine Bond", new BattleEffect.Link(You, 50, null, true), 2, You)),
+        Says(None, "Superconductor links Bandit Captain and Highway Bandit 1 for 3 turns: 30% of the Lightning damage one of them takes is dealt to the others too.",
+            Began(Foe, "spell:x", "Superconductor", Chained, 3, You), Began(Other, "spell:x", "Superconductor", Chained, 3, You)),
+        Says(None, "You gain Calm Within for 3 turns.", Began(You, "spell:x", "Calm Within", new BattleEffect.StatusWard(["off-balance"]), 3, You), Began(You, "spell:x", "Calm Within", new BattleEffect.Held(new SpeedLossImmune()), 3, You)),
+        Says(None, "Bubble Shield wraps you in a 20 HP barrier.", Began(You, "spell:x", "Bubble Shield", new BattleEffect.TimedBarrier(20), 3, You), Began(You, "spell:x", "Bubble Shield", new BattleEffect.StatusWard(["burning"]), 3, You)),
+        Says(None, "Spellstop swallows Fire Bolt: it does nothing to you.", new SpellStopped(You, Foe, FireBolt, false, Laid("Spellstop"))),
+        Says(None, "Arcane Reversal turns Fire Bolt back on Bandit Captain.", new SpellStopped(You, Foe, FireBolt, true, Laid("Arcane Reversal"))),
+        Says(None, "Lightning Rod draws Bandit Captain's Fire Bolt to Mira Fenwick.", new SpellDrawn(Mira, You, Foe, FireBolt, Laid("Lightning Rod"))),
+        Says(None, "Bandit Captain strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, new(CauseKind.Item, Sword, "Sword"), Laid("Ice Mirror"))),
+        Says(None, "You strike Ice Mirror instead of Bandit Captain.", new ImageStruck(Foe, You, Rally, Laid("Ice Mirror"))),
+        Says(None, "Fire Bolt strikes Ice Mirror instead of you.", new ImageStruck(You, Foe, FireBolt, Laid("Ice Mirror"))),
+        Says(None, "Aegis of Faith turns the hit on you aside: nothing of it takes hold.", new HitStopped(You, Foe, Laid("Aegis of Faith"))),
+        // What a barrier's end does comes after the blow that broke it.
+        Says(None, "Bandit Captain attacks you: 3 damage (20 absorbed). / Prism Aegis deals 50 Basic damage to Bandit Captain.",
+            new AttackBegan(Foe, You, 3), Lands(Foe, You), Cut(You, 3, Foe, absorbed: 20), Lost(Foe, 50, Cast("prism-aegis", "Prism Aegis"), You, element: "basic")),
+        Says(None, "Tide Ward removes Burning from you.", new EffectCured(You, new("status:burning", "Burning", Status("burning")), Laid("Tide Ward"))),
+        // A share of what somebody else takes, whether the link is still there or the battle is over and took it with it.
+        Says(None, "Sunfire Brand passes 30% of the Fire damage Bandit Captain takes on to every other enemy for 3 turns. / Sunfire Brand passes 12 Fire damage on to Highway Bandit 1.",
+            Began(Foe, "Sunfire Brand", "Sunfire Brand", new BattleEffect.Link(null, 30, ["fire"], false), 3, You), Lost(Other, 12, Laid("Sunfire Brand"), You, element: "fire") with { Shared = true }),
+        Says(None, "Sanguine Bond passes 6 damage on to you.", Lost(You, 6, Laid("Sanguine Bond"), Foe) with { Shared = true }),
+        Says(None, "You lose 6 HP to Sanguine Bond.", Lost(You, 6, Laid("Sanguine Bond"), Foe)),
         Says(None, "You gain Elemental Screen for 3 turns.", Began(You, "spell:elemental-screen", "Elemental Screen", new BattleEffect.Held(new IncomingElementDamagePercent { Amount = -20, Elements = ["fire"] }), 3, You)),
         Says(None, "You gain Watchtower for 2 turns.", Began(You, "watchtower", "Watchtower", new BattleEffect.DamagePercent(10), 2, You)),
         Says("You is stunned by Rally the Line.", "You are stunned by Rally the Line.", Began(You, "hero:rally:stun", "Stunned", new BattleEffect.Stun(), 1, Foe)),
@@ -442,6 +481,7 @@ public class BattleStoryTests
             new LossAwaits(Foe, 1, ActionPointLoss.Traps, Trap("Gravity Well")), new LossAwaits(Other, 1, ActionPointLoss.Traps, Trap("Gravity Well"))),
         Says("You uses Guard until their next turn.", "You use Guard until your next turn.", new StanceTaken(You, Stance.Guard, 3), Began(You, "stance", "Guard", new BattleEffect.Stanced(Stance.Guard), 1, You)),
         Says("Enemy 1 uses Evade until their next turn.", "Bandit Captain uses Evade until their next turn.", new StanceTaken(Foe, Stance.Evade, 3)),
+        Says("You uses Evade until their next turn.", "You use Evade until your next turn.", new StanceTaken(You, Stance.Evade, 1) { Again = true }),
         Says("You activates Rally the Line (3 AP).", "You activate Rally the Line (20 Mana, 3 AP).", new SkillUsed(You, null, Rally, 2), new ManaLost(You, 20, Rally, You)),
         Says(None, "You stop Rally the Line.", new SkillStopped(You, Rally), new SkillEnded(You, Rally)),
         Says(None, "Mira Fenwick stops Rally the Line.", new SkillStopped(Mira, Rally), new SkillEnded(Mira, Rally)),
@@ -478,6 +518,9 @@ public class BattleStoryTests
     ];
 
     static Reaction Rebuke => new(You, Foe, new(CauseKind.Item, "weapon-masterwork-hellish-rebuke-40-hmrub3-hfsta-elred", "Greater Hellish Rebuke"), 30, 12, "fire", 50);
+    static Cause Laid(string name) => new(CauseKind.Effect, name, name);
+    static BattleEffect.Held NextSpells(double percent, int? spells) => new(new IncomingAttackDamagePercent { Amount = percent, AttackKinds = ["spell"] }, spells);
+    static BattleEffect.Link Chained => new(null, 30, ["lightning"], false) { Linked = true };
     static Cause Trap(string name) => new(CauseKind.Effect, $"trap:{You}", name);
     static TrapSprung Sprung(TrapKind kind, string name) => new(You, Foe, kind, Trap(name));
     static BattleEffect.Status Status(string id, int stacks = 1) => new(id, BattleElementsRecordTests.Game.Statuses[id], stacks, 1, 0, []);
@@ -604,7 +647,7 @@ public class BattleStoryTests
             HpLost or StrikeLanded or StruckAgain or PowerReleased or Reacted or BurdenShared { Healing: false } or TrapSprung { Trap: TrapKind.Spring or TrapKind.SpellRune } => LineKind.Hit,
             HpRestored or ManaRestored or Meditated or KiRestored or BurdenShared => LineKind.Heal,
             ElementsReacted or Summoned or SpellCast or SpellCarried or SpellRepeated => LineKind.Spell,
-            StrikeMissed or SpellMissed or EscapeTried => LineKind.Miss,
+            StrikeMissed or SpellMissed or SpellStopped or ImageStruck or EscapeTried => LineKind.Miss,
             Fell or KillCredited or WentHome => LineKind.Fall,
             _ => LineKind.Note,
         };

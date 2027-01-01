@@ -67,7 +67,7 @@ public sealed partial class Battle
     void LeaveWaiting(Casting cast, SpellPart part, Fighter one, Source source)
     {
         // Inside another one that waits it has a place of its own.
-        var place = cast.Parts.Where(Remains).TakeWhile(other => !ReferenceEquals(other, part)).Count() + (cast.At is { } at ? (at.Place + 1) * 100 : 0);
+        var place = PlaceOf(cast, part) + (cast.At is { } at ? (at.Place + 1) * 100 : 0);
         var numbers = new CastNumbers(cast.Numbers.Spell.Element, cast.Numbers.Power, cast.Numbers.Mana, place) { Penetration = cast.Numbers.ChargePenetration };
         BattleEffect effect = part switch
         {
@@ -75,9 +75,22 @@ public sealed partial class Battle
             SpellPart.Charge charge => new BattleEffect.Charge(charge, numbers) { Left = charge.Attacks },
             _ => new BattleEffect.NextSpell((SpellPart.NextSpell)part, place),
         };
-        var timed = Lasting(one, source.Key, cast.Cause.Name, effect, part.ForTurns ?? 1, cast.Caster);
-        // Without turns only its attacks end it.
-        Afflict(one, part.ForTurns is null ? timed with { Ends = null } : timed, source);
+        // Without turns only its attacks end it, or the barrier it goes with, which it outlasts on nobody; what waits for that one's end waits as long as it stands.
+        var turns = part.ForTurns ?? (part is SpellPart.Trigger { At: SpellPart.Trigger.Ends } ? null : _with?.Turns);
+        var timed = Lasting(one, source.Key, cast.Cause.Name, effect, turns ?? 1, cast.Caster);
+        Afflict(one, turns is null ? timed with { Ends = null } : timed, source);
+    }
+
+    // The place of a part among those of its cast that wait, those that go with a barrier or a hold too: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back
+    // to its caster too.
+    static int PlaceOf(Casting cast, SpellPart part)
+    {
+        static bool IsIn(SpellPart part, SpellPart one) => ReferenceEquals(part, one) || Left(one).Any(left => ReferenceEquals(left, part));
+        static IEnumerable<SpellPart> Left(SpellPart one) => CompanyOf(one) is { Count: > 0 } company ? company.SelectMany(Left) : Remains(one) ? [one] : [];
+        var at = cast.Parts.TakeWhile(other => !IsIn(part, other)).Count();
+        var before = cast.Places?[at] ?? cast.Parts.Take(at).Sum(other => Left(other).Count());
+        // (A strike that comes back alone is none of its cast's, and leaves nothing.)
+        return at == cast.Parts.Count || ReferenceEquals(cast.Parts[at], part) ? before : before + Left(cast.Parts[at]).TakeWhile(left => !ReferenceEquals(left, part)).Count();
     }
 
     static bool Remains(SpellPart part) => part is SpellPart.Trigger or SpellPart.Charge or SpellPart.NextSpell && !WaitsForAStep(part);
@@ -89,7 +102,7 @@ public sealed partial class Battle
     // ---------- Moments ----------
 
     /// <summary>
-    /// A moment comes for somebody: what waits on them for it plays, what came first first, then what one who was called holds for them. The fallen do nothing (GM5-7) but what
+    /// A moment comes for somebody: what waits on them for it plays, what came first first, then what a field and what one who was called holds for them. The fallen do nothing (GM5-7) but what
     /// they do as they fall, and nobody answers one who has fallen.
     /// </summary>
     /// <param name="amount">What the blow or the spell took, or what was healed: what a share of it is a share of.</param>
@@ -119,6 +132,7 @@ public sealed partial class Battle
             PlayAt(cast, moment, amount);
             _playing.Remove(name);
         }
+        AtMomentOfFields(bearer, moment, other, kind, amount, only);
         AtMomentOfOthers(bearer, moment, other, kind, amount, only);
     }
 
@@ -136,12 +150,13 @@ public sealed partial class Battle
         Happens(cast);
     }
 
-    // A blow or a spell has struck an enemy: what waits on the striker for that, then what the one struck answers.
-    void Answer(Fighter striker, Fighter struck, HitKind kind, double dealt)
+    // A blow or a spell has struck an enemy: what waits on the striker for that, then what the one struck answers. By one that a guard has turned aside nothing comes for the striker (GM7-103).
+    void Answer(Fighter striker, Fighter struck, HitKind kind, double dealt, bool stopped = false)
     {
         if (striker.Side == struck.Side)
             return;
-        AtMoment(striker, SpellPart.Trigger.Hits, struck, kind, dealt);
+        if (!stopped)
+            AtMoment(striker, SpellPart.Trigger.Hits, struck, kind, dealt);
         AtMoment(struck, SpellPart.Trigger.Struck, striker, kind, dealt);
     }
 
@@ -199,10 +214,13 @@ public sealed partial class Battle
     void Discharge(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double blow, double factor)
     {
         var (whole, borne) = (blow, _borne.GetValueOrDefault(attacker.Id));
+        // It is no part of a spell that strikes with the weapon: whom a guard keeps that from, what this sets off reaches.
+        var spell = _casting;
+        _casting = null;
         foreach (var timed in ChargesOn(attacker, weapon))
         {
             if (!attacker.Alive)
-                return;
+                break;
             _discharged.Add(NameOf(attacker, timed));
             if (borne is null)
                 _borne[attacker.Id] = borne = _fighters.ToDictionary(fighter => fighter, StatusesOn);
@@ -215,6 +233,7 @@ public sealed partial class Battle
             whole += cast.Dealt;
             Happens(cast, part => !ReferenceEquals(part, cast.Parts[0]));
         }
+        _casting = spell;
     }
 
     // An attack is over, however many it struck: the charges it hit with have one attack fewer. One that missed keeps them.
@@ -261,7 +280,7 @@ public sealed partial class Battle
         SpellPart.Summon call => HasRoom(cast.Caster, cast.Cause.Id, call),
         SpellPart.Heal { Percent: null, MaxHpPercent: null, Amount: null } heal => RecipientsOf(cast, heal).Any(one => TouchOf(cast, at, one).Statuses.Count > 0),
         SpellPart.PutStatus { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } drawn when cast.Parts.Take(at).Any(before => Brings(before, drawn)) => false,
-        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => WithinReachOf(cast.Caster).Any(foe => Holds(part.When, foe, cast)),
+        { To: SpellPart.RandomEnemy or SpellPart.AnotherEnemy } part => WithinReachOf(cast.Caster).Any(foe => IsReached(cast, foe) && Holds(part.When, foe, cast)),
         SpellPart.PutStatus status => RecipientsOf(cast, status).Any(one => BringerOf(cast, at, one) == at),
         var part => RecipientsOf(cast, part).Count > 0,
     });

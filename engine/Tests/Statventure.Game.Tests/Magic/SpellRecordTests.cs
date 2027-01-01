@@ -32,7 +32,7 @@ public class SpellRecordTests
     /// <summary>A spell with every kind of part and every field of theirs set, as nobody would write one: some of it says a thing twice.</summary>
     internal static Spell EveryPart()
     {
-        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, AttackKinds = ["melee"] };
+        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, Resting = true, AttackKinds = ["melee"] };
         IReadOnlyList<SpellMore> more = [new() { Percent = 50, When = when }, new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked", Every = 2, Most = 45 }];
         IReadOnlyList<SpellPart> inside = [new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new DamageImmune() }];
         return new()
@@ -761,6 +761,12 @@ public class SpellRecordTests
             Refused(With(chills, boss), $"{NoBoss} (at $.parts[0].when.resisted)");
             Assert.Empty(Problems(With(boss, hit, chills)));
         }
+        // Who can't be held again yet is known only of a hold that says for how long.
+        SpellPart cracks = new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "cracked", Turns = 2, When = new() { Resting = true } };
+        const string NoRest = "no hold before it can't be put on the same one again for some turns (restTurns)";
+        Refused(With(hit, holds with { BossResistsPercent = 50 }, cracks), $"{NoRest} (at $.parts[2].when.resting)");
+        Refused(With(cracks, holds with { RestTurns = 3 }), $"{NoRest} (at $.parts[0].when.resting)");
+        Assert.Empty(Problems(With(holds with { RestTurns = 3 }, hit, cracks)));
     }
 
     /// <summary>The kind of the attack is asked where there is one. Ice Shield counts two weapon attacks, and chills whoever made a melee one of them.</summary>
@@ -823,14 +829,15 @@ public class SpellRecordTests
         Assert.Equal("80% 3 15% 45% 20% 2 12.5% 30% 50% 2%", Filled(spell, "{percent} {strikes} {more} {most} {chance} {turns} {share} {amount} {hpBelow} {maxHp}"));
         // The HP the part asks for go before those its "more" does.
         SpellPart cure = new SpellPart.Heal { To = SpellPart.Ally, MaxHpPercent = 5, More = [new() { Percent = 50, When = new() { HpBelowPercent = 30 } }, new() { Percent = 9, When = new() { HpBelowPercent = 8 } }] };
-        Assert.Equal("50% 30%", Filled(With(cure), "{more} {hpBelow}"));
+        // What the second adds and asks has a 2 behind.
+        Assert.Equal("50% 30% 9% 8%", Filled(With(cure), "{more} {hpBelow} {more2} {hpBelow2}"));
         Assert.Equal("40% 30%", Filled(With(cure with { When = new() { HpBelowPercent = 40 } }, cure), "{hpBelow} {2.hpBelow}"));
         // One part, its own number before those inside it, and a part inside one.
         Assert.Equal("2 3 4 30% 6% 2% 9 6%", Filled(spell, "{2.turns} {3.turns} {4.turns} {3.amount} {4.amount} {4.2.maxHp} {4.2.turns} {4.1.amount}"));
         // The spell's own.
         Assert.Equal("5% 12 4 10%", Filled(spell, "{hp} {mana} {actionPoints} {repeatMana}"));
         // Nothing fills these: no such field, no such part, none there, no part's word, and no number.
-        foreach (var place in new[] { "luck", "5.turns", "0.turns", "1.turns", "2.1.turns", "x.turns", "", ".", "turns.2", "sharePercent", "status", "2.mana", "winter.turns", "Turns", "+2.turns" })
+        foreach (var place in new[] { "luck", "5.turns", "0.turns", "1.turns", "2.1.turns", "x.turns", "", ".", "turns.2", "sharePercent", "status", "2.mana", "winter.turns", "Turns", "+2.turns", "most2", "more3", "2.more2" })
             Refused(spell with { Description = $"For {{{place}}}." }, $"nothing fills the place {{{place}}} of the text: no part has such a number there (at $.description)");
         Refused(With(new SpellPart.Cure { To = SpellPart.Self, Amount = 2 }) with { Power = null, Description = "{amount} by {power}." }, "the text names the spell's power {power}, but it has none (at $.description)");
         // {power} is the spell's alone: whoever means the next spell's is told how to say it, wherever the part lies.

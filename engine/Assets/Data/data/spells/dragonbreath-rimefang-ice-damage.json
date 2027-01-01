@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.hold": 1
+  },
+  "name": "Dragonbreath - Rimefang",
+  "element": "ice",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 38,
+  "priceSilver": 3500,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.62,
+    "secondary": "mind",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 25,
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "chance": 25,
+      "as": "stunned",
+      "turns": 1,
+      "weakening": true
+    }
+  ],
+  "dragonbreath": true,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Exhale a cone of killing frost at one enemy for {power} Ice damage, with a {3.chance} chance to stun it and a {2.chance} chance to Chill it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1180
+}

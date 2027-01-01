@@ -631,7 +631,7 @@ record's are (Q13 of M9). **How later milestones extend it:** each adds its part
 `save.game` with the past version frozen (`SaveGame.V1` …), a hand-written `Upgrade()` and a committed fixture of each past
 version, so a save made at any milestone loads at the next. GM2's part (the hero) is version 2, its `Upgrade()` from
 version 1 giving a new hero's defaults (no race yet: the race picker opens, as the old game's `needs-race`). The parts are
-records of their own kinds, each versioned on its own (the `$types` table). GM4's part (the world) is version 3, and
+records of their own kinds, each versioned on its own (the `$types` table). GM4's part (the world) is version 3, GM5's and GM6's (the battle, the towns) version 4, and
 `Docs/Game/World.md`, "How it works", "B3", lists step by step what the next part has to do.
 
 **The slot's file** (Q1): named from the character's name by one rule: lowercased, letters and digits kept, every run of

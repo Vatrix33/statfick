@@ -26,11 +26,11 @@ _WHOSE = rf"(?: \({_BORROWED}\))?"
 _HOW_LONG = rf"(?: (?:\((?:{_BORROWED}; )?|with ){_STACKS}\)?)?(?: for {_TURNS}(?:,? (?:\(|for )(?P<share>\d+)% of the hit each turn\)?)?)?"
 
 PHRASES = {
-    # "A 15% chance to **Expose** the target (1 stack) for 2 turns", "each enemy struck has a 25% chance to be **Exposed** …" (from "a" on),
+    # "A 15% chance to **Expose** the target (1 stack) for 2 turns", "a 40% chance to be **Chilled** (1 stack, 2 turns)", "each enemy struck has a 25% chance to be **Exposed** …" (from "a" on),
     # "a 30% chance to set the target **Burning** for 2 turns (15% of the hit each turn)", "always **Exposes** the target with 2 stacks for 3 turns",
     # "a 30% chance to be **Hexed** (Dark's status, borrowed, SP60; 1 stack) for 3 turns". A few lines have the status without its stars.
     "status": [
-        rf"[Aa]n? (?P<chance>\d+)% chance to {_STATUS} {_WHOM} \({_STACKS}, {_TURNS}\)",
+        rf"[Aa]n? (?P<chance>\d+)% chance to (?:be )?{_STATUS}(?: {_WHOM})? \({_STACKS}, {_TURNS}\)",
         rf"[Aa]n? (?P<chance>\d+)% chance to (?:be (?:set |put |knocked |staggered )?|(?:set|put|make|brand|drag|knock) {_WHOM} )?{_STATUS}(?: {_WHOM})?{_WHOSE}{_HOW_LONG}",
         rf"[Aa]lways (?:set |put |(?:sets|puts|makes) {_WHOM} )?{_STATUS}(?: {_WHOM})?{_WHOSE}{_HOW_LONG}",
     ],

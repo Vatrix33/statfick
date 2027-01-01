@@ -75,6 +75,15 @@
     "spell.more": 1,
     "battle.effect.next-spell": 1,
     "spell.next-spell": 1,
+    "battle.effect.spell-guard": 1,
+    "battle.effect.hit-guard": 1,
+    "battle.effect.debuff-guard": 1,
+    "battle.effect.death-guard": 1,
+    "battle.effect.images": 1,
+    "battle.effect.draw-spells": 1,
+    "battle.effect.link": 1,
+    "battle.effect.cowering": 1,
+    "battle.effect.rest": 1,
     "battle.effect.stands": 1,
     "battle.effect.each-hit-flat": 1,
     "battle.waiting-losses": 1,
@@ -99,70 +108,72 @@
     "battle.weather-state": 1,
     "battle.weather-state.set": 1,
     "battle.page": 1,
-    "battle.log-line": 1
+    "battle.log-line": 1,
+    "battle.field": 1,
+    "spell.field": 1
   },
   "fighters": [
     {
-      "id": "text 91",
-      "name": "text 108",
-      "number": 210,
+      "id": "text 141",
+      "name": "text 158",
+      "number": 260,
       "side": "enemies",
       "traits": {
-        "baseArmor": 428.25,
-        "naturalWeapon": "text 347",
-        "attackElement": "text 327",
+        "baseArmor": 478.25,
+        "naturalWeapon": "text 397",
+        "attackElement": "text 377",
         "resistances": {
-          "text 348": 450.25,
-          "text 349": 451.25
+          "text 398": 500.25,
+          "text 399": 501.25
         },
-        "maxHpPercent": 445.25,
-        "maxManaPercent": 446.25,
+        "maxHpPercent": 495.25,
+        "maxManaPercent": 496.25,
         "sparkling": true,
         "empowered": true,
         "boss": true,
         "bounty": {
-          "experienceFactor": 437.25,
-          "silverFactor": 442.25,
+          "experienceFactor": 487.25,
+          "silverFactor": 492.25,
           "drops": [
             {
-              "item": "text 330",
-              "chance": 429.25,
-              "minimum": 432,
-              "maximum": 431
+              "item": "text 380",
+              "chance": 479.25,
+              "minimum": 482,
+              "maximum": 481
             },
             {
-              "item": "text 334",
-              "chance": 433.25,
-              "minimum": 436,
-              "maximum": 435
+              "item": "text 384",
+              "chance": 483.25,
+              "minimum": 486,
+              "maximum": 485
             }
           ],
           "keeps": [
-            "text 340",
-            "text 341"
+            "text 390",
+            "text 391"
           ],
           "ingredients": [
             {
-              "item": "text 338",
+              "item": "text 388",
               "seldom": true
             },
             {
-              "item": "text 339",
+              "item": "text 389",
               "seldom": true
             }
           ],
           "sureIngredients": [
-            "text 343",
-            "text 344"
+            "text 393",
+            "text 394"
           ]
         },
-        "turnStartManaPercent": 453.25,
+        "turnStartManaPercent": 503.25,
         "inert": true,
-        "staysTurns": 452,
+        "staysTurns": 502,
         "castsDespiteRace": true
       },
-      "summonedBy": "text 307",
-      "calledAs": "text 25",
+      "summonedBy": "text 357",
+      "calledAs": "text 73",
       "sheet": {
         "race": "goliath",
         "level": 40,
@@ -256,53 +267,54 @@
           }
         ]
       },
-      "maxHp": 193.25,
-      "maxMana": 194.25,
-      "naturalArmor": 209.25,
-      "meter": 207.25,
-      "turns": 454,
-      "lastLostTurn": 192,
+      "maxHp": 243.25,
+      "maxMana": 244.25,
+      "naturalArmor": 259.25,
+      "meter": 257.25,
+      "turns": 504,
+      "lastLostTurn": 242,
       "effects": [
         {
-          "key": "text 69",
-          "name": "text 70",
+          "key": "text 117",
+          "name": "text 118",
           "effect": {
             "$type": "battle.effect.poison",
-            "amount": 165.25,
-            "percentMaxHp": 167.25,
+            "amount": 213.25,
+            "percentMaxHp": 215.25,
             "resisted": true,
-            "healingPenalty": 166.25
+            "healingPenalty": 214.25
           },
-          "ends": 168,
-          "begins": 163,
-          "by": "text 64",
-          "untilTurnOf": "text 71",
+          "ends": 216,
+          "begins": 211,
+          "by": "text 112",
+          "untilTurnOf": "text 119",
           "unpreventable": true,
           "incurable": true,
           "aftermath": [
             {
               "effect": {
                 "$type": "battle.effect.poison",
-                "amount": 153.25,
-                "percentMaxHp": 155.25,
+                "amount": 201.25,
+                "percentMaxHp": 203.25,
                 "resisted": true,
-                "healingPenalty": 154.25
+                "healingPenalty": 202.25
               },
-              "turns": 157,
-              "name": "text 56"
+              "turns": 205,
+              "name": "text 104"
             },
             {
               "effect": {
                 "$type": "battle.effect.poison",
-                "amount": 158.25,
-                "percentMaxHp": 160.25,
+                "amount": 206.25,
+                "percentMaxHp": 208.25,
                 "resisted": true,
-                "healingPenalty": 159.25
+                "healingPenalty": 207.25
               },
-              "turns": 162,
-              "name": "text 61"
+              "turns": 210,
+              "name": "text 109"
             }
-          ]
+          ],
+          "with": "text 120"
         },
         {
           "key": "key 0",
@@ -666,7 +678,10 @@
           "key": "key 27",
           "name": "Effect",
           "effect": {
-            "$type": "battle.effect.stun"
+            "$type": "battle.effect.stun",
+            "as": "text 1",
+            "given": true,
+            "endsWhenHit": true
           },
           "begins": 0,
           "unpreventable": false,
@@ -943,7 +958,8 @@
                 "attackKinds": [
                   "text 22",
                   "text 23"
-                ]
+                ],
+                "resting": true
               },
               "chance": 111.25,
               "at": "text 8",
@@ -1007,7 +1023,8 @@
                 "attackKinds": [
                   "text 42",
                   "text 43"
-                ]
+                ],
+                "resting": true
               },
               "chance": 109.25,
               "percent": 134.25,
@@ -1032,7 +1049,8 @@
                     "attackKinds": [
                       "text 15",
                       "text 16"
-                    ]
+                    ],
+                    "resting": true
                   },
                   "per": "text 12",
                   "status": "text 14",
@@ -1055,7 +1073,8 @@
                     "attackKinds": [
                       "text 27",
                       "text 28"
-                    ]
+                    ],
+                    "resting": true
                   },
                   "per": "text 24",
                   "status": "text 26",
@@ -1111,7 +1130,8 @@
                 "attackKinds": [
                   "text 9",
                   "text 10"
-                ]
+                ],
+                "resting": true
               },
               "chance": 101.25,
               "turns": 108,
@@ -1134,6 +1154,126 @@
           "key": "key 49",
           "name": "Effect",
           "effect": {
+            "$type": "battle.effect.spell-guard",
+            "reflectPercent": 102.25,
+            "manaPercent": 101.25
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 50",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.hit-guard",
+            "overMaxHpPercent": 101.25
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 51",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.debuff-guard"
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 52",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.death-guard",
+            "healing": 101.25
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 53",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.images",
+            "catchPercent": 101.25,
+            "left": 102
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 54",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.draw-spells",
+            "elements": [
+              "text 1",
+              "text 2"
+            ],
+            "percent": 104.25,
+            "manaPercent": 103.25
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 55",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.link",
+            "onto": "text 3",
+            "percent": 104.25,
+            "elements": [
+              "text 1",
+              "text 2"
+            ],
+            "moves": true,
+            "linked": true
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 56",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.cowering"
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 57",
+          "name": "Effect",
+          "effect": {
+            "$type": "battle.effect.rest",
+            "from": "text 1"
+          },
+          "begins": 0,
+          "unpreventable": false,
+          "incurable": false,
+          "aftermath": []
+        },
+        {
+          "key": "key 58",
+          "name": "Effect",
+          "effect": {
             "$type": "battle.effect.stands",
             "part": {
               "$type": "spell.damage",
@@ -1154,7 +1294,7 @@
           "aftermath": []
         },
         {
-          "key": "key 50",
+          "key": "key 59",
           "name": "Effect",
           "effect": {
             "$type": "battle.effect.each-hit-flat",
@@ -1166,134 +1306,67 @@
           "aftermath": []
         }
       ],
-      "barrier": 124.25,
+      "barrier": 172.25,
       "waiting": {
-        "roots": 455.25,
-        "stagger": 457.25,
-        "traps": 458.25,
-        "spells": 456.25
+        "roots": 505.25,
+        "stagger": 507.25,
+        "traps": 508.25,
+        "spells": 506.25
       },
       "classes": {
         "skills": {
-          "text 34": {
+          "text 82": {
             "running": true,
-            "ends": 137,
-            "attacksLeft": 136,
-            "uses": 139,
-            "usedInTurn": 138
+            "ends": 185,
+            "attacksLeft": 184,
+            "uses": 187,
+            "usedInTurn": 186
           },
-          "text 35": {
+          "text 83": {
             "running": true,
-            "ends": 141,
-            "attacksLeft": 140,
-            "uses": 143,
-            "usedInTurn": 142
+            "ends": 189,
+            "attacksLeft": 188,
+            "uses": 191,
+            "usedInTurn": 190
           }
         },
-        "ki": 129.25,
-        "bloodSupplies": 127,
+        "ki": 177.25,
+        "bloodSupplies": 175,
         "resting": [
-          "text 31",
-          "text 32"
+          "text 79",
+          "text 80"
         ],
         "struckLastTurn": [
-          "text 44",
-          "text 45"
+          "text 92",
+          "text 93"
         ],
         "struckThisTurn": [
-          "text 46",
-          "text 47"
+          "text 94",
+          "text 95"
         ],
-        "echoTurn": 128,
-        "riposteTurn": 133,
-        "refundTurn": 130
+        "echoTurn": 176,
+        "riposteTurn": 181,
+        "refundTurn": 178
       },
       "passives": [
         {
-          "id": "text 145",
-          "name": "text 146",
+          "id": "text 195",
+          "name": "text 196",
           "effects": [
             {
               "effect": {
                 "$type": "effect.incoming-attack-damage-percent",
-                "amount": 211.25,
+                "amount": 261.25,
                 "attackKinds": [
                   "melee"
                 ],
                 "hits": 0
               },
-              "recipient": "text 114",
+              "recipient": "text 164",
               "races": [
-                "text 112",
-                "text 113"
+                "text 162",
+                "text 163"
               ],
-              "while": {
-                "armorTypes": [
-                  "text 115",
-                  "text 116"
-                ],
-                "notArmorTypes": [
-                  "text 123",
-                  "text 124"
-                ],
-                "weaponType": "text 126",
-                "fencer": true,
-                "enemyRaces": [
-                  "text 120",
-                  "text 121"
-                ],
-                "enemiesAtLeast": 218,
-                "enemiesAtMost": 219,
-                "alone": true,
-                "hpBelowPercent": 222.25,
-                "stance": "text 125",
-                "artifactsAtLeast": 217,
-                "world": "text 127"
-              }
-            },
-            {
-              "effect": {
-                "$type": "effect.incoming-attack-damage-percent",
-                "amount": 228.25,
-                "attackKinds": [
-                  "melee"
-                ],
-                "hits": 0
-              },
-              "recipient": "text 131",
-              "races": [
-                "text 129",
-                "text 130"
-              ],
-              "while": {
-                "armorTypes": [
-                  "text 132",
-                  "text 133"
-                ],
-                "notArmorTypes": [
-                  "text 140",
-                  "text 141"
-                ],
-                "weaponType": "text 143",
-                "fencer": true,
-                "enemyRaces": [
-                  "text 137",
-                  "text 138"
-                ],
-                "enemiesAtLeast": 235,
-                "enemiesAtMost": 236,
-                "alone": true,
-                "hpBelowPercent": 239.25,
-                "stance": "text 142",
-                "artifactsAtLeast": 234,
-                "world": "text 144"
-              }
-            }
-          ],
-          "triggers": [
-            {
-              "when": "text 164",
-              "thresholdPercent": 263.25,
               "while": {
                 "armorTypes": [
                   "text 165",
@@ -1316,186 +1389,253 @@
                 "stance": "text 175",
                 "artifactsAtLeast": 267,
                 "world": "text 177"
+              }
+            },
+            {
+              "effect": {
+                "$type": "effect.incoming-attack-damage-percent",
+                "amount": 278.25,
+                "attackKinds": [
+                  "melee"
+                ],
+                "hits": 0
+              },
+              "recipient": "text 181",
+              "races": [
+                "text 179",
+                "text 180"
+              ],
+              "while": {
+                "armorTypes": [
+                  "text 182",
+                  "text 183"
+                ],
+                "notArmorTypes": [
+                  "text 190",
+                  "text 191"
+                ],
+                "weaponType": "text 193",
+                "fencer": true,
+                "enemyRaces": [
+                  "text 187",
+                  "text 188"
+                ],
+                "enemiesAtLeast": 285,
+                "enemiesAtMost": 286,
+                "alone": true,
+                "hpBelowPercent": 289.25,
+                "stance": "text 192",
+                "artifactsAtLeast": 284,
+                "world": "text 194"
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "when": "text 214",
+              "thresholdPercent": 313.25,
+              "while": {
+                "armorTypes": [
+                  "text 215",
+                  "text 216"
+                ],
+                "notArmorTypes": [
+                  "text 223",
+                  "text 224"
+                ],
+                "weaponType": "text 226",
+                "fencer": true,
+                "enemyRaces": [
+                  "text 220",
+                  "text 221"
+                ],
+                "enemiesAtLeast": 318,
+                "enemiesAtMost": 319,
+                "alone": true,
+                "hpBelowPercent": 322.25,
+                "stance": "text 225",
+                "artifactsAtLeast": 317,
+                "world": "text 227"
               },
               "races": [
-                "text 161",
-                "text 162"
+                "text 211",
+                "text 212"
               ],
               "effects": [
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 252.25,
+                    "amount": 302.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 153",
-                  "durationTurns": 251,
+                  "recipient": "text 203",
+                  "durationTurns": 301,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 248.25,
+                        "amount": 298.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 247
+                      "durationTurns": 297
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 250.25,
+                        "amount": 300.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 249
+                      "durationTurns": 299
                     }
                   ]
                 },
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 259.25,
+                    "amount": 309.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 160",
-                  "durationTurns": 258,
+                  "recipient": "text 210",
+                  "durationTurns": 308,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 255.25,
+                        "amount": 305.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 254
+                      "durationTurns": 304
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 257.25,
+                        "amount": 307.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 256
+                      "durationTurns": 306
                     }
                   ]
                 }
               ]
             },
             {
-              "when": "text 195",
-              "thresholdPercent": 294.25,
+              "when": "text 245",
+              "thresholdPercent": 344.25,
               "while": {
                 "armorTypes": [
-                  "text 196",
-                  "text 197"
+                  "text 246",
+                  "text 247"
                 ],
                 "notArmorTypes": [
-                  "text 204",
-                  "text 205"
+                  "text 254",
+                  "text 255"
                 ],
-                "weaponType": "text 207",
+                "weaponType": "text 257",
                 "fencer": true,
                 "enemyRaces": [
-                  "text 201",
-                  "text 202"
+                  "text 251",
+                  "text 252"
                 ],
-                "enemiesAtLeast": 299,
-                "enemiesAtMost": 300,
+                "enemiesAtLeast": 349,
+                "enemiesAtMost": 350,
                 "alone": true,
-                "hpBelowPercent": 303.25,
-                "stance": "text 206",
-                "artifactsAtLeast": 298,
-                "world": "text 208"
+                "hpBelowPercent": 353.25,
+                "stance": "text 256",
+                "artifactsAtLeast": 348,
+                "world": "text 258"
               },
               "races": [
-                "text 192",
-                "text 193"
+                "text 242",
+                "text 243"
               ],
               "effects": [
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 283.25,
+                    "amount": 333.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 184",
-                  "durationTurns": 282,
+                  "recipient": "text 234",
+                  "durationTurns": 332,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 279.25,
+                        "amount": 329.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 278
+                      "durationTurns": 328
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 281.25,
+                        "amount": 331.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 280
+                      "durationTurns": 330
                     }
                   ]
                 },
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 290.25,
+                    "amount": 340.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 191",
-                  "durationTurns": 289,
+                  "recipient": "text 241",
+                  "durationTurns": 339,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 286.25,
+                        "amount": 336.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 285
+                      "durationTurns": 335
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 288.25,
+                        "amount": 338.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 287
+                      "durationTurns": 337
                     }
                   ]
                 }
@@ -1504,90 +1644,23 @@
           ]
         },
         {
-          "id": "text 243",
-          "name": "text 244",
+          "id": "text 293",
+          "name": "text 294",
           "effects": [
             {
               "effect": {
                 "$type": "effect.incoming-attack-damage-percent",
-                "amount": 309.25,
+                "amount": 359.25,
                 "attackKinds": [
                   "melee"
                 ],
                 "hits": 0
               },
-              "recipient": "text 212",
+              "recipient": "text 262",
               "races": [
-                "text 210",
-                "text 211"
+                "text 260",
+                "text 261"
               ],
-              "while": {
-                "armorTypes": [
-                  "text 213",
-                  "text 214"
-                ],
-                "notArmorTypes": [
-                  "text 221",
-                  "text 222"
-                ],
-                "weaponType": "text 224",
-                "fencer": true,
-                "enemyRaces": [
-                  "text 218",
-                  "text 219"
-                ],
-                "enemiesAtLeast": 316,
-                "enemiesAtMost": 317,
-                "alone": true,
-                "hpBelowPercent": 320.25,
-                "stance": "text 223",
-                "artifactsAtLeast": 315,
-                "world": "text 225"
-              }
-            },
-            {
-              "effect": {
-                "$type": "effect.incoming-attack-damage-percent",
-                "amount": 326.25,
-                "attackKinds": [
-                  "melee"
-                ],
-                "hits": 0
-              },
-              "recipient": "text 229",
-              "races": [
-                "text 227",
-                "text 228"
-              ],
-              "while": {
-                "armorTypes": [
-                  "text 230",
-                  "text 231"
-                ],
-                "notArmorTypes": [
-                  "text 238",
-                  "text 239"
-                ],
-                "weaponType": "text 241",
-                "fencer": true,
-                "enemyRaces": [
-                  "text 235",
-                  "text 236"
-                ],
-                "enemiesAtLeast": 333,
-                "enemiesAtMost": 334,
-                "alone": true,
-                "hpBelowPercent": 337.25,
-                "stance": "text 240",
-                "artifactsAtLeast": 332,
-                "world": "text 242"
-              }
-            }
-          ],
-          "triggers": [
-            {
-              "when": "text 262",
-              "thresholdPercent": 361.25,
               "while": {
                 "armorTypes": [
                   "text 263",
@@ -1610,186 +1683,253 @@
                 "stance": "text 273",
                 "artifactsAtLeast": 365,
                 "world": "text 275"
+              }
+            },
+            {
+              "effect": {
+                "$type": "effect.incoming-attack-damage-percent",
+                "amount": 376.25,
+                "attackKinds": [
+                  "melee"
+                ],
+                "hits": 0
+              },
+              "recipient": "text 279",
+              "races": [
+                "text 277",
+                "text 278"
+              ],
+              "while": {
+                "armorTypes": [
+                  "text 280",
+                  "text 281"
+                ],
+                "notArmorTypes": [
+                  "text 288",
+                  "text 289"
+                ],
+                "weaponType": "text 291",
+                "fencer": true,
+                "enemyRaces": [
+                  "text 285",
+                  "text 286"
+                ],
+                "enemiesAtLeast": 383,
+                "enemiesAtMost": 384,
+                "alone": true,
+                "hpBelowPercent": 387.25,
+                "stance": "text 290",
+                "artifactsAtLeast": 382,
+                "world": "text 292"
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "when": "text 312",
+              "thresholdPercent": 411.25,
+              "while": {
+                "armorTypes": [
+                  "text 313",
+                  "text 314"
+                ],
+                "notArmorTypes": [
+                  "text 321",
+                  "text 322"
+                ],
+                "weaponType": "text 324",
+                "fencer": true,
+                "enemyRaces": [
+                  "text 318",
+                  "text 319"
+                ],
+                "enemiesAtLeast": 416,
+                "enemiesAtMost": 417,
+                "alone": true,
+                "hpBelowPercent": 420.25,
+                "stance": "text 323",
+                "artifactsAtLeast": 415,
+                "world": "text 325"
               },
               "races": [
-                "text 259",
-                "text 260"
+                "text 309",
+                "text 310"
               ],
               "effects": [
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 350.25,
+                    "amount": 400.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 251",
-                  "durationTurns": 349,
+                  "recipient": "text 301",
+                  "durationTurns": 399,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 346.25,
+                        "amount": 396.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 345
+                      "durationTurns": 395
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 348.25,
+                        "amount": 398.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 347
+                      "durationTurns": 397
                     }
                   ]
                 },
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 357.25,
+                    "amount": 407.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 258",
-                  "durationTurns": 356,
+                  "recipient": "text 308",
+                  "durationTurns": 406,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 353.25,
+                        "amount": 403.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 352
+                      "durationTurns": 402
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 355.25,
+                        "amount": 405.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 354
+                      "durationTurns": 404
                     }
                   ]
                 }
               ]
             },
             {
-              "when": "text 293",
-              "thresholdPercent": 392.25,
+              "when": "text 343",
+              "thresholdPercent": 442.25,
               "while": {
                 "armorTypes": [
-                  "text 294",
-                  "text 295"
+                  "text 344",
+                  "text 345"
                 ],
                 "notArmorTypes": [
-                  "text 302",
-                  "text 303"
+                  "text 352",
+                  "text 353"
                 ],
-                "weaponType": "text 305",
+                "weaponType": "text 355",
                 "fencer": true,
                 "enemyRaces": [
-                  "text 299",
-                  "text 300"
+                  "text 349",
+                  "text 350"
                 ],
-                "enemiesAtLeast": 397,
-                "enemiesAtMost": 398,
+                "enemiesAtLeast": 447,
+                "enemiesAtMost": 448,
                 "alone": true,
-                "hpBelowPercent": 401.25,
-                "stance": "text 304",
-                "artifactsAtLeast": 396,
-                "world": "text 306"
+                "hpBelowPercent": 451.25,
+                "stance": "text 354",
+                "artifactsAtLeast": 446,
+                "world": "text 356"
               },
               "races": [
-                "text 290",
-                "text 291"
+                "text 340",
+                "text 341"
               ],
               "effects": [
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 381.25,
+                    "amount": 431.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 282",
-                  "durationTurns": 380,
+                  "recipient": "text 332",
+                  "durationTurns": 430,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 377.25,
+                        "amount": 427.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 376
+                      "durationTurns": 426
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 379.25,
+                        "amount": 429.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 378
+                      "durationTurns": 428
                     }
                   ]
                 },
                 {
                   "effect": {
                     "$type": "effect.incoming-attack-damage-percent",
-                    "amount": 388.25,
+                    "amount": 438.25,
                     "attackKinds": [
                       "melee"
                     ],
                     "hits": 0
                   },
-                  "recipient": "text 289",
-                  "durationTurns": 387,
+                  "recipient": "text 339",
+                  "durationTurns": 437,
                   "aftermath": [
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 384.25,
+                        "amount": 434.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 383
+                      "durationTurns": 433
                     },
                     {
                       "effect": {
                         "$type": "effect.incoming-attack-damage-percent",
-                        "amount": 386.25,
+                        "amount": 436.25,
                         "attackKinds": [
                           "melee"
                         ],
                         "hits": 0
                       },
-                      "durationTurns": 385
+                      "durationTurns": 435
                     }
                   ]
                 }
@@ -1799,62 +1939,62 @@
         }
       ],
       "tally": {
-        "hitsWithoutCrit": 421,
-        "critsInARow": 418,
-        "countedAttacks": 417,
-        "evadedPercent": 420.25,
-        "defyChance": 419.25,
-        "season": 426,
-        "kills": 422,
+        "hitsWithoutCrit": 471,
+        "critsInARow": 468,
+        "countedAttacks": 467,
+        "evadedPercent": 470.25,
+        "defyChance": 469.25,
+        "season": 476,
+        "kills": 472,
         "once": [
-          "text 324",
-          "text 325"
+          "text 374",
+          "text 375"
         ],
         "charges": {
-          "text 313": 415,
-          "text 314": 416
+          "text 363": 465,
+          "text 364": 466
         },
-        "lastSpell": "text 323",
-        "castsInARow": 412,
+        "lastSpell": "text 373",
+        "castsInARow": 462,
         "castsByElement": {
-          "text 308": 410,
-          "text 309": 411
+          "text 358": 460,
+          "text 359": 461
         }
       },
       "memory": {
-        "focus": "text 95",
-        "plan": "text 106",
+        "focus": "text 145",
+        "plan": "text 156",
         "history": [
           {
-            "key": "text 97",
+            "key": "text 147",
             "kind": "skill",
-            "turn": 200,
-            "phase": 198,
-            "target": "text 99",
-            "damage": 196.25
+            "turn": 250,
+            "phase": 248,
+            "target": "text 149",
+            "damage": 246.25
           },
           {
-            "key": "text 102",
+            "key": "text 152",
             "kind": "skill",
-            "turn": 205,
-            "phase": 203,
-            "target": "text 104",
-            "damage": 201.25
+            "turn": 255,
+            "phase": 253,
+            "target": "text 154",
+            "damage": 251.25
           }
         ]
       },
-      "damageSum": 152.25,
+      "damageSum": 200.25,
       "damageHistory": [
         {
-          "element": "text 48",
-          "turn": 149
+          "element": "text 96",
+          "turn": 197
         },
         {
-          "element": "text 50",
-          "turn": 151
+          "element": "text 98",
+          "turn": 199
         }
       ],
-      "calledWith": "text 26"
+      "calledWith": "text 74"
     }
   ],
   "current": "text 23",
@@ -1870,23 +2010,23 @@
     }
   },
   "plumes": {
-    "text 699": {
-      "fallen": "text 703",
-      "percent": 804.25,
+    "text 751": {
+      "fallen": "text 755",
+      "percent": 856.25,
       "cause": {
         "kind": "spell",
-        "id": "text 701",
-        "name": "text 702"
+        "id": "text 753",
+        "name": "text 754"
       },
       "waits": true
     },
-    "text 700": {
-      "fallen": "text 707",
-      "percent": 808.25,
+    "text 752": {
+      "fallen": "text 759",
+      "percent": 860.25,
       "cause": {
         "kind": "spell",
-        "id": "text 705",
-        "name": "text 706"
+        "id": "text 757",
+        "name": "text 758"
       },
       "waits": true
     }
@@ -1919,48 +2059,148 @@
       "manaCost": 116.25
     }
   ],
-  "summoned": 819,
+  "summoned": 871,
   "armorBreaks": 118,
   "outcome": "escaped",
   "spoils": {
-    "experience": 809.25,
+    "experience": 861.25,
     "learned": {
-      "text 710": 812.25,
-      "text 711": 813.25
+      "text 762": 864.25,
+      "text 763": 865.25
     },
-    "silver": 818.25,
+    "silver": 870.25,
     "loot": [
       {
-        "item": "text 715",
-        "from": "text 714"
+        "item": "text 767",
+        "from": "text 766"
       },
       {
-        "item": "text 717",
-        "from": "text 716"
+        "item": "text 769",
+        "from": "text 768"
       }
     ]
   },
   "weather": {
-    "place": "text 720",
+    "place": "text 772",
     "set": {
-      "kind": "text 723",
-      "by": "text 721",
-      "ends": 822
+      "kind": "text 775",
+      "by": "text 773",
+      "ends": 874
     }
   },
   "page": {
-    "target": "text 698",
-    "escapeChance": 795.25,
+    "target": "text 750",
+    "escapeChance": 847.25,
     "log": [
       {
         "kind": "result",
-        "text": "text 696"
+        "text": "text 748"
       },
       {
         "kind": "result",
-        "text": "text 697"
+        "text": "text 749"
       }
     ],
-    "endedIn": "text 694"
-  }
+    "endedIn": "text 746"
+  },
+  "fields": [
+    {
+      "spell": "text 47",
+      "name": "text 32",
+      "part": {
+        "to": "text 34",
+        "when": {
+          "status": "text 41",
+          "without": "text 42",
+          "hpBelowPercent": 138.25,
+          "races": [
+            "text 39",
+            "text 40"
+          ],
+          "noBuff": true,
+          "defeated": true,
+          "resisted": true,
+          "attackKinds": [
+            "text 36",
+            "text 37"
+          ],
+          "resting": true
+        },
+        "chance": 133.25,
+        "turns": 135,
+        "while": [
+          {
+            "$type": "spell.damage",
+            "to": "text 43",
+            "percent": 144.25
+          },
+          {
+            "$type": "spell.damage",
+            "to": "text 45",
+            "percent": 146.25
+          }
+        ]
+      },
+      "cast": {
+        "element": "text 25",
+        "power": 129.25,
+        "mana": 126,
+        "place": 128,
+        "penetration": 127.25
+      },
+      "caster": "text 30",
+      "side": "enemies",
+      "by": "text 24",
+      "ends": 131
+    },
+    {
+      "spell": "text 71",
+      "name": "text 56",
+      "part": {
+        "to": "text 58",
+        "when": {
+          "status": "text 65",
+          "without": "text 66",
+          "hpBelowPercent": 162.25,
+          "races": [
+            "text 63",
+            "text 64"
+          ],
+          "noBuff": true,
+          "defeated": true,
+          "resisted": true,
+          "attackKinds": [
+            "text 60",
+            "text 61"
+          ],
+          "resting": true
+        },
+        "chance": 157.25,
+        "turns": 159,
+        "while": [
+          {
+            "$type": "spell.damage",
+            "to": "text 67",
+            "percent": 168.25
+          },
+          {
+            "$type": "spell.damage",
+            "to": "text 69",
+            "percent": 170.25
+          }
+        ]
+      },
+      "cast": {
+        "element": "text 49",
+        "power": 153.25,
+        "mana": 150,
+        "place": 152,
+        "penetration": 151.25
+      },
+      "caster": "text 54",
+      "side": "enemies",
+      "by": "text 48",
+      "ends": 155
+    }
+  ]
 }

@@ -128,6 +128,10 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                     (open is { Kind: BeatKind.Loose } ? open : Begin(new(BeatKind.Loose))).Parts[^1].Events.Add(lost);
                     open = null;
                     continue;
+                // Whoever has the stance already stands as they stand: it is nobody's action, only the log tells it (GM5-201).
+                case StanceTaken { Again: true }:
+                    Begin(new(BeatKind.Loose)).Parts[^1].Events.Add(e);
+                    continue;
                 case RoseAgain rose when rises && open?.Parts.Any(part => part.Events.Any(earlier => earlier is Fell fell && fell.Fighter == rose.Fighter)) == true:
                     open = null;
                     break;

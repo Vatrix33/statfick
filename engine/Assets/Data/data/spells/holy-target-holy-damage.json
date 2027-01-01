@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1
+  },
+  "name": "Holy Target",
+  "element": "holy",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1475,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.46,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": 20,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ],
+        "hits": 2
+      }
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "mana"
+  ],
+  "description": "Mark one enemy with holy light for {power} Holy damage; the next two weapon attacks against it deal {amount} more.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 800
+}

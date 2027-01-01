@@ -2,11 +2,12 @@ using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Data.World;
 
 namespace Statventure.Game.Tests;
 
 /// <summary>One step of an old visit to an inn or a camp: the party and the place as the old game had them before it, and what it did.</summary>
-sealed record OldRestStep(string Name, JsonElement Action, JsonElement Step, JsonElement Max, ActorSheet Hero, IReadOnlyList<Drinker> Companions, RestPlace? Place, double KeepChance);
+sealed record OldRestStep(string Name, JsonElement Action, JsonElement Step, JsonElement Max, ActorSheet Hero, IReadOnlyList<Drinker> Companions, RestPlace? Place, double KeepChance, double Walked);
 
 /// <summary>The old game's visits to its inns and its camps (the oracle's <c>town-rest</c>), step by step.</summary>
 static class OldRests
@@ -30,7 +31,7 @@ static class OldRests
             var chance = Keepers.Where(keeper => levels.GetValueOrDefault(keeper.Key) >= keeper.Value.Level).Sum(keeper => keeper.Value.Chance);
             foreach (var (action, step) in input.GetProperty("actions").EnumerateArray().Zip(output.GetProperty("steps").EnumerateArray()))
             {
-                yield return new(input.GetProperty("name").GetString()!, action, step, start.GetProperty("max"), hero, companions, place, chance);
+                yield return new(input.GetProperty("name").GetString()!, action, step, start.GetProperty("max"), hero, companions, place, chance, person.TryGetProperty("walked", out var walked) ? walked.GetDouble() : 0);
                 (hero, companions) = (After(hero, step), After(companions, step));
             }
         }
@@ -101,7 +102,7 @@ public class OldRestTests
     {
         var rules = new RestRules(Context);
         var differs = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var (rests, camps, refused, classes) = (0, 0, 0, 0);
+        var (rests, camps, refused, classes, rested) = (0, 0, 0, 0, 0);
         foreach (var old in OldRests.Steps())
         {
             var what = old.Action.GetProperty("do").GetString();
@@ -123,6 +124,12 @@ public class OldRestTests
             _ = what == "rest" ? rests++ : camps++;
             Assert.Equal((name, what == "rest" ? 600 : 480), (name, ours.Minutes));
             Assert.Equal((name, said.GetString()!.Contains("recovered", StringComparison.Ordinal)), (name, ours.Kept));
+            // The world remembers where (the kilometres walked are those of then).
+            if (old.Step.TryGetProperty("restedAt", out var where))
+            {
+                rested++;
+                Assert.Equal((name, where.GetDouble()), (name, new WorldState { Km = old.Walked }.Rested().LastRestKm));
+            }
 
             var (theirs, others) = (OldRests.After(old.Hero, old.Step), OldRests.After(old.Companions, old.Step));
             if (theirs.GearOrEmpty.Favourites.Count > ours.Hero.GearOrEmpty.Favourites.Count)

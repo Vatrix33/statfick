@@ -53,7 +53,8 @@ public sealed partial class ItemRules
     /// plain id its Level 80 copy), a masterwork artifact at a level (<c>&lt;base&gt;-lv&lt;N&gt;</c>, 1–200), then what the forge builds of a forged
     /// piece's, a rune's, a placeholder's or a masterwork template's id; none for any other id. An id the old forge threw on
     /// (<see cref="ForgeRulesException"/>: a maker with no part of that kind, a masterwork's parts in the wrong grammar) is none
-    /// here too, an unavailable item where the old page stopped with an error (reported, step 12).
+    /// here too, an unavailable item where the old page stopped with an error (reported, step 12). So is one of a type the data hasn't (a
+    /// staff whose file can't be read): a save that names it opens all the same.
     /// </summary>
     public GameItem? Get(string? id)
     {
@@ -143,7 +144,7 @@ public sealed partial class ItemRules
             {
                 return Forge.Item(id) is { } built ? FromForge(built) : null;
             }
-            catch (ForgeRulesException)
+            catch (Exception e) when (e is ForgeRulesException or KeyNotFoundException)
             {
                 return null;
             }

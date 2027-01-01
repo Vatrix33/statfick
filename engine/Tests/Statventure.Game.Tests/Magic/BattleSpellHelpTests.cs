@@ -46,6 +46,29 @@ public class BattleSpellHelpTests
         Assert.Equal("friend 420", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30) with { Percent = 5, More = [More(20)] }));
     }
 
+    /// <summary>
+    /// Whoever is Withered gets 30% less of a healing. Purifying Spring cures, then heals, so they get the whole of it; Cryostasis heals as its ice ends, "and all their debuffs end" behind that. Its hold is step A13's: here its
+    /// two parts are cast by themselves.
+    /// </summary>
+    [Fact]
+    public void ACureBehindTheHealingComesTooLateForIt()
+    {
+        (double Healed, int Left, double Max) Of(Spell spell)
+        {
+            var (friend, foe) = (Friend(), Foe());
+            var table = Begun(spell, Hero(), friend, foe);
+            Hurt(friend, 1);
+            table.Lay(foe, friend, Sure("withered", 3));
+            // Which debuff goes next is drawn, among one too.
+            return (Healed(table.Cast(spell.Target == Spell.Nobody ? null : friend, 0), "friend"), friend.Effects.Count, friend.MaxHp!.Value);
+        }
+        var (healed, left, _) = Of(Known("purifying-spring-water-support"));
+        Assert.Equal((1000, 0), (healed, left));
+        var thaws = Known("cryostasis-ice-support").Parts.Single().Parts.OfType<SpellPart.Trigger>().Single().Then;
+        (healed, left, var max) = Of(Casts(Spell.Ally, [.. thaws.Select(part => part with { To = SpellPart.Ally })]));
+        Assert.Equal((Math.Floor(max * 0.25 * 0.7), 0), (healed, left));
+    }
+
     /// <summary>A Battle Standard is passed by as healing is shared out, and is never "your most wounded ally"; what heals every ally heals it too (GM7-85).</summary>
     [Fact]
     public void AStandardTakesNoPartOfAHealing()

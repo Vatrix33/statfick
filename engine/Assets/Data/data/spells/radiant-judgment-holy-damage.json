@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Radiant Judgment",
+  "element": "holy",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 36,
+  "priceSilver": 3350,
+  "power": {
+    "base": 12,
+    "primary": "wisdom",
+    "primaryRatio": 0.69,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.2
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 80,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Call down judgment on one enemy for {power} Holy damage, {more} more against Devils, Demons and Undead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1260
+}

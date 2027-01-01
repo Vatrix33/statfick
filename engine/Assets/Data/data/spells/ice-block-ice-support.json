@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.hold": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.damage-immune": 1,
+    "effect.debuffs-wait": 1
+  },
+  "name": "Ice Block",
+  "element": "ice",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 2,
+  "mana": 25,
+  "priceSilver": 3300,
+  "parts": [
+    {
+      "$type": "spell.hold",
+      "to": "self",
+      "as": "ice",
+      "turns": 1,
+      "while": [
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.damage-immune"
+          }
+        },
+        {
+          "$type": "spell.lasting",
+          "to": "bearer",
+          "effect": {
+            "$type": "effect.debuffs-wait"
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana"
+  ],
+  "description": "Encase yourself in a block of ice: you take no damage until the end of your next turn, but you can't act on it. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1211
+}

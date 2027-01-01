@@ -61,6 +61,17 @@ public class BattleTextsTests
         Assert.Equal(Nameless, BattleTexts.Use(new Data.Items.ItemConsumable(), Refusal.Forbidden, s.Battle, s.Battle.Current));
     }
 
+    /// <summary>Images say how many there still are, before their turns (Ice Mirror, GM7 step A11).</summary>
+    [Theory]
+    [InlineData(2, 3, "Ice Mirror · 2 images · 3 turns")]
+    [InlineData(1, 1, "Ice Mirror · 1 image · 1 turn")]
+    [InlineData(1, null, "Ice Mirror · 1 image")]
+    public void ImagesSayHowManyThereAre(int images, int? turns, string named)
+    {
+        var hero = ElementScenes.Hero();
+        Assert.Equal(named, BattleTexts.Effect(new("spell:x", "Ice Mirror", new BattleEffect.Images(50, images)) { Ends = hero.Turns + turns }, hero, acting: true));
+    }
+
     [Theory]
     // One that ends with the bearer's tenth turn: during its eighth three are left (8, 9, 10), after it two.
     [InlineData(10, 8, true, 3)]

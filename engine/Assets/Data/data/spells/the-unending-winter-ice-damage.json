@@ -1,0 +1,61 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "The Unending Winter",
+  "element": "ice",
+  "tier": 10,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 350,
+  "priceSilver": 65000,
+  "power": {
+    "base": 38,
+    "primary": "intelligence",
+    "primaryRatio": 2.21,
+    "secondary": "mind",
+    "secondaryRatio": 0.63
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "frozen"
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-enemies",
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "speed",
+        "amount": -40
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Bring the unending winter on all enemies for {power} Ice damage: every one of them freezes, and their Speed drops by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3760
+}

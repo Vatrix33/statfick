@@ -138,7 +138,7 @@ public sealed class WorldTables
     {
         try
         {
-            return data.IsRecord(path) ? data.Load<T>(path) : null;
+            return data.Exists(path) && data.IsRecord(path) ? data.Load<T>(path) : null;
         }
         catch (DataFileException)
         {

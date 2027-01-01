@@ -155,7 +155,7 @@ public sealed partial class Battle
         var percent = Worn<IncomingRaceDamagePercent>(ward => ward.RaceIds.Contains(hit.By.Sheet.Race ?? ""), ward => ward.Amount)
             + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
             + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0)
-            + ClassTakenPercent(hit, target) + ElementTakenPercent(target, elements, hit.SecondShare, hit.Kind) + DealtPercent(hit, target);
+            + ClassTakenPercent(hit, target) + ElementTakenPercent(target, elements, hit.SecondShare, hit.Kind) + DealtPercent(hit, target) + RodPercent(hit, target);
         if (hit.OfWeapon)
             percent += Total<BattleEffect.WeaponDamageTakenPercent>(target, effect => effect.Amount);
         if (!hit.Settled)
@@ -191,8 +191,12 @@ public sealed partial class Battle
     /// then the fall if it was the last, then the traps a spell sets off. Nothing happens to the fallen (fault 20). Gives the HP
     /// lost.
     /// </summary>
-    double Hurt(Hit hit, Fighter target)
+    double Hurt(Hit hit, Fighter target) => Hurt(hit, target, out _);
+
+    /// <summary>The same, and whether a guard has turned the hit aside (<see cref="Unguarded"/>).</summary>
+    double Hurt(Hit hit, Fighter target, out bool stopped)
     {
+        stopped = false;
         if (!target.Alive)
             return 0;
         Strikes(hit.By, hit.Kind);
@@ -202,11 +206,11 @@ public sealed partial class Battle
         var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null && !_foretelling ? SplitLight(hit, target) : ExpectedLight(hit, target);
         if (saver is null)
             amount = Calmed(hit, target, amount);
-        // (Whose barriers don't count holds for this hit alone: what answers it meets them.)
-        var outer = _pastBarriersOf;
-        _pastBarriersOf = hit.PastBarriers ? target : null;
-        var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
-        _pastBarriersOf = outer;
+        // (Whose barriers don't count holds for this hit alone: what answers it meets them. So does which hit it is.)
+        var (outer, before) = (_pastBarriersOf, _landing);
+        (_pastBarriersOf, _landing) = (hit.PastBarriers ? target : null, hit);
+        var lost = Soak(target, Unguarded(hit, target, amount - TurnBack(hit, target, amount), out stopped), hit.Elements, hit.Cause, hit.By);
+        (_pastBarriersOf, _landing) = (outer, before);
         if (lost > 0 && first)
         {
             hit.By.Tally = hit.By.Tally.Mark(FighterTally.FirstStrikeMade);
@@ -216,6 +220,8 @@ public sealed partial class Battle
             AnswerHit(hit, target, lost);
         if (lost > 0)
             ClassesAnswer(hit, target, lost, saver, ender);
+        if (!stopped)
+            Wake(target);
         Settle(target, hit.Elements, hit.By);
         if (hit.Kind == HitKind.Spell)
             SpringTraps(hit.By, target);

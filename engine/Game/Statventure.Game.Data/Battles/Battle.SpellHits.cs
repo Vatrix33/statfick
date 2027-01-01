@@ -65,7 +65,7 @@ public sealed partial class Battle
         var damage = cast.DealtTo.Where(struck => Holds(drain.When, struck.Key, cast)).Sum(struck => struck.Value);
         if (damage <= 0 || drain.Chance is { } chance && !Roll(chance))
             return;
-        Heal(cast.Caster, SpellNumbers.Down(damage * (drain.Percent ?? 0) / 100), cast.Cause, cast.Caster);
+        Heal(cast.Caster, SpellNumbers.Down(Drained(cast.Caster, damage * (drain.Percent ?? 0) / 100)), cast.Cause, cast.Caster);
         RestoreMana(cast.Caster, SpellNumbers.Down(damage * (drain.ManaPercent ?? 0) / 100), cast.Cause);
     }
 
@@ -109,8 +109,9 @@ public sealed partial class Battle
     }
 
     // What a spell can end or steal (GM7-81), and a class's skill end (GM7-106): everything helpful that was put on somebody, a barrier, HP each turn, a ward, a charge and an answer too. Not what nothing takes away (a season's), a status
-    // (Blessed, or what a thawed one is spared), what a fighter does or is (a stance, a guard, a trap it laid, a duel, a foretelling), nor a taunt, which helps the others.
-    static bool IsBuff(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is not (BattleEffect.Status or BattleEffect.StatusWard { LostTurnsDontCount: true } or BattleEffect.Season
+    // (Blessed, or what a thawed one is spared), what a fighter does or is (a stance, a guard, a trap it laid, a duel, a foretelling), nor a taunt, which helps the others. What holds as long as a barrier stands is
+    // no buff of its own: it goes where the barrier goes.
+    static bool IsBuff(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.With is null && timed.Effect is not (BattleEffect.Status or BattleEffect.StatusWard { LostTurnsDontCount: true } or BattleEffect.Season
         or BattleEffect.Stanced or BattleEffect.Guarded or BattleEffect.Trap or BattleEffect.Duel or BattleEffect.Foretold or BattleEffect.Held { Effect: TauntChance });
 
     // Good effects end, the newest first. Stolen, the caster has them for as many turns as were left.
@@ -121,15 +122,31 @@ public sealed partial class Battle
         // A hit has done something without it; what comes later says nothing of finding none.
         if (good.Count == 0 && !cast.Struck.Contains(one) && cast.At is null)
             Tell(new NothingToDispel(one.Id, cast.Cause));
+        var last = new List<Last>();
         foreach (var timed in good)
         {
-            var left = TurnsLeft(one, timed);
+            var stolen = Take(timed, null);
+            if (!HasCompany(timed))
+                continue;
+            // What holds as long as a barrier stands or a hold lasts, and what waits for its end, goes with it: to the thief, if they bear it now, or it is over.
+            if (stolen is not null && Bears(caster, stolen))
+                foreach (var its in one.Effects.Where(its => its.With == TieOf(one.Id, timed.Key)).ToList())
+                    Take(its, TieOf(caster.Id, timed.Key));
+            EndCompany(one, timed.Key, last);
+        }
+        PlayLast(last);
+
+        // Gives what the caster would have of it; none: nobody has it any more.
+        TimedEffect? Take(TimedEffect timed, string? with)
+        {
+            var stolen = dispel.Steals ? timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, TurnsLeft(one, timed)), By = caster.Id, With = with } : null;
             one.Effects = [.. one.Effects.Where(other => !ReferenceEquals(other, timed))];
-            Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = dispel.Steals ? caster.Id : null });
-            if (dispel.Steals)
-                Afflict(caster, timed with { Ends = timed.Ends is null ? null : EndsAfter(caster, timed.Effect, left), By = caster.Id }, new Source(timed.Key, cast.Cause) { NeverWorse = true });
+            Tell(new EffectDispelled(one.Id, timed, cast.Cause) { StolenBy = stolen is null ? null : caster.Id });
+            if (stolen is not null)
+                Afflict(caster, stolen, new Source(timed.Key, cast.Cause) { NeverWorse = true });
             if (ChangesMaxHp(timed))
                 LoseSurplus(one, Of(timed));
+            return stolen;
         }
     }
 
@@ -145,14 +162,15 @@ public sealed partial class Battle
                 continue;
             // Whoever guards somebody may step in; whom the spell is meant for alone was asked before it began.
             var struck = attack.To == SpellPart.Target ? foe : Redirected(caster, foe, KindOf(weapon));
-            if (!Strike(caster, struck, weapon, false, factor, LetGo(caster)))
+            if (!Strike(caster, struck, weapon, false, factor, LetGo(caster), out var stopped))
             {
                 Missed(caster, struck, weapon);
                 continue;
             }
             cast.Struck.Add(struck);
-            if (caster.Alive && attack.WeaponPercent > 0)
-                Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck)]);
+            if (!stopped && caster.Alive && attack.WeaponPercent > 0)
+                Count(cast, [struck], [Hurt(new(NumbersOf(caster, weapon).Power * factor * attack.WeaponPercent / 100, [cast.Numbers.Spell.Element], HitKind.Extra, caster, cast.Cause) { Charge = LetGo(caster) }, struck, out stopped)]);
+            cast.Landed(struck, stopped);
         }
         AttackOver(caster, weapon, ranForIt);
     }

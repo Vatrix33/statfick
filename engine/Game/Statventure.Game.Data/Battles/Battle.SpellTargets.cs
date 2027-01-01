@@ -41,7 +41,7 @@ public sealed partial class Battle
     List<Fighter> RecipientsOf(Casting cast, SpellPart part)
     {
         var (caster, picked) = (cast.Caster, cast.Target);
-        IEnumerable<Fighter> Foes() => WithinReachOf(caster).Where(foe => !cast.Missed.Contains(foe));
+        IEnumerable<Fighter> Foes() => WithinReachOf(caster).Where(foe => !cast.Missed.Contains(foe) && IsReached(cast, foe));
         IEnumerable<Fighter> Picked(bool friend, bool alive = true) => picked is not null && picked.Side == caster.Side == friend && picked.Alive == alive ? [picked] : [];
         IEnumerable<Fighter> All() => part.To switch
         {
@@ -51,8 +51,8 @@ public sealed partial class Battle
             SpellPart.AllEnemies => Foes(),
             SpellPart.OtherEnemies => Foes().Where(foe => foe != picked),
             // Any of them, whom an earlier strike missed too. Nobody aims what strikes one drawn, so it takes one in a Shadow Step as well (GM7-94).
-            SpellPart.RandomEnemy => Drawn([.. WithinReachOf(caster)]),
-            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe))]),
+            SpellPart.RandomEnemy => Found(cast, part, Drawn([.. WithinReachOf(caster).Where(foe => IsReached(cast, foe))])),
+            SpellPart.AnotherEnemy => Found(cast, part, Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe))])),
             SpellPart.AllAllies => AlliesOf(caster),
             SpellPart.OtherAllies => AlliesOf(caster).Where(ally => ally != caster),
             SpellPart.MostWoundedAlly => MostWounded(AlliesOf(caster)),
@@ -65,7 +65,8 @@ public sealed partial class Battle
             SpellPart.Summoned => cast.Caster.CalledWith is not null ? Standing(caster) : [],
             _ => cast.At is { } moment ? Standing(moment.Owner) : [caster],
         };
-        return [.. All().Where(one => Holds(part.When, one, cast))];
+        // What comes with a hit that a guard has turned aside doesn't take hold; another hit strikes (GM7-103).
+        return [.. All().Where(one => Holds(part.When, one, cast) && (part is SpellPart.Damage or SpellPart.WeaponAttack || !cast.Stopped.Contains(one)))];
 
         static IEnumerable<Fighter> Standing(Fighter? one) => one is { Alive: true } ? [one] : [];
 
@@ -76,8 +77,8 @@ public sealed partial class Battle
         static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.Where(ally => !ally.Traits.Inert).OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
     }
 
-    // Whether a condition holds for somebody as they were before the spell. Only whether it defeated somebody is asked as it is now: of one it struck themselves, for
-    // anybody else of any of those.
+    // Whether a condition holds for somebody as they were before the spell. Only what it has just done is asked as it is now, whether it defeated somebody, a boss resisted or somebody couldn't be held again yet: of one
+    // it struck themselves, for anybody else of any of those.
     static bool Holds(SpellCondition? condition, Fighter who, Casting cast)
     {
         if (condition is null)
@@ -86,12 +87,16 @@ public sealed partial class Battle
         return (condition.Status is not { } status || StatusOn(was, status) is not null) && (condition.Without is not { } without || StatusOn(was, without) is null)
             && (condition.NoBuff is not true || !was.Effects.Any(IsBuff)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
             && (condition.AttackKinds is not { Count: > 0 } kinds || cast.At?.Kind is { } kind && Counts(kinds, kind))
+            && (condition.Resisted is not true || cast.Befell(cast.Resisted, who)) && (condition.Resting is not true || cast.Befell(cast.Resting, who))
             && (condition.Defeated is not true || (cast.Struck.Contains(who) ? !who.Alive : cast.Struck.Any(struck => !struck.Alive)));
     }
 
     /// <summary>What is added to what a part does for somebody, in percent (or in points of a lasting effect): what counts, counted as it was before the spell.</summary>
     static double MoreFor(IReadOnlyList<SpellMore>? more, Fighter who, Casting cast)
     {
+        // What a guard turned back is as large as it would have been for the guard's bearer, whose it is now.
+        if (cast.TurnedBack is { } first)
+            return MoreFor(more, cast.Caster, first);
         var (before, spell) = (cast.Before, cast.Numbers.Spell);
         var (was, caster) = (before.Find(who.Id) ?? who, before.Find(cast.Caster.Id)!);
         double CountOf(SpellMore one) => one.Per switch

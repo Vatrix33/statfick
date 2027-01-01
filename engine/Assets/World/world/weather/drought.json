@@ -1,11 +1,22 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1
   },
   "name": "Drought",
   "order": 110,
   "rank": 5,
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "fire": 15,
+      "earth": 10,
+      "ice": -15,
+      "water": -15
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

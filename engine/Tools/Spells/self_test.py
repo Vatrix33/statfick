@@ -16,8 +16,8 @@ from parts.wind import SPELLS
 from words import Whole, answered, barrier, effect, hit, lasting, part, said
 
 BASIC, FIRE, WATER, EARTH = "Batch-01-Basic.md", "Batch-02-Fire.md", "Batch-03-Water.md", "Batch-04-Earth.md"
-WIND, BLOOD = "Batch-05-Wind.md", "Batch-12-Blood.md"
-NEW_BASIC, NEW_FIRE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-11-Death.md"
+WIND, ICE, BLOOD = "Batch-05-Wind.md", "Batch-07-Ice.md", "Batch-12-Blood.md"
+NEW_BASIC, NEW_FIRE, NEW_ICE, NEW_DEATH = "New-01-Basic.md", "New-02-Fire.md", "New-07-Ice.md", "New-11-Death.md"
 CURVE = "Spell-Augmentation.md"
 BOLT = "3 AP, 10 Mana; power 6 + Int ×0.33 + Wis ×0.1 (95% of the tier's reference). A 15%"  # Spell Bolt's rule line
 CANNON = "5 AP, 17 Mana; power 10 + Int ×0.56 + Wis ×0.16 (160% of the tier's reference, the 5 AP rule). Takes"  # Overcharge Cannon's
@@ -102,10 +102,13 @@ CASES = [
      "Aether Nova: its rule goes on with \" It takes 3 AP from each.\", and the parts don't"),
     ("what a spell was, in a sentence that says more", FIRE, {"on a spell). Was a heal": "on a spell). Also a heal"}, "Flame Rebirth: its rule goes on with \" Also a heal and +15% Fire"),
     ("a phrase in other words", BASIC, {BOLT + " chance to **Expose** the target": BOLT + " chance of **Exposing** the target"}, "is no phrase that {status} knows"),
+    ("a bracket of a phrase in another order", NEW_ICE, {"melee attackers have a 40% chance to be **Chilled** (1 stack, 2 turns)": "melee attackers have a 40% chance to be **Chilled** (2 turns, 1 stack)"},
+     "Frost Armor: its rule goes on with \" (2 turns, 1 stack).\""),
     ("a number that is none any more", BASIC, {"+8% for 3 turns": "+8% for some turns"}, "Reinforce: a number is expected for {turns}, and its rule has \"some turns"),
     ("another number in a rule than in its text", BASIC, {BOLT: but(BOLT, "A 15%", "A 25%")}, "Spell Bolt: its text has \"15\" where the parts have 25, {chance}", '- **Description:** "A bolt of raw Mana'),
     ("another limit of HP in a rule than in its text", WATER, {"more on a target below 30% of its HP": "more on a target below 35% of its HP"}, "Surging Cure: its text has \"30\" where the parts have 35, {hpBelow}",
      '- **Description:** "Restore [X] HP plus 5%'),
+    ("another number in a text than a part adds second", ICE, {"Chilled ones take 10% more for each stack": "Chilled ones take 15% more for each stack"}, "Shatterstorm: its text has \"15\" where the parts have 10, {more2}"),
     ("another number word in a text", BASIC, {'"Rain five bolts': '"Rain six bolts'}, "its text has \"six\" where the parts have 5, {strikes}"),
     ("a stack more in a text than two parts have together", EARTH, {"a 40% chance to Crack it twice": "a 40% chance to Crack it three times"}, "Seismic Crown: its text has \"three\" where the parts have 2, {2.stacks+3.stacks}",
      '- **Description:** "Fracture the ground'),
@@ -155,6 +158,7 @@ PARTS_CASES = [
     ("a single stack, which no record writes, as a place", "Seismic Crown", {"text": "Fracture the ground under all enemies for {power} Earth damage, Cracking each for {3.stacks} turns."}, "no part has a number for {3.stacks}"),
     ("another stack than a word says", "Seismic Crown", {"parts": lambda status, second: [hit("all-enemies"), status.on("all-enemies"), part("status", "all-enemies", status="cracked", stacks=said(2, "a second stack"), chance=second)]},
      "Batch-04-Earth.md: its text has \"twice\" where the parts have 3, {2.stacks+3.stacks}"),
+    ("a place for what nothing adds second", "Ember Lance", {"text": "Drive a lance of embers through one enemy for {power} Fire damage, {more2} more if it is Burning."}, "no part has a number for {more2}"),
     ("a place in no part", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within {2.turns} turns."}, "no part of it is {2.turns}"),
     ("a number in the text the rule doesn't name", "Mana Ward", {"text": "Wrap yourself or an ally in condensed Mana that absorbs the next {power} damage they take within <many> turns."}, "many is in its text, and its rule doesn't name it"),
     ("a power in the text of a spell without one", "Reinforce", {"text": "{power}"}, "Batch-01-Basic.md: its text has"),

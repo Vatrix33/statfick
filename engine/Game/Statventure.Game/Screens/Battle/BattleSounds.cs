@@ -127,7 +127,7 @@ sealed class BattleSounds
             TrapSprung sprung => [new(SprungOf(sprung.Trap), Answer)],
             // As the body reaches the ground.
             Fell => [new(SoundNames.Falls, times.At("death", "fall"))],
-            StanceTaken { Stance: Stance.Guard } => [new(SoundNames.GuardTaken)],
+            StanceTaken { Stance: Stance.Guard, Again: false } => [new(SoundNames.GuardTaken)],
             ItemUsed used when UseOf(item(used.Item.Id)) is { } sound => [new(sound)],
             BattleBegan => [new(SoundNames.BattleBegun)],
             TurnBegan began when hero(began.Fighter) => [new(SoundNames.HeroTurn)],

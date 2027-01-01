@@ -8,11 +8,11 @@ namespace Statventure.Game.Data.World;
 /// regions and caravans the hero has opened, the carriage and the weather's seed. The season, the date and the weather follow
 /// from the minute and the seed and aren't saved. Never changed in place; <see cref="Corrected"/> before it is first used.
 /// <para>A later milestone's part is a field of its own, null until something is in it, with a new version
-/// (World.md, "How it works", B3, says how).</para>
+/// (World.md, "How it works", B3, says how): version 2 (GM6) has the kilometres at the last rest.</para>
 /// </summary>
 [NotAPackKind]
 [Help("Where a character is in the world and when: the time, the place, the journey, what they have opened, and the weather's seed.")]
-[Record("world.state", 1)]
+[Record("world.state", 2)]
 public sealed record WorldState
 {
     /// <summary>The last minute there is (the old bound).</summary>
@@ -55,10 +55,14 @@ public sealed record WorldState
 
     [Field(14)] [Help("How many boat trips the hero has made.")] [Limits(0, double.PositiveInfinity)] public int BoatTrips { get; init; }
 
+    /// <summary>Of <see cref="Km"/>: what the classes that count the way since the last rest go by (GM8); null: the hero never rested.</summary>
+    [Field(15)] [Help("How far the hero had travelled as they last rested or camped (not set: they never did).")] [Unit("km")] [Limits(0, double.PositiveInfinity)] public double? LastRestKm { get; init; }
+
     public bool Equals(WorldState? other) =>
         other is not null && Seed == other.Seed && Minute.Equals(other.Minute) && TimeSpeed.Equals(other.TimeSpeed) && Region == other.Region && Position == other.Position
             && OnContinent == other.OnContinent && Destination == other.Destination && Route.SequenceEqual(other.Route) && Entered.SequenceEqual(other.Entered)
-            && Caravans.SequenceEqual(other.Caravans) && Carriage == other.Carriage && Km.Equals(other.Km) && CaravanTrips == other.CaravanTrips && BoatTrips == other.BoatTrips;
+            && Caravans.SequenceEqual(other.Caravans) && Carriage == other.Carriage && Km.Equals(other.Km) && CaravanTrips == other.CaravanTrips && BoatTrips == other.BoatTrips
+            && LastRestKm.Equals(other.LastRestKm);
 
     public override int GetHashCode() => HashCode.Combine(Seed, Minute, Region, Position, Destination, Route.Count);
 
@@ -96,6 +100,12 @@ public sealed record WorldState
         };
     }
 
+    /// <summary>
+    /// After a night at an inn or a camp: no journey any more, and the kilometres at the last rest are those of now (the old <c>rest</c> and
+    /// <c>camp</c>, <c>map.js</c> 984–986 and 1026–1028). The hours are the clock's.
+    /// </summary>
+    public WorldState Rested() => this with { Destination = null, Route = [], LastRestKm = Km };
+
     static IReadOnlyList<string> With(IReadOnlyList<string> ids, string id) => ids.Contains(id) ? ids : [.. ids, id];
 
     /// <summary>
@@ -107,6 +117,7 @@ public sealed record WorldState
     public WorldState Corrected(Continent continent, IReadOnlySet<string>? classes = null)
     {
         WorldPoint? destination = Destination is { IsFinite: true } end ? end : null;
+        var km = double.IsFinite(Km) ? Math.Max(0, Km) : 0;
         var corrected = (this with
         {
             Minute = double.IsFinite(Minute) ? Math.Clamp(Minute, 0, LastMinute) : continent.Record.StartMinute,
@@ -114,7 +125,9 @@ public sealed record WorldState
             Entered = [.. Entered.Where(id => continent.Find(id) != null).Distinct()],
             Caravans = [.. Caravans.Where(id => continent.Place(id)?.Kind == WorldNames.CastleCity).Distinct()],
             Carriage = Carriage?.Corrected(continent),
-            Km = double.IsFinite(Km) ? Math.Max(0, Km) : 0,
+            Km = km,
+            // Nobody rested farther on than they have come.
+            LastRestKm = LastRestKm is { } rested && double.IsFinite(rested) ? Math.Clamp(rested, 0, km) : null,
             CaravanTrips = Math.Max(0, CaravanTrips),
             BoatTrips = Math.Max(0, BoatTrips),
             Destination = destination,
@@ -172,6 +185,33 @@ public sealed record WorldState
         if (routes.Along(Standing(), Route, traveller) != null)
             return this;
         return routes.Plan(Standing(), end, traveller) is { } way ? this with { Route = [.. way.Points] } : this with { Destination = null, Route = [] };
+    }
+
+    /// <summary>Version 1 (GM4 step B3): the world without the kilometres at the last rest.</summary>
+    [Record("world.state", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public ulong Seed { get; init; }
+        [Field(2)] public double Minute { get; init; } = 480;
+        [Field(3)] public double TimeSpeed { get; init; } = 1;
+        [Field(4)] public string Region { get; init; } = "";
+        [Field(5)] public WorldPoint? Position { get; init; }
+        [Field(6)] public WorldPoint? OnContinent { get; init; }
+        [Field(7)] public WorldPoint? Destination { get; init; }
+        [Field(8)] public IReadOnlyList<WorldPoint> Route { get; init; } = [];
+        [Field(9)] public IReadOnlyList<string> Entered { get; init; } = [];
+        [Field(10)] public IReadOnlyList<string> Caravans { get; init; } = [];
+        [Field(11)] public WorldCarriage? Carriage { get; init; }
+        [Field(12)] public double Km { get; init; }
+        [Field(13)] public int CaravanTrips { get; init; }
+        [Field(14)] public int BoatTrips { get; init; }
+
+        /// <summary>Every field kept; no rest yet (nobody could take one before).</summary>
+        public WorldState Upgrade() => new()
+        {
+            Seed = Seed, Minute = Minute, TimeSpeed = TimeSpeed, Region = Region, Position = Position, OnContinent = OnContinent, Destination = Destination, Route = Route,
+            Entered = Entered, Caravans = Caravans, Carriage = Carriage, Km = Km, CaravanTrips = CaravanTrips, BoatTrips = BoatTrips,
+        };
     }
 
     /// <summary>What a rule of the game can't have made: caught when a change is saved (an opened save is corrected first).</summary>

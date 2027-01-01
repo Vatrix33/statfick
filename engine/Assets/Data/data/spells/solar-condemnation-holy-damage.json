@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.healing-disabled": 1
+  },
+  "name": "Solar Condemnation",
+  "element": "holy",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 260,
+  "priceSilver": 37000,
+  "power": {
+    "base": 43,
+    "primary": "wisdom",
+    "primaryRatio": 2.49,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.71
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 40,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.healing-disabled"
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Condemn one enemy under the sun for {power} Holy damage, {more} more against Devils, Demons and Undead; for {turns} turns nothing can heal it.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3620
+}

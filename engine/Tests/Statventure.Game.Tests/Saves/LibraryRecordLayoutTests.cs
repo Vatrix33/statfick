@@ -9,7 +9,7 @@ namespace Statventure.Game.Tests;
 /// <c>RecordLayoutTests</c>): every record type of the library has each version's layout signature recorded in
 /// Data/Records/Layouts, a changed layout without a new version fails, every version has a fixture in both forms, and a
 /// fixture of the current versions is written back to the same bytes. GM1 has one such type, the save (<c>save.game</c>
-/// version 1, GM1-P5; version 3 since GM4 step B3); each later milestone's part comes as a new version of it with a fixture of each past one.
+/// version 1, GM1-P5; version 4 since GM6-202); each later milestone's part comes as a new version of it with a fixture of each past one.
 /// </summary>
 public class LibraryRecordLayoutTests
 {
@@ -39,7 +39,7 @@ public class LibraryRecordLayoutTests
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
-    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one;
+    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the kinds of what lasts on one, 60 since GM7 step A13, which also brings the fields that lie over a battle;
     /// since GM5 step A7 what a kind of weather does in a battle, and which one a battle is in;
     /// since GM6 step C4 the look of a thing a town sells or works with, with its colours;
     /// since GM7 step A3 the spell with its 40 kinds of parts, a part's condition and what is added to it, a season's spell, and the union's 15 kinds
@@ -59,7 +59,7 @@ public class LibraryRecordLayoutTests
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.known-spell", "actor.purse", "actor.sheet", "alchemy.recipe",
              "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cast", "battle.cause",
              "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
-             "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
+             "battle.field", "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
              "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
              "battle.stage-part.hold", "battle.stage-part.light", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
              "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses", "battle.weather", "battle.weather-state",
@@ -87,7 +87,7 @@ public class LibraryRecordLayoutTests
             LibraryRecords.Types.Keys);
         Assert.Equal(259, Data.Effects.Effect.Types.Count);
         Assert.Equal(40, SpellParts.Count());
-        Assert.Equal(51, LastingEffects.Count());
+        Assert.Equal(60, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);
@@ -129,18 +129,20 @@ public class LibraryRecordLayoutTests
 
     /// <summary>
     /// The save's versions: 1 its name (GM1, frozen as <see cref="SaveGame.V1"/>), 2 the hero's sheet and look added after it (GM2-P5,
-    /// <see cref="SaveGame.V2"/>), 3 their world (GM4-P1). A later part is a version more, with one line more than the last.
+    /// <see cref="SaveGame.V2"/>), 3 their world (GM4-P1, <see cref="SaveGame.V3"/>), 4 their battle and the towns (GM6-202). A later part is a
+    /// version more, with its lines after the last.
     /// </summary>
     [Fact]
-    public void TheSavesLayoutsAreItsNameThenTheHerosSheetAndLookThenTheWorld()
+    public void TheSavesLayoutsAreItsNameThenTheHerosSheetAndLookThenTheWorldThenTheBattleAndTheTowns()
     {
         var blocks = Blocks(RecordSerializer.LayoutText(typeof(SaveGame)));
-        Assert.Equal(3, blocks.Count);
+        Assert.Equal(4, blocks.Count);
         Assert.Equal("save.game 1\n  1 name: string = \"\"", blocks[0]);
         Assert.Equal(3, blocks[1].Split('\n').Length - 1);
         Assert.StartsWith("save.game 2\n  1 name: string = \"\"\n  2 hero: actor.sheet = {\"level\":1,", blocks[1]);
         Assert.EndsWith("\n  3 look: look.hero? = null", blocks[1]);
         Assert.Equal(blocks[1].Replace("save.game 2", "save.game 3", StringComparison.Ordinal) + "\n  4 world: world.state? = null", blocks[2]);
+        Assert.Equal(blocks[2].Replace("save.game 3", "save.game 4", StringComparison.Ordinal) + "\n  5 battle: battle.state? = null\n  6 towns: town.state? = null", blocks[3]);
         Assert.Equal(RecordSerializer.LayoutText(typeof(SaveGame)), File.ReadAllText(Path.Combine(LibraryRecords.LayoutFolder, "save.game.txt")));
     }
 
@@ -164,6 +166,27 @@ public class LibraryRecordLayoutTests
         },
     };
 
+    /// <summary>The save of GM5 and GM6 (the version-4 fixture): that hero in the middle of a battle, what they left in the towns, a rest behind them.</summary>
+    internal static SaveGame Fighting => Travelling with
+    {
+        World = Travelling.World! with { LastRestKm = 300.25 },
+        Battle = new()
+        {
+            Fighters =
+            [
+                new() { Id = "player", Name = "You", Side = Data.Battles.BattleSide.Party, MaxHp = 311, MaxMana = 120, Meter = 40, Turns = 2, DamageSum = 12, DamageHistory = [new("physical", 12)] },
+                new()
+                {
+                    Id = "enemy-1", Name = "Bandit", Number = 1, Side = Data.Battles.BattleSide.Enemies, Sheet = new() { Race = "human", Level = 10, Hp = 55, Mana = 20 }, MaxHp = 90, MaxMana = 20,
+                    NaturalArmor = 4, Meter = 700, Turns = 1, Effects = [new("status:burning", "Burning", new Data.Battles.BattleEffect.SavedStatus("burning", 2, 1, 6)) { Ends = 4, By = "player" }],
+                },
+            ],
+            Current = "player", ActionPoints = 3, Spoils = new() { Experience = 15, Silver = 40 },
+            Page = new() { Target = "enemy-1", Log = [new(Data.Battles.LineKind.Note, "Combat begins against Bandit."), new(Data.Battles.LineKind.Hit, "Bandit hits You for 12.")] },
+        },
+        Towns = TownStateTests.Visited,
+    };
+
     [Fact]
     public void EveryVersionOfEveryTypeHasAFixtureInBothForms()
     {
@@ -185,6 +208,8 @@ public class LibraryRecordLayoutTests
         // And GM4 step B3's: that hero in the world (save.game 3 holding world.state 1), the carriage driven, and waiting at a port.
         LibraryRecords.Ensure("ser-alrik-travelling", Travelling);
         LibraryRecords.Ensure("ser-alrik-carriage-waiting", Travelling with { World = Travelling.World! with { Carriage = new() { ParkedAt = "seabridge" } } });
+        // And GM6-202's: that hero in a battle, with the towns (save.game 4 holding world.state 2).
+        LibraryRecords.Ensure("ser-alrik-fighting", Fighting);
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {
@@ -245,7 +270,7 @@ public class LibraryRecordLayoutTests
         Assert.Equal(new SaveGame { Name = "Ser Alrik" }, LibraryRecords.Load("save.game", "ser-alrik", ".json"));
     }
 
-    /// <summary>GM1's character file read today is GM2's new hero with no race and no look (version 1's upgrade), the same as version 2's fixture of it; the played one keeps every choice, and version 3's the world.</summary>
+    /// <summary>GM1's character file read today is GM2's new hero with no race and no look (version 1's upgrade), the same as version 2's fixture of it; the played one keeps every choice, version 3's the world, and version 4's the battle and the towns.</summary>
     [Fact]
     public void TheVersion1FixtureUpgradesToVersion2s()
     {
@@ -257,6 +282,8 @@ public class LibraryRecordLayoutTests
             Assert.Equal(("save.game", 2), LibraryRecords.Table("save.game", "ser-alrik-new-hero", form)[0]);
             Assert.Equal(("save.game", 3), LibraryRecords.Table("save.game", "ser-alrik-travelling", form)[0]);
             Assert.Equal(Travelling, LibraryRecords.Load("save.game", "ser-alrik-travelling", form));
+            Assert.Equal(("save.game", 4), LibraryRecords.Table("save.game", "ser-alrik-fighting", form)[0]);
+            Assert.Equal(Fighting, LibraryRecords.Load("save.game", "ser-alrik-fighting", form));
         }
         var file = System.Text.Encoding.UTF8.GetString(LibraryRecords.Read("save.game", "ser-alrik-played", ".json"));
         Assert.Contains("\"look.hero\": 1", file);

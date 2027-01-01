@@ -1,0 +1,46 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.heal": 1
+  },
+  "name": "Radiant Burst",
+  "element": "holy",
+  "tier": 4,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 50,
+  "priceSilver": 6000,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.47,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 80
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Burst with radiance: every enemy takes {power} Holy damage, and every ally regains {2.percent} of that as HP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1792
+}

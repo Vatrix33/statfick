@@ -42,6 +42,9 @@ static class BattleWhole
         ["Battle._borne"] = "holds only within an action",
         ["Battle._arrived"] = "holds only within an action",
         ["Battle._heldCounts"] = "false only while somebody's maxima are fixed",
+        ["Battle._casting"] = "holds only while a spell plays",
+        ["Battle._landing"] = "holds only while a hit lands",
+        ["Battle._with"] = "holds only while a barrier is given",
         ["Battle._air"] = "worked out of the weather's kind as it comes",
         ["Fighter._timed"] = "worked out of its effects when asked",
     };

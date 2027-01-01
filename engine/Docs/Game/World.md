@@ -861,13 +861,13 @@ one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so a way's minutes c
 
 ### The save (B3)
 
-`world.state` version 1 holds: the minute; the time speed; region id and local position; destination and route in
+`world.state` (version 2 since 2027-01-01, GM6-202: field 15 `lastRestKm`) holds: the minute; the time speed; region id and local position; destination and route in
 continent points; regions entered; castle cities whose caravan is open; the carriage (owned, on, where it is parked);
 kilometres walked; trips by caravan and trips by boat (new, for GM8); the weather's 64-bit seed. The position is kept in
 its region's own units, so a region that moves takes the hero along; since B3 the same place is kept in the continent's
 units beside it, for a region that is gone.
 
-- Later milestones add nullable fields: the kilometres at the last rest GM6, a Control Weather's overrides GM7,
+- Later milestones add nullable fields: the kilometres at the last rest GM6 (done), a Control Weather's overrides GM7,
   encounters GM10, the guild GM11, the sites' bosses GM13.
 - The seed is drawn from the system's source when the world is made, and logged; a null world is made and written as soon
   as its character opens, not at the first step. A test can set the seed and the minute.
@@ -1481,7 +1481,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   weathers' numbers and the snow lines in the records, `make-climates.sh`, the shares held by a test at places more than
   30 km inside their region (GM4-P29). What C8 adds: a zone's name for a spell, once the three regions have zones.
   The battle's side of it: `Docs/Game/Combat.md`, step A7's seams (the battle's weather, `BattleRules.Weather`, the choice in
-  Dev Mode's combat test); the 23 kinds' numbers in battle aren't in the records yet.
+  Dev Mode's combat test); the 23 kinds' numbers in battle are in the records since 2027-01-01 (GM5-202, `inBattle`).
 
 ### Wave C
 
@@ -2380,7 +2380,9 @@ which regions a line crosses that its parts were asked for, one is a first look 
 
 ### B3: the world in the save
 
-Done 2026-12-24. A character's file holds their world: `save.game` version 3 has the new field `world`. An open
+Done 2026-12-24. A character's file holds their world: `save.game` version 3 has the new field `world`. (Since 2027-01-01 `save.game` is at
+version 4, with the battle and the towns, `world.state` and `world.weather` at version 2: `Combat.md`, "The battle in the save", `Towns.md`, "The towns in the save"; the next free numbers are 5 with field 7,
+and 3 with field 16.) An open
 character always has one; what shows it, moves it and runs its clock comes with B8, C1 and D1.
 
 **Where:** `Game/Statventure.Game.Data/World/WorldState.cs` (`world.state` and `world.carriage`, both version 1),
@@ -2400,6 +2402,7 @@ character always has one; what shows it, moves it and runs its clock comes with 
 | 9, 10 | `entered`, `caravans` | regions entered and castle cities whose caravan is open, ids in the order they came there |
 | 11 | `carriage` | `on`, `parkedAt` (a port's id); not set: they own none |
 | 12 to 14 | `km`, `caravanTrips`, `boatTrips` | on foot and by their own carriage; trips |
+| 15 | `lastRestKm` | since version 2: `km` as the hero last rested or camped; not set: never. `WorldState.Rested()` sets it |
 
 The season, the date, the light and the weather follow from the minute and the seed and are never saved.
 
@@ -2471,8 +2474,7 @@ put on the nearest known ground: within 1,200 C, else at the start of the region
 - An unknown region goes by `onContinent`; there it became the Alder Vale with the same numbers. A save without
   `onContinent` still does that.
 
-Not carried over: the last region with music (GM4-P3), the kilometres at the last rest (GM6), the encounters' minutes
-(GM10), the guild (GM11) and the saves from before the continent, which no save of the port is.
+Not carried over: the last region with music (GM4-P3), the encounters' minutes (GM10), the guild (GM11) and the saves from before the continent, which no save of the port is.
 
 **Using it (B8, C1, D1):**
 
@@ -2516,36 +2518,19 @@ For GM5's battle besides:
 - The clock stands while there is a battle (C1 asks `Session.Battle`), so nothing of the battle is in the world. A
   defeat that puts the hero elsewhere uses `World.At`, in the same change as the defeat.
 
-For GM6's shops besides (`Screens/Shops/TownShops.cs`), whose seams the world fills now:
+For GM6's shops besides (`Screens/Shops/TownShops.cs`): **done 2027-01-01** (GM6-202; `Towns.md`, "The towns in the save", with what D1 has to call):
+buying the carriage, the goods, the recipes and the counts are each one change of the save with what is paid for them.
 
-- **Buying the carriage is one change of the save.** `BuyCarriage` pays with `Keep(hero)`, which saves, and then calls
-  `ICarriage.Own()`, which would save again: a game that ends between the two, or a second change that is refused,
-  leaves a hero who paid and owns nothing. `Change` keeps all of its change or none and writes the file once, so both
-  belong into one:
-
-```csharp
-_parts!.Session.Change(save => save with
-{
-    Hero = state.Hero with { Purse = ShopRules.Spend(state.Hero.Purse, TradeRules.CarriagePrice)! },
-    World = save.World! with { Carriage = new() },
-});
-```
-
-  `new()` is the old game's new carriage: owned, not driven, not parked. `CarriageNow` asks the save: no `World` is
-  `NotSoldYet`, a `World.Carriage` is `Owned`. `ICarriage`, `TownShops.Carriage` and the tests' `ShopWindow.Horse` go. A
-  test counts one `Saved` for the purchase and reads both from the file, and has a refused change leave purse and world
-  as they were.
-- The same holds for the goods, the recipes and the counts once they are saved (A8): what is paid and what is got in one
-  change.
 - `Place` is the settlement whose ground the hero stands on (`Continent.GroundAt(World.Standing())` with its zone a
   town), none while the clock is `Busy`; `Minutes` is `World.Minute`; `Busy` is a battle or the clock's `Busy` (a
   journey under way or a trip; a paused journey isn't). "How it works", C1, "For the shops", says when each is set.
 
-*A part of the world* (GM6's kilometres at the last rest, GM7's Control Weather, GM10's encounters, GM11's guild, GM13's
+*A part of the world* (GM6's kilometres at the last rest, done 2027-01-01 by this recipe; GM7's Control Weather, GM10's encounters, GM11's guild, GM13's
 bosses), a nullable field on `world.state`: `WorldState.V1` frozen with today's 14 fields and its `Upgrade()`, the
 record version 2 with `[Field(15)]`, the field in `Equals`, its bounds in `Corrected`; the same tests' layout file and a
-new fixture. `save.game` keeps its version, for the records inside it are versioned on their own. GM6's rest is then a
-nullable number of km, null for never, held to at most `km`.
+new fixture. `save.game` keeps its version, for the records inside it are versioned on their own. A part with lists that can't
+compare itself field by field may compare by its binary form (`BattleState`). `GameSession.Import` holds the save to the game's
+data without its battle: a part that names things of mods may go the same way, when what is unknown does nothing in it.
 
 **Checked by:** `WorldStateOracleTests` (the oracle's 116 broken worlds, 91 as the old game had them, the others the
 ones named above; its 15 saved journeys), `WorldStateTests` (each field left out and out of range, moved and removed
@@ -2553,7 +2538,7 @@ regions, two mods in either order, heroes put on a grid over the whole land), `G
 character; the fixtures of GM1 to GM3), `AnEarlierGameOffersTheBackupOfALaterOnesSave`, the end-to-end flow (a new hero
 gets one world, an older one too, and neither a second). The same weather after a reload is held as the same seed and
 minute and, with A3's rules, as the weather itself over the next 24 hours (`AReloadHasTheSameSeedAndMinute`). A character
-left in a battle opens without it, in the same world.
+left in a battle opened without it, in the same world; since 2027-01-01 they are in the battle again (GM6-202).
 
 ### B4: the 17 regions' ground exported
 

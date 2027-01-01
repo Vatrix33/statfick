@@ -1,0 +1,52 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Holy Bolt",
+  "element": "holy",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 10,
+  "priceSilver": 625,
+  "power": {
+    "base": 6,
+    "primary": "wisdom",
+    "primaryRatio": 0.33,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.1
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "self",
+      "chance": 20,
+      "status": "blessed",
+      "turns": 2,
+      "sharePercent": 15
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "A bolt of holy Mana that deals {power} Holy damage, with a {chance} chance to Bless you: you regain {share} of that at the start of each of your next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 300
+}

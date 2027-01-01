@@ -353,6 +353,7 @@ Internal: no player, modder or save can notice them, or an earlier decision alre
 - **GM7-P11** The strikes of a spell at random enemies are drawn one by one, and one may be struck twice. *The plain reading of "random".*
 - **GM7-P12** `effect` becomes version 5 once for the whole milestone, `actor.sheet` version 3 once. `battle.effect`, `battle.fighter` and `battle.state` stay at 1 as long as no save holds a
   battle. GM4's B3 puts it into the save, so the order is settled with that session: B3 after GM7's last step that touches them, or one version 2 agreed for all of them. *Fewer upgrades to keep.*
+  *Since 2027-01-01 a save holds a battle (GM6-202). Until that is on `main`, a layout of version 1 may still be recorded anew (A11 and A13 did); from then on what GM7 still adds to these records is one version 2 for all of it, the old layouts frozen with their `Upgrade()`.*
 - **GM7-P13** Which attributes a spell offers is stored with it, from its draft, and not worked out. *The approved lists follow no rule a check could hold ("magic-content" 13).*
 - **GM7-P14** A spell whose mod is gone stays in the hero's file with its ranks and is passed over. *As items are; the file must not be refused.*
 - **GM7-P15** What was paid for a spell's ranks is kept as one sum of Silver. *SP13 gives back half of what was paid; discounts differ from rank to rank.*
@@ -397,7 +398,12 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-114 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
+GM7-1 to GM7-114 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. Four are open, found as the steps were joined on 2027-01-01 and not asked yet (the first answer is the recommendation):
+
+- **GM7-115, a charge on a weapon whose blow Aegis of Faith turns aside:** it stays for the next blow that hits (as built) · it is used up and adds nothing · what it adds strikes all the same.
+- **GM7-116, is a blow that Aegis of Faith turns aside answered (Burning Cloak)?** Yes, it has struck (as built) · no · as a miss is.
+- **GM7-117, Prism Aegis's icons:** one icon with the spell's name for all of it, as GM7-105 (the recommendation, **not built**) · one for each of its effects (as built).
+- **GM7-118, Hallowed Ground and the caster's own Undead** (an Undead Thrall they called): it takes no damage, only enemies do (as built) · it does too.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -446,7 +452,7 @@ GM7-1 to GM7-114 are answered ("Decisions", the last on 2027-01-01). What a step
 | | What happens | In the port | By |
 | --- | --- | --- | --- |
 | W 1 | Escape stops working after a purchase (run) | can't happen in `ShopFrame` | C5 |
-| W 2, 23 | new goods with every load; the Institute's never checked again (run) | goods stay for their 12 hours, in `town.state` | A19; GM4's B3 |
+| W 2, 23 | new goods with every load; the Institute's never checked again (run) | goods stay for their 12 hours, in `town.state` | A19; in the save since 2027-01-01 |
 | W 3 | one rune fits both hands' equal weapons (run) | the chosen copy only (GM6-10, GM6-19) | A18 |
 | W 4 | bought at the Institute, sold dearer elsewhere (run) | GM6-5; the rule knows the 15 % already | A19 |
 | W 5 | see R 4 | | B4 |
@@ -618,8 +624,8 @@ The order in which old modifiers round is held to the old game by A1's module; w
 | What | Where | When |
 | --- | --- | --- |
 | known spells, ranks, money paid | `actor.sheet` v3, in `save.game` | A23 |
-| the battle's new effects, fields, streaks | `battle.effect`, `battle.fighter`, `battle.state`, all still version 1 (GM7-P12) | as each step brings them; in the save with GM4's B3 |
-| the Institute's shelves | `shop.institute` in `town.state` | A19; in the save with GM4's B3 |
+| the battle's new effects, fields, streaks | `battle.effect`, `battle.fighter`, `battle.state`, all still version 1 (GM7-P12) | as each step brings them; in the save since 2027-01-01 |
+| the Institute's shelves | `shop.institute` in `town.state` | A19; in the save since 2027-01-01 |
 | Control Weather's cast on the map | a nullable field of `world.state` (`World.md` 671) | with GM4's B3 and D1 |
 
 ## How it is checked
@@ -654,14 +660,14 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A3 | the `spell` record, its parts, the reader, the seven unchanged spells | M | | done 2026-12-26 |
 | A4 | the script that reads the drafts; the 549 spells' heads, without their parts | M | A3 | done 2026-12-26 |
 | A5 | parts and descriptions: Basic, Fire, Water (done 2026-12-26); then Earth, Wind, Lightning (done 2026-12-27) | M each | A4 | done |
-| A6 | parts and descriptions: Ice, Holy, Dark; then Nature, Death, Blood | M each | A4 | here |
+| A6 | parts and descriptions: Ice (done 2027-01-01), Holy (written, **unfinished**), Dark; then Nature, Death, Blood | M each | A4 | here: `Docs/Status-2027-01-01.md` |
 | A7 | a spell's numbers and its text | M | A1, A3, A4 | done 2026-12-26 |
 | A8 | casting: asking, paying, targets, the hit, the events | M | A3, A7, A23 | done 2026-12-27 |
 | A9 | effects 1: more damage, drains, healing, barriers, statuses ended, lengthened, renewed; what is taken or stolen; Vulcanic Charge | M | A8; GM7-23 for a part | done 2026-12-27 |
 | A10 | effects 2: charges on the weapon, the next spell, answers to a blow or a miss | M | A8 | done 2026-12-27 |
-| A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
+| A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | done 2027-01-01 |
 | A12 | effects 4: falling and rising: defeats, revival, bodies, what a death brings | M | A9 | here |
-| A13 | effects 5: fields, sleep and stone, changed sides, the bear, the clone | M | A9 | here |
+| A13 | effects 5: fields, sleep and stone, what holds itself still (built, **unfinished**); changed sides, the bear, the clone (not begun) | M | A9 | here: `Docs/Status-2027-01-01.md` |
 | A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | done 2027-01-01 |
 | A15 | what is worn and waits for a cast: masterworks, artifacts, races, casters' percentages | M | A8 | here |
 | A16 | the others' choices with spells, and their time | M | A9, A14, A21, A24 | here |
@@ -806,10 +812,10 @@ two parties of casters still fight without an end now that they can Meditate. Wh
 
 | What | For |
 | --- | --- |
-| Control Weather's 23 kinds in the game: `world.weather` has them since GM4's B10, but their numbers in battle only the tests | nobody's step yet (`Combat.md`, step A7's seams) |
-| Control Weather cast on the map, its end by the clock, its place in the save | GM4's B3, B10, C1, D1 |
+| Control Weather's 23 kinds in the game | done 2027-01-01: their numbers in battle are in `world.weather` (GM5-202) |
+| Control Weather cast on the map, its end by the clock, its place in the save (a nullable field of `world.state`, version 3) | GM4's B10, C1, D1 |
 | the Tower's and Institute's buttons on the map; Towers in the new regions' castle cities | GM4's D1 and its regions |
-| shelves, and a battle in the middle of a spell, in the save; the order of the two is settled first (GM7-P12) | GM4's B3 |
+| shelves, and a battle in the middle of a spell, in the save | done 2027-01-01 (GM6-202) |
 | by GM7-10: the creatures, the 34 summon spells in play, Undead who cast (B3), the Greater Fire Spirit and the summons' rows of N and L | GM9 |
 | glyphs of fitted runes on the pieces | GM3's step 19 |
 | the true weapon in a caster's hand on the stage | GM5's stand-in sword's end |
@@ -845,7 +851,7 @@ Another session works on GM3 and GM4 at the same time; three workers of this one
 | --- | --- | --- |
 | A3 | | 245 to 259 |
 | A10 | 47 to 56 | |
-| A11 | 57 to 72 | |
+| A11 | 57 to 72, of them 57 to 63 are used; `battle.timed-effect` 11 | |
 | A12 | 73 to 78 | |
 | A13 | 79 to 88 | |
 | A14 | 89 to 95 | 260 to 264 |
@@ -1636,6 +1642,95 @@ rank "an 84% chance", Minor Firewall "an 80% chance" and "a 96% chance". 56 of t
 **Run before them:** the spells' tests, the known spells, the magic reference, races, looks, mods, stock, towns, gear saves, minds, actor sheets: all pass but the two that compare `data.pak`. Not run: the whole
 `test.sh`, the engine's own tests, and `GameCheckResultsTests.OverTheCommittedPacks…`, stopped after 13 minutes to free the machine (it reads only the committed packs, which A5 doesn't touch).
 
+### Step A6: the spells' parts and texts, Ice (2027-01-01)
+
+**Ice is whole:** its 45 drafts (31 and 14) are spells in the game's data; `heads/ice.json` is gone, 230 spells wait. The parts are in `Tools/Spells/parts/ice.py`, written by hand from each draft's rule line, read against it again word by word.
+- **How some are written:**
+  - *Frozen and Chilled are asked as before the spell* (Combat.md). Glacial Lance and Shatterstorm do 50% more to a Frozen one, then end its Frozen with `end-statuses` behind the hit. So it has its turn and no respite ("Thawed"): it was not thawed by time.
+  - Glacial Eclipse has two parts for its Chill, one always and one at 40%, as Seismic Crown has for Cracked. Its second stack lasts 2 turns like the first.
+  - Frost Nova's "one more stack" is one stack, which joins what is there: the third one freezes (the status's own rule).
+  - Frost Prison and Glacial Silence lay Frozen on whoever was Chilled before the spell; The Unending Winter on everybody. It needs no `ignores` for the Thawed: their respite keeps off Chilled only (`BattleSpellHitsTests` holds it).
+  - Frozen without turns has its status's own one turn; Frozen Tomb says 2. What it takes as it thaws is a trigger at the status's end, inside it.
+  - Everfrost Spike: a Frozen target gets no Chill and one turn more. "A turn longer" stays words: no rank raises it.
+  - Ice Shield is two parts for the same two attacks: 30% less damage, and a Chill for the melee ones among them (`when.attackKinds`).
+  - Ice Mirror is `spell.images` with one image that two attacks or spells can strike, half the time each.
+  - Ice Block and Cryostasis are holds (`ice`) with what lasts as long as they do inside; Cryostasis heals as the hold ends, then cures: the rule line's order, so a Withered ally gets 30% less of it (17.5% of their maximum HP, not 25%).
+  - Frost Weapon is a charge for 2 turns, not for a number of attacks. Frozen Ground is a field whose Chill is drawn at the start of each enemy's turn.
+- **From answers:** the Chill of Permafrost Torrent (N6) and that of the boss who resists Frozen Tomb (N8) last 2 turns (GM7-8). Who has two stacks already as the Ice Elemental comes freezes at once (GM7-110, built on the branch, 96cde8e2: a rule of the battle, the record is the same).
+  Rime Spike doesn't Chill a Frozen one that it shatters (GM7-111): as built.
+- **Changed texts:** none (`changed-texts.md`).
+- **Left out**, with the reason in the file: the Ice Elemental's 273 HP (GM9), the old stun chance of The Unending Winter, Icicle Volley's "90% in all" (three times 28% is 84%; the power is the 28%, as approved).
+- **New in the scripts:** the place `{more2}` (and `{most2}`, `{hpBelow2}`) is what a part's second "more" adds. Shatterstorm alone needs it: 50% more for the Frozen, 10% more for each stack of Chill, both of one hit. The game reads it in
+  `SpellPlaces.InMore`, the script in `whole.in_part`. And `{status}` knows "a 40% chance to be **Chilled** (1 stack, 2 turns)".
+- **New in the tests:** words in `SpellFindings` for what Ice does first (a longer status, one that is ended on a condition, a guard for so many blows, images, what comes as a hold ends, a field that only lays a status, stacks that freeze sooner, a boss who
+  resists half the time), each from the survey's row. What only one side says stands in the exact lists with its reason. `TheFrozenShatter` and `TheUnendingWinterFreezesTheThawed` cast Ice's own records in a battle.
+- **After the merge with A14** (the same day): the Ice Elemental by its own record stands in A14's lists (`BattleSpellSummonsTests`: 17 spells call somebody, its hits Chill at 40 % for 2 turns, its HP and hits grow), and `TheIceElementalsEnemiesFreezeAtTwo` plays what it holds:
+  its own hit is the first stack, a friend's spell the second, and that one freezes; once it has fallen it takes three again; no second one while it stands. Ice's records and texts needed no change, by the answers of 2027-01-01 neither.
+
+**Checked** (`SpellPartsTests`, as for the other elements): each number of a rule line is in the record and the text, no number of a record is from elsewhere; each record does what the survey's rows for Ice say; each text reads as approved; 19 places
+with a number the spell has twice lead to what their words are about. What isn't so stands in the exact lists with its reason.
+Shown able to fail, each break in the written records (`make-spells.sh` knows nothing of them): another one struck (41 spells), another status, element or number lowered (42), a condition left out, the hit behind the rest or another moment (33), each time
+`ItDoesWhatTheSurveyFound` names every broken spell and no other. One number changed by one in 44 spells: all named. A shattered one left Frozen (three spells), 10% for 15% in Winter's Needle, three stacks of Chill in place of The Unending Winter's Frozen: the two
+battle tests notice. Four places led to another number, two words changed, `{more2}` read as `{more}` in the game: noticed. In the scripts: `{more2}` read as the first, the first as the second, a missing second as the first, the new phrase's pattern: noticed
+(`--self-test`: 139 of 139, three cases new).
+After the merge: six breaks of the Ice Elemental's record and of the rule behind it, one by one (three stacks, its own side, 39 %, three turns, another status, the fallen still hold): each is noticed by `TheIceElementalsEnemiesFreezeAtTwo` or by A14's test of what a hit brings.
+
+**Run** (the merged tree, Debug, CPU Vulkan, the model packs beside the data; not the whole suite): everything of spells, the battles' tests but those that draw the stage, the old games' battles, minds, `GameSession*`, shops of magic, records: 1,155 tests, 1,153 pass. Two fail because the packs aren't made here:
+`SpellDataTests.TheGameHasTheSpellsFromDataPak`, `RaceDataTests.DataPakIsWhatThePackerMakesOfAssetsData`. `make-spells.sh --check` is clean, `--self-test` 139 of 139.
+
+**A critic read Ice** (the same day): six points, one of a test and five of these notes; all held, no record and no text changed.
+- *The order of a healing and a cure* was held by no test, here nor in the elements before. `SpellPartsTests.WhereTheOrderCountsItIsTheRules` names now, for every whole spell, each pair of parts whose order changes what comes of them: a healing and the cure beside it (Ocean's Mercy, Ocean Without
+  Shores, Phoenix Renewal, Restoration Tide, Tideborn Refuge, Cryostasis: heals first; Purifying Spring: cures first), a Chill and a Soaked (Freezing Spray). An element to come with such a pair needs its line there, read from its rule line.
+  `BattleSpellHelpTests.ACureBehindTheHealingComesTooLateForIt` plays both orders for a Withered one, with Purifying Spring's record and with the two parts of Cryostasis' (its hold is A13's). `BattleSpellHitsTests.WhatComesBehindTheChillMeetsIt` casts Freezing Spray at a Soaked one
+  (two stacks, and Soaked anew) and Permafrost Torrent (its own Chill lasts 4 turns).
+- Shown able to fail: two neighbours the other way round in every list of every Ice spell (not the hit), then the eight spells of the new list. The new test names all eight and no other spell; each of the two battle tests notices its own (Cryostasis, Purifying Spring, Freezing Spray; Permafrost Torrent with one
+  turn longer in place of two). The loader itself refuses Frozen Tomb and Turn to Stone the other way round ("no part before it says how likely a boss resists it").
+- `TheIceElementalsEnemiesFreezeAtTwo` stands one test further down now, so that it joins with the branch's `WhoeverHasTwoStacksFreezesAsItComes` (96cde8e2) without a conflict.
+
+- Run after it (Debug, CPU Vulkan): everything of spells, the battle's statuses, reactions, elements and texts, the old games' casting, summons and turns, random play, the session's battles, records, races: 614 tests, 612 pass; the two of `data.pak` fail as above. `make-spells.sh --check` is clean and lists no open
+  question, `--self-test` 139 of 139. (The wider run of 1,158 before it filled the machine's disk, which several sessions share: 13 failed, and those with a message but the two of `data.pak` say "No space left on device". The 614 were run again when there was room; `LookDataTests`, which Ice doesn't touch, was not.)
+
+**Not checked:**
+- *Where the order of two parts makes no difference* no test need see it, and for 11 spells none does: Everfrost Spike, Frost Prison and Glacial Lance (each part asks for the opposite of the other), Permafrost Torrent and Rime Spike (a spell's statuses come with its hit, wherever they stand in the list), Frozen Mercy
+  (Burning lowers no healing), The Unending Winter, Winter's Embrace, and what lasts inside Ice Block, Cryostasis and beside the Ice Elemental. In the others the text's places or their words notice it.
+- The Chill before the stun (Absolute Spear, Glacial Spear, Frost Form, Rimefang) is how every element has it (the hit, its statuses, then stuns). Whether that order counts is known when A13 plays stuns.
+- How the 10 waiting spells play. The record of each draft was read twice by who wrote it, and once more against the drafts after the merge: nothing found.
+
+**Taken from answers given for other elements, not asked again**
+- Ice Shield: an attack with two weapons is one of its two attacks, both blows 30% less (GM7-93, GM7-101: two hands are one attack). Today the battle counts each blow that hits (`Held.Hits`, the `struck` trigger's `uses`): a rule for A11, the record is the same.
+- Winter's Embrace: an ally who is Chilled already stays so; only a new Chill is kept off. This is the builder's reading, no answer of the user: its rule line and its text say "can't be Chilled", as Grounding's table says "can't be Shocked" and its text
+  "no Shock can take hold", and Calm Within's "nothing can unbalance". These two end nothing that is there. Phoenix Mantle does, since its text says "no Burning" (GM7-61). The table of `New-07-Ice.md` says "no Chill" for this spell, in short. If it shall end a
+  Chill that is there, its record gets an `end-statuses` more, and the text a word.
+
+**Questions:** none open. A6-Q1 and A6-Q2 are answered (GM7-110, GM7-111).
+
+**In the battle today:** the rules play 35 of the 45, the Ice Elemental among them since A14 (in the game it is refused all the same until B3 and GM9 bring its creature). Eight wait for A13 (Absolute Spear, Frost Form, Rimefang and Glacial Spear for their stun, Cryostasis, Frozen Ground, Frozen Tomb, Ice Block), two for A11 (Ice Mirror,
+Winter's Embrace). `LaterSteps.cs` needed no change.
+
+**For later steps**
+- A13: *a Frozen that a spell lays itself must take the place of the Chilled beside it.* Today only the third stack does that (`Becomes`); after Frost Prison, Glacial Silence and The Unending Winter, which can be cast today, and after Frozen Tomb both stand side by side. Element-Statuses.md
+  ("then its Chill ends") and Combat.md ("takes the Chill's place") settle it. An `end-statuses` in the records would be wrong: it would take the Chill off one who can't be frozen, too (GM5-34).
+- A13: Frozen Tomb's last damage comes whenever its Frozen ends, also when it is shattered, melted or cured before its time: that is what the moment `ends` means. The boss's Chill (`resisted`) must not come with the hit before
+  the draw is known (as with Turn to Stone).
+- A13: Ice Block and Cryostasis need `hold` with `damage-immune` and `debuffs-wait` inside and a trigger at the hold's end: Cryostasis heals first, then cures, which a Withered ally notices (`ACureBehindTheHealingComesTooLateForIt` plays the two parts without the hold; play the whole spell there then).
+- A11: Ice Mirror: an attack or a spell that strikes the mirror does nothing of itself to its bearer. The draft's words settle it ("a 50% chance to strike the mirror *instead*"); the nearest answer is GM7-103 (of a hit that is stopped nothing takes hold). GM7-102 is about
+  what Arcane Reversal turns back and says nothing of images. Winter's Embrace's `status-immune`.
+- GM9, B3: the Ice Elemental's Level 25 and 273 HP. The creature is `ice-elemental-level-25`.
+- None of the numbers kept in "Numbers given out" was taken: Ice needed no new field and no new kind of part.
+### Step A6: Holy (2027-01-01, unfinished)
+
+Holy's 44 drafts that no other step has are written as spells: `Tools/Spells/parts/holy.py` (each from its draft's rule line), their files in the game's data, `heads/holy.json` gone; 184 spells wait (Dark, Nature, Death, Blood). `make-spells.sh --check` says nothing but its one open question, GM7-118. `BattleSpellHolyTests` casts a part of them.
+**Not done:** the second reading of every record against its draft, the reading by somebody else, the breaks that show the tests notice, and the tests that fail (by name in `Docs/Status-2027-01-01.md`). Changed texts: none noted.
+
+### Step A13: holds and fields (2027-01-01, unfinished)
+
+- **Built, `Battle.Holds.cs`:** who can't act or can't strike (stun, water, stone, ice, fear, sleep), the turns they can't be held so again (`battle.effect.rest`), a boss who resists, what holds as long as a hold, a status or a barrier lasts and what happens as it ends, whom no damage reaches and whose debuffs wait
+  (Ice Block, Cryostasis, Frozen Tomb, Water Prison, Turn to Stone, sleep and the gaze that makes one cower, `battle.effect.cowering`).
+- **Built, `Battle.Fields.cs`:** a field lies over the whole battle (`battle.field`, in `battle.state`) for so many of its caster's turns. Nobody bears it, whoever comes later has it too, it outlasts its caster (another of that side counts it down), different ones lie side by side, and of the same one the longer turns and the greater
+  numbers hold (GM5-8).
+- **Not begun:** changed sides (Dominate, Puppet Strings), the bear's shape, the Shadow Clone. `LaterSteps` still refuses a cast of these, so no battle does a half of them.
+- **Not done for what is built:** the reading by somebody else, the breaks, saves in the middle of every state, random play that casts these parts, how long it all takes with sixteen fighters. What a player sees and hears of a field and of a hold beyond its status is C4's and D2's.
+
 ### Step A7: a spell's numbers and its text (2026-12-26)
 
 One function works out what a spell costs and does for whoever casts it, and one fills its text from the same numbers. Nothing asks for them yet: the cast (A8), the book, the tower, the
@@ -1985,9 +2080,8 @@ What comes at a moment says nothing of having found no debuff or no buff to take
 
 **For later steps:**
 
-- A11: Prism Aegis's "when the barrier ends" is a trigger at `ends`; the barrier's own condition is what waits.
 - A12: `Falls` and `EnemyFalls` have their moment in the records and no call yet: `AtMoment(…)` where somebody falls, and the line in `LaterSteps`. The fallen do nothing at any other moment, so the one who falls needs an exception.
-- A13: Turn to Stone's "as it ends" is one more moment (`ends`).
+- A13: Turn to Stone's "as it ends" is one more moment (`ends`), which a barrier has since A11.
 - A14: a summon's `hits`, `casts` and `turn-start` are played as anybody's once it bears them; whose doing they are is decided in `AtMoment` (`Harms`, the bearer or the owner).
 - A15: a Siren's or a Golden Apex's later strikes go by the caster's weapon of that moment, not by that of the cast.
 - A22: a mind counts a charge as if each blow of its time had it, whatever attacks are left; it gives an answer and what waits for the next spell no worth.
@@ -2004,15 +2098,12 @@ What comes at a moment says nothing of having found no debuff or no buff to take
 - `SpendNext` was called `TakeNext` before, which is A24's name for the points off the next turn.
 - The random play has the Hunter's mark among its rare scenes now: with nine more spells to cast none of the others came by one.
 
-**What the six elements still wait for:** 224 of their 279 spells are whole. Of the 45 spells with a part of A10's 26 are.
+**What the six elements still wait for** (with A11 and A14, 2027-01-01): 252 of their 279 spells are whole.
 
 | Step | Spells |
 |---|---|
-| A11 (13) | Basic: Arcane Reversal, Prism Aegis; Fire: Cauterize, Phoenix Mantle, Sunfire Brand; Water: Bubble Shield, Eternal Spring, Tide Ward; Wind: Calm Within, Eye of the Gale; Lightning: Grounding, Lightning Rod, Superconductor |
 | A12 (4) | Basic: Axiom Lance; Fire: Flame Rebirth, Phoenix Renewal, Wings of the Phoenix |
-| A12 and A14 (3) | Basic: Summon Mana Golem; Fire: Summon Greater Fire Spirit; Water: Summon Greater Water Spirit |
 | A13 (20) | Fire: Burning Ground; Water: Water Prison; Earth: Knocked, Meteor Spire, Obsidian Spire, Quake Hammer, Turn to Stone, World's Weight; Wind: Dragonbreath - Razor Gale, Skyglass Spear; Lightning: Conduit Pulse, Dragonbreath - Thunder Maw, Judgment of the Storm King, Static Field, Storm Burst, Storm Dominion, Thunder Judgment, Thunderclap, Thunderhead Verdict, Wrath Bolt |
-| A14 (12) | Basic: War Horn; Fire: Summon Fire Elemental, Summon Fire Spirit; Water: Summon Water Elemental, Summon Water Spirit; Earth: Summon Earth Elemental, Summon Greater Earth Spirit, Summon Stone Giant; Wind: Summon Storm Roc, Summon Wind Elemental; Lightning: Summon Lightning Elemental, Summon Storm Elemental |
 | A21 (1) | Wind: Control Weather |
 | GM13 (2) | Earth: Stonecrust; Lightning: Call the Storm |
 
@@ -2099,6 +2190,115 @@ Elemental Screen for 3 turns.". On the buttons: "Pressure Vortex keeps you from 
 
 **What waits for others yet** among the spells with a part of A24's: Calm Within, Grounding and Phoenix Mantle (A11), Static Cage (A10), Imp Retinue and the Storm Roc (A14), Wheel of the Year's winter (GM13).
 
+### Step A11: guards and wards (2027-01-01)
+
+What stands between somebody and harm for a while has its rule now: all kinds and effects that waited for A11. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.SpellGuards.cs`**: all of it. **`BattleEffect.Guards.cs`**: the seven kinds that wait on their bearer (`battle.effect` 57 to 63: `SpellGuard`, `HitGuard`, `DebuffGuard`, `DeathGuard`, `Images`, `DrawSpells`, `Link`). A `StatusImmune` is a `StatusWard`, a `SpeedLossImmune` a `Held`, as what else lasts.
+- **A cast comes to whom it is for** (`Comes`, before `Happens`): first the rod, before the price is told (step 2), then each one's guard and images, in the battle's order and for all of them before the first part (step 7), then what is left of the spell. What counts once for a whole spell is in `WholeSpell`: whose guards were asked, whom it does nothing to by that, and whom it hurt. The cast, Lament's second half and all that comes back share one, and a ward against so many spells meets it once, as the spell is over (`IsOver`).
+- **What goes with a barrier** is laid like all else of the spell's and marked with the barrier it goes with: `TimedEffect.With` (`battle.timed-effect` 11), the bearer's id and the barrier's key. The barrier's last point or its time ends it on whoever has it (`EndCompany`). A dispel or a theft can't take it by itself: it goes where the barrier goes (GM7-81).
+- **What happens as a barrier ends** (`at: "ends"` inside it, Prism Aegis) waits like any other such part, with the barrier, and plays once all that is part of that end is done (`PlayLast`).
+
+**How it goes, where the drafts left it open:**
+
+- **A guard stops what is for its bearer**, and only that: of a spell at everybody the others get theirs, and what the spell gives its own caster it gives ("it has no effect on you"; GM7-4). It is like one the spell missed, but no miss is drawn. A guard is asked once in a spell: every later part of it passes too, and Lament's second half where a taunt draws both to one. A strike that is drawn asks the guard of the one it finds, when it finds them, also of one in a Shadow Step (GM7-94). So does a part that is for somebody only since something has happened ("if it dies, every other enemy is Withered", or the one its caster duelled has fallen), as it plays (`AskLate`).
+- **Only a cast is asked about.** What waits for a moment and plays then (an answer, a later strike, a burst, what a summon does), and what a charge adds to a weapon, is no spell that is cast at somebody: no guard, image or rod meets it, nor does it count as the "next spell" but for each of its hits, as a coat's. What its reactions carry to others reaches them, also in the midst of a spell a guard keeps off them.
+- **Recursion's second cast** is a spell of its own to a guard, an image, a ward against so many and a rod: the first uses one up, the second strikes or meets another. The rod is looked for anew: if the first has felled it, a spell at everybody goes to the others.
+- **What its reactions do to others** is the spell's as well: Electrocute's share and what Wildfire spreads reach nobody a guard or an image keeps the spell from, and beside a rod nobody (L6). A ward against the next spell halves Electrocute's share too and is used once for all of it (L3). One whom the spell wasn't meant for, and whom Electrocute reaches, is struck, and their guard waits (GM7-108). A link's share isn't the spell's: a Sunfire Brand passes it on to one whose guard has swallowed the spell.
+- **Of two guards** one is used, the older; an image is asked only where no guard stopped the spell.
+- **A spell turned back** is the guard's bearer's: what it would have done to them it does to its caster, with the share of its power: the hits, their statuses, the slows and all else of its parts for the one struck, what waits too (GM7-102). Its conditions and what it does more are those of the one it was for: a Tidal Lash comes back from one who is Soaked, a Flame Spiral harder from one who burns, whatever its caster is. The element that is least resisted is found for whom it strikes now. A status's share is of the hit that came back. It always arrives, sets off no reaction (GM7-P9), and meets no guard, no image, no rod and no coat, so two who both have one end after one turning. Of a spell at everybody it comes back before the others are struck, and a caster who falls by it does nothing more (GM5-7). The weapon a spell strikes with (Vulcanic Charge) stays in its hand: only the spell's own parts come back.
+- **With Lament** what the caster gets by the damage to both (GM7-82) goes by the one whom no guard kept the spell from, and comes unless the spell missed both. What of it is for those a guard kept it from ("every enemy burns for a share") passes them.
+- **An image** is asked for an attack or a spell at one alone (a skill's too), by one draw, and is one fewer whether it was struck or not. An attack that strikes one is over with both hands, and nobody answers it, neither as a hit nor as a miss. It is made all the same, as one that misses is: the "next attack or spell" of a Reprimand is used up (GM7-97), a weapon that counts its attacks has one more, and what the armour has gathered for it is gone; a charge stays on the weapon. A sweep and a spell at everybody leave them. What is shown before an attack doesn't reckon with them.
+- **The rod** draws every spell of its elements that does anything to an enemy, for whoever it was; without a target it is drawn as well. One that picks an ally, or one who has fallen, and does nothing to the other enemies is none such. The one it is aimed at is the rod if they are one, else the first who stands in the battle's order; one who can't be chosen draws nothing. A taunt goes first, a rod after it. All that is for enemies strikes the rod, once each part ("the other enemies" are nobody then); strikes that find somebody find the rod, each of them. The 50 % less and the 20 % as Mana are also for a spell aimed at the rod itself. A second target (Lament's) that is an enemy is none then.
+- **The next enemy spell, halved** (L3): a ward with `hits` for spells alone holds for all hits of the cast and is used by one that did damage, to HP or a barrier; one that missed leaves it. So Spellward Dome's is used up on each by a spell at everybody.
+- **"The next great hit"** (Aegis of Faith) is what the hit would take of the bearer's own HP against their maximum: after Armor, resistance, what a Connected Balancer's allies take, a Warding Cord, barriers and what a bond moves to an ally, in the order in which they count (`OwnLoss`); exactly the share isn't more than it. An enemy's hit alone, no toll and no share. None of these is spent by a hit that is stopped.
+- **A hit that it stops brings nothing** (GM7-103): it goes on as if it had missed, but it has landed: whoever was struck at answers it as a blow (Burning Cloak), and nobody answers it as a miss (JOIN-Q2 asks).
+  Of a weapon's blow that is all that comes by a hit: what the weapon does and adds, what its bearer wears and has by class, drinks by the damage, a second strike that a hit gives, and the charge, which is added to no blow and waits for the next that hits (JOIN-Q1 asks). The other hand's is a blow of its own. A skill's own strike does none of what its hit brings; what the skill does besides, it does.
+  Of a spell's hit it is the status that comes with it, the reaction (the status it would have met stays, and its share reaches nobody) and every part of the spell for the same one after that hit, until another hit of the same spell strikes them: the guard is used up, and the second of three strikes is a hit like any. What came before the hit has taken hold, and the others have all that is for them. A share that Electrocute carries is a hit of its own: turned aside it Shocks nobody, and the spell does what else it does.
+- **"The next debuff"**: whatever is harmful and a cure could take (a stun, a slow, a mark, a link too), also what no immunity keeps off; washing is a cure, and nobody has put that status on them then. What nothing cures takes hold and leaves the ward. What an immunity refuses doesn't use it. Action Points and a push of the turn meter are no debuff here.
+- **"Can't fall below 1"** (Dawn Shelter): any damage, a toll too (GM7-109), after a Second Chance Locket, a class's own and an Undying Draught, before a Phoenix Tonic. The healing is its caster's.
+- **Links**: a share is of the HP that were lost (what a barrier takes isn't), of a weapon's two elements the part that is of the link's. What is **dealt to others as well** meets their Armor or resistance and what lowers all they take, without the striker's bonuses once more (GM5-9), and is its caster's doing. What is **moved** is taken off before HP are lost, so it may save a life, and arrives from whoever struck as a loss like any other: what they take less of everything counts, nothing else (GM7-77). Anybody can fall by a share (GM7-76). No share goes further: not over another link, nor over a Connected Balancer, nor does a Balancer's share go over a link (GM7-69). To the fallen nothing goes. On several enemies at once it ties them to each other; one that came later or lost it is none of them.
+- **Speed that can't be lowered** (GM7-24): no lasting effect, class or status takes Speed, whenever it was laid; the Speed one has besides stays raised. Losing Speed that is there already counts for nothing while it lasts and counts again after it. Whom that keeps from being pushed back is GM7-95's.
+- **What a barrier brings** is a part like any other, with its condition and its chance. It has the barrier's turns, or its own if it says some, and never outlasts the barrier. Who falls behind one that still stands keeps it, as all else that lies on them; what it gave others lasts its turns. A second barrier of the same spell that is worse than the one there brings nothing.
+- **A barrier's end.** It ends by the last of its points, by its time, and by a dispel, a spell's or the Nullblade's. Prism Aegis "breaks or fades" each time and bursts on every enemy:
+  broken, after the HP the hit took were lost, also where it took none; by its time, as its bearer's turn starts, after all else that ends then; dispelled, after all that was dispelled is gone. The burst is the caster's, or its bearer's own once the caster has fallen. It is a strike of the spell's own, only later (GM7-23, GM7-104): it may miss, sets off reactions and is answered, and no guard meets it.
+  Three times it doesn't burst: stolen, it hasn't ended: what waited goes with it and bursts for the thief, as it ends there (a thief who keeps a better one of their own has ended it); cast anew on the same one, it is there again, and bursts once; and the fallen do nothing (GM5-7), neither as the hit that breaks the barrier fells its bearer, though they rise again or an Undead's gift leaves them at 1 HP (they answer that hit with nothing else either), nor while they lie there. With the battle it is over without a word.
+- **A ward against a status** ends none that is there; the parts that end one stand in the records.
+
+**Told:** new are `SpellStopped`, `SpellDrawn`, `ImageStruck` and `HitStopped`; the lines are in `Combat-Log.md`. A share says itself that it is one (`HpLost.Shared`), so the sentence is the same where it ends the battle and the link is gone with it. The card and the icons say how many images there are: "Ice Mirror · 2 images · 3 turns" (`BattleTexts.Effect`). Each thing a barrier brings has its own icon over the head, as with every spell that gives several: a Prism Aegis has three of the six, its barrier, the 30 % less and the burst that waits (JOIN-Q3 asks). A `StatusWard` of a spell's is "gains" with the spell's name; the respite's keeps "is Thawed". A burst reads as the spell's damage does.
+
+**Asked and answered on 2027-01-01:** GM7-102 (what comes back with a spell), GM7-103 (a great hit that is stopped), GM7-108 (Electrocute and a guard) and GM7-109 (what Dawn Shelter keeps off).
+
+**Changed against the design:**
+
+- Of the numbers kept for A11 only `battle.effect` 57 to 63 are used. What a guard has left is in the effect itself (`Images.Left`, `Held.Hits`), so no field of a fighter, the battle, the traits or the tally was needed. `battle.timed-effect` 11 (`With`) is new and wasn't on the list: a barrier's company needs to know its barrier.
+- "`HitGuard` with what barriers take counted first" (the hit as it arrives, less the barriers): the guard is asked before the barriers are spent, so they are as they were.
+- A spell that is turned back plays before the rest of the cast, not after it: whoever falls by it does nothing more.
+
+**Changed in what was there:**
+
+- **A ward for so many hits against spells alone** counts casts for a cast's hits, and hits for a spell's hit that no cast makes (a coat's, a class's).
+- **What a spell raised of a maximum HP** (A24) goes with the battle for heroes too, down to the battle's own maximum: an envious Lamia's is lower in a battle than outside, and she kept what was between. The random play found it.
+- **An attack that an image takes** is counted by `StrikeMade`, which `Strike` uses too; a Warding Cord's reckoning is `SoftenedBy`, for the damage itself and for the guard that looks ahead.
+- `Hurt` knows which hit lands (`_landing`), so a share of its damage can be split by a weapon's two elements, and says whether it was stopped; `SpellTouch.Landed` tells a spell so of each of its hits (`Casting.Stopped`).
+- `Happens` takes the running spell, the barrier and the sharing off the battle while something plays at a moment of its own, and puts them back.
+- `IsBuff` (what a dispel, a steal and "no buff on it" mean, GM7-81) passes over what goes with a barrier. All seven kinds are buffs, but for a link that takes from its bearer.
+- The editor's count of the library's record kinds (`GameTesting.LibraryKinds`) has the seven new ones.
+- **A state is put right** without images that stand for nothing and without the company of a barrier that is gone.
+- The minds' judgement of a blow takes the guards for nothing it has to reckon with. Whether to cast at somebody with one is A16's.
+
+**Numbers given out:** `battle.effect` 57 (`SpellGuard`), 58 (`HitGuard`), 59 (`DebuffGuard`), 60 (`DeathGuard`), 61 (`Images`), 62 (`DrawSpells`), 63 (`Link`); `battle.timed-effect` 11 (`With`), all in version 1 (GM7-P12). The layouts and the fixture `battle.state/every-part` are recorded anew. A11's in `battle.fighter` (36 to 39), `battle.state` (16), `battle.traits` (21, 22) and `battle.tally` (19, 20) are free, and `battle.effect` 64 to 72.
+
+**The records that had waited:** Arcane Intercept, Arcane Reversal, Spellward Dome, Prism Aegis, Bubble Shield, Cauterize, Eternal Spring, Phoenix Mantle, Sunfire Brand, Tide Ward, Calm Within, Eye of the Gale, Grounding, Lightning Rod and Superconductor do all they say. Each of the fifteen is cast in the tests by its own record. Spellstop, Aegis of Faith, Dawn Shelter, Ward of Light, Ice Mirror, Blood Link and Sanguine Bond have no record here yet: the tests play their drafts' sentences as parts, under their names. No data file was changed.
+
+**The old scenes:** the seven that waited for A11 go to their end: 154 of them now, with 1,074 steps and 446 casts, 33 refused, 85 looks at the numbers and 49 effects that last a turn longer (GM5-16). The old game showed a ward against so many spells as a resistance to spells; here it lowers their damage beside the resistances, as a skill's does (GM5's way). Those looks are compared with that in mind.
+
+**Shown able to fail:** 186 rules broken one at a time behind a switch, in one build, before the join; 184 were noticed, and the two that weren't changed nothing until then (a line in `LaterSteps`, and a question only an answer asks). In the joined state 64 rules of the join and of the two steps built on it were broken the same way, and once more the 183 of the 186 that still have a place there. Eleven of them nobody saw at first; the tests see them now. One is left that changes nothing: `OthersOf` asks the running cast only for its own caster's reactions, and whatever another does in the midst of a cast is no part of it any more (`Happens`).
+
+**A critic's ten points** were mended after the first build; all ten held:
+
+1. Electrocute's share in the middle of a spell at everybody used the ward against the next spell up, and the spell's own hit came whole after it. The share is the spell's now.
+2. Electrocute and Wildfire reached those a guard or a rod keeps the spell from.
+3. Aegis of Faith went off for a hit that a bond or a Warding Cord would have made small enough.
+4. Each drawn strike that came back counted as a spell of its own for its caster's ward.
+5. An attack that an image took left the "next attack or spell" waiting, and no weapon counted it. (What the armour gathers stayed with a skill at an image as well.)
+6. A spell was told as turned back where nothing came back, as its conditions were asked of its caster.
+7. What is for the others only once the target has fallen passed their guards.
+8. Lament's two halves, drawn by a taunt to one who bears a guard, were two spells.
+9. A share that ended the battle read as "You lose 6 HP to Sanguine Bond".
+10. Some tests quoted drafts that say something else (Dawn Shelter's turns), and Ward of Light was played by nobody.
+
+**Joined with A10, A14, A24 and the answers of 2027-01-01.** What they decide together stands in the rules above, and 17 tests in `BattleSpellGuardsTests` hold it. Beyond the marked places the join had to see to this:
+
+- What a charge adds to the weapon a spell strikes with counted as that spell's, so what its reaction carries on passed by those whom a guard had kept the spell from.
+- A spell that leaves something waiting laid it, as it came back, in the place of what it leaves on its own caster.
+- Recursion's second cast asked no guard, and had the rod of the first, also one that had fallen by it.
+- A rod drew a spell that may be for an enemy or an ally, where it was cast at an ally.
+- What Lament's caster gets by both targets (GM7-82) didn't come where a guard had kept the spell from one of them.
+- An attack that an image took was answered as a miss (Aerial Riposte), and a status that is washed away at once set off what waits for somebody to put one on an enemy.
+- What plays at a moment in the midst of a spell, of a share or of a barrier that is being given belonged to those.
+- Several parts that wait in one barrier had one place, so the second took the first's.
+
+**Run** on the joined state (2027-01-01, CPU Vulkan, Debug): all classes of the battle, the spells, the old game's scenes, classes, minds, mods, saves, records, augmentation, the seeded and the random play, the session and the stage's effects, 1,766 tests: 1,757 passed. The disk was full for a moment: eight of the nine others were the random play's, which could make no folder, and the log lost the ninth's name with the lines of some 50 tests. The random play and every class with a line missing were run again and pass whole (10 and 355 tests). `GameLookupTests` of `Statventure.Tests` (the editor's count): 12 of 12. `BattleSpellGuardsTests` has 111 tests, 135 cases. Not run: the rest of both suites, a GPU, Windows.
+
+**Found, and not changed:**
+
+- **A status that comes with a defeat and has a hit before it for the same ones never comes** (A8's rule of what brings a status, `BringerOf`): in "strike the others, strike the target, if it dies the others are Withered" the first strike is the one that brings the status, and then nobody has died yet. No record and no draft is made so; Silence at the End strikes its target alone. It is one line in `BringerOf` once a spell needs it.
+- One whom the spell missed by its draw is still struck by Electrocute's share from somebody else (A8's, as it was).
+- Mana, Action Points and a push of the turn meter are no "debuff" in the rules, so a Tide Ward and an immunity to debuffs don't meet them. For the push that is GM7-95, which asks the immune alone.
+- A ward against the next spell (Arcane Intercept) isn't in the resistances shown, as a skill's "less damage" isn't. The old game showed it there. That is for the screens' step.
+- The stage has no sign or sound for `ImageStruck`, `SpellStopped`, `HitStopped` and `SpellDrawn`; the log tells them (C4).
+- A stolen Sanguine Bond moves the thief's damage to the one it was bound to, who is their enemy: GM7-81 as it is written.
+
+**Not checked:** the join by somebody else who reads it; how a mind plays with guards (A16; it gives a barrier that bursts no more worth than another), the look on the stage, the drafts of Holy, Ice, Blood and Dark by records (their sentences are played as parts made in the test, with their names, word for word as the drafts have them: Spellstop, Aegis of Faith, Dawn Shelter, Ward of Light with its ranks, Ice Mirror, Blood Link, Sanguine Bond and the last sentence of Silence at the End).
+
+**For later steps:**
+
+- *A12:* a part that defeats at once asks no guard yet; one for the target alone is kept off by a spell's guard and an image, as `RecipientsOf` leaves out whom the cast missed and whom a stopped hit was for. Whether a guard against defeat stops one is that step's.
+- *A13:* what holds while a status or a hold lasts can be laid as a barrier's company is (`GiveBarrier`, `TimedEffect.With`): `TieOf` takes any effect's key. A part at "ends" in it waits and plays as a barrier's does (`EndCompany`, `PlayLast`); only its line in `LaterSteps` is missing.
+- *A15:* a Hexbane Coat, an Imp Shield and the Echo Bell come after the guards: a swallowed spell strikes nobody, so none of them has anything to do. A Lament's second one, if an enemy, is asked for its guard like the first.
+- *A16:* `Judgement` passes the seven kinds over for a blow. `BattleEffect.SpellGuard`, `Images` and `DrawSpells` on a foe are what a mind has to look at before it casts.
+
 ### Step A14: summons (2027-01-01)
 
 Whom a spell calls fights with its power now: the kind `Summon` and the four effects that waited for it. In `Game/Statventure.Game.Data/Battles/`:
@@ -2169,7 +2369,7 @@ Whom a spell calls fights with its power now: the kind `Summon` and the four eff
 
 **For later steps:**
 
-- *The merge with A11*: a cast of a creature that waits on a moment goes through `Happens`, not `Comes`: like every answer it meets no guard. `CanHold` allows `IncomingAttackDamagePercent` only with no `hits`. A11's and A10's trees part in 23 files by themselves; A14 adds two to them (`BattleSpellPartsTests`, `SpellKindsTests`: lists). `BattleSpellSummonsTests.EveryEffectIsHeldOrRefused` then wants `status-immune` and `speed-loss-immune` among what isn't held for others (`lies`): A11 takes them off `LaterSteps`, and the creature itself can have them by `LastingIn`. In the other lists (`SeededPlay`, `BattleStatePlayTests`, `BattleWhole.Passing`, `LibraryRecordLayoutTests`) all sides' lines stay, the counts are to be read anew, and the fixture `battle.state/every-part` and the layout `battle.effect.txt` are to be recorded again.
+- *A11* is in: a cast of a creature that waits on a moment goes through `Happens`, not `Comes`: like every answer it meets no guard. `status-immune` and `speed-loss-immune` a creature holds for itself alone.
 - *A12*: `SpellPart.Summon { FromFallen: true }` is refused with its name; `CallIn` has one place where a body has to be taken. `Falls` is called for everybody who falls (`Fell`, last), so only its line in `LaterSteps` is missing for anybody else; `EnemyFalls` has no call. Three old scenes of `summon-friendly` go on then.
   The Pale Monarch ("every chance its side has to defeat an enemy outright is doubled") holds `DefeatChanceTimes` for all allies: it is refused as "A12". As A12 takes that effect off `LaterSteps` it has to let a creature hold it too (`Battle.CanHold`, the list for others; `LastingIn`) and ask for it with `ClassEffects` where the chance is rolled; else the spell would be refused as "GM9"
   (`BattleSpellSummonsTests.WhatWaitsForItsStepIsNamedByThatAlone` fails then, and says so).
@@ -2246,7 +2446,7 @@ Rules only: a hero in, the hero after it out. The windows are C5 to C8. In `Game
   - A spell whose mod is gone isn't on the list. It stays on the saved shelf.
 - **`shop.institute`** (`Shops/InstituteStock.cs`, version 1; GM7-P16): window, staffs and wands, clothing with Doctor's Orders at its end, spells. `StockMaker.StockUpInstitute` makes it, for twelve
   hours as every shop's (GM6-3), draw for draw as the old one. `Corrected` keeps what can lie there and Doctor's Orders alone of all masterworks (W 23: the old Institute sold what it found).
-  - It is **field 7 of `town.state`, which stays at version 1**: nothing stores a `town.state` yet, it comes into `save.game` with GM4's B3 (Towns.md: a new field is a new version once saves
+  - It is **field 7 of `town.state`, which stays at version 1**: nothing stored a `town.state` then. Since 2027-01-01 `save.game` does (GM6-202; Towns.md: a new field is a new version once saves
     have it). Its layout and its fixture were recorded anew. Keen Harvest's count (GM8) is field 8 (`Towns.md`).
 - **`ShopGoods.Of(items, spells)`**: the spells for sale are the catalogue's that a tower teaches and whose creatures are there (`SpellCatalogue.HasCreaturesOf`, GM7-10: a creature is there when
   `data/creatures/<id>` is a record). When GM9 brings the files the summons come on by themselves. The 32 of the 549 aren't offered until then. The
@@ -2834,5 +3034,7 @@ Each step that shows or sounds something adds its part here.
   **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
 - **2027-01-01, the 36 open questions are answered** (GM7-72 to GM7-105; nine not the recommendation), and GM7-106 and GM7-107 asked and answered after them. What they change in the rules that stand is built ("The answers of 2027-01-01, built"; the same session). Basic's and Water's looks are approved.
   **A14 done:** whom a spell calls fights with its power: growth, limits, what holds while they stand and what they do as they fall, gear of their level, the Staff of the Guild; all 16 summoning spells of six elements can be cast whole, with creatures made up in the tests (the real ones are GM9's). Read by somebody else (8 points, all held and mended).
+  **A11 done:** guards against a spell, a great hit, a debuff and a defeat, images, the rod, damage that goes to others, what goes with a barrier and what happens as it ends; all 15 spells of the six elements that waited for it can be cast whole, 252 of the 279 by now. Read by somebody else (10 points, all held and mended), then joined with A10, A14, A24 and the answers.
   **D2, Earth and Wind** are drawn as samples in the same way; judged by somebody else (12 points, all held and mended); the user approved them the same day, and the last seven elements are drawn next in two parts (GM7-112 to GM7-114).
-  Being built: A11, A6 (Ice, Holy, Dark).
+  **A6, Ice done:** its 45 spells are whole, read by somebody else (6 points, all held and mended).
+  **Stopped the same evening on the user's word.** Unfinished in the branch: Holy's spells (A6) and A13's holds and fields; what is done, left, failing and open stands in `Docs/Status-2027-01-01.md`.

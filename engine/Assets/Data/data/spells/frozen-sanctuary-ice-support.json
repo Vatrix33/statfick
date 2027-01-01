@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.barrier": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-element-damage-percent": 1
+  },
+  "name": "Frozen Sanctuary",
+  "element": "ice",
+  "tier": 4,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 45,
+  "priceSilver": 5700,
+  "power": {
+    "base": 13,
+    "primary": "intelligence",
+    "primaryRatio": 0.75,
+    "secondary": "mind",
+    "secondaryRatio": 0.22
+  },
+  "parts": [
+    {
+      "$type": "spell.barrier",
+      "to": "ally",
+      "percent": 100,
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -40,
+        "elements": [
+          "fire"
+        ],
+        "attackKinds": []
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Shelter yourself or an ally in enchanted ice: a barrier that absorbs {power} damage and {amount} less Fire damage for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1700
+}

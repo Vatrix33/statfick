@@ -1,0 +1,32 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.hit-guard": 1
+  },
+  "name": "Aegis of Faith",
+  "element": "holy",
+  "tier": 5,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 2,
+  "mana": 52,
+  "priceSilver": 8800,
+  "parts": [
+    {
+      "$type": "spell.hit-guard",
+      "to": "ally",
+      "turns": 3,
+      "overMaxHpPercent": 20
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "mana"
+  ],
+  "description": "Raise an aegis of faith over yourself or an ally: within {turns} turns, the next blow that would take more than a fifth of their maximum HP is turned aside entirely, and nothing of it takes hold. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2322
+}

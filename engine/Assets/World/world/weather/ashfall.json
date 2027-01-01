@@ -1,7 +1,8 @@
 {
   "$types": {
-    "world.weather": 1,
-    "world.front": 1
+    "world.weather": 2,
+    "world.front": 1,
+    "battle.weather": 1
   },
   "name": "Ashfall",
   "order": 150,
@@ -16,5 +17,15 @@
   },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "fire": 10,
+      "earth": 5,
+      "water": -5,
+      "nature": -10
+    },
+    "everySpellDamage": 0,
+    "effects": []
+  }
 }

@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.cure": 1
+  },
+  "name": "Lesser Restoration",
+  "element": "holy",
+  "tier": 1,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 2,
+  "mana": 7,
+  "priceSilver": 650,
+  "parts": [
+    {
+      "$type": "spell.cure",
+      "to": "ally",
+      "amount": 1,
+      "newest": true,
+      "first": [
+        "hexed",
+        "withered"
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "mana"
+  ],
+  "description": "Restore yourself or an ally, removing one debuff: Hexed or Withered first, otherwise the newest. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 320
+}

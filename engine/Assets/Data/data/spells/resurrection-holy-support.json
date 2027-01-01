@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.revive": 1
+  },
+  "name": "Resurrection",
+  "element": "holy",
+  "tier": 5,
+  "kind": "support",
+  "target": "fallen-ally",
+  "actionPoints": 4,
+  "mana": 90,
+  "priceSilver": 8800,
+  "power": {
+    "base": 21,
+    "primary": "wisdom",
+    "primaryRatio": 1.22,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.35
+  },
+  "parts": [
+    {
+      "$type": "spell.revive",
+      "to": "fallen-ally",
+      "percent": 100,
+      "maxHpPercent": 10
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "mana"
+  ],
+  "description": "Call a fallen ally back to life with {power} HP plus {maxHp} of their maximum HP. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2321
+}

@@ -136,10 +136,15 @@ static class BattleTexts
     public static int? TurnsLeft(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Ends is { } ends && ends - bearer.Turns - (acting ? 0 : 1) is > 0 and var left ? left : null;
 
-    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Arcane Infusion · 2 attacks", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
+    /// <summary>An effect as the card and the icons name it: "Barkskin Tonic · 3 turns", "Arcane Infusion · 2 attacks", "Ice Mirror · 2 images · 3 turns", "Spring Trap · Armed", "Guard" (GM5-14; the old "3 turn(s)").</summary>
     public static string Effect(TimedEffect effect, Fighter bearer, bool acting) =>
         effect.Effect is BattleEffect.Trap ? $"{effect.Name} · Armed"
-        : (effect.Effect is BattleEffect.Charge { Left: { } left } ? $"{effect.Name} · {(left == 1 ? "1 attack" : $"{left} attacks")}" : effect.Name)
+        : (effect.Effect switch
+            {
+                BattleEffect.Charge { Left: { } left } => $"{effect.Name} · {(left == 1 ? "1 attack" : $"{left} attacks")}",
+                BattleEffect.Images { Left: var left } => $"{effect.Name} · {(left == 1 ? "1 image" : $"{left} images")}",
+                _ => effect.Name,
+            })
             + (effect.Effect is not BattleEffect.Stanced && TurnsLeft(effect, bearer, acting) is { } turns ? $" · {(turns == 1 ? "1 turn" : $"{turns} turns")}" : "");
 
     /// <summary>
@@ -177,6 +182,14 @@ static class BattleTexts
         0 => "Less than 1 turn left",
         1 => "1 turn left",
         { } turns => $"{turns} turns left",
+    };
+
+    /// <summary>A field that lies over the battle and how long it still does, counted as the weather's turns are: "Static Field · 2 turns".</summary>
+    public static string Field(BattleField field, Battle battle) => battle.TurnsLeft(field) switch
+    {
+        0 => field.Name,
+        1 => $"{field.Name} · 1 turn",
+        var turns => $"{field.Name} · {turns} turns",
     };
 
     /// <summary>What a piece of armour has gathered: "Stormplate · 2/5 charges · +20% next damage" (the old card's line).</summary>

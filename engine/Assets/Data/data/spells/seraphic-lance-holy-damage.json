@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Seraphic Lance",
+  "element": "holy",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 104,
+  "priceSilver": 11900,
+  "power": {
+    "base": 21,
+    "primary": "wisdom",
+    "primaryRatio": 1.25,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.36
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-allies",
+      "status": "blessed",
+      "turns": 2,
+      "sharePercent": 10
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Pierce one enemy with a seraphic lance for {power} Holy damage; every ally is Blessed, regaining {share} of the damage dealt at the start of each of their next {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2730
+}
