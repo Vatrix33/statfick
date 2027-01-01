@@ -23,8 +23,8 @@ public sealed partial class Battle
             return false;
         if (WashedAway(fighter, effect))
             return false;
-        if (_with is not null)
-            effect = effect with { With = _with };
+        if (_with is var (barrier, _))
+            effect = effect with { With = barrier };
         fighter.Effects = [.. fighter.Effects.Where(other => stun ? other.Effect is not BattleEffect.Stun
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
         Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });

@@ -2053,9 +2053,15 @@ public class BattleSpellGuardsTests
         Assert.Equal("friend 999 foe 500, 0 fell", Of(null, 199.9));
         Assert.Equal("friend 999 foe 500, 0 fell", Of(new BattleEffect.DeathGuard(0)));
         Assert.Equal("friend 1000, 0 fell", Of(new BattleEffect.RiseAgain(50)));
+        // One whom an Undead's gift leaves at 1 HP was at 0 as well: they answer that hit with nothing else either.
+        var (hero, friend, foe) = (Hero(), Friend(race: "undead"), Foe());
+        var table = Behind(Bursting, Bolt(200), friend, hero, friend, foe);
+        Hurt(friend, 1000);
+        var happened = Attacks(table, friend, Hits, 0);
+        Assert.Equal(("friend 1000", 1, 1), (Whose(happened), happened.OfType<Saved>().Count(), friend.Sheet.Hp));
         // One who falls behind it, by what passes barriers, takes it with them: no turn of theirs ends it any more.
-        var (hero, friend, foe) = (Hero(), Friend(), Foe());
-        var table = Behind(Bursting, Casts(Spell.Enemy, Strikes(SpellPart.Target) with { Ignores = [SpellPart.Barriers] }), friend, hero, friend, foe);
+        (hero, friend, foe) = (Hero(), Friend(), Foe());
+        table = Behind(Bursting, Casts(Spell.Enemy, Strikes(SpellPart.Target) with { Ignores = [SpellPart.Barriers] }), friend, hero, friend, foe);
         Hurt(friend, 1000);
         Assert.Equal("friend 1000", Whose(Attacks(table, friend, Hits)));
         foreach (var _ in Enumerable.Range(0, 5))
@@ -2146,6 +2152,19 @@ public class BattleSpellGuardsTests
         Assert.Equal("foe 100 foe 10", Whose(table.UntilNextTurnOf(hero, Hits, Hits)));
         Assert.Equal("hero 0 foe 500", Whose(table.Strike(HitOf(foe, "none"), hero, Hits)));
         Assert.Equal("foe 10", Whose(table.UntilNextTurnOf(hero, Hits)));
+    }
+
+    /// <summary>What waits on somebody as long as a barrier stands has no more turns than that: also where the one behind it has fallen by what passes barriers, so that nothing ends it any more.</summary>
+    [Fact]
+    public void WhatWaitsOutlastsNoBarrier()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = CastScenes.Begun(Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 100, Turns = 2, While = [new At { To = SpellPart.OtherAllies, At = At.TurnStart, Then = [Strikes(SpellPart.AllEnemies, 10)] }] }), hero, friend, foe);
+        table.Cast();
+        Hurt(hero, 10);
+        // It falls in its own turn, so the friend's first begins.
+        Assert.Equal("hero 10 foe 100", Whose(table.Strike(HitOf(foe, "none") with { PastBarriers = true }, hero, Hits)));
+        Assert.Equal(["foe 100", "", ""], Enumerable.Range(0, 3).Select(at => Whose(table.UntilNextTurnOf(friend, at == 0 ? [Hits] : []))).ToArray());
     }
 
     /// <summary>Until then it is in the battle that is opened again, and bursts there.</summary>

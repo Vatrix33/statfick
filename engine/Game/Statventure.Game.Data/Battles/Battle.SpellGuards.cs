@@ -391,7 +391,7 @@ public sealed partial class Battle
         if (!Bears(one, timed))
             return;
         var outer = _with;
-        _with = TieOf(one.Id, timed.Key);
+        _with = (TieOf(one.Id, timed.Key), barrier.Turns);
         foreach (var part in (barrier.While ?? []).Where(part => !WaitsForAStep(part)))
             foreach (var bearer in part.To == SpellPart.Bearer ? [one] : RecipientsOf(cast, part))
                 if (Holds(part.When, bearer, cast) && (part.Chance is not { } chance || Roll(chance)))
@@ -402,8 +402,8 @@ public sealed partial class Battle
         _with = outer;
     }
 
-    // The barrier that what is laid now goes with (TimedEffect.With).
-    string? _with;
+    // The barrier that what is laid now goes with (TimedEffect.With), and its turns.
+    (string Tie, int? Turns)? _with;
 
     /// <summary>What <see cref="TimedEffect.With"/> calls a barrier: its bearer's id and its key.</summary>
     internal static string TieOf(string bearer, string key) => $"{bearer} {key}";

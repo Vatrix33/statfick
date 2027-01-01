@@ -75,9 +75,10 @@ public sealed partial class Battle
             SpellPart.Charge charge => new BattleEffect.Charge(charge, numbers) { Left = charge.Attacks },
             _ => new BattleEffect.NextSpell((SpellPart.NextSpell)part, place),
         };
-        var timed = Lasting(one, source.Key, cast.Cause.Name, effect, part.ForTurns ?? 1, cast.Caster);
-        // Without turns only its attacks end it.
-        Afflict(one, part.ForTurns is null ? timed with { Ends = null } : timed, source);
+        // Without turns only its attacks end it, or the barrier it goes with, which it outlasts on nobody; what waits for that one's end waits as long as it stands.
+        var turns = part.ForTurns ?? (part is SpellPart.Trigger { At: SpellPart.Trigger.Ends } ? null : _with?.Turns);
+        var timed = Lasting(one, source.Key, cast.Cause.Name, effect, turns ?? 1, cast.Caster);
+        Afflict(one, turns is null ? timed with { Ends = null } : timed, source);
     }
 
     // The place of a part among those of its cast that wait, those that go with a barrier too: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back
