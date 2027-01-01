@@ -32,6 +32,7 @@ public sealed partial class Battle
         + ClassTotal<OutgoingAttackDamagePercent>(hit.By, effect => Counts(effect.AttackKinds, hit.Kind) ? effect.Amount : 0)
         + ClassTotal<OutgoingDamagePercentPerEnemy>(hit.By, effect => effect.Amount * Math.Min(FoesOf(hit.By).Count(), effect.MaximumEnemies))
         + ClassTotal<DamagePercentByUntouched>(hit.By, effect => Untouched(hit.By, effect.Amount, effect.CutoffPercent))
+        + ClassTotal<LowHpFury>(hit.By, fury => IsWounded(hit.By, fury.ThresholdPercent) ? fury.Amount : 0)
         + ClassTotal<DamagePercentVsLowHp>(hit.By, effect => IsWounded(target, effect.ThresholdPercent) ? effect.Amount : 0)
         + ClassTotal<DamagePercentVsStunned>(hit.By, effect => target.Bears<BattleEffect.Stun>() || target.Turns > 0 && target.LastLostTurn == target.Turns ? effect.Amount : 0);
 
@@ -160,9 +161,7 @@ public sealed partial class Battle
     // among those (ClassTrigger's check refuses it) isn't made: it would set itself off without an end.
     void ClassesStrike(Fighter attacker, Fighter target, Hit hit, bool offHand, double dealt, bool critical)
     {
-        if (dealt > 0)
-            foreach (var (leech, cause, _) in ClassEffects<WeaponLifestealPercent>(attacker).ToList())
-                Heal(attacker, Math.Floor(dealt * leech.Amount / 100), cause, attacker);
+        FeedByClasses(attacker, 0, dealt);
         var state = attacker.Classes;
         var fired = state.Running.Where(skill => !offHand && WeaponFit.Fits(skill.WeaponType, hit.Weapon?.Item)).Select(skill => (Cause: Of(skill), skill.Triggers))
             .Concat(state.Kit.Passives.Select(passive => (Cause: Of(passive), passive.Triggers)))
@@ -186,6 +185,13 @@ public sealed partial class Battle
         }
 
         static bool IsToxin(AppliedEffect applied) => applied is { Effect: ClassPoison, Recipient: AppliedEffect.Target };
+    }
+
+    // What a class, or a spell on them, heals one by of their weapon's damage.
+    void FeedByClasses(Fighter attacker, double before, double after)
+    {
+        foreach (var (leech, cause, _) in ClassEffects<WeaponLifestealPercent>(attacker).ToList())
+            Heal(attacker, Math.Floor(MoreOf(leech.Amount, before, after)), cause, attacker);
     }
 
     // A poison of a fighter's classes: nothing resists it, and it may take from its bearer's healing.

@@ -129,7 +129,7 @@ public sealed partial class Battle
         if (status.Kind.MostStacks > 1)
             return laid with
             {
-                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns },
+                Effect = StatusOf(status.Id, status.Kind, (int)Math.Min(status.Kind.MostStacks, (long)old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter) with { Turns = longer ? status.Turns : old.Turns, Strengthened = old.Strengthened },
                 Ends = longer ? laid.Ends : there.Ends,
             };
         var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));
@@ -140,7 +140,8 @@ public sealed partial class Battle
     bool Becomes(Fighter fighter, TimedEffect laid, Cause cause)
     {
         var status = (BattleEffect.Status)laid.Effect;
-        if (status.Kind.Becomes is not { } next || status.Stacks < status.Kind.MostStacks)
+        // On some it takes fewer.
+        if (status.Kind.Becomes is not { } next || status.Stacks < ClassEffects<StatusFullAt>(fighter).Where(sooner => sooner.Effect.Status == status.Id).Select(sooner => sooner.Effect.Stacks).Append(status.Kind.MostStacks).Min())
             return false;
         var turned = Made(fighter, next, 1, null, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
         if (Refuses(fighter, turned))
@@ -174,7 +175,7 @@ public sealed partial class Battle
     void TakeToll(Fighter fighter, TimedEffect timed)
     {
         var (kind, caster) = (((BattleEffect.Status)timed.Effect).Kind, timed.By is { } id ? Find(id) : null);
-        var lost = Lose(fighter, OfElements(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
+        var lost = Lose(fighter, OfNoHit(fighter, TollOf(fighter, timed), kind.Element), [kind.Element], Of(timed), caster);
         if (caster is not null)
             Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
     }

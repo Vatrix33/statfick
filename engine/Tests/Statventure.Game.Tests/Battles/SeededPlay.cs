@@ -83,6 +83,16 @@ static class SeededPlay
         ["vow"] = Spelled("holy", Spell.Ally, new SpellPart.Trigger { To = SpellPart.Ally, At = SpellPart.Trigger.Hurt, Uses = 1, Turns = 3, Then = [CastScenes.Heals(SpellPart.Bearer)] },
             new SpellPart.Trigger { To = SpellPart.Ally, At = SpellPart.Trigger.Hits, UsesEachTurn = 1, Turns = 3, Then = [new SpellPart.Heal { To = SpellPart.Bearer, DamagePercent = 10 }] },
             new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Casts, Element = "fire", Turns = 3, Then = [CastScenes.Strikes(SpellPart.RandomEnemy, 20)] }),
+        // Step A14: those who are called, what they do at a moment and hold for others while they stand, and the effects that came with them.
+        ["pack"] = Spelled("nature", Spell.Nobody, new SpellPart.Summon { Creature = "juvenile-wolf-beast-level-2", Count = 2, MostActive = 2, MaxHpOfPower = 200, HitsOfPower = 25, While = [
+            new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.Hits, Then = [CastScenes.Puts(SpellPart.Other, "bleeding", 2) with { Chance = 60 }] }, CastScenes.Lasts(SpellPart.AllAllies, new StatPercent { Target = "speed", Amount = 10 }) with { Turns = null },
+            new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.Falls, Then = [CastScenes.Strikes(SpellPart.AllEnemies, 50)] }] }),
+        ["elemental"] = Spelled("fire", Spell.Nobody, new SpellPart.Summon { Creature = "young-treant-level-10", MostActive = 1, MaxHpOfPower = 200, HitsOfPower = 25, While = [
+            new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Casts, Element = "fire", Then = [CastScenes.Strikes(SpellPart.RandomEnemy, 30)] },
+            new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.TurnStart, Then = [new SpellPart.Mana { To = SpellPart.Self, BearerMaxHpPercent = 3 }] },
+            CastScenes.Lasts(SpellPart.Summoned, new InterceptAllyAttackChance { Amount = 40 }) with { Turns = null }, CastScenes.Lasts(SpellPart.AllEnemies, new DefensePercent { Target = "armor", Amount = -10 }) with { Turns = null }] }),
+        ["fury"] = Spelled("blood", Spell.Nobody, CastScenes.Lasts(SpellPart.AllAllies, new LowHpFury { Amount = 30, ThresholdPercent = 50, Evasion = 10 }, 3), CastScenes.Lasts(SpellPart.AllAllies, new HealingGivenPercent { Amount = 20 }, 3),
+            CastScenes.Lasts(SpellPart.AllEnemies, new StatusFullAt { Status = "chilled", Stacks = 2 }, 3), CastScenes.Lasts(SpellPart.Self, new InterceptAllyAttackChance { Amount = 50 })),
     };
 
     static Spell Spelled(string element, string target, params SpellPart[] parts) => CastScenes.Casts(target, parts) with { Name = $"Test {element}", Element = element, ActionPoints = 2, Mana = 4, Power = new() { Base = 30 } };

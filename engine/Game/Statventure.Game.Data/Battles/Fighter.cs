@@ -81,7 +81,7 @@ public sealed record FighterTraits
     [Field(14)] public bool CastsDespiteRace { get; init; }
 }
 
-/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken; of what roots and what spells take only the larger counts.</summary>
+/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them; all of it adds up (GM7-98).</summary>
 [NotAPackKind]
 [Record("battle.waiting-losses", 1)]
 public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0,
@@ -125,6 +125,9 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
 
     /// <summary>The id of the file it is made from: the creature a summon was called as, or the enemy it is (a spell that only some cast asks for it: <see cref="Magic.Spell.Casters"/>).</summary>
     public string? CalledAs { get; init; }
+
+    /// <summary>The id of the spell that called it; none: something else did, or nobody. A spell can only have so many of its own stand at once (<see cref="Magic.SpellPart.Summon.MostActive"/>).</summary>
+    public string? CalledWith { get; init; }
 
     /// <summary>One of the hero's own: the hero or a companion, no summon.</summary>
     public bool IsHero => Side == BattleSide.Party && SummonedBy is null;

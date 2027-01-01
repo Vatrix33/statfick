@@ -19,6 +19,9 @@ sealed record SpellTouch(params IReadOnlyList<StatusChance> Statuses)
     /// <summary>What the statuses' shares are of, where it isn't the hit or the healing they come with: one before it (Holy Bolt's blessing).</summary>
     public double? ShareOf { get; init; }
 
+    /// <summary>What the blow did that the hit was added to: the shares are of both (GM7-64).</summary>
+    public double Beside { get; init; }
+
     /// <summary>
     /// Not what a spell left waiting: an answer to a blow and a toll set off no reaction, and nothing that waits for a hit answers them (GM7-P9). What somebody wears or has laid against spells does what it does
     /// against an answer as well, for that is a hit; a toll is none (<see cref="Hit.Toll"/>).
@@ -71,9 +74,11 @@ public sealed partial class Battle
     internal IReadOnlyList<double> StrikeEach(Hit hit, IReadOnlyList<Fighter> targets, Func<Fighter, SpellTouch> touchOf)
     {
         var touches = targets.Select(touchOf).ToList();
-        var borne = targets.Select(target => target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet()).ToList();
+        var borne = targets.Select(StatusesOn).ToList();
         return [.. targets.Select((target, i) => StrikeOne(OfElement(hit, touches[i]), target, borne[i], touches[i]))];
     }
+
+    static HashSet<string> StatusesOn(Fighter fighter) => [.. fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id)];
 
     static Hit OfElement(Hit hit, SpellTouch touch) => touch.Element is { } its ? hit with { Elements = [its] } : hit;
 
@@ -94,8 +99,8 @@ public sealed partial class Battle
         // A spell without a hit sets off no trap, no answer.
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
-        var dealt = hit.Power <= 0 ? 0 : hit.Toll ? Lose(target, AmountOf(full, target), full.Elements, full.Cause, full.By) : Hurt(full, target);
-        double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt);
+        var dealt = hit.Power <= 0 ? 0 : Take(full, target);
+        double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt) + touch.Beside;
         foreach (var meeting in atOnce)
             Follow(hit, target, meeting, touch, dealt);
         foreach (var status in Sure(touch.Statuses, met))
@@ -114,10 +119,14 @@ public sealed partial class Battle
             else
                 Lay(target, laid, hit.Cause);
         }
-        if (hit.Power > 0 && touch.Reacts)
+        // What a charge adds is a part of the blow, which is answered itself.
+        if (hit.Power > 0 && touch.Reacts && !hit.Charged)
             Answer(hit.By, target, hit.Kind, dealt);
         return dealt;
     }
+
+    // A toll only costs HP; nothing answers it.
+    double Take(Hit hit, Fighter target) => hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target);
 
     // Whoever has fallen strikes nobody any more; a toll they left goes on (GM5-7).
     static bool GoesOn(Hit hit) => hit.By.Alive || hit.Toll;
@@ -159,7 +168,7 @@ public sealed partial class Battle
         var (reaction, cause, caster) = (meeting.Reaction, meeting.Cause, hit.By);
         double Of(double amount) => amount * touch.ReactionStrength;
         void Give(Fighter fighter, string status) => Lay(fighter, Made(fighter, status, 1, null, reaction.Turns, 1, 0, caster), cause);
-        if (!caster.Alive)
+        if (!GoesOn(hit))
             return;
         foreach (var timed in meeting.Statuses)
         {
@@ -167,7 +176,7 @@ public sealed partial class Battle
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
                 // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
-                Drink(caster, Lose(target, OfElements(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
+                Drink(caster, Lose(target, OfNoHit(target, Of(TollOf(target, timed) * left), status.Kind.Element), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, null, left, status.Strength, status.Amount, caster), cause);
@@ -187,10 +196,10 @@ public sealed partial class Battle
         if (share > 0)
             foreach (var foe in FoesOf(caster).Where(foe => foe != target && foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
             {
-                if (!caster.Alive)
+                if (!GoesOn(hit))
                     return;
                 // The caster's bonuses are in the share, the other's own resistance counts (GM5-9).
-                Hurt(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true }, foe);
+                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe);
                 if (reaction.StruckGet is { } too)
                     Give(foe, too);
             }
@@ -221,7 +230,7 @@ public sealed partial class Battle
     internal SpellOutlook OutlookOf(Hit hit, Fighter target, SpellTouch touch)
     {
         hit = OfElement(hit, touch) with { Foreseen = true };
-        var met = Meetings(hit.Elements[0], target, target.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => status.Id).ToHashSet());
+        var met = Meetings(hit.Elements[0], target, StatusesOn(target));
         var full = Strengthened(hit, met, touch);
         var (damage, unresisted) = (Landing(full, target), Unresisted(full, target, touch));
         double ChanceOf(StatusChance status) =>

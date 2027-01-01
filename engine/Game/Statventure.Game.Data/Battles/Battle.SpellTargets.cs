@@ -16,14 +16,18 @@ public sealed partial class Battle
         _ => OpponentsOf(caster).Contains(target) || AlliesOf(caster).Contains(target),
     };
 
-    // Lament carries on a spell that is for one alone, whoever that is, to another who stands on the same side.
+    // Lament carries on a spell that is for one alone, whoever that is, to another who stands on the same side. What somebody else gets by what it did to that one doesn't matter (GM7-82).
     bool CanPickSecond(Fighter caster, Spell spell, IReadOnlyList<SpellPart> parts, Fighter? target, Fighter second) =>
         CarrierOf(caster) is not null && target is { Alive: true } && second != target && second.Alive && second.Side == target.Side && CanPick(caster, spell, second)
             && parts.Any(part => part.To is SpellPart.Target or SpellPart.Ally)
-            && parts.All(part => part.IsTheCasters || part.To is SpellPart.Target or SpellPart.Ally or SpellPart.FallenAlly or SpellPart.Self);
+            && parts.All(part => part.IsTheCasters || part.To is SpellPart.Target or SpellPart.Ally or SpellPart.FallenAlly or SpellPart.Self || IsGain(part));
 
     // What the second one gets too: what was for the first, and what the caster regains by that.
     static bool IsCarried(SpellPart part) => part.To is SpellPart.Target or SpellPart.Ally || part is SpellPart.Drain;
+
+    // What the caster or another ally gets by what the spell did: the damage, a healing's surplus or that it felled somebody. Carried on, it counts both and comes once, after them (GM7-82).
+    static bool IsGain(SpellPart part) => !IsCarried(part) && (part is SpellPart.Heal { DamagePercent: not null } or SpellPart.Heal { SurplusPercent: not null } or SpellPart.Barrier { DamagePercent: not null }
+        or SpellPart.Barrier { SurplusPercent: not null } or SpellPart.PutStatus { SharePercent: > 0 } || part is not SpellPart.Damage && (part.When?.Defeated is true || SpellRules.MoreOf(part).Any(more => more.When?.Defeated is true)));
 
     IEnumerable<Fighter> FallenOf(Fighter fighter) => _fighters.Where(other => !other.Alive && other.Side == fighter.Side);
 
@@ -46,19 +50,19 @@ public sealed partial class Battle
             SpellPart.FallenAlly => Picked(friend: true, alive: false),
             SpellPart.AllEnemies => Foes(),
             SpellPart.OtherEnemies => Foes().Where(foe => foe != picked),
-            // Any of them, whom an earlier strike missed too.
-            SpellPart.RandomEnemy => Drawn([.. OpponentsOf(caster)]),
-            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe) && !IsOutOfReach(foe))]),
+            // Any of them, whom an earlier strike missed too. Nobody aims what strikes one drawn, so it takes one in a Shadow Step as well (GM7-94).
+            SpellPart.RandomEnemy => Drawn([.. WithinReachOf(caster)]),
+            SpellPart.AnotherEnemy => Drawn([.. Foes().Where(foe => foe != picked && !cast.Struck.Contains(foe))]),
             SpellPart.AllAllies => AlliesOf(caster),
             SpellPart.OtherAllies => AlliesOf(caster).Where(ally => ally != caster),
             SpellPart.MostWoundedAlly => MostWounded(AlliesOf(caster)),
-            SpellPart.MostWoundedOtherAlly => MostWounded(AlliesOf(caster).Where(ally => ally != picked)),
+            SpellPart.MostWoundedOtherAlly => MostWounded(AlliesOf(caster).Where(ally => ally != picked && ally != cast.Second)),
             SpellPart.MostAfflictedAlly => AlliesOf(caster).OrderByDescending(ally => ally.Effects.Count(timed => timed.Effect.Harmful)).Take(1),
             SpellPart.AllFallenAllies => FallenOf(caster),
-            // The bearer and the other one of a moment are only there where a part has waited for one (Battle.SpellCharges.cs), what a spell summoned only inside that part.
+            // The bearer and the other one of a moment are only there where a part has waited for one (Battle.SpellCharges.cs), what a spell summoned only where it does something itself (Battle.Summons.cs).
             SpellPart.Bearer => Standing(cast.At?.Bearer),
             SpellPart.Other => Standing(cast.At?.Other),
-            SpellPart.Summoned => [],
+            SpellPart.Summoned => cast.Caster.CalledWith is not null ? Standing(caster) : [],
             _ => cast.At is { } moment ? Standing(moment.Owner) : [caster],
         };
         return [.. All().Where(one => Holds(part.When, one, cast))];
@@ -68,8 +72,8 @@ public sealed partial class Battle
         // One draw, however few there are. Who it will be isn't foretold.
         IEnumerable<Fighter> Drawn(List<Fighter> among) => among.Count == 0 || _foretelling && among.Count > 1 ? [] : [Pick(among)];
 
-        // Of several alike the first. A Battle Standard is one of them (GM7-85).
-        static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
+        // Of several alike the first. Never a Battle Standard (GM7-85).
+        static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.Where(ally => !ally.Traits.Inert).OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
     }
 
     // Whether a condition holds for somebody as they were before the spell. Only whether it defeated somebody is asked as it is now: of one it struck themselves, for
@@ -80,7 +84,7 @@ public sealed partial class Battle
             return true;
         var was = cast.Before.Find(who.Id) ?? who;
         return (condition.Status is not { } status || StatusOn(was, status) is not null) && (condition.Without is not { } without || StatusOn(was, without) is null)
-            && (condition.NoBuff is not true || !was.Effects.Any(IsEnhancement)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
+            && (condition.NoBuff is not true || !was.Effects.Any(IsBuff)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
             && (condition.AttackKinds is not { Count: > 0 } kinds || cast.At?.Kind is { } kind && Counts(kinds, kind))
             && (condition.Defeated is not true || (cast.Struck.Contains(who) ? !who.Alive : cast.Struck.Any(struck => !struck.Alive)));
     }

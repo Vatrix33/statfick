@@ -16,6 +16,9 @@ public sealed partial class Battle
 
     sealed partial class Casting
     {
+        /// <summary>To whom it was carried on, while what comes by both is given (<see cref="Gain"/>).</summary>
+        public Fighter? Second { get; init; }
+
         /// <summary>The HP its caster paid.</summary>
         public double Paid { get; init; }
 
@@ -44,14 +47,14 @@ public sealed partial class Battle
 
     void Help(Casting cast, Fighter one, SpellTouch touch) => Help(cast, one, 0, touch, out _);
 
-    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's. Shared out, a Battle Standard takes its part as anybody does (GM7-85).
+    // A healing, for all it is for. What it goes by is as it was when it began: its own surplus is the next one's. What is shared out passes by a Battle Standard, as a Connected Balancer's does (GM7-85).
     void Heal(Casting cast, SpellPart.Heal heal, int at)
     {
-        var (caster, unused, recipients) = (cast.Caster, cast.Unused, RecipientsOf(cast, heal));
+        var (unused, recipients) = (cast.Unused, RecipientsOf(cast, heal).Where(one => heal.Shared is not true || !one.Traits.Inert).ToList());
         (cast.Surplus, cast.Unused) = (0, 0);
         foreach (var one in recipients)
         {
-            if (!caster.Alive || heal.Chance is { } chance && !Roll(chance))
+            if (!cast.GoesOn || heal.Chance is { } chance && !Roll(chance))
                 continue;
             var (healing, touch) = (HealingOf(cast, heal, one, unused, heal.Shared is true ? recipients.Count : 1), TouchOf(cast, at, one));
             // A share of nothing is no healing: nothing happens to them.
@@ -64,8 +67,8 @@ public sealed partial class Battle
     }
 
     // All of it one sum, rounded down once (GM7-52), of a shared one for each. Less than none heals nobody and is a share of nothing, as everywhere.
-    static double HealingOf(Casting cast, SpellPart.Heal heal, Fighter one, double unused, int among) =>
-        SpellNumbers.Down((PowerOf(cast, heal.Percent) + (heal.Amount ?? 0) + MaximaOf(one).Hp * (heal.MaxHpPercent ?? 0) / 100 + ShareOf(cast, heal.DamagePercent, heal.PaidPercent) + unused * (heal.SurplusPercent ?? 0) / 100)
+    double HealingOf(Casting cast, SpellPart.Heal heal, Fighter one, double unused, int among) =>
+        SpellNumbers.Down((GrownBy(cast, PowerOf(cast, heal.Percent)) + (heal.Amount ?? 0) + MaximaOf(one).Hp * (heal.MaxHpPercent ?? 0) / 100 + ShareOf(cast, heal.DamagePercent, heal.PaidPercent) + unused * (heal.SurplusPercent ?? 0) / 100)
             * (1 + MoreFor(heal.More, one, cast) / 100) / among);
 
     // A share of the damage the spell did so far, and one of the HP its caster paid.
@@ -76,7 +79,8 @@ public sealed partial class Battle
         Math.Max(barrier.Percent is null ? 0 : 1, SpellNumbers.Down(PowerOf(cast, barrier.Percent) + ShareOf(cast, barrier.DamagePercent, barrier.PaidPercent) + cast.Surplus * (barrier.SurplusPercent ?? 0) / 100));
 
     static double ManaOf(Casting cast, SpellPart.Mana mana, Fighter one) =>
-        SpellNumbers.Down(PowerOf(cast, mana.Percent) + (MaximaOf(one).Mana * (mana.MaxManaPercent ?? 0) + cast.Numbers.Mana * (mana.CostPercent ?? 0)) / 100);
+        SpellNumbers.Down(PowerOf(cast, mana.Percent) + (MaximaOf(one).Mana * (mana.MaxManaPercent ?? 0) + cast.Numbers.Mana * (mana.CostPercent ?? 0)
+            + (cast.At is { } moment ? MaximaOf(moment.Bearer).Hp * (mana.BearerMaxHpPercent ?? 0) : 0)) / 100);
 
     // Whether a part that gives something has nothing to give to anybody.
     static bool GivesNothing(Casting cast, SpellPart part) => part switch
@@ -86,10 +90,11 @@ public sealed partial class Battle
         _ => false,
     };
 
-    // The caster's own Mana, as much of it as there is; the other gains more or less than was given.
+    // The caster's own Mana, as much of it as there is and the other has room for (GM7-84); the other gains more or less than was given.
     void HandOn(Casting cast, SpellPart.GiveMana gift, Fighter one)
     {
-        var given = TakeMana(cast.Caster, SpellNumbers.Down(PowerOf(cast, gift.Percent)), cast.Cause, null);
+        var room = Math.Ceiling(SpellNumbers.Exact(Math.Max(0, MaximaOf(one).Mana - one.Sheet.Mana) * 100 / gift.GainPercent));
+        var given = TakeMana(cast.Caster, Math.Min(room, SpellNumbers.Down(PowerOf(cast, gift.Percent))), cast.Cause, null);
         RestoreMana(one, SpellNumbers.Down(given * gift.GainPercent / 100), cast.Cause);
     }
 

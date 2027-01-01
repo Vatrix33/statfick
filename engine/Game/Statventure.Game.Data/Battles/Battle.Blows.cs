@@ -198,7 +198,7 @@ public sealed partial class Battle
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
                 // What charges the weapon strikes with it.
-                return Landing(hit with { Foreseen = true }, target) + ChargesOn(attacker, weapon, offHand).Sum(timed => Landing(AddedBy(timed, attacker, target, weapon, charge).Hit with { Foreseen = true }, target));
+                return Landing(hit with { Foreseen = true }, target) + ForeseenCharges(attacker, target, weapon, offHand, charge);
             }
             return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers) * (1 - CombatRules.Chance(MissChance(target, KindOf(weapon))) / 100),
                 numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
@@ -258,7 +258,8 @@ public sealed partial class Battle
     {
         var (own, theirs) = (ValuesOf(attacker), ValuesOf(target));
         var race = target.Sheet.Race ?? "";
-        var percent = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount)
+        var taken = Total<BattleEffect.WeaponPowerTakenPercent>(target, effect => effect.Amount);
+        var percent = taken
             + (own.Attributes.Speed > theirs.Attributes.Speed ? EffectsOf<DamagePercentVsSlower>(weapon).Sum(effect => effect.Amount) : 0)
             + EffectsOf<DamagePercentVsRace>(weapon).Where(effect => effect.RaceIds.Contains(race)).Sum(effect => effect.Amount)
             + EffectsOf<DamagePercentVsWounded>(weapon).Where(effect => target.Sheet.Hp <= theirs.MaxHp * effect.HpPercent / 100)
@@ -279,13 +280,13 @@ public sealed partial class Battle
         pierce += EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault()?.ArmorPiercePercent ?? 0;
         if (offHand)
             pierce += EffectsOf<OffhandArmorPiercePercent>(weapon).Sum(effect => effect.Amount);
-        pierce += PierceOf(ChargesOn(attacker, weapon, offHand));
+        pierce += PierceOf(ChargesOn(attacker, weapon));
         var boosted = !offHand && EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault() is { } boost && IsBoosted(boost, attack)
             ? 1 + (critical ? boost.CriticalAmount : boost.Amount) / 100 : 1;
         var twice = !offHand && EffectsOf<SecondStrike>(weapon).FirstOrDefault() is { } second ? 1 - second.Amount / 100 : 1;
         var share = weapon.Item?.ElementShare;
         var element = attacker.Traits.AttackElement ?? weapon.Item?.Element ?? Physical;
-        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice), share is null ? [element] : [element, share.Element],
+        return new(numbers.Power * factor * (1 + percent / 100) * (boosted * twice) + EachHitMore(attacker) * Math.Max(0, 1 + taken / 100), share is null ? [element] : [element, share.Element],
             KindOf(weapon), attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),
@@ -406,12 +407,7 @@ public sealed partial class Battle
             foreach (var (item, brooch) in ArtifactEffects<MeleeThornsPercent>(target).ToList())
                 Prick(attacker, target, dealt * brooch.Amount / 100, item);
         }
-        var drinking = Rules.Items.WornDefenseItems(attacker.Sheet).Where(item => item.Lifesteal > 0).ToList();
-        if (drinking.Count > 0)
-            Heal(attacker, dealt * drinking.Sum(item => item.Lifesteal) / 100, Of(drinking[0]), attacker);
-        var leeches = ArtifactEffects<WeaponLifestealPercent>(attacker).ToList();
-        if (leeches.Count > 0)
-            Heal(attacker, Math.Floor(dealt * leeches.Sum(leech => leech.Effect.Amount) / 100), Of(leeches[0].Item), attacker);
+        FeedByGear(attacker, 0, dealt);
         if (!attacker.Alive)
             return;
         foreach (var (item, brand) in ArtifactEffects<OnHitBurn>(attacker).ToList())
@@ -430,6 +426,20 @@ public sealed partial class Battle
         foreach (var (item, venom) in ArtifactEffects<OnHitPoison>(attacker).ToList())
             Put(target, Lasting(target, $"artifact-poison:{attacker.Id}", item.Name, new BattleEffect.Poison(0, venom.Amount), venom.DurationTurns, attacker));
     }
+
+    // What armour and artifacts heal their wearer by of its weapon's damage. What a charge adds to a strike is healed as it is done, as much more as the whole attack gives (GM7-100).
+    void FeedByGear(Fighter attacker, double before, double after)
+    {
+        var drinking = Rules.Items.WornDefenseItems(attacker.Sheet).Where(item => item.Lifesteal > 0).ToList();
+        if (drinking.Count > 0)
+            Heal(attacker, MoreOf(drinking.Sum(item => item.Lifesteal), before, after), Of(drinking[0]), attacker);
+        var leeches = ArtifactEffects<WeaponLifestealPercent>(attacker).ToList();
+        if (leeches.Count > 0)
+            Heal(attacker, Math.Floor(MoreOf(leeches.Sum(leech => leech.Effect.Amount), before, after)), Of(leeches[0].Item), attacker);
+    }
+
+    // How much more a share in percent of so much damage is than the whole share of that before it.
+    static double MoreOf(double percent, double before, double after) => after * percent / 100 - Math.Floor(before * percent / 100);
 
     void Prick(Fighter attacker, Fighter target, double amount, GameItem item)
     {
@@ -531,8 +541,8 @@ public sealed partial class Battle
             return;
         foreach (var (item, orb) in ArtifactEffects<TurnStartStar>(fighter).ToList())
         {
-            // Like a spell's bolt at one of them, whichever, it can't take one that nothing single reaches (GM7-94).
-            var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert && !IsOutOfReach(foe)).ToList();
+            // Like a spell's bolt at one of them, whichever: it is aimed at nobody, so it takes one in a Shadow Step too (GM7-94).
+            var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert).ToList();
             if (foes.Count == 0 || _foretelling)
                 return;
             var struck = foes[(int)Math.Floor(_random() * foes.Count)];

@@ -268,6 +268,23 @@ public class AugmentationTests
         Assert.Equal("200% → 220%", Strength(new() { Status = "bleeding", Strength = 2 }));
     }
 
+    /// <summary>A rank in a chance that is at 100 % already can be bought, but the window asks first (GM7-72). It asks nothing of a rank that changes something, or that can't be bought.</summary>
+    [Fact]
+    public void ARankThatChangesNothingIsAskedFirst()
+    {
+        static Spell Of(double chance, double? second = null) => new()
+        {
+            Name = "Try", PriceSilver = 100, Description = "It chills.", Augments = ["power", "chance"], Power = new() { Base = 10 },
+            Parts = [new SpellPart.Damage { To = SpellPart.Target, Percent = 100 }, .. new[] { chance, second }.OfType<double>().Select(one => new SpellPart.PutStatus { To = SpellPart.Target, Status = "chilled", Turns = 2, Chance = one })],
+        };
+        static string? Asks(Spell spell, int ranks, string attribute = "chance", int silver = 100000) =>
+            new Augmentation(new(new Dictionary<string, Spell> { ["try"] = spell }), MagicPlace.Tower).QuestionBeforeRaise("try", attribute, new(Hero(5, silver, Ranked("try", 0, ("chance", ranks)))), Caster);
+        Assert.Equal([null, null, "Effect chance is at 100% already: this rank changes nothing. Buy it for 30 Silver all the same?"], new[] { 0, 1, 2 }.Select(ranks => Asks(Of(80), ranks)));
+        Assert.NotNull(Asks(Of(80), 4));
+        // One of the two still rises; another attribute; all its ranks are there; too few coins.
+        Assert.Equal([null, null, null, null], [Asks(Of(80, 30), 3), Asks(Of(80), 3, "power"), Asks(Of(80), 5), Asks(Of(80), 3, silver: 1)]);
+    }
+
     /// <summary>A chance of 80 % is at 100 % with its second rank. The ranks after it change nothing, and the circle says that: before and after are the same. What else still rises is said alone.</summary>
     [Fact]
     public void WhatIsAtItsEndIsSaidToStay()

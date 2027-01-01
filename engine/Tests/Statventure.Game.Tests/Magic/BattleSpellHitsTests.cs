@@ -31,7 +31,7 @@ public class BattleSpellHitsTests
     internal static void HasMana(Fighter fighter, int mana) => fighter.Sheet = fighter.Sheet with { Mana = mana };
 
     /// <summary>One that burns, bleeds and so on until the end of its third turn from now.</summary>
-    static TimedEffect Bearing(string status, double amount = 0, int ends = 3) =>
+    internal static TimedEffect Bearing(string status, double amount = 0, int ends = 3) =>
         new($"status:{status}", status, new BattleEffect.Status(status, Rules.Elements.Statuses[status], 1, 1, amount, [])) { Ends = ends };
 
     internal static TimedEffect Good(string name, int ends = 9, double amount = 5) => For(ends, new BattleEffect.AttributePercent("luck", amount), name) with { Name = name };
@@ -347,6 +347,21 @@ public class BattleSpellHitsTests
         Bear(foe, Bearing("burning", 100));
         table.Cast();
         Assert.Equal(200, Status(foe, "burning").Amount);
+        // Once at most for the same one (GM7-83), and nothing is told of the second; one that comes after it is over can be doubled anew.
+        Assert.DoesNotContain(table.CastAgain(hero), one => one is EffectBegan);
+        Assert.Equal((200, true), (Status(foe, "burning").Amount, Status(foe, "burning").Strengthened));
+        foe.Effects = [];
+        Bear(foe, Bearing("burning", 70));
+        table.CastAgain(hero);
+        Assert.Equal(140, Status(foe, "burning").Amount);
+        // More stacks that come to one are no new one.
+        (hero, foe) = (Hero(), Foe());
+        table = Begun(Casts(Spell.Nobody, new SpellPart.ChangeStatus { To = SpellPart.AllEnemies, Status = "cracked", Strength = 2 }, Puts(SpellPart.AllEnemies, "cracked", 9)), hero, foe);
+        Bear(foe, Bearing("cracked"));
+        table.Cast(null, Comes);
+        Assert.Equal((2, 2), (Status(foe, "cracked").Stacks, Status(foe, "cracked").Strength));
+        table.CastAgain(hero, null, Comes);
+        Assert.Equal((3, 2), (Status(foe, "cracked").Stacks, Status(foe, "cracked").Strength));
     }
 
     /// <summary>What nothing changes isn't told: a status that isn't there, one that no turn ends, one that lasts as long already.</summary>
@@ -395,15 +410,64 @@ public class BattleSpellHitsTests
         {
             var (hero, foe, other) = (Hero(), Foe(), Foe(id: "other"));
             var table = Begun(Known(spell) is var known && known.Parts.OfType<SpellPart.PutStatus>().Any() ? known with { Parts = [.. known.Parts.Where(part => part is not SpellPart.PutStatus)] } : known, hero, foe, other);
-            // What nothing takes away, what somebody does and is, and a blessing aren't among them (GM5-65).
-            Bear(foe, Good("older"), Good("newer"), Bearing("chilled"), Good("sure") with { Incurable = true }, For(9, new BattleEffect.Regeneration(5, 0)), Bearing("blessed", 5));
+            // What nothing takes away, and a blessing, aren't among them (GM7-81).
+            Bear(foe, Good("older"), Good("newer"), Bearing("chilled"), Good("sure") with { Incurable = true }, Bearing("blessed", 5));
             Bear(other, Good("only"));
             var happened = table.Cast(null, Hits, Hits);
             Assert.DoesNotContain(happened, one => one is NothingToDispel);
             return (Borne(foe), Borne(other), string.Join(" ", happened.OfType<EffectDispelled>().Select(ended => $"{ended.Fighter}:{ended.Effect.Name}")));
         }
-        Assert.Equal(("older, chilled, sure, Test, blessed", "", "foe:newer other:only"), Of("arcane-sundering-basic-damage"));
-        Assert.Equal(("chilled, sure, Test, blessed", "", "foe:newer foe:older other:only"), Of("fracture-the-law-basic-damage"));
+        Assert.Equal(("older, chilled, sure, blessed", "", "foe:newer other:only"), Of("arcane-sundering-basic-damage"));
+        Assert.Equal(("chilled, sure, blessed", "", "foe:newer foe:older other:only"), Of("fracture-the-law-basic-damage"));
+    }
+
+    /// <summary>
+    /// What a spell can end or steal (GM7-81), and a class's skill end (GM7-106): everything helpful that lasts on somebody for some turns, barriers, HP each turn, life-steal, less damage taken, wards, charges and what waits for a blow too. No harm,
+    /// no status, and nothing somebody does or is: a stance, a guard over another, a season, a trap, a duel, a foretelling, a taunt.
+    /// </summary>
+    [Fact]
+    public void EverythingHelpfulIsABuff()
+    {
+        bool Ends(BattleEffect effect)
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Casts(Spell.Enemy, new SpellPart.Damage { To = SpellPart.Target, Percent = 100, More = [More(20, new() { NoBuff = true })] }, new SpellPart.Dispel { To = SpellPart.Target }), hero, foe);
+            Bear(foe, For(9, effect) with { By = "foe" });
+            var happened = table.Cast(foe, Hits);
+            var ended = happened.OfType<EffectDispelled>().Any();
+            // "If the target has no buff" asks the same.
+            Assert.True(ended == (Losses(happened, "foe").First().Amount + Losses(happened, "foe").First().Absorbed < 1200), $"{effect}: {string.Join(" ", happened)}");
+            Assert.Equal(ended ? 0 : 1, foe.Effects.Count(timed => timed.Key == "test"));
+            return ended;
+        }
+        foreach (var good in new BattleEffect[]
+        {
+            new BattleEffect.TimedBarrier(5000), new BattleEffect.Regeneration(5, 0), new BattleEffect.Held(new WeaponLifestealPercent { Amount = 5 }), new BattleEffect.DamageTakenPercent(-5), new BattleEffect.DebuffImmune(),
+            new BattleEffect.Steadfast(), Ward(-10, "ice"), new BattleEffect.SpellsMissPercent(1), new BattleEffect.DefensePercent(DefenseKeys.Armor, 5), new BattleEffect.SpellCostPercent(10),
+        })
+            Assert.True(Ends(good), good.ToString());
+        foreach (var other in new BattleEffect[]
+        {
+            new BattleEffect.Poison(5), new BattleEffect.DamageTakenPercent(5), new BattleEffect.Trap(TrapKind.Spring, 1, 1), new BattleEffect.Held(new TauntChance { Amount = 50 }),
+        })
+            Assert.False(Ends(other), other.ToString());
+    }
+
+    static BattleEffect.Held Ward(double amount, params string[] elements) => new(new IncomingElementDamagePercent { Amount = amount, Elements = elements });
+
+    /// <summary>A maximum that is stolen takes the HP above the old one with it, as when it ends.</summary>
+    [Fact]
+    public void AStolenMaximumTakesItsHp()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Steals = true }), hero, foe);
+        var most = foe.MaxHp!.Value;
+        Bear(foe, For(9, new BattleEffect.Held(new MaxHpPercent { Amount = 20 })) with { By = "foe" });
+        Hurt(foe, foe.MaxHp!.Value);
+        Assert.True(foe.Sheet.Hp > most);
+        table.Cast(foe, Hits);
+        Assert.Equal((most, most), (foe.Sheet.Hp, foe.MaxHp!.Value));
+        Assert.Contains(hero.Effects, timed => timed.Effect is BattleEffect.Held { Effect: MaxHpPercent });
     }
 
     /// <summary>Dispel Magic: the newest buff of an enemy or the newest debuff of an ally; it says so where there is none. A spell that struck says nothing.</summary>

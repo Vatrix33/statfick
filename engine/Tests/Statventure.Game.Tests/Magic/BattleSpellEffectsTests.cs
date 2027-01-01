@@ -61,9 +61,9 @@ public class BattleSpellEffectsTests
         Assert.Equal(foe.Waiting, Battle.Open(table.Battle.Rules, table.Battle.ToState())!.Find("foe")!.Waiting);
     }
 
-    /// <summary>Of what several spells take the most counts, and of theirs and roots' the larger; an imbalance, a trap and a Shock take theirs beside it (GM7-7, as roots do).</summary>
+    /// <summary>What several spells take from the same turn adds up, and so does all that roots, an imbalance, traps and a Shock take beside them (GM7-98).</summary>
     [Fact]
-    public void OfSeveralLossesTheLargestCounts()
+    public void WhatIsTakenFromOneTurnAddsUp()
     {
         string Of(WaitingLosses others, bool shocked, params int[] amounts)
         {
@@ -75,17 +75,16 @@ public class BattleSpellEffectsTests
             table.Cast(foe, Hits);
             return string.Join(", ", table.UntilNextTurnOf(foe).OfType<ActionPointsLost>().Select(lost => $"{lost.Loss} {lost.Amount}"));
         }
-        Assert.Equal("Spell 2", Of(new(), false, -1, -2, -1));
-        Assert.Equal("Roots 2", Of(new(Roots: 2), false, -1));
-        Assert.Equal("Roots 1", Of(new(Roots: 1), false, -1));
-        Assert.Equal("Spell 2", Of(new(Roots: 1), false, -2));
+        Assert.Equal("Spell 4", Of(new(), false, -1, -2, -1));
+        Assert.Equal("Roots 2, Spell 1", Of(new(Roots: 2), false, -1));
+        Assert.Equal("Roots 1, Spell 2", Of(new(Roots: 1), false, -2));
         Assert.Equal("Spell 1, Stagger 1, Traps 1, Shock 2", Of(new(Stagger: 1, Traps: 1), true, -1));
-        // Roots and an imbalance go the same way, each beside its own.
+        // So do roots that come to roots, each beside what else there is.
         var (rooter, rooted) = (ClassScenes.Hero(ClassScenes.Skills(ClassScenes.Does(ClassScenes.Target(new RootAp { Amount = 1 })))), ClassScenes.Foe());
         var skills = ClassScenes.Begun(rooter, rooted);
         rooted.Waiting = new(Roots: 2, Stagger: 3, Spells: 1);
         skills.Use(rooted);
-        Assert.Equal(new WaitingLosses(Roots: 2, Stagger: 3, Spells: 1), rooted.Waiting);
+        Assert.Equal(new WaitingLosses(Roots: 3, Stagger: 3, Spells: 1), rooted.Waiting);
     }
 
     /// <summary>
@@ -177,6 +176,28 @@ public class BattleSpellEffectsTests
         Assert.Equal((300, 500, 500, "hero 200 friend 200"), Of("skyfall-chorus-wind-damage", null, 300, 500, 1));
         Assert.Equal((400, 300, 500, "hero 300"), Of("skyward-rush-wind-damage", "foe", 300, 500, 1));
         Assert.Equal((100, 300, 300, "foe -200"), Of("tempest-wind-damage", null, 300, 500, 1));
+    }
+
+    /// <summary>Whoever is immune to harmful effects, or Steadfast, isn't pushed back, and that is told; nothing keeps anybody from being hurried (GM7-95).</summary>
+    [Fact]
+    public void WhoCantBeHarmedIsNotPushedBack()
+    {
+        foreach (var guards in new BattleEffect[] { new BattleEffect.DebuffImmune(), new BattleEffect.Steadfast() })
+        {
+            var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+            var table = Begun(Known("tempest-wind-damage"), hero, friend, foe, other);
+            Bear(foe, For(9, guards));
+            (foe.Meter, other.Meter) = (500, 500);
+            var happened = table.Cast(null, Hits, Hits);
+            Assert.Equal((500, 300), (foe.Meter, other.Meter));
+            Assert.Equal([new("foe", new(CauseKind.Spell, Id, "Tempest"))], happened.OfType<PushRefused>());
+            (hero, friend) = (Hero(), Friend());
+            table = Begun(Known("backwind-wind-support"), hero, friend, Foe());
+            Bear(friend, For(9, guards));
+            friend.Meter = 300;
+            Assert.DoesNotContain(table.Cast(friend), one => one is PushRefused);
+            Assert.Equal(700, friend.Meter);
+        }
     }
 
     /// <summary>A Battle Standard never has a turn: nothing is lost of its next one and nothing hurries or delays it, whoever's it is, and where there is a chance none is drawn for it.</summary>
@@ -414,6 +435,36 @@ public class BattleSpellEffectsTests
         var whole = Of(null, burn);
         Assert.Equal(Math.Floor(whole * 0.6), Of(Ward(-40, null, "fire"), burn));
         Assert.Equal(whole, Of(Ward(-40, null, "fire"), For(9, new BattleEffect.Burn(10, null), "burn")));
+    }
+
+    /// <summary>
+    /// Taunting Stone, Tomb Ward: "takes 15% less damage" with no more said is of all damage, a burn's, a bleeding's and a poison's at a turn's start too (GM7-77), whether a spell, a class or a piece of gear says it; what
+    /// is for some blows, or for so many of them, is for those.
+    /// </summary>
+    [Fact]
+    public void LessDamageWithoutALimitIsOfAllDamage()
+    {
+        double Of(BattleEffect? less, TimedEffect suffers)
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = new Table(hero, foe);
+            Bear(foe, suffers);
+            if (less is not null)
+                Bear(foe, For(9, less, "less"));
+            return Damage(table.UntilNextTurnOf(foe), foe);
+        }
+        static BattleEffect.Held Less(double amount, params string[] kinds) => new(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = kinds });
+        foreach (var suffers in new[] { Bearing("burning", 101), For(9, new BattleEffect.Poison(50), "poison"), For(9, new BattleEffect.Burn(10, null), "burn") })
+        {
+            var whole = Of(null, suffers);
+            foreach (var less in new BattleEffect[] { new BattleEffect.DamageTakenPercent(-15), Less(-15) })
+                Assert.Equal(Math.Floor(whole * 0.85), Of(less, suffers));
+            Assert.Equal((Math.Floor(whole * 1.2), whole, whole),
+                (Of(Less(20), suffers), Of(Less(-15, "melee"), suffers), Of(new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = -15, Hits = 2 }, 2), suffers)));
+        }
+        // HP given as a price are no damage.
+        var price = For(9, new BattleEffect.Held(new TurnStartMaxHpLossPercent { Amount = 10, LeavesLastHp = true }), "price");
+        Assert.Equal(Of(null, price), Of(new BattleEffect.DamageTakenPercent(-15), price));
     }
 
     /// <summary>What is left of a status that a reaction or a spell uses up is damage of its element too.</summary>
@@ -876,7 +927,7 @@ public class BattleSpellEffectsTests
 
     // ---------- Who can be chosen ----------
 
-    /// <summary>Shadow Step: "until your next turn, no single-target attack or spell can reach you". What strikes everybody does.</summary>
+    /// <summary>Shadow Step: "until your next turn, no single-target attack or spell can reach you": nobody can choose them. What strikes everybody, and what is aimed at nobody, does (GM7-94).</summary>
     [Fact]
     public void WhoeverIsOutOfReachCantBeChosen()
     {
@@ -900,36 +951,38 @@ public class BattleSpellEffectsTests
         Assert.Equal(["hero", "friend"], battle.WithinReachOf(foe).Select(one => one.Id));
         var happened = table.Do(on => on.Cast("all"), Hits, Hits);
         Assert.Equal((1000, 1000), (Damage(happened, hero), Damage(happened, friend)));
-        // A bolt that strikes one of them, whichever, strikes another; and there is no other one left for a second bolt.
+        // A bolt that strikes one of them, whichever, can take them too, and so can a second bolt at another than the first.
         happened = table.Do(on => on.Cast("random"), 0.0, Hits);
-        Assert.Equal((0, 1000), (Damage(happened, hero), Damage(happened, friend)));
+        Assert.Equal((1000, 0), (Damage(happened, hero), Damage(happened, friend)));
         table.UntilNextTurnOf(hero);
         // Its next turn has begun.
         Assert.Empty(hero.Effects);
         table.Cast();
         table.UntilNextTurnOf(foe);
         HasMana(foe, 1000);
-        happened = table.Do(on => on.Cast("another", friend), Hits);
-        Assert.Equal((0, 1000), (Damage(happened, hero), Damage(happened, friend)));
+        happened = table.Do(on => on.Cast("another", friend), Hits, 0.0, Hits);
+        Assert.Equal((1000, 1000), (Damage(happened, hero), Damage(happened, friend)));
         happened = table.Do(on => on.Cast("others", friend), Hits, Hits);
         Assert.Equal((1000, 1000), (Damage(happened, hero), Damage(happened, friend)));
     }
 
-    /// <summary>A Starfall Orb's star falls on "a random enemy": on one of the others too, and on nobody, without a draw, where there is no other.</summary>
+    /// <summary>A Starfall Orb's star falls on "a random enemy", one in a Shadow Step too: nobody aims it (GM7-94). It passes by what never has a turn, and where there is nothing else no draw is made.</summary>
     [Fact]
-    public void AFallingStarPassesByWhoeverIsOutOfReach()
+    public void AFallingStarTakesWhoeverIsOutOfReachToo()
     {
-        string Of(params string[] away)
+        string Of(double draw, bool away, bool alone = false)
         {
-            // Nor on something that never has a turn, which stands first.
+            // What never has a turn stands first.
             var (thing, hero, friend, foe) = (Friend(new() { Inert = true }, id: "thing"), Hero(), Friend(), Foe(worn: new() { Artifact1 = "artifact-starfall-orb-artifact" }));
             var table = new Table(thing, hero, friend, foe);
             table.UntilNextTurnOf(friend);
-            foreach (var one in away)
-                Bear(table.Battle.Find(one)!, For(9, new BattleEffect.Held(new Untargetable())));
-            return string.Join(" ", table.Do(battle => battle.EndTurn(), away.Length < 2 ? [0.0] : []).OfType<HpLost>().Select(lost => lost.Fighter));
+            if (away)
+                Bear(hero, For(9, new BattleEffect.Held(new Untargetable())));
+            if (alone)
+                Hurt(hero, 0);
+            return string.Join(" ", table.Do(battle => battle.EndTurn(), draw).OfType<HpLost>().Select(lost => lost.Fighter));
         }
-        Assert.Equal(("hero", "friend", "hero", ""), (Of(), Of("hero"), Of("friend"), Of("hero", "friend")));
+        Assert.Equal(("hero", "hero", "friend", "friend"), (Of(0, away: false), Of(0, away: true), Of(0.5, away: true), Of(0, away: false, alone: true)));
     }
 
     /// <summary>With nobody else to choose nothing single can be done to that side; its taunt draws nothing and it steps before nobody, and the enemies' own choice passes it by.</summary>

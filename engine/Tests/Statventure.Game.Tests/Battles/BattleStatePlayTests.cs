@@ -62,7 +62,7 @@ public class BattleStatePlayTests
         Assert.Superset(new HashSet<Type>
         {
             typeof(FleeDisabled), typeof(SpellcastingDisabled), typeof(Untargetable), typeof(DamageDealtPercent), typeof(MaxHpPercent), typeof(IncomingElementDamagePercent), typeof(IncomingAttackMissChance), typeof(IncomingWeaponHitPercent),
-            typeof(TurnStartRestorePercent),
+            typeof(TurnStartRestorePercent), typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury),
         }, tried.Effects);
     }
 
@@ -137,7 +137,7 @@ public class BattleStatePlayTests
     // What of a state is there to be forgotten.
     static IEnumerable<(string What, bool Is)> Kept(BattleState state) =>
         [
-            ("a banner", state.Banners.Count > 0), ("a plume", state.Plumes.Count > 0), ("a question", state.Answers.Count > 0), ("somebody called in", state.Summoned > 0), ("broken Armor", state.ArmorBreaks > 0),
+            ("a banner", state.Banners.Count > 0), ("a plume", state.Plumes.Count > 0), ("a question", state.Answers.Count > 0), ("somebody called in", state.Summoned > 0), ("one a spell called", state.Fighters.Any(fighter => fighter.CalledWith is not null)), ("broken Armor", state.ArmorBreaks > 0),
             ("loot", state.Spoils.Loot.Count > 0), ("a companion", state.Fighters.Count(fighter => fighter is { Side: BattleSide.Party, SummonedBy: null }) > 1), ("a Standard", state.Fighters.Any(fighter => fighter.Passives.Count > 0)),
             ("a number", state.Fighters.Any(fighter => fighter.Number > 1)), ("one who fell", state.Fighters.Any(fighter => fighter.Sheet is { Hp: 0 })), ("a barrier", state.Fighters.Any(fighter => fighter.Barrier > 0)),
             ("lost points waiting", state.Fighters.Any(fighter => fighter.Waiting != WaitingLosses.None)), ("a lost turn", state.Fighters.Any(fighter => fighter.LastLostTurn > 0)), ("a skill that runs", state.Fighters.Any(fighter => fighter.Classes.Skills.Values.Any(skill => skill.Running))),
