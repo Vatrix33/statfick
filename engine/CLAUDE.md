@@ -357,7 +357,7 @@ the user and wait for their go-ahead before starting the next one.
   clock's rules, driven by hand). A step that is due is saved by `step.Into(save, context)` in one `GameSession.Change`, its
   events are told after that.
   An open character always has a world (step B3; `Session.Current.World`, the record `world.state`); `save.game` is at
-  version 3, and whoever adds a part to the save follows the list in "B3" ("What a later milestone does"). The hero is put
+  version 4 (the battle and the towns, 2027-01-01), and whoever adds a part to the save follows the list in "B3" ("What a later milestone does"). The hero is put
   somewhere only through `WorldState.At`; `GameSession.Continent` is the one `Continent`. What is paid and what is got for it
   goes into one `GameSession.Change`.
   The map's models (step C7): their colours are records, `Assets/World/world/looks/`, put together by

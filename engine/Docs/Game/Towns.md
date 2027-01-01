@@ -283,7 +283,7 @@ had been built so already. What had to be built or painted after the answer is i
   | GM6-195 to 201 | `smithy`, `store`, `apothecary`, `tailor`, `armshall`, `emporium`, `laboratory` in the desert, the mountains and the dark lands | good | change it | good |
 
 - **GM6-202, who builds what waited for the world in the save** (one page with GM5's and GM7's, 2027-01-01): a battle, the towns' goods and their clock, the carriage that was bought, and the weather's numbers in battle. The recommendation: this cloud
-  session builds all of it, now that GM4's B3 is on `main`; until it says that it is done, **the session on the user's PC leaves the save's format alone** (`save.game`, `world.state`, and of `world.weather` the one new field of GM5-202). The others: the PC's session builds it · it waits.
+  session builds all of it, now that GM4's B3 is on `main`; until it says that it is done, **the session on the user's PC leaves the save's format alone** (`save.game`, `world.state`, and of `world.weather` the one new field of GM5-202). The others: the PC's session builds it · it waits. **Built 2027-01-01** (the save: "The towns in the save", Combat.md, "The battle in the save" and "The weather's numbers as data"): the format is free for the PC's session again as soon as pull request 27 is on `main` and pulled there.
 
 *The rooms' hours, regions and windows:*
 
@@ -442,7 +442,7 @@ do all of it.
 | **A5** | **Done 2026-12-23.** The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
 | **A6** | **Done 2026-12-23.** The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
 | **A7** | **The rules: done 2026-12-24.** Rest and camp; their place on the map comes with B5 | S | GM4's C1 | yes |
-| **A8** | **The record: done 2026-12-24.** Shops, recipes and counts in the save; the field in `save.game` with GM4's B3 | S | A3, A6; GM4's B3 | yes |
+| **A8** | **The record: done 2026-12-24, in the save since 2027-01-01** (GM6-202). Shops, recipes and counts in the save | S | A3, A6; GM4's B3 | yes |
 
 ### Wave B: the windows
 
@@ -956,8 +956,7 @@ isn't counted in the line about the goods (T 16), which has words for one and fo
 show what a sale really pays (`TradeRules.SalePriceOf`). Without a Treasure Seeker nothing changes: no captured text of the inventory or the
 catalogue is another. A smith's own offer names its place in the shop ("5 × Blood Crystal · Ravenwatch blacksmith").
 
-**The seams** (all on `TownShops`): `Place`, `Minutes` and `Busy` for GM4 and GM5; `Carriage` (`ICarriage`: `Owned`, `Own()`) for GM4's B3, until then
-its row says "Not sold yet"; the goods live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
+**The seams** (all on `TownShops`): `Place`, `Minutes` and `Busy` for GM4 and GM5; the carriage is the world's and the goods (`TownShops.State`) are the save's since 2027-01-01; the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
 **Without a map** Dev Mode opens the shops in a made-up castle city, "Nowhere", at 08:00.
 
 **Left out, each where it belongs:** the "Reforge" tab (B3), the room (C2) and the pictures of traps, supplies and the carriage (C6), the coins'
@@ -1001,7 +1000,7 @@ shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 we
 `ShopMarkup.Row` without a price.
 
 **The seams** (on `TownShops`): `Companions` (`ICompanionGear`: `Now`, `Keep`) for GM11, and until then only the hero's own pieces are listed;
-`Reforged`, the counts (GM6-11), in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3). A reforge changes purse, gear, counts
+`Reforged`, the counts (GM6-11), in `TownShops.State`, which is the save's since 2027-01-01. A reforge changes purse, gear, counts
 and companions in one save.
 
 **Left out, each where it belongs:** the anvil and its sparks (C3) and the sounds (C7), both done since; "15% off here" (GM13), the live pictures of the pieces (GM3).
@@ -1053,7 +1052,7 @@ grey buttons).
 pot needs; the drawing is as high as its row, at most the old 210 px; the panel scrolls to the ingredients. So boxes, pot, Brew and Clear show
 at 820 × 600 without scrolling, with all 56 ingredients too.
 
-**The seams:** `Learned` and her stock live in `TownShops.State`, as long as the character is open, until `save.game` has the field (GM4's B3); the counts
+**The seams:** `Learned` and her stock live in `TownShops.State`, which is the save's since 2027-01-01; the counts
 go up in `ApothecaryScreen.Brew` (one potion) and `Sell` (`Sale.Count`). The room's place is `#apothecary-scene` (C2). The pot is a `surface` (`IFixtureViews`, step C3). The potions' and ingredients' pictures
 are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes and among the ingredients.
 
@@ -1154,7 +1153,7 @@ their own, in Dev Mode's "Nowhere". A hero made, 99 Platinum, a longsword and a 
 and then made, the worn sword reforged; a purchase at the Tailor's and the General Store's; at the Apothecary's a potion, three ingredients and a recipe bought
 and a potion brewed; that potion drunk from the pack; a battle begun over an open shop; and the hero opened again with the same purse and pack. Every coin is reckoned
 after from shop to shop: for that a shop's first line in the log ends with the purse (`TownShops.PurseSaid`). Goods, learnt recipes and counts aren't looked for
-after a start until `save.game` has the field (GM4's B3); the recipe learnt is brewed in `ApothecaryScreenTests.ARecipeBoughtIsTheHerosForGood`.
+after a start (they are since 2027-01-01, GM6-202); the recipe learnt is brewed in `ApothecaryScreenTests.ARecipeBoughtIsTheHerosForGood`.
 
 **One way to keep the focus in a list.** `ShopFrame.ShowList` uses `FocusKept.OverRows` now. A row that can have the focus itself has it when its button can't any more (in the
 shops), else its first control has it (in the pack, as before).
@@ -1288,7 +1287,7 @@ models only as it is worn, stands beside it on a low round of oak (GM6-125, `arm
 Both are told what to show by `IFixtureViews` (`Screens/Shops/`), which a window without pictures leaves empty. Nothing waits for a movement: the next brew or reforge begins at once, its movement anew. With "Shop animations" off (GM6-165) or the
 system's reduced motion there is no movement: the pot stands still, a brew shows its potion over it for the 1.2 seconds, a reforge only the new piece; switched on in the middle of a movement, the same from then on.
 
-**The carriage's details** (GM6-93): "Price 5 Platinum" (or "Owned", "Not sold yet"), "TRANSPORT", "Horse Carriage", the badges "Transport" and "Bought once", its picture, "Twice as fast on roads, half again as fast on open land", its price, "A covered
+**The carriage's details** (GM6-93): "Price 5 Platinum" (or "Owned"; "Not sold yet" only without a world), "TRANSPORT", "Horse Carriage", the badges "Transport" and "Bought once", its picture, "Twice as fast on roads, half again as fast on open land", its price, "A covered
 wagon and the horse that draws it. You switch to it on the map." The shop still opens with the first ware's details; with an empty shelf, the carriage's.
 
 **What it costs** (lavapipe on a cloud machine's CPU, 1440 × 900 at 1 and 1.65; no real GPU measured). A still is drawn once, when its row first comes into view, at most six a frame. Scrolled from top to bottom for the first time in 60 frames, a
@@ -1434,15 +1433,7 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
 
-**B3, the save.**
-1. `save.game`'s next version gets one field beside `world`: `[Field(n)] public TownState? Towns` (null in every upgraded save: `new()`). `SaveGame.Corrected` calls `Towns?.Corrected(items)`: with the item rules, else it checks counts and doubles alone. `GameSession.Corrected` hands them on for a hero
-   without gear too (it stops at the numbers only where the races or the items can't be read). Its three lines in the log speak of numbers, of worn items and of HP and Mana: the towns need one of their own.
-2. `TownShops`, in `Attach`: `Session.Opened += () => State = Session.Current?.Towns ?? new();` (now `new()`).
-3. `TownShops.Keep(ActorSheet)` writes hero and towns in one change: `save with { Hero = hero, Towns = State }`. All callers change `State` first already.
-4. **New goods must be written too**, else a save closed after looking has none and they are drawn anew (T 1). `StockUp` and `StockUpApothecary` return true exactly then. They run while a window is drawn, and `Session.Changed` draws it again: write after the drawing, or let C1's next write (every idle minute, on leaving) take `State` along.
-5. `lastRestKm`, a nullable field of `world.state` (`World.md`, "The save"), set by a rest **and by a camp**, as in the old game (`map.js` 986, 1028; the oracle's `restedAt`, after 9 rests and 19 camps):
-   the Pilgrim's Blessing (GM8) counts the 60 km from it.
-6. Tests to add: closing and opening the real program keeps goods, recipes and counts (`town_runs` can ask for them then); `SaveGame`'s own "no field forgotten".
+**B3, the save:** done 2027-01-01 ("The towns in the save" below).
 
 **C1, the clock.**
 1. `Rested.Minutes` passes in one go on the `WorldClock`, only when `Refusal` is null. **Write the party first, then let the minutes pass:** what the hours and a new day change in the hero (the daily skills, GM8) would be undone by a
@@ -1464,10 +1455,45 @@ About 120 rules broken on purpose, one at a time: each is caught, but for two th
 GM10: Forage stands between Rest and Blacksmith; its count is the next field. Each new field is a new version of `town.state` once saves have it. GM7 and GM13: the Institute's and the Storm Reliquary's own masterworks
 (Doctor's Orders, Stormhide Cuirass) have a `SoldAt` but no offer; on a shelf of `shop.stocks` `Corrected` would take them away, so it needs a word about them then. GM11: the companions, as `Drinker`s (id, name, sheet).
 
+### The towns in the save (GM6-202, 2027-01-01)
+
+- **Where.** `save.game` version 4, field 6 `towns` (`town.state?`), none for who never was in a town. `SaveGame.Corrected` corrects it (with the items' rules what a mod no longer has goes off the shelves, without them only counts and doubles), and the log has a line of its own: `… : the towns' goods,
+  recipes or counts corrected`.
+- **`TownShops`** takes its `State` from the save as a character is opened, and the hour (`Minutes`) from the save's world; a character without a world has a new hero's 08:00.
+- **One change.** `TownShops.Keep(hero, change)` writes the hero, the towns and, for the carriage, the world in one `Change`: what is paid and what is got.
+- **Goods that were only looked at** are written too (fault T 1), by themselves right after the window is drawn (a microtask); the windows aren't drawn again for it (`TownShops.SavesGoods`), or the line "New goods …" would go at once.
+- **`world.state` version 2** has field 15 `lastRestKm`: the kilometres travelled as the hero last rested or camped, none for who never did; held to 0 … `km`. `WorldState.Rested()` ends the journey and sets it: one function for the inn and for a camp, as in the old game (held to the oracle's `restedAt`, 9 rests and 19 camps).
+  Nothing calls it yet: resting comes with the map (D1).
+- **The carriage.** With a world in the save the General Store sells the Horse Carriage: `world.carriage` owned, not driven, waiting nowhere (`new WorldCarriage()`), in one change with the 5 Platinum. "Owned" comes from there. "Not sold yet" is left for a save without a world (the world's data can't be read).
+  `ICarriage`, `TownShops.Carriage` and the tests' `ShopWindow.Horse` are gone.
+
+Of "B3, the save": 1 to 4 are done as written (4 by writing after the drawing), 6 too (`town_runs` opens the game again and asks for the goods, the pack and the purse); of 5 the field, its bounds and the function are there, the map's part (calling it after a night) is D1's.
+
+### What of "C1, the clock" and "D1, the map" is connected, and what D1 has to do
+
+Connected: the hour of the shops is the world's as a character is opened (every world says 08:00 of day 1 until the clock runs, so nothing looks different), and the carriage is the world's. `ShopPlace.Of(continent, world, classes)` says which settlement the hero stands in (its region, castle city or not, Nocturne
+Keep's Vampiric goods; none on the road, in the open, or before a gate that doesn't let them in). It is made and tested, and **not called**: every hero stands in Alderkeep, so Dev Mode's commands would open Alderkeep's shops instead of the made-up town's "Nowhere", and the shops would seem to be where the map isn't yet.
+What a player sees today stays: the shops open in Dev Mode only, in "Nowhere"; its goods are in the save as any settlement's and go with their twelve hours.
+
+What D1 has to call:
+
+1. **Place:** `TownShops.Place = ShopPlace.Of(Session.Continent, Current.World, classes)` as a character is opened and after every step of a journey, with `RoomFamily` from the region's record (GM6-151, GM6-157); null on the way lets the rooms' pictures go. Who has the Vampire's class comes with GM8.
+   In Dev Mode `Place` gives the made-up town where there is none: for the map's own buttons ask `ShopPlace.Of`, not `Place`.
+2. **Hour:** `TownShops.Minutes = world.Minute` after every step of the clock that was saved. New goods, the open window's line and the rooms' light follow.
+3. **Busy:** `TownShops.Busy` is `session.InBattle` today (`StatFickGame`); add `clock.Busy` and GM10's waiting encounter, and set it anew as a journey or a trip begins or ends.
+4. **The buttons:** draw `TownButtons.Shown(...)`, register `TownButtons.RestCommand` and `CampCommand` and their keys, `TownButtons.Arrived` as a journey ends, the rules for `map.css` (the list above).
+5. **A night:** where `Rested.Refusal` is null, one `Change` with the hero, the companions and `World = world.Rested()` (no journey any more, `lastRestKm`), for the inn (600 minutes) and for a camp (480) alike; only then let the minutes pass. `WorldClock` has no method for that yet: it has to say a new day once and
+   the shelves' window. An undead companion isn't healed by these hours either (GM6-99).
+6. **Every save of the clock** raises `Session.Saved`: the sheet, the pack, the catalogue and an open shop are written anew each time. With a save every idle minute they should look only when the hero (or the towns) changed.
+7. **The carriage's switch** at the top right of the map (`World.Carriage.On`), which the shop's words already speak of.
+8. **Battles met on the map:** `EnterBattle` is as it was; the save has the battle from its first action on. A character opened in a battle shows the battle's page, whatever page (sheet or map) the opening showed before. The journey stays in the world as it stood, so the clock has to stand for a battle that
+   waits in the save without its rules too (`Current.Battle`, not only `Session.Battle`).
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
 
+- **GM6-202, goods that stay:** Dev Mode on, `--run continue --run open-shop=blacksmith`; buy something; the same again: the same goods, what was bought sold out. In the General Store buy the Horse Carriage (5 Platinum): "Owned", after another start too.
 - **B2, the shop window:** with a character and Dev Mode on in the settings, start the game with `--run continue --run open-shop=blacksmith` (then
   `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus goes to that row (its button is off), Enter does nothing more, Escape closes. Star something in the pack and sell it: it asks.
 - **B3, the anvil:** as B2's, then the tab "Reforge" (`open-shop=blacksmith`, `tailor`). Only with the keyboard: place a forged piece (buy one first if the pack has none), open part 2, choose a part, reforge, take it off.
