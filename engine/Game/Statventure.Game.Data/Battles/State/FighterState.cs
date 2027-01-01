@@ -87,6 +87,9 @@ public sealed record FighterState
     [Field(23)] [Help("The last damage it took, the latest last.")]
     public IReadOnlyList<DamageTaken> DamageHistory { get; init; } = [];
 
+    [Field(44)] [Help("The id of the spell that called it (none: something else did, or it came by itself).")]
+    public string? CalledWith { get; init; }
+
     /// <summary>
     /// With every number in its range, its sheet's too, and without effects that are broken or that the data no longer has
     /// (<see cref="BattleState.Corrected(BattleRules, IReadOnlyDictionary{string, ActorSheet})"/>).

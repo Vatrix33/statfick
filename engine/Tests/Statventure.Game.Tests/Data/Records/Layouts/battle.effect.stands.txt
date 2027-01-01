@@ -1,0 +1,3 @@
+battle.effect.stands 1
+  1 part: spell.part (required)
+  2 cast: battle.cast (required)

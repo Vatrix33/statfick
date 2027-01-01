@@ -22,3 +22,4 @@ battle.fighter 1
   21 memory: battle.memory = {"history":[]}
   22 damageSum: float64 = 0
   23 damageHistory: list<battle.damage-taken> = []
+  44 calledWith: string? = null

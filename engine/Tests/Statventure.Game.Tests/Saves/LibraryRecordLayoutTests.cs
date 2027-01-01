@@ -87,7 +87,7 @@ public class LibraryRecordLayoutTests
             LibraryRecords.Types.Keys);
         Assert.Equal(259, Data.Effects.Effect.Types.Count);
         Assert.Equal(40, SpellParts.Count());
-        Assert.Equal(49, LastingEffects.Count());
+        Assert.Equal(51, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);

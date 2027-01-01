@@ -62,6 +62,8 @@ namespace Statventure.Game.Data.Battles;
 [Subtype(47, typeof(Trigger))]
 [Subtype(48, typeof(Charge))]
 [Subtype(49, typeof(NextSpell))]
+[Subtype(89, typeof(Stands))]
+[Subtype(90, typeof(EachHitFlat))]
 public abstract partial record BattleEffect
 {
     BattleEffect()
@@ -409,6 +411,10 @@ public abstract partial record BattleEffect
             IncomingAttackMissChance e => e.Amount < 0,
             DamageDealtPercent e => e.Amount < 0,
             MaxHpPercent e => e.Amount < 0,
+            StatusFullAt => true,
+            HealingGivenPercent e => e.Amount < 0,
+            InterceptAllyAttackChance e => e.Amount < 0,
+            LowHpFury e => e.Amount < 0 || e.Evasion < 0,
             _ => false,
         };
 
@@ -419,6 +425,8 @@ public abstract partial record BattleEffect
             IncomingElementDamagePercent e => $"{string.Join('+', e.Elements)} {string.Join('+', e.AttackKinds)}",
             IncomingWeaponHitPercent e => e.WeaponType,
             DamageDealtPercent e => $"{e.AgainstCaster} {e.Hits > 0} {string.Join('+', e.AttackKinds)}",
+            StatusFullAt e => e.Status,
+            InterceptAllyAttackChance e => $"{e.OnlySummoner} {string.Join('+', e.AttackKinds)}",
             _ => "",
         });
     }
