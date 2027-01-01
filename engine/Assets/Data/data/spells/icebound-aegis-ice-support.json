@@ -1,0 +1,74 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.defense-percent": 1,
+    "effect.incoming-element-damage-percent": 1,
+    "spell.trigger": 1,
+    "spell.status": 1
+  },
+  "name": "Icebound Aegis",
+  "element": "ice",
+  "tier": 3,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 32,
+  "priceSilver": 3100,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 30
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -25,
+        "elements": [
+          "fire"
+        ],
+        "attackKinds": []
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "struck",
+      "attackKinds": [
+        "melee"
+      ],
+      "turns": 3,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "chance": 40,
+          "status": "chilled",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Create a frozen aegis for {turns} turns: your Armor rises by {amount}, Fire damage against you drops by {2.amount}, and melee attackers have a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1200
+}

@@ -1,0 +1,56 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.change-status": 1
+  },
+  "name": "Permafrost Torrent",
+  "element": "ice",
+  "tier": 7,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 134,
+  "priceSilver": 17000,
+  "power": {
+    "base": 19,
+    "primary": "intelligence",
+    "primaryRatio": 1.09,
+    "secondary": "mind",
+    "secondaryRatio": 0.31
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.change-status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "moreTurns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Bury all enemies under a permafrost torrent for {power} Ice damage, Chilling each and making every Chill on them last {moreTurns} turns longer.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3020
+}

@@ -162,6 +162,10 @@ public partial class SpellPartsTests
             "Chain Lightning: two", // a part for each of them
             "Static Cage: 2 AP", // Shocked's own
             "Summon - Lightning Elemental: 25, 207, 20%", "Summon - Storm Elemental: 50, 409, 10%",
+            "Summon - Ice Elemental: 25, 273, 3", // the creature's own, and the stacks that freeze without it
+            "The Unending Winter: 20%", // the old one's chance to stun
+            "Ice Mirror: 50%", // what its field has if nothing is said
+            "Frozen Tomb: 1", // for how long one is Frozen otherwise
         ]);
         AreThese(added,
         [
@@ -170,6 +174,8 @@ public partial class SpellPartsTests
             "Dispel Magic: amount 1, amount 1",
             "Tide Ward: amount 1", "Soothing Rain: amount 1", "Purifying Spring: amount 1", "Life Current: amount 1", "Ocean's Mercy: amount 1", "Summon - Water Elemental: amount 1", "Water Prison: turns 1 turns",
             "Knocked: attacks 1, turns 1 turns", "Turn to Stone: turns 1 turns", "Electrocute: attacks 1", "Volt Pike: turns 1 turns",
+            "Ice Block: turns 1 turns", "Cryostasis: turns 1 turns",
+            "Summon - Ice Elemental: stacks 2", // "at 2 stacks": what stands behind "at" isn't read
             "Glyph of Exposure: turns 2 turns", // N7 (GM7-8): the next one renews it
             "Mana Transfer: gainPercent 120%",
             "Prismatic Bolt: sharePercent 15%", // GM7-46
@@ -247,6 +253,16 @@ public partial class SpellPartsTests
             // For how long one is stunned, Off-Balance or Soaked.
             "Dragonbreath - Thunder Maw: 1 turns", "Storm Burst: 1 turns", "Thunder Judgment: 1 turns", "Thunderhead Verdict: 1 turns", "Judgment of the Storm King: 1 turns", "Wrath Bolt: 1 turns",
             "Thunderclap: 1 turns, 2 turns", "Raging Storm: 2 turns",
+            // For how long one is Chilled, Soaked or stunned, or bleeds.
+            "Ice Shield: 2 turns", "Dragonbreath - Frost Form: 1 turns, 2 turns", "Sudden Spike: 2 turns", "Freezing Spray: 2 turns", "Dragonbreath - Rimefang: 1 turns, 2 turns", "Icebound Aegis: 2 turns",
+            "Glacial Spear: 1 turns, 2 turns", "Dragonbreath - Winter Dominion: 2 turns", "Frost Prison: 2 turns", "Absolute Spear: 1 turns, 2 turns", "Glacial Lance: 2 turns", "Frost Nip: 2 turns", "Frost Weapon: 2 turns",
+            "Icicle Volley: 2 turns, 3 turns", "Frost Armor: 2 turns", "Frozen Ground: 2 turns", "Glacier Crash: 2 turns", "Frost Nova: 2 turns", "Rime Spike: 2 turns",
+            "Frozen Sanctuary: 3 turns", // one "for 3 turns" for two things
+            "Summon - Ice Elemental: 25, 273, 2 turns",
+            "Winter's Needle: 45%", // three stacks are the most there are
+            "Everfrost Spike: 1 turns", // "a turn longer", which no rank changes
+            "The Unending Winter: 20%", "Frozen Tomb: 1",
+            "Ice Mirror: 50%", // "an even chance", which no rank changes
         ]);
     }
 
@@ -397,6 +413,25 @@ public partial class SpellPartsTests
             "Summon - Lightning Elemental: each enemy it strikes has a {40%} chance to be Shocked → Shocked",
             "Grounding: Ground the whole party for {3} turns → spell-damage-taken",
             "Magnetize: for {2} turns → evasion",
+            "Frost Shard: each dealing [X] Ice damage with a 25% chance to Chill it for {2} turns. → Chilled",
+            "Ice Shield: Raise a shield of ice for {3} turns → weapon-damage-taken",
+            "Freezing Spray: each has a 50% chance to be Chilled and then a 30% chance to be Soaked for {2} turns. → Soaked",
+            "Dragonbreath - Rimefang: with a {25%} chance to stun it and a 25% chance to Chill it. → stun",
+            "Dragonbreath - Rimefang: with a 25% chance to stun it and a {25%} chance to Chill it. → Chilled",
+            "Icebound Aegis: Create a frozen aegis for {3} turns → armor",
+            "Frozen Sanctuary: a barrier that absorbs [X] damage and 40% less Fire damage for {3} turns. → barrier",
+            "Dragonbreath - Winter Dominion: reducing their Speed by 20% for {2} turns → speed",
+            "Crystal Bulwark: Raise a crystal bulwark around the party for {3} turns → armor",
+            "Glacial Eclipse: Chilling each for {2} turns → Chilled, second-stack",
+            "Absolute Spear: with a {30%} chance to stun it and a 30% chance to Chill it. → stun",
+            "Absolute Spear: with a 30% chance to stun it and a {30%} chance to Chill it. → Chilled",
+            "Permafrost Torrent: Chilling each and making every Chill on them last {2} turns longer. → status-longer",
+            "Whiteout Veil: Hide yourself or an ally in a whiteout for {3} turns → evasion",
+            "Zero Horizon: Chilling each twice over for {2} turns. → Chilled",
+            "Frost Weapon: Rime the weapon of yourself or an ally for {2} turns → weapon-charge",
+            "Frost Armor: Coat yourself or an ally in frost armor for {3} turns → armor",
+            "Winter's Embrace: and takes 20% less Fire damage for {3} turns. → status-ward",
+            "Frozen Tomb: it stays Frozen for {2} turns and takes half of that again as it thaws → Frozen",
         ]);
     }
 
@@ -482,6 +517,17 @@ public partial class SpellPartsTests
             ["Turn to Stone: Cracked: the target, always, 2 stacks, 3 t, if a boss resists it"] = null,
             // "Each enemy it strikes" is the second one too, whom its arc strikes.
             ["Summon - Lightning Elemental: Shocked: whom the summon strikes second, 40 %"] = null,
+            // Every one it strikes: the survey names whose Frozen ends only by their being Frozen.
+            ["Shatterstorm: end-statuses: frozen, if target is frozen, on every enemy"] = "Shatterstorm: end-statuses: frozen, if target is frozen",
+            // For how long a Chill lasts where the draft doesn't say it: N6 and N8 (GM7-8).
+            ["Permafrost Torrent: Chilled: every enemy, always, 2 t"] = "Permafrost Torrent: Chilled: every enemy, always",
+            ["Frozen Tomb: Chilled: the target, always, 2 stacks, 2 t, if a boss resists it"] = "Frozen Tomb: Chilled: the target, always, 2 stacks, if a boss resisted",
+            // Who has thawed can't be Chilled; what puts Frozen on them itself has to pass by nothing (BattleSpellHitsTests holds it).
+            ["The Unending Winter: Frozen: every enemy, always"] = "The Unending Winter: Frozen: every enemy, always, even on one just thawed",
+            // On whom it waits, and for how long: as the Armor and the shield beside it, which the survey does tell of; the shield's for the same attacks.
+            ["Ice Shield: trigger: to self, attackKinds [melee, ranged], turns 3, uses 2"] = null,
+            ["Icebound Aegis: trigger: to self, turns 3"] = null,
+            ["Frost Armor: trigger: to ally, turns 3"] = null,
             // A creature of its own: N9.
             ["Summon - Greater Fire Spirit: summon: Greater Fire Spirit, Level 13"] = "Summon - Greater Fire Spirit: summon: Greater Fire Spirit, no level named",
         };

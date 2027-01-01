@@ -285,7 +285,8 @@ def in_fields(record, name):
 
 
 def in_part(part, name):
-    more = part.get("more") or [{}]
+    # The second thing it adds has the same names with a 2 behind.
+    more, of_more = [*(part.get("more") or []), {}, {}][name.endswith("2")], name.removesuffix("2")
     return (in_fields(part, name) or in_fields(part.get("effect") or {}, name) or in_fields(part.get("when") or {}, name)
-            or in_fields(more[0], {"more": "percent", "most": "most"}.get(name, "")) or in_fields(more[0].get("when") or {}, name)
+            or in_fields(more, {"more": "percent", "most": "most"}.get(of_more, "")) or in_fields(more.get("when") or {}, of_more)
             or next(filter(None, (in_part(one, name) for one in inside(part))), None))

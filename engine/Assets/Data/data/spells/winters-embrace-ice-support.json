@@ -1,0 +1,69 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.status-immune": 1,
+    "effect.incoming-element-damage-percent": 1
+  },
+  "name": "Winter's Embrace",
+  "element": "ice",
+  "tier": 6,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11700,
+  "power": {
+    "base": 14,
+    "primary": "intelligence",
+    "primaryRatio": 0.81,
+    "secondary": "mind",
+    "secondaryRatio": 0.23
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "all-allies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.status-immune",
+        "statuses": [
+          "chilled"
+        ]
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -20,
+        "elements": [
+          "fire"
+        ],
+        "attackKinds": []
+      },
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Wrap the party in winter's embrace: every ally regains {power} HP, can't be Chilled, and takes {amount} less Fire damage for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2681
+}

@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Icy Burst",
+  "element": "ice",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 25,
+  "priceSilver": 1475,
+  "power": {
+    "base": 6,
+    "primary": "intelligence",
+    "primaryRatio": 0.38,
+    "secondary": "mind",
+    "secondaryRatio": 0.11
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 25,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "An explosion of ice that deals {power} Ice damage to all enemies, each with a {chance} chance to be Chilled for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 700
+}

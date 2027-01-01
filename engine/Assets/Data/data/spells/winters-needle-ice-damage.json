@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.status": 1
+  },
+  "name": "Winter's Needle",
+  "element": "ice",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 260,
+  "priceSilver": 37000,
+  "power": {
+    "base": 43,
+    "primary": "intelligence",
+    "primaryRatio": 2.49,
+    "secondary": "mind",
+    "secondaryRatio": 0.71
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 15,
+          "per": "stacks",
+          "status": "chilled",
+          "most": 45
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Skewer one enemy with winter's needle for {power} Ice damage, {more} more for each stack of Chill on it; it is then Chilled for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3580
+}

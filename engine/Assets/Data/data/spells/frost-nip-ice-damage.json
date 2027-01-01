@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Frost Nip",
+  "element": "ice",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 8,
+  "priceSilver": 700,
+  "power": {
+    "base": 4,
+    "primary": "intelligence",
+    "primaryRatio": 0.23,
+    "secondary": "mind",
+    "secondaryRatio": 0.07
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 30,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Nip one enemy with frost for {power} Ice damage, with a {chance} chance to Chill it. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 251
+}

@@ -1,0 +1,61 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.condition": 1
+  },
+  "name": "Frost Prison",
+  "element": "ice",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 78,
+  "priceSilver": 8900,
+  "power": {
+    "base": 17,
+    "primary": "intelligence",
+    "primaryRatio": 0.98,
+    "secondary": "mind",
+    "secondaryRatio": 0.28
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "status": "chilled"
+      },
+      "status": "frozen"
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "without": "chilled"
+      },
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Lock one enemy in crushing ice for {power} Ice damage: if it is Chilled, it freezes; if not, it is Chilled twice over.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2210
+}

@@ -1,0 +1,72 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1,
+    "spell.trigger": 1,
+    "spell.status": 1,
+    "spell.condition": 1
+  },
+  "name": "Ice Shield",
+  "element": "ice",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 14,
+  "priceSilver": 725,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "self",
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": -30,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ],
+        "hits": 2
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.trigger",
+      "to": "self",
+      "at": "struck",
+      "attackKinds": [
+        "melee",
+        "ranged"
+      ],
+      "turns": 3,
+      "uses": 2,
+      "then": [
+        {
+          "$type": "spell.status",
+          "to": "other",
+          "when": {
+            "attackKinds": [
+              "melee"
+            ]
+          },
+          "chance": 50,
+          "status": "chilled",
+          "turns": 2
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Raise a shield of ice for {turns} turns: the next two weapon attacks that hit you deal {amount} less, and melee attackers have a {chance} chance to be Chilled.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 250
+}

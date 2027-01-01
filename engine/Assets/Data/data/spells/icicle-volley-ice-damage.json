@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Icicle Volley",
+  "element": "ice",
+  "tier": 2,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 22,
+  "priceSilver": 1450,
+  "power": {
+    "base": 3,
+    "primary": "intelligence",
+    "primaryRatio": 0.15,
+    "secondary": "mind",
+    "secondaryRatio": 0.04
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "random-enemy",
+      "percent": 100,
+      "strikes": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "random-enemy",
+      "chance": 20,
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.status",
+      "to": "random-enemy",
+      "chance": 15,
+      "status": "bleeding",
+      "turns": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Loose three icicles at random enemies, each dealing {power} Ice damage with a {chance} chance to Chill its target. Each icicle also has a {3.chance} chance to make its target Bleed.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 731
+}

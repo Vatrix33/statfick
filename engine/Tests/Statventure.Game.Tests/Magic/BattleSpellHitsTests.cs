@@ -291,6 +291,45 @@ public class BattleSpellHitsTests
         Assert.Equal((2, 0), (Enumerable.Range(0, 2).Sum(_ => table.UntilNextTurnOf(foe).Count(one => one is TurnLost)), table.UntilNextTurnOf(foe).Count(one => one is TurnLost)));
     }
 
+    /// <summary>
+    /// What Ice does to the Frozen and the Chilled: Glacial Lance, Rime Spike and Shatterstorm strike a Frozen one 50% harder, and it is Frozen no longer, nor Chilled by the same spell. Winter's Needle
+    /// strikes 15% harder for each stack of Chill, Shatterstorm 10%.
+    /// </summary>
+    [Fact]
+    public void TheFrozenShatter()
+    {
+        string Of(string spell, string? status, int stacks, params double[] draws)
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Known(spell + "-ice-damage"), hero, foe);
+            if (status is not null)
+                table.Lay(hero, foe, Sure(status, 1) with { Stacks = stacks });
+            return $"{Damage(table.Cast(spell == "shatterstorm" ? null : foe, draws), foe)} {Borne(foe)}";
+        }
+        Assert.Equal(["1500 ", "1000 chilled", "1000 "], [Of("glacial-lance", "frozen", 1, Hits), Of("glacial-lance", null, 0, Hits, 0.39), Of("glacial-lance", null, 0, Hits, 0.4)]);
+        Assert.Equal(["1500 ", "1000 chilled"], [Of("rime-spike", "frozen", 1, Hits, Comes), Of("rime-spike", null, 0, Hits, Comes)]);
+        Assert.Equal(["1500 ", "1000 ", "1200 chilled x2"], [Of("shatterstorm", "frozen", 1, Hits), Of("shatterstorm", null, 0, Hits), Of("shatterstorm", "chilled", 2, Hits)]);
+        Assert.Equal(["1000 chilled", "1150 chilled x2", "1300 frozen"], [Of("winters-needle", null, 0, Hits, Comes), Of("winters-needle", "chilled", 1, Hits, Comes), Of("winters-needle", "chilled", 2, Hits, Comes)]);
+    }
+
+    /// <summary>The Unending Winter: "every one of them freezes", even one just thawed, whom nothing can Chill yet.</summary>
+    [Fact]
+    public void TheUnendingWinterFreezesTheThawed()
+    {
+        foreach (var freezes in new[] { true, false })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Known(freezes ? "the-unending-winter-ice-damage" : "numbing-frost-ice-damage"), hero, foe);
+            table.Lay(hero, foe, Sure("frozen", 1));
+            table.UntilNextTurnOf(foe);
+            table.UntilNextTurnOf(hero);
+            Assert.Equal("Thawed", Borne(foe));
+            var happened = table.Cast(freezes ? null : foe, Hits, Comes);
+            Assert.Equal((freezes, freezes), (On(foe, "frozen") is not null, !happened.Any(one => one is EffectRefused)));
+            Assert.Equal(freezes, table.UntilNextTurnOf(foe).Any(one => one is TurnLost));
+        }
+    }
+
     /// <summary>Hemorrhage Halo: "enemies already Bleeding bleed twice as fast": each loss still to come is doubled, its turns stay ("Told, not asked").</summary>
     [Fact]
     public void AStrongerStatusTakesMoreForAsLongAsItWas()

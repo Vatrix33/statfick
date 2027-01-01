@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Glacier Crash",
+  "element": "ice",
+  "tier": 5,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 4,
+  "mana": 90,
+  "priceSilver": 8800,
+  "power": {
+    "base": 27,
+    "primary": "intelligence",
+    "primaryRatio": 1.59,
+    "secondary": "mind",
+    "secondaryRatio": 0.45
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Drop a glacier on one enemy for {power} Ice damage, Chilling it twice over. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2232
+}

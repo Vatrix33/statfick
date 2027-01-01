@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Glacial Eclipse",
+  "element": "ice",
+  "tier": 6,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 96,
+  "priceSilver": 11200,
+  "power": {
+    "base": 15,
+    "primary": "intelligence",
+    "primaryRatio": 0.88,
+    "secondary": "mind",
+    "secondaryRatio": 0.25
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 40,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Blanket all enemies in black ice for {power} Ice damage, Chilling each for {turns} turns, with a {chance} chance to Chill it twice.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2660
+}

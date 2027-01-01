@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Hail Curtain",
+  "element": "ice",
+  "tier": 3,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 38,
+  "priceSilver": 3420,
+  "power": {
+    "base": 3,
+    "primary": "intelligence",
+    "primaryRatio": 0.19,
+    "secondary": "mind",
+    "secondaryRatio": 0.06
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100,
+      "strikes": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 15,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Rake all enemies with three hailstorms, each dealing {power} Ice damage with a {chance} chance to Chill each enemy for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1210
+}
