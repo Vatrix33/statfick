@@ -836,6 +836,18 @@ public class BattleSpellGuardsTests
         Assert.Equal(("hero 1000", 0), (Whose(happened), happened.OfType<Fell>().Count()));
     }
 
+    /// <summary>The others a brand strikes are those its caster reaches with what is for all enemies: not one who duels somebody else.</summary>
+    [Fact]
+    public void ABrandStrikesWhomItsCasterReaches()
+    {
+        var (hero, friend, foe, other, third) = (Hero(), Friend(), Foe(), Foe(id: "other"), Foe(id: "third"));
+        var table = new Table(hero, friend, foe, other, third);
+        Bear(foe, For(9, new BattleEffect.Link(null, 30, null, false)) with { By = "hero" });
+        Bear(friend, For(9, new BattleEffect.Duel("other"), "duel"));
+        Bear(other, For(9, new BattleEffect.Duel("friend"), "duel"));
+        Assert.Equal("foe 1000 third 300", Whose(table.Strike(HitOf(hero, "none"), foe)));
+    }
+
     /// <summary>A brand that comes back lies on its caster: one for a single enemy burns the others of their side, one that links all it reaches with each other reaches nobody else there.</summary>
     [Theory]
     [InlineData(Spell.Enemy, SpellPart.Target, "foe 1000 other 300")]
@@ -965,12 +977,12 @@ public class BattleSpellGuardsTests
         Assert.Equal((0, "Test Spell"), (hero.BarrierTotal, Borne(hero)));
     }
 
-    /// <summary>What happens as a barrier ends is step A10's: until then the barrier is given with all the rest it brings.</summary>
+    /// <summary>What happens as a barrier ends is step A10's: until then the barrier is given with all the rest it brings. What waits for a step asks no luck.</summary>
     [Fact]
     public void WhatWaitsInABarrierIsPassedOver()
     {
         var (hero, foe) = (Hero(), Foe());
-        SpellPart[] inside = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] }, Lasts(SpellPart.Bearer, new HealingGivenPercent { Amount = 20 }), Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
+        SpellPart[] inside = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = [Strikes(SpellPart.AllEnemies)] }, Lasts(SpellPart.Bearer, new HealingGivenPercent { Amount = 20 }) with { Chance = 50 }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
         var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 50, Turns = 3, While = inside }) }, unfinished: true), hero, foe);
         table.Cast();
         Assert.Equal([new BattleEffect.TimedBarrier(500), hero.Effects[^1].Effect], hero.Effects.Select(timed => timed.Effect));

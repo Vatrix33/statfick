@@ -247,11 +247,10 @@ public sealed partial class Battle
             IReadOnlyList<string> its = [.. elements.Where(element => link.Elements?.Contains(element) != false)];
             if (share > 0)
                 foreach (var other in LinkedTo(fighter, timed, link, whose))
-                    if (other.Alive)
-                        Lose(other, AmountOf(new(share, its, LandedOf(elements) is { Magic: false } ? HitKind.Extra : HitKind.Reaction, whose ?? fighter, Of(timed))
-                        {
-                            Settled = true, Weathered = true, SecondShare = its.Count == elements.Count ? LandedOf(elements)?.SecondShare ?? 0 : 0,
-                        }, other), its, Of(timed), whose, leaves: leaves);
+                    Lose(other, AmountOf(new(share, its, LandedOf(elements) is { Magic: false } ? HitKind.Extra : HitKind.Reaction, whose ?? fighter, Of(timed))
+                    {
+                        Settled = true, SecondShare = its.Count == elements.Count ? LandedOf(elements)?.SecondShare ?? 0 : 0,
+                    }, other), its, Of(timed), whose, leaves: leaves);
         }
         _sharing = false;
     }
