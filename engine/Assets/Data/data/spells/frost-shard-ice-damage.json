@@ -1,0 +1,51 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Frost Shard",
+  "element": "ice",
+  "tier": 1,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 13,
+  "priceSilver": 720,
+  "power": {
+    "base": 3,
+    "primary": "intelligence",
+    "primaryRatio": 0.16,
+    "secondary": "mind",
+    "secondaryRatio": 0.05
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "strikes": 2
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 25,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Cut one enemy with two shards of ice, each dealing {power} Ice damage with a {chance} chance to Chill it for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 220
+}

@@ -1,0 +1,69 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.status": 1,
+    "spell.end-statuses": 1
+  },
+  "name": "Rime Spike",
+  "element": "ice",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 2,
+  "mana": 126,
+  "priceSilver": 25000,
+  "power": {
+    "base": 23,
+    "primary": "intelligence",
+    "primaryRatio": 1.37,
+    "secondary": "mind",
+    "secondaryRatio": 0.39
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "status": "frozen"
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "chilled",
+      "turns": 2
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "target",
+      "when": {
+        "status": "frozen"
+      },
+      "statuses": [
+        "frozen"
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Drive a rime spike into one enemy for {power} Ice damage, Chilling it; a Frozen one shatters for {more} more. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3341
+}

@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1
+  },
+  "name": "Frost Nova",
+  "element": "ice",
+  "tier": 7,
+  "kind": "damage",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 17,
+    "primary": "intelligence",
+    "primaryRatio": 1,
+    "secondary": "mind",
+    "secondaryRatio": 0.29
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "all-enemies",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "duration",
+    "mana"
+  ],
+  "description": "Burst frost from you across all enemies for {power} Ice damage, Chilling every one of them once more.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3041
+}

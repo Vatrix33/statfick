@@ -1,0 +1,74 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.trigger": 1,
+    "spell.condition": 1
+  },
+  "name": "Frozen Tomb",
+  "element": "ice",
+  "tier": 9,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 250,
+  "priceSilver": 35000,
+  "power": {
+    "base": 31,
+    "primary": "intelligence",
+    "primaryRatio": 1.83,
+    "secondary": "mind",
+    "secondaryRatio": 0.52
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "frozen",
+      "turns": 2,
+      "bossResistsPercent": 50,
+      "while": [
+        {
+          "$type": "spell.trigger",
+          "to": "bearer",
+          "at": "ends",
+          "then": [
+            {
+              "$type": "spell.damage",
+              "to": "bearer",
+              "percent": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "when": {
+        "resisted": true
+      },
+      "status": "chilled",
+      "stacks": 2,
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "mana"
+  ],
+  "description": "Seal one enemy in a frozen tomb for {power} Ice damage: it stays Frozen for {turns} turns and takes half of that again as it thaws. A boss resists half the time and is Chilled twice over instead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3581
+}

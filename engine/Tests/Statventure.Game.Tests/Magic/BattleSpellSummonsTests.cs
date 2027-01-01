@@ -368,7 +368,7 @@ public class BattleSpellSummonsTests
         { "summon-greater-earth-spirit-earth-summon", "cracked", 40, 3, 0 }, { "summon-earth-elemental-earth-summon", "cracked", 40, 3, 0 }, { "summon-stone-giant-earth-summon", "cracked", 40, 3, 0 },
         { "summon-wind-elemental-wind-summon", "off-balance", 40, 2, 0 }, { "summon-storm-roc-wind-summon", "off-balance", 40, 2, 0 },
         { "summon-lightning-elemental-lightning-summon", "shocked", 40, null, 0 }, { "summon-storm-elemental-lightning-summon", "shocked", 40, null, 0 },
-        { "summon-mana-golem-basic-summon", "exposed", 40, 2, 0 },
+        { "summon-mana-golem-basic-summon", "exposed", 40, 2, 0 }, { "summon-ice-elemental-ice-summon", "chilled", 40, 2, 0 },
     };
 
     [Theory]
@@ -900,6 +900,33 @@ public class BattleSpellSummonsTests
         Assert.Equal(335, Blow(Swing(table, foe, Lands, Plain), foe));
     }
 
+    /// <summary>
+    /// The Ice Elemental by its own record: "while it stands, enemies freeze at two stacks of Chill instead of three", whoever of its side chills them.
+    /// </summary>
+    [Fact]
+    public void TheIceElementalsEnemiesFreezeAtTwo()
+    {
+        var spells = new Dictionary<string, Spell> { [Id] = Known("summon-ice-elemental-ice-summon"), ["chill"] = Casts(Spell.Enemy, Puts(SpellPart.Target, "chilled", 9)) with { ActionPoints = 1 } };
+        var (hero, friend, foe, other) = (Hero(), Friend(), Foe(), Foe(id: "other"));
+        var table = Begins(spells, null, hero, friend, foe, other);
+        var elemental = Called(table);
+        // Its own hit is the first stack, a friend's spell the second.
+        table.UntilNextTurnOf(elemental);
+        Swing(table, foe, Lands, Plain, 0.399);
+        Assert.Equal("chilled", Borne(foe));
+        table.UntilNextTurnOf(friend);
+        Assert.Equal(Refusal.TooManySummons, table.Battle.WhyNotCast(Id));
+        Casting(table, "chill", foe, Hits, Comes);
+        Assert.Equal("frozen", Borne(foe));
+        // Once it has fallen it takes three again.
+        Fells(table, foe, elemental);
+        foreach (var borne in new[] { "chilled", "chilled x2", "frozen" })
+        {
+            Casting(table, "chill", other, Hits, Comes);
+            Assert.Equal(borne, Borne(other));
+        }
+    }
+
     /// <summary>The High Griffon: the first attack of each of its turns strikes a second enemy as hard; the Hemoghost: whoever called it heals a quarter of what it strikes.</summary>
     [Fact]
     public void ItsFirstBlowStrikesTwoAndItsCallerHeals()
@@ -1237,7 +1264,7 @@ public class BattleSpellSummonsTests
     public void EverySpellThatCallsSomebodyIsCast()
     {
         var calling = SpellDataTests.Committed().Spells.Where(spell => spell.Value.Parts.Any(part => part is SpellPart.Summon)).ToList();
-        Assert.Equal(16, calling.Count);
+        Assert.Equal(17, calling.Count);
         foreach (var (id, spell) in calling)
         {
             var (hero, foe, other) = (Minded(Hero()), Foe(), Foe(id: "other"));

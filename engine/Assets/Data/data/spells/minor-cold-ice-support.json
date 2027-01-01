@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.status": 1
+  },
+  "name": "Minor Cold",
+  "element": "ice",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 6,
+  "priceSilver": 600,
+  "parts": [
+    {
+      "$type": "spell.status",
+      "to": "all-enemies",
+      "chance": 30,
+      "status": "chilled",
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Send a small wind of frost over all enemies; each has a {chance} chance to be Chilled for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 240
+}

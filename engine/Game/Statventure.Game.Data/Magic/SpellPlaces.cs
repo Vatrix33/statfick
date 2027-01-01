@@ -11,7 +11,7 @@ namespace Statventure.Game.Data.Magic;
 /// has such a number, those inside a part after the part itself; numbers before it lead to one part: <c>{2.turns}</c> the second part's,
 /// <c>{2.1.turns}</c> that of the first part inside the second; a season's name before all leads to that season's parts. A lasting effect's own
 /// numbers count as its part's; what a part's first "more" adds is <c>{more}</c>, at most <c>{most}</c>, and what the part's condition asks of the
-/// HP, or else that "more"'s, <c>{hpBelow}</c>. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
+/// HP, or else that "more"'s, <c>{hpBelow}</c>; of a second "more" it is <c>{more2}</c> and so on. What no part has may be the spell's own: <c>{hp}</c>, <c>{mana}</c>, <c>{actionPoints}</c>, <c>{repeatMana}</c>.
 /// <c>{power}</c> alone never names a part's number: what is added to the next spell's power is <c>{1.power}</c>. What a status takes or heals each
 /// turn is shown times its strength, as the battle takes it.
 /// </summary>
@@ -102,8 +102,10 @@ static partial class SpellPlaces
 
     static Found? InMore(SpellPart part, string name)
     {
-        if (SpellRules.MoreOf(part) is not [var more, ..])
+        var second = name.EndsWith('2');
+        if (SpellRules.MoreOf(part).ElementAtOrDefault(second ? 1 : 0) is not { } more)
             return null;
+        name = second ? name[..^1] : name;
         return name is "more" or "most" ? InFields(more, name == "more" ? "percent" : "most") : more.When is { } when ? InFields(when, name) : null;
     }
 

@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Numbing Frost",
+  "element": "ice",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 10,
+    "primary": "intelligence",
+    "primaryRatio": 0.62,
+    "secondary": "mind",
+    "secondaryRatio": 0.18
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "chilled",
+      "turns": 3
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -10,
+        "weaponType": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Numb one enemy with frost for {power} Ice damage: it is Chilled for {turns} turns and its Accuracy drops by {amount} for {3.turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1212
+}

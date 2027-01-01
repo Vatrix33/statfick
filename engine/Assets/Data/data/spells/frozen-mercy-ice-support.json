@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.end-statuses": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-element-damage-percent": 1
+  },
+  "name": "Frozen Mercy",
+  "element": "ice",
+  "tier": 6,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 100,
+  "priceSilver": 11600,
+  "power": {
+    "base": 21,
+    "primary": "intelligence",
+    "primaryRatio": 1.25,
+    "secondary": "mind",
+    "secondaryRatio": 0.36
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 10
+    },
+    {
+      "$type": "spell.end-statuses",
+      "to": "ally",
+      "statuses": [
+        "burning"
+      ]
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.incoming-element-damage-percent",
+        "amount": -35,
+        "elements": [
+          "fire"
+        ],
+        "attackKinds": []
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Restore {power} HP plus {maxHp} of maximum HP to yourself or an ally, put out any Burning and reduce the Fire damage they take by {amount} for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2680
+}
