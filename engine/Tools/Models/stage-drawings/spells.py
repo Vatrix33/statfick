@@ -7,11 +7,12 @@ films read the folder over the game's (as a mod's) and a later step only moves t
     spells.py --check    says which file isn't what this draws, and what couldn't be seen well: an outline that crosses itself or
                          leaves its square, a colour, a drawing or a moment that isn't there, a moment that lasts too long, what
                          the ground cuts off, what hides a face, a throw that jumps back, a flight through the body, a hit smaller
-                         than what came or white behind its number, drops that fly tail first, knots of ink, a strong spell
-                         without its light, a light that sinks on the way or jumps, or is like another element's
+                         than what came or white behind its number, drops that fly tail first, knots of ink, something bright
+                         with neither an ink line nor a dark edge, a strong spell without its light, a light that sinks on the
+                         way or jumps, or is like another element's
     spells.py --times    says until when each moment is seen
 
-The elements: fire.py, basic.py, water.py, earth.py. What they share: pattern.py. How to draw another: README.md beside this.
+The elements: fire.py, basic.py, water.py, earth.py, wind.py. What they share: pattern.py. How to draw another: README.md beside this.
 """
 import json, math, os, re, sys
 
@@ -21,9 +22,10 @@ from earth import EARTH
 from fire import FIRE
 from pattern import DOWN, THROWN, UP
 from water import WATER
+from wind import WIND
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "data", "battle")
-ELEMENTS = [FIRE, BASIC, WATER, EARTH]
+ELEMENTS = [FIRE, BASIC, WATER, EARTH, WIND]
 
 
 # ---------- what is written ----------
@@ -317,6 +319,19 @@ def white_behind(name, record, drawings_):
     return [f"{name}: the number has white behind it for {white / 60:.2f} s"] if white / 60 > HIDDEN else []
 
 
+def bare(name, record):
+    """What is bright in a drawing that has no ink line, and lies on nothing dark: before a bright sky it wouldn't be seen. (A few corners may lie on the edge: where a line passes behind a body, it is cut.)"""
+    found = []
+    for i, picture in enumerate(record["pictures"]):
+        dark = [corners_of(outline) for one in picture["shapes"] if one["colour"] == "deep" for outline in re.findall(r"M[^Z]*Z", one["outline"])]
+        for one in picture["shapes"]:
+            if one["colour"] in ("main", "light"):
+                corners = [corner for outline in re.findall(r"M[^Z]*Z", one["outline"]) for corner in corners_of(outline)]
+                if sum(not any(within(corner, whole) for whole in dark) for corner in corners) > len(corners) / 3:
+                    found.append(f"{name}, picture {i}: {one['colour']} has neither an ink line nor a dark edge")
+    return found
+
+
 def problems(records):
     """What couldn't be seen, or not well, of the records by their paths."""
     found = []
@@ -338,6 +353,8 @@ def problems(records):
                         found.append(f"{name}, picture {i}: {one['colour']} leaves the square")
                     if crosses(corners):
                         found.append(f"{name}, picture {i}: {one['colour']} crosses itself")
+        if not all(e.ink for e in ELEMENTS if name.startswith(e.name + "-")):
+            found += bare(name, record)
     used, before = set(), {pattern.called(e, "tongues") for e in ELEMENTS}
     for path_, record in records.items():
         if path_.startswith("stage-drawings/"):

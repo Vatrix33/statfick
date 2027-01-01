@@ -53,23 +53,24 @@ class Element:
     help: dict
     lean: str                       # what whoever is struck by it leans toward: dark against it
     hole: str                       # the depth of its gate
-    glints: tuple                   # its sparks' colour, first and last
+    glints: tuple                   # its sparks' colour, first and last; none: it throws none
     # What sky and ground turn to while a strong spell lasts (GM7-56): the colour above and on the ground, the sky's where it meets the ground, how far. For harm, and for help.
     light: tuple
     help_light: tuple
-    # tooth(x, y, long, wide, angle=0, curl=0): what stands on each of its rings, its foot at x, y, upward (turned by `angle`, clockwise).
-    tooth: Callable
-    # bit(x, y, r): its small light, about x, y.
-    bit: Callable
-    # wheel(count, inner, outer, curl, turn, uneven=.8, middle=(0, 0), squeeze=1): a round of its teeth in one outline.
-    wheel: Callable
     # Its own drawings by their part in the pattern (`OWN`), and any of the shared ones that it draws anew.
     own: Callable
+    # tooth(x, y, long, wide, angle=0, curl=0): what stands on each of its rings, its foot at x, y, upward (turned by `angle`, clockwise). (None of the three: it draws all of the pattern itself.)
+    tooth: Callable = None
+    # bit(x, y, r): its small light, about x, y.
+    bit: Callable = None
+    # wheel(count, inner, outer, curl, turn, uneven=.8, middle=(0, 0), squeeze=1): a round of its teeth in one outline.
+    wheel: Callable = None
     # What the parts are called in its files, where not as in the pattern.
     called: dict = field(default_factory=dict)
     # What differs from Fire's sizes, times and places, by the part (`Moments.part`).
     measures: dict = field(default_factory=dict)
     grain: tuple = ("particle.shard", .55)                                 # its sparks' shape
+    ink: bool = True                                                       # whether an ink line goes round what is drawn of it (Wind is lines itself: each has its own dark beside it)
     spent: dict = None                                                     # the colours of what is left as it misses; none: its harm's
     ways: Callable = None                                                  # other ways, for a question the samples ask
 
@@ -82,6 +83,8 @@ OWN = ("bolt", "great", "breaks", "run", "low", "high", "surge", "curtain", "cur
 
 def drawings(e):
     """An element's drawings by their part in the pattern: what it makes of its tooth and its bit, as all do, and its own."""
+    if e.tooth is None:
+        return e.own()
     tooth, bit, wheel, found = e.tooth, e.bit, e.wheel, {}
 
     # ---------- the caster ----------
@@ -258,6 +261,7 @@ def effect(parts, still, seen=.7):
 
 def moments(e, pictures):
     """The 24 entries of an element whose drawings are `pictures`, by their names."""
+    inked = {} if e.ink else {"ink": False}
     colours_of = {name: {one["colour"] for picture in them for one in picture} for name, them in pictures.items()}
     found = {}
 
@@ -269,7 +273,7 @@ def moments(e, pictures):
         more |= {key: value for key, value in own.items() if key in ("rounds", "grows", "angle", "ink", "moves")}
         if foot is not None:
             place = (place[0], stood(size, place[2], foot), place[2])
-        table = (e.help if warm else e.harm) | {"hole": e.hole} | (e.spent or {})
+        more, table = inked | {key: value for key, value in more.items() if value is not None}, (e.help if warm else e.harm) | {"hole": e.hole} | (e.spent or {})
         return drawn(called(e, name), {colour: table[colour] for colour in table if colour in colours_of[name]}, at, every, size, place, **more)
 
     def round_(name, at, every, size, z=.75, behind=.3, up=.03, **more):
@@ -284,14 +288,14 @@ def moments(e, pictures):
         lasts, stands = every * rounds * len(pictures[name]), own.get("stands")
         high, rises = (HIGH, 0) if stands is None else (stood(size, 0, stands), round(stands / 100 * (grown - size) / lasts, 3))
         return drawn(called(e, name), {colour: e.harm[colour] for colour in e.harm if colour in colours_of[name]}, 0, every, size, (round(begins - held / 100 * size, 3), high, z),
-                     rounds=rounds, grows=round(grown / size, 3), moves=[round(slows - held / 100 * (grown - size) / lasts, 3), rises, 0])
+                     rounds=rounds, grows=round(grown / size, 3), moves=[round(slows - held / 100 * (grown - size) / lasts, 3), rises, 0], **inked)
 
     def glints(place, **more):
-        return sparks(*e.glints, place, shape_=e.grain, **more)
+        return sparks(*e.glints, place, shape_=e.grain, **more) if e.glints else None
 
     def moment(name, parts, still, seen=.7):
         """An entry by its name without the element's. A strong one has the element's light."""
-        what, kind, *form = name.split("-")
+        (what, kind, *form), parts = name.split("-"), [one for one in parts if one]
         key = "-".join([what, kind] + [one for one in form if one == "many"])
         if "high" in form and key in STAYS:
             parts = parts + [light(e.help_light if kind == "support" else e.light, STAYS[key], *((.05, .3) if what == "cast" else (0, .2)))]
@@ -353,7 +357,7 @@ def moments(e, pictures):
     moment("flies-offensive-many", [part("run", 0, .05, 1.1, (0, .5, .5), rounds=4), glints((.3, .3, .5), rate=30, lasts=.4, speed=(.6, 1.6), wide=50)], .1, .15)
     moment("impact-offensive-many", [
         part("surge", 0, .07, 1.75, (0, 0, -.4), 46),
-        part("tongues", 0, .07, .85, (0, 0, .6), 46, measured="tongues-many"),
+        part("streaks" if "streaks" in pictures else "tongues", 0, .07, .85, (0, 0, .6), 46, measured="tongues-many" if "streaks" not in pictures else None),
         tint(e.lean, .65, .34, eases=.25), glints((0, .5, .5), burst=6, wide=45, speed=(2, 3.6), falls=-3)], .1)
     # (Steeply, so that it doesn't cross the caster, who stands near in a small fight; its core comes to the chest.)
     falls, own = .34, e.measures.get(falling + "-down", {})
@@ -361,7 +365,7 @@ def moments(e, pictures):
     lean = math.atan2(high, far)
     ends = (.1 - core / 100 * big * math.cos(lean), 1.15 - core / 100 * big * math.sin(lean))
     down = drawn(called(e, falling), {colour: e.harm[colour] for colour in e.harm if colour in colours_of[falling]}, 0, falls / 4, big, (round(ends[0] + far, 3), round(ends[1] + high, 3), .6),
-                 moves=[round(-far / falls, 3), round(-high / falls, 3), 0], angle=round(math.degrees(lean), 1))
+                 moves=[round(-far / falls, 3), round(-high / falls, 3), 0], angle=round(math.degrees(lean), 1), **inked)
     moment("falls-offensive-many-high", [down], .2, .15)
     moment("impact-offensive-many-high", [
         part("ring", 0, .07, 2.3, (0, .03, 0), lies=True),
@@ -382,7 +386,7 @@ def moments(e, pictures):
         size = flew["size"] * (1 + (flew.get("grows", 1) - 1) * share)
         place, came = flew["place"], [a * takes for a in flew.get("moves", (0, 0, 0))]
         z = (place[2] * UP - behind) / UP
-        return drawn(flew["drawing"], flew["colours"], 0, every, round(size, 3), (round(.3 + place[0] + came[0], 3), round(place[1] + came[1] + (place[2] - z) * DOWN, 3), round(z, 3)), moves=list(moves), grows=shrinks)
+        return drawn(flew["drawing"], flew["colours"], 0, every, round(size, 3), (round(.3 + place[0] + came[0], 3), round(place[1] + came[1] + (place[2] - z) * DOWN, 3), round(z, 3)), moves=list(moves), grows=shrinks, **inked)
     lowest = e.measures.get("out", {}).get("lowest", 34)          # (how far below its middle what is left of a miss comes to lie)
     for high, name in (("", "bolt"), ("-high", "great")):
         # (`on`: how fast it goes on, and how far from its middle what is left of it is seen: a long one's head is gone farther by then.)
@@ -401,7 +405,7 @@ def moments(e, pictures):
     # (None where an element has none there: `tongues-beside`.)
     beside = [part("tongues", 0, .06, .7, (x, 0, z), measured="tongues-beside")] if e.measures.get("tongues-beside", {}) is not None else []
     for one in beside:
-        one["place"][1] = y + stood(one["size"], 0, e.measures.get("tongues", {}).get("foot", 46))
+        one["place"][1] = y + stood(one["size"], 0, e.measures.get("tongues-beside", {}).get("foot") or e.measures.get("tongues", {}).get("foot", 46))
     own = e.measures.get("out-beside", {})
     size = round(.85 * own.get("by", 1), 3)
     left = out(own.get("at", .18), size, x + .1, y + (stood(size, 0, lowest) if lowest > 34 else .5), z, (0, .5, 0))
@@ -412,7 +416,8 @@ def moments(e, pictures):
         return round_("candles", at, .085, size, .8, .25, .05, warm=True, ink=False)
     moment("impact-support", [*candles(1.7), lights(1.8, .1), tint(e.help["light"], .55, .62, eases=.45)], .3)
     # (No wider than leaves whoever stands beside to be seen: the same at one and at all.)
-    moment("impact-support-high", [*candles(1.8), part("strong-help", .04, .085, 2.0, (0, 1.32, -.5), warm=True), lights(1.8, .1), tint(e.help["light"], .65, .66, eases=.45)], .3)
+    moment("impact-support-high", [*candles(1.8), part("strong-help", .04, .085, 2.0, (0, 1.32, -.5), warm=True),
+                                       *([part("strong-help-before", .04, .085, 2.0, (0, 1.32, .5), warm=True)] if "strong-help-before" in pictures else []), lights(1.8, .1), tint(e.help["light"], .65, .66, eases=.45)], .3)
 
     # ---------- a call ----------
     # (All of it is over as the newcomer stands: 0.72 s, `CastTimes.Opens` + `Comes` + `AfterCall`.)
