@@ -99,7 +99,7 @@ public sealed partial class Battle
         // A spell without a hit sets off no trap, no answer.
         var full = Strengthened(hit, atOnce, touch);
         var unresisted = Unresisted(full, target, touch);
-        var dealt = hit.Power <= 0 ? 0 : hit.Toll ? Lose(target, AmountOf(full, target), full.Elements, full.Cause, full.By) : Hurt(full, target);
+        var dealt = hit.Power <= 0 ? 0 : Take(full, target);
         double ShareOf(StatusChance status) => touch.ShareOf ?? (status.Unpreventable && unresisted > 0 ? unresisted : dealt) + touch.Beside;
         foreach (var meeting in atOnce)
             Follow(hit, target, meeting, touch, dealt);
@@ -124,6 +124,9 @@ public sealed partial class Battle
             Answer(hit.By, target, hit.Kind, dealt);
         return dealt;
     }
+
+    // A toll only costs HP; nothing answers it.
+    double Take(Hit hit, Fighter target) => hit.Toll ? Lose(target, AmountOf(hit, target), hit.Elements, hit.Cause, hit.By) : Hurt(hit, target);
 
     // Whoever has fallen strikes nobody any more; a toll they left goes on (GM5-7).
     static bool GoesOn(Hit hit) => hit.By.Alive || hit.Toll;
@@ -165,7 +168,7 @@ public sealed partial class Battle
         var (reaction, cause, caster) = (meeting.Reaction, meeting.Cause, hit.By);
         double Of(double amount) => amount * touch.ReactionStrength;
         void Give(Fighter fighter, string status) => Lay(fighter, Made(fighter, status, 1, null, reaction.Turns, 1, 0, caster), cause);
-        if (!caster.Alive)
+        if (!GoesOn(hit))
             return;
         foreach (var timed in meeting.Statuses)
         {
@@ -193,10 +196,10 @@ public sealed partial class Battle
         if (share > 0)
             foreach (var foe in FoesOf(caster).Where(foe => foe != target && foe.Effects.Any(timed => timed.Effect is BattleEffect.Status status && ReactsWith(reaction, status))).ToList())
             {
-                if (!caster.Alive)
+                if (!GoesOn(hit))
                     return;
                 // The caster's bonuses are in the share, the other's own resistance counts (GM5-9).
-                Hurt(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true }, foe);
+                Take(new(share, hit.Elements, HitKind.Spell, caster, cause) { Settled = true, Toll = hit.Toll }, foe);
                 if (reaction.StruckGet is { } too)
                     Give(foe, too);
             }

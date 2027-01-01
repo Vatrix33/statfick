@@ -78,10 +78,10 @@ public sealed partial class Battle
                 }
                 return true;
             case SkillDamage damage:
-                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
+                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)) + EachHitMore(user), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
                 return true;
             case SkillHeal heal:
-                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause)), cause);
+                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause) + EachHitMore(user)), cause);
                 return true;
             case SkillMana mana:
                 RestoreMana(fighter, CombatRules.Restored(PowerOf(user, mana.Power, cause), MaximaOf(fighter).Mana, mana.MaxPercent), cause);

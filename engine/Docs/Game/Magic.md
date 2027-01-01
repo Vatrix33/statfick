@@ -264,6 +264,8 @@ comes back with the mod.
 | GM7-105 | What stands over the head of a creature that a spell called? Six icons have room, its spell can give it seven effects | **one icon with the spell's name for all of them** · none, only its card says it | as recommended | A14 |
 | GM7-106 | Does the Nullblade's Unraveling Edge ("weapon hits remove one magical buff") take the same buffs as a spell (GM7-81)? | **yes, one meaning of "buff"; still the oldest first, one a hit** · the same without barriers · as in the old game: raised attributes, defences and damage only | as recommended | A9 |
 | GM7-107 | Table L7 lets every hit and spell of a called creature grow with the power of the spell that called it. Also what hurts later without a strike of its own: the answer of its Burning Cloak, damage at an enemy's turns (Volt Pike, Suffocate), what a weapon charge adds to its blow? | **no, only its strikes** · the answers and the damage at an enemy's turns, no charge · all of them | as recommended | A14 |
+| GM7-108 | A Lightning spell meant for somebody else leaps by Electrocute to one with a guard against spells (Spellstop, Arcane Reversal). What does the guard do? | **it waits for a spell that is meant for them, and the leap strikes** · it keeps the leap off or turns it back, and is used up (where the spell was meant for both, it does so anyway) | as recommended | A11 |
+| GM7-109 | Dawn Shelter: "the first blow that would defeat them leaves them at 1 HP instead and heals them". What is such a blow? | **any damage, a Burning or a poison too** · only an attack or a spell | as recommended | A11 |
 
 ### Earlier decisions that bind GM7
 
@@ -390,7 +392,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-107 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
+GM7-1 to GM7-109 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -655,7 +657,7 @@ No step waits for an answer any more (GM7-23 for A9 and GM7-24 for A11 came on 2
 | A11 | effects 3: guards and wards | M | A8; GM7-24 for two spells | here |
 | A12 | effects 4: falling and rising: defeats, revival, bodies, what a death brings | M | A9 | here |
 | A13 | effects 5: fields, sleep and stone, changed sides, the bear, the clone | M | A9 | here |
-| A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | here |
+| A14 | summons: growth, limits, their hits, while they stand, as they fall; the Staff of the Guild | M | A8 | done 2027-01-01 |
 | A15 | what is worn and waits for a cast: masterworks, artifacts, races, casters' percentages | M | A8 | here |
 | A16 | the others' choices with spells, and their time | M | A9, A14, A21, A24 | here |
 | A17 | learning, unlearning; Augmentation's rules | M | A7, A23 | done 2026-12-27 |
@@ -2092,9 +2094,88 @@ Elemental Screen for 3 turns.". On the buttons: "Pressure Vortex keeps you from 
 
 **What waits for others yet** among the spells with a part of A24's: Calm Within, Grounding and Phoenix Mantle (A11), Static Cage (A10), Imp Retinue and the Storm Roc (A14), Wheel of the Year's winter (GM13).
 
+### Step A14: summons (2027-01-01)
+
+Whom a spell calls fights with its power now: the kind `Summon` and the four effects that waited for it. In `Game/Statventure.Game.Data/Battles/`:
+
+- **`Battle.Summons.cs`**: all of it, with what GM5 had of summons in `Battle.Falls.cs`. **`BattleEffect.Summons.cs`**: the two kinds only such a creature bears (`battle.effect` 89 `Stands`, what it holds for others; 90 `EachHitFlat`, its growth of each hit).
+- **Growth** is given once, as it comes: its maximum HP are its own + twice the power of that cast, all of it larger by Vitality's ranks, then by the staff; each hit and each healing of its own has a quarter of the power more (any share the record says), all it does is larger by Might's ranks, its Speed by Speed's. Its caster's later power changes nothing. Nothing takes it (no cure, no dispel, no turn).
+- **What a creature has by its spell** lies on it as effects with one key, `summon:<spell>`, so that nothing the same spell lays on somebody takes its place. What waits on itself is a `Trigger` as any (A10). What it holds **for others** (`Stands`) lies on nobody but it: `HeldFor` is asked where effects are asked for (`Lasting`, `TimedOf`, `ClassEffects`), as the weather's are (GM5-P9). So whoever comes later has it too, no immunity keeps it off, no dispel takes it, and it is gone the moment the creature falls.
+- **Which spell called it** is in `battle.fighter` 44 (`CalledWith`): the limit asks it.
+
+**How it goes, where the drafts left it open:**
+
+- **Every hit and every healing of its own** (table L7): blows with any weapon and share, skills' and spells' hits, each strike of several, healing of its power. A spell of its own that strikes or heals at the start of its later turns (Ball Lightning, Null Star, Arcane Cataclysm) does so as the cast does (GM7-23), each time. Not what is only a share of a hit (a drain, an arc), nor a barrier, nor what the spell that called it says it does
+  at a moment (a burst, a bolt, a healing at its turn's start), which has its own share of that spell's power. Nor, by GM7-107, what else its own spells do later: an answer (Burning Cloak), a toll at an enemy's turns (Volt Pike), what a charge adds to a blow.
+  A blow's growth is part of the blow: a critical one strikes more with it, and whoever takes less of weapons takes less of it; only what the weapon itself adds by race, wounds and the like goes by the weapon's part alone.
+- **The limit** counts those of this spell and this creature that stand on the caster's side, whoever called them (R 26, L9): another spell's wolf doesn't count. At it the cast is refused before anything is paid. Of several that come at once as many come as there is room for. In a battle of a hundred nobody comes, and the cast is paid all the same (the old rule); a chance to come is drawn for nobody then.
+- **The same spell cast twice at once** (Recursion) calls a second one only where there is room, of the spell's own and in the battle, and is not told where there is none.
+- **As it falls**, what it does then is the last of its fall. A burst is a toll: it always arrives, and nothing answers it. It sets off reactions as the burst of Prism Aegis does, with all they do beside the damage, though whoever burst has fallen (a chill ends, Electrocute's share goes on as a toll too; `Follow`, `Battle.Reactions.cs`); the Storm Elemental's bolt and the Lightning Elemental's arc don't, for they answer somebody's spell or blow (GM7-104; `TouchOf`, `Battle.SpellParts.cs`). It is as large as a hit of that power would be: what raises all the damage of the fallen raises it too (Might's ranks, the staff, a class of its own), their growth of each hit doesn't.
+  It may win the battle. One whose turns are over and who goes home hasn't fallen, and does nothing.
+- **"Self" in what a creature does** is whoever called it: the Mana Golem's Mana and a Hemoghost's healing are theirs, and nobody's once they have fallen. The creature itself is "the summon". Whose doing it is: always the creature's.
+- **The Storm Elemental** answers every Lightning spell of its side, its own too, but not the cast that called it. Its bolt Shocks nobody (GM7-86).
+- **The arc of a blow** (Lightning Elemental): "another enemy" is neither the one just struck nor one the same parts have struck since; its status goes to whom the arc struck; an arc sets off no further arc. With two enemies it is always the other one, with one enemy nobody (noted by A5).
+- **The Greater Earth Spirit** steps in by A8's rule for classes' guards, for its caller alone and before weapons alone.
+- **The Staff of the Guild** counts for whatever its holder calls: 40 % more HP and Mana on all of them, 30 % more damage of all. It is given as the creature comes and stays, whatever the holder holds later.
+- **Armed**: everybody who is called in has gear of its level forged as it comes, as the old game's `summonFriendly` does; that draws as an enemy's gear does.
+- **The four effects on anybody else**: `HealingGivenPercent` on top of what is worn, `LowHpFury` as the Tide-turner Compass and added to it, `InterceptAllyAttackChance` as a class's, `StatusFullAt` turns the status at the smaller of its number and the status's own.
+
+**Told:** nothing new: `Summoned`, `SteppedIn`, `HpLost`, `HpRestored`, `ManaRestored`, `EffectCured`, `MeterPushed` and the statuses' events were there, each with the spell's name as its cause. What holds while a creature stands is told by nobody, as the weather's is not; the card names the spell among what the creature has. Over the creature's head all that its spell gave it is **one icon** of the six (`BattleMarkup.Statuses`): it may be seven, and would hide every status (GM7-105).
+
+**Left to other steps, each named in `LaterSteps`:** a creature out of a fallen enemy (`FromFallen`: Raise Dead, Call of the Dead, Danse Macabre) and "whenever an enemy falls" are A12's; of the moment "falls" the creature's own is here, anybody else's is A12's. Casting of its own accord is A16's, what classes do with their summons A20's. What a creature would have to lay on others to hold it (an immunity, a barrier, a maximum HP, a stun) waits for the step that has a creature with it ("GM9"), and so does what somebody only lays on somebody else, also on the creature itself (a duel, a guard, a class's poison); `Battle.CanHold` says what can be held. What
+  waits for a step of its own is named by that step alone. None of the 16 summoning spells there are needs any of that: all are cast whole. What the drafts say of the creatures of Ice, Holy, Nature and Dark was tried with made-up ones and can be held too, where it is no matter of A12. The Undead who cast by a mark (GM7-11) have the mark since A7.
+
+**Found:** no fault in the 16 records. The draft's table for the Stone Giant reckons with a power of 500.5 in its first line (2,519 HP); a cast's power is whole (`SpellNumbers.PowerOf`), so there are 2,518.
+
+**Asked and answered on 2027-01-01:** GM7-104, GM7-105 and GM7-107 ("Decisions").
+
+**Changed against the design:**
+
+- Of the numbers kept for A14 only `battle.effect` 89 and 90 and `battle.fighter` 44 are used. What a creature holds needs no record of its own (`effect` 260 to 264 are free): it is the spell's own part, kept with the numbers of its cast (`Stands`).
+- The limit no longer counts every creature of the same kind on the side (the old rule, which A1's kind quoted) but those this spell called (table L9). One scene of the old game parts from it by that.
+- A creature falls **before** what it does then: its fall is told and reckoned first, then it bursts or heals. In the old game no summon did anything as it fell.
+
+**Changed in what was there:**
+
+- `Battle.Summon` and what belongs to it moved from `Battle.Falls.cs` to `Battle.Summons.cs`. Whoever is called is **armed** now, whatever calls it, Titanfall and the classes' own summons too: so these draw as they come (GM5 left it out; the old game did it).
+- `HealingOf` adds what the healer's hits and healings are larger by; `BlowOf`, the spells' strikes and the classes' skills the same.
+- `AtMoment` goes on to what the others hold for its bearer, and plays "falls" for one that has fallen.
+- `HealingFactor` takes what lasts on the healer (`HealingGivenPercent`) beside what they wear.
+- A status turns into the next at the smallest number of stacks anything on its bearer says (`StatusFullAt`).
+
+**Numbers given out:** `battle.effect` 89 (`Stands`), 90 (`EachHitFlat`), `battle.fighter` 44 (`CalledWith`), all in version 1 (GM7-P12). The layouts of `battle.effect`, `battle.fighter` and the two new kinds and the fixture `battle.state/every-part` are recorded anew. The rest of A14's are free: `battle.effect` 91 to 95, `effect` 260 to 264, `battle.fighter` 45 to 47, `battle.state` 18, `battle.traits` 25 and 26, `battle.tally` 23 and 24.
+
+**Checked by:**
+
+- `BattleSpellSummonsTests`, with creatures made up there: growth by hand for ranks 0 and 5, each rank by itself, the Stone Giant of SP29's table at its three powers; every kind of hit and healing, and what is none; the limits by spell, by creature, by side and for several at once; a hundred fighters; Recursion; each status of the spells' creatures at its chance, its turns and its amount; each spell's own rule on the creature, for its side, for its caller and as it falls; the staff; the gear; that nothing takes the growth; the foretold blow; a battle saved as JSON and as bytes that goes on alike; the four effects on anybody; what can be held, each kind of effect there is asked for (the creature has it, those it is held for have it, or it is refused by the right step); one that goes home; that each spell of the game that calls somebody is cast whole.
+- `OldSummonsTests`: the 63 scenes of `magic-casting-summons.json` with the old game's own creatures, armed: 127 steps and 52 casts alike, 12 scenes to their end. 31 more are followed until a creature has a turn of its own, where the old one chose a spell (A16). 20 don't get so far: 13 need what classes add (A20), 3 the fallen (A12), 1 an enemy's file (GM9), 3 part by a decision (the limit, no summon for some turns, no archived item). Each stands in the test's list by its reason.
+- The random play of the rules (`SeededPlay`, `BattleStatePlayTests`) casts three spells that call: a pack of three with a limit, an elemental that holds and bursts, and one with the four effects; the battle is written and opened at every action.
+- `OldCastingTests`, `SpellKindsTests`, `GameSpellsCastTests`, `BattleTextsTests` (the one icon).
+- **91 rules broken one by one** (`work-gm7-a14/m.py`, all behind a switch in one build): 80 were noticed at once, 11 only after tests were added for them (that a dispel takes neither what its spell says of it nor the staff's gift; "other allies"; that nobody answers one who has fallen; that one answer may bring another; what of the four effects is harmful, and that two of a kind lie side by side). Now every one is noticed.
+- **A second look** at the finished step found eight things, each checked and mended: a creature's own spell didn't grow where it strikes later; Recursion repeated a spell that calls somebody, and a chance to come was drawn, where a hundred stood already; a duel, a guard or a class's poison "on the summon" was
+  passed over without a word; a barrier of its own was a share of the HP of its file; the test for one who goes home couldn't fail; this text said that nothing of the fallen adds to a burst, and its classes do; what the Pale Monarch holds was refused as GM9's, not A12's alone. 18 rules more broken for it (`m2.py`), each noticed.
+- **Run** (Debug, CPU Vulkan, with the model packs beside the data, GM7's other steps as of A10; not the whole suite): every `Battle*` test, `Spell*`, `GameSpells*`, `OldSummons`, `OldCasting`, `OldClasses`, `OldTurns`, `OldVulcanicCharge`, `StageEffects`, `Judgement`, `MagicReference`, `OldGameReference`, `LibraryRecordLayout`: 1,400 tests, all pass.
+  After the last tests were added: these of the spells and of the battle's state again with every other test class that has to do with a battle (`Mind`, `OldMind`, `OldBlows`, `OldRewards`, `RandomPlay`, `GameSession*` and others): 615 tests, 614 pass; `PickerScreenTests.ASaveThatCantBeWrittenSaysSo` fails, as known, where the tests run as root.
+  After the second look (`9a5c5f67`): every `Battle*`, `Spell*` and `Old*` test class, `GameSpellsCast`, `StageEffects`, `Judgement`, `Mind`, `RandomPlay`, `MagicReference`, `LibraryRecordLayout`: 1,507 tests, all pass.
+- **Joined with the answers of 2027-01-01**, and GM7-104 built: two tests of a burst that reacts (`ABurstReacts`, `WhatABurstSetsOffFollows`), and that the arc and the bolt don't, in theirs. The first of them found that a reaction's rest was left out where whoever struck had fallen.
+  Five rules broken one by one, each noticed. Run again (Debug, CPU Vulkan): every `Battle*` class but those that draw the stage, and everything of spells, the old games' battles, classes, minds, mods, saves and records: 1,454 tests, all pass.
+
+**Not checked:** how it looks on the screen (nobody looked at a picture; the card's and the icons' words are tested as text). The creatures of the game aren't there (GM9): what 16 spells' creatures do was played with one creature made up for all. No battle was timed: what is held is asked for with every number of every fighter while somebody who was called stands (nothing is asked where nobody was).
+
+**For later steps:**
+
+- *The merge with A11*: a cast of a creature that waits on a moment goes through `Happens`, not `Comes`: like every answer it meets no guard. `CanHold` allows `IncomingAttackDamagePercent` only with no `hits`. A11's and A10's trees part in 23 files by themselves; A14 adds two to them (`BattleSpellPartsTests`, `SpellKindsTests`: lists). `BattleSpellSummonsTests.EveryEffectIsHeldOrRefused` then wants `status-immune` and `speed-loss-immune` among what isn't held for others (`lies`): A11 takes them off `LaterSteps`, and the creature itself can have them by `LastingIn`. In the other lists (`SeededPlay`, `BattleStatePlayTests`, `BattleWhole.Passing`, `LibraryRecordLayoutTests`) all sides' lines stay, the counts are to be read anew, and the fixture `battle.state/every-part` and the layout `battle.effect.txt` are to be recorded again.
+- *A12*: `SpellPart.Summon { FromFallen: true }` is refused with its name; `CallIn` has one place where a body has to be taken. `Falls` is called for everybody who falls (`Fell`, last), so only its line in `LaterSteps` is missing for anybody else; `EnemyFalls` has no call. Three old scenes of `summon-friendly` go on then.
+  The Pale Monarch ("every chance its side has to defeat an enemy outright is doubled") holds `DefeatChanceTimes` for all allies: it is refused as "A12". As A12 takes that effect off `LaterSteps` it has to let a creature hold it too (`Battle.CanHold`, the list for others; `LastingIn`) and ask for it with `ClassEffects` where the chance is rolled; else the spell would be refused as "GM9"
+  (`BattleSpellSummonsTests.WhatWaitsForItsStepIsNamedByThatAlone` fails then, and says so).
+- *A15*: no dispel takes what a creature has by its spell: all of it is `Incurable`.
+- *A16*: the minds of those who were called, and 31 old scenes that end where the old one casts.
+- *A20*: what classes add to spells' summons and how many they let stand (`IsCrowded` is the one place); thirteen old scenes wait for it.
+- *B3 and GM9*: a creature's hits have the spell's status by `while`, its own file mustn't say it again. Whatever a file makes a creature hold that `CanHold` doesn't know stays refused as "GM9".
+
 ### The answers of 2027-01-01, built (GM7-72, 76, 77, 81 to 85, 90, 93 to 95, 98, 100, 106)
 
-What the user's answers to the 36 open questions changed in the rules. (GM7-103 and GM7-104 are in the steps A11 and A14; GM7-73 comes with A15, GM7-74 and GM7-75 with A13. The rest was built as answered.)
+What the user's answers to the 36 open questions changed in the rules. (GM7-103 and GM7-104 are in the steps A11 and A14, GM7-105 and GM7-107 in A14; GM7-73 comes with A15, GM7-74 and GM7-75 with A13. The rest was built as answered.)
 
 - **"Less damage" without a limit** (GM7-77) is of all damage: `OfNoHit` (`Battle.SpellEffects.cs`) lowers what is no hit, a burn, a poison, a status's toll, the rest of one that a reaction or a spell deals at once, by the bearer's wards against its element and by what they always take less
   (`DamageTakenPercent`, and `IncomingAttackDamagePercent` that names no kind of attack and no number of hits), for spells, classes and gear. HP given as a price, and those above a maximum that falls, are no damage.
@@ -2675,4 +2756,5 @@ Each step that shows or sounds something adds its part here.
   **A24 done:** Action Points and the turn meter by spells, damage of an element, misses, maximum HP for some turns, who can't flee, cast or be chosen; 25 spells more are whole. Read by somebody else (6 points, all held and mended). GM7-94 to GM7-99 are asked.
   **A10 done:** charges on the weapon, what the next spell gets, and parts that wait for a turn, a blow, a miss or a spell (answers, wards that strike back, Recursion); 26 spells more are whole, 224 of the six elements' 279. Read by somebody else (9 points, all held and mended). GM7-90 to GM7-93, GM7-100 and GM7-101 are asked.
 - **2027-01-01, the 36 open questions are answered** (GM7-72 to GM7-105; nine not the recommendation), and GM7-106 and GM7-107 asked and answered after them. What they change in the rules that stand is built ("The answers of 2027-01-01, built"; the same session). Basic's and Water's looks are approved.
-  Being built: A11, A14, the samples of Earth and Wind.
+  **A14 done:** whom a spell calls fights with its power: growth, limits, what holds while they stand and what they do as they fall, gear of their level, the Staff of the Guild; all 16 summoning spells of six elements can be cast whole, with creatures made up in the tests (the real ones are GM9's). Read by somebody else (8 points, all held and mended).
+  Being built: A11, A6 (Ice, Holy, Dark), the samples of Earth and Wind.

@@ -31,7 +31,7 @@ public class BattleSpellHitsTests
     internal static void HasMana(Fighter fighter, int mana) => fighter.Sheet = fighter.Sheet with { Mana = mana };
 
     /// <summary>One that burns, bleeds and so on until the end of its third turn from now.</summary>
-    static TimedEffect Bearing(string status, double amount = 0, int ends = 3) =>
+    internal static TimedEffect Bearing(string status, double amount = 0, int ends = 3) =>
         new($"status:{status}", status, new BattleEffect.Status(status, Rules.Elements.Statuses[status], 1, 1, amount, [])) { Ends = ends };
 
     internal static TimedEffect Good(string name, int ends = 9, double amount = 5) => For(ends, new BattleEffect.AttributePercent("luck", amount), name) with { Name = name };

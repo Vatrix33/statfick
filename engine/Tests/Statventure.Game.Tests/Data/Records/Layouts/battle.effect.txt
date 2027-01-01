@@ -48,3 +48,5 @@ battle.effect 1 union
   47 battle.effect.trigger
   48 battle.effect.charge
   49 battle.effect.next-spell
+  89 battle.effect.stands
+  90 battle.effect.each-hit-flat

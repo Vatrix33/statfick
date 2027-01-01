@@ -1,11 +1,12 @@
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
 
 namespace Statventure.Game.Data.Magic;
 
 /// <summary>
 /// What the spells' records can say and no rule does yet, each with the step of Docs/Game/Magic.md that brings it (GM7 step A8): the one place that
-/// says so. A cast passes such a part over, and <see cref="Battles.Battle.WhyNotCast"/> refuses a spell that has one, so that nobody casts half a
-/// spell for the whole; the tests alone may (<see cref="Battles.BattleRules.PlaysUnfinishedSpells"/>). A step that brings a rule takes its lines off. Once none is left this
+/// says so. A cast passes such a part over, and <see cref="Battle.WhyNotCast"/> refuses a spell that has one, so that nobody casts half a
+/// spell for the whole; the tests alone may (<see cref="BattleRules.PlaysUnfinishedSpells"/>). A step that brings a rule takes its lines off. Once none is left this
 /// file goes, with the refusal and the tests' switch.
 /// </summary>
 static class LaterSteps
@@ -16,7 +17,6 @@ static class LaterSteps
             typeof(SpellPart.Link)]),
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
         ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
-        ("A14", [typeof(SpellPart.Summon)]),
         ("A21", [typeof(SpellPart.Weather)]),
         // A boss's own: Nygheir's wounds and the storm of Talos.
         ("GM13", [typeof(SpellPart.SealWound), typeof(SpellPart.StormSurge)]));
@@ -25,8 +25,7 @@ static class LaterSteps
     public static IReadOnlyDictionary<Type, string> Effects { get; } = By(
         ("A11", [typeof(StatusImmune), typeof(SpeedLossImmune)]),
         ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
-        ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]),
-        ("A14", [typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury)]));
+        ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]));
 
     static Dictionary<Type, string> By(params (string Step, Type[] Kinds)[] steps) =>
         steps.SelectMany(step => step.Kinds.Select(kind => (kind, step.Step))).ToDictionary(one => one.kind, one => one.Step);
@@ -34,10 +33,12 @@ static class LaterSteps
     /// <summary>The step a part waits for; none: it is played. By its kind first, then by what else it says.</summary>
     public static string? Of(SpellPart part) => Kinds.GetValueOrDefault(part.GetType()) ?? part switch
     {
-        // Of whoever bears the part it is inside of: a summon's, as it falls.
-        SpellPart.Mana { BearerMaxHpPercent: not null } => "A14",
         SpellPart.Barrier { While.Count: > 0 } => "A11",
-        SpellPart.Trigger { At: SpellPart.Trigger.Falls or SpellPart.Trigger.EnemyFalls } => "A12",
+        // What one who was called does as it falls is played.
+        SpellPart.Trigger { At: SpellPart.Trigger.EnemyFalls } or SpellPart.Trigger { At: SpellPart.Trigger.Falls, To: not SpellPart.Summoned } => "A12",
+        SpellPart.Summon { FromFallen: true } => "A12",
+        // What waits for a step of its own is named by that alone.
+        SpellPart.Summon { While: { } held } when held.Any(one => Of(one) is null && !Battle.CanHold(one)) => "GM9",
         SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,

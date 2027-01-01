@@ -71,11 +71,11 @@ public class BattleCastingTests
             ["long"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { ActionPoints = 90, Mana = 100_000 }, ["theirs"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Casters = ["talos", "juila"] },
             ["bodies"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { UsesFallen = 2 }, ["thrall"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", FromFallen = true, MostActive = 1 }),
             ["wolf"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", MostActive = 2 }), ["ghost"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "ghost" }),
-            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 })), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
+            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 })), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
         };
         var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 10).Sheet, new());
         var (hero, friend, fallen, foe, other) = (Hero(), Friend(), Friend(id: "fallen"), Foe(), Foe(id: "other"));
-        Fighter called = new("called", "Called", BattleSide.Party, wolf.Sheet) { SummonedBy = "friend", CalledAs = "wolf" };
+        Fighter called = new("called", "Called", BattleSide.Party, wolf.Sheet) { SummonedBy = "friend", CalledAs = "wolf", CalledWith = "thrall" };
         var table = Begun(RulesWith(spells, creature: id => id == "wolf" ? wolf : null), hero, friend, fallen, foe, other, called);
         var battle = table.Battle;
         Hurt(fallen, 0);
@@ -122,10 +122,11 @@ public class BattleCastingTests
         Is(Refusal.NoFallenEnemy, "bodies");
         Is(Refusal.NoFallenEnemy, "thrall");
         Is(Refusal.NoSuchCreature, "ghost");
-        Is(Refusal.SpellUnfinished, "wolf");
+        // (The wolf that stands there is another spell's.)
+        Is(null, "wolf");
         Hurt(other, 0);
         Is(Refusal.NoFallenEnemy, "bodies");
-        // One of the side's wolves is there, whoever called it.
+        // One of the spell's wolves is there, whoever of the side called it.
         Is(Refusal.TooManySummons, "thrall");
         Hurt(called, 0);
         Is(Refusal.SpellUnfinished, "thrall");
@@ -143,16 +144,20 @@ public class BattleCastingTests
         Assert.Equal((BattleOutcome.Victory, Refusal.NotItsTurn), (battle.Outcome, battle.WhyNotCast("blood")));
     }
 
+    /// <summary>The limit counts the side's living creatures that this very spell called (R 26, table L9): not another spell's of the same kind, and none that something else called.</summary>
     [Fact]
     public void OneMoreOfTheSidesCreaturesIsRefusedWhoeverCalledThem()
     {
         var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 10).Sheet, new());
-        Fighter Called(string id, string by, BattleSide side = BattleSide.Party) => new(id, id, side, wolf.Sheet) { SummonedBy = by, CalledAs = "wolf" };
+        Fighter Called(string id, string by, BattleSide side = BattleSide.Party, string? with = Id, string what = "wolf") => new(id, id, side, wolf.Sheet) { SummonedBy = by, CalledAs = what, CalledWith = with };
         var spell = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", MostActive = 2 });
         Refusal? Why(params Fighter[] called) => Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell }, creature: _ => wolf), [Hero(), Friend(), Foe(), .. called]).Battle.WhyNotCast(Id);
-        Assert.Equal(Refusal.SpellUnfinished, Why(Called("a", "hero")));
+        Assert.Null(Why(Called("a", "hero")));
         Assert.Equal(Refusal.TooManySummons, Why(Called("a", "hero"), Called("b", "friend")));
-        Assert.Equal(Refusal.SpellUnfinished, Why(Called("a", "hero"), Called("b", "foe", BattleSide.Enemies)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "foe", BattleSide.Enemies)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", with: "another-spell")));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", with: null)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", what: "bear")));
     }
 
     /// <summary>The fallen a spell uses up are the other side's: no hero, no companion, and nothing that never lived.</summary>
@@ -614,7 +619,7 @@ public class BattleCastingTests
     [Fact]
     public void ASpellWithAPartNoRuleKnowsIsRefusedAndTheTestsMayCastTheRest()
     {
-        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 }), Slows(SpellPart.Target)) };
+        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 }), Slows(SpellPart.Target)) };
         var (hero, foe) = (Hero(), Foe());
         Assert.Equal(Refusal.SpellUnfinished, Begun(RulesWith(spells), hero, foe).Battle.WhyNotCast(Id, foe));
         (hero, foe) = (Hero(), Foe());
