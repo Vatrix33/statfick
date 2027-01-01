@@ -149,8 +149,8 @@ SPELLS = {
         reference=", as a summon",
         follows={"usual": lambda: status_record("chilled")["mostStacks"]},
         left_out={"hp": "the creature's own (GM9)"},
-        # The record is the same with each answer (A14's rules).
-        open=("asked by step A6 (A6-Q1): an enemy that has two stacks as the elemental comes: does it freeze at once (recommended, since \"enemies freeze at two stacks\" while it stands), or only with its next Chill?",)),
+        # The record is the same with each answer (a rule for A14, Battle.Summons.cs).
+        open=("asked by step A6 (A6-Q1): an enemy that has two stacks as the elemental comes: does it freeze at once (recommended, since \"enemies freeze at two stacks\" while it stands), or only with its next Chill (so the battle plays it today)?",)),
 
     "Glacial Eclipse": Whole(
         "{status}, with a {second}% chance of a second stack.",
