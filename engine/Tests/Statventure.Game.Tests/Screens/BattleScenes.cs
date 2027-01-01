@@ -32,7 +32,7 @@ sealed class BattleScenes : IDisposable
     public BattleScenes(GameUiHarness h, bool dev = true, bool played = false, bool settings = false)
     {
         h.Settings.DevMode = dev;
-        S = new ScreensHarness(h);
+        S = new ScreensHarness(h, data: true);
         Inventory.Attach(S.Parts);
         Catalogue.Attach(S.Parts);
         Screen.Attach(S.Parts);

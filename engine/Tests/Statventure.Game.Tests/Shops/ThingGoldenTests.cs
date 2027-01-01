@@ -289,7 +289,7 @@ public class ThingGoldenTests(GpuFixture gpu) : IDisposable
 
     void Store(LiveShop shop)
     {
-        shop.W.Towns.Carriage = new ShopWindow.Horse();
+        shop.W.InAWorld();
         shop.W.Stock(ShopKind.General, (Flask("spring-trap"), 3), (Flask("gravity-well"), 1), (Flask("camping-supplies"), 4));
         shop.W.Open("general");
         Point(shop, ThingLooks.Carriage);

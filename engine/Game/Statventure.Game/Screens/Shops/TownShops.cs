@@ -5,6 +5,7 @@ using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Magic;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Data.World;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Settings;
 using Statventure.Packs;
@@ -22,17 +23,15 @@ public sealed record ShopPlace(ShopSettlement Settlement, string Name)
 
     /// <summary>Its inn, as the rules of resting need it.</summary>
     public RestPlace Inn => new(Name, Settlement.CastleCity);
-}
 
-/// <summary>
-/// The horse carriage as the General Store needs it (GM4 step B3 keeps whether the hero owns one, and gives this): bought
-/// once, by <see cref="Own"/> when it is paid for.
-/// </summary>
-public interface ICarriage
-{
-    bool Owned { get; }
-
-    void Own();
+    /// <summary>
+    /// The settlement the hero of <paramref name="world"/> stands in, or null: they stand in none, or in one that doesn't let them in. For
+    /// <see cref="TownShops.Place"/>, which the map's steps set (GM4 step D1): until then the shops open in Dev Mode only.
+    /// </summary>
+    /// <param name="classes">The ids of the hero's classes; null: none.</param>
+    public static ShopPlace? Of(Continent continent, WorldState world, IReadOnlySet<string>? classes = null) =>
+        continent.GroundAt(world.Standing(), classes: classes) is { Zone.Kind: ContinentZoneKind.Town, Place: { } place } ground
+            ? new(new(place.Id, ground.Region.Id, place.Kind == WorldNames.CastleCity, Vampiric: place.Access is { Class: "vampire" }), place.Name) : null;
 }
 
 /// <summary>
@@ -65,9 +64,9 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
 /// where the hero is, the hour, the goods on the shelves, and buying and selling for the open character by
 /// <see cref="TradeRules"/> and <see cref="StockMaker"/>. One for all the windows, so that they share the goods.
 /// <para>
-/// What later milestones give: the place, the clock, the carriage and whether something keeps the hero from trading
-/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); a place in the save for
-/// <see cref="State"/> (step A8: until then it lasts as long as the character is open). The classes' prices (GM8) and the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>,
+/// The save has the goods and the rest of <see cref="State"/>, the hour a character is opened at and the carriage. What later milestones give:
+/// the place, the running clock and whether something keeps the hero from trading (<see cref="Place"/>, <see cref="Minutes"/>,
+/// <see cref="Busy"/>: GM4, GM5). The classes' prices (GM8) and the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>,
 /// for the pack's details too; the companions' gear on the anvil is <see cref="Companions"/>' (GM11).
 /// </para>
 /// </summary>
@@ -123,14 +122,14 @@ public sealed class TownShops
         }
     }
 
-    /// <summary>The carriage's state; none: it can't be bought yet.</summary>
-    public ICarriage? Carriage { get; set; }
-
     /// <summary>The companions, whose gear the anvil takes too; none: the hero goes alone.</summary>
     public ICompanionGear? Companions { get; set; }
 
-    /// <summary>What a save keeps of the towns: the goods, the recipes learned, and the counts of what was sold, brewed and reforged.</summary>
+    /// <summary>What the save keeps of the towns (<see cref="Data.Saves.SaveGame.Towns"/>): the goods, the recipes learned, and the counts of what was sold, brewed and reforged.</summary>
     public TownState State { get; internal set; } = new();
+
+    /// <summary>Whether what is being saved is only goods the open window shows already: it needn't be drawn again.</summary>
+    internal bool SavesGoods { get; private set; }
 
     /// <summary>How often this character had something reforged (GM6-11).</summary>
     public ReforgeCounts Reforged
@@ -168,7 +167,13 @@ public sealed class TownShops
         if (_parts is not null)
             return;
         _parts = parts;
-        parts.Session.Opened += () => State = new();
+        parts.Session.Opened += () =>
+        {
+            var save = parts.Session.Current!;
+            State = save.Towns ?? new();
+            // (Not the last one's: who has no world sets out.)
+            _minutes = save.World?.Minute ?? FirstMinute;
+        };
         parts.Settings.Changed += key =>
         {
             if (key == SettingKey.DevMode)
@@ -233,7 +238,24 @@ public sealed class TownShops
         if (ReferenceEquals(stocks, Stocks))
             return false;
         Stocks = stocks.Current(Minutes, settings.WindowMinutes);
+        // New goods are saved though nothing was bought, or the next start would draw others (fault T 1): after the window that wanted them is drawn.
+        _parts!.Ui.Document.QueueMicrotask(SaveGoods);
         return true;
+    }
+
+    void SaveGoods()
+    {
+        if (_parts!.Session.Current is not { } save || State == (save.Towns ?? new()))
+            return;
+        SavesGoods = true;
+        try
+        {
+            _parts.Session.Change(now => now with { Towns = State });
+        }
+        finally
+        {
+            SavesGoods = false;
+        }
     }
 
     /// <summary>What the Apothecary here has besides <see cref="AlwaysAtApothecary"/>, as it was last stocked up.</summary>
@@ -309,20 +331,19 @@ public sealed class TownShops
         return lesson;
     }
 
-    /// <summary>Whether the carriage can be bought here and now, and whether the hero has the coins for it.</summary>
+    /// <summary>Whether the carriage can be bought here and now, and whether the hero has the coins for it. Without a world there is none to drive it in.</summary>
     internal CarriageOffer CarriageNow() =>
-        Carriage is not { } carriage ? CarriageOffer.NotSoldYet
-        : carriage.Owned ? CarriageOffer.Owned
+        _parts?.Session.Current?.World is not { } world ? CarriageOffer.NotSoldYet
+        : world.Carriage is not null ? CarriageOffer.Owned
         : Look() is not { } state || ShopRules.WalletValue(state.Hero.Purse) < TradeRules.CarriagePrice ? CarriageOffer.TooFewCoins
         : CarriageOffer.ForSale;
 
-    /// <summary>Buys the horse carriage; false when it isn't for sale to this hero.</summary>
+    /// <summary>Buys the horse carriage, not driven yet: what is paid and what is got are saved in one. False when it isn't for sale to this hero.</summary>
     internal bool BuyCarriage()
     {
         if (CarriageNow() != CarriageOffer.ForSale || Look() is not { } state)
             return false;
-        Keep(state.Hero with { Purse = ShopRules.Spend(state.Hero.Purse, TradeRules.CarriagePrice)! });
-        Carriage!.Own();
+        Keep(state.Hero with { Purse = ShopRules.Spend(state.Hero.Purse, TradeRules.CarriagePrice)! }, world => world with { Carriage = new() });
         return true;
     }
 
@@ -344,9 +365,14 @@ public sealed class TownShops
         Keep(brewing.Hero);
     }
 
-    /// <summary>The hero after a purchase, a sale, a brew or a reforge, saved; HP and Mana no higher than a worn piece's new parts let them be.</summary>
-    internal void Keep(ActorSheet hero) =>
-        _parts!.Session.Change(save => save with { Hero = Look() is { } state ? ActorRules.Settle(hero, state.Pack.Context) : hero });
+    /// <summary>The hero and the towns after a purchase, a sale, a brew or a reforge, saved in one; HP and Mana no higher than a worn piece's new parts let them be.</summary>
+    /// <param name="change">What changes in the world with it.</param>
+    internal void Keep(ActorSheet hero, Func<WorldState, WorldState>? change = null) => _parts!.Session.Change(save => save with
+    {
+        Hero = Look() is { } state ? ActorRules.Settle(hero, state.Pack.Context) : hero,
+        World = change is not null && save.World is { } world ? change(world) : save.World,
+        Towns = State,
+    });
 }
 
 /// <summary>What the General Store's carriage row says.</summary>

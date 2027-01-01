@@ -1,12 +1,10 @@
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
-using Statventure.Game.Data.Items;
-using Statventure.Game.Data.Races;
+using Statventure.Game.Screens.Races;
 using Statventure.Game.Screens.Sheet;
 using Statventure.Game.Session;
 using Statventure.Game.Settings;
-using Statventure.Packs;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Screens.Battle;
@@ -16,7 +14,8 @@ using Battle = Data.Battles.Battle;
 /// <summary>
 /// The battle's screen (GM5 step C2; Docs/Game/Combat.md, "How it works"): the old stage view (GM5-1) over the open
 /// character's battle (<see cref="GameSession.Battle"/>). Whoever starts a battle hands it to
-/// <see cref="GameSession.EnterBattle"/>; this screen shows it, begins it, and plays it to its end. The rules decide
+/// <see cref="GameSession.EnterBattle"/>; this screen shows it, begins it, and plays it to its end, and opens again the one the character's
+/// save has (GM5-2). The rules decide
 /// everything (<see cref="Data.Battles.Battle"/>) and are always ahead of what is shown: an action has happened, and the
 /// hero is saved, before the page is written anew, so the page may be left, closed or skipped at any moment.
 /// <para><b>What the player does:</b> press a fighter or a card to choose the target; Attack, Guard, Evade, Meditate, Run and
@@ -56,7 +55,6 @@ public sealed partial class BattleScreen : IGameScreen
     // The bar's button that had the focus as it greyed out (GM5-73).
     UiElement? _greyed;
     BattleStage? _stage;
-    (VirtualFileSystem Data, BattleRules Rules)? _rules;
     readonly Dictionary<string, UiElement> _cards = [];
     readonly Dictionary<UiElement, string> _written = [];
     string? _target, _acting;
@@ -129,6 +127,7 @@ public sealed partial class BattleScreen : IGameScreen
         ui.Commands.Register(OpenCommand, _ => Show(), () => Now is not null);
         ui.Commands.Register(SetupCommand, _ => OpenSetup(), () => parts.Session.Current is not null && parts.Settings.DevMode);
         parts.Session.BattleChanged += Changed;
+        parts.Session.Opened += Opened;
         parts.Session.Closed += Hide;
         // What waited for the last window to close.
         ui.Windows.Closed += _ =>
@@ -155,33 +154,31 @@ public sealed partial class BattleScreen : IGameScreen
 
     UiElement Q(string selector) => _document!.QuerySelector(selector) ?? throw new InvalidOperationException($"the battle has no {selector}");
 
-    /// <summary>The rules of a battle on the game's data, read when the first one needs them; none without data.</summary>
+    /// <summary>The rules of a battle on the game's data (<see cref="GameSession.RulesOfBattles"/>); none without data, or when it can't be read.</summary>
     internal BattleRules? Rules()
     {
-        if (_document!.Files is not { } data)
-            return null;
-        if (_rules is not { } rules || !ReferenceEquals(rules.Data, data))
-        {
-            if (ItemRules.Read(data) is not { } items)
-            {
-                Log.Info("Battle", "the game's items can't be read: no battle can start");
-                return null;
-            }
-            _rules = rules = (data, new(items, SheetContext.Plain.WithRaces(RaceCatalogue.Load(data))) { Elements = BattleElements.Read(data) });
-        }
-        return rules.Rules;
+        if (_parts!.Session.RulesOfBattles() is { } rules)
+            return rules;
+        Log.Info("Battle", "the game's items or races can't be read: no battle can start");
+        return null;
     }
 
     // ---------- The page ----------
 
     /// <summary>What the page shows beside the fighters, for a save.</summary>
-    BattlePage Page => new() { Target = _target, EscapeChance = _escapeChance, Log = _log!.Lines, EndedIn = Now?.Outcome is null ? null : _acting };
+    internal BattlePage Page => new() { Target = _target, EscapeChance = _escapeChance, Log = _log!.Lines, EndedIn = Now?.Outcome is null ? null : _acting };
 
-    /// <summary>The open character's battle as a save holds it (step A11); none: they are in none. The hero's sheet is the save's own.</summary>
-    internal BattleState? State() => Now?.ToState([GameSession.HeroInBattle], Page);
+    // A character was opened: back in the battle the save has. Where the rules can't be read, or while the hero isn't finished (a file
+    // written by hand), it waits there; one there is no going on with goes (the session has looked at it already).
+    void Opened()
+    {
+        var session = _parts!.Session;
+        if (session.Current is { Battle: { } state } save && session.RulesOfBattles() is { } rules && !HeroFlow.Needs(save, rules.Sheets) && !Reopen(state))
+            session.LeaveBattle();
+    }
 
     /// <summary>
-    /// The open character's battle again where a save left it; false: there is no going on with it, or none of its rules without
+    /// The open character's battle again where their save left it; false: there is no going on with it, or none of its rules without
     /// the data. The player isn't told (as in the old game), the program's log is.
     /// </summary>
     internal bool Reopen(BattleState state)
@@ -350,6 +347,7 @@ public sealed partial class BattleScreen : IGameScreen
                 if (Now is { Outcome: null } battle && battle.Find(id) is { Alive: true })
                 {
                     _target = id;
+                    _parts!.Session.KeepPage(Page);
                     Render();
                 }
                 return;

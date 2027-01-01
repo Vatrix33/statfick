@@ -1296,6 +1296,13 @@ def paid(message):
     return silver(price.group(1)) if price else None
 
 
+def goods_kept(h, slot):
+    """What the towns' shelves in a character's save hold that no two draws would give twice: the forged pieces' ids, which the
+    file has as plain text (the hero's own are among them)."""
+    with open(os.path.join(h.player, "saves", f"{slot}.dat"), "rb") as save:
+        return sorted(set(re.findall(rb"(?:weapon|armor)-forged-[a-z0-9-]+", save.read())))
+
+
 def room_seen(flow, p, name, log, room):
     """The painted room behind a shop's window (GM6 step C2), when the package has the rooms: loaded beside the frame, so
     asked only of a visit long enough for it."""
@@ -1307,14 +1314,15 @@ def room_seen(flow, p, name, log, room):
 def town_runs(flow, p):
     """GM6 step D1's day in a town (Docs/Game/Towns.md, "How it works", step D1), on a per-user folder of its own. Without
     a map the shops open in Dev Mode only, in a town called Nowhere, so every run after the first is in Dev Mode. The goods
-    are new at each start until the save keeps them (step A8), so what is bought is each shop's first ware. A human hero
+    are drawn, so what is bought is each shop's first ware; once drawn they are in the save. A human hero
     made; money typed into the sheet's purse, a longsword and a mace forged, the sword put in the hand, the mace made a
     favorite. The blacksmith's: a purchase; the favorite asked about, kept on "Cancel", sold on "Sell"; the worn sword laid on
     the anvil, its second part changed and paid for. A purchase at the tailor's and one in the general store. The
     Apothecary's: a potion and three ingredients bought, a recipe learnt, and the ingredients brewed by the recipe every
-    hero knows. The potion drunk from the pack after some HP were lost. A battle begun while a shop stood open: the shop
-    has shut (the battle page's own button can be pressed). Opened again: the pack as it was left. At every shop's door the
-    purse holds what the visits before left in it, to the silver: what is said to be paid is paid, and it is saved."""
+    hero knows. The potion drunk from the pack after some HP were lost. Opened again: the pack as it was left, and at the
+    blacksmith's the same goods. A battle begun while a shop stood open: the shop
+    has shut (the battle page's own button can be pressed). Opened once more: the hero is back in that battle, and no shop opens.
+    At every shop's door the purse holds what the visits before left in it, to the silver: what is said to be paid is paid, and it is saved."""
     h = Heroes(flow, p, "town-player")
     name = "the town's hero: made"
     steps = name_steps("Town Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
@@ -1365,6 +1373,8 @@ def town_runs(flow, p):
         return
     purse += silver(sold.group(1)) - paid(said[0])
     before_reforge = True
+    goods = goods_kept(h, slot)
+    flow.check(f"{name}: the goods of the smith and the tailor are in the save", len(goods) > 20, f"{len(goods)} forged pieces")
 
     for shop, title in (("tailor", "Tailor"), ("general", "General Store")):
         name = f"the {title.lower()}"
@@ -1412,27 +1422,42 @@ def town_runs(flow, p):
                len(pack) == 2 and re.match(r"^You drink Potion of Lesser Health: \+\d+ HP\.$", pack[1]), " | ".join(pack))
     no_warnings(flow, name, log)
 
+    # Opened again.
+    name = "the town's hero continued"
+    log = h.run(name, ["--run", "continue", "--run", "open-inventory", "--run", "open-shop=general"])
+    kept = messages(log, "Inventory")
+    held, _ = town_visit(log, "General Store")
+    # Two forged and one of them sold, four purchases kept, three ingredients brewed into a potion, one potion drunk.
+    flow.check(f"{name}: the same hero with five pieces in the pack (the log)",
+               messages(log, "Session") == [f"opened {slot}"] and len(kept) == 1 and kept[0].startswith("the inventory opened: 5 items, "),
+               " | ".join(messages(log, "Session") + kept))
+    learnt = purse - held if held is not None else 0
+    flow.check(f"{name}: the purse as the Apothecary left it, less the recipe's price (ten times a potion's)", learnt > 0 and learnt % 10 == 0, f"{purse}, then {held}")
+    no_warnings(flow, name, log)
+
+    name = "the blacksmith again"
+    log = h.run(name, ["--run", "continue", "--run", "open-shop=blacksmith"])
+    again, _ = town_visit(log, "Blacksmith")
+    flow.check(f"{name}: the purse of the store (the log)", again is not None and again == held, f"{held}, then {again}")
+    # (What was bought since is the hero's, and sold out on the shelf.)
+    flow.check(f"{name}: the goods it had before, piece for piece (the save)", goods_kept(h, slot) == goods, f"{len(goods)} forged pieces, then {len(goods_kept(h, slot))}")
+    no_warnings(flow, name, log)
+
     # (The shop's window lies over the setup's, so the keyboard begins the battle: Goblin is the list's fifth.)
     name = "a battle shuts the shop"
     steps = ["key=ArrowDown"] * 4 + ["key=Tab", "key=Tab", "key=Enter", "click=#combat-sheet-button", "click=#inventory-open-button"]
     log = h.run(name, ["--run", "continue", "--run", "open-shop=blacksmith", "--run", "open-battle-setup"] + do(*steps))
     given(flow, name, log, steps)
-    held, _ = town_visit(log, "Blacksmith")
     fight = messages(log, "Battle")
     flow.check(f"{name}: a battle against a goblin begun from Dev Mode's test (the log)", fight[:1] == ["Town Hero against 1 × Goblin"], " | ".join(fight))
-    learnt = purse - held if held is not None else 0
-    flow.check(f"{name}: the purse as the Apothecary left it, less the recipe's price (ten times a potion's)", learnt > 0 and learnt % 10 == 0, f"{purse}, then {held}")
     no_warnings(flow, name, log)
 
-    # Opened again.
-    name = "the town's hero continued"
+    name = "the town's hero back in the battle"
     log = h.run(name, ["--run", "continue", "--run", "open-inventory", "--run", "open-shop=general"])
-    kept = messages(log, "Inventory")
-    again, _ = town_visit(log, "General Store")
-    # Two forged and one of them sold, four purchases kept, three ingredients brewed into a potion, one potion drunk.
-    flow.check(f"{name}: the same hero with the same purse, and five pieces in the pack (the log)",
-               messages(log, "Session") == [f"opened {slot}"] and len(kept) == 1 and kept[0].startswith("the inventory opened: 5 items, ") and again == held,
-               f"{held}, then {again} | " + " | ".join(messages(log, "Session") + kept))
+    kept, fight = messages(log, "Inventory"), messages(log, "Battle")
+    flow.check(f"{name}: the battle gone on with, the pack as it was, and no shop open to a hero in it (the log)",
+               fight[:1] == ["Town Hero is back in the battle"] and len(kept) == 1 and kept[0].startswith("the inventory opened: 5 items, ") and not messages(log, "Shops"),
+               " | ".join(fight + kept + messages(log, "Shops")))
     no_warnings(flow, name, log)
 
 
@@ -1455,7 +1480,8 @@ def battle_runs(flow, p):
     against a goblin, begun from the sheet's Combat tool: "Speed up" switched on, one attack, the victory, its
     window's items kept, the sheet back. Opened again: the hero with the EXP, the money and the items won, and "Speed up"
     still on, so a second battle, against four goblins, needs no waiting: run from, the result's window closed, nothing won
-    and nothing lost."""
+    and nothing lost. A third, against two goblins: one felled and the game closed; opened again, the hero is back in the battle,
+    fells the other, and has won against both."""
     h = Heroes(flow, p, "battle-player")
     name = "the battles' hero: made"
     steps = name_steps("Battle Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
@@ -1512,6 +1538,25 @@ def battle_runs(flow, p):
     flow.check(f"{name}: the EXP and the money of the one battle won, nothing of the other (the log)",
                bool(again) and f"; level 1, EXP {earned}, " in again[0] and held == silver("5 Gold") + found, f"{held} | {again[0][:160] if again else ''}")
     no_warnings(flow, name, log)
+
+    # The game closed in the middle of a battle, and opened again.
+    name = "a battle left"
+    steps = against + ["key=Tab", "key=Control+a", "type=2", "click=#combat-start", 'click=[data-action="attack"]']
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    fight = [m for m in messages(log, "Battle") if " on the stage: " not in m]
+    flow.check(f"{name}: two goblins met, and no end of it (the log)", fight == ["Battle Hero against 2 × Goblin"], " | ".join(fight))
+    no_warnings(flow, name, log)
+    name = "a battle gone on with"
+    steps = ['click=[data-action="attack"]', "click=#combat-loot-keep", "click=#inventory-open-button"]
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    fight = [m for m in messages(log, "Battle") if " on the stage: " not in m]
+    end = fight[1] if len(fight) > 1 else ""
+    flow.check(f"{name}: back in the battle, and with one blow more a victory over both (the log)",
+               fight[:1] == ["Battle Hero is back in the battle"] and end.startswith("Victory — all enemies defeated. ") and (experience(end) or 0) > earned,
+               " | ".join(fight))
+    no_warnings(flow, name, log)
     battle_shown(flow, h)
 
 
@@ -1547,12 +1592,12 @@ def battle_shown(flow, h):
     """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
     the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
     made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (their claws are the same
-    each time; an enemy with a weapon comes with another one). First a trap laid, then Guard, and the picture. Then all of a
-    battle: the hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the
-    trap, the tonic raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here,
-    since nothing in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a
-    companion who falls and is raised (GM11)."""
-    name = "a battle shown, its trap laid"
+    each time; an enemy with a weapon comes with another one). First a trap laid, then Guard, and the picture. Then, the
+    hero's save put back as it was before that battle, all of one: the hero drinks a Phoenix Tonic, lays a trap, throws a
+    flask, shoots and waits; the first blow springs the trap, the tonic raises them once, a later blow fells them for good (so
+    in each of 300 battles by the rules). Not here, since nothing in the game brings them yet: an element's status and a
+    reaction (spells, GM7), the weather (GM4), a companion who falls and is raised (GM11)."""
+    name = "a battle to be shown, made ready"
     h.settings(devMode=True, zoomLevel=-5, battleSpeed="normal", battlePace="fast")
     bow, trap, flask, tonic = "shortbow", "consumable-spring-trap", "consumable-toxic-vial", "consumable-phoenix-tonic"
     prepare = ["click=#inventory-open-button", "click=#item-add-button"] + taken_from_the_catalogue(bow, f'[data-forge-type="{bow}"]')
@@ -1561,17 +1606,27 @@ def battle_shown(flow, h):
     prepare += ["key=Escape", f'click=.item-equip-button[data-item-id^="weapon-forged-{bow}-"][data-equip-slot="primaryHand"]', "key=Escape"]
     for stat, value in (("strength", 1), ("dexterity", 1), ("vitality", 1), ("speed", 25)):
         prepare += [f"click=#stat-{stat}", "key=Control+a", f"type={value}", "key=Tab"]
+    log = h.run(name, ["--run", "continue"] + do(*prepare))
+    given(flow, name, log, prepare)
+    no_warnings(flow, name, log)
+    saves, ready = os.path.join(h.player, "saves"), os.path.join(h.data_home, "saves-made-ready")
+    shutil.copytree(saves, ready)
+
+    name = "a battle shown, its trap laid"
     # (The setup's first enemy is the Adult Wolf.)
     against = ["click=#combat-open-button", "key=Tab", "key=Control+a", "type=4", "click=#combat-start"]
     # The trap comes .38 s after the click and falls for .22 s, however long a frame takes: the hero takes Guard next, which is
     # shown only when the trap lies there, and the picture waits for its line in the log (opened; a click on a line does nothing).
     laid = ['click=[data-action="guard"]', "click=#battle-log-pin", "click=#battle-log-history .log-turn + .log-note + .log-note"]
-    steps = prepare + against + used(trap, "player") + laid
+    steps = against + used(trap, "player") + laid
     log = h.run(name, ["--run", "continue"] + do(*steps))
     given(flow, name, log, steps)
     no_warnings(flow, name, log)
     judged(flow, name, h.capture_of(name), "the stage's grass, and the open jaws on it before the hero's feet", lambda path: iron_before_the_hero(path) > .15,
            lambda: f"{iron_before_the_hero(h.capture_of(name)):.2f} of the patch")
+    # (That battle isn't over: the hero would go on with it.)
+    shutil.rmtree(saves)
+    shutil.move(ready, saves)
 
     name = "a battle shown"
     steps = against + used(tonic, "player") + used(trap, "player") + used(flask, "enemy-1") + [

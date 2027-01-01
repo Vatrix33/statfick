@@ -7,8 +7,8 @@ namespace Statventure.Game.Data.Shops;
 /// What a save keeps of the towns (<c>town.state</c>; GM6 step A8; Docs/Game/Towns.md, "How it works"): the shops' goods, the
 /// Institute of Magic's among them, the recipes the hero learned, and how often something was sold, brewed and reforged (GM6-P10, GM6-11; the old <c>shopState</c>,
 /// <c>alchemy</c> and <c>itemsSold</c>), which GM8's classes ask for. What lies in the cauldron's boxes is in no save, as in the old
-/// game. Foraging adds its count with GM10, Keen Harvest its own with GM8. The save's record takes it in with GM4's
-/// version of it; a save without it is one that has seen no town: <c>new()</c>.
+/// game. Foraging adds its count with GM10, Keen Harvest its own with GM8. A save without it
+/// (<see cref="Saves.SaveGame.Towns"/>) is one that has seen no town: <c>new()</c>.
 /// </summary>
 [NotAPackKind]
 [Help("What the hero left and did in the towns.")]

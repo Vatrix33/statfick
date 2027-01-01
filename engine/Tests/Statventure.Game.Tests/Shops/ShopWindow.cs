@@ -4,6 +4,7 @@ using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Data.World;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Shops;
 using Statventure.Game.Settings;
@@ -13,7 +14,7 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The shops' windows (the Apothecary's too) attached as the game attaches it, over the sheet of the captures' hero (GM6 step B1's Ser Alrik, a human
-/// of Level 30 in Alderkeep at 10:00), with the shops' seams a test sets: the place, the clock, the goods, the carriage.
+/// of Level 30 in Alderkeep at 10:00), with the shops' seams a test sets: the place, the clock, the goods, and a world, without which there is no carriage.
 /// </summary>
 sealed class ShopWindow : IDisposable
 {
@@ -100,12 +101,6 @@ sealed class ShopWindow : IDisposable
             Told.Clear();
             return said;
         }
-    }
-
-    public sealed class Horse : ICarriage
-    {
-        public bool Owned { get; set; }
-        public void Own() => Owned = true;
     }
 
     /// <summary>The companions a test gives, as they were left by the last reforge.</summary>
@@ -207,6 +202,13 @@ sealed class ShopWindow : IDisposable
 
     public ActorSheet Now => S.Session.Current!.Hero;
 
+    /// <summary>Gives the open hero a world, with the carriage or without: one can be bought then.</summary>
+    public ShopWindow InAWorld(WorldCarriage? carriage = null)
+    {
+        S.Session.Change(save => save with { World = new() { Carriage = carriage } });
+        return this;
+    }
+
     /// <summary>Puts goods on a shop's shelf here, as made in the window of now.</summary>
     public void Stock(ShopKind shop, params (string Id, int Left)[] goods)
     {
@@ -252,6 +254,7 @@ sealed class ShopWindow : IDisposable
     /// <summary>Opens a shop as the map's button will, on a tab.</summary>
     public ShopWindow Open(string shop, string tab = "buy")
     {
+        Prefix = "shop";
         H.Ui.Commands.Run(ShopScreen.OpenCommand, shop);
         H.Frame();
         if (tab != "buy")

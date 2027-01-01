@@ -2,7 +2,9 @@ using System.Numerics;
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Saves;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Data.World;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Shops;
 using Statventure.Game.Sounds;
@@ -193,22 +195,27 @@ public class ShopScreenTests
     [Fact]
     public void TheCarriageIsBoughtOnce()
     {
-        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6)));
-        var horse = new ShopWindow.Horse();
-        w.Towns.Carriage = horse;
+        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6))).InAWorld();
         w.Open("general");
         Assert.Equal("Horse Carriage: Buy", w.Lines[0]);
+        var saves = new List<SaveGame>();
+        w.S.Session.Saved += () => saves.Add(w.S.Session.Current!);
         w.Click("[data-buy-carriage]");
-        Assert.True(horse.Owned);
+        // What is paid and what is got, in one save (GM4 step B3): with its owner, not driven, waiting nowhere. And so it is in the file.
+        var bought = Assert.Single(saves);
+        Assert.Equal((new Purse { Platinum = 1 }, new WorldCarriage()), (bought.Hero.Purse, bought.World!.Carriage));
+        Assert.Equal(new WorldState(), bought.World with { Carriage = null });
+        Assert.Equal(bought, w.S.H.Storage.Saves.Load<SaveGame>(w.S.Session.CurrentSlot!).Value);
         Assert.Equal("is-success: Horse Carriage purchased for 5 Platinum. Its switch is at the top right of the map.", w.Said);
         Assert.Equal(new Purse { Platinum = 1 }, w.Now.Purse);
         Assert.Equal("Horse Carriage: Owned (off)", w.Lines[0]);
         Assert.True(w.Rows[0].HasClass("is-sold-out"));
         // One more isn't for sale, however it is asked for; nor is one that the purse can't pay.
         Assert.False(w.Towns.BuyCarriage());
-        horse.Owned = false;
+        Assert.Same(bought, w.S.Session.Current);
+        w.InAWorld();
         Assert.False(w.Towns.BuyCarriage());
-        Assert.Equal(new Purse { Platinum = 1 }, w.Now.Purse);
+        Assert.Equal((new Purse { Platinum = 1 }, null), (w.Now.Purse, w.S.Session.Current!.World!.Carriage));
         w.Click("#shop-buy-mode");
         Assert.Equal("Horse Carriage: Cannot afford (off)", w.Lines[0]);
         w.Click("#shop-sell-mode");
@@ -222,9 +229,7 @@ public class ShopScreenTests
     [Fact]
     public void TheCarriageHasDetailsOfItsOwn()
     {
-        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6)));
-        var horse = new ShopWindow.Horse();
-        w.Towns.Carriage = horse;
+        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (0, 0, 6))).InAWorld();
         w.Stock(ShopKind.General, (Trap, 3), (Tripwire, 1));
         w.Open("general");
         string Heading() => w.Q("#shop-detail h3").TextContent;
@@ -249,8 +254,8 @@ public class ShopScreenTests
         w.H.Frame();
         Assert.Equal("Tripwire", Heading());
 
-        // Before there is a map, with nothing else to sell: its own, and why it isn't for sale.
-        w.Towns.Carriage = null;
+        // Without a world, with nothing else to sell: its own, and why it isn't for sale.
+        w.S.Session.Change(save => save with { World = null });
         w.Stock(ShopKind.General);
         w.Click("#shop-buy-mode");
         Assert.Equal(["Not sold yet", .. what], Words());

@@ -35,7 +35,7 @@ public class LiveItemViewsTests(GpuFixture gpu)
         using var shop = new LiveShop(gpu.Device, data.Data, hero: ShopWindow.Hero([.. pack, ShopWindow.Dagger], purse: (0, 0, 60)));
         var w = shop.W;
         List<string> Seen(string id) => Shown(shop.Pictures, w.Q(id));
-        w.Towns.Carriage = new ShopWindow.Horse();
+        w.InAWorld();
         w.Stock(ShopKind.General, (Flask("spring-trap"), 3), (Flask("camping-supplies"), 4));
         w.Stock(ShopKind.Blacksmith, (ShopWindow.Dagger, 1));
         w.Stock(new ApothecaryStock

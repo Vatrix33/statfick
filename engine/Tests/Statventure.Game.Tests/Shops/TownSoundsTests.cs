@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Data.World;
 using Statventure.Game.Screens.Shops;
 using Statventure.Game.Sounds;
 
@@ -68,8 +69,7 @@ public class TownSoundsTests
     [Fact]
     public void APurchaseIsHeardAsCoinsAndASaleAsAHandfulIntoThePurse()
     {
-        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, Trap, Trap, Camp, Camp], [Camp], purse: (0, 10, 5)));
-        w.Towns.Carriage = new ShopWindow.Horse();
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, Trap, Trap, Camp, Camp], [Camp], purse: (0, 10, 5))).InAWorld();
         w.Stock(ShopKind.General, (Trap, 2), (Tripwire, 1));
         w.Open("general");
         Assert.Equal(SoundNames.Coins, Click(w, Buy(Trap)));
@@ -92,15 +92,14 @@ public class TownSoundsTests
     [Fact]
     public void WhereNothingIsBoughtOrSoldNoCoinsAreHeard()
     {
-        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap], [Trap], purse: (0, 0, 5)));
-        var horse = new ShopWindow.Horse();
-        w.Towns.Carriage = horse;
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap], [Trap], purse: (0, 0, 5))).InAWorld();
         w.Stock(ShopKind.General, (Tripwire, 1));
         w.Open("general");
         // The shelf changed, the purse too, and the window hasn't been told.
         w.Stock(ShopKind.General, (Trap, 1));
         Assert.Equal(SoundNames.Refused, Click(w, Buy(Tripwire)));
-        horse.Owned = true;
+        w.InAWorld(new WorldCarriage());
+        w.Q("[data-buy-carriage]").RemoveAttribute("disabled");
         Assert.Equal(SoundNames.Refused, Click(w, "[data-buy-carriage]"));
         // Asked for, and gone before the yes.
         w.Click("#shop-sell-mode");
