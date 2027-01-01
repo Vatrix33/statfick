@@ -40,12 +40,13 @@ static class GameTesting
     /// a status's icon, and a drawing with its pictures and shapes (GM5 step D1); the weather in a battle, and a battle as it stands with
     /// its fighters, their parts and the 46 kinds of what lasts on one (GM5 steps A7 and A11); how a thing of a town looks, with its
     /// colours (GM6 step C4); the spell with its parts' union and their 40 kinds, a condition, what is added to a part and a season's spell, and
-    /// 15 more effects (GM7 step A3); a spell somebody knows (GM7 step A23); what the Institute has (GM7 step A19);
+    /// 15 more effects (GM7 step A3); a spell somebody knows (GM7 step A23); what the Institute has (GM7 step A19); a light on the battle's
+    /// stage (GM7 step D2); the cast a fighter remembers, and a trigger, a charge and the next spell that wait on one (GM7 step A10);
     /// the world's 48 (GM4 step A5); the ground's cover (its step B4) 10 more (its step C7: the map's looks and models);
     /// the map's tile, its ground and the bake's numbers (its step B5); the world in a save and its carriage (its step B3);
     /// a region's guide and its free place (its step C8); how a thing stands and where they do, 3 (its step D4).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2 + 60 + 1 + 1 + 48 + 1 + 10 + 3 + 2 + 2 + 3;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 74 + 2 + 60 + 1 + 1 + 1 + 4 + 48 + 1 + 10 + 3 + 2 + 2 + 3;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

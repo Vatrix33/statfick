@@ -282,6 +282,9 @@ had been built so already. What had to be built or painted after the answer is i
   | GM6-194 | The Tailor in the mountains | blue-white walls and grey boards | the earlier cream | as recommended |
   | GM6-195 to 201 | `smithy`, `store`, `apothecary`, `tailor`, `armshall`, `emporium`, `laboratory` in the desert, the mountains and the dark lands | good | change it | good |
 
+- **GM6-202, who builds what waited for the world in the save** (one page with GM5's and GM7's, 2027-01-01): a battle, the towns' goods and their clock, the carriage that was bought, and the weather's numbers in battle. The recommendation: this cloud
+  session builds all of it, now that GM4's B3 is on `main`; until it says that it is done, **the session on the user's PC leaves the save's format alone** (`save.game`, `world.state`, and of `world.weather` the one new field of GM5-202). The others: the PC's session builds it · it waits.
+
 *The rooms' hours, regions and windows:*
 
 | | Question | Recommended | The others | Where | The user, 2026-12-25 |
@@ -404,7 +407,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-GM6-1 to GM6-201 are answered ("Decisions", the last on 2026-12-26; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). None is open.
+GM6-1 to GM6-202 are answered ("Decisions", the last on 2027-01-01; GM6-100 to 109, 137 to 139, 143 to 149, 156, 158 and 159 were never given out). None is open.
 
 What a step finds is asked then and added above.
 

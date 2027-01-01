@@ -222,6 +222,47 @@ comes back with the mod.
 | GM7-70 | Static Field: when does it strike an enemy that casts? | **after the spell** · before it, so whoever falls doesn't cast | as recommended | A13 |
 | GM7-71 | Turn to Stone: what becomes of a boss that resists? | **damage, and Cracked with 2 stacks at once** · only the damage | as recommended | A5, A13 |
 
+### The user's answers (2027-01-01, one page with all 36 open questions of GM5, GM6 and GM7)
+
+"All as recommended, except: GM7-73 c; GM7-76 b; GM7-74 b; GM7-90 b; GM7-93 b; GM7-94 b; GM7-98 c; GM7-103 b; GM7-72 c." The first of the options, in bold, is the recommended one.
+
+| | Question | Recommended · the others | The user, 2027-01-01 | For |
+| --- | --- | --- | --- | --- |
+| GM7-72 | May a rank in "Effect chance" still be bought when the chance is at 100 % already? Every chance of 56 % and more gets there before its fifth rank | **no, with the reason "Effect chance is at 100% already."** · yes, and the circle shows "100%" before and after · yes, and the window warns before it is bought | **c:** yes, with a warning | A17 |
+| GM7-73 | Lament, when a taunt draws both of its targets to the same enemy | **one strike, and only the normal price** · one strike, and the extra Mana is lost · two strikes on the same enemy, as in the old game | **c:** two strikes | A8 (built so), A15 |
+| GM7-74 | Turn to Stone on an enemy that can't be petrified again yet | **only the damage: nobody wakes, so nobody is Cracked** · the damage, and Cracked with 2 stacks for 3 turns at once, as a boss that resists (GM7-71) | **b:** Cracked too | A13 |
+| GM7-75 | Turn to Stone: from when do the 3 turns count in which the same enemy can't be petrified again? | **from turning to stone: it loses one turn in three at most** · from its waking: one in four, as Frozen counts its own | as recommended | A13 |
+| GM7-76 | Immolate beside an ally's Connected Balancer, who takes half of what the fire costs each turn: may the ally fall by that? | **no, the fire takes nobody's last HP** · yes, a share is damage like any other the Balancer hands on · the Balancer doesn't share the spell's price | **b:** they can fall | A9 |
+| GM7-77 | "Takes 15% less damage" without a limit (Taunting Stone, Water Prison, Tomb Ward, Hallowed Refuge; the other way round Cursed Mark, Crimson Fury): also of what a Burning, a Bleeding or a poison takes at a turn's start? | **yes, of all damage, for spells, classes and gear; a Burning laid by a lowered hit is lowered once more** · yes for spells, classes and gear stay · no, of attacks alone, and the texts get other words | as recommended | A9 |
+| GM7-78 | The looks of Basic (the page with 34 films and pictures, 2026-12-27) | **as shown** · with changes · another idea | as recommended | D2 |
+| GM7-79 | The looks of Water | **as shown** · with changes · another idea | as recommended | D2 |
+| GM7-80 | Aerial Riposte, "every attack that misses you is answered": also an enemy's spell that misses? | **yes, as the text says** · a weapon's attacks alone, and the text gets a word for it | as recommended | A10 (built so) |
+| GM7-81 | What is a buff that a spell can end or steal (Oblivion Needle, Umbral Hook, Dispel Magic)? | **everything helpful put on for some turns: barriers, HP each turn, life-steal, less damage taken and wards too; no stance, season, trap, duel or Blessed** · only what a class's Dispel takes (GM5-65) · as the first, without barriers | as recommended | A9 |
+| GM7-82 | Lament carries a spell to a second target: what the caster or another ally gets by the damage, the fall or the surplus and isn't a drain (Obsidian Pillar's barrier, Phoenix Spear's Mana, Mending Spring's surplus) | **counts for both targets together, once** · goes by the first target alone | as recommended | A9 |
+| GM7-83 | Hemorrhage Halo cast twice on the same Bleeding | **doubled once at most** · doubled each time | as recommended | A9 |
+| GM7-84 | Mana Transfer to an ally with less room than is given | **only as much is given as the ally can take** · all of it, and the rest is lost | as recommended | A9 |
+| GM7-85 | A Battle Standard: a part of a healing that is shared out, and "your most wounded ally"? | **neither, as a Connected Balancer passes by it** · both, like any ally · its part, but never the most wounded | as recommended | A9 |
+| GM7-86 | Summon - Storm Elemental: may the bolt it is called with Shock too? | **no, the text gives the 40 % to its own attacks alone** · yes | as recommended | A14 |
+| GM7-87 | The eleven changed texts ("Step A5", "Changed texts") | **good as they are** · some otherwise | as recommended | A5 |
+| GM7-88 | What a falling star of Basic comes apart into | **its own dark pieces and two panes with signs, which nobody takes for ice** · bright white shards | as recommended | D2 |
+| GM7-89 | The light strong Basic and Water spells throw: both elements are blue | **Basic a silver grey, Water a deep teal** · each in the exact blue of its drawings | as recommended | D2 |
+| GM7-90 | A weapon charged by a spell strikes somebody with a status the element reacts with (Static Surge on somebody Soaked) | **no reaction: what is added is a part of the blow** · the added damage reacts as a spell's hit does | **b:** it reacts | A10 |
+| GM7-91 | A charged attack misses | **the charge is kept** · it is gone, as in the old game | as recommended | A10 (built so) |
+| GM7-92 | One attack strikes several with a charge for so many attacks | **each takes the added damage, one attack is used** · only the first takes it · each one struck uses one | as recommended | A10 (built so) |
+| GM7-93 | A second weapon in the off hand | **only the first hand's blow is charged, as in the old game** · the off hand's too, for its share, with one attack used for both | **b:** the off hand's too | A10 |
+| GM7-94 | What strikes a random or another enemy (a spell's bolt, the Starfall Orb's star; the Forked Lightning Rod's second strike): does it reach somebody in a Shadow Step? | **no, it takes one of the others** · yes: nobody aims it · it can take them and is lost then · a bolt can't, a star can | **b:** yes | A24, A15 |
+| GM7-95 | Is a turn meter pushed back a harm that the immune are spared? | **yes: whoever is immune to harmful effects, or Steadfast, isn't pushed back, and it is told as refused** · no, everybody is pushed · the immune aren't, the Steadfast are | as recommended | A24 |
+| GM7-96 | Do weapons that never miss miss somebody with a chance to be missed (Tempest Veil)? | **no** · yes, the chance is a draw of its own | as recommended | A24 (built so) |
+| GM7-97 | What is "its next attack or spell" (Reprimand)? | **the next one that would do damage, hit or miss** · the next thing cast or struck, a healing too · the next one that hits | as recommended | A24 (built so) |
+| GM7-98 | Do Action Points that several spells take from the same next turn add up? | **no: the most counts, together with roots** · spells' add up among themselves · everything adds up, roots too | **c:** everything adds up | A24 |
+| GM7-99 | A blow at whoever "takes 15% less damage" from the striker (Contempt) also spreads: how much do the others take? | **the stated share of what the blow did, so less too (GM5-9)** · as much as without Contempt | as recommended | A24 (built so) |
+| GM7-100 | What heals somebody by their weapon attacks' damage (Bloodbrand, Crimson Pact, classes, armour, artifacts), with a charge on the weapon | **by the whole attack, what the charge added with it, whatever heals** · only what spells give goes by the whole attack · by the blow alone | as recommended | A10 |
+| GM7-101 | Aerial Riposte and an attack with two weapons | **one answer, if neither hand hit** · one for each hand that misses | as recommended | A10 (built so) |
+| GM7-102 | Arcane Reversal turns a spell back "with 60% of its power": what comes back? | **everything it would have done: the damage at 60 %, a Burning of the smaller damage, a slow or a stun in full** · only the damage · the damage, and a debuff with a 60 % chance | as recommended | A11 |
+| GM7-103 | Aegis of Faith stops the next great hit: what of the Burning or the stun that comes with it? | **it still takes hold, only the damage is stopped** · nothing of the hit takes hold (one of the spell's two sentences gets clearer words) | **b:** nothing of it takes hold | A11 |
+| GM7-104 | Which strikes that creatures make on their own set off reactions: the Greater Fire Spirit's burst as it falls, the Storm Elemental's bolt at a Lightning spell, the Lightning Elemental's arc? | **only the burst: the other two are answers, and answers never react** · none · all three | as recommended | A14 |
+| GM7-105 | What stands over the head of a creature that a spell called? Six icons have room, its spell can give it seven effects | **one icon with the spell's name for all of them** · none, only its card says it | as recommended | A14 |
+
 ### Earlier decisions that bind GM7
 
 From the plan (`Docs/Game-Plan.md`):
@@ -347,53 +388,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-71 are answered ("Decisions", the last on 2026-12-26). What a step finds is asked then and added here. Open:
-
-- **GM7-72. May a rank in "Effect chance" still be bought when the chance is at 100 % already?** A rank adds a fifth of the chance, so every chance of 56 % and more gets there before its fifth rank: Minor Firewall (80 %) with the
-  second, Cinder Flood (70 %) with the third, Deluge (60 %) with the fourth. The ranks after it change nothing. (a) No, with the reason "Effect chance is at 100% already." (recommended); (b) yes, and the circle shows "100%" before and
-  after (built so until it is answered); (c) as b, and the window warns before such a rank is bought.
-- **GM7-73. Lament when both of its targets are drawn to the same enemy** (needed by A15). Lament carries a spell to a second enemy for more Mana. If a taunt draws both to one enemy, the port strikes it twice, as the old game does (built so until it is
-  answered); A15's plan says "never the same target twice". What becomes of the extra Mana? (a) One strike, and only the normal price is paid (recommended); (b) one strike, and the extra Mana is lost; (c) two strikes on the same enemy, as in the old game.
-- **GM7-74. Turn to Stone on an enemy that can't be petrified again yet** (within its 3 turns). (a) Only the damage: by its text an enemy is Cracked as it wakes, and here nobody wakes (recommended); (b) the damage, and Cracked with 2 stacks for
-  3 turns at once, as a boss that resists (GM7-71). A rule of A13; the record is the same.
-- **GM7-75. Turn to Stone: from when do the 3 turns count in which the same enemy can't be petrified again?** (a) From the moment it turns to stone, so the turn it loses is the first of them and it loses one turn in three at most (recommended); (b) from its
-  waking: one turn in four, as Frozen counts its "can't be Chilled for 1 turn". A rule of A13; the record is the same.
-- **GM7-76. Immolate, worn beside an ally's Connected Balancer:** the ally takes half of what the fire costs its caster each turn. May the ally fall by that? (a) No, the fire takes nobody's last HP (recommended; built so until it is answered); (b) yes, a share is
-  damage like any other the Balancer hands on; (c) the Balancer doesn't share this loss, since it is the spell's price.
-- **GM7-77. "Takes 15% less damage" without a limit** (Taunting Stone; Water Prison's "half damage"; Tomb Ward's "of every kind", Hallowed Refuge; the other way round Cursed Mark and Crimson Fury): is it also less of what a Burning, a Bleeding or a poison takes at a
-  turn's start? Today it lowers attacks alone, for spells, classes and gear. (a) Yes, all damage, as the texts say, and the same for whatever else says it without a limit, such as the class passive Dreamstate ("from all sources"); a Burning laid by a lowered hit
-  is lowered once more then (recommended); (b) yes for spells, classes and gear stay as they are; (c) no, attacks alone, and the three texts get other words. A rule of A9; the records are the same with (a) and (b).
-- **GM7-80. Aerial Riposte, "every attack that misses you is answered":** also an enemy's spell that misses its caster? A spell misses only through what makes spells miss, such as Tempest Veil. (a) Yes, every attack, as the text says (recommended; the record says so);
-  (b) a weapon's attacks alone, and the text gets a word for it. A rule of A10.
-- **GM7-81. What is a buff that a spell can end or steal** (Oblivion Needle, Umbral Hook, Dispel Magic)? (a) Everything helpful that was put on for some turns: barriers, HP of each turn, life-steal, less damage taken and wards too, but no stance, season, trap, duel or Blessed (recommended);
-  (b) only what a class's Dispel can take today (GM5-65; built so until it is answered); (c) as a, without barriers.
-- **GM7-82. Lament carries a spell to a second target.** What the caster or another ally gets by the damage, the fall or the surplus and isn't a drain (Obsidian Pillar's and Void Grasp's barrier, Phoenix Spear's Mana, Mending Spring's surplus): (a) counts for both targets together, once (recommended);
-  (b) goes by the first target alone (built so until it is answered).
-- **GM7-83. Hemorrhage Halo cast twice on the same Bleeding:** (a) it is doubled once at most (recommended); (b) it doubles each time (built so until it is answered).
-- **GM7-84. Mana Transfer to an ally with less room than is given:** (a) only as much is given as the ally can take (recommended); (b) all of it is given and the rest is lost (built so until it is answered).
-- **GM7-85. A Battle Standard and healing:** does it take a part of what is shared out among the allies, and can it be "your most wounded ally"? (a) Neither, as a Connected Balancer passes over it (recommended); (b) both, like any ally (built so until it is answered);
-  (c) it takes its part, but is never the most wounded.
-- **GM7-86. Summon - Storm Elemental:** may the bolt it is called with (25 % of the power on a random enemy) Shock whom it strikes too? (a) No, the text gives the 40 % to its own attacks alone (recommended; built so); (b) yes.
-- **GM7-87. The eleven changed texts** ("Step A5", "Changed texts"; those by GM7-47 are approved): (a) good as they are (recommended); (b) some otherwise, named by the user.
-- **GM7-78, GM7-79. The looks of Basic and of Water** ("Step D2"; a page with 34 films and pictures, 2026-12-27): (a) as shown (recommended); (b) with changes the user names; (c) another idea.
-- **GM7-88. What does a falling star of Basic (strong, at all) come apart into?** (a) Its own dark pieces and two panes with signs, which nobody takes for ice (recommended; drawn so); (b) bright white shards, near to Chilled and Frozen.
-- **GM7-89. Which light do strong Basic and Water spells throw?** GM7-68 says each in its element's own colour, and both are blue. (a) Basic a silver grey, Water a deep teal, which everybody tells apart (recommended; drawn so); (b) each in the exact blue of its drawings.
-- **GM7-94: does what strikes a random or another enemy reach somebody whom "no single-target attack or spell can reach" (Shadow Step)?** That is a spell's bolt (Arcane Barrage, Crystal Shards, Tornado, Ball Lightning, and the second target of Chain Lightning and Starfire Spear) and the Starfall Orb's falling star; with A15 the Forked Lightning Rod's second strike too. (a, recommended, built for both) No: it takes one of the others; with
-  nobody else there it is lost. (b) Yes: nobody aims it, so it can take them. (c) It can take them and is lost then. (d) A spell's bolt can't, an artifact's star can: a star is neither attack nor spell.
-- **GM7-95: is a turn meter pushed back a harmful effect that the immune are spared?** Today only what locks Speed keeps a push off, a class's as a spell's. (a, recommended) Yes: whoever is immune to harmful effects, or Steadfast, isn't pushed back, as they lose no AP; it is told as refused. (b) As now: everybody is pushed.
-  (c) The immune aren't, the Steadfast are.
-- **GM7-96: do weapons that never miss miss somebody with a chance to be missed (Tempest Veil)?** (a, recommended, built) No: what never misses never misses. (b) Yes, the chance is a draw of its own that asks nobody.
-- **GM7-97: what is "its next attack or spell" (Reprimand and the like)?** (a, recommended, built) The next one that would do damage, whether it hits or misses; a spell that does none is passed over. (b) The next thing cast or struck, also a healing. (c) The next one that hits: a miss leaves it waiting.
-- **GM7-98: do Action Points that several spells take from the same next turn add up?** (a, recommended, built) No: the most counts, together with roots, as two roots do; an imbalance, a trap and a Shock come on top as today. (b) Spells' add up among themselves: two Avalanches can take 2. (c) Everything adds up, roots too.
-- **GM7-99: a blow at whoever "takes 15% less damage" from the striker (Contempt) also spreads to others. How much do these take?** (a, recommended, built) The blow's stated share of what it did, so less too: as with Armor, a guard or a barrier of the one struck (GM5-9). (b) As much as without Contempt: only its caster is spared.
-- **GM7-90. A weapon charged by a spell strikes somebody with a status the element reacts with** (Static Surge on somebody Soaked): (a) no reaction: what is added is a part of the blow (recommended; built so, as an answer sets off none, GM7-P9); (b) the added damage reacts as a spell's hit does.
-- **GM7-91. A charged attack misses:** (a) the charge is kept for the next one (recommended; the step says so and it is built so); (b) it is gone, as in the old game, where Electrocute and Knocked were used up by a miss too.
-- **GM7-92. One attack strikes several** (a skill's sweep, Vulcanic Charge) with a charge for so many attacks: (a) each of them takes the added damage and one attack is used (recommended; built so); (b) only the first one struck takes it; (c) each one struck uses one.
-- **GM7-93. A second weapon in the off hand:** (a) only the first hand's blow is charged (recommended; built so, as in the old game); (b) the off hand's blow too, for the off hand's share of it, with one attack used for both.
-- **GM7-100. What heals somebody by their weapon attacks' damage** (Bloodbrand's 15 %, Crimson Pact's 20 %, what classes, armour and artifacts drink), with a charge on the weapon: (a) by the whole attack, what the charge added with it, whatever gives the healing (recommended: a charged blow's statuses go by the whole attack too, GM7-64); (b) what spells give by the whole attack,
-  what classes and gear give by the blow alone, as in the old game; (c) by the blow alone, always (built so until it is answered; what heals by all damage, as the Bloodmoon Chalice, drinks of both). For (a) what heals in `ClassesStrike` and `Answered` gets the added damage too, in `Discharge`.
-- **GM7-101. Aerial Riposte and an attack with two weapons:** (a) one answer, if neither hand hit (recommended; built so: the text says "every enemy attack that misses you", and an attack with two weapons is one); (b) an answer for each hand that misses, so up to two for an attack, and one also where the other hand hit.
-
+GM7-1 to GM7-105 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
 
 ## What exists (checked against the code, 2026-12-25)
 

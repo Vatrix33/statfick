@@ -326,6 +326,8 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-198 | The party flees while one of them is on the way back from a blow | all run together, those who stand ready wait for the last one (0.37 s at most; as built with GM5-195) | each as soon as they are ready | `StageFigures` | as recommended |
 | GM5-199 | The line under Paralytic Toxin's picture said "half strength on bosses", which isn't so | nothing about bosses there; the description says that the stun's chance is halved (as built with GM5-194) | the line says it too | `ItemRules.ConsumableUsage` | as recommended |
 | GM5-200 | Whoever is stunned in the middle of their own turn (a Weighted Net springs as they strike) may act until it ends, but their figure is dazed at once: an evade or a guard is heard and nobody moves | the daze is seen only once that turn is over, until then they move as ever | "Dazed after the turn (Recommended)" |
+| GM5-201 | Somebody takes a stance they already have (2 AP): an evade pressed again plays its sound, outline and dust at the empty place while the figure stands still behind it; a guard pressed again its sound and shield with the guard up | nothing is heard or seen of it on the stage, only the log's line comes: nobody moves | they step forward and leap anew, a guard is lowered and raised anew · as it is | `BattleStage`, the sounds | as recommended (2027-01-01) |
+| GM5-202 | Where do the numbers stand that a weather has in a battle ("The weather in battle"), now that it can follow the hero into one (GM6-202)? | a file of its own for each weather's battle | in the weather's own file: one place for all a weather does, and `world.weather` gets a field and its next version | `world.weather` | **changed:** "In the weather's file" (2027-01-01) |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -426,10 +428,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). One is open:
-
-- **GM5-201. Somebody takes a stance they already have** (the rules allow it, 2 AP). Evade pressed again in the same turn plays its sound, outline and dust at the empty place while the figure stands still behind it; Guard pressed again
-  plays its sound and shield with the guard already up. (a) Nothing is heard or seen of it on the stage, only the log's line comes (recommended: nobody moves); (b) they step forward and leap anew, a guard is lowered and raised anew; (c) as it is.
+GM5-1 to GM5-202 are answered ("Decisions", the last on 2027-01-01; GM5-162 to GM5-169 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
