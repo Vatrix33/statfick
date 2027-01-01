@@ -315,7 +315,8 @@
               "stacks": 2,
               "strength": 1,
               "amount": 6,
-              "turns": 0
+              "turns": 0,
+              "strengthened": false
             },
             "ends": 4,
             "begins": 0,

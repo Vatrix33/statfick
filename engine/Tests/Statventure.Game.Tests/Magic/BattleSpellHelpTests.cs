@@ -46,9 +46,9 @@ public class BattleSpellHelpTests
         Assert.Equal("friend 420", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30) with { Percent = 5, More = [More(20)] }));
     }
 
-    /// <summary>A Battle Standard stands on the caster's side like anybody: it takes its part of what is shared out, and can be the most wounded (GM7-85).</summary>
+    /// <summary>A Battle Standard is passed by as healing is shared out, and is never "your most wounded ally"; what heals every ally heals it too (GM7-85).</summary>
     [Fact]
-    public void AStandardIsAnAllyToo()
+    public void AStandardTakesNoPartOfAHealing()
     {
         string Of(string target, params SpellPart[] parts)
         {
@@ -58,8 +58,9 @@ public class BattleSpellHelpTests
                 Hurt(one, hp);
             return string.Join(", ", table.Cast(target == Spell.Nobody ? null : all[3], Hits).OfType<HpRestored>().Select(healed => $"{healed.Fighter} {healed.Amount}"));
         }
-        Assert.Equal("hero 83, friend 83, standard 83", Of(Spell.Nobody, Strikes(SpellPart.AllEnemies), Shares(SpellPart.AllAllies, 25) with { Shared = true }));
-        Assert.Equal("standard 300", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30)));
+        Assert.Equal("hero 125, friend 125", Of(Spell.Nobody, Strikes(SpellPart.AllEnemies), Shares(SpellPart.AllAllies, 25) with { Shared = true }));
+        Assert.Equal("friend 300", Of(Spell.Enemy, Strikes(SpellPart.Target), Shares(SpellPart.MostWoundedAlly, 30)));
+        Assert.Equal("hero 250, friend 250, standard 250", Of(Spell.Nobody, Strikes(SpellPart.AllEnemies), Shares(SpellPart.AllAllies, 25)));
     }
 
     /// <summary>A healing that may come is drawn for each it is for.</summary>
@@ -250,8 +251,9 @@ public class BattleSpellHelpTests
         }
         Assert.Equal((490, 1200, "10 hero 1000 "), Of(1500, 0));
         Assert.Equal((0, 612, "10 hero 510 "), Of(520, 0));
-        // What the ally has no room for is given all the same (GM7-84).
-        Assert.Equal((490, 2050, "10 hero 1000 "), Of(1500, 2000));
+        // No more is given than the ally has room for (GM7-84): 41 and a fifth are 49, 42 and a fifth fill the 50 there are.
+        Assert.Equal((1448, 2050, "10 hero 42 "), Of(1500, 2000));
+        Assert.Equal((1490, 2050, "10 hero"), Of(1500, 2050));
         // None is left to give.
         Assert.Equal((0, 0, "10 hero"), Of(10, 0));
     }

@@ -367,6 +367,15 @@ public class BattleBlowsTests
         Assert.Equal((blow - away, each, each), (Losses(happened, "foe").Single().Amount, Losses(happened, "second").Single().Amount, Losses(happened, "third").Single().Amount));
         Assert.Equal((away, each, 2, false), happened.OfType<BurdenShared>().Select(shared => (shared.Amount, shared.Each, shared.Allies, shared.Healing)).Single());
         Assert.Empty(Losses(happened, "thing"));
+        // What an ally takes less of as a rule of its own, or of an element, counts on its part (GM7-76); what is for blows alone doesn't.
+        foreach (var (less, left) in new (BattleEffect, double)[]
+            { (new BattleEffect.DamageTakenPercent(-50), 0.5), (new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = -50, AttackKinds = ["melee"] }), 1) })
+        {
+            (hero, foe, second) = (Hero(new() { PrimaryHand = Sword }), Foe(worn), Foe(id: "second"));
+            battle = New(Hits(), hero, foe, second);
+            second.Effects = [For(9, less)];
+            Assert.Equal(Math.Floor(away * left), Losses(battle.Attack(foe), "second").Single().Amount);
+        }
 
         // Healing is shared as well, whatever heals (fault 27); with nobody there the part is lost.
         var (healed, friend) = (Hero(worn), Friend());

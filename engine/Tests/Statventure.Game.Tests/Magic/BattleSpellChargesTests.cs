@@ -208,28 +208,37 @@ public class BattleSpellChargesTests
     }
 
     /// <summary>
-    /// Bloodbrand: "15% of their damage", Crimson Pact: "their weapon attacks heal them for 20% of the damage dealt": of the blow alone, as what somebody wears or is heals them in the old game; whether what a charge
-    /// adds counts too is asked (GM7-100). What drinks of all damage does so of both.
+    /// Bloodbrand: "15% of their damage", Crimson Pact: "their weapon attacks heal them for 20% of the damage dealt": of the whole attack, what a charge adds to it with the blow, whatever heals: a spell, a class, an
+    /// armour or an artifact (GM7-100). The two parts together are what one healing for all of it would be.
     /// </summary>
     [Fact]
-    public void WhatWeaponAttacksHealGoesByTheBlow()
+    public void WhatWeaponAttacksHealGoesByTheWholeAttack()
     {
-        double[] Of(Effect drinks)
+        const string Vampiric = "armor-forged-brigandine-1-vpiro-vplin-vpiro-s0", Hook = "artifact-leech-hook-artifact";
+        void Of(double percent, Effect? drinks = null, ActorEquipment? worn = null, bool whole = true)
         {
-            var (hero, foe) = (Hero(worn: Holding(Sword)), Foe());
+            var (hero, foe) = (Hero(worn: (worn ?? new()) with { PrimaryHand = Sword }), Foe());
             var table = Begun(Known("flame-blade-fire-support"), hero, foe);
             table.Cast(hero);
             table.UntilNextTurnOf(hero);
-            Bear(hero, For(99, new BattleEffect.Held(drinks)));
+            if (drinks is not null)
+                Bear(hero, For(99, new BattleEffect.Held(drinks)));
             Hurt(hero, 1000);
             var happened = Swing(table, foe, Lands, Plain, Fails);
             Assert.Equal([1000], BySpells(happened, foe));
-            return [ByBlow(happened, foe), .. happened.OfType<HpRestored>().Select(healed => healed.Amount)];
+            var (blow, healed) = (ByBlow(happened, foe), happened.OfType<HpRestored>().Select(one => one.Amount).ToList());
+            Assert.Equal((2, Math.Floor(blow * percent / 100)), (healed.Count, healed[0]));
+            Assert.Equal(whole ? Math.Floor((blow + 1000) * percent / 100) : Math.Floor(blow * percent / 100) + Math.Floor(1000 * percent / 100), healed.Sum());
         }
-        var healed = Of(new WeaponLifestealPercent { Amount = 50 });
-        Assert.Equal([healed[0], Math.Floor(healed[0] / 2)], healed);
-        healed = Of(new DamageLifestealPercent { Amount = 50 });
-        Assert.Equal([healed[0], Math.Floor(healed[0] / 2), 500], healed);
+        Of(50, new WeaponLifestealPercent { Amount = 50 });
+        Of(15, new WeaponLifestealPercent { Amount = 15 });
+        // What is left over of the blow's part isn't lost.
+        foreach (var percent in new[] { 12.34, 33.37, 45.58, 56.79 })
+            Of(percent, new WeaponLifestealPercent { Amount = percent });
+        Of(3, worn: new() { Artifact1 = Hook });
+        Of(Rules.Items.Get(Vampiric)!.Lifesteal, worn: new() { Armor = Vampiric });
+        // What drinks of all damage does so of each loss by itself.
+        Of(50, new DamageLifestealPercent { Amount = 50 }, whole: false);
     }
 
     /// <summary>Shroud of Silence: "always Hexes the target": the chance is drawn at 100 % too (GM5-P4).</summary>
@@ -282,17 +291,16 @@ public class BattleSpellChargesTests
         Assert.Equal((1500, 1000), (Of("dwarf"), Of("elf")));
     }
 
-    /// <summary>What a charge adds is a spell's damage of its element: resisted as that and pierced as ranks say, never critical, and no spell of its own: it sets off no reaction (GM7-90).</summary>
+    /// <summary>What a charge adds is a spell's damage of its element: resisted as that and pierced as ranks say, and never critical.</summary>
     [Fact]
-    public void TheAddedDamageIsNoSpellByItself()
+    public void TheAddedDamageIsASpellsOfItsElement()
     {
-        IReadOnlyList<BattleEvent> Of(Fighter foe, double critical = Plain, params TimedEffect[] bears)
+        IReadOnlyList<BattleEvent> Of(Fighter foe, double critical = Plain)
         {
             var hero = Hero();
             var table = Begun(Casts(Spell.Nobody, Charges(1, null)) with { Element = "lightning" }, hero, foe);
             table.Cast();
             table.UntilNextTurnOf(hero);
-            Bear(foe, bears);
             return Swing(table, foe, Lands, critical);
         }
         var foe = Foe(Resisting("lightning", 30));
@@ -301,10 +309,74 @@ public class BattleSpellChargesTests
         var happened = Of(foe, critical: 0);
         Assert.True(happened.OfType<StrikeLanded>().Single().Critical);
         Assert.Equal([1000], BySpells(happened, foe));
-        // The Soaked are struck by lightning, and nothing comes of it: a spell cast on them sets off a reaction.
-        happened = Of(foe = Foe(), Plain, Bearing("soaked"));
-        Assert.Equal([1000], BySpells(happened, foe));
-        Assert.DoesNotContain(happened, one => one is ElementsReacted);
+    }
+
+    /// <summary>
+    /// Static Surge on somebody Soaked, Flame Blade on somebody Chilled: what a charge adds reacts as a spell's hit does (GM7-90): the damage more, the status that comes for certain, what the reaction ends; and the
+    /// one who picks a target is shown it.
+    /// </summary>
+    [Fact]
+    public void WhatAChargeAddsReacts()
+    {
+        foreach (var bears in new[] { "chilled", "soaked" })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Known("flame-blade-fire-support"), hero, foe);
+            table.Cast(hero);
+            table.UntilNextTurnOf(hero);
+            Bear(foe, Bearing(bears));
+            var melts = bears == "chilled";
+            var outlook = table.Battle.OutlookOf(hero, foe).Single().Damage;
+            var happened = Swing(table, foe, Lands, Plain, Fails);
+            Assert.Equal([melts ? 1400 : 1000], BySpells(happened, foe));
+            Assert.Equal((melts ? "" : "soaked", outlook), (Borne(foe), Damage(happened, foe)));
+            Assert.Equal(melts ? ["Melt"] : [], happened.OfType<ElementsReacted>().Select(reacted => reacted.Reaction.Name));
+        }
+        // Electrocute makes the Shock certain that else has 30 %.
+        foreach (var soaked in new[] { true, false })
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var table = Begun(Known("static-surge-lightning-support"), hero, foe);
+            table.Cast(hero);
+            table.UntilNextTurnOf(hero);
+            if (soaked)
+                Bear(foe, Bearing("soaked"));
+            var happened = Swing(table, foe, Lands, Plain, 0.5);
+            Assert.Equal((soaked, soaked ? 1 : 0), (Borne(foe).Contains("shocked", StringComparison.Ordinal), happened.OfType<ElementsReacted>().Count()));
+        }
+    }
+
+    /// <summary>A charged blow is one attack: what waits for a blow answers it once, not the charge as well (GM7-90).</summary>
+    [Fact]
+    public void AChargedBlowIsAnsweredOnce()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, Charges(null, 9)), ["cloak"] = Casts(Spell.Nobody, Waits(At.Struck, 9, Strikes(SpellPart.Other))) }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(foe);
+        table.Do(battle => battle.Cast("cloak"));
+        table.UntilNextTurnOf(hero);
+        var happened = Swing(table, foe, Lands, Plain);
+        Assert.Equal((1, 1), (BySpells(happened, foe).Length, BySpells(happened, hero).Length));
+    }
+
+    /// <summary>Two charges on one weapon, the first of which leaves Soaked: the second's Lightning meets it in the next attack, not in the one that brought it, whichever hand strikes.</summary>
+    [Fact]
+    public void AChargeMeetsNothingOfItsOwnAttack()
+    {
+        var (hero, foe) = (Hero(worn: Holding(Dagger, Dagger)), Foe());
+        Dictionary<string, Spell> spells = new()
+        {
+            [Id] = Casts(Spell.Nobody, Charges(null, 9, Puts(SpellPart.Other, "soaked"))) with { Element = "water" }, ["surge"] = Casts(Spell.Nobody, Charges(null, 9)) with { Element = "lightning", Name = "Surge" },
+        };
+        var table = Begun(RulesWith(spells), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        table.Do(battle => battle.Cast("surge"));
+        table.UntilNextTurnOf(hero);
+        Assert.Empty(Swing(table, foe, Lands, Plain, Comes, Lands, Plain, Comes).OfType<ElementsReacted>());
+        Assert.Equal("soaked", Borne(foe));
+        Assert.Equal(["Electrocute", "Electrocute"], Swing(table, foe, Lands, Plain, Comes, Lands, Plain, Comes).OfType<ElementsReacted>().Select(reacted => reacted.Reaction.Name));
     }
 
     /// <summary>
@@ -380,19 +452,30 @@ public class BattleSpellChargesTests
 
     static TimedEffect Bearing(string status, int ends = 9) => new($"status:{status}", status, new BattleEffect.Status(status, Rules.Elements.Statuses[status], 1, 1, 0, [])) { Ends = ends };
 
-    /// <summary>The first hand's alone: the second weapon's blow is a part of the same attack.</summary>
+    /// <summary>The second weapon's blow is a part of the same attack: it is charged for its share, a quarter, and both together use the charge once (GM7-93).</summary>
     [Fact]
-    public void TheOffHandStrikesWithoutIt()
+    public void TheOffHandStrikesWithItsShareOfIt()
     {
         var (hero, foe) = (Hero(worn: Holding(Dagger, Dagger)), Foe());
-        var table = Begun(Casts(Spell.Nobody, Charges(2, null)), hero, foe);
+        Bear(foe, For(99, new BattleEffect.DefenseFlat(DefenseKeys.Armor, 80)));
+        var table = Begun(Casts(Spell.Nobody, Charges(3, null, Puts(SpellPart.Other, "burning", 2) with { Chance = 50, SharePercent = 10 }) with { ArmorPiercePercent = 50 }), hero, foe);
         table.Cast();
         table.UntilNextTurnOf(hero);
-        var happened = Swing(table, foe, Lands, Plain, Lands, Plain);
-        Assert.Equal((2, 1), (happened.OfType<StrikeLanded>().Count(), BySpells(happened, foe).Length));
-        Assert.Equal(1, ChargeOn(hero)!.Left);
-        // The first hand misses and the second lands: the charge is there still.
-        Assert.Empty(BySpells(Swing(table, foe, Misses, Lands, Plain), foe));
+        var shown = table.Battle.OutlookOf(hero, foe);
+        var happened = Swing(table, foe, Lands, Plain, 0.499, Lands, Plain, 0.499);
+        Assert.Equal((2, 2), (happened.OfType<StrikeLanded>().Count(), ChargeOn(hero)!.Left));
+        Assert.Equal([1000, 250], BySpells(happened, foe));
+        // What the one who picks a target is shown has both in it, and the Armor both pass by.
+        Assert.Equal(Damage(happened, foe), shown.Sum(strike => strike.Damage));
+        // The first hand misses and the second lands: that uses one too. What it leaves comes by its whole chance.
+        foe.Effects = [];
+        happened = Swing(table, foe, Misses, Lands, Plain, 0.499);
+        Assert.Equal([250], BySpells(happened, foe));
+        Assert.Equal((1, "burning"), (ChargeOn(hero)!.Left, Borne(foe)));
+        Assert.Equal(Math.Floor((ByBlow(happened, foe) + 250) * 0.1 + 1e-9), Math.Floor(Status(foe, "burning").Amount + 1e-9));
+        // Neither lands: it is there still.
+        table.UntilNextTurnOf(hero);
+        Assert.Empty(BySpells(Swing(table, foe, Misses, Misses), foe));
         Assert.Equal(1, ChargeOn(hero)!.Left);
     }
 
@@ -1458,6 +1541,19 @@ public class BattleSpellChargesTests
         Assert.DoesNotContain(table.Do(battle => battle.Cast("bolt", foe), Hits), one => one is SpellRepeated);
     }
 
+    /// <summary>A bolt that nobody aims finds whoever is in a Shadow Step, the second time as well (GM7-94).</summary>
+    [Fact]
+    public void TheSecondCastFindsWhoeverIsOutOfReach()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Known("recursion-basic-support"), ["it"] = Casts(Spell.Nobody, Strikes(SpellPart.RandomEnemy)) }), hero, foe);
+        table.Cast();
+        table.UntilNextTurnOf(hero);
+        Bear(foe, For(99, new BattleEffect.Held(new Untargetable())));
+        var happened = table.Do(battle => battle.Cast("it"), 0.0, Hits, 0.0, Hits);
+        Assert.Equal((1, 2), (happened.OfType<SpellRepeated>().Count(), BySpells(happened, foe).Length));
+    }
+
     /// <summary>
     /// Whom the first cast fells the second strikes no more: no miss is drawn or told for them (GM5-7). Where nobody is left for it to do anything to, it isn't cast; that it strikes another enemy then, drawn, is B1's (GM7-5).
     /// </summary>
@@ -1489,7 +1585,7 @@ public class BattleSpellChargesTests
         {
             Parts = [.. bolt.Parts, new SpellPart.Damage { To = SpellPart.OtherEnemies, DamagePercent = 50 }, Puts(SpellPart.OtherEnemies, "hexed"), new SpellPart.Drain { Percent = 50 }, new SpellPart.ManaBurn { To = SpellPart.OtherEnemies, Percent = 1 },
                 new SpellPart.Heal { To = SpellPart.Self, DamagePercent = 10 }, new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 10, Turns = 2 }, Strikes(SpellPart.Target),
-                Lasts(SpellPart.Self, new HealingGivenPercent { Amount = 20 })],
+                Lasts(SpellPart.Self, new DrainHealingPercent { Amount = 20 })],
         };
         var shared = Of(shares, false, 0.9, Hits, Comes, NoArtifact);
         Assert.Equal(("once", 7 + 1), (shared.Told, shared.Healed));

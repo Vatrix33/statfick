@@ -180,6 +180,8 @@ public partial class OldStoryTests
 
     const string First = "the first of one name has its number too (GM5-133)";
 
+    const string Summed = "Action Points taken from the same turn add up (GM7-98)";
+
     /// <summary>What no sentence may be, whatever happens: an id in it, "You attacks", "1 turns", "a 80", a number that is none, no full stop.</summary>
     [GeneratedRegex(@"(enemy|ally|summon|item|status|artifact|weapon|armor|consumable)-[a-z0-9]|player|\b[Yy]ou (\w*[^s\W]s|is)\b|[Yy]ou's|\b1 (turns|allies|charges)\b|\ba (8|11|18)\d* |\ban (?!8|11|18)\d|  |NaN|∞|\d\.\d{3}|[^.!]$")]
     private static partial Regex Broken();
@@ -214,6 +216,8 @@ public partial class OldStoryTests
                     // Who lies already loses nothing more, and nobody does once it is over.
                     else if (Loser().Match(bare) is { Success: true } loser && (battle.Outcome is not null ? Over : battle.Find($"enemy-{loser.Groups[1].Value}") is { Alive: false } ? "the fallen lose nothing more (GM5-7)" : null) is { } lost)
                         otherwise[lost] = otherwise.GetValueOrDefault(lost) + 1;
+                    else if (happened.Any(one => one is ActionPointsLost { Loss: ActionPointLoss.Roots }) && Regex.IsMatch(bare, "struggle against the binding root|turn — [0-9]+ ap"))
+                        otherwise[Summed] = otherwise.GetValueOrDefault(Summed) + 1;
                     else if (Otherwise.FirstOrDefault(one => Regex.IsMatch(bare, one.Old)).Why is { } why)
                         otherwise[why] = otherwise.GetValueOrDefault(why) + 1;
                     else
@@ -227,7 +231,7 @@ public partial class OldStoryTests
         Assert.Equal("""
             battle-turns: 4824 of 5253 lines, a battle is over with the last fall 3, a battle nobody moves in goes on (fault 19) 4, a summon returns to where it came from 16, an enemy's HP have their number (GM5-102) 189, nothing restored is no line 103, rewards by the mended rules 1, the fallen lose nothing more (GM5-7) 2, the first turn's AP are what there are 15, the way to a settlement (GM4) 3, weapon power "is" higher 9, what a barrier keeps off is told 67, whose side, not who carries the banner 16, words 1
             battle-blows: 10775 of 10966 lines, an enemy's HP have their number (GM5-102) 35, it says whose Mana 4, nothing restored is no line 5, the fallen's spikes don't strike (fault 20) 3, the first turn's AP are what there are 2, the last of a list has an "and" 7, the way to a settlement (GM4) 118, weapon power "is" higher 5, what a barrier keeps off is told 7, whose side, not who carries the banner 2, words 3
-            battle-items: 7383 of 7488 lines, a poison and what else a flask does are one line 53, nothing restored is no line 16, of what a boss loses whole no half is told (GM5-194) 1, several effects of one thing are one line 21, the first turn's AP are what there are 1, the last of a list has an "and" 9, what a barrier keeps off is told 4
+            battle-items: 7381 of 7488 lines, Action Points taken from the same turn add up (GM7-98) 2, a poison and what else a flask does are one line 53, nothing restored is no line 16, of what a boss loses whole no half is told (GM5-194) 1, several effects of one thing are one line 21, the first turn's AP are what there are 1, the last of a list has an "and" 9, what a barrier keeps off is told 4
             battle-rewards: 2355 of 2361 lines, rewards by the mended rules 2, the way to a settlement (GM4) 1, weapon power "is" higher 1, what a barrier keeps off is told 2
             battle-classes: 15119 of 15152 lines, an enemy's HP have their number (GM5-102) 6, its companion is in the line before 8, nothing restored is no line 7, rewards by the mended rules 4, the way to a settlement (GM4) 8
             battle-skills: 11744 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, the Mana that was restored, not what could be 6, the fallen's spikes don't strike (fault 20) 2, the first of one name has its number too (GM5-133) 4, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 13

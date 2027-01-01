@@ -78,10 +78,10 @@ public sealed partial class Battle
                 }
                 return true;
             case SkillDamage damage:
-                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
+                Hurt(new(Math.Floor(PowerOf(user, damage.Power, cause)) + EachHitMore(user), damage.Elements.Count > 0 ? damage.Elements : BasicLight, HitKind.Spell, user, cause) { Charge = LetGo(user) }, fighter);
                 return true;
             case SkillHeal heal:
-                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause)), cause);
+                HealAs(user, fighter, Math.Floor(PowerOf(user, heal.Power, cause) + EachHitMore(user)), cause);
                 return true;
             case SkillMana mana:
                 RestoreMana(fighter, CombatRules.Restored(PowerOf(user, mana.Power, cause), MaximaOf(fighter).Mana, mana.MaxPercent), cause);
@@ -96,10 +96,12 @@ public sealed partial class Battle
                 Push(fighter, shift.Amount, cause);
                 return true;
             case Dispel dispel:
-                foreach (var helpful in fighter.Effects.Where(IsEnhancement).Take(JsNumbers.ToInt(dispel.Amount)).ToList())
+                foreach (var helpful in fighter.Effects.Where(IsBuff).Take(JsNumbers.ToInt(dispel.Amount)).ToList())
                 {
                     fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, helpful))];
                     Tell(new EffectDispelled(fighter.Id, helpful, cause));
+                    if (ChangesMaxHp(helpful))
+                        LoseSurplus(fighter, Of(helpful));
                 }
                 return true;
             case StealWeapon:
@@ -150,14 +152,14 @@ public sealed partial class Battle
             * (1 + ClassTotal<SkillPowerPercent>(user, effect => effect.ClassId.Length == 0 || effect.ClassId == classId ? effect.Amount : 0) / 100);
     }
 
-    // What makes its bearer stronger for some turns: what a dispel can take. What a fighter does or is (a stance, a season, a trap it
-    // laid, a duel) isn't among it, nor what nothing takes away.
-    static bool IsEnhancement(TimedEffect timed) => !timed.Effect.Harmful && !timed.Incurable && timed.Effect is BattleEffect.AttributePercent or BattleEffect.PermanentAttributePercent
-        or BattleEffect.DefensePercent or BattleEffect.PermanentDefensePercent or BattleEffect.DefenseFlat or BattleEffect.SpellPowerPercent or BattleEffect.WeaponDamagePercent
-        or BattleEffect.DamagePercent or BattleEffect.SpellDamagePercent;
-
+    // Pushed back is a harm like lost Action Points: not for whoever can't be harmed so or is Steadfast (GM7-95).
     void Push(Fighter fighter, double amount, Cause cause)
     {
+        if (amount < 0 && (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>()))
+        {
+            Tell(new PushRefused(fighter.Id, cause));
+            return;
+        }
         var before = fighter.Meter;
         PushMeter(fighter, amount);
         if (fighter.Meter != before)

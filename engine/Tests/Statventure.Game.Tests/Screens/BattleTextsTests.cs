@@ -91,4 +91,14 @@ public class BattleTextsTests
         var hero = ElementScenes.Hero();
         Assert.Equal(named, BattleTexts.Effect(new("spell:x", "Arcane Infusion", new BattleEffect.Charge(new(), new("basic", 10, 5, 0)) { Left = attacks }) { Ends = hero.Turns + turns }, hero, acting: true));
     }
+
+    /// <summary>All that a spell gave whom it called is one of the six icons, with the spell's name once, so that it hides nothing that comes later (GM7 step A14).</summary>
+    [Fact]
+    public void WhatASpellGaveWhomItCalledIsOneIcon()
+    {
+        var beast = ElementScenes.Hero();
+        TimedEffect Of(string key, string name, int i) => new(key, name, new BattleEffect.DamagePercent(i + 1));
+        beast.Effects = [.. Enumerable.Range(0, 7).Select(i => Of($"{Battle.OfSummon}giant", "Summon - Giant", i)), Of("spell:war-cry", "War Cry", 7), Of("spell:war-cry", "War Cry", 8)];
+        Assert.Equal(["Summon - Giant", "War Cry", "War Cry"], System.Text.RegularExpressions.Regex.Matches(BattleMarkup.Statuses(beast, acting: true), "title=\"([^\"]*)\"").Select(found => found.Groups[1].Value));
+    }
 }

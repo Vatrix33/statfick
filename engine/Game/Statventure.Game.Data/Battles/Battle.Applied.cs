@@ -144,6 +144,10 @@ public sealed partial class Battle
             IncomingWeaponHitPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageDealtPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
             MaxHpPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            StatusFullAt => [new BattleEffect.Held(effect)],
+            HealingGivenPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            InterceptAllyAttackChance e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            LowHpFury e => [new BattleEffect.Held(e with { Amount = Of(e.Amount), Evasion = e.Evasion is { } evasion ? Of(evasion) : null })],
             _ => [],
         };
     }
@@ -156,12 +160,9 @@ public sealed partial class Battle
     {
         IncomingDefeatChanceTimes e => e.Times > 1,
         AllStatsPercentPerBloodSupply e => e.Amount < 0,
-        LowHpFury e => e.Amount < 0 || e.Evasion < 0,
-        InterceptAllyAttackChance e => e.Amount < 0,
-        HealingGivenPercent e => e.Amount < 0,
         DrainHealingPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
-        StatusFullAt or StunChance or StunFor or ClassPoison => true,
+        StunChance or StunFor or ClassPoison => true,
         // The immunities, a duel, an ally that is guarded, a barrier.
         _ => false,
     };
@@ -260,7 +261,7 @@ public sealed partial class Battle
         }
     }
 
-    // Roots, an imbalance or a spell take Action Points off the next turn's start: of several of the same the strongest counts. Not of one who can't be bound.
+    // Roots, an imbalance or a spell take Action Points off the next turn's start: all that is taken from the same turn adds up (GM7-98), as the traps' does. Not of one who can't be bound.
     void TakeNext(Fighter fighter, double amount, ActionPointLoss loss, Cause cause)
     {
         if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
@@ -271,9 +272,9 @@ public sealed partial class Battle
         var waiting = fighter.Waiting;
         fighter.Waiting = loss switch
         {
-            ActionPointLoss.Roots => waiting with { Roots = Math.Max(waiting.Roots, amount) },
-            ActionPointLoss.Stagger => waiting with { Stagger = Math.Max(waiting.Stagger, amount) },
-            _ => waiting with { Spells = Math.Max(waiting.Spells, amount) },
+            ActionPointLoss.Roots => waiting with { Roots = waiting.Roots + amount },
+            ActionPointLoss.Stagger => waiting with { Stagger = waiting.Stagger + amount },
+            _ => waiting with { Spells = waiting.Spells + amount },
         };
         Tell(new LossAwaits(fighter.Id, amount, loss, cause));
     }

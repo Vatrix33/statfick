@@ -71,11 +71,11 @@ public class BattleCastingTests
             ["long"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { ActionPoints = 90, Mana = 100_000 }, ["theirs"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { Casters = ["talos", "juila"] },
             ["bodies"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { UsesFallen = 2 }, ["thrall"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", FromFallen = true, MostActive = 1 }),
             ["wolf"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", MostActive = 2 }), ["ghost"] = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "ghost" }),
-            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 })), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
+            ["later"] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 })), ["blood"] = Casts(Spell.Nobody, Slows(SpellPart.Self)) with { HpPercent = 10 },
         };
         var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 10).Sheet, new());
         var (hero, friend, fallen, foe, other) = (Hero(), Friend(), Friend(id: "fallen"), Foe(), Foe(id: "other"));
-        Fighter called = new("called", "Called", BattleSide.Party, wolf.Sheet) { SummonedBy = "friend", CalledAs = "wolf" };
+        Fighter called = new("called", "Called", BattleSide.Party, wolf.Sheet) { SummonedBy = "friend", CalledAs = "wolf", CalledWith = "thrall" };
         var table = Begun(RulesWith(spells, creature: id => id == "wolf" ? wolf : null), hero, friend, fallen, foe, other, called);
         var battle = table.Battle;
         Hurt(fallen, 0);
@@ -122,10 +122,11 @@ public class BattleCastingTests
         Is(Refusal.NoFallenEnemy, "bodies");
         Is(Refusal.NoFallenEnemy, "thrall");
         Is(Refusal.NoSuchCreature, "ghost");
-        Is(Refusal.SpellUnfinished, "wolf");
+        // (The wolf that stands there is another spell's.)
+        Is(null, "wolf");
         Hurt(other, 0);
         Is(Refusal.NoFallenEnemy, "bodies");
-        // One of the side's wolves is there, whoever called it.
+        // One of the spell's wolves is there, whoever of the side called it.
         Is(Refusal.TooManySummons, "thrall");
         Hurt(called, 0);
         Is(Refusal.SpellUnfinished, "thrall");
@@ -143,16 +144,20 @@ public class BattleCastingTests
         Assert.Equal((BattleOutcome.Victory, Refusal.NotItsTurn), (battle.Outcome, battle.WhyNotCast("blood")));
     }
 
+    /// <summary>The limit counts the side's living creatures that this very spell called (R 26, table L9): not another spell's of the same kind, and none that something else called.</summary>
     [Fact]
     public void OneMoreOfTheSidesCreaturesIsRefusedWhoeverCalledThem()
     {
         var wolf = new Creature("wolf", "Wolf", One("wolf", BattleSide.Party, 10).Sheet, new());
-        Fighter Called(string id, string by, BattleSide side = BattleSide.Party) => new(id, id, side, wolf.Sheet) { SummonedBy = by, CalledAs = "wolf" };
+        Fighter Called(string id, string by, BattleSide side = BattleSide.Party, string? with = Id, string what = "wolf") => new(id, id, side, wolf.Sheet) { SummonedBy = by, CalledAs = what, CalledWith = with };
         var spell = Casts(Spell.Nobody, new SpellPart.Summon { Creature = "wolf", MostActive = 2 });
         Refusal? Why(params Fighter[] called) => Begun(RulesWith(new Dictionary<string, Spell> { [Id] = spell }, creature: _ => wolf), [Hero(), Friend(), Foe(), .. called]).Battle.WhyNotCast(Id);
-        Assert.Equal(Refusal.SpellUnfinished, Why(Called("a", "hero")));
+        Assert.Null(Why(Called("a", "hero")));
         Assert.Equal(Refusal.TooManySummons, Why(Called("a", "hero"), Called("b", "friend")));
-        Assert.Equal(Refusal.SpellUnfinished, Why(Called("a", "hero"), Called("b", "foe", BattleSide.Enemies)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "foe", BattleSide.Enemies)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", with: "another-spell")));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", with: null)));
+        Assert.Null(Why(Called("a", "hero"), Called("b", "hero", what: "bear")));
     }
 
     /// <summary>The fallen a spell uses up are the other side's: no hero, no companion, and nothing that never lived.</summary>
@@ -443,6 +448,77 @@ public class BattleCastingTests
         Assert.Equal(("hero", "other", Id, Lament), happened.OfType<SpellCarried>().Single() is var carried ? (carried.Fighter, carried.Target, carried.Spell.Id, carried.By.Id) : default);
     }
 
+    /// <summary>
+    /// What the caster or another ally gets by the damage, a fall or a healing's surplus counts for both of Lament's targets together, once (GM7-82): Obsidian Pillar's barrier, Phoenix Spear's Mana, Mending
+    /// Spring's surplus. Where both are missed there is nothing of it.
+    /// </summary>
+    [Fact]
+    public void WhatLamentsCasterGetsIsForBothTogetherOnce()
+    {
+        static ActorEquipment Staff() => new() { PrimaryHand = Lament };
+        (double Dealt, double Barrier, int Times, double Healed) Of(double first, double second)
+        {
+            var (hero, foe, other) = (Hero(worn: Staff()), Foe(), Foe(id: "other"));
+            var table = Begun(Casts(Spell.Enemy, Strikes(SpellPart.Target), new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 30, Turns = 2 }, new SpellPart.Heal { To = SpellPart.Self, Percent = 5, DamagePercent = 10 }), hero, foe, other);
+            Hurt(hero, 1);
+            Bear(foe, Missing(50));
+            Bear(other, Missing(50));
+            var happened = table.Do(on => on.Cast(Id, foe, other), first, second);
+            return (Damage(happened, foe) + Damage(happened, other), hero.BarrierTotal, happened.OfType<EffectBegan>().Count(), Healed(happened, "hero"));
+        }
+        const double Lands = 0.9, Past = 0.1;
+        var (dealt, barrier, times, healed) = Of(Lands, Lands);
+        var one = dealt / 2;
+        Assert.True(one >= 1000);
+        Assert.Equal((Math.Floor(dealt * 0.3), 1, Math.Floor(one * 0.05 + dealt * 0.1)), (barrier, times, healed));
+        foreach (var (first, second) in new[] { (Lands, Past), (Past, Lands) })
+            Assert.Equal((one, Math.Floor(one * 0.3), 1, Math.Floor(one * 0.15)), Of(first, second));
+        Assert.Equal((0, 0, 0, 0), Of(Past, Past));
+
+        // Phoenix Spear: "If it defeats the target, you regain half of its Mana cost": whichever falls, and once if both do.
+        double Regained(bool first, bool second)
+        {
+            var (hero, foe, other) = (BattleSpellHitsTests.Minded(Hero(worn: Staff())), Foe(), Foe(id: "other"));
+            var table = Begun(BattleSpellHitsTests.Known("phoenix-spear-fire-damage"), hero, foe, other, Foe(id: "third"));
+            foreach (var (fighter, falls) in new[] { (foe, first), (other, second) })
+                if (falls)
+                    Hurt(fighter, 1);
+            List<double> draws = [Hits, .. first ? [NoArtifact] : Array.Empty<double>(), Hits, .. second ? [NoArtifact] : Array.Empty<double>()];
+            var told = table.Do(on => on.Cast(Id, foe, other), [.. draws]).OfType<ManaRestored>().ToList();
+            Assert.InRange(told.Count, 0, 1);
+            return told.Sum(restored => restored.Amount);
+        }
+        var back = Regained(true, false);
+        Assert.True(back > 0);
+        Assert.Equal((back, back, 0), (Regained(false, true), Regained(true, true), Regained(false, false)));
+
+        // Mending Spring: what both had too much heals the most wounded of the others, once, and never either of the two.
+        var (caster, friend, next, third) = (Hero(worn: Staff()), Friend(), Friend(id: "next"), Friend(id: "third"));
+        var spring = Begun(BattleSpellHitsTests.Known("mending-spring-water-support"), caster, friend, next, third, Foe());
+        var power = spring.Battle.NumbersFor(caster, Id)!.Power;
+        Hurt(friend, friend.MaxHp!.Value - 300);
+        Hurt(next, next.MaxHp!.Value - 100);
+        Hurt(third, 1);
+        Assert.Equal($"friend 300, next 100, third {2 * power - 400}", string.Join(", ", spring.Do(on => on.Cast(Id, friend, next)).OfType<HpRestored>().Select(one => $"{one.Fighter} {one.Amount}")));
+        // Not even where the second of them is still the most wounded.
+        (caster, friend, next, third) = (Hero(worn: Staff()), Friend(), Friend(id: "next"), Friend(id: "third"));
+        spring = Begun(BattleSpellHitsTests.Known("mending-spring-water-support"), caster, friend, next, third, Foe());
+        Hurt(friend, friend.MaxHp!.Value - 300);
+        Hurt(next, 1);
+        Hurt(third, third.MaxHp!.Value - power);
+        var told = spring.Do(on => on.Cast(Id, friend, next)).OfType<HpRestored>().Select(one => $"{one.Fighter} {one.Amount}").ToList();
+        Assert.True(next.Sheet.Hp < third.Sheet.Hp - power);
+        Assert.Equal($"friend 300, next {power}, third {power - 300}", string.Join(", ", told));
+
+        // And a barrier by what both had too much.
+        (caster, friend, next) = (Hero(worn: Staff()), Friend(), Friend(id: "next"));
+        var shield = Begun(Casts(Spell.Ally, Heals(SpellPart.Ally), new SpellPart.Barrier { To = SpellPart.Self, SurplusPercent = 100, Turns = 2 }), caster, friend, next, Foe());
+        Hurt(friend, friend.MaxHp!.Value - 300);
+        Hurt(next, next.MaxHp!.Value - 100);
+        shield.Do(on => on.Cast(Id, friend, next));
+        Assert.Equal(2 * shield.Battle.NumbersFor(caster, Id)!.Power - 400, caster.BarrierTotal);
+    }
+
     [Fact]
     public void EachOfTheTwoIsMissedByItselfAndTheFallenIsLeftOut()
     {
@@ -543,7 +619,7 @@ public class BattleCastingTests
     [Fact]
     public void ASpellWithAPartNoRuleKnowsIsRefusedAndTheTestsMayCastTheRest()
     {
-        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 }), Slows(SpellPart.Target)) };
+        var spells = new Dictionary<string, Spell> { [Id] = Casts(Spell.Enemy, Strikes(SpellPart.Target), Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 }), Slows(SpellPart.Target)) };
         var (hero, foe) = (Hero(), Foe());
         Assert.Equal(Refusal.SpellUnfinished, Begun(RulesWith(spells), hero, foe).Battle.WhyNotCast(Id, foe));
         (hero, foe) = (Hero(), Foe());

@@ -122,6 +122,8 @@ public class BattleStoryTests
         Says(None, "You still reel from a spell and lose 2 AP.", new ActionPointsLost(You, 2, ActionPointLoss.Spell)),
         Says(None, "You recover 2 AP with Zephyr Execution.", new ActionPointsGained(You, 2, Cast("zephyr-execution", "Zephyr Execution"))),
         Says(None, "Gale Spear brings Bandit Captain's next turn further away.", new MeterPushed(Foe, -200, Cast("gale-spear", "Gale Spear"))),
+        Says(None, "Bandit Captain shrugs off Gale Spear.", new PushRefused(Foe, Cast("gale-spear", "Gale Spear"))),
+        Says(None, "You shrug off Gale Spear.", new PushRefused(You, Cast("gale-spear", "Gale Spear"))),
         Says("You gains 1 AP from the Hourglass of Haste.", "You gain 1 AP from the Hourglass of Haste.", new ActionPointsGained(You, 1, Worn("hourglass-of-haste"))),
         Says(None, "You gain 1 AP from Warden's Bell.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "Warden's Bell"))),
         Says(None, "You gain 1 AP from The Last Word.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "The Last Word"))),

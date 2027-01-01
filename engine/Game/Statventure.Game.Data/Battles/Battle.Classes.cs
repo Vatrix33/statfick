@@ -16,7 +16,7 @@ public sealed partial class Battle
     /// <summary>
     /// The effects of a kind that classes have on <paramref name="fighter"/> now: its own passives' and running skills', then those of
     /// others who stand and whose reach it is in, in the battle's order, then what is held on it
-    /// (<see cref="BattleEffect.Held"/>). Only what holds now (<see cref="Holds"/>).
+    /// (<see cref="BattleEffect.Held"/>) and what those who were called hold for it. Only what holds now (<see cref="Holds"/>).
     /// </summary>
     IEnumerable<Reaching<T>> ClassEffects<T>(Fighter fighter) where T : Effect
     {
@@ -29,6 +29,9 @@ public sealed partial class Battle
         foreach (var timed in fighter.Effects)
             if (timed.Effect is BattleEffect.Held { Effect: T held })
                 yield return new(held, Of(timed), timed.By is { } id && Find(id) is { } by ? by : fighter);
+        foreach (var (timed, by) in HeldFor(fighter))
+            if (timed.Effect is BattleEffect.Held { Effect: T held })
+                yield return new(held, Of(timed), by);
     }
 
     /// <summary>The sum of what the classes' effects of a kind give a fighter.</summary>

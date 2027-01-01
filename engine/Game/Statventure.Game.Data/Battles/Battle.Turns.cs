@@ -157,7 +157,7 @@ public sealed partial class Battle
         if ((waiting != WaitingLosses.None || shock > 0) && fighter.Bears<BattleEffect.Steadfast>())
             Tell(new FootingKept(fighter.Id));
         else
-            foreach (var (loss, amount) in new[] { waiting.Spells > waiting.Roots ? (ActionPointLoss.Spell, waiting.Spells) : (ActionPointLoss.Roots, waiting.Roots), (ActionPointLoss.Stagger, waiting.Stagger), (ActionPointLoss.Traps, waiting.Traps), (ActionPointLoss.Shock, shock) })
+            foreach (var (loss, amount) in new[] { (ActionPointLoss.Roots, waiting.Roots), (ActionPointLoss.Spell, waiting.Spells), (ActionPointLoss.Stagger, waiting.Stagger), (ActionPointLoss.Traps, waiting.Traps), (ActionPointLoss.Shock, shock) })
                 if (amount > 0)
                 {
                     points = Math.Max(0, points - amount);
@@ -189,10 +189,10 @@ public sealed partial class Battle
             if (fighter.Turns >= timed.Begins)
             {
                 string[] elements = timed.Effect.Element is { } element ? [element] : [];
-                Lose(fighter, OfElements(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), elements), elements, timed.Cause, timed.By);
+                Lose(fighter, OfNoHit(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), elements), elements, timed.Cause, timed.By);
             }
         foreach (var timed in On<BattleEffect.Poison>(fighter))
-            Lose(fighter, OfElements(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature"), ["nature"], timed.Cause, timed.By);
+            Lose(fighter, OfNoHit(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature"), ["nature"], timed.Cause, timed.By);
         SufferStatuses(fighter);
         foreach (var timed in On<BattleEffect.Regeneration>(fighter))
         {

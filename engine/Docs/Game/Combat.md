@@ -152,7 +152,7 @@ but for what is still open in "What the answers change", below the table:
 | GM5-62 | Stopping a running skill by hand (A8) | no: it runs its turns | free; for 1 AP | `Battle.SkillEnds.cs` | **changed:** yes, free |
 | GM5-63 | An enemy that restores itself fully (A8) | a fifth of its maximum HP, as every healing of an enemy is a fifth | a fifth of what it lacks (old); truly full | `Battle.Health.cs`, `Heal` | as built |
 | GM5-64 | A skill's own damage (A8) | like a spell for resistances and what lowers spells; it can't miss like one, sets off no reaction | wholly a spell; not at all | `Battle.ClassTriggers.cs`, `SkillDamage` | as built |
-| GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `IsEnhancement`, `Spread` | as built |
+| GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `Spread` | as built; since GM7-106 (2027-01-01) a Dispel ends every buff a spell can (`IsBuff`), still no status |
 | GM5-66 | "Can't be chosen while its summon stands", which the drafts drop (A8) | the kind stays, for mods and bosses | it goes | `Battle.Guards.cs`, `IsHidden` | as built |
 | GM5-67 | Animals called by chance (A8) | by level from all the game's creatures (GM9) | the skill names them | `Battle.ClassTriggers.cs`, `CallAnimals` | as built |
 | GM5-68 | Ki and Blood Supplies between battles (A8) | Ki is full at each battle's start, Blood Supplies are kept | both are kept | `Battles/ClassState.cs` | as built |
@@ -326,6 +326,8 @@ All of these are built: "After the answers" in step E1 has what they are worth n
 | GM5-198 | The party flees while one of them is on the way back from a blow | all run together, those who stand ready wait for the last one (0.37 s at most; as built with GM5-195) | each as soon as they are ready | `StageFigures` | as recommended |
 | GM5-199 | The line under Paralytic Toxin's picture said "half strength on bosses", which isn't so | nothing about bosses there; the description says that the stun's chance is halved (as built with GM5-194) | the line says it too | `ItemRules.ConsumableUsage` | as recommended |
 | GM5-200 | Whoever is stunned in the middle of their own turn (a Weighted Net springs as they strike) may act until it ends, but their figure is dazed at once: an evade or a guard is heard and nobody moves | the daze is seen only once that turn is over, until then they move as ever | "Dazed after the turn (Recommended)" |
+| GM5-201 | Somebody takes a stance they already have (2 AP): an evade pressed again plays its sound, outline and dust at the empty place while the figure stands still behind it; a guard pressed again its sound and shield with the guard up | nothing is heard or seen of it on the stage, only the log's line comes: nobody moves | they step forward and leap anew, a guard is lowered and raised anew · as it is | `BattleStage`, the sounds | as recommended (2027-01-01) |
+| GM5-202 | Where do the numbers stand that a weather has in a battle ("The weather in battle"), now that it can follow the hero into one (GM6-202)? | a file of its own for each weather's battle | in the weather's own file: one place for all a weather does, and `world.weather` gets a field and its next version | `world.weather` | **changed:** "In the weather's file" (2027-01-01) |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -426,10 +428,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-1 to GM5-200 are answered ("Decisions", the last on 2026-12-26; GM5-162 to GM5-169 were never given out). One is open:
-
-- **GM5-201. Somebody takes a stance they already have** (the rules allow it, 2 AP). Evade pressed again in the same turn plays its sound, outline and dust at the empty place while the figure stands still behind it; Guard pressed again
-  plays its sound and shield with the guard already up. (a) Nothing is heard or seen of it on the stage, only the log's line comes (recommended: nobody moves); (b) they step forward and leap anew, a guard is lowered and raised anew; (c) as it is.
+GM5-1 to GM5-202 are answered ("Decisions", the last on 2027-01-01; GM5-162 to GM5-169 were never given out). None is open.
 
 What a step finds is asked then and added above.
 
@@ -810,7 +809,7 @@ In the same folder. A battle now goes from turn to turn by itself; what a fighte
   `PushMeter` moves one forward or back, never past the next turn.
 - **A turn's start, in the old order:** cover ends, Second Wind, the race's own healing, effects that begin now, poison,
   burns, delayed losses, regeneration, the artifacts' healing, a Cleansing Bead's draw, what is over ends, then the AP
-  and what roots, a stagger or traps take off them. Falling anywhere in it is the end of it (GM5-7).
+  and what roots, a stagger, a spell or traps take off them, all of it together (GM7-98). Falling anywhere in it is the end of it (GM5-7).
 - **`TimedEffect`**: a key (the same key replaces), a name, what it does (`BattleEffect`, a closed list in code) and the
   number of the bearer's own turn at whose start it ends. The data's effects are turned into these where they are applied
   (A5, GM7, GM8).
@@ -965,7 +964,7 @@ rule. No spell brings them yet (GM7): the tests call what a cast will call.
   doesn't open that), but a status that does good comes all the same (Blessed, GM5-29); whoever nothing harmful holds on; for
   Shocked and Frozen whoever stands fast; whoever a `StatusWard` that names it guards. They say so (`EffectRefused`). On one who stands fast the third Chill stays a Chill of three stacks.
 - **A turn's start** (`SufferStatuses`), after burns and poisons and before the healing that lasts: Burning and Bleeding in the order
-  they came, then Blessed. What they take meets barriers but no resistance: the hit has met it (GM5-9). The kill is its caster's
+  they came, then Blessed. What they take meets barriers but no resistance: the hit has met it (GM5-9); what its bearer always takes less or more of any damage counts (GM7-77). The kill is its caster's
   (GM5-7), and the caster drinks half of what Bleeding took. Shocked goes with the Action Points it costs (`EndShocks`), so
   it waits through a turn that is lost, as roots do.
 - **Frozen** comes as the third Chill does and takes the Chill's place. The bearer loses its next turn; as that starts, Frozen ends and "Thawed"
