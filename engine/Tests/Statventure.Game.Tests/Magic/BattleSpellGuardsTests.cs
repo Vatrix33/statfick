@@ -1430,7 +1430,7 @@ public class BattleSpellGuardsTests
     public void WhatWaitsInABarrierIsPassedOver()
     {
         var (hero, foe) = (Hero(), Foe());
-        SpellPart[] inside = [Lasts(SpellPart.Bearer, new DrainHealingPercent { Amount = 20 }) with { Chance = 50 }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
+        SpellPart[] inside = [new SpellPart.SealWound { To = SpellPart.Self, Chance = 50 }, Lasts(SpellPart.Bearer, new StatusImmune { Statuses = ["burning"] })];
         var table = CastScenes.Begun(RulesWith(new Dictionary<string, Spell> { [Id] = Casts(Spell.Nobody, new SpellPart.Barrier { To = SpellPart.Self, Percent = 50, Turns = 3, While = inside }) }, unfinished: true), hero, foe);
         table.Cast();
         Assert.Equal([new BattleEffect.TimedBarrier(500), hero.Effects[^1].Effect], hero.Effects.Select(timed => timed.Effect));

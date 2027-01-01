@@ -263,6 +263,8 @@ public sealed partial class Battle
     // What a hit does to a target, less what a rune turns back: the number shown before it. A split light's on average.
     double Landing(Hit hit, Fighter target)
     {
+        if (ShelterOf(target) is not null)
+            return 0;
         var amount = SplitsLight(hit) ? ExpectedLight(hit, target) : AmountOf(hit, target);
         return amount - PreventedBy(RuneAgainst(hit, target, amount), amount);
     }

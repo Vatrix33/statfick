@@ -240,8 +240,9 @@ SPELLS = {
             hit(),
             part("hold", "target", as_="stone", turns=said(1, "its next turn"), bossResistsPercent=resists * 100, restTurns=rest, while_=[
                 trigger("bearer", "ends", [part("status", "bearer", status="cracked", stacks=stacks, turns=turns)])]),
-            # A boss that resists is Cracked at once (GM7-71). So is one that can't be petrified again yet (GM7-74), whose rule A13 brings; the turns count from turning to stone (GM7-75).
-            part("status", "target", status="cracked", stacks=stacks, turns=turns, when={"resisted": True})],
+            # A boss that resists is Cracked at once (GM7-71), and so is one that can't be petrified again yet (GM7-74); the turns of that count from turning to stone (GM7-75).
+            part("status", "target", status="cracked", stacks=stacks, turns=turns, when={"resisted": True}),
+            part("status", "target", status="cracked", stacks=stacks, turns=turns, when={"resting": True})],
         "Turn one enemy to stone for {power} Earth damage: it can't act on its next turn and wakes Cracked <twice|stacks> over. "
         "It can't be petrified again for {restTurns} turns, and a boss resists <half|bossResists> the time."),
 

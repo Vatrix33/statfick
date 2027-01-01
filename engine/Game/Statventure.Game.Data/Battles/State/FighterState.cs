@@ -175,7 +175,7 @@ public sealed record FighterState
     // GM5-146), nor what was used up.
     static bool IsWhole(TimedEffect timed, BattleRules rules) => timed.Effect switch
     {
-        BattleEffect.SavedStatus status => rules.Elements.Statuses.TryGetValue(status.Id, out var kind) && (timed.Ends is not null || kind.ActionPoints > 0),
+        BattleEffect.SavedStatus status => rules.Elements.Statuses.TryGetValue(status.Id, out var kind) && (timed.Ends is not null || timed.With is not null || kind.ActionPoints > 0),
         BattleEffect.Stun => timed.Ends is not null,
         BattleEffect.TimedBarrier barrier => barrier.Amount > 0,
         BattleEffect.Held held => held.Hits is null or > 0,

@@ -387,22 +387,11 @@ public sealed partial class Battle
     {
         var timed = Lasting(one, source.Key, source.Cause.Name, new BattleEffect.TimedBarrier(BarrierOf(cast, barrier)), barrier.Turns ?? 1, cast.Caster);
         Afflict(one, timed, source);
-        // One that stays because it is better keeps its own company.
-        if (!Bears(one, timed))
-            return;
-        var outer = _with;
-        _with = (TieOf(one.Id, timed.Key), barrier.Turns);
-        foreach (var part in (barrier.While ?? []).Where(part => !WaitsForAStep(part)))
-            foreach (var bearer in part.To == SpellPart.Bearer ? [one] : RecipientsOf(cast, part))
-                if (Holds(part.When, bearer, cast) && (part.Chance is not { } chance || Roll(chance)))
-                    if (part is SpellPart.PutStatus status)
-                        Lay(bearer, Made(bearer, ChanceOf(cast, 0, status, bearer) with { Turns = status.Turns ?? barrier.Turns }, cast.Done, cast.Caster), cast.Cause);
-                    else
-                        Give(cast, ForTurns(part, barrier.Turns), bearer);
-        _with = outer;
+        if (IsLaid(one, timed))
+            Accompany(cast, barrier.While, timed.Key, barrier.Turns, one);
     }
 
-    // The barrier that what is laid now goes with (TimedEffect.With), and its turns.
+    // The barrier, the hold or the status that what is laid now goes with (TimedEffect.With), and its turns.
     (string Tie, int? Turns)? _with;
 
     /// <summary>What <see cref="TimedEffect.With"/> calls a barrier: its bearer's id and its key.</summary>
@@ -412,9 +401,10 @@ public sealed partial class Battle
     readonly record struct Last(Fighter Bearer, TimedEffect Timed, BattleEffect.Trigger Waits);
 
     // A barrier is over: what held as long as it stood is too, whoever has it. What waited for its end is noted, and plays once all that is part of that end is done (PlayLast).
-    void EndCompany(Fighter bearer, string barrier, List<Last> last)
+    void EndCompany(Fighter bearer, string barrier, List<Last> last) => EndTied(TieOf(bearer.Id, barrier), last);
+
+    void EndTied(string tie, List<Last> last)
     {
-        var tie = TieOf(bearer.Id, barrier);
         foreach (var fighter in _fighters)
         {
             foreach (var timed in fighter.Effects.Where(timed => timed.With == tie).ToList())

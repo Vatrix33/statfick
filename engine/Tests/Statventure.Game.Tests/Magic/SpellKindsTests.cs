@@ -75,15 +75,16 @@ public class SpellKindsTests
             (null, barrier with { Turns = 2, DamagePercent = 50, PaidPercent = 50, SurplusPercent = 50 }), (null, barrier with { While = inside }), (null, barrier with { While = [new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = inside }] }),
             (null, new SpellPart.Mana { To = SpellPart.Self, Percent = 50, MaxManaPercent = 5, CostPercent = 50 }), (null, new SpellPart.Mana { To = SpellPart.AllAllies, BearerMaxHpPercent = 5 }),
             (null, status with { SharePercent = 15, Percent = 10, MaxHpPercent = 1, Stacks = 2, Strength = 2, Ignores = [SpellPart.Immunity, SpellPart.Cures] }),
-            (null, status with { Status = null, OfElement = true }), ("A13", status with { While = inside }), ("A13", status with { BossResistsPercent = 50 }),
-            (null, hit with { When = new() { NoBuff = true } }), (null, hit with { When = new() { AttackKinds = ["melee"] } }), ("A13", hit with { When = new() { Resisted = true } }),
-            (null, hit with { More = More(new() { NoBuff = true }) }), (null, heal with { More = More(new() { AttackKinds = ["melee"] }) }), ("A13", status with { More = More(new() { Resisted = true }) }),
+            (null, status with { Status = null, OfElement = true }), (null, status with { While = inside }), (null, status with { BossResistsPercent = 50 }),
+            (null, hit with { When = new() { NoBuff = true } }), (null, hit with { When = new() { AttackKinds = ["melee"] } }), (null, hit with { When = new() { Resisted = true } }), (null, hit with { When = new() { Resting = true } }),
+            (null, hit with { More = More(new() { NoBuff = true }) }), (null, heal with { More = More(new() { AttackKinds = ["melee"] }) }), (null, status with { More = More(new() { Resisted = true }) }),
             (null, hit with { More = [CastScenes.More(10, per: SpellMore.CastsInARow)] }), ("A12", hit with { More = [CastScenes.More(10, per: SpellMore.EnemiesDefeated)] }),
             (null, new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Struck, Turns = 2, Then = inside }), ("A12", new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = inside }),
             ("A12", new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.EnemyFalls, Turns = 2, Then = inside }), (null, new SpellPart.Trigger { To = SpellPart.Summoned, At = SpellPart.Trigger.Falls, Then = inside }),
             ("A12", new SpellPart.Summon { FromFallen = true }), (null, new SpellPart.Summon { MaxHpOfPower = 200, HitsOfPower = 25, Count = 3, MostActive = 4 }),
             (null, new SpellPart.Charge { To = SpellPart.Self, Attacks = 1, Then = inside }), (null, new SpellPart.NextSpell { To = SpellPart.Self, Turns = 1, RepeatPercent = 60, Elements = ["fire"] }),
-            (null, CastScenes.Slows(SpellPart.Target)), (null, CastScenes.Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 })), ("A13", CastScenes.Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 })),
+            (null, CastScenes.Slows(SpellPart.Target)), (null, CastScenes.Lasts(SpellPart.Target, new HealingGivenPercent { Amount = 20 })), (null, CastScenes.Lasts(SpellPart.Target, new DrainHealingPercent { Amount = 20 })), ("A12", CastScenes.Lasts(SpellPart.Target, new DefeatChanceTimes { Times = 2 })),
+            (null, new SpellPart.Hold { To = SpellPart.Target, Turns = 1, BossResistsPercent = 50, RestTurns = 3, EndsWhenHit = true, While = inside }),
         ];
         Assert.All(parts, one => Assert.Equal((one.Step, one.Part), (LaterSteps.Of(one.Part), one.Part)));
         // Each step once, whatever the part it is inside waits for itself.
@@ -91,12 +92,13 @@ public class SpellKindsTests
         static string Steps(Spell spell, params SpellPart[] parts) => string.Join(" ", LaterSteps.Of(spell, parts));
         Assert.Equal("", Steps(spell, hit, status));
         SpellPart later = new SpellPart.Weather { To = SpellPart.Self, Turns = 2 };
-        Assert.Equal("A13 A21", Steps(spell, hit, status with { BossResistsPercent = 50 }, later, status with { While = inside }));
-        Assert.Equal("A12 A13 A21", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [status with { BossResistsPercent = 50 }, later] }));
+        SpellPart last = new SpellPart.SealWound { To = SpellPart.Self };
+        Assert.Equal("GM13 A21", Steps(spell, hit, last, later, barrier with { While = [last] }));
+        Assert.Equal("A12 GM13 A21", Steps(spell, new SpellPart.Trigger { To = SpellPart.Self, At = SpellPart.Trigger.Falls, Turns = 2, Then = [last, later] }));
         Assert.Equal("A12", Steps(spell with { UsesFallen = 1 }, hit));
-        // What happens as a barrier ends is played; as a status does, the status waits with it.
+        // What happens as a barrier or a status ends is played.
         var atTheEnd = new SpellPart.Trigger { To = SpellPart.Bearer, At = SpellPart.Trigger.Ends, Then = inside };
-        Assert.Equal(("", "A13"), (Steps(spell, barrier with { While = [atTheEnd] }), Steps(spell, status with { While = [atTheEnd] })));
+        Assert.Equal(("", ""), (Steps(spell, barrier with { While = [atTheEnd] }), Steps(spell, status with { While = [atTheEnd] })));
     }
 
     /// <summary>

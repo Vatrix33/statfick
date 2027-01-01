@@ -1585,7 +1585,7 @@ public class BattleSpellChargesTests
         {
             Parts = [.. bolt.Parts, new SpellPart.Damage { To = SpellPart.OtherEnemies, DamagePercent = 50 }, Puts(SpellPart.OtherEnemies, "hexed"), new SpellPart.Drain { Percent = 50 }, new SpellPart.ManaBurn { To = SpellPart.OtherEnemies, Percent = 1 },
                 new SpellPart.Heal { To = SpellPart.Self, DamagePercent = 10 }, new SpellPart.Barrier { To = SpellPart.Self, DamagePercent = 10, Turns = 2 }, Strikes(SpellPart.Target),
-                Lasts(SpellPart.Self, new DrainHealingPercent { Amount = 20 })],
+                new SpellPart.SealWound { To = SpellPart.Self }],
         };
         var shared = Of(shares, false, 0.9, Hits, Comes, NoArtifact);
         Assert.Equal(("once", 7 + 1), (shared.Told, shared.Healed));

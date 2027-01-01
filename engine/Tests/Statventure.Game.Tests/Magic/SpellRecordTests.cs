@@ -32,7 +32,7 @@ public class SpellRecordTests
     /// <summary>A spell with every kind of part and every field of theirs set, as nobody would write one: some of it says a thing twice.</summary>
     internal static Spell EveryPart()
     {
-        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, AttackKinds = ["melee"] };
+        SpellCondition when = new() { Status = "burning", Without = "frozen", HpBelowPercent = 30, Races = ["devil", "undead"], NoBuff = true, Defeated = true, Resisted = true, Resting = true, AttackKinds = ["melee"] };
         IReadOnlyList<SpellMore> more = [new() { Percent = 50, When = when }, new() { Percent = 15, Per = SpellMore.Stacks, Status = "cracked", Every = 2, Most = 45 }];
         IReadOnlyList<SpellPart> inside = [new SpellPart.Lasting { To = SpellPart.Bearer, Effect = new DamageImmune() }];
         return new()
@@ -761,6 +761,12 @@ public class SpellRecordTests
             Refused(With(chills, boss), $"{NoBoss} (at $.parts[0].when.resisted)");
             Assert.Empty(Problems(With(boss, hit, chills)));
         }
+        // Who can't be held again yet is known only of a hold that says for how long.
+        SpellPart cracks = new SpellPart.PutStatus { To = SpellPart.AllEnemies, Status = "cracked", Turns = 2, When = new() { Resting = true } };
+        const string NoRest = "no hold before it can't be put on the same one again for some turns (restTurns)";
+        Refused(With(hit, holds with { BossResistsPercent = 50 }, cracks), $"{NoRest} (at $.parts[2].when.resting)");
+        Refused(With(cracks, holds with { RestTurns = 3 }), $"{NoRest} (at $.parts[0].when.resting)");
+        Assert.Empty(Problems(With(holds with { RestTurns = 3 }, hit, cracks)));
     }
 
     /// <summary>The kind of the attack is asked where there is one. Ice Shield counts two weapon attacks, and chills whoever made a melee one of them.</summary>

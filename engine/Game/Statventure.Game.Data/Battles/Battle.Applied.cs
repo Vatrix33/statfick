@@ -134,7 +134,7 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable or SpeedLossImmune => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat or HealingDisabled or FleeDisabled or SpellcastingDisabled or Untargetable or SpeedLossImmune or DamageImmune or DebuffsWait => [new BattleEffect.Held(effect)],
             StatusImmune e => [new BattleEffect.StatusWard(e.Statuses)],
             HealingManaPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageLifestealPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
@@ -145,6 +145,7 @@ public sealed partial class Battle
             IncomingWeaponHitPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             DamageDealtPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
             MaxHpPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
+            DrainHealingPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             StatusFullAt => [new BattleEffect.Held(effect)],
             HealingGivenPercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             InterceptAllyAttackChance e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
@@ -161,7 +162,6 @@ public sealed partial class Battle
     {
         IncomingDefeatChanceTimes e => e.Times > 1,
         AllStatsPercentPerBloodSupply e => e.Amount < 0,
-        DrainHealingPercent e => e.Amount < 0,
         DefeatChanceTimes e => e.Times < 1,
         StunChance or StunFor or ClassPoison => true,
         // The immunities, a duel, an ally that is guarded, a barrier.
@@ -201,12 +201,6 @@ public sealed partial class Battle
         var (shorter, longer) = Against(TimeOf(laid), TimeOf(there));
         return !more && (less || shorter && !longer);
 
-        static (bool Less, bool More) Against(IEnumerable<double> laid, IEnumerable<double> there)
-        {
-            var both = laid.Zip(there).ToList();
-            return (both.Exists(one => one.First < one.Second), both.Exists(one => one.First > one.Second));
-        }
-
         // Every number its record has, whatever it is called there, so that no kind can be forgotten; of a class's effect that it holds, that one's.
         static IEnumerable<double> SizeOf(BattleEffect effect)
         {
@@ -220,13 +214,6 @@ public sealed partial class Battle
             }).Select(Math.Abs);
         }
 
-        // One that isn't given is none, in its place, so that each number meets its own.
-        static IEnumerable<double> NumbersIn(object its) =>
-            RecordShape.Of(its.GetType()).Fields.Where(field => (field.Value.Kind == ValueKind.Nullable ? field.Value.Element! : field.Value).Kind == ValueKind.Float64).Select(field => field.Get(its) as double? ?? 0);
-
-        // What a part that waits does by then, its own turns too: ranks may have raised any of it. Without a chance it always comes.
-        static IEnumerable<double> InPart(SpellPart part) => [.. NumbersIn(part with { Chance = part.Chance ?? 100 }), .. part is SpellPart.Lasting { Effect: var effect } ? NumbersIn(effect) : [], part.ForTurns ?? 0, .. SpellRules.MoreOf(part).Select(more => more.Percent), .. part.Parts.SelectMany(InPart)];
-
         // The turn that ends it and the hits, attacks or times that use it up; none: neither does.
         static IEnumerable<double> TimeOf(TimedEffect timed) => [timed.Ends ?? double.PositiveInfinity, timed.Effect switch
         {
@@ -237,6 +224,20 @@ public sealed partial class Battle
             _ => null,
         } ?? double.PositiveInfinity];
     }
+
+    // Whether one of several numbers is less, and whether one is more, each against its own.
+    static (bool Less, bool More) Against(IEnumerable<double> laid, IEnumerable<double> there)
+    {
+        var both = laid.Zip(there).ToList();
+        return (both.Exists(one => one.First < one.Second), both.Exists(one => one.First > one.Second));
+    }
+
+    // One that isn't given is none, in its place, so that each number meets its own.
+    static IEnumerable<double> NumbersIn(object its) =>
+        RecordShape.Of(its.GetType()).Fields.Where(field => (field.Value.Kind == ValueKind.Nullable ? field.Value.Element! : field.Value).Kind == ValueKind.Float64).Select(field => field.Get(its) as double? ?? 0);
+
+    // What a part that waits does by then, its own turns too: ranks may have raised any of it. Without a chance it always comes.
+    static IEnumerable<double> InPart(SpellPart part) => [.. NumbersIn(part with { Chance = part.Chance ?? 100 }), .. part is SpellPart.Lasting { Effect: var effect } ? NumbersIn(effect) : [], part.ForTurns ?? 0, .. SpellRules.MoreOf(part).Select(more => more.Percent), .. part.Parts.SelectMany(InPart)];
 
     // Takes harmful effects away, each by a draw among what is there, or the newest first; those of a kind that is asked for before any other, or only those that count.
     // What takes everything also gives back the Action Points that wait to be taken off (GM5-22).

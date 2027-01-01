@@ -92,30 +92,34 @@ public sealed partial class Battle
 
     /// <summary>
     /// Puts a status on a fighter, together with what they bear of it already; at the last stack it may become another. Whoever
-    /// can't have it says so.
+    /// can't have it says so. Gives whether it counts for what they bear now.
     /// </summary>
-    void Lay(Fighter fighter, TimedEffect laid, Cause cause)
+    bool Lay(Fighter fighter, TimedEffect laid, Cause cause)
     {
         if (!fighter.Alive)
-            return;
+            return false;
         var by = laid.By;
         if (!TakesHold(fighter, laid))
         {
             if (Refuses(fighter, laid))
                 Tell(new EffectRefused(fighter.Id, laid, cause));
-            return;
+            return false;
         }
         if (StatusOn(fighter, ((BattleEffect.Status)laid.Effect).Id) is { } there)
         {
             if (Joined(fighter, there, laid) is not { } joined)
-                return;
+                return false;
             laid = joined;
         }
         if (WashedAway(fighter, laid))
-            return;
+            return false;
         if (!Becomes(fighter, laid, cause))
+        {
+            TakePlaceOfStacks(fighter, ((BattleEffect.Status)laid.Effect).Id);
             Put(fighter, laid);
+        }
         HasPut(by, fighter, ((BattleEffect.Status)laid.Effect).Id);
+        return true;
     }
 
     /// <summary>

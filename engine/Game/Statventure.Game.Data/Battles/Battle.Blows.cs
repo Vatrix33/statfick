@@ -110,7 +110,7 @@ public sealed partial class Battle
     public const double OffHandShare = 0.25;
 
     // Why the one whose turn it is can't do something (ActionRestriction's names) that costs so much and needs nothing else; none:
-    // it can. What a spell forbids comes here too: casting (SilencersOf), with GM7's step A13 what fear does. That somebody can't flee is asked in WhyNotRun (HeldBy).
+    // it can. What a spell forbids comes here too: casting (SilencersOf), attacks and casting too (FearsOf). That somebody can't flee is asked in WhyNotRun (HeldBy).
     Refusal? WhyNotAct(double cost, string action) =>
         Waiting is not null ? Refusal.AnswerFirst
         : Current is not { Alive: true } fighter ? Refusal.NotItsTurn
@@ -123,7 +123,7 @@ public sealed partial class Battle
 
     Cause? ForbidderOf(Fighter fighter, string action) =>
         ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause)
-            .Concat(action == ActionRestriction.Spell ? SilencersOf(fighter) : []).FirstOrDefault();
+            .Concat(action == ActionRestriction.Spell ? SilencersOf(fighter) : []).Concat(FearsOf(fighter, action)).FirstOrDefault();
 
     /// <summary>
     /// The passive, skill or effect that forbids the one whose turn it is an action (<see cref="ActionRestriction"/>'s names), for the

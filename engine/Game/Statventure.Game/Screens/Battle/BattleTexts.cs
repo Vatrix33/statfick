@@ -184,6 +184,14 @@ static class BattleTexts
         { } turns => $"{turns} turns left",
     };
 
+    /// <summary>A field that lies over the battle and how long it still does, counted as the weather's turns are: "Static Field · 2 turns".</summary>
+    public static string Field(BattleField field, Battle battle) => battle.TurnsLeft(field) switch
+    {
+        0 => field.Name,
+        1 => $"{field.Name} · 1 turn",
+        var turns => $"{field.Name} · {turns} turns",
+    };
+
     /// <summary>What a piece of armour has gathered: "Stormplate · 2/5 charges · +20% next damage" (the old card's line).</summary>
     public static string Charges(Gathered gathered) =>
         $"{gathered.Item} · {gathered.Charges}/{Number(gathered.Most)} charges · +{Number(gathered.Percent)}% next damage";

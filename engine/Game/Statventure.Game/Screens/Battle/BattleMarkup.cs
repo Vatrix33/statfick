@@ -163,7 +163,7 @@ static class BattleMarkup
     {
         BattleEffect.Stanced { Stance: Stance.Guard } => "guard",
         BattleEffect.Stanced => "evade",
-        BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } => "stun",
+        BattleEffect.Stun { Given: false } or BattleEffect.Status { Kind.Stuns: true } => "stun",
         BattleEffect.Trap => "trap",
         { Harmful: true } => "debuff",
         _ => "buff",

@@ -65,7 +65,7 @@ public sealed partial class Battle
         var damage = cast.DealtTo.Where(struck => Holds(drain.When, struck.Key, cast)).Sum(struck => struck.Value);
         if (damage <= 0 || drain.Chance is { } chance && !Roll(chance))
             return;
-        Heal(cast.Caster, SpellNumbers.Down(damage * (drain.Percent ?? 0) / 100), cast.Cause, cast.Caster);
+        Heal(cast.Caster, SpellNumbers.Down(Drained(cast.Caster, damage * (drain.Percent ?? 0) / 100)), cast.Cause, cast.Caster);
         RestoreMana(cast.Caster, SpellNumbers.Down(damage * (drain.ManaPercent ?? 0) / 100), cast.Cause);
     }
 
@@ -126,9 +126,9 @@ public sealed partial class Battle
         foreach (var timed in good)
         {
             var stolen = Take(timed, null);
-            if (timed.Effect is not BattleEffect.TimedBarrier)
+            if (!HasCompany(timed))
                 continue;
-            // What holds as long as a barrier stands, and what waits for its end, goes with it: to the thief, if they bear it now, or it is over.
+            // What holds as long as a barrier stands or a hold lasts, and what waits for its end, goes with it: to the thief, if they bear it now, or it is over.
             if (stolen is not null && Bears(caster, stolen))
                 foreach (var its in one.Effects.Where(its => its.With == TieOf(one.Id, timed.Key)).ToList())
                     Take(its, TieOf(caster.Id, timed.Key));

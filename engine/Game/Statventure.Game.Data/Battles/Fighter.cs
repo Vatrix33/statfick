@@ -213,7 +213,7 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>Whether it stands: HP above 0.</summary>
     public bool Alive => Sheet.Hp > 0;
 
-    /// <summary>Whether a stun that isn't over takes its next turn (or did take this one).</summary>
+    /// <summary>Whether a stun or another hold that isn't over takes its next turn (or did take this one).</summary>
     public bool Stunned => Effects.Any(timed => timed.Effect.Of<BattleEffect.Stun>().Any() && timed.Ends > Turns);
 
     /// <summary>Whether an effect of a kind is on it.</summary>

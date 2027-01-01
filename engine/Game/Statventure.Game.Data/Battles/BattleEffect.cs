@@ -69,6 +69,8 @@ namespace Statventure.Game.Data.Battles;
 [Subtype(61, typeof(Images))]
 [Subtype(62, typeof(DrawSpells))]
 [Subtype(63, typeof(Link))]
+[Subtype(79, typeof(Cowering))]
+[Subtype(80, typeof(Rest))]
 [Subtype(89, typeof(Stands))]
 [Subtype(90, typeof(EachHitFlat))]
 public abstract partial record BattleEffect
@@ -309,11 +311,20 @@ public abstract partial record BattleEffect
         public override bool Harmful => false;
     }
 
-    /// <summary>It loses its turns. A fighter bears one at most, the longest (<see cref="Battle.Put"/>).</summary>
+    /// <summary>It loses its turns. Of those that only stun a fighter bears one at most, the longest (<see cref="Battle.Put"/>); what holds it in a way of its own (<see cref="As"/>) lies beside.</summary>
     [NotAPackKind] [Record("battle.effect.stun", 1)]
     public sealed record Stun : BattleEffect
     {
-        public override bool Harmful => true;
+        /// <summary>The way, where a spell names one (<see cref="Magic.SpellPart.Hold.As"/>: held, stone, ice, asleep); none: it is stunned.</summary>
+        [Field(1)] public string? As { get; init; }
+
+        /// <summary>Its own side holds it, to shelter it (Ice Block): no harm. Nothing that keeps stuns off keeps it off or loosens it.</summary>
+        [Field(2)] public bool Given { get; init; }
+
+        /// <summary>The first hit that lands on its bearer ends it (Dark Slumber).</summary>
+        [Field(3)] public bool EndsWhenHit { get; init; }
+
+        public override bool Harmful => !Given;
     }
 
     /// <summary>Not stunned, and no Action Points lost (Potion of Steadfastness).</summary>
@@ -418,6 +429,7 @@ public abstract partial record BattleEffect
             IncomingAttackMissChance e => e.Amount < 0,
             DamageDealtPercent e => e.Amount < 0,
             MaxHpPercent e => e.Amount < 0,
+            DrainHealingPercent e => e.Amount < 0,
             StatusFullAt => true,
             HealingGivenPercent e => e.Amount < 0,
             InterceptAllyAttackChance e => e.Amount < 0,

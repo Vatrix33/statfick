@@ -59,7 +59,11 @@ public sealed record TurnBegan(string Fighter, double ActionPoints) : BattleEven
 public sealed record TurnEnded(string Fighter) : BattleEvent;
 
 /// <summary>A stunned fighter loses its turn.</summary>
-public sealed record TurnLost(string Fighter) : BattleEvent;
+public sealed record TurnLost(string Fighter) : BattleEvent
+{
+    /// <summary>The way a spell holds it (<see cref="Magic.SpellPart.Hold.As"/>: held, stone, ice, asleep); none: it is stunned.</summary>
+    public string? How { get; init; }
+}
 
 /// <summary>A summon's time is over and it goes home. Not a fall.</summary>
 public sealed record WentHome(string Fighter) : BattleEvent;
@@ -265,6 +269,24 @@ public sealed record ImageStruck(string Fighter, string Attacker, Cause Attack, 
 
 /// <summary>A guard on <paramref name="Fighter"/> turns one hit aside: it does no damage, and nothing else of it takes hold.</summary>
 public sealed record HitStopped(string Fighter, string Attacker, Cause By) : BattleEvent;
+
+/// <summary>A spell has laid a field over the whole battle, for so many whole turns; the same one again (<see cref="Battle.Fields"/>) lasts as long as the longer.</summary>
+public sealed record FieldLaid(string Fighter, BattleField Field, int Turns) : BattleEvent;
+
+/// <summary>A field's turns are over, or nobody is left who counts them.</summary>
+public sealed record FieldOver(BattleField Field) : BattleEvent;
+
+/// <summary>A boss resists what a spell would put on it. What the spell does else isn't touched by that.</summary>
+public sealed record SpellResisted(string Fighter, Cause Spell) : BattleEvent;
+
+/// <summary>A spell can't hold somebody in this way again yet (<paramref name="How"/>: <see cref="Magic.SpellPart.Hold.As"/>).</summary>
+public sealed record HoldWaits(string Fighter, string How, Cause Spell) : BattleEvent;
+
+/// <summary>Damage reaches nobody: something keeps all of it off <paramref name="Fighter"/>.</summary>
+public sealed record DamageKeptOff(string Fighter, Cause By) : BattleEvent;
+
+/// <summary>A blow ends something lasting before its time: it wakes one who sleeps. That it is over (<see cref="EffectEnded"/>) comes right after.</summary>
+public sealed record EffectBroken(string Fighter, TimedEffect Effect) : BattleEvent;
 
 /// <summary>A spell goes on to a second target, by what its caster holds (Lament). What it does there follows.</summary>
 public sealed record SpellCarried(string Fighter, string Target, Cause Spell, Cause By) : BattleEvent;

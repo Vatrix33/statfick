@@ -201,6 +201,8 @@ public sealed partial class Battle
             Paid = first.Paid, Rod = first.Rod, Whole = first.Whole, Second = second, Dealt = first.Dealt + also.Dealt, Done = first.Done + also.Done, Surplus = first.Surplus + also.Surplus, Unused = first.Unused + also.Unused,
         };
         both.Struck.UnionWith(first.Struck.Concat(also.Struck));
+        both.JoinHolds(first);
+        both.JoinHolds(also);
         both.Missed.UnionWith(first.Whole!.KeptOff.Keys);
         both.Stopped.UnionWith(first.Stopped.Concat(also.Stopped));
         Happens(both, IsGain, drawn: true);

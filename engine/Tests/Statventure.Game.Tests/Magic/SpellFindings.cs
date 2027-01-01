@@ -445,6 +445,7 @@ static class SpellFindings
         : when == new SpellCondition { HpBelowPercent = when.HpBelowPercent } ? $"if target below {when.HpBelowPercent}% HP"
         : when == new SpellCondition { Defeated = true } ? "if it defeats its target"
         : when == new SpellCondition { Resisted = true } ? "if a boss resists it"
+        : when == new SpellCondition { Resting = true } ? "if it can't be held again yet"
         : "if" + Rest(when);
 
     static string Whom(Spell spell, string? to) => to switch

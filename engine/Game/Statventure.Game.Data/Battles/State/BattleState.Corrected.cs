@@ -26,7 +26,7 @@ public sealed partial record BattleState
     /// <para>No battle: without a hero or without an enemy, with somebody who has no name, no sheet or an id another has, called by
     /// nobody who is there; when it is nobody's turn, or that of one who can't have it; with a number that is none.</para>
     /// <para>Put right: numbers out of their range (the sheets' by <see cref="SheetCorrection"/>); gone are statuses the data no
-    /// longer has, weathers too, what never ends and would hold the battle up, answers nobody can give any more, what went with a barrier that is gone, lines without words, and the items
+    /// longer has, weathers too, what never ends and would hold the battle up, answers nobody can give any more, fields that are nobody's, what went with a barrier, a hold or a field that is gone, lines without words, and the items
     /// the data doesn't know, among the loot and on those whose sheets the battle keeps (GM5-150). A creature or a skill it doesn't know stays and does
     /// nothing: its mod may come back; so do the items on the sheets the save has elsewhere, the hero's (Q11 of Docs/Game/Arms.md).</para>
     /// </summary>
@@ -46,8 +46,11 @@ public sealed partial record BattleState
                 fighters.Add(fighter.Id, fighter.Corrected(rules));
             else
                 return null;
-        // What goes with a barrier that isn't there any more is over.
-        var barriers = fighters.Values.SelectMany(fighter => fighter.Effects.Where(timed => timed.Effect is BattleEffect.TimedBarrier).Select(timed => Battle.TieOf(fighter.Id, timed.Key))).ToHashSet(StringComparer.Ordinal);
+        // A field needs somebody whose it is, and as a weather does one who counts its turns. What holds as long as it lies has to be something.
+        List<BattleField> fields = [.. Fields.Where(field => ids.Contains(field.Caster) && Counts(field.By) && field.Part.While.Count > 0).DistinctBy(field => field.Tie)
+            .Select(field => field with { Ends = Turn(field.Ends, fighters[field.By].Turns), Cast = field.Cast with { Power = Math.Max(0, field.Cast.Power) } })];
+        // What goes with a barrier, a hold, a status or a field that isn't there any more is over.
+        var barriers = fighters.Values.SelectMany(fighter => fighter.Effects.Where(Battle.HasCompany).Select(timed => Battle.TieOf(fighter.Id, timed.Key))).Concat(fields.Select(field => field.Tie)).ToHashSet(StringComparer.Ordinal);
         bool Stays(TimedEffect timed) => timed.With is not { } barrier || barriers.Contains(barrier);
         foreach (var fighter in fighters.Values.Where(fighter => !fighter.Effects.All(Stays)).ToList())
             fighters[fighter.Id] = fighter with { Effects = [.. fighter.Effects.Where(Stays)] };
@@ -86,6 +89,7 @@ public sealed partial record BattleState
                 Loot = Outcome is null or BattleOutcome.Victory ? [.. Spoils.Loot.Where(loot => rules.Items.Get(loot.Item) is not null)] : [],
             },
             Weather = Weather is { } weather ? Known(weather) : null,
+            Fields = fields,
             Page = new()
             {
                 Target = Page.Target is { } target && ids.Contains(target) ? target : null,

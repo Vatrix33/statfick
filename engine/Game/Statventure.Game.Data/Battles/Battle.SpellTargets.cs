@@ -77,8 +77,8 @@ public sealed partial class Battle
         static IEnumerable<Fighter> MostWounded(IEnumerable<Fighter> allies) => allies.Where(ally => !ally.Traits.Inert).OrderBy(ally => ally.Sheet.Hp / Math.Max(1, MaximaOf(ally).Hp)).Take(1);
     }
 
-    // Whether a condition holds for somebody as they were before the spell. Only whether it defeated somebody is asked as it is now: of one it struck themselves, for
-    // anybody else of any of those.
+    // Whether a condition holds for somebody as they were before the spell. Only what it has just done is asked as it is now, whether it defeated somebody, a boss resisted or somebody couldn't be held again yet: of one
+    // it struck themselves, for anybody else of any of those.
     static bool Holds(SpellCondition? condition, Fighter who, Casting cast)
     {
         if (condition is null)
@@ -87,6 +87,7 @@ public sealed partial class Battle
         return (condition.Status is not { } status || StatusOn(was, status) is not null) && (condition.Without is not { } without || StatusOn(was, without) is null)
             && (condition.NoBuff is not true || !was.Effects.Any(IsBuff)) && (condition.HpBelowPercent is not { } share || IsWounded(was, share)) && (condition.Races is not { Count: > 0 } races || IsOfRace(was, races))
             && (condition.AttackKinds is not { Count: > 0 } kinds || cast.At?.Kind is { } kind && Counts(kinds, kind))
+            && (condition.Resisted is not true || cast.Befell(cast.Resisted, who)) && (condition.Resting is not true || cast.Befell(cast.Resting, who))
             && (condition.Defeated is not true || (cast.Struck.Contains(who) ? !who.Alive : cast.Struck.Any(struck => !struck.Alive)));
     }
 
