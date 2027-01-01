@@ -152,7 +152,7 @@ but for what is still open in "What the answers change", below the table:
 | GM5-62 | Stopping a running skill by hand (A8) | no: it runs its turns | free; for 1 AP | `Battle.SkillEnds.cs` | **changed:** yes, free |
 | GM5-63 | An enemy that restores itself fully (A8) | a fifth of its maximum HP, as every healing of an enemy is a fifth | a fifth of what it lacks (old); truly full | `Battle.Health.cs`, `Heal` | as built |
 | GM5-64 | A skill's own damage (A8) | like a spell for resistances and what lowers spells; it can't miss like one, sets off no reaction | wholly a spell; not at all | `Battle.ClassTriggers.cs`, `SkillDamage` | as built |
-| GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `IsEnhancement`, `Spread` | as built |
+| GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `Spread` | as built; since GM7-106 (2027-01-01) a Dispel ends every buff a spell can (`IsBuff`), still no status |
 | GM5-66 | "Can't be chosen while its summon stands", which the drafts drop (A8) | the kind stays, for mods and bosses | it goes | `Battle.Guards.cs`, `IsHidden` | as built |
 | GM5-67 | Animals called by chance (A8) | by level from all the game's creatures (GM9) | the skill names them | `Battle.ClassTriggers.cs`, `CallAnimals` | as built |
 | GM5-68 | Ki and Blood Supplies between battles (A8) | Ki is full at each battle's start, Blood Supplies are kept | both are kept | `Battles/ClassState.cs` | as built |
@@ -809,7 +809,7 @@ In the same folder. A battle now goes from turn to turn by itself; what a fighte
   `PushMeter` moves one forward or back, never past the next turn.
 - **A turn's start, in the old order:** cover ends, Second Wind, the race's own healing, effects that begin now, poison,
   burns, delayed losses, regeneration, the artifacts' healing, a Cleansing Bead's draw, what is over ends, then the AP
-  and what roots, a stagger or traps take off them. Falling anywhere in it is the end of it (GM5-7).
+  and what roots, a stagger, a spell or traps take off them, all of it together (GM7-98). Falling anywhere in it is the end of it (GM5-7).
 - **`TimedEffect`**: a key (the same key replaces), a name, what it does (`BattleEffect`, a closed list in code) and the
   number of the bearer's own turn at whose start it ends. The data's effects are turned into these where they are applied
   (A5, GM7, GM8).
@@ -964,7 +964,7 @@ rule. No spell brings them yet (GM7): the tests call what a cast will call.
   doesn't open that), but a status that does good comes all the same (Blessed, GM5-29); whoever nothing harmful holds on; for
   Shocked and Frozen whoever stands fast; whoever a `StatusWard` that names it guards. They say so (`EffectRefused`). On one who stands fast the third Chill stays a Chill of three stacks.
 - **A turn's start** (`SufferStatuses`), after burns and poisons and before the healing that lasts: Burning and Bleeding in the order
-  they came, then Blessed. What they take meets barriers but no resistance: the hit has met it (GM5-9). The kill is its caster's
+  they came, then Blessed. What they take meets barriers but no resistance: the hit has met it (GM5-9); what its bearer always takes less or more of any damage counts (GM7-77). The kill is its caster's
   (GM5-7), and the caster drinks half of what Bleeding took. Shocked goes with the Action Points it costs (`EndShocks`), so
   it waits through a turn that is lost, as roots do.
 - **Frozen** comes as the third Chill does and takes the Chill's place. The bearer loses its next turn; as that starts, Frozen ends and "Thawed"
