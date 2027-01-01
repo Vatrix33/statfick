@@ -31,7 +31,7 @@ public class WorldStateOracleTests
     {
         if (saved.ValueKind != JsonValueKind.Object)
             return JsonNode.Parse(saved.GetRawText())!;
-        var world = new JsonObject { ["$types"] = new JsonObject { ["world.state"] = 1, ["world.point"] = 1, ["world.carriage"] = 1 } };
+        var world = new JsonObject { ["$types"] = new JsonObject { ["world.state"] = 2, ["world.point"] = 1, ["world.carriage"] = 1 } };
         static JsonNode? Node(JsonElement value) => JsonNode.Parse(value.GetRawText());
         static JsonNode? Id(JsonElement value) => value.ValueKind == JsonValueKind.String ? OldWorldConverter.IdOf(value.GetString()!) : Node(value);
         foreach (var field in saved.EnumerateObject())
@@ -40,6 +40,7 @@ public class WorldStateOracleTests
                 case "minutes": world["minute"] = Node(field.Value); break;
                 case "timeSpeed": world["timeSpeed"] = Node(field.Value); break;
                 case "distanceTraveledKm": world["km"] = Node(field.Value); break;
+                case "lastRestKm": world["lastRestKm"] = Node(field.Value); break;
                 case "regionId": world["region"] = Id(field.Value); break;
                 case "position" or "destination" or "caravans": world[field.Name] = Node(field.Value); break;
                 case "route" when field.Value.ValueKind == JsonValueKind.Object:
@@ -64,7 +65,7 @@ public class WorldStateOracleTests
                     }
                     break;
                 case "carriage": world["carriage"] = Node(field.Value); break;
-                case "continentVersion" or "mapScale" or "lastRestKm" or "encounterTravelMinutes" or "lastChartedRegionId": break;
+                case "continentVersion" or "mapScale" or "encounterTravelMinutes" or "lastChartedRegionId": break;
                 default: throw new InvalidDataException($"a field the port's record has no name for: {field.Name}");
             }
         return world;
@@ -82,9 +83,13 @@ public class WorldStateOracleTests
             position = at;
         var carriage = old.GetProperty("carriage");
         var route = old.GetProperty("route");
+        // Who never rested had 0 kilometres at the last rest.
+        double? rested = old.GetProperty("lastRestKm").GetDouble();
+        if (rested == 0 && corrected.LastRestKm is null)
+            rested = null;
         return new WorldState
         {
-            Minute = old.GetProperty("minutes").GetDouble(), TimeSpeed = old.GetProperty("timeSpeed").GetDouble(), Km = old.GetProperty("distanceTraveledKm").GetDouble(),
+            LastRestKm = rested, Minute = old.GetProperty("minutes").GetDouble(), TimeSpeed = old.GetProperty("timeSpeed").GetDouble(), Km = old.GetProperty("distanceTraveledKm").GetDouble(),
             Region = region.Id, Position = position, OnContinent = region.ToContinent(position),
             Destination = old.GetProperty("destination") is { ValueKind: JsonValueKind.Object } end ? PointOf(end) : null,
             Route = route.ValueKind == JsonValueKind.Array ? [.. route.EnumerateArray().Select(PointOf)] : corrected.Route,

@@ -133,7 +133,7 @@ sealed class PlayWorld : IDisposable
             (settings.CombatAnimations, settings.BattleSpeed, settings.BattlePace) = (setup.Animated, setup.Fast ? BattleSpeed.Instant : BattleSpeed.Normal, setup.Slow ? BattlePace.Slow : BattlePace.Fast);
         });
         Size(setup.Width, setup.Height);
-        S = new ScreensHarness(H, stepTen: true);
+        S = new ScreensHarness(H, stepTen: true, data: true);
         // Every seed has draws of its own.
         for (var i = 0; i < setup.Seed % 1009; i++)
             S.Parts.Random.Next();
@@ -152,8 +152,6 @@ sealed class PlayWorld : IDisposable
         }
         Towns.Busy = () => Session.InBattle;
         Towns.Place = PlaceOf(setup.Place);
-        if (setup.Carriage)
-            Towns.Carriage = new ShopWindow.Horse();
         Battles.Happened += (_, events) =>
         {
             Events.AddRange(events);
@@ -165,7 +163,9 @@ sealed class PlayWorld : IDisposable
         H.Wait(1);
         Alive = Lives();
         SheetHeroes.Open(S, setup.LongNames ? "Ser Alrik Wolframius von und zu Hohenfels-Sturmwacht the Third of That Name" : "Ser Alrik", HeroOf(setup), LookOf(setup.Race));
-        Towns.Learned = _learned;
+        // (Without the world's data there is none, and no carriage for sale.)
+        Session.Change(save => save with { Towns = new() { Recipes = _learned }, World = setup.Carriage ? new() : null });
+        Towns.State = Session.Current!.Towns!;
         switch (setup.First)
         {
             case "battle":
@@ -565,16 +565,14 @@ sealed class PlayWorld : IDisposable
                 drawn.Device.EndFrame(frame);
                 break;
             case "reopen":
-                // The game ended in the middle of the battle, and begun again.
-                if (Setup.Fight == "scene" || Battles.State() is not { } state)
+                // The game ended in the middle of the battle, and begun again. (A scene's has rules of its own, which the game doesn't know.)
+                if (Setup.Fight == "scene" || Session.Battle is null)
                     return false;
-                var (saved, slot, hero) = (RecordSerializer.ToBinary(state), Session.CurrentSlot!, Session.Current!.Hero);
+                var slot = Session.CurrentSlot!;
                 Session.Leave();
                 H.Frame();
                 Session.Open(slot);
-                // (A save that holds its battle will keep its hero as the battle left them, above the sheet's maximum too.)
-                Session.Change(save => save with { Hero = hero });
-                if (!Battles.Reopen(RecordSerializer.FromBinary<BattleState>(saved)))
+                if (Session.Battle is null)
                     throw new InvalidOperationException("the battle can't go on where it was saved");
                 break;
             case "away":
