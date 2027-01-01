@@ -149,6 +149,7 @@ public sealed partial class Battle
         (_summoned, _armorBreaks) = (other._summoned, other._armorBreaks);
         (Outcome, Spoils) = (other.Outcome, other.Spoils);
         (_sky, _set, _air) = (other._sky, other._set, other._air);
+        _fields = other._fields;
     }
 
     static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");

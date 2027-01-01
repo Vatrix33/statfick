@@ -17,7 +17,8 @@ static class SpellRules
     /// <param name="Healing">The same of a healing.</param>
     /// <param name="Deadly">What comes before it could have defeated somebody, or the blow that what it is inside of waits for.</param>
     /// <param name="Resistible">A part before it says how likely a boss resists.</param>
-    readonly record struct Place(SpellPart? Holder, bool Held, bool Summoning, bool Hit, bool Healing, bool Deadly, bool Resistible)
+    /// <param name="Resting">A hold before it can't be put on the same one again for some turns.</param>
+    readonly record struct Place(SpellPart? Holder, bool Held, bool Summoning, bool Hit, bool Healing, bool Deadly, bool Resistible, bool Resting)
     {
         /// <summary>What it is inside of waits for an attack or a spell, so that there is one to be asked about.</summary>
         public bool Attack => Holder is SpellPart.Charge or SpellPart.Trigger { At: SpellPart.Trigger.Struck or SpellPart.Trigger.Missed or SpellPart.Trigger.Hits };
@@ -33,13 +34,14 @@ static class SpellRules
                 var (part, here) = (parts[i], at.Index(i));
                 yield return (here, part, place);
                 var (blow, heals) = (part is SpellPart.Charge or SpellPart.Trigger { At: SpellPart.Trigger.Struck or SpellPart.Trigger.Hurt or SpellPart.Trigger.Hits }, part is SpellPart.Trigger { At: SpellPart.Trigger.Heals });
-                foreach (var inside in Of(part.Parts, here.Field(InsideOf(part)), new(part, part.HoldsWhileItStands, place.Summoning || part is SpellPart.Summon, blow, heals, blow, false)))
+                foreach (var inside in Of(part.Parts, here.Field(InsideOf(part)), new(part, part.HoldsWhileItStands, place.Summoning || part is SpellPart.Summon, blow, heals, blow, false, false)))
                     yield return inside;
                 place = place with
                 {
                     Hit = place.Hit || part is SpellPart.Damage or SpellPart.WeaponAttack, Healing = place.Healing || part is SpellPart.Heal,
                     Deadly = place.Deadly || part is SpellPart.Damage or SpellPart.WeaponAttack or SpellPart.SpendStatus or SpellPart.Defeat,
                     Resistible = place.Resistible || part is SpellPart.PutStatus { BossResistsPercent: not null } or SpellPart.Hold { BossResistsPercent: not null },
+                    Resting = place.Resting || part is SpellPart.Hold { RestTurns: not null },
                 };
             }
         }
@@ -107,6 +109,8 @@ static class SpellRules
                     yield return (when.Field("defeated"), "nothing before it could have defeated anybody");
                 if (condition.Resisted is true && !place.Resistible)
                     yield return (when.Field("resisted"), "no part before it says how likely a boss resists it (bossResistsPercent)");
+                if (condition.Resting is true && !place.Resting)
+                    yield return (when.Field("resting"), "no hold before it can't be put on the same one again for some turns (restTurns)");
                 if (condition.AttackKinds is { Count: > 0 } && !attack)
                     yield return (when.Field("attackKinds"), "it isn't inside a part that waits for an attack (a trigger at struck, missed or hits, or a weapon charge)");
             }

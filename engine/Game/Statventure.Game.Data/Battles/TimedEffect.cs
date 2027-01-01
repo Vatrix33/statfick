@@ -47,10 +47,10 @@ public sealed record TimedEffect([property: Field(1)] string Key, [property: Fie
     [Field(10)] public IReadOnlyList<Aftermath> Aftermath { get; init; } = [];
 
     /// <summary>
-    /// It goes with a barrier (<see cref="Battle.TieOf"/>): as that is used up or its time is over, this is over too, however many turns it would have. None: it stands by itself.
+    /// It goes with a barrier, a hold or a status (<see cref="Battle.TieOf"/>): as that is used up or its time is over, this is over too, however many turns it would have. None: it stands by itself.
     /// </summary>
     [Field(11)] public string? With { get; init; }
 
-    /// <summary>Whether a cure can take it away.</summary>
-    public bool Curable => Effect.Harmful && !Incurable;
+    /// <summary>Whether a cure can take it away: not what goes with something else, which alone can be cured.</summary>
+    public bool Curable => Effect.Harmful && !Incurable && With is null;
 }

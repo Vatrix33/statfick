@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "a1ff822cfd985bcbb1f489125d6efcfe6f7c2ada31f1d4fb7f6d037532d2ecd8",
+  "data": "b46c6842c8b384da7999a13a158df21b41bdb0353f4b69ec4a02969a9ad59ddb",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/arrival": "audio.effect",
@@ -1341,10 +1341,13 @@
     "data/races/wolf": "race",
     "data/spells/1000-seagulls-lightning-damage": "spell",
     "data/spells/absolute-aether-basic-damage": "spell",
+    "data/spells/absolute-spear-ice-damage": "spell",
+    "data/spells/absolute-zero-ice-damage": "spell",
     "data/spells/abyssal-compression-water-damage": "spell",
     "data/spells/abyssal-pressure-water-damage": "spell",
     "data/spells/abyssal-spear-water-damage": "spell",
     "data/spells/abyssal-torrent-water-damage": "spell",
+    "data/spells/aegis-of-faith-holy-support": "spell",
     "data/spells/aerial-riposte-wind-support": "spell",
     "data/spells/aether-cascade-basic-damage": "spell",
     "data/spells/aether-nova-basic-damage": "spell",
@@ -1372,6 +1375,8 @@
     "data/spells/axiom-unbound-basic-damage": "spell",
     "data/spells/backwind-wind-support": "spell",
     "data/spells/ball-lightning-lightning-damage": "spell",
+    "data/spells/bless-weapon-holy-support": "spell",
+    "data/spells/blessing-of-dawn-holy-support": "spell",
     "data/spells/boulder-earth-damage": "spell",
     "data/spells/bubble-shield-water-support": "spell",
     "data/spells/burning-cloak-fire-support": "spell",
@@ -1381,36 +1386,52 @@
     "data/spells/calm-within-wind-support": "spell",
     "data/spells/capacitor-lightning-support": "spell",
     "data/spells/cauterize-fire-support": "spell",
+    "data/spells/celestial-judgment-holy-damage": "spell",
     "data/spells/chain-lightning-lightning-damage": "spell",
     "data/spells/chain-resonance-lightning-damage": "spell",
     "data/spells/cinder-flick-fire-damage": "spell",
     "data/spells/cinder-flood-fire-damage": "spell",
     "data/spells/combustion-fire-damage": "spell",
     "data/spells/conduit-pulse-lightning-damage": "spell",
+    "data/spells/consecrated-ward-holy-support": "spell",
+    "data/spells/consecrated-wave-holy-damage": "spell",
+    "data/spells/contempt-holy-damage": "spell",
     "data/spells/continental-break-earth-damage": "spell",
     "data/spells/control-weather-wind-support": "spell",
     "data/spells/crackle-lightning-damage": "spell",
     "data/spells/crosswind-wind-damage": "spell",
     "data/spells/crown-of-the-open-sky-wind-damage": "spell",
+    "data/spells/cryostasis-ice-support": "spell",
+    "data/spells/crystal-bulwark-ice-support": "spell",
     "data/spells/crystal-shards-earth-damage": "spell",
     "data/spells/cyclone-guard-wind-support": "spell",
+    "data/spells/dawn-shelter-holy-support": "spell",
+    "data/spells/dawnbringer-holy-damage": "spell",
+    "data/spells/dawns-edict-holy-damage": "spell",
+    "data/spells/dawns-shelter-holy-support": "spell",
     "data/spells/deepcurrent-spear-water-damage": "spell",
     "data/spells/deflect-missiles-wind-support": "spell",
     "data/spells/deluge-water-damage": "spell",
+    "data/spells/devoted-aura-holy-support": "spell",
     "data/spells/dispel-magic-basic-support": "spell",
+    "data/spells/divine-restoration-holy-support": "spell",
     "data/spells/dragonbreath-aether-storm-basic-damage": "spell",
     "data/spells/dragonbreath-cinderstorm-fire-damage": "spell",
     "data/spells/dragonbreath-crown-of-embers-fire-damage": "spell",
+    "data/spells/dragonbreath-dawnfire-holy-damage": "spell",
     "data/spells/dragonbreath-drowning-torrent-water-damage": "spell",
     "data/spells/dragonbreath-erode-earth-damage": "spell",
+    "data/spells/dragonbreath-frost-form-ice-damage": "spell",
     "data/spells/dragonbreath-minor-ignition-fire-damage": "spell",
     "data/spells/dragonbreath-razor-gale-wind-damage": "spell",
+    "data/spells/dragonbreath-rimefang-ice-damage": "spell",
     "data/spells/dragonbreath-sky-rupture-wind-damage": "spell",
     "data/spells/dragonbreath-starfire-fire-damage": "spell",
     "data/spells/dragonbreath-storm-of-ages-lightning-damage": "spell",
     "data/spells/dragonbreath-thunder-crown-lightning-damage": "spell",
     "data/spells/dragonbreath-thunder-maw-lightning-damage": "spell",
     "data/spells/dragonbreath-tidal-maw-water-damage": "spell",
+    "data/spells/dragonbreath-winter-dominion-ice-damage": "spell",
     "data/spells/dragonbreath-worldfire-fire-damage": "spell",
     "data/spells/drowning-depths-water-damage": "spell",
     "data/spells/earthen-wall-earth-support": "spell",
@@ -1420,6 +1441,7 @@
     "data/spells/ember-brand-fire-damage": "spell",
     "data/spells/ember-lance-fire-damage": "spell",
     "data/spells/eternal-spring-water-support": "spell",
+    "data/spells/everfrost-spike-ice-damage": "spell",
     "data/spells/eye-of-the-gale-wind-support": "spell",
     "data/spells/fault-breaker-earth-damage": "spell",
     "data/spells/faultline-burst-earth-damage": "spell",
@@ -1433,31 +1455,68 @@
     "data/spells/forecast-lightning-support": "spell",
     "data/spells/fortress-of-stone-earth-support": "spell",
     "data/spells/fracture-the-law-basic-damage": "spell",
+    "data/spells/freezing-spray-ice-damage": "spell",
     "data/spells/fresh-breeze-wind-support": "spell",
+    "data/spells/frost-armor-ice-support": "spell",
+    "data/spells/frost-nip-ice-damage": "spell",
+    "data/spells/frost-nova-ice-damage": "spell",
+    "data/spells/frost-prison-ice-damage": "spell",
+    "data/spells/frost-shard-ice-damage": "spell",
+    "data/spells/frost-weapon-ice-support": "spell",
+    "data/spells/frozen-ground-ice-support": "spell",
+    "data/spells/frozen-mercy-ice-support": "spell",
+    "data/spells/frozen-sanctuary-ice-support": "spell",
+    "data/spells/frozen-tomb-ice-damage": "spell",
     "data/spells/gale-lance-wind-damage": "spell",
     "data/spells/gale-rush-wind-support": "spell",
     "data/spells/gale-spear-wind-damage": "spell",
     "data/spells/gale-step-wind-support": "spell",
+    "data/spells/genesis-dawn-holy-damage": "spell",
+    "data/spells/glacial-eclipse-ice-damage": "spell",
+    "data/spells/glacial-lance-ice-damage": "spell",
+    "data/spells/glacial-prison-ice-damage": "spell",
+    "data/spells/glacial-silence-ice-damage": "spell",
+    "data/spells/glacial-spear-ice-damage": "spell",
+    "data/spells/glacier-crash-ice-damage": "spell",
     "data/spells/glyph-of-exposure-basic-damage": "spell",
     "data/spells/grand-mana-ward-basic-support": "spell",
     "data/spells/grand-resonance-basic-damage": "spell",
     "data/spells/granite-bulwark-earth-support": "spell",
+    "data/spells/greater-heal-holy-support": "spell",
     "data/spells/grounding-lightning-support": "spell",
+    "data/spells/hail-curtain-ice-damage": "spell",
+    "data/spells/hallowed-ground-holy-support": "spell",
+    "data/spells/hallowed-refuge-holy-support": "spell",
+    "data/spells/hallowed-strike-holy-damage": "spell",
     "data/spells/healing-mist-water-support": "spell",
     "data/spells/hellfire-pillar-fire-damage": "spell",
     "data/spells/hellfire-wave-fire-damage": "spell",
+    "data/spells/holy-bolt-holy-damage": "spell",
+    "data/spells/holy-target-holy-damage": "spell",
     "data/spells/hurricane-choir-wind-damage": "spell",
+    "data/spells/ice-block-ice-support": "spell",
+    "data/spells/ice-bolt-ice-damage": "spell",
+    "data/spells/ice-mirror-ice-support": "spell",
+    "data/spells/ice-shield-ice-support": "spell",
+    "data/spells/icebound-aegis-ice-support": "spell",
+    "data/spells/icicle-volley-ice-damage": "spell",
+    "data/spells/icy-burst-ice-damage": "spell",
     "data/spells/immolate-fire-support": "spell",
     "data/spells/inferno-orb-fire-damage": "spell",
     "data/spells/inferno-strike-fire-damage": "spell",
+    "data/spells/judgment-of-noon-holy-damage": "spell",
     "data/spells/judgment-of-the-storm-king-lightning-damage": "spell",
     "data/spells/knocked-earth-damage": "spell",
+    "data/spells/last-grace-holy-support": "spell",
     "data/spells/lesser-cascade-water-damage": "spell",
+    "data/spells/lesser-heal-holy-support": "spell",
+    "data/spells/lesser-restoration-holy-support": "spell",
     "data/spells/life-current-water-support": "spell",
     "data/spells/lightning-bolt-lightning-damage": "spell",
     "data/spells/lightning-form-lightning-support": "spell",
     "data/spells/lightning-rod-lightning-support": "spell",
     "data/spells/lightning-spear-lightning-damage": "spell",
+    "data/spells/luminous-verdict-holy-damage": "spell",
     "data/spells/magic-shield-basic-support": "spell",
     "data/spells/magnetize-lightning-damage": "spell",
     "data/spells/mana-bastion-basic-support": "spell",
@@ -1474,14 +1533,19 @@
     "data/spells/mantlebreaker-earth-damage": "spell",
     "data/spells/mending-current-water-support": "spell",
     "data/spells/mending-spring-water-support": "spell",
+    "data/spells/mending-vow-holy-support": "spell",
+    "data/spells/mercy-of-the-sun-holy-support": "spell",
     "data/spells/meteor-spire-earth-damage": "spell",
     "data/spells/minor-boost-wind-support": "spell",
+    "data/spells/minor-cold-ice-support": "spell",
     "data/spells/minor-firewall-fire-damage": "spell",
     "data/spells/minor-fortify-earth-support": "spell",
+    "data/spells/minor-ward-holy-support": "spell",
     "data/spells/mountain-crusher-earth-damage": "spell",
     "data/spells/mountain-shelter-earth-support": "spell",
     "data/spells/mudslide-earth-damage": "spell",
     "data/spells/null-star-basic-damage": "spell",
+    "data/spells/numbing-frost-ice-damage": "spell",
     "data/spells/obsidian-pillar-earth-damage": "spell",
     "data/spells/obsidian-spire-earth-damage": "spell",
     "data/spells/ocean-s-mercy-water-support": "spell",
@@ -1490,11 +1554,13 @@
     "data/spells/overcharge-cannon-basic-damage": "spell",
     "data/spells/pebble-shot-earth-damage": "spell",
     "data/spells/pebble-spray-earth-damage": "spell",
+    "data/spells/permafrost-torrent-ice-damage": "spell",
     "data/spells/petrifying-grasp-earth-damage": "spell",
     "data/spells/phoenix-mantle-fire-support": "spell",
     "data/spells/phoenix-renewal-fire-support": "spell",
     "data/spells/phoenix-spear-fire-damage": "spell",
     "data/spells/phoenix-ward-fire-support": "spell",
+    "data/spells/piercing-radiance-holy-damage": "spell",
     "data/spells/power-shot-basic-damage": "spell",
     "data/spells/pressure-vortex-wind-damage": "spell",
     "data/spells/pressure-wave-water-damage": "spell",
@@ -1504,31 +1570,45 @@
     "data/spells/quake-hammer-earth-damage": "spell",
     "data/spells/quick-drill-earth-damage": "spell",
     "data/spells/quick-gust-wind-damage": "spell",
+    "data/spells/radiant-burst-holy-damage": "spell",
+    "data/spells/radiant-judgment-holy-damage": "spell",
+    "data/spells/radiant-seal-holy-support": "spell",
+    "data/spells/radiant-spear-holy-damage": "spell",
     "data/spells/raging-storm-lightning-damage": "spell",
     "data/spells/rainveil-water-support": "spell",
     "data/spells/razor-squall-wind-damage": "spell",
     "data/spells/recursion-basic-support": "spell",
     "data/spells/reinforce-basic-support": "spell",
+    "data/spells/reprimand-holy-damage": "spell",
     "data/spells/reservoir-blessing-water-support": "spell",
     "data/spells/restoration-tide-water-support": "spell",
+    "data/spells/resurrection-holy-support": "spell",
+    "data/spells/rime-spike-ice-damage": "spell",
     "data/spells/riptide-water-damage": "spell",
     "data/spells/rock-body-earth-support": "spell",
     "data/spells/rock-bolt-earth-damage": "spell",
+    "data/spells/sacred-flame-holy-damage": "spell",
+    "data/spells/sanctuary-hymn-holy-support": "spell",
     "data/spells/sandblast-earth-damage": "spell",
     "data/spells/seablade-water-damage": "spell",
     "data/spells/searing-ray-fire-damage": "spell",
     "data/spells/seismic-cathedral-earth-damage": "spell",
     "data/spells/seismic-charge-earth-support": "spell",
     "data/spells/seismic-crown-earth-damage": "spell",
+    "data/spells/seraphic-lance-holy-damage": "spell",
+    "data/spells/seraphic-shelter-holy-support": "spell",
     "data/spells/shattered-earth-earth-damage": "spell",
+    "data/spells/shatterstorm-ice-damage": "spell",
     "data/spells/sky-cutter-wind-damage": "spell",
     "data/spells/sky-scythe-wind-damage": "spell",
     "data/spells/skyfall-chorus-wind-damage": "spell",
     "data/spells/skyglass-spear-wind-damage": "spell",
     "data/spells/skyward-rush-wind-damage": "spell",
     "data/spells/smoke-screen-fire-support": "spell",
+    "data/spells/solar-condemnation-holy-damage": "spell",
     "data/spells/solar-lance-fire-damage": "spell",
     "data/spells/solar-pike-fire-damage": "spell",
+    "data/spells/solar-verdict-holy-damage": "spell",
     "data/spells/soothing-rain-water-support": "spell",
     "data/spells/spark-lightning-damage": "spell",
     "data/spells/spell-bolt-basic-damage": "spell",
@@ -1551,16 +1631,20 @@
     "data/spells/storm-dominion-lightning-damage": "spell",
     "data/spells/storm-front-wind-damage": "spell",
     "data/spells/stormchain-lightning-damage": "spell",
+    "data/spells/sudden-spike-ice-damage": "spell",
     "data/spells/suffocate-wind-damage": "spell",
     "data/spells/summon-earth-elemental-earth-summon": "spell",
     "data/spells/summon-fire-elemental-fire-summon": "spell",
     "data/spells/summon-fire-spirit-fire-summon": "spell",
+    "data/spells/summon-golden-dragon-holy-summon": "spell",
     "data/spells/summon-greater-earth-spirit-earth-summon": "spell",
     "data/spells/summon-greater-fire-spirit-fire-summon": "spell",
     "data/spells/summon-greater-water-spirit-water-summon": "spell",
+    "data/spells/summon-ice-elemental-ice-summon": "spell",
     "data/spells/summon-imp-retinue-dark-summon": "spell",
     "data/spells/summon-lightning-elemental-lightning-summon": "spell",
     "data/spells/summon-mana-golem-basic-summon": "spell",
+    "data/spells/summon-radiant-sentinel-holy-summon": "spell",
     "data/spells/summon-stone-giant-earth-summon": "spell",
     "data/spells/summon-storm-elemental-lightning-summon": "spell",
     "data/spells/summon-storm-roc-wind-summon": "spell",
@@ -1583,6 +1667,7 @@
     "data/spells/tempest-veil-wind-damage": "spell",
     "data/spells/tempest-wind-damage": "spell",
     "data/spells/the-first-flame-fire-damage": "spell",
+    "data/spells/the-unending-winter-ice-damage": "spell",
     "data/spells/thunder-judgment-lightning-damage": "spell",
     "data/spells/thunderbolt-ascendant-lightning-damage": "spell",
     "data/spells/thunderbolt-of-talos-lightning-unique": "spell",
@@ -1601,25 +1686,31 @@
     "data/spells/turn-to-stone-earth-damage": "spell",
     "data/spells/twister-wind-damage": "spell",
     "data/spells/undertow-spear-water-damage": "spell",
+    "data/spells/verdict-of-light-holy-damage": "spell",
     "data/spells/volt-pike-lightning-damage": "spell",
     "data/spells/voltage-spike-lightning-damage": "spell",
     "data/spells/vulcanic-charge-fire-unique": "spell",
     "data/spells/war-horn-basic-unique": "spell",
+    "data/spells/ward-of-light-holy-support": "spell",
     "data/spells/water-bolt-water-damage": "spell",
     "data/spells/water-prison-water-damage": "spell",
     "data/spells/wellspring-water-support": "spell",
     "data/spells/wheel-of-the-year-nature-unique": "spell",
     "data/spells/whirlwind-wind-damage": "spell",
     "data/spells/whistling-wind-wind-support": "spell",
+    "data/spells/whiteout-veil-ice-support": "spell",
     "data/spells/wind-bolt-wind-damage": "spell",
     "data/spells/wind-shear-wind-damage": "spell",
     "data/spells/windwalk-wind-support": "spell",
     "data/spells/wings-of-the-phoenix-fire-support": "spell",
+    "data/spells/winters-embrace-ice-support": "spell",
+    "data/spells/winters-needle-ice-damage": "spell",
     "data/spells/world-s-weight-earth-damage": "spell",
     "data/spells/worldheart-bastion-earth-support": "spell",
     "data/spells/wrath-bolt-lightning-damage": "spell",
     "data/spells/zephyr-execution-wind-damage": "spell",
     "data/spells/zephyr-touch-wind-support": "spell",
+    "data/spells/zero-horizon-ice-damage": "spell",
     "data/springs/bust": "spring.preset",
     "data/springs/flail-chain-abyss": "spring.preset",
     "data/springs/flail-chain-dwarven": "spring.preset",
@@ -65870,6 +65961,30 @@
       }
     },
     {
+      "path": "data/spells/absolute-spear-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/absolute-zero-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/abyssal-compression-water-damage",
       "own": [],
       "added": [],
@@ -66110,6 +66225,32 @@
       }
     },
     {
+      "path": "data/spells/bless-weapon-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/blessing-of-dawn-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/boulder-earth-damage",
       "own": [],
       "added": [],
@@ -66207,6 +66348,20 @@
       }
     },
     {
+      "path": "data/spells/celestial-judgment-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/chain-lightning-lightning-damage",
       "own": [],
       "added": [],
@@ -66267,6 +66422,34 @@
       }
     },
     {
+      "path": "data/spells/consecrated-ward-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/consecrated-wave-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/continental-break-earth-damage",
       "own": [],
       "added": [],
@@ -66316,6 +66499,35 @@
       }
     },
     {
+      "path": "data/spells/dawnbringer-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning",
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dawns-edict-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/deepcurrent-spear-water-damage",
       "own": [],
       "added": [],
@@ -66334,6 +66546,32 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/devoted-aura-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/divine-restoration-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed",
+          "data/battle/statuses/hexed",
+          "data/battle/statuses/withered"
         ],
         "folders": [],
         "everything": false
@@ -66376,12 +66614,36 @@
       }
     },
     {
+      "path": "data/spells/dragonbreath-dawnfire-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/dragonbreath-drowning-torrent-water-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-frost-form-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false
@@ -66406,6 +66668,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-rimefang-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false
@@ -66478,6 +66752,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/dragonbreath-winter-dominion-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false
@@ -66562,6 +66848,19 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/everfrost-spike-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
         ],
         "folders": [],
         "everything": false
@@ -66676,6 +66975,19 @@
       }
     },
     {
+      "path": "data/spells/freezing-spray-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/fresh-breeze-wind-support",
       "own": [],
       "added": [],
@@ -66683,6 +66995,116 @@
         "paths": [
           "data/battle/statuses/chilled",
           "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-armor-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-nip-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-nova-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-prison-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-shard-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frost-weapon-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frozen-ground-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frozen-mercy-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/frozen-tomb-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
         ],
         "folders": [],
         "everything": false
@@ -66701,6 +67123,94 @@
       }
     },
     {
+      "path": "data/spells/genesis-dawn-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacial-eclipse-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacial-lance-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacial-prison-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacial-silence-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacial-spear-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/glacier-crash-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/glyph-of-exposure-basic-damage",
       "own": [],
       "added": [],
@@ -66713,12 +67223,77 @@
       }
     },
     {
+      "path": "data/spells/greater-heal-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/grounding-lightning-support",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/shocked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hail-curtain-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hallowed-ground-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed",
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hallowed-refuge-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/hallowed-strike-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -66750,12 +67325,85 @@
       }
     },
     {
+      "path": "data/spells/holy-bolt-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/hurricane-choir-wind-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ice-bolt-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ice-shield-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/icebound-aegis-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/icicle-volley-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding",
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/icy-burst-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false
@@ -66780,6 +67428,20 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/judgment-of-noon-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -66822,6 +67484,31 @@
       }
     },
     {
+      "path": "data/spells/lesser-heal-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/lesser-restoration-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/hexed",
+          "data/battle/statuses/withered"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/lightning-bolt-lightning-damage",
       "own": [],
       "added": [],
@@ -66840,6 +67527,20 @@
       "reads": {
         "paths": [
           "data/battle/statuses/shocked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/luminous-verdict-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -66906,12 +67607,38 @@
       }
     },
     {
+      "path": "data/spells/minor-cold-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/minor-firewall-fire-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/minor-ward-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -66954,6 +67681,18 @@
       }
     },
     {
+      "path": "data/spells/numbing-frost-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/ocean-without-shores-water-support",
       "own": [],
       "added": [],
@@ -66984,6 +67723,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/permafrost-torrent-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false
@@ -67022,6 +67773,20 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/piercing-radiance-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -67076,6 +67841,32 @@
       }
     },
     {
+      "path": "data/spells/radiant-judgment-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/radiant-seal-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/hexed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/raging-storm-lightning-damage",
       "own": [],
       "added": [],
@@ -67114,6 +67905,19 @@
       }
     },
     {
+      "path": "data/spells/rime-spike-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/riptide-water-damage",
       "own": [],
       "added": [],
@@ -67145,6 +67949,33 @@
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/sacred-flame-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning",
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/sanctuary-hymn-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
         ],
         "folders": [],
         "everything": false
@@ -67212,12 +68043,49 @@
       }
     },
     {
+      "path": "data/spells/seraphic-lance-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/seraphic-shelter-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/shattered-earth-earth-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/cracked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/shatterstorm-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
         ],
         "folders": [],
         "everything": false
@@ -67249,6 +68117,20 @@
       }
     },
     {
+      "path": "data/spells/solar-condemnation-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/solar-lance-fire-damage",
       "own": [],
       "added": [],
@@ -67267,6 +68149,20 @@
       "reads": {
         "paths": [
           "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/solar-verdict-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
         ],
         "folders": [],
         "everything": false
@@ -67454,6 +68350,18 @@
       }
     },
     {
+      "path": "data/spells/sudden-spike-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/summon-earth-elemental-earth-summon",
       "own": [],
       "added": [],
@@ -67526,6 +68434,18 @@
       }
     },
     {
+      "path": "data/spells/summon-ice-elemental-ice-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/summon-lightning-elemental-lightning-summon",
       "own": [],
       "added": [],
@@ -67544,6 +68464,18 @@
       "reads": {
         "paths": [
           "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/summon-radiant-sentinel-holy-summon",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
         ],
         "folders": [],
         "everything": false
@@ -67694,6 +68626,18 @@
       }
     },
     {
+      "path": "data/spells/the-unending-winter-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/thunderclap-lightning-damage",
       "own": [],
       "added": [],
@@ -67827,12 +68771,38 @@
       }
     },
     {
+      "path": "data/spells/verdict-of-light-holy-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/races/demon",
+          "data/races/devil",
+          "data/races/undead"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
       "path": "data/spells/voltage-spike-lightning-damage",
       "own": [],
       "added": [],
       "reads": {
         "paths": [
           "data/battle/statuses/shocked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/ward-of-light-holy-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/blessed"
         ],
         "folders": [],
         "everything": false
@@ -67905,6 +68875,42 @@
       "reads": {
         "paths": [
           "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/winters-embrace-ice-support",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/winters-needle-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/spells/zero-horizon-ice-damage",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false

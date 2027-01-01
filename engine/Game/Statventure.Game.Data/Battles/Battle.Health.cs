@@ -139,7 +139,7 @@ public sealed partial class Battle
     double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false, double leaves = 0, bool shared = false)
     {
         amount = Math.Max(0, Math.Floor(amount));
-        if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0)
+        if (amount == 0 || !fighter.Alive || fighter.Sheet.Hp <= leaves && fighter.BarrierTotal == 0 || IsSheltered(fighter))
             return 0;
         if (!pastGuards && TakeBurden(fighter, amount) is { } burden)
         {

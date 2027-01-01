@@ -55,5 +55,7 @@ battle.effect 1 union
   61 battle.effect.images
   62 battle.effect.draw-spells
   63 battle.effect.link
+  79 battle.effect.cowering
+  80 battle.effect.rest
   89 battle.effect.stands
   90 battle.effect.each-hit-flat

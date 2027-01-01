@@ -81,12 +81,12 @@ public sealed partial class Battle
         Afflict(one, turns is null ? timed with { Ends = null } : timed, source);
     }
 
-    // The place of a part among those of its cast that wait, those that go with a barrier too: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back
+    // The place of a part among those of its cast that wait, those that go with a barrier or a hold too: what the same spell leaves on one fighter more than once lies side by side by it, with what has come back
     // to its caster too.
     static int PlaceOf(Casting cast, SpellPart part)
     {
         static bool IsIn(SpellPart part, SpellPart one) => ReferenceEquals(part, one) || Left(one).Any(left => ReferenceEquals(left, part));
-        static IEnumerable<SpellPart> Left(SpellPart one) => one is SpellPart.Barrier barrier ? (barrier.While ?? []).SelectMany(Left) : Remains(one) ? [one] : [];
+        static IEnumerable<SpellPart> Left(SpellPart one) => CompanyOf(one) is { Count: > 0 } company ? company.SelectMany(Left) : Remains(one) ? [one] : [];
         var at = cast.Parts.TakeWhile(other => !IsIn(part, other)).Count();
         var before = cast.Places?[at] ?? cast.Parts.Take(at).Sum(other => Left(other).Count());
         // (A strike that comes back alone is none of its cast's, and leaves nothing.)
@@ -102,7 +102,7 @@ public sealed partial class Battle
     // ---------- Moments ----------
 
     /// <summary>
-    /// A moment comes for somebody: what waits on them for it plays, what came first first, then what one who was called holds for them. The fallen do nothing (GM5-7) but what
+    /// A moment comes for somebody: what waits on them for it plays, what came first first, then what a field and what one who was called holds for them. The fallen do nothing (GM5-7) but what
     /// they do as they fall, and nobody answers one who has fallen.
     /// </summary>
     /// <param name="amount">What the blow or the spell took, or what was healed: what a share of it is a share of.</param>
@@ -132,6 +132,7 @@ public sealed partial class Battle
             PlayAt(cast, moment, amount);
             _playing.Remove(name);
         }
+        AtMomentOfFields(bearer, moment, other, kind, amount, only);
         AtMomentOfOthers(bearer, moment, other, kind, amount, only);
     }
 

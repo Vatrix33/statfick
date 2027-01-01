@@ -1,0 +1,9 @@
+battle.field 1
+  1 spell: string (required)
+  2 name: string (required)
+  3 part: spell.field (required)
+  4 cast: battle.cast (required)
+  5 caster: string (required)
+  6 side: enum int32 {party = 0, enemies = 1} (required)
+  7 by: string (required)
+  8 ends: int32 (required)

@@ -568,6 +568,8 @@ public partial class SpellPartsTests
             ["Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns, never the last HP"] = "Immolate: hp-price: 3 % of max. HP, start of each of caster's turns, 3 turns",
             // A boss that resists being turned to stone is Cracked at once (GM7-71).
             ["Turn to Stone: Cracked: the target, always, 2 stacks, 3 t, if a boss resists it"] = null,
+            // So is one that can't be petrified again yet (GM7-74).
+            ["Turn to Stone: Cracked: the target, always, 2 stacks, 3 t, if it can't be held again yet"] = null,
             // "Each enemy it strikes" is the second one too, whom its arc strikes.
             ["Summon - Lightning Elemental: Shocked: whom the summon strikes second, 40 %"] = null,
             // Every one it strikes: the survey names whose Frozen ends only by their being Frozen.

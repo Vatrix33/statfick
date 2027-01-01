@@ -220,6 +220,8 @@ public sealed partial class Battle
             AnswerHit(hit, target, lost);
         if (lost > 0)
             ClassesAnswer(hit, target, lost, saver, ender);
+        if (!stopped)
+            Wake(target);
         Settle(target, hit.Elements, hit.By);
         if (hit.Kind == HitKind.Spell)
             SpringTraps(hit.By, target);

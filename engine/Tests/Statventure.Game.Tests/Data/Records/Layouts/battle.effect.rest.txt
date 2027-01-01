@@ -1,0 +1,2 @@
+battle.effect.rest 1
+  1 from: string (required)

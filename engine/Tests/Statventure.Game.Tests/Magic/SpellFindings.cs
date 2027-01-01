@@ -541,6 +541,7 @@ static class SpellFindings
         : when == new SpellCondition { Defeated = true } ? "if it defeats its target"
         : when == new SpellCondition { Resisted = true } ? "if a boss resists it"
         : when.AttackKinds is [var kind] && when == new SpellCondition { AttackKinds = when.AttackKinds } ? $"{kind} only"
+        : when == new SpellCondition { Resting = true } ? "if it can't be held again yet"
         : "if" + Rest(when);
 
     static string Whom(Spell spell, string? to) => to switch

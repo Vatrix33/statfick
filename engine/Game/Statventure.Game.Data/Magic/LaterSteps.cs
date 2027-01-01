@@ -14,15 +14,14 @@ static class LaterSteps
     /// <summary>The kinds of parts.</summary>
     public static IReadOnlyDictionary<Type, string> Kinds { get; } = By(
         ("A12", [typeof(SpellPart.RiseAgain), typeof(SpellPart.Revive), typeof(SpellPart.Defeat)]),
-        ("A13", [typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
+        ("A13", [typeof(SpellPart.Dominate), typeof(SpellPart.Puppet), typeof(SpellPart.ShadowClone), typeof(SpellPart.Shape)]),
         ("A21", [typeof(SpellPart.Weather)]),
         // A boss's own: Nygheir's wounds and the storm of Talos.
         ("GM13", [typeof(SpellPart.SealWound), typeof(SpellPart.StormSurge)]));
 
     /// <summary>The effects a <see cref="SpellPart.Lasting"/> can hold that the battle puts on nobody for a while: those only spells have, and those that until now somebody only had by race, class or what is worn.</summary>
     public static IReadOnlyDictionary<Type, string> Effects { get; } = By(
-        ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]),
-        ("A13", [typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait)]));
+        ("A12", [typeof(DefeatChanceTimes), typeof(IncomingDefeatChanceTimes), typeof(DefeatImmune)]));
 
     static Dictionary<Type, string> By(params (string Step, Type[] Kinds)[] steps) =>
         steps.SelectMany(step => step.Kinds.Select(kind => (kind, step.Step))).ToDictionary(one => one.kind, one => one.Step);
@@ -35,20 +34,9 @@ static class LaterSteps
         SpellPart.Summon { FromFallen: true } => "A12",
         // What waits for a step of its own is named by that alone.
         SpellPart.Summon { While: { } held } when held.Any(one => Of(one) is null && !Battle.CanHold(one)) => "GM9",
-        // What a status brings for as long as it lasts, or as it ends.
-        SpellPart.PutStatus { While.Count: > 0 } or SpellPart.PutStatus { BossResistsPercent: not null } => "A13",
         SpellPart.Lasting lasting => Effects.GetValueOrDefault(lasting.Effect.GetType()),
         _ => null,
-    } ?? Asked(part).Select(Of).OfType<string>().FirstOrDefault() ?? (SpellRules.MoreOf(part).Any(more => more.Per == SpellMore.EnemiesDefeated) ? "A12" : null);
-
-    // The conditions it asks itself.
-    static IEnumerable<SpellCondition> Asked(SpellPart part) => SpellRules.MoreOf(part).Select(more => more.When).Prepend(part.When).OfType<SpellCondition>();
-
-    static string? Of(SpellCondition condition) => condition switch
-    {
-        { Resisted: true } => "A13",
-        _ => null,
-    };
+    } ?? (SpellRules.MoreOf(part).Any(more => more.Per == SpellMore.EnemiesDefeated) ? "A12" : null);
 
     /// <summary>The steps a cast waits for: what the spell costs beside AP, Mana and HP, and each of the <paramref name="parts"/> it would play, with those inside.</summary>
     public static IReadOnlyList<string> Of(Spell spell, IReadOnlyList<SpellPart> parts)

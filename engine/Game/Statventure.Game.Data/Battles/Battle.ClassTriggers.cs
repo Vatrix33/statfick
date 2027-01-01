@@ -101,7 +101,7 @@ public sealed partial class Battle
                 {
                     fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, helpful))];
                     Tell(new EffectDispelled(fighter.Id, helpful, cause));
-                    if (helpful.Effect is BattleEffect.TimedBarrier)
+                    if (HasCompany(helpful))
                         EndCompany(fighter, helpful.Key, last);
                     if (ChangesMaxHp(helpful))
                         LoseSurplus(fighter, Of(helpful));
