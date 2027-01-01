@@ -155,6 +155,15 @@ public sealed partial class Battle
         return true;
     }
 
+    /// <summary>What lets a status be full sooner has come over a fighter (GM7-110): one that has as many stacks by now turns at once, not at its next. Who did it is whose effect that is.</summary>
+    void FillUp(Fighter fighter, string? by, Cause cause)
+    {
+        // Who has them all and didn't turn can't, and has said so.
+        foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.Status status && status.Stacks < status.Kind.MostStacks).ToList())
+            if (fighter.Alive)
+                Becomes(fighter, timed with { By = by }, cause);
+    }
+
     // A turn starts: first what takes HP, then what gives it.
     void SufferStatuses(Fighter fighter)
     {

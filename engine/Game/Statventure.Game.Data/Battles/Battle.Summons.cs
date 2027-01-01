@@ -85,7 +85,11 @@ public sealed partial class Battle
         foreach (var caller in RecipientsOf(cast, call))
             for (var one = 0; one < call.Count && HasRoom(caller, cast.Cause.Id, call); one++)
                 if ((call.Chance is not { } chance || Roll(chance)) && Summon(caller, call.Creature, 100, cast.Cause, spell: (cast, at)))
+                {
                     _arrived.Add(IdOfSummon(_summoned));
+                    foreach (var fighter in _fighters.ToList())
+                        FillUp(fighter, cast.Caster.Id, cast.Cause);
+                }
     }
 
     // Whether one more would come: into the battle at all, and of this spell's.

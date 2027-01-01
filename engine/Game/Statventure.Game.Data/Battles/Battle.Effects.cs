@@ -26,6 +26,8 @@ public sealed partial class Battle
         Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });
         if (ChangesMaxHp(effect))
             LoseSurplus(fighter, Of(effect));
+        if (effect.Effect is BattleEffect.Held { Effect: StatusFullAt })
+            FillUp(fighter, effect.By, Of(effect));
         return true;
     }
 

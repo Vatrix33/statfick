@@ -266,6 +266,8 @@ comes back with the mod.
 | GM7-107 | Table L7 lets every hit and spell of a called creature grow with the power of the spell that called it. Also what hurts later without a strike of its own: the answer of its Burning Cloak, damage at an enemy's turns (Volt Pike, Suffocate), what a weapon charge adds to its blow? | **no, only its strikes** · the answers and the damage at an enemy's turns, no charge · all of them | as recommended | A14 |
 | GM7-108 | A Lightning spell meant for somebody else leaps by Electrocute to one with a guard against spells (Spellstop, Arcane Reversal). What does the guard do? | **it waits for a spell that is meant for them, and the leap strikes** · it keeps the leap off or turns it back, and is used up (where the spell was meant for both, it does so anyway) | as recommended | A11 |
 | GM7-109 | Dawn Shelter: "the first blow that would defeat them leaves them at 1 HP instead and heals them". What is such a blow? | **any damage, a Burning or a poison too** · only an attack or a spell | as recommended | A11 |
+| GM7-110 | While the Ice Elemental stands, enemies freeze at two stacks of Chill. One has two already as it is summoned? | **freezes at once** · only at their next Chill | as recommended | A14 |
+| GM7-111 | Rime Spike "always Chills the target, and a Frozen target shatters". Is one who has just been shattered Chilled too? | **no, as with Glacial Lance: nobody Frozen takes a Chill** · yes, one stack, as the ice is gone by then | as recommended | A6 |
 
 ### Earlier decisions that bind GM7
 
@@ -392,7 +394,7 @@ Each is settled by a decision, an approved draft or the old game's own rule. The
 
 ## Open questions
 
-GM7-1 to GM7-109 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
+GM7-1 to GM7-111 are answered ("Decisions", the last on 2027-01-01). What a step finds is asked then and added here. None is open.
 
 ## What exists (checked against the code, 2026-12-25)
 
@@ -2141,7 +2143,7 @@ Whom a spell calls fights with its power now: the kind `Summon` and the four eff
 - `HealingOf` adds what the healer's hits and healings are larger by; `BlowOf`, the spells' strikes and the classes' skills the same.
 - `AtMoment` goes on to what the others hold for its bearer, and plays "falls" for one that has fallen.
 - `HealingFactor` takes what lasts on the healer (`HealingGivenPercent`) beside what they wear.
-- A status turns into the next at the smallest number of stacks anything on its bearer says (`StatusFullAt`).
+- A status turns into the next at the smallest number of stacks anything on its bearer says (`StatusFullAt`). Whoever has as many already as the creature comes, or as such an effect is laid on them, turns at once, by whoever brought it (GM7-110; `FillUp`, `Battle.Statuses.cs`).
 
 **Numbers given out:** `battle.effect` 89 (`Stands`), 90 (`EachHitFlat`), `battle.fighter` 44 (`CalledWith`), all in version 1 (GM7-P12). The layouts of `battle.effect`, `battle.fighter` and the two new kinds and the fixture `battle.state/every-part` are recorded anew. The rest of A14's are free: `battle.effect` 91 to 95, `effect` 260 to 264, `battle.fighter` 45 to 47, `battle.state` 18, `battle.traits` 25 and 26, `battle.tally` 23 and 24.
 
