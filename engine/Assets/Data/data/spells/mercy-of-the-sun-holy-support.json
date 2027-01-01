@@ -1,0 +1,58 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.heal": 1,
+    "spell.cure": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.debuff-immune": 1
+  },
+  "name": "Mercy of the Sun",
+  "element": "holy",
+  "tier": 5,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 76,
+  "priceSilver": 8800,
+  "power": {
+    "base": 18,
+    "primary": "wisdom",
+    "primaryRatio": 1.04,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.3
+  },
+  "parts": [
+    {
+      "$type": "spell.heal",
+      "to": "ally",
+      "percent": 100,
+      "maxHpPercent": 15
+    },
+    {
+      "$type": "spell.cure",
+      "to": "ally",
+      "amount": 1
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "ally",
+      "effect": {
+        "$type": "effect.debuff-immune"
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Pour the sun's mercy on yourself or an ally: {power} HP plus {maxHp} of maximum HP restored, one debuff removed, and no new debuff can take hold for {turns} turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2290
+}

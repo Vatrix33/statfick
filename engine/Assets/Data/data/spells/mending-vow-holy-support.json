@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.trigger": 1,
+    "spell.heal": 1
+  },
+  "name": "Mending Vow",
+  "element": "holy",
+  "tier": 3,
+  "kind": "support",
+  "target": "other-ally",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 13,
+    "primary": "wisdom",
+    "primaryRatio": 0.77,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.22
+  },
+  "parts": [
+    {
+      "$type": "spell.trigger",
+      "to": "ally",
+      "at": "hurt",
+      "turns": 3,
+      "uses": 1,
+      "then": [
+        {
+          "$type": "spell.heal",
+          "to": "bearer",
+          "percent": 100
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Lay a mending vow on an ally: the next time they are hurt within {turns} turns, they are healed for {power} at once.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1292
+}

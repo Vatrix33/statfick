@@ -1,0 +1,70 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.hold": 1
+  },
+  "name": "Celestial Judgment",
+  "element": "holy",
+  "tier": 8,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 190,
+  "priceSilver": 25000,
+  "power": {
+    "base": 34,
+    "primary": "wisdom",
+    "primaryRatio": 1.99,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.57
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 80,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.hold",
+      "to": "target",
+      "when": {
+        "races": [
+          "devil",
+          "demon",
+          "undead"
+        ]
+      },
+      "chance": 25,
+      "as": "stunned",
+      "turns": 1
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "chance",
+    "mana"
+  ],
+  "description": "Strike one enemy with celestial judgment for {power} Holy damage; against Devils, Demons and Undead it deals {more} more and has a {chance} chance to stun.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3380
+}

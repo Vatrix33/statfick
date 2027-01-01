@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.damage-dealt-percent": 1
+  },
+  "name": "Contempt",
+  "element": "holy",
+  "tier": 2,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 21,
+  "priceSilver": 1400,
+  "power": {
+    "base": 8,
+    "primary": "wisdom",
+    "primaryRatio": 0.46,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.14
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.damage-dealt-percent",
+        "amount": -15,
+        "attackKinds": [],
+        "againstCaster": true,
+        "hits": 0
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Veil a creature in holy light for {power} Holy damage; for {turns} turns it deals {amount} less damage to you.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 790
+}

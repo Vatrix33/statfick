@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.incoming-attack-damage-percent": 1,
+    "spell.status": 1
+  },
+  "name": "Hallowed Refuge",
+  "element": "holy",
+  "tier": 7,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "parts": [
+    {
+      "$type": "spell.lasting",
+      "to": "all-allies",
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": -25,
+        "attackKinds": [],
+        "hits": 0
+      },
+      "turns": 3
+    },
+    {
+      "$type": "spell.status",
+      "to": "all-allies",
+      "status": "blessed",
+      "turns": 3,
+      "maxHpPercent": 5
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Open a hallowed refuge for the party for {turns} turns: every ally takes {amount} less damage and regains {maxHp} of maximum HP each turn.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3101
+}

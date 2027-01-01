@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.death-guard": 1
+  },
+  "name": "Dawn Shelter",
+  "element": "holy",
+  "tier": 7,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 140,
+  "priceSilver": 17500,
+  "power": {
+    "base": 25,
+    "primary": "wisdom",
+    "primaryRatio": 1.46,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.42
+  },
+  "parts": [
+    {
+      "$type": "spell.death-guard",
+      "to": "ally",
+      "turns": 2,
+      "percent": 100
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "duration",
+    "mana"
+  ],
+  "description": "Shelter yourself or an ally in the dawn for {turns} turns: the first blow that would defeat them leaves them at 1 HP and heals them for {power}.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 3100
+}

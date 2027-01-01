@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.status": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Sacred Flame",
+  "element": "holy",
+  "tier": 3,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 3,
+  "mana": 35,
+  "priceSilver": 3300,
+  "power": {
+    "base": 7,
+    "primary": "wisdom",
+    "primaryRatio": 0.42,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.12
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "status": "burning",
+      "turns": 3,
+      "sharePercent": 45,
+      "more": [
+        {
+          "percent": 100,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Set one enemy alight with sacred flame for {power} Holy damage; it Burns for {share} of that at the start of each of its next {turns} turns, twice as much against Devils, Demons and Undead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 1291
+}

@@ -1,0 +1,79 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.damage": 1,
+    "spell.more": 1,
+    "spell.condition": 1,
+    "spell.status": 1,
+    "spell.lasting": 1,
+    "effect": 5,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Dawnbringer",
+  "element": "holy",
+  "tier": 6,
+  "kind": "damage",
+  "target": "enemy",
+  "actionPoints": 4,
+  "mana": 120,
+  "priceSilver": 11700,
+  "power": {
+    "base": 31,
+    "primary": "wisdom",
+    "primaryRatio": 1.84,
+    "secondary": "intelligence",
+    "secondaryRatio": 0.53
+  },
+  "parts": [
+    {
+      "$type": "spell.damage",
+      "to": "target",
+      "percent": 100,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "$type": "spell.status",
+      "to": "target",
+      "chance": 40,
+      "status": "burning",
+      "turns": 2,
+      "sharePercent": 15
+    },
+    {
+      "$type": "spell.lasting",
+      "to": "target",
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -25,
+        "weaponType": ""
+      },
+      "turns": 2
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "chance",
+    "mana"
+  ],
+  "description": "Bring the dawn down on one enemy for {power} Holy damage, half again against Devils, Demons and Undead, blinding it for {3.turns} turns. It has a {chance} chance to set the target Burning. This spell costs {actionPoints} AP.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 2741
+}

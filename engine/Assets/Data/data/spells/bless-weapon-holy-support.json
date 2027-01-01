@@ -1,0 +1,57 @@
+{
+  "$types": {
+    "spell": 1,
+    "effect.skill-power": 1,
+    "spell.part": 1,
+    "spell.charge": 1,
+    "spell.more": 1,
+    "spell.condition": 1
+  },
+  "name": "Bless Weapon",
+  "element": "holy",
+  "tier": 1,
+  "kind": "support",
+  "target": "ally",
+  "actionPoints": 3,
+  "mana": 12,
+  "priceSilver": 700,
+  "power": {
+    "base": 2,
+    "primary": "wisdom",
+    "primaryRatio": 0.1,
+    "secondary": "strength",
+    "secondaryRatio": 0.03
+  },
+  "parts": [
+    {
+      "$type": "spell.charge",
+      "to": "ally",
+      "percent": 100,
+      "turns": 2,
+      "more": [
+        {
+          "percent": 50,
+          "when": {
+            "races": [
+              "devil",
+              "demon",
+              "undead"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "power",
+    "penetration",
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Bless the weapon of yourself or an ally for {turns} turns: each attack deals {power} more Holy damage, {more} more against Devils, Demons and Undead.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 332
+}

@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "spell": 1,
+    "spell.part": 1,
+    "spell.status": 1
+  },
+  "name": "Blessing of Dawn",
+  "element": "holy",
+  "tier": 1,
+  "kind": "support",
+  "target": "nobody",
+  "actionPoints": 3,
+  "mana": 14,
+  "priceSilver": 690,
+  "parts": [
+    {
+      "$type": "spell.status",
+      "to": "all-allies",
+      "status": "blessed",
+      "turns": 3,
+      "maxHpPercent": 3
+    }
+  ],
+  "dragonbreath": false,
+  "augments": [
+    "strength",
+    "duration",
+    "mana"
+  ],
+  "description": "Bless every ally with the dawn: for {turns} turns, each regains {maxHp} of maximum HP at the start of each of their turns.",
+  "inShops": true,
+  "inCatalogue": true,
+  "order": 330
+}
