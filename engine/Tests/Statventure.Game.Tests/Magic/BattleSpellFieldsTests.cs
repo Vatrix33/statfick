@@ -34,7 +34,7 @@ public class BattleSpellFieldsTests
     static Spell FrozenGround => Lays("Frozen Ground", 3, When(SpellPart.AllEnemies, At.TurnStart, Puts(SpellPart.Bearer, "chilled", 2) with { Chance = 40 }));
 
     /// <summary>"For 3 turns: enemies lose 20% Accuracy, and the party gains 10% Evasion."</summary>
-    static Spell EndlessNight => Lays("Endless Night", 3, Meanwhile(SpellPart.AllEnemies, new WeaponHitPercent { Amount = -20 }), Meanwhile(SpellPart.AllAllies, new StatPercent { Target = "evasion", Amount = 10 }));
+    static Spell EndlessNight => Lays("Endless Night", 3, Meanwhile(SpellPart.AllEnemies, new WeaponHitPercent { Amount = -20 }), Meanwhile(SpellPart.AllAllies, new DefensePercent { Target = "evasion", Amount = 10 }));
 
     /// <summary>"For 3 turns: your side's life drains heal half again as much, and every ally's attacks and spells heal them for a tenth of the damage."</summary>
     static Spell BloodMoon => Lays("Blood Moon", 3, Meanwhile(SpellPart.AllAllies, new DrainHealingPercent { Amount = 50 }), Meanwhile(SpellPart.AllAllies, new DamageLifestealPercent { Amount = 10 }));
@@ -252,7 +252,8 @@ public class BattleSpellFieldsTests
         var happened = table.UntilNextTurnOf(foe, 0);
         Assert.Equal((100, true), (Damage(happened, foe), On(foe, "chilled") is not null));
         table.Cast();
-        Assert.Equal("Frozen Ground 3, Embers 2, Frozen Ground 3", Lie(table));
+        // (Between its caster's turns only the whole ones to come are left.)
+        Assert.Equal("Frozen Ground 2, Embers 1, Frozen Ground 3", Lie(table));
         Assert.Equal(0, Damage(table.UntilNextTurnOf(hero, 0), hero));
         Assert.NotNull(On(hero, "chilled"));
     }

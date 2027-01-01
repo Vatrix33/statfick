@@ -29,11 +29,11 @@ public class BattleSpellHolyTests
 
     static readonly string[] EvilRaces = ["devil", "demon", "undead"];
 
-    /// <summary>What one takes of a hit of 1000 of somebody else's.</summary>
-    static double Taken(Table table, Fighter by, Fighter fighter, HitKind kind = HitKind.Spell) => Damage(table.Strike(HitOf(by, "none") with { Kind = kind }, fighter), fighter);
+    /// <summary>What one takes of a hit of 1000 of somebody else's, a weapon's past their armor.</summary>
+    static double Taken(Table table, Fighter by, Fighter fighter, HitKind kind = HitKind.Spell) => Damage(table.Strike(HitOf(by, "none") with { Kind = kind, ArmorPierce = 100 }, fighter), fighter);
 
-    /// <summary>How many of its bearer's turns what the spell put there has left: it's the last of it.</summary>
-    static int? LeftOn(Fighter fighter) => fighter.Effects[^1].Ends - fighter.Turns;
+    /// <summary>How many of its bearer's turns what the spell put there has left: it's the last of it. (Put on between their turns, it ends as the one after the last of them begins.)</summary>
+    static int? LeftOn(Fighter fighter) => fighter.Effects[^1].Ends - fighter.Turns - 1;
 
     // ---------- Devils, Demons and Undead ----------
 
@@ -179,8 +179,8 @@ public class BattleSpellHolyTests
     [InlineData("lesser-restoration", "chilled hexed soaked", "chilled, soaked"), InlineData("lesser-restoration", "withered chilled", "chilled"), InlineData("lesser-restoration", "hexed chilled withered", "chilled")]
     [InlineData("lesser-restoration", "burning chilled", "burning"), InlineData("lesser-restoration", "chilled burning", "chilled")]
     [InlineData("divine-restoration", "chilled hexed withered", "blessed"), InlineData("divine-restoration", "chilled burning", "burning, blessed"), InlineData("divine-restoration", "hexed chilled burning", "burning, blessed")]
-    [InlineData("mercy-of-the-sun", "hexed chilled burning", "burning, Test Spell"), InlineData("mercy-of-the-sun", "withered chilled", "Test Spell")]
-    [InlineData("greater-heal", "hexed chilled withered", "chilled, blessed"), InlineData("minor-ward", "hexed chilled withered", "chilled, Test Spell")]
+    [InlineData("mercy-of-the-sun", "hexed chilled burning", "burning, Mercy of the Sun"), InlineData("mercy-of-the-sun", "withered chilled", "Mercy of the Sun")]
+    [InlineData("greater-heal", "hexed chilled withered", "chilled, blessed"), InlineData("minor-ward", "hexed chilled withered", "chilled, Minor Ward")]
     public void ARestorationTakesWhatItNames(string name, string borne, string left)
     {
         var friend = Friend();

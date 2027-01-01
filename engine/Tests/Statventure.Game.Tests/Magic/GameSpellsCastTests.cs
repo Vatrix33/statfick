@@ -37,7 +37,7 @@ public class GameSpellsCastTests
             var why = Tried(id, spell, unfinished: false, out var happened);
             if (why != (PartsOf(spell).Any(part => part is SpellPart.Summon) ? Refusal.NoSuchCreature : waits ? Refusal.SpellUnfinished : null))
                 wrong.Add($"{id}: {why}");
-            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel or MeterPushed))
+            else if (why is null && !happened.Any(one => one is HpLost { Cause.Kind: CauseKind.Spell } or HpRestored or ManaRestored or EffectBegan or BarrierRaised or EffectCured or EffectDispelled or NothingToDispel or MeterPushed or FieldLaid))
                 wrong.Add($"{id}: nothing but {Told(happened)}");
         }
         Assert.Equal([], wrong);

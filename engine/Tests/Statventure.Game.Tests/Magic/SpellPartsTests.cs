@@ -643,7 +643,7 @@ public partial class SpellPartsTests
             "[0].to another", "[0].to not set", "[0].when set", "[0].chance set", "[0].percent set", "[0].damagePercent set", "[0].strikes another", "[0].strikes not set", "[0].penetration set",
             "[0].ignores one more", "[0].ignores without barriers", "[0].ignores not set", "[0].element set",
             "[0].more[0].percent another", "[0].more[0].when.status set", "[0].more[0].when.without set", "[0].more[0].when.hpBelowPercent set", "[0].more[0].when.races set", "[0].more[0].when.noBuff another",
-            "[0].more[0].when.noBuff not set", "[0].more[0].when.defeated set", "[0].more[0].when.resisted set", "[0].more[0].when.attackKinds set", "[0].more[0].when not set", "[0].more[0].per set", "[0].more[0].status set",
+            "[0].more[0].when.noBuff not set", "[0].more[0].when.defeated set", "[0].more[0].when.resisted set", "[0].more[0].when.attackKinds set", "[0].more[0].when.resting set", "[0].more[0].when not set", "[0].more[0].per set", "[0].more[0].status set",
             "[0].more[0].every set", "[0].more[0].most set", "[0].more[0] left out", "[0].more not set", "[0].reactionStrength set", "[0] left out",
             "[1].to another", "[1].to not set", "[1].when set", "[1].chance set", "[1].effect.target another", "[1].effect.amount another", "[1].turns set", "[1].more set", "[1].weakening set", "[1] left out",
             ": the hit last",

@@ -31,6 +31,7 @@ public class SpellKindsTests
         typeof(SpellPart.Summon), typeof(StatusFullAt), typeof(HealingGivenPercent), typeof(InterceptAllyAttackChance), typeof(LowHpFury),
         typeof(SpellPart.SpellGuard), typeof(SpellPart.HitGuard), typeof(SpellPart.DebuffGuard), typeof(SpellPart.DeathGuard), typeof(SpellPart.Images), typeof(SpellPart.DrawSpells), typeof(SpellPart.Link),
         typeof(StatusImmune), typeof(SpeedLossImmune),
+        typeof(SpellPart.SpellField), typeof(SpellPart.Hold), typeof(DrainHealingPercent), typeof(DamageImmune), typeof(DebuffsWait),
     ];
 
     [Fact]
