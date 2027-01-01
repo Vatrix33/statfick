@@ -573,20 +573,22 @@ public class BattleSpellSummonsTests
         Assert.DoesNotContain(happened, one => one is HpLost { Cause.Kind: CauseKind.Spell, By: "summon-1" });
     }
 
-    /// <summary>It answers for others as well, with its spell's power: whoever strikes its caller with a melee weapon, and nobody else, nor one who strikes somebody else.</summary>
+    /// <summary>It answers for others as well, with its spell's power: whoever strikes its caller with a melee weapon, and nobody else, nor one who strikes somebody else. What it gives "self" is its caller's.</summary>
     [Fact]
     public void ItAnswersForWhomItWatches()
     {
         var spells = new Dictionary<string, Spell>
         {
-            [Id] = Summons(Waits(At.Struck, Strikes(SpellPart.Other, 10)) with { To = SpellPart.Self, AttackKinds = ["melee"] }), ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)),
+            [Id] = Summons(Waits(At.Struck, Strikes(SpellPart.Other, 10), Heals(SpellPart.Self, 5)) with { To = SpellPart.Self, AttackKinds = ["melee"] }), ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)),
         };
         var (hero, friend, foe) = (Hero(), Friend(), Foe());
         var table = Begins(spells, null, hero, friend, foe);
         var beast = Called(table);
+        Hurt(hero, 1000);
         table.UntilNextTurnOf(foe);
-        var answered = Losses(Swing(table, hero, Lands, Plain), "foe").Single();
-        Assert.Equal((100, beast.Id), (answered.Amount, answered.By));
+        var happened = Swing(table, hero, Lands, Plain);
+        var answered = Losses(happened, "foe").Single();
+        Assert.Equal((100, beast.Id, 50), (answered.Amount, answered.By, Healed(happened, "hero")));
         Assert.Empty(Losses(Swing(table, friend, Lands, Plain), "foe"));
         table.UntilNextTurnOf(foe);
         Assert.Empty(Losses(Casting(table, "bolt", hero, Hits), "foe"));
@@ -594,8 +596,33 @@ public class BattleSpellSummonsTests
         Hurt(foe, 100);
         Bear(hero, For(99, new BattleEffect.Trigger(Waits(At.Struck, Strikes(SpellPart.Other, 20)), new("none", 1000, 0, 0))));
         table.UntilNextTurnOf(foe);
-        var happened = Swing(table, hero, Lands, Plain, NoArtifact);
-        Assert.Equal("hero", Assert.Single(Losses(happened, "foe")).By);
+        happened = Swing(table, hero, Lands, Plain, NoArtifact);
+        Assert.Equal(("hero", 0), (Assert.Single(Losses(happened, "foe")).By, Healed(happened, "hero")));
+    }
+
+    /// <summary>What it does for one of them may be what it waits for itself: each of its answers is one by itself, and none sets off itself.</summary>
+    [Fact]
+    public void OneOfItsAnswersMayBringAnother()
+    {
+        var (hero, foe) = (Hero(), Foe());
+        var table = Begins(Summons(Waits(At.Hits, Heals(SpellPart.Self, 5)) with { To = SpellPart.Self }, Waits(At.Heals, Strikes(SpellPart.AllEnemies, 10), Heals(SpellPart.Self, 7)) with { To = SpellPart.AllAllies }), hero, foe);
+        Called(table);
+        Hurt(hero, 1000);
+        table.UntilNextTurnOf(hero);
+        var happened = Swing(table, foe, Lands, Plain);
+        Assert.Equal([100], BySpells(happened, foe));
+        Assert.Equal([50, 70], happened.OfType<HpRestored>().Select(one => one.Amount));
+    }
+
+    /// <summary>"Other allies" are all but whoever called it, itself among them.</summary>
+    [Fact]
+    public void OtherAlliesAreAllButItsCaller()
+    {
+        var (hero, friend, foe) = (Hero(), Friend(), Foe());
+        var table = Begins(Summons(Holds(SpellPart.OtherAllies, new StatPercent { Target = "speed", Amount = 100 })), hero, friend, foe);
+        var before = new[] { hero, friend, foe }.Select(one => SpeedOf(table, one)).ToList();
+        var beast = Called(table);
+        Assert.Equal([before[0], before[1] * 2, before[2], 80], new[] { hero, friend, foe, beast }.Select(one => SpeedOf(table, one)));
     }
 
     /// <summary>What holds for some turns or so many times is over by then, though the creature stands on (no spell of the game says so).</summary>
@@ -820,6 +847,23 @@ public class BattleSpellSummonsTests
         Assert.Equal((5277, 387), (beast.MaxHp, Blow(Swing(table, foe, Lands, Plain, Fails), foe)));
     }
 
+    /// <summary>Nor does a dispel take what its spell says of it, or what the staff gives it.</summary>
+    [Fact]
+    public void NothingTakesWhatItHoldsNorTheStaffsGift()
+    {
+        var (hero, foe) = (Hero(worn: new() { PrimaryHand = Guild }), Foe());
+        var table = Begins(new Dictionary<string, Spell>
+        {
+            [Id] = Summons(Holds(SpellPart.Summoned, new StatPercent { Target = "speed", Amount = 100 })), ["dispel"] = Casts(Spell.Enemy, new SpellPart.Dispel { To = SpellPart.Target, Amount = 9 }),
+        }, null, hero, foe);
+        var beast = Called(table);
+        var gifts = beast.Effects.ToList();
+        Assert.Equal([typeof(BattleEffect.DamagePercent), typeof(BattleEffect.EachHitFlat), typeof(BattleEffect.AttributePercent)], gifts.Select(gift => gift.Effect.GetType()));
+        table.UntilNextTurnOf(foe);
+        Assert.Single(Casting(table, "dispel", beast, Hits).OfType<NothingToDispel>());
+        Assert.Equal(gifts, beast.Effects);
+    }
+
     /// <summary>What an attack of its would do is foretold with its growth, which is part of the blow and so of what a critical one strikes more.</summary>
     [Fact]
     public void WhatItWillDoIsForetold()
@@ -889,8 +933,8 @@ public class BattleSpellSummonsTests
         {
             ["gives"] = Casts(Spell.Nobody, Lasts(SpellPart.Self, new HealingGivenPercent { Amount = 20 })), ["mend"] = Casts(Spell.Ally, Heals(SpellPart.Ally)) with { ActionPoints = 1 },
             ["fury"] = Casts(Spell.Nobody, Lasts(SpellPart.Self, new LowHpFury { Amount = 30, ThresholdPercent = 50, Evasion = 20 })), ["bolt"] = Casts(Spell.Enemy, Strikes(SpellPart.Target)) with { ActionPoints = 1 },
-            ["cold"] = Casts(Spell.Enemy, Lasts(SpellPart.Target, new StatusFullAt { Status = "chilled", Stacks = 2 }, 9)), ["chill"] = Casts(Spell.Enemy, Puts(SpellPart.Target, "chilled")) with { ActionPoints = 1 },
-            ["guard"] = Casts(Spell.Nobody, Lasts(SpellPart.Self, new InterceptAllyAttackChance { Amount = 40, AttackKinds = ["melee"] })),
+            ["cold"] = Casts(Spell.Enemy, Lasts(SpellPart.Target, new StatusFullAt { Status = "chilled", Stacks = 2 }, 9), Lasts(SpellPart.Target, new StatusFullAt { Status = "soaked", Stacks = 2 }, 9)), ["chill"] = Casts(Spell.Enemy, Puts(SpellPart.Target, "chilled")) with { ActionPoints = 1 },
+            ["guard"] = Casts(Spell.Nobody, Lasts(SpellPart.Self, new InterceptAllyAttackChance { Amount = 40, AttackKinds = ["melee"] }), Lasts(SpellPart.Self, new InterceptAllyAttackChance { Amount = 100, AttackKinds = ["ranged"] })),
         };
         var (hero, friend, foe) = (Hero(), Friend(), Foe());
         var table = Begins(spells, null, hero, friend, foe);
@@ -913,6 +957,7 @@ public class BattleSpellSummonsTests
 
         Again();
         Casting(table, "cold", foe, Hits);
+        Assert.Equal(["chilled", "soaked"], foe.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Held>().Select(held => held.Effect).OfType<StatusFullAt>().Select(one => one.Status));
         Casting(table, "chill", foe, Hits, Comes);
         Assert.Equal((1, null), (Status(foe, "chilled").Stacks, On(foe, "frozen")));
         Casting(table, "chill", foe, Hits, Comes);
@@ -923,6 +968,17 @@ public class BattleSpellSummonsTests
         table.UntilNextTurnOf(foe);
         Assert.Equal("hero", Swing(table, friend, 0.39, Lands, Plain).OfType<SteppedIn>().Single().Fighter);
         Assert.Empty(Swing(table, friend, 0.41, Lands, Plain).OfType<SteppedIn>());
+    }
+
+    /// <summary>What is harmful of the four: less healing given, less fury, stepping in more rarely, and a status that is full sooner.</summary>
+    [Fact]
+    public void WhatOfTheFourIsHarmful()
+    {
+        bool Harms(Effect effect) => new BattleEffect.Held(effect).Harmful;
+        foreach (var amount in new[] { -10, 10 })
+            Assert.Equal([amount < 0, amount < 0, amount < 0, amount < 0], new[] { Harms(new HealingGivenPercent { Amount = amount }), Harms(new InterceptAllyAttackChance { Amount = amount }), Harms(new LowHpFury { Amount = amount }),
+                Harms(new LowHpFury { Evasion = amount }) });
+        Assert.True(Harms(new StatusFullAt { Status = "chilled", Stacks = 2 }));
     }
 
     // ---------- What a creature can hold ----------
