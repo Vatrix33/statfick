@@ -228,6 +228,9 @@ public partial class StageEffectsTests
         using var data = Data(Plain("guard", "guarded", "evade", "evaded", "hit", "miss"));
         using var b = Fought(data);
         Assert.Equal(["player: guard"], SeenOf(b, new StanceTaken("player", Stance.Guard, 1)));
+        // Nobody is seen to take what they have already (GM5-201).
+        foreach (var stance in new[] { Stance.Guard, Stance.Evade })
+            Assert.Equal((stance, ""), (stance, string.Join(" ", SeenOf(b, new StanceTaken("player", stance, 1) { Again = true }))));
         BattleEvent[] Blow(bool guarded) => [new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false) { Guarded = guarded }];
         BattleEvent[] miss = [new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)];
         Assert.Equal(["enemy-1: guarded", "enemy-1: hit"], SeenOf(b, Blow(true)));

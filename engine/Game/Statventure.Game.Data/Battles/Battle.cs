@@ -28,8 +28,11 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
     /// </summary>
     public Func<string, bool> World { get; init; } = _ => false;
 
-    /// <summary>A kind of weather by its id, as a battle has it, for one a save has kept; none: no such kind (GM4 step B10's kinds; none until then).</summary>
-    public Func<string, BattleWeather?> Weather { get; init; } = _ => null;
+    /// <summary>The kinds of weather.</summary>
+    public BattleWeathers Weathers { get; init; } = BattleWeathers.None;
+
+    /// <summary>A kind of weather by its id, as a battle has it, for one a save has kept; none: no such kind.</summary>
+    public BattleWeather? Weather(string kind) => Weathers.Kinds.GetValueOrDefault(kind);
 
     /// <summary>The elements' statuses and reactions.</summary>
     public BattleElements Elements { get; init; } = BattleElements.None;

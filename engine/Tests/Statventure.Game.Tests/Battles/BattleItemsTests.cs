@@ -219,6 +219,33 @@ public class BattleItemsTests
         Assert.Equal((1.0, 1), (table.Battle.ActionPoints, hero.Effects.Count));
     }
 
+    /// <summary>A stance somebody has already is paid like any other and said to be one they had (GM5-201); the other one, or the same in their next turn, isn't.</summary>
+    [Theory]
+    [InlineData(Stance.Guard, Stance.Evade)]
+    [InlineData(Stance.Evade, Stance.Guard)]
+    public void AStanceTakenAgainInTheSameTurnIsPaidAndSaidToBeTheSame(Stance stance, Stance other)
+    {
+        var (hero, foe) = (Hero(), Foe(new() { PrimaryHand = Sword }));
+        var table = new Table(hero, foe);
+        StanceTaken Takes(Stance takes) => Assert.IsType<StanceTaken>(table.Do(battle => takes == Stance.Guard ? battle.Guard() : battle.Evade())[0]);
+        void NextTurn()
+        {
+            table.Do(battle => battle.EndTurn());
+            table.Do(battle => battle.EndTurn());
+            Assert.Equal(("hero", Stance.None), (table.Battle.Current!.Id, hero.Stance));
+        }
+        var points = table.Battle.ActionPoints;
+        Assert.Equal(new StanceTaken("hero", stance, points - 2), Takes(stance));
+        Assert.Equal(new StanceTaken("hero", stance, points - 4) { Again = true }, Takes(stance));
+        Assert.Equal(new BattleEffect.Stanced(stance), Assert.Single(hero.Effects).Effect);
+        NextTurn();
+        Assert.False(Takes(stance).Again);
+        // Back from the other one, it is taken anew.
+        NextTurn();
+        Assert.False(Takes(other).Again);
+        Assert.False(Takes(stance).Again);
+    }
+
     [Fact]
     public void AStanceHoldsUntilItsOwnNextTurn()
     {
@@ -236,6 +263,7 @@ public class BattleItemsTests
         var evading = Blow();
         Assert.True(evading.Hit < open.Hit && evading.Damage > open.Damage);
         Assert.Equal(new BattleEffect.Stanced(Stance.Evade), Assert.Single(hero.Effects).Effect);
+        // (None of them was the stance they had already.)
         // It holds in the foe's turn and is over as the hero's own starts.
         table.Do(battle => battle.EndTurn());
         Assert.Equal((foe, evading), (table.Battle.Current, Blow()));

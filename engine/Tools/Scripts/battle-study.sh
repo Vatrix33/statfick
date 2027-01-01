@@ -6,8 +6,9 @@
 # With no table all three, 85,000 fights: half an hour on two threads (it takes all there are without --threads). --seeds is
 # how often each fight is played, 10 by default: 3 for a first look, 40 halves the errors. Names are ids of the data (steam, shocked,
 # torrential-rain): only their rows. --with lays a folder of changed entries over the game's, as a mod does
-# (<folder>/data/battle/statuses/shocked.json), and prints each row again with them: a proposal is tried by copying the entry
-# there and changing it. The fights are made of the old game's encounters by Tools/BattleStudy/cases.cjs, into the cache.
+# (<folder>/data/battle/statuses/shocked.json, <folder>/world/weather/fog.json), and prints each row again with them: a
+# proposal is tried by copying the entry there and changing it. The fights are made of the old game's encounters by
+# Tools/BattleStudy/cases.cjs, into the cache.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 arguments=()
@@ -27,4 +28,4 @@ mkdir -p "$cases"
 node Tools/BattleStudy/cases.cjs "$STATVENTURE_OLD_GAME" "$cases/cases.json"
 # Only the tables go to the output.
 dotnet build Tools/BattleStudy -c Release -v quiet -nologo -clp:ErrorsOnly >&2
-dotnet Tools/BattleStudy/bin/Release/net10.0/BattleStudy.dll --data Assets/Data --cases "$cases/cases.json" "${arguments[@]}"
+dotnet Tools/BattleStudy/bin/Release/net10.0/BattleStudy.dll --assets Assets --cases "$cases/cases.json" "${arguments[@]}"

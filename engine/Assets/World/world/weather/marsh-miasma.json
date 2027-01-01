@@ -1,6 +1,9 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 2,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.healing-received-percent": 1
   },
   "name": "Marsh Miasma",
   "order": 190,
@@ -8,5 +11,18 @@
   "easesTo": "fog",
   "roadSpeed": 1,
   "offRoadSpeed": 1,
-  "heights": []
+  "heights": [],
+  "inBattle": {
+    "spellDamage": {
+      "death": 15,
+      "nature": 10
+    },
+    "everySpellDamage": 0,
+    "effects": [
+      {
+        "$type": "effect.healing-received-percent",
+        "amount": -15
+      }
+    ]
+  }
 }

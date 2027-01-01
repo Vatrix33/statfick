@@ -2,6 +2,9 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Saves;
+using Statventure.Game.Data.World;
+using Statventure.Game.Data.World.Weather;
+using Statventure.Packs;
 using Statventure.Records;
 
 namespace Statventure.Game.Session;
@@ -96,13 +99,47 @@ public sealed partial class GameSession
     /// <summary>
     /// The rules of a battle on the game's data, read when the first one needs them; none without it, or when its items or races can't be
     /// read: then no battle can start, and one a save has waits in it. (What a battle's state names must be known here, or a saved one loses it
-    /// as it is opened: the kinds of weather too, <see cref="BattleRules.Weather"/>, as soon as a battle has any.)
+    /// as it is opened.)
     /// </summary>
     internal BattleRules? RulesOfBattles()
     {
         if (_battleRules is null && _data is { } data && GearRules() is { } gear)
-            _battleRules = new(gear.Items, gear.Context) { Elements = BattleElements.Read(data) };
+            _battleRules = new(gear.Items, gear.Context) { Elements = BattleElements.Read(data), Weathers = BattleWeathers.Read(data) };
         return _battleRules;
+    }
+
+    WeatherRules? _weather;
+    bool _weatherRead;
+
+    /// <summary>The weather's rules on the game's world (read once, when a battle in the open first asks; none without a world, or when its weather can't be read).</summary>
+    WeatherRules? Weather()
+    {
+        if (!_weatherRead && Continent is not null)
+        {
+            _weatherRead = true;
+            try
+            {
+                _weather = WeatherRecords.Rules(WorldTables.Load(_data!));
+            }
+            catch (Exception e) when (e is DataFileException or ArgumentException)
+            {
+                Log.Warning("Session", $"the weather can't be read: {e.Message}");
+            }
+        }
+        return _weather;
+    }
+
+    /// <summary>
+    /// The weather a battle in the open starts in where the open character stands now (WX2, GM5-P9), for whoever starts one on the map to hand to
+    /// the battle with its fighters; none under a clear sky, and where there is no world. Indoors and underground a battle has none
+    /// (WX17): who starts one there doesn't ask.
+    /// </summary>
+    internal BattleWeather? WeatherForABattle()
+    {
+        if (Current?.World is not { } world || Weather() is not { } weather || RulesOfBattles() is not { } rules)
+            return null;
+        var at = world.Standing();
+        return rules.Weathers.InTheOpen(weather.WeatherAt(world.Seed, new(at.X, at.Y), world.Minute).Kind.Id);
     }
 
     /// <summary>

@@ -1396,6 +1396,39 @@ public class BattleScreenTests
         Assert.False(Open(s, "combat-setup"));
     }
 
+    /// <summary>The combat test's weather: none unless one is chosen, every kind but the clear sky, a mod's too; the battle is fought in it and its page says so.</summary>
+    [Fact]
+    public void TheCombatTestIsFoughtInTheWeatherChosen()
+    {
+        using var s = new BattleScenes(world: true);
+        s.Open(s.Hero());
+        s.Press("#combat-open-button");
+        var select = s.Q("#combat-weather-select");
+        Assert.Equal(["None", .. WorldDataTests.Committed.Weather.Values.Select(kind => kind.Name).Where(name => name != "Clear")], select.ElementChildren.Select(option => option.TextContent));
+        Assert.Equal(23, select.ElementChildren.Count());
+        Assert.Equal("", select.Value);
+        Assert.Contains("Info [Battle] Ser Alrik against 1 × Adult Wolf", GameTesting.CaptureLog(() => s.Press("#combat-start")));
+        Assert.Null(s.Battle.Weather);
+        Assert.Null(s.H.Document.QuerySelector("#battle-weather"));
+        s.Session.LeaveBattle();
+        s.H.Frame();
+
+        s.Press("#combat-open-button");
+        select.Value = "blizzard";
+        Assert.Contains("Info [Battle] Ser Alrik against 1 × Adult Wolf, Blizzard", GameTesting.CaptureLog(() => s.Press("#combat-start")));
+        Assert.Same(s.Rules.Weather("blizzard"), s.Battle.Weather);
+        Assert.Equal(["For everyone in the battle", "Ice spells deal 25% more damage", "Fire spells deal 15% less damage", "−5% Speed", "−5% Dexterity"],
+            s.Q("#battle-weather-does").ElementChildren.Select(line => line.TextContent));
+        Assert.Equal("Blizzard", s.Text("#battle-weather .battle-weather-name"));
+
+        // Without a world there is nothing to choose.
+        using var none = Opened();
+        none.Press("#combat-open-button");
+        Assert.Equal(["None"], none.Q("#combat-weather-select").ElementChildren.Select(option => option.TextContent));
+        none.Press("#combat-start");
+        Assert.Null(none.Battle.Weather);
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("51")]

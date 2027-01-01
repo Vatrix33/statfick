@@ -53,7 +53,7 @@ public sealed partial class BattleScreen
             e.PreventDefault();
             if (int.TryParse(Q("#combat-enemy-select").Value, out var chosen) && chosen >= 0 && chosen < TestEnemies.All.Count
                 && int.TryParse(Q("#combat-enemy-quantity").Value, out var count))
-                StartTest(TestEnemies.All[chosen], count);
+                StartTest(TestEnemies.All[chosen], count, Rules()?.Weathers.InTheOpen(Q("#combat-weather-select").Value));
         });
     }
 
@@ -187,20 +187,23 @@ public sealed partial class BattleScreen
         }
         var fallen = _parts!.Session.Current!.Hero.Hp <= 0;
         Write(Q("#combat-enemy-select"), string.Concat(TestEnemies.All.Select((enemy, index) => $"<option value=\"{index}\">{Inventory.InventoryMarkup.E(enemy.Name)}</option>")));
+        // None first: as indoors, and as under a clear sky, which therefore isn't named.
+        Write(Q("#combat-weather-select"), "<option value=\"\">None</option>"
+            + string.Concat((Rules()?.Weathers.OfTheOpen ?? []).Select(weather => $"<option value=\"{Inventory.InventoryMarkup.E(weather.Id)}\">{Inventory.InventoryMarkup.E(weather.Name)}</option>")));
         Text("#combat-setup-status", fallen ? "Restore some HP before starting combat." : "");
         Q("#combat-start").ToggleAttribute("disabled", fallen);
         _parts.Ui.Windows.Open(_setup!, Q("#combat-enemy-select"));
     }
 
-    /// <summary>A battle of the open hero against <paramref name="count"/> of <paramref name="enemy"/>; false when it can't be.</summary>
-    internal bool StartTest(TestEnemy enemy, int count)
+    /// <summary>A battle of the open hero against <paramref name="count"/> of <paramref name="enemy"/>, in <paramref name="weather"/> if there is to be any; false when it can't be.</summary>
+    internal bool StartTest(TestEnemy enemy, int count, BattleWeather? weather = null)
     {
         var session = _parts!.Session;
         if (session.Current is not { Hero.Hp: > 0 } save || session.Battle is not null || count is < 1 or > 50 || Rules() is not { } rules)
             return false;
         var hero = new Fighter(GameSession.HeroInBattle, "You", BattleSide.Party, save.Hero);
-        Log.Info("Battle", $"{save.Name} against {count} × {enemy.Name}");
-        session.EnterBattle(new Battle(rules, TestEnemies.Fighters(enemy, count, rules.Items, _parts.Random.Next).Prepend(hero), _parts.Random.Next));
+        Log.Info("Battle", $"{save.Name} against {count} × {enemy.Name}{(weather is null ? "" : $", {weather.Name}")}");
+        session.EnterBattle(new Battle(rules, TestEnemies.Fighters(enemy, count, rules.Items, _parts.Random.Next).Prepend(hero), _parts.Random.Next, weather));
         return true;
     }
 }

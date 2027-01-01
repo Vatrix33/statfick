@@ -1,4 +1,5 @@
 using System.Text;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.World;
 using Statventure.Packs;
 using Statventure.Records;
@@ -833,6 +834,33 @@ public class WorldRecordTests
         Features = [new() { Feature = "pier", At = new(700, 200), Size = 1.1, Turn = 45, Pieces = 4 }], Banks = [new() { At = new(200, 700), Radius = 160, Colour = "#969fa0", Strength = 0.18 }],
     };
 
+    /// <summary>A weather with every field of version 1 set.</summary>
+    static WorldWeather Weather => new()
+    {
+        Name = "Every Field", Order = 7, Rank = 3, EasesTo = "overcast", Elsewhere = "snowfall", Front = new() { RadiusLow = 40, RadiusHigh = 90, SpeedLow = 8, SpeedHigh = 16, LifeLow = 24, LifeHigh = 60 }, Lasts = new() { Least = 0.5, Usual = 1, Most = 3 },
+        RoadSpeed = 0.95, OffRoadSpeed = 0.8, Heights = [new() { Above = 0.6, Becomes = "snowfall" }], Look = "rain", Sound = "rain",
+    };
+
+    static WorldWeather InBattle => Weather with { InBattle = new() { SpellDamage = new Dictionary<string, double> { ["ice"] = 25, ["fire"] = -15.5 }, EverySpellDamage = 5, Effects = [new StatPercent { Target = "speed", Amount = -10 }] } };
+
+    /// <summary>A weather from before GM5-202 (a mod's file or pack) keeps everything and changes nothing in a battle.</summary>
+    [Fact]
+    public void AWeatherOfVersion1KeepsEverythingAndChangesNothingInABattle()
+    {
+        foreach (var form in new[] { ".rec", ".json" })
+        {
+            Assert.Contains(("world.weather", 1), LibraryRecords.Table("world.weather", "every-field", form));
+            var read = (WorldWeather)LibraryRecords.Load("world.weather", "every-field", form);
+            Assert.Null(read.InBattle);
+            Assert.Equal(RecordSerializer.ToJson(Weather), RecordSerializer.ToJson(read));
+            Assert.Contains(("world.weather", 2), LibraryRecords.Table("world.weather", "every-field-in-battle", form));
+            Assert.Equal(RecordSerializer.ToJson(InBattle), RecordSerializer.ToJson((WorldWeather)LibraryRecords.Load("world.weather", "every-field-in-battle", form)));
+        }
+        // What it left out is as it was.
+        var least = (WorldWeather)RecordSerializer.FromJson(typeof(WorldWeather), """{ "$types": { "world.weather": 1 }, "name": "Least" }"""u8.ToArray());
+        Assert.Equal(RecordSerializer.ToJson(new WorldWeather { Name = "Least" }), RecordSerializer.ToJson(least));
+    }
+
     /// <summary>A fixture of each kind with everything set (Docs/Assets.md, "Guarding layouts"): the layouts are frozen from GM4 step A5 on.</summary>
     [Fact]
     public void EachKindHasAFixtureWithEveryFieldSet()
@@ -844,11 +872,9 @@ public class WorldRecordTests
         });
         LibraryRecords.Ensure("every-field", new WorldLand { X0 = -32, Y0 = 16, Step = 16, Columns = 3, Rows = 2, Unit = 2, Cells = [0, 100, 127, 128, 200, 254] });
         LibraryRecords.Ensure("every-field", Game.Continent! with { Wind = new() { From = 270, Spread = 40 } });
-        LibraryRecords.Ensure("every-field", new WorldWeather
-        {
-            Name = "Every Field", Order = 7, Rank = 3, EasesTo = "overcast", Elsewhere = "snowfall", Front = new() { RadiusLow = 40, RadiusHigh = 90, SpeedLow = 8, SpeedHigh = 16, LifeLow = 24, LifeHigh = 60 }, Lasts = new() { Least = 0.5, Usual = 1, Most = 3 },
-            RoadSpeed = 0.95, OffRoadSpeed = 0.8, Heights = [new() { Above = 0.6, Becomes = "snowfall" }], Look = "rain", Sound = "rain",
-        });
+        LibraryRecords.Ensure("every-field", Weather); // (version 1)
+        // GM5 step A7's: what it does in a battle (world.weather 2).
+        LibraryRecords.Ensure("every-field-in-battle", InBattle);
         LibraryRecords.Ensure("every-field", new WorldCover { Name = "Every Field", Patterns = ["cracks", "ripples"], Glow = 0.5, Water = true });
         // (A few samples only: the layout is held here, not a tile's checks.)
         LibraryRecords.Ensure("every-field", new WorldTile { Grounds = [new() { Region = "alder-vale", Cover = "grass", Tone = "grass.1" }, new() { Region = "gloamfen-marsh" }], Lowest = -12, Heights = [0, 1, 2, 250, 0, 0, 1, 255], Cells = [0, 0, 1, 1], Shore = [32, 0, 255, 3], Second = [0, 1, 1, 1], Share = [255, 200, 56, 0], Third = [0, 1, 2, 2], ThirdShare = [0, 9, 1, 0] });

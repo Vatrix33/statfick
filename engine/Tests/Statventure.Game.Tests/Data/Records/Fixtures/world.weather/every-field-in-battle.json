@@ -1,0 +1,53 @@
+{
+  "$types": {
+    "world.weather": 2,
+    "world.front": 1,
+    "world.lasts": 1,
+    "world.weather-height": 1,
+    "battle.weather": 1,
+    "effect": 5,
+    "effect.stat-percent": 1
+  },
+  "name": "Every Field",
+  "order": 7,
+  "rank": 3,
+  "easesTo": "overcast",
+  "elsewhere": "snowfall",
+  "front": {
+    "radiusLow": 40,
+    "radiusHigh": 90,
+    "speedLow": 8,
+    "speedHigh": 16,
+    "lifeLow": 24,
+    "lifeHigh": 60
+  },
+  "lasts": {
+    "least": 0.5,
+    "usual": 1,
+    "most": 3
+  },
+  "roadSpeed": 0.95,
+  "offRoadSpeed": 0.8,
+  "heights": [
+    {
+      "above": 0.6,
+      "becomes": "snowfall"
+    }
+  ],
+  "look": "rain",
+  "sound": "rain",
+  "inBattle": {
+    "spellDamage": {
+      "ice": 25,
+      "fire": -15.5
+    },
+    "everySpellDamage": 5,
+    "effects": [
+      {
+        "$type": "effect.stat-percent",
+        "target": "speed",
+        "amount": -10
+      }
+    ]
+  }
+}

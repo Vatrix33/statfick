@@ -283,7 +283,7 @@ public class BattleStateCorrectedTests
         Assert.Null(Of(null, null));
         // At most a thousand turns more, as whatever lasts.
         Assert.Equal(1004, Of(null, gale with { Ends = int.MaxValue }, one => one with { Turns = 4 })!.Set!.Ends);
-        // Without any kinds, as the data has none yet, a battle has no weather.
+        // Without any kinds a battle has no weather.
         Assert.Null((Good with { Weather = Is("fog", gale) }).Corrected(OldScenes.Rules)!.Weather);
     }
 

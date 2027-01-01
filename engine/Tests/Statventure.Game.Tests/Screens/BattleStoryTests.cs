@@ -442,6 +442,7 @@ public class BattleStoryTests
             new LossAwaits(Foe, 1, ActionPointLoss.Traps, Trap("Gravity Well")), new LossAwaits(Other, 1, ActionPointLoss.Traps, Trap("Gravity Well"))),
         Says("You uses Guard until their next turn.", "You use Guard until your next turn.", new StanceTaken(You, Stance.Guard, 3), Began(You, "stance", "Guard", new BattleEffect.Stanced(Stance.Guard), 1, You)),
         Says("Enemy 1 uses Evade until their next turn.", "Bandit Captain uses Evade until their next turn.", new StanceTaken(Foe, Stance.Evade, 3)),
+        Says("You uses Evade until their next turn.", "You use Evade until your next turn.", new StanceTaken(You, Stance.Evade, 1) { Again = true }),
         Says("You activates Rally the Line (3 AP).", "You activate Rally the Line (20 Mana, 3 AP).", new SkillUsed(You, null, Rally, 2), new ManaLost(You, 20, Rally, You)),
         Says(None, "You stop Rally the Line.", new SkillStopped(You, Rally), new SkillEnded(You, Rally)),
         Says(None, "Mira Fenwick stops Rally the Line.", new SkillStopped(Mira, Rally), new SkillEnded(Mira, Rally)),

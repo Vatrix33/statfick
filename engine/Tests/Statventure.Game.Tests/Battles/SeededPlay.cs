@@ -104,7 +104,7 @@ static class SeededPlay
         var rules = OldScenes.RulesWith(scene, Beasts.Value);
         return new(rules.Items, rules.Sheets)
         {
-            Classes = rules.Classes, Creature = rules.Creature, Creatures = rules.Creatures, World = rules.World, Elements = BattleElementsRecordTests.Game, Weather = TestWeatherInBattle.Find,
+            Classes = rules.Classes, Creature = rules.Creature, Creatures = rules.Creatures, World = rules.World, Elements = BattleElementsRecordTests.Game, Weathers = TestWeatherInBattle.Game,
             Spells = spells ? new(Spells) : SpellCatalogue.None,
         };
     }

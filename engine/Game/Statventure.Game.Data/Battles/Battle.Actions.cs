@@ -37,7 +37,7 @@ public sealed partial class Battle
     void Stand(Stance stance, Refusal? why)
     {
         var fighter = Pay(StanceCost, why, stance.ToString());
-        Tell(new StanceTaken(fighter.Id, stance, ActionPoints));
+        Tell(new StanceTaken(fighter.Id, stance, ActionPoints) { Again = fighter.Stance == stance });
         Acted(fighter, stance == Stance.Guard ? ActionRestriction.Guard : ActionRestriction.Evade);
         Put(fighter, Lasting(fighter, "stance", stance.ToString(), new BattleEffect.Stanced(stance), 1, fighter));
     }
