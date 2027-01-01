@@ -64,7 +64,7 @@ public class BattleSpellHolyTests
         {
             var foe = Foe(race: race);
             var table = Begun(Holy(name), Hero(), foe);
-            var done = Damage(table.Cast(foe, [Hits, .. name == "dawnbringer" ? [Comes] : Array.Empty<double>()]), foe);
+            var done = Damage(table.Cast(foe, Hits, Comes), foe);
             return (Math.Round(Status(foe, "burning").Amount / done, 3), Status(foe, "burning").Turns);
         }
         foreach (var race in EvilRaces)
@@ -131,8 +131,8 @@ public class BattleSpellHolyTests
         foreach (var one in all)
             Hurt(one, 2000);
         var table = Begun(Holy(name, kind), all);
-        // Its hits, one for each it strikes, then the chance of a blessing that has one.
-        double[] draws = name switch { "holy-bolt" => [Hits, Comes], "dragonbreath-dawnfire" => [Hits, Hits, Comes], "seraphic-lance" => [Hits], "lesser-heal" => [Comes], _ => [] };
+        // Its hits, one for each it strikes, then one draw for each it blesses, a certain blessing's too.
+        double[] draws = [.. Enumerable.Repeat(Hits, name switch { "dragonbreath-dawnfire" => 2, "holy-bolt" or "seraphic-lance" => 1, _ => 0 }), .. Enumerable.Repeat(Comes, whom.Split(' ').Length)];
         table.Cast(all.SingleOrDefault(one => one.Id == target), draws);
         Assert.Equal(whom, string.Join(" ", all.Where(one => On(one, "blessed") is not null).Select(one => one.Id)));
         foreach (var one in all.Where(one => On(one, "blessed") is not null))
@@ -208,7 +208,7 @@ public class BattleSpellHolyTests
         table = Begun(Holy("last-grace", "support"), all);
         table.Cast();
         foreach (var one in all)
-            table.Strike(HitOf(all[2], "none", 1_000_000), one);
+            table.Strike(HitOf(all[2], "none", 1_000_000), one, one == all[2] ? [NoArtifact] : []);
         Assert.Equal((2, 1, 1, 0), (LeftOn(all[1]), all[0].Sheet.Hp, all[1].Sheet.Hp, all[2].Sheet.Hp));
 
         all = [Hero(), Friend(), Foe(), Foe(id: "other")];
@@ -257,7 +257,8 @@ public class BattleSpellHolyTests
         {
             var (hero, friend, foe) = (Hero(), Friend(), Foe());
             var table = Begun(Holy(name, "support"), hero, friend, foe);
-            table.Cast();
+            // (Hallowed Refuge blesses them both.)
+            table.Cast(null, name == "hallowed-refuge" ? [Comes, Comes] : []);
             var turns = LeftOn(friend);
             table.Lay(foe, friend, Sure("burning") with { Amount = 1000 });
             var burnt = Losses(table.UntilNextTurnOf(friend), "friend").Sum(lost => lost.Amount);

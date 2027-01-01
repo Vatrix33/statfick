@@ -530,7 +530,7 @@ public class BattleSpellPartsTests
         // Those that have no more or less of anything, and a number that says something else.
         Assert.Equal(["control-immune", "damage-immune", "debuff-immune", "debuffs-wait", "flee-disabled", "healing-disabled", "incoming-weapon-hit-always", "speed-loss-immune", "spellcasting-disabled", "status-full-at", "status-immune",
             "turn-start-restore-percent LookbackTurns", "untargetable"], others.Order(StringComparer.Ordinal));
-        Assert.Equal(87, numbers);
+        Assert.Equal(89, numbers);
     }
 
     [Fact]

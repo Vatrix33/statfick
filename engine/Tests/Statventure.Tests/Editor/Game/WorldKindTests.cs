@@ -174,7 +174,7 @@ public class WorldKindTests
             {
               "$types": { "world.weather": 2, "battle.weather": 1, "effect": 5, "effect.stat-percent": 1 },
               "name": "Ember Rain", "order": 75,
-              "inBattle": { "spellDamage": { "fire": 15 }, "everySpellDamage": 5, "effects": [{ "$type": "effect.stat-percent", "target": "accuracy", "amount": -5 }] }
+              "inBattle": { "spellDamage": { "fire": 15 }, "everySpellDamage": 5, "effects": [{ "$type": "effect.stat-percent", "target": "luck", "amount": -5 }] }
             }
             """u8.ToArray()));
         var mod = folder["player/mods/isles.pak"];
